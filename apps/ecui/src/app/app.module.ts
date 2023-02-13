@@ -45,8 +45,8 @@ import { projectConfig } from './module-configs/project.config';
 import { unitConfig } from './module-configs/unit.config';
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 //import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.config';
-import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-engine/data-access';
-import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
+import { SharedFormulaEngineDataAccessModule } from '@hcworkspace/ecui/shared/formula-engine/data-access';
+import { SharedFormulaEngineFeatureModule } from '@hcworkspace/ecui/shared/formula-engine/feature';
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   SharedCostLibraryFeatureModule,
@@ -216,7 +216,6 @@ const env = browserWindow['__environment'] || {};
   declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
   providers: [
     // { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
-    // { provide: MepAuthApi, useExisting: MepAuthApiService },
     //{ provide: LicenseApi, useExisting: LicenseApiService },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
@@ -295,7 +294,7 @@ const env = browserWindow['__environment'] || {};
     SharedCostTypesDataAccessModule.forRoot(costLibraryConfig),
     SharedLabEqDbDataAccessModule.forRoot(laborEquipDatabasesConfig),
     // SharedLabEqTradesDataAccessModule.forRoot(laborEquipTradesConfig),
-    TwineuiFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
+    SharedFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
@@ -353,7 +352,7 @@ const env = browserWindow['__environment'] || {};
     TwineSharedComponentsModule,
     SharedCostTypesFeatureModule,
     SharedCostLibraryFeatureModule,
-    TwineuiFormulaEngineFeatureModule,
+    SharedFormulaEngineFeatureModule,
     SharedCostLibraryDataAccessModule,
     SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,

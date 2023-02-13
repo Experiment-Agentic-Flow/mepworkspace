@@ -36,7 +36,7 @@ export class JobConfigurationGridColumnDefinition {
       caption: "Mapped To",
       dataField: 'mappedTo',
       name: 'mappedTo',
-      minWidth: 180,
+      minWidth: 280,
       customCellTemplate : {
         templateName: 'mappedToTemplate',
         component: MappedToCellTemplateComponent
@@ -51,7 +51,7 @@ export class JobConfigurationGridColumnDefinition {
       caption: "Business Rule",
       dataField: 'businessRule',
       name: 'businessRule',
-      minWidth: 90,
+      minWidth: 280,
       customCellTemplate : {
         templateName: 'businessRulesTemplate',
         component: BusinessRulesCellTemplateComponent
