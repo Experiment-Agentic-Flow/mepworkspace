@@ -47,8 +47,7 @@ describe('LibraryTakeoffEffects', () => {
           expectedProvider,
           { providerKey: 'other-provider', getContentDetails: () => undefined },
         ] as any);
-        
-        
+
         actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
         const effect = TestBed.inject(LibraryTakeoffEffects);
         effect.loadDetails$.subscribe();
@@ -71,6 +70,7 @@ describe('LibraryTakeoffEffects', () => {
           itemDescription: 'desc',
           itemId: 'item-id-1',
           itemType: 'item-type',
+          measureType: 'count',
           manufacturerName: 'manu',
         };
         spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
@@ -92,6 +92,7 @@ describe('LibraryTakeoffEffects', () => {
                 description: 'desc',
                 itemId: 'item-id-1',
                 itemType: 'item-type',
+                measureType: 'count',
                 manufacturer: 'manu',
               },
             }),
@@ -107,7 +108,7 @@ describe('LibraryTakeoffEffects', () => {
 
         const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
         mockStateService.contentProviders$ = of([provider] as any);
-        
+
         actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
         const effect = TestBed.inject(LibraryTakeoffEffects);
 
@@ -122,13 +123,13 @@ describe('LibraryTakeoffEffects', () => {
       it('should dispatch the sizes loaded action containing the single size specified', () => {
         const itemDetails = {
           size: 'size-a',
-          availableSizes: undefined
+          availableSizes: undefined,
         };
         spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
 
         const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
         mockStateService.contentProviders$ = of([provider] as any);
-        
+
         actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
         const effect = TestBed.inject(LibraryTakeoffEffects);
 
