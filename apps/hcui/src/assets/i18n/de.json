@@ -296,7 +296,9 @@
     "drawingExportError": "Die Zeichnung konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.",
     "drawingExportSuccess": "Die Zeichnung wurde erfolgreich heruntergeladen.",
     "saveDrawingOverlaySuccess": "Überlagerung wurde erfolgreich gespeichert",
-    "saveDrawingOverlayError": "Überlagerung wurde nicht gespeichert"
+    "saveDrawingOverlayError": "Überlagerung wurde nicht gespeichert",
+    "deleteDrawingOverlaySuccess": "Überlagerung wurde erfolgreich gelöscht",
+    "deleteDrawingOverlayError": "Überlagerung wurde nicht gelöscht"
   },
   "settingsMenu": {
     "picklistManagement": "Artikelverwaltung",
