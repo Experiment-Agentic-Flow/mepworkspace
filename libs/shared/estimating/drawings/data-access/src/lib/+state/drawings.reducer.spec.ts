@@ -64,6 +64,7 @@ import {
   SaveDrawingOverlaySuccess,
   GetDrawingOverlaysSuccess,
   GetDrawingOverlaysError,
+  DeleteDrawingOverlaySuccess,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -1373,20 +1374,17 @@ describe('Drawings Reducer', () => {
 
   describe('SaveDrawingOverlaySuccess', () => {
     it('should add item to drawingOverlayList in state', () => {
-      const action = new SaveDrawingOverlaySuccess({name: "Test"} as DrawingOverlay);
+      const action = new SaveDrawingOverlaySuccess({ name: 'Test' } as DrawingOverlay);
       const state: DrawingsState = <DrawingsState>{ drawingOverlayList: [] };
       const result: DrawingsState = drawingsReducer(state, action);
 
-      expect(result.drawingOverlayList).toEqual([{name: "Test"} as DrawingOverlay]);
+      expect(result.drawingOverlayList).toEqual([{ name: 'Test' } as DrawingOverlay]);
     });
   });
 
   describe('GetDrawingOverlaysSuccess', () => {
     it('should populate drawingOverlayList in state', () => {
-      const mockOverlays = [
-        { name: 'fake' } as DrawingOverlay,
-        { name: 'fake-2' } as DrawingOverlay
-      ]
+      const mockOverlays = [{ name: 'fake' } as DrawingOverlay, { name: 'fake-2' } as DrawingOverlay];
 
       const action = new GetDrawingOverlaysSuccess(mockOverlays);
       const state: DrawingsState = <DrawingsState>{ drawingOverlayList: [] };
@@ -1397,18 +1395,29 @@ describe('Drawings Reducer', () => {
   });
 
   describe('GetDrawingOverlaysError', () => {
-    it('should clear the drawingOverlayList in state', () => {     
-      const action = new GetDrawingOverlaysError("");
-      const state: DrawingsState = <DrawingsState>{ drawingOverlayList: [
-        { name: 'fake' } as DrawingOverlay,
-        { name: 'fake-2' } as DrawingOverlay
-      ]
-    };
+    it('should clear the drawingOverlayList in state', () => {
+      const action = new GetDrawingOverlaysError('');
+      const state: DrawingsState = <DrawingsState>{
+        drawingOverlayList: [{ name: 'fake' } as DrawingOverlay, { name: 'fake-2' } as DrawingOverlay],
+      };
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingOverlayList).toEqual([]);
     });
   });
+
+  describe('DeleteDrawingOverlaySuccess', () => {
+    it('should remove the deleted overlay from state', () => {
+      const action = new DeleteDrawingOverlaySuccess('456');
+      const state: DrawingsState = <DrawingsState>{
+        drawingOverlayList: [
+          { id: "123", name: 'fake' } as DrawingOverlay, 
+          { id: "456", name: 'fake-2' } as DrawingOverlay
+        ],
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingOverlayList).toEqual([<any> { id: "123", name: 'fake' }]);
+    });
+  });
 });
-
-
