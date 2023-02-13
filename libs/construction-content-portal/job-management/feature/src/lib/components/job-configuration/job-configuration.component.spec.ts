@@ -137,6 +137,12 @@ describe('JobConfigurationComponent', () => {
       })
       expect(count).toEqual(2);
     });
-  })
+  });
+
+  it('Close job config dailog', () => {
+    spyOn(component, 'onJobConfigDialogClose').and.callThrough();
+    component.onJobConfigDialogClose();
+    expect(component.onJobConfigDialogClose).toHaveBeenCalled();
+  });
 
 });
