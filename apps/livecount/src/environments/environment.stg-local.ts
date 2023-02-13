@@ -7,7 +7,8 @@ export const environment: IEnvironment = {
   applicationId: 'livecount-next',
   production: false,
   productId: '77a8fe40-dd4b-4c02-b800-2deae40086f5',
-  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
+  tpaasUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',
   consumerKey: '09c63cf8-8f33-412c-96db-b0846bec5989',
@@ -59,10 +60,8 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: true,
     lengthTool: true,
-    styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false,
     autoCountTool: false,
     areaTool: true,
     mergeSplit: true,
@@ -91,5 +90,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
-  viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view'
+  viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
 };
