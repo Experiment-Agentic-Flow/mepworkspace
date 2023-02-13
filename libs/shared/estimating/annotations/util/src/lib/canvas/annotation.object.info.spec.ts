@@ -325,7 +325,7 @@ describe('AnnotationObjectInfo', () => {
   describe('haveMultipageLink', () => {
     [undefined, null, 'abc123'].forEach((objects) => {
       it(`should return false if value for objects is ${objects}`, () => {
-        const result = AnnotationObjectInfo.haveMultipageLink(objects);
+        const result = annotationObjectInfo.haveMultipageLink(objects);
         expect(result).toBe(false);
       });
     });
@@ -339,7 +339,7 @@ describe('AnnotationObjectInfo', () => {
       it(`should return false if the objects contain missing or incorrect values such as: ${JSON.stringify(
         object
       )}`, () => {
-        const result = AnnotationObjectInfo.haveMultipageLink([object]);
+        const result = annotationObjectInfo.haveMultipageLink([object]);
         expect(result).toBe(false);
       });
     });
@@ -349,7 +349,7 @@ describe('AnnotationObjectInfo', () => {
         { multiDrawingLink: { linkRevisionId: 'id1' } },
         { multiDrawingLink: { linkRevisionId: 'PENDING' } },
       ];
-      const result = AnnotationObjectInfo.haveMultipageLink(arg);
+      const result = annotationObjectInfo.haveMultipageLink(arg);
       expect(result).toBe(true);
     });
   });
@@ -357,7 +357,7 @@ describe('AnnotationObjectInfo', () => {
   describe('supportSplit', () => {
     [undefined, {}, { id: 'foo42', groupType: undefined }].forEach((clickedObject) => {
       it(`should return false if the clicked object is missing data such as: ${JSON.stringify(clickedObject)}`, () => {
-        const result = AnnotationObjectInfo.supportSplit(clickedObject, [], []);
+        const result = annotationObjectInfo.supportSplit(clickedObject, [], []);
         expect(result).toBe(false);
       });
     });
@@ -365,18 +365,18 @@ describe('AnnotationObjectInfo', () => {
     [undefined, null, 'abc123'].forEach((group) => {
       it(`should return false if the clicked object is valid but the group of objects is ${group}`, () => {
         const clickedObject = { id: 'foo42', groupType: 'connectedLine' };
-        const result = AnnotationObjectInfo.supportSplit(clickedObject, group, []);
+        const result = annotationObjectInfo.supportSplit(clickedObject, group, []);
         expect(result).toBe(false);
       });
     });
 
     it(`should return false if there is a multipage link`, () => {
       spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-      const multiSpy = spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(true);
+      const multiSpy = spyOn(annotationObjectInfo, 'haveMultipageLink').and.returnValue(true);
       const clickedObject = { id: 'foo42', groupType: 'connectedLine' };
       const group = [{ id: 'group1', groupType: 'connectedLine' }];
 
-      const result = AnnotationObjectInfo.supportSplit(clickedObject, group, []);
+      const result = annotationObjectInfo.supportSplit(clickedObject, group, []);
 
       expect(result).toBe(false);
       expect(multiSpy).toHaveBeenCalledWith(group);
@@ -386,10 +386,10 @@ describe('AnnotationObjectInfo', () => {
       [undefined, null, 'abc123'].forEach((selectedObjects) => {
         it(`should return false when the selected objects (sub group) is ${selectedObjects}`, () => {
           spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-          spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
+          spyOn(annotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
           const clickedObject = { id: 'foo42', groupType: 'pointGroup' };
 
-          const result = AnnotationObjectInfo.supportSplit(clickedObject, [], selectedObjects);
+          const result = annotationObjectInfo.supportSplit(clickedObject, [], selectedObjects);
 
           expect(result).toBe(false);
         });
@@ -398,7 +398,7 @@ describe('AnnotationObjectInfo', () => {
       ['pointGroup', 'searchResults'].forEach((type) => {
         it(`should return false when splitting ${type} and all points in group are selected`, () => {
           spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-          spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
+          spyOn(annotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
           const clickedObject = { id: 'foo42', groupType: type };
           const selectedObjects = [
             { id: 'foo42', groupType: type },
@@ -409,7 +409,7 @@ describe('AnnotationObjectInfo', () => {
             { id: 'bar43', groupType: type },
           ];
 
-          const result = AnnotationObjectInfo.supportSplit(clickedObject, group, selectedObjects);
+          const result = annotationObjectInfo.supportSplit(clickedObject, group, selectedObjects);
 
           expect(result).toBe(false);
         });
@@ -418,7 +418,7 @@ describe('AnnotationObjectInfo', () => {
       ['pointGroup', 'searchResults'].forEach((type) => {
         it(`should return true when splitting ${type} and NOT all points in group are selected`, () => {
           spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-          spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
+          spyOn(annotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
           const clickedObject = { id: 'foo42', groupType: type };
           const selectedObjects = [{ id: 'foo42', groupType: type }];
           const group = [
@@ -426,7 +426,7 @@ describe('AnnotationObjectInfo', () => {
             { id: 'bar43', groupType: type },
           ];
 
-          const result = AnnotationObjectInfo.supportSplit(clickedObject, group, selectedObjects);
+          const result = annotationObjectInfo.supportSplit(clickedObject, group, selectedObjects);
 
           expect(result).toBe(true);
         });
@@ -440,7 +440,7 @@ describe('AnnotationObjectInfo', () => {
       ].forEach(({ position, objId }) => {
         it(`should return false if splitting on ${position} point in line`, () => {
           spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-          spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
+          spyOn(annotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
 
           const clickedObject = { id: objId, groupType: 'connectedLine', type: 'circle' };
           const selectedObjects = [clickedObject];
@@ -453,7 +453,7 @@ describe('AnnotationObjectInfo', () => {
             { id: 'e5', groupType: 'connectedLine', type: 'circle' },
           ];
 
-          const result = AnnotationObjectInfo.supportSplit(clickedObject, group, selectedObjects);
+          const result = annotationObjectInfo.supportSplit(clickedObject, group, selectedObjects);
 
           expect(result).toBe(false);
         });
@@ -467,7 +467,7 @@ describe('AnnotationObjectInfo', () => {
       ].forEach(({ description, objType, objId, isIsometric }) => {
         it(`should return ${!isIsometric} if splitting on ${description} and isIsometric is ${isIsometric}`, () => {
           spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-          spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
+          spyOn(annotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
 
           const clickedObject = { id: objId, groupType: 'connectedLine', type: objType, isIsometric: isIsometric };
           const selectedObjects = [clickedObject];
@@ -482,7 +482,7 @@ describe('AnnotationObjectInfo', () => {
             { id: 'g7', groupType: 'connectedLine', type: 'circle', isIsometric: true },
           ];
 
-          const result = AnnotationObjectInfo.supportSplit(clickedObject, group, selectedObjects);
+          const result = annotationObjectInfo.supportSplit(clickedObject, group, selectedObjects);
 
           expect(result).toBe(!isIsometric);
         });
@@ -492,7 +492,7 @@ describe('AnnotationObjectInfo', () => {
     describe('clicked object has unknown group type', () => {
       it(`should return false`, () => {
         spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-        spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
+        spyOn(annotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
         const clickedObject = { id: 'foo42', groupType: 'mahnahmahnah' };
         const selectedObjects = [{ id: 'foo42', groupType: 'mahnahmahnah' }];
         const group = [
@@ -500,7 +500,7 @@ describe('AnnotationObjectInfo', () => {
           { id: 'bar43', groupType: 'mahnahmahnah' },
         ];
 
-        const result = AnnotationObjectInfo.supportSplit(clickedObject, group, selectedObjects);
+        const result = annotationObjectInfo.supportSplit(clickedObject, group, selectedObjects);
 
         expect(result).toBe(false);
       });
@@ -509,26 +509,26 @@ describe('AnnotationObjectInfo', () => {
 
   describe('supportMerge', () => {
     it('should return false if input is not an array', () => {
-      const result = AnnotationObjectInfo.supportMerge({});
+      const result = annotationObjectInfo.supportMerge({});
       expect(result).toEqual(false);
     });
 
     it('should return false if input is an empty array', () => {
-      const result = AnnotationObjectInfo.supportMerge([]);
+      const result = annotationObjectInfo.supportMerge([]);
       expect(result).toEqual(false);
     });
 
     it('should return false if valid group input and haveMultipageLink returns true', () => {
       spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-      spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(true);
-      const result = AnnotationObjectInfo.supportMerge([{}]);
+      spyOn(annotationObjectInfo, 'haveMultipageLink').and.returnValue(true);
+      const result = annotationObjectInfo.supportMerge([{}]);
       expect(result).toEqual(false);
     });
 
     it('should return false if valid group input but an object with incorrect group type exists', () => {
       spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-      spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
-      const result = AnnotationObjectInfo.supportMerge([
+      spyOn(annotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
+      const result = annotationObjectInfo.supportMerge([
         { groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace },
         { groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
         { groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
@@ -538,8 +538,8 @@ describe('AnnotationObjectInfo', () => {
 
     it('should return true if valid group input and only objects with valid group types exist', () => {
       spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-      spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
-      const result = AnnotationObjectInfo.supportMerge([
+      spyOn(annotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
+      const result = annotationObjectInfo.supportMerge([
         { groupType: AnnotationsConstants.GROUP_TYPE.searchResults },
         { groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
         { groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
@@ -593,14 +593,16 @@ describe('AnnotationObjectInfo', () => {
 
   describe('haveMultipageLink', () => {
     [
-      { expected: true, multiLink: { linkRevisionId: "LinkRevisionId" } },
-      { expected: false, multiLink: { linkRevisionId: "PENDING" } },
+      { expected: true, multiLink: { linkRevisionId: 'LinkRevisionId' } },
+      { expected: false, multiLink: { linkRevisionId: 'PENDING' } },
       { expected: false, multiLink: null },
       { expected: false, multiLink: undefined },
     ].forEach((testCase) => {
-      it(`should return ${testCase.expected} when multiLink property is ${testCase.multiLink ? 'set': testCase.multiLink}`, () => {
+      it(`should return ${testCase.expected} when multiLink property is ${
+        testCase.multiLink ? 'set' : testCase.multiLink
+      }`, () => {
         const testArray = [<any>{ multiDrawingLink: testCase.multiLink }];
-        const result = AnnotationObjectInfo.haveMultipageLink(testArray);
+        const result = annotationObjectInfo.haveMultipageLink(testArray);
 
         expect(result).toBe(testCase.expected);
       });
@@ -608,7 +610,7 @@ describe('AnnotationObjectInfo', () => {
 
     [null, undefined].forEach((value) =>
       it(`should return false when annotation array is null or undefined`, () => {
-        const result = AnnotationObjectInfo.haveMultipageLink(value);
+        const result = annotationObjectInfo.haveMultipageLink(value);
 
         expect(result).toBe(false);
       })
@@ -624,12 +626,59 @@ describe('AnnotationObjectInfo', () => {
     ].forEach((testCase) => {
       it(`should return ${testCase.expected} when isMultiPageValue is ${testCase.isMultiPageValue} and hasMultiPageLink is ${testCase.hasMultiPageLink}`, () => {
         const testObject = <any>{};
-        spyOn(annotationObjectInfo,'isMultiPageRun').and.returnValue(testCase.isMultiPageValue);
-        spyOn(AnnotationObjectInfo,'haveMultipageLink').and.returnValue(testCase.hasMultiPageLink);
+        spyOn(annotationObjectInfo, 'isMultiPageRun').and.returnValue(testCase.isMultiPageValue);
+        spyOn(annotationObjectInfo, 'haveMultipageLink').and.returnValue(testCase.hasMultiPageLink);
         const result = annotationObjectInfo.isValidMultiPageRun(testObject);
 
         expect(result).toBe(testCase.expected);
       });
+    });
+  });
+
+  describe('supportIncludeInCount', () => {
+    [
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.searchResults },
+
+      { expected: false, groupType: null },
+      { expected: false, groupType: undefined },
+      { expected: false, groupType: '' },
+      { expected: false, groupType: 'nothing' },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.areaAnnotation },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.highlighter },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.linkedView },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.rectangle },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace },
+    ].forEach((testCase) =>
+      it(`should return ${testCase.expected} for object's group type: ${testCase.groupType}`, () => {
+        const object = { groupType: testCase.groupType } as Annotation;
+
+        const result = annotationObjectInfo.supportIncludeInCount(object);
+
+        expect(result).toBe(testCase.expected);
+      })
+    );
+
+    it('should return false if object is null', () => {
+      const result = annotationObjectInfo.supportIncludeInCount(null);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if object type is line', () => {
+      const object = {
+        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        type: AnnotationsConstants.TYPE.line,
+      } as Annotation;
+
+      const result = annotationObjectInfo.supportIncludeInCount(object);
+
+      expect(result).toBe(false);
     });
   });
 });

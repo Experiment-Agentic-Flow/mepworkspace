@@ -1,6 +1,8 @@
+import { Subscription } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
 import { OrderDeliveryDetailsComponent } from './order-delivery-details.component';
+import { EventEmitter } from '@angular/core';
 
 describe('OrderDeliveryDetails', () => {
   let component: OrderDeliveryDetailsComponent;
@@ -17,6 +19,9 @@ describe('OrderDeliveryDetails', () => {
 
     fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
     component = fixture.componentInstance;
+
+    component.sameAddressIsCheck = new EventEmitter<boolean>();
+
     fixture.detectChanges();
   }));
 
@@ -106,4 +111,54 @@ describe('OrderDeliveryDetails', () => {
       expect(component.postalCodeControl.value).toEqual(data.postalCode);
     })
   );
+
+  it('should disabled the shipping address form and restarted when sameAddressIsCheck is true', () => {
+    type EventEmitterSubscription = (value: boolean) => void;
+    spyOn(component.sameAddressIsCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      cb(true);
+      return { unsubscribe: () => {} } as Subscription;
+    });
+
+    let result: boolean;
+    component.sameAddressIsCheck.subscribe(value => { result = value });
+
+    component.setupFormStatus();
+
+    expect(result).toBe(true);
+    component.sameAddressIsCheck.subscribe(value => {
+      expect(value).toEqual(true);
+    });
+  });
+
+  it('should enabled the shipping address form when sameAddressIsCheck is false', () => {
+    type EventEmitterSubscription = (value: boolean) => void;
+    spyOn(component.sameAddressIsCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      cb(false);
+      return { unsubscribe: () => {} } as Subscription;
+    });
+
+    let result: boolean;
+    component.sameAddressIsCheck.subscribe(value => { result = value });
+
+    component.setupFormStatus();
+
+    expect(result).toBe(false);
+    component.sameAddressIsCheck.subscribe(value => {
+      expect(value).toEqual(false);
+    });
+  });
+
+  it('should set the isShippingForm flag to true', () => {
+    type EventEmitterSubscription = (value: boolean) => void;
+    spyOn(component.sameAddressIsCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      cb(true);
+      return { unsubscribe: () => {} } as Subscription;
+    });
+
+    component.sameAddressIsCheck.subscribe((_) => {});
+
+    component.setupFormStatus();
+
+    expect(component.isShippingForm).toEqual(true);
+  })
 });

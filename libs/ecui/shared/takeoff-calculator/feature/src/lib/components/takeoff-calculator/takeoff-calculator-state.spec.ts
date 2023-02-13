@@ -6,7 +6,7 @@ import {
     FormulaEngineVariableValue,
     EvaluatedFormulaResult,
     FormulaEngineErrorReturn
-} from '@hcworkspace/ecui/formula-engine/data-access';
+} from '@hcworkspace/ecui/shared/formula-engine/data-access';
 
 enum MockEngineModes { noResult, FirstIsUndef, FirstHasError, Ok, ThrowEx }
 

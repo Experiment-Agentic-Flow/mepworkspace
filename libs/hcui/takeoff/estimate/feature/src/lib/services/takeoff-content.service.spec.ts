@@ -30,6 +30,22 @@ describe('TakeoffContentService', () => {
   });
 
   describe('prepareContentForTakeoff', () => {
+    it('should lookup details for Topaz NA Electrical items from the Topaz Component provider', () => {
+      const stateService = TestBed.inject(StateService);
+      const expectedProvider = {
+        providerKey: Catalog.TopazComponent,
+        getContentDetails: jasmine.createSpy().and.returnValue(of({})),
+      };
+      stateService.contentProviders$ = of(<any>[
+        expectedProvider,
+        { providerKey: 'provider-b', getContentDetails: jasmine.createSpy().and.returnValue(of({})) },
+      ]);
+      const subject = TestBed.inject(TakeoffContentService);
+      subject.prepareContentForTakeoff('item-id', Catalog.TopazNaElectrical);
+
+      expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id');
+    });
+
     it('should lookup item details for the specified item from the correct provider', () => {
       const stateService = TestBed.inject(StateService);
       const expectedProvider = {
