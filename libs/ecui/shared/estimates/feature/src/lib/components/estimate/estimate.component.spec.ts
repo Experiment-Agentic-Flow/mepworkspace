@@ -186,6 +186,9 @@ export async function estCompBeforeEachAsync() {
     getUnits: () => {
       return of([]);
     },
+    doUnitConversion: () => {
+      return 0;
+    }
   };
   const navigationFacadeStub = {
     setIsSidebarExpanded() {},
@@ -654,7 +657,11 @@ describe('EstimateComponent', () => {
     component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
 
     const resultValue = 11;
+    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(resultValue);
+
     component.onAddOrSubtract(resultValue, false);
+
+    expect(doUnitConversionSpy).toHaveBeenCalledWith(resultValue, component.takeoffCalculator.takeoffCalculatorState.result.unit, item.takeoffUnit);
     expect(component.takeoffCalculator.takeoffCalculatorState.result.value).toBe(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
   });
@@ -1098,7 +1105,7 @@ describe('EstimateComponent', () => {
     // Dbl click 1st WBS cell
     component.gridCellDblClicked({ event: undefined, rowIndex: 0, columnIndex: 0 });
     component.openChooseBox(0, 99, undefined);
-    component.doUnitConversion(1, 'm', 'ft');
+    component.unitRepository.doUnitConversion(1, 'm', 'ft');
     component.chooserClose();
   });
 
