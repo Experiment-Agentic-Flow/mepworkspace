@@ -4,7 +4,8 @@
       <div class="form-group fx-flex-50">
         <label class="theme-input-label">{{t('country')}}</label>
           <dx-select-box
-            [elementAttr]="{id: isShippingForm ? 'shipping-country' : 'billing-country'}"
+            [elementAttr]="{id: isShippingForm ? 'dropDown-shipping-country' : 'dropDown-billing-country'}"
+            [inputAttr]="{id: isShippingForm ? 'input-shipping-country' : 'input-billing-country'}"
             [placeholder]="t('countryPlaceholder')"
             formControlName="country"
             ngDefaultControl>
@@ -52,7 +53,8 @@
             <div class="form-group">
               <label class="theme-input-label">{{ t('state') }}</label>
                 <dx-select-box
-                  [elementAttr]="{id: isShippingForm ? 'shipping-state' : 'billing-state'}"
+                  [elementAttr]="{id: isShippingForm ? 'dropDown-shipping-state' : 'dropDown-billing-state'}"
+                  [inputAttr]="{id: isShippingForm ? 'input-shipping-state' : 'input-billing-state'}"
                   [placeholder]="t('statePlaceholder')"
                   formControlName="state"
                   ngDefaultControl>
