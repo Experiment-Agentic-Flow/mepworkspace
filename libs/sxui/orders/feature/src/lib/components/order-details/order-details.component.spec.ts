@@ -1368,7 +1368,7 @@ describe('OrderDetailsComponent', () => {
       });
 
       it('should disable required date input', () => {
-        const requiredDate = fixture.debugElement.query(By.css(`#requiredDate`)).injector.get(DxDateBoxComponent);
+        const requiredDate = fixture.debugElement.query(By.css(`#required-by-date`)).injector.get(DxDateBoxComponent);
         expect(requiredDate.disabled).toBeTruthy();
       });
 
@@ -1418,7 +1418,7 @@ describe('OrderDetailsComponent', () => {
       });
 
       it('should disable required date input', () => {
-        const requiredDate = fixture.debugElement.query(By.css(`#requiredDate`)).injector.get(DxDateBoxComponent);
+        const requiredDate = fixture.debugElement.query(By.css(`#required-by-date`)).injector.get(DxDateBoxComponent);
         expect(requiredDate.disabled).toBeTruthy();
       });
 

@@ -12,7 +12,7 @@ import { StoreModule } from '@ngrx/store';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { EMPTY, of, throwError } from 'rxjs';
 import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/assemblyformula-repository.spec';
-import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
+import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { CanvasLink, RepositoryByKey } from '@hcworkspace/ecui/utils-common';

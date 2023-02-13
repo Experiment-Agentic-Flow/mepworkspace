@@ -5,10 +5,10 @@ import { FormulaEngineConfig } from './config/formula-engine.config';
 @NgModule({
   imports: [CommonModule]
 })
-export class TwineuiFormulaEngineDataAccessModule {
-  static forRoot(config: FormulaEngineConfig): ModuleWithProviders<TwineuiFormulaEngineDataAccessModule> {
+export class SharedFormulaEngineDataAccessModule {
+  static forRoot(config: FormulaEngineConfig): ModuleWithProviders<SharedFormulaEngineDataAccessModule> {
     return {
-      ngModule: TwineuiFormulaEngineDataAccessModule,
+      ngModule: SharedFormulaEngineDataAccessModule,
       providers: [{ provide: FormulaEngineConfig, useValue: config }]
     };
   }
