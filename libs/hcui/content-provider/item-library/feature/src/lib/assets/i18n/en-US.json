@@ -1,0 +1,16 @@
+{
+  "columns": {
+    "catalogNumber": "Catalog Number",
+    "description": "Item Description",
+    "itemType": "Item Type",
+    "labor": "Labor (Hours)",
+    "laborQuantity": "Labor Unit",
+    "manufacturer": "Manufacturer",
+    "material": "Material",
+    "price": "Price",
+    "priceLaborUnit": "Price / Labor Unit",
+    "priceQuantity": "Price Unit",
+    "sizeString": "Size"
+  },
+  "providerName": "Item Library"
+}
