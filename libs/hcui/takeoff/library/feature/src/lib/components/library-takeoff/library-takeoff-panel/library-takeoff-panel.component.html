@@ -1,0 +1,12 @@
+<mep-takeoff-panel
+  id="libraryTakeoffPanel"
+  [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
+  [panelHeight]="panelHeight"
+  [panelTopPosition]="panelTopPosition"
+  [showBusy]="activeTakeoff && !(isTakeoffLoaded$ | async)"
+>
+  <div *mepFormTemplate="let form of 'details'">
+    <mep-item-description [description]="description"></mep-item-description>
+    <mep-item-catalog-number [catalogNumber]="catalogNumber"></mep-item-catalog-number>
+  </div>
+</mep-takeoff-panel>

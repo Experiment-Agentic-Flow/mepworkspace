@@ -11,6 +11,7 @@ describe('TakeoffMeasureFacade', () => {
     activeTakeoff: undefined,
     isTakeoffQuantityReadOnly: false,
     isTakeoffPanelOpen: false,
+    isLoaded: false,
   };
 
   let store: MockStore<SharedTakeoffPartialState>;
