@@ -43,6 +43,7 @@ describe('LibraryTakeoffEffects', () => {
         itemDescription: 'desc',
         itemId: 'item-id-1',
         itemType: 'item-type',
+        measureType: 'count',
         manufacturerName: 'manu',
       };
       const getContentDetailsSpy = spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
@@ -61,6 +62,7 @@ describe('LibraryTakeoffEffects', () => {
             description: 'desc',
             itemId: 'item-id-1',
             itemType: 'item-type',
+            measureType: 'count',
             manufacturer: 'manu',
           },
         })
