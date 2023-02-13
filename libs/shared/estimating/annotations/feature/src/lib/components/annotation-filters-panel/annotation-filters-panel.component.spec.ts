@@ -1,24 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationBaseFilter, AnnotationFilterState } from '@hcworkspace/shared/estimating/annotations/model';
-import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { AnnotationFiltersService } from '../../services/annotation-filters.service';
 
-import { AnnotationFiltersPanelComponent } from './annotation-filters-panel.component';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationFiltersPanelComponent } from './annotation-filters-panel.component';
 
 describe('AnnotationFiltersPanelComponent', () => {
   let component: AnnotationFiltersPanelComponent;
   let fixture: ComponentFixture<AnnotationFiltersPanelComponent>;
   let annotationFiltersService: AnnotationFiltersService;
   let annotationsFacade: AnnotationsFacade;
-
-  const stateServiceStub = <any>{
-    featureLayers$: of(true),
-  };
 
   beforeEach(async () => {
     annotationFiltersService = MockService(AnnotationFiltersService);
@@ -34,7 +29,6 @@ describe('AnnotationFiltersPanelComponent', () => {
       declarations: [AnnotationFiltersPanelComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AnnotationFiltersService, useFactory: () => annotationFiltersService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
       ],
@@ -49,20 +43,6 @@ describe('AnnotationFiltersPanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  describe('constructor', () => {
-    [true, false].forEach((value) =>
-      it(`should set isLayersEnabled to ${value} from stateService's featureLayers`, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureLayers$ = of(value);
-        fixture = TestBed.createComponent(AnnotationFiltersPanelComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        expect(component.isLayersEnabled).toBe(value);
-      })
-    );
   });
 
   describe('onCheckboxChange', () => {
@@ -98,7 +78,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           isDisabled: true,
         };
 
-        component.toggleEstimationFilters({value: toggleValue});
+        component.toggleEstimationFilters({ value: toggleValue });
 
         expect(annotationsFacade.toggleEstimatingFilters).toHaveBeenCalledOnceWith(toggleValue);
         expect(annotationFiltersService.updateAnnotationBaseFilters).toHaveBeenCalledWith({

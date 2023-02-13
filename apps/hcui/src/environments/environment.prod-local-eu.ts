@@ -1,7 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
-import { IEnvironment } from './ienvironment';
 import { environment as prodEuEnvironment } from './environment.prod-eu';
+import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   ...prodEuEnvironment,
@@ -45,10 +45,8 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false,
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,

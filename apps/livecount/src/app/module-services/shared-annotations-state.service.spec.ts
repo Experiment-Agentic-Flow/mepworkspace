@@ -283,28 +283,6 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
-  describe('featureLayers$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Layers: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.featureLayers$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('featureStyles$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Styles: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.featureStyles$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('featureSaveOverlays$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -361,7 +339,7 @@ describe('SharedAnnotationStateService', () => {
       stylesFacadeStub.activeStyle$ = of(style);
 
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: true } as FeatureToggleData);
+      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
 
       const sharedAnnotationStateService = TestBed.inject(SharedAnnotationStateService);
 
@@ -432,7 +410,7 @@ describe('SharedAnnotationStateService', () => {
       stylesFacadeStub.activeStyle$ = of(style);
 
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: false } as FeatureToggleData);
+      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
 
       const sharedAnnotationStateService = TestBed.inject(SharedAnnotationStateService);
 
@@ -455,7 +433,7 @@ describe('SharedAnnotationStateService', () => {
         pointText: 'text1',
         opacity: 1,
         symbolPointId: 'id1',
-        layerId: 'default',
+        layerId: 'layerId-1',
       });
     });
   });
