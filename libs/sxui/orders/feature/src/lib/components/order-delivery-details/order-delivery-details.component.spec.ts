@@ -19,6 +19,9 @@ describe('OrderDeliveryDetails', () => {
 
     fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
     component = fixture.componentInstance;
+
+    component.sameAddressIsCheck = new EventEmitter<boolean>();
+
     fixture.detectChanges();
   }));
 
@@ -110,8 +113,6 @@ describe('OrderDeliveryDetails', () => {
   );
 
   it('should disabled the shipping address form and restarted when sameAddressIsCheck is true', () => {
-    component.sameAddressIsCheck = new EventEmitter<boolean>();
-
     type EventEmitterSubscription = (value: boolean) => void;
     spyOn(component.sameAddressIsCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
       cb(true);
@@ -130,8 +131,6 @@ describe('OrderDeliveryDetails', () => {
   });
 
   it('should enabled the shipping address form when sameAddressIsCheck is false', () => {
-    component.sameAddressIsCheck = new EventEmitter<boolean>();
-
     type EventEmitterSubscription = (value: boolean) => void;
     spyOn(component.sameAddressIsCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
       cb(false);
@@ -148,4 +147,18 @@ describe('OrderDeliveryDetails', () => {
       expect(value).toEqual(false);
     });
   });
+
+  it('should set the isShippingForm flag to true', () => {
+    type EventEmitterSubscription = (value: boolean) => void;
+    spyOn(component.sameAddressIsCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      cb(true);
+      return { unsubscribe: () => {} } as Subscription;
+    });
+
+    component.sameAddressIsCheck.subscribe((_) => {});
+
+    component.setupFormStatus();
+
+    expect(component.isShippingForm).toEqual(true);
+  })
 });
