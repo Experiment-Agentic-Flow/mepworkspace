@@ -1,5 +1,8 @@
 {
   "takeoffItemDescription": {
     "itemDescription": "Description de l'article"
+  },
+  "takeoffItemCatalogNumber": {
+    "catalogNumber": "Référence catalogue"
   }
 }
