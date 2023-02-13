@@ -5,7 +5,7 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function(config) {
-  const baseConfig = getBaseKarmaConfig('shared-canvas-framework-feature');
+  const baseConfig = getBaseKarmaConfig('shared/canvas-framework/feature');
   config.set({
     ...baseConfig,
     coverageReporter: {
