@@ -1,5 +1,5 @@
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -220,7 +220,7 @@ describe('Calculate', () => {
       spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -229,8 +229,10 @@ describe('Calculate', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
+        scaleX: 1,
+        scaleY: 1,
         angle: 0,
-      } as any as fabric.Image;
+      } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
@@ -238,11 +240,11 @@ describe('Calculate', () => {
       expect(result).toEqual({ x: -1859.6, y: 1508.6 });
     });
 
-    it('should calculate canvas top and left coordinates from pattern if origin is center and drawing is rotated with 90 degrees', () => {
-      spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 50, y: 60 });
+    it('should calculate canvas top and left coordinates from pattern if origin is center and image is scaled with 3', () => {
+      spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -251,8 +253,34 @@ describe('Calculate', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
+        scaleX: 3,
+        scaleY: 3,
+        angle: 0,
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
+
+      expect(result).toEqual({ x: -5891.6, y: 4388.6 });
+    });
+
+    it('should calculate canvas top and left coordinates from pattern if origin is center and drawing is rotated with 90 degrees', () => {
+      spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 50, y: 60 });
+
+      const backgroundImage = {
+        calcACoords: () => {
+          return {};
+        },
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        scaleX: 1,
+        scaleY: 1,
         angle: 90,
-      } as any as fabric.Image;
+      } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
@@ -264,7 +292,7 @@ describe('Calculate', () => {
       spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -273,6 +301,8 @@ describe('Calculate', () => {
         height: 2880,
         originX: 'left',
         originY: 'left',
+        scaleX: 1,
+        scaleY: 1,
         angle: 0,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
@@ -289,7 +319,7 @@ describe('Calculate', () => {
       spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -298,8 +328,10 @@ describe('Calculate', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
+        scaleX: 1,
+        scaleY: 1,
         angle: 0,
-      } as any as fabric.Image;
+      } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       const result = Calculate.getPatternCoordsFromCanvasCoords(10, 10);
@@ -307,11 +339,11 @@ describe('Calculate', () => {
       expect(result).toEqual({ x: 2931.25, y: 2351.5625 });
     });
 
-    it('should calculate pattern top and left coordinates form canvas coords if origin is center and drawing is rotated with 90 degrees', () => {
-      spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 50, y: 60 });
+    it('should calculate pattern top and left coordinates form canvas coords if origin is center and image is scaled with 3', () => {
+      spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -320,8 +352,34 @@ describe('Calculate', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
+        scaleX: 3,
+        scaleY: 3,
+        angle: 0,
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = Calculate.getPatternCoordsFromCanvasCoords(10, 10);
+
+      expect(result).toEqual({ x: 9231.25, y: 6851.5625 });
+    });
+
+    it('should calculate pattern top and left coordinates form canvas coords if origin is center and drawing is rotated with 90 degrees', () => {
+      spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 50, y: 60 });
+
+      const backgroundImage = {
+        calcACoords: () => {
+          return {};
+        },
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        scaleX: 1,
+        scaleY: 1,
         angle: 90,
-      } as any as fabric.Image;
+      } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       const result = Calculate.getPatternCoordsFromCanvasCoords(10, 10);
@@ -333,7 +391,7 @@ describe('Calculate', () => {
       spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -342,6 +400,8 @@ describe('Calculate', () => {
         height: 2880,
         originX: 'left',
         originY: 'left',
+        scaleX: 1,
+        scaleY: 1,
         angle: 0,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
@@ -358,13 +418,13 @@ describe('Calculate', () => {
         width: 4000,
         height: 3000,
         name: ImageName.original,
-      } as any as fabric.Image;
+      } as fabric.Image;
 
       const revisedImage = {
         width: 2000,
         height: 3000,
         name: ImageName.revised,
-      } as any as fabric.Image;
+      } as fabric.Image;
       ActiveCanvas.backgroundCanvas.add(originalImage);
       ActiveCanvas.backgroundCanvas.add(revisedImage);
 
@@ -378,13 +438,13 @@ describe('Calculate', () => {
         width: 4000,
         height: 3000,
         name: ImageName.original,
-      } as any as fabric.Image;
+      } as fabric.Image;
 
       const revisedImage = {
         width: 2000,
         height: 3000,
         name: ImageName.revised,
-      } as any as fabric.Image;
+      } as fabric.Image;
       ActiveCanvas.backgroundCanvas.add(originalImage);
       ActiveCanvas.backgroundCanvas.add(revisedImage);
 

@@ -21,7 +21,7 @@
       <div class="user-settings">
         <i class="ticons ticons-account_circle user-photo"></i>
         <div class="user-details">
-          <div class="user-name">
+          <div class="user-name" title="{{userName$ | async}}" >
             {{ userName$ | async }}
           </div>
           <div class="company-name">

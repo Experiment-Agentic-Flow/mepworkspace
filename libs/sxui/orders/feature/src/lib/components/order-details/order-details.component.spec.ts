@@ -48,6 +48,7 @@ describe('OrderDetailsComponent', () => {
     const stateServiceStub = MockService(StateService, {
       selectedProject$: of({} as ProjectResponse),
       isSendToERPEnabled$: EMPTY,
+      isDigitalOrdersEnabled$: EMPTY
     });
 
     TestBed.configureTestingModule({
@@ -571,7 +572,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Draft,
@@ -583,7 +584,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Draft,
@@ -595,7 +596,7 @@ describe('OrderDetailsComponent', () => {
       billingAddress: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -607,7 +608,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -619,7 +620,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -631,7 +632,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -643,7 +644,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -655,7 +656,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -667,7 +668,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Declined,
@@ -679,7 +680,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Declined,
@@ -691,7 +692,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Declined,
@@ -703,7 +704,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Declined,
@@ -715,7 +716,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Declined,
@@ -727,7 +728,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Declined,
@@ -739,7 +740,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -751,7 +752,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -763,7 +764,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -775,7 +776,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -787,7 +788,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -799,7 +800,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -811,7 +812,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
-      valid: true,
+      valid: true
     },
   ].forEach((data) =>
     it('validationChanged event should emit the correct validation status of the order details form as form values are changed', () => {
