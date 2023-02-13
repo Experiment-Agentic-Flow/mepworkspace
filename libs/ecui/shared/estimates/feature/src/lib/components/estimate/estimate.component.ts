@@ -98,7 +98,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
 import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
-import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
+import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
   AutoCompleteComponent,
   ChangeMethod,

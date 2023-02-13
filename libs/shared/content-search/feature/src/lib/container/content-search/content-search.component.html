@@ -1,10 +1,25 @@
 <div class="content-search-container">
-  <div id="content-search-view" [mepSpinner]="!isFeatureScopeAdded" mepSpinnerSize="medium" mepSpinnerPosition="centre">
-    <div id="header-container">
-      <div id="search-panel" *ngIf="showSearchPanel$ | async">
+  <div
+    class="content-search-view"
+    [mepSpinner]="!isFeatureScopeAdded"
+    mepSpinnerSize="medium"
+    mepSpinnerPosition="centre"
+  >
+    <div class="side-panel" [hidden]="isResultFilterPanelOpen$ | async">
+      <div class="search-panel" *ngIf="showSearchPanel$ | async">
         <mep-content-search-search-panel [options]="options.search"></mep-content-search-search-panel>
       </div>
-      <div id="action-panel">
+      <div class="search-filter-panel" *ngIf="showSearchFilterPanel$ | async">
+        <mep-content-search-filter-panel></mep-content-search-filter-panel>
+      </div>
+    </div>
+
+    <div class="result-filter-panel" *ngIf="isResultFilterPanelOpen$ | async">
+      <mep-content-search-result-filter-panel></mep-content-search-result-filter-panel>
+    </div>
+
+    <div class="main-panel">
+      <div class="action-panel">
         <mep-content-search-action-panel
           [options]="options.actions"
           (addItem)="onAddItem()"
@@ -12,31 +27,15 @@
         >
         </mep-content-search-action-panel>
       </div>
-    </div>
-
-    <div id="breadcrumb-container" *ngIf="showBreadcrumb$ | async">
-      <mep-content-search-breadcrumb-panel></mep-content-search-breadcrumb-panel>
-    </div>
-
-    <div id="main-container">
-      <div id="search-filter-panel" *ngIf="showSearchFilterPanel$ | async">
-        <mep-content-search-filter-panel></mep-content-search-filter-panel>
+      <div class="applied-result-filter-panel" *ngIf="showAppliedFilterPanel$ | async">
+        <mep-content-search-applied-result-filter-panel></mep-content-search-applied-result-filter-panel>
       </div>
-      <div id="results-filter-panel" *ngIf="isResultFilterPanelOpen$ | async">
-        <mep-content-search-result-filter-panel></mep-content-search-result-filter-panel>
-      </div>
-      <div id="search-results-container">
-        <div class="applied-result-filter-panel" *ngIf="showAppliedFilterPanel$ | async">
-          <mep-content-search-applied-result-filter-panel
-          ></mep-content-search-applied-result-filter-panel>
-        </div>
-        <div class="search-results-panel">
-          <mep-content-search-results-panel
-            [options]="options.searchResults"
-            (itemSelected)="onItemSelected($event)"
-            (itemRowDblClicked)="onRowDblClicked($event)"
-          ></mep-content-search-results-panel>
-        </div>
+      <div class="search-results-panel">
+        <mep-content-search-results-panel
+          [options]="options.searchResults"
+          (itemSelected)="onItemSelected($event)"
+          (itemRowDblClicked)="onRowDblClicked($event)"
+        ></mep-content-search-results-panel>
       </div>
     </div>
   </div>

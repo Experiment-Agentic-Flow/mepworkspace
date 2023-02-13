@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { CostCategory, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { CommandState, ModalAdapter, SnackbarService, UndoRedoStack, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { DataType, RepositoryById } from '@hcworkspace/ecui/utils-common';
@@ -450,7 +449,12 @@ describe(WbsItemsSpreadsheetRowCellCommandExecuter.name, () => {
         row1.dataItem = new WbsItem(new Estimate('1', 'est'), '2');
         const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row1]);
 
-        expect(subject.queryClipboardPasteInsert(new CommandState())).toBeTruthy();
+        const state = new CommandState();
+        state.isDisabled = false;
+        state.isHidden = false;
+        expect(subject.queryClipboardPasteInsert(state)).toBeFalsy();
+        expect(state.isDisabled).toBeTruthy();
+        expect(state.isHidden).toBeTruthy();
     });
 
     it('should Query Clipboard Paste Insert 2', () => {

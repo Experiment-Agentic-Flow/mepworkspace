@@ -187,4 +187,8 @@ export class DrawingsService {
   getDrawingOverlays(estimateId: string){
     return this.httpClient.get<DrawingOverlay[]>(`${this.drawingsConfig.drawingsURI}/overlay/${estimateId}`);
   }
+
+  deleteDrawingOverlay(drawingOverlayId: string) {
+    return this.httpClient.delete(`${this.drawingsConfig.drawingsURI}/overlay/${drawingOverlayId}`);
+  }
 }

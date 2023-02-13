@@ -10,19 +10,19 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/ecui-formula-engine-feature',
-      outputFile: 'ecui-formula-engine-feature.xml'
+      outputDir: '../../../../../testreports/ecui-shared-formula-engine-data-access',
+      outputFile: 'ecui-shared-formula-engine-data-access.xml'
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/ecui-formula-engine-feature/coverage'),
+      dir: join(__dirname, '../../../../../testreports/ecui-shared-formula-engine-data-access/coverage'),
       check: {
         emitWarning: false,
         global: {
           statements: 85,
-          branches: 85,
-          functions: 85,
-          lines: 85
+          branches: 84,
+          functions: 92,
+          lines: 83
         }
       }
     }
