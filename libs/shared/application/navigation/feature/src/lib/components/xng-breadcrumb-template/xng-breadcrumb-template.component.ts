@@ -12,10 +12,8 @@ export class XngBreadcrumbTemplateComponent {
   @Input() breadCrumbs: any;
 
   breadcrumbNavigateTo(url: string, parentUrl: string) {
-    if (parentUrl) {
-      this.router.navigateByUrl(parentUrl, { skipLocationChange: true }).then(() => this.router.navigate([url]));
-    } else {
-      this.router.navigate([url]);
-    }
+    parentUrl
+      ? this.router.navigateByUrl(parentUrl, { skipLocationChange: true }).then(() => this.router.navigate([url]))
+      : this.router.navigate([url]);
   }
 }
