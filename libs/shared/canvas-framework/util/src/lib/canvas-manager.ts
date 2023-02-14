@@ -420,7 +420,7 @@ export class CanvasManager {
   }
 
   teardown() {
-    this.activeCanvasService.shouldSetViewportOnCanvas(false);
+    this.activeCanvasService.toggleIsCanvasViewportSet(false);
     this.activeCanvasService.resetInitializedCanvasManager();
     this.loadedDrawingUrl.next(null);
 
@@ -548,7 +548,7 @@ export class CanvasManager {
       this.forEachCanvas((canvas) => {
         canvas.setDimensions({ width: viewport.width, height: viewport.height });
       });
-      this.activeCanvasService.shouldSetViewportOnCanvas(true);
+      this.activeCanvasService.toggleIsCanvasViewportSet(true);
     });
   }
 

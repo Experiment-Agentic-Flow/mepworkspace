@@ -1561,7 +1561,7 @@ describe('CanvasManager', () => {
     it('should reset the set viewport',()=>{
       canvasManager.teardown();
 
-      expect(activeCanvasService.shouldSetViewportOnCanvas).toHaveBeenCalledWith(false);
+      expect(activeCanvasService.toggleIsCanvasViewportSet).toHaveBeenCalledWith(false);
     })
   });
 
