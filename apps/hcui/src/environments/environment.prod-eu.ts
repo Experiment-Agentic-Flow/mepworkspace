@@ -3,6 +3,7 @@ import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -46,10 +47,8 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false,
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
@@ -147,8 +146,7 @@ export const environment: IEnvironment = {
   wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
     regionsIndustries: [
-      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
     ],
   },
   contentProcurementManagerURI: 'https://euservices.trimbleplatform.com/contentprocurementmanager',

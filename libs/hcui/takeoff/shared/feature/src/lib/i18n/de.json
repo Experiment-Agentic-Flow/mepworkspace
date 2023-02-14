@@ -13,8 +13,8 @@
     "itemIs": "Artikel ist",
     "count": "Anzahl",
     "length": "Länge",
-    "countPlaceholder": "Menge eingeben",
-    "lengthPlaceholder": "Menge eingeben",
+    "countPlaceholder": "Anzahl eingeben",
+    "lengthPlaceholder": "Länge eingeben",
     "countRequired": "Die Menge ist erforderlich",
     "lengthRequired": "Die Menge ist erforderlich"
   }

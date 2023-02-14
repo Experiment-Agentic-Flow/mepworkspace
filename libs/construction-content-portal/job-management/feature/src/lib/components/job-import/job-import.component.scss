@@ -243,7 +243,7 @@
   }
 }
 
-::ng-deep .create-job-dropdown.ng-dropdown-panel-items.scroll-host::-webkit-scrollbar {
+::ng-deep .ng-dropdown-panel-items.scroll-host::-webkit-scrollbar {
   width: 0.4em;
   display: block;
   &-track {
