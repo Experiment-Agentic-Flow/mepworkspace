@@ -131,11 +131,7 @@ export class LaborComponent implements OnInit, OnDestroy {
         // triggering a navigation event
         this._router.navigate([], {
           relativeTo: this._router.url as any,
-          queryParams: {
-            laborChild: 'directLabor',
-          },
-          queryParamsHandling: 'merge',
-          // preserve the existing query params in the route
+          fragment: 'directLabor',
           skipLocationChange: true,
           // do not trigger navigation
         });
@@ -159,10 +155,7 @@ export class LaborComponent implements OnInit, OnDestroy {
       case 'mep-indirectlabor': {
         this._router.navigate([], {
           relativeTo: this._router.url as any,
-          queryParams: {
-            laborChild: 'indirectLabor',
-          },
-          queryParamsHandling: 'merge',
+          fragment: 'indirectLabor',
           skipLocationChange: true,
         });
 
@@ -186,10 +179,7 @@ export class LaborComponent implements OnInit, OnDestroy {
       case 'mep-breakmaster': {
         this._router.navigate([], {
           relativeTo: this._router.url as any,
-          queryParams: {
-            laborChild: 'breakdownFactoring',
-          },
-          queryParamsHandling: 'merge',
+          fragment: 'breakdownFactoring',
           skipLocationChange: true,
         });
 
@@ -213,10 +203,7 @@ export class LaborComponent implements OnInit, OnDestroy {
       case 'mep-labor': {
         this._router.navigate([], {
           relativeTo: this._router.url as any,
-          queryParams: {
-            laborChild: null,
-          },
-          queryParamsHandling: 'merge',
+          fragment: null,
           skipLocationChange: true,
         });
         this.directLaborMenuVisible = true;
