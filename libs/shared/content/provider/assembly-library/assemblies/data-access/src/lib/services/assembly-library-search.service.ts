@@ -126,7 +126,7 @@ export class AssemblyLibrarySearchService {
     mappedData.pricing = <any>{
       provider: 'traser',
       list: Number(priceLaborDetail.unitPrice),
-      uom: priceLaborDetail.pricePerUnit,
+      uom: priceLaborDetail.priceUnit,
       uomQuantity: Number(priceLaborDetail.priceQuantity),
       currency: priceLaborDetail.currency,
     };
