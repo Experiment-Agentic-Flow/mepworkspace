@@ -51,8 +51,8 @@ export class ActiveCanvasService {
     return this.initializedCanvasManagerSubject.getValue();
   }
 
-  private setViewportSubject = new BehaviorSubject<boolean>(false);
-  setViewport$ = this.setViewportSubject.asObservable();
+  private canSetCanvasViewportSubject = new BehaviorSubject<boolean>(false);
+  setViewport$ = this.canSetCanvasViewportSubject.asObservable();
 
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();
@@ -170,7 +170,7 @@ export class ActiveCanvasService {
   }
 
   shouldSetViewportOnCanvas(value: boolean) {
-    this.setViewportSubject.next(value);
+    this.canSetCanvasViewportSubject.next(value);
   }
  
   setAnyAnnotationsLoaded(isLoaded: boolean) {
