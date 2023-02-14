@@ -1,5 +1,5 @@
 import { map, filter } from 'rxjs/operators';
-import { LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsSearchService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { Injectable } from '@angular/core';
 import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { TopazSearchService } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';

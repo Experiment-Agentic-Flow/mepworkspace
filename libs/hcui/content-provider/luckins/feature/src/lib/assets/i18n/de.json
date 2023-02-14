@@ -8,5 +8,8 @@
     "per": "Preis Einheit",
     "size": "Abmessung"
   },
-  "providerName": "Luckins"
+  "providers": {
+    "luckins": "Luckins",
+    "luckinsIGH": "IGH"
+  }
 }

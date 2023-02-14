@@ -8,5 +8,8 @@
     "per": "Price Unit",
     "size": "Size"
   },
-  "providerName": "Luckins"
+  "providers": {
+    "luckins": "Luckins",
+    "luckinsIGH": "IGH"
+  }
 }

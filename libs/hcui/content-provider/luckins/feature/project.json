@@ -22,6 +22,10 @@
       "outputs": ["testreports/hcui-content-provider-luckins-feature"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:hcui", "type:feature"]
 }

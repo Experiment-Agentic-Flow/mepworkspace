@@ -1,25 +1,25 @@
 {
-  "name": "hcui-content-providers-luckins-data-access",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "hcui-content-providers-luckins-data-access",
   "projectType": "library",
-  "sourceRoot": "libs/hcui/content-providers/luckins/data-access/src",
+  "sourceRoot": "libs/hcui/content-provider/luckins/data-access/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/hcui/content-providers/luckins/data-access/**/*.ts",
-          "libs/hcui/content-providers/luckins/data-access/**/*.html"
+          "libs/hcui/content-provider/luckins/data-access/**/*.ts",
+          "libs/hcui/content-provider/luckins/data-access/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
-        "main": "libs/hcui/content-providers/luckins/data-access/src/test.ts",
-        "tsConfig": "libs/hcui/content-providers/luckins/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/content-providers/luckins/data-access/karma.conf.js"
+        "main": "libs/hcui/content-provider/luckins/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/content-provider/luckins/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/content-provider/luckins/data-access/karma.conf.js"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-content-providers-luckins-data-access"]
     }

@@ -9,6 +9,8 @@ import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-p
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { combineLatest, forkJoin, Observable } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
+import { LuckinsSearchConfigFactory } from '@hcworkspace/hcui/content-provider/luckins/feature';
+import { LuckinsComponentProvider } from '@hcworkspace/hcui/content-provider/luckins/model';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +23,8 @@ export class LibraryTakeoffSearchConfigFactory {
     private licenseFacade: LicenseFacade,
     private buildingDataSearchConfigFactory: BuildingDataSearchConfigFactory,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
-    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory
+    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
+    private luckinsSearchConfigFactory: LuckinsSearchConfigFactory
   ) {}
 
   getSearchConfigs() {
@@ -37,18 +40,16 @@ export class LibraryTakeoffSearchConfigFactory {
       switchMap(([industry, isUKLicense, isCHLicense, isTopazUKEnabled]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
-          if(isTopazUKEnabled) {
-            configs.push(
-              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK)
-            );
+          if (isTopazUKEnabled) {
+            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
+          } else {
+            configs.push(this.luckinsSearchConfigFactory.getSearchConfig(LuckinsComponentProvider.Luckins));
           }
         } else if (isCHLicense) {
-          // Not yet supported
+          configs.push(this.luckinsSearchConfigFactory.getSearchConfig(LuckinsComponentProvider.LuckinsIGH));
         } else {
           if (industry === DiscriminatorIndustry.Electrical) {
-            configs.push(
-              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA)
-            );
+            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
           } else {
             configs.push(this.buildingDataSearchConfigFactory.getSearchConfig());
           }
