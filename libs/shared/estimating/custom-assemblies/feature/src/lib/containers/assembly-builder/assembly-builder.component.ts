@@ -62,6 +62,38 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       .subscribe((access3DViewer) => (this.access3DViewer = access3DViewer));
 
     this.breadCrumbs = this.setupBreadCrumb();
+
+    this.assetManager.assemblyItemsUpdated();
+
+    this.assetManager.assemblyIsSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblySaved) => {
+      this.hasUnsavedChanges = !assemblySaved;
+    });
+
+    this.assetManager.updatedItems$
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
+      .subscribe(([items, topazItems]) => {
+        const assemblyItems = [];
+        const searchForTopazItems = [];
+        for (const item of items) {
+          if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
+            searchForTopazItems.push(item.assemblyItemData.sourceId);
+          }
+
+          const assemblyItem: AssemblyItem = {
+            id: item.id,
+            topazId: item.assemblyItemData.sourceId,
+            quantity: item.assemblyItemData.quantity,
+            base: item.assemblyItemData.base as BaseType,
+          };
+          assemblyItems.push(assemblyItem);
+        }
+
+        if (searchForTopazItems.length > 0) {
+          this.assembliesFacade.searchForTopazItems(searchForTopazItems);
+        }
+
+        this.assembliesFacade.updateAssemblyItems(assemblyItems);
+      });
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
@@ -106,38 +138,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
   ngOnInit() {
     this.viewer = this.assetManager.getViewer();
-
-    this.assetManager.assemblyItemsUpdated();
-
-    this.assetManager.assemblyIsSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblySaved) => {
-      this.hasUnsavedChanges = !assemblySaved;
-    });
-
-    this.assetManager.updatedItems$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
-      .subscribe(([items, topazItems]) => {
-        const assemblyItems = [];
-        const searchForTopazItems = [];
-        for (const item of items) {
-          if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
-            searchForTopazItems.push(item.assemblyItemData.sourceId);
-          }
-
-          const assemblyItem: AssemblyItem = {
-            id: item.id,
-            topazId: item.assemblyItemData.sourceId,
-            quantity: item.assemblyItemData.quantity,
-            base: item.assemblyItemData.base as BaseType,
-          };
-          assemblyItems.push(assemblyItem);
-        }
-
-        if (searchForTopazItems.length > 0) {
-          this.assembliesFacade.searchForTopazItems(searchForTopazItems);
-        }
-
-        this.assembliesFacade.updateAssemblyItems(assemblyItems);
-      });
 
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
