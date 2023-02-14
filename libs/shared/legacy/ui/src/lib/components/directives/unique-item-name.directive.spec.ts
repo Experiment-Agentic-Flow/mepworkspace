@@ -24,7 +24,7 @@ describe('UniqueItemNameDirective', () => {
       expect(emits[0]).toBeNull();
     });
 
-    it('should fail validation if the current item name is the same as the original item name and we do not ignore original name', () => {
+    it('should fail validation if the current item name is the same as the original item name and we ignore initial name', () => {
       const subject = new UniqueItemNameDirective();
       const mockSourceList = of([{ name: 'item-name' }]);
       subject.sourceList$ = mockSourceList;
