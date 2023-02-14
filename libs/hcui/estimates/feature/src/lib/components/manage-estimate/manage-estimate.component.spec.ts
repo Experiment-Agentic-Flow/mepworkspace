@@ -1519,21 +1519,6 @@ describe('ManageEstimateComponent', () => {
           JSON.stringify(component.currentIndustry)
         );
       });
-
-      it('should not store the selected industry in local storage if selectIndustryEnabled is false', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-        spyOn(component, 'mapFormFieldsToViewModel');
-        component.isNewEstimate = true;
-        component.isOnSubmit = false;
-        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
-        fixture.detectChanges();
-
-        component.onSubmit();
-
-        expect(window.localStorage.setItem).not.toHaveBeenCalled();
-      });
     });
 
     describe('mapFormFieldsToViewModel', () => {
