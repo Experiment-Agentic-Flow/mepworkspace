@@ -77,8 +77,8 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   rateTableLogic: TextInputLogic = new TextInputLogic();
   baseRateTableLogic: TextInputLogic = new TextInputLogic();
 
-  crewCodeMaxLength = 40;
-  crewNameMaxLength = 80;
+  crewCodeMaxLength = LabEqCrewDto.constraints.code.maxLength;
+  crewNameMaxLength = LabEqCrewDto.constraints.name.maxLength;
 
   rateTableSearchProvider = new NameSearchProvider();
   baseRateSearchProvider = new NameSearchProvider();
