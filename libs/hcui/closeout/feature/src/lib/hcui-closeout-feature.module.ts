@@ -83,12 +83,48 @@ export const estimateCloseoutRoutes = (menuType) => [
         data: {
           breadcrumb: {
             label: (breadcrumb, activatedRouteSnapshot) => {
-              return [
-                {
-                  routeTranslationKey: 'labor',
-                },
-              ];
-            }
+              switch (activatedRouteSnapshot?.queryParams?.laborChild) {
+                case 'directLabor':
+                  return [
+                    {
+                      routeTranslationKey: 'labor',
+                      path: '/estimate-closeout/labor',
+                      parentUrl: '/estimate-closeout',
+                    },
+                    {
+                      routeTranslationKey: 'directLabor',
+                    },
+                  ];
+                case 'indirectLabor':
+                  return [
+                    {
+                      routeTranslationKey: 'labor',
+                      path: '/estimate-closeout/labor',
+                      parentUrl: '/estimate-closeout',
+                    },
+                    {
+                      routeTranslationKey: 'indirectLabor',
+                    },
+                  ];
+                case 'breakdownFactoring':
+                  return [
+                    {
+                      routeTranslationKey: 'labor',
+                      path: '/estimate-closeout/labor',
+                      parentUrl: '/estimate-closeout',
+                    },
+                    {
+                      routeTranslationKey: 'breakdownFactoring',
+                    },
+                  ];
+                default:
+                  return [
+                    {
+                      routeTranslationKey: 'labor',
+                    },
+                  ];
+              }
+            },
           },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
