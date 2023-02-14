@@ -1,4 +1,4 @@
-import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -9,6 +9,7 @@ export interface IEnvironment {
   readonly consumerKey: string;
   readonly extendedProjectsURI: string;
   readonly loggerURI: string;
+  readonly licenseURIv4: string;  
   readonly productId: string;
   readonly production: boolean;
   readonly redirectUrl: string;
@@ -30,6 +31,7 @@ export class IEnvironmentTest implements IEnvironment {
   consumerKey = null;
   extendedProjectsURI = null;
   loggerURI = null;
+  licenseURIv4 = null;
   productId = null;
   production = null;
   redirectUrl = null;
@@ -43,4 +45,5 @@ export class IEnvironmentTest implements IEnvironment {
 
 interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
+  useLicenseV4: LicenseV4Using;
 }

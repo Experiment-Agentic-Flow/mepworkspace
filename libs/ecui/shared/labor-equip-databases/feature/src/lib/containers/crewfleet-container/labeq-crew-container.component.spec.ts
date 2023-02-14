@@ -130,6 +130,7 @@ describe(LabEqCrewContainerComponent.name, () => {
 
       component.crew = new LabEqCrewDto();
       component.crew.databaseId = "123";
+      component.crew.name = "test";
       component.filterTrades();
       expect(component.trades.length).toBe(0);
 
@@ -150,6 +151,7 @@ describe(LabEqCrewContainerComponent.name, () => {
 
       component.crew = new LabEqCrewDto();
       component.crew.id = "123";
+      component.crew.name = "test";
       component.crewsLoaded("123", []);
       expect(component.crew).toBeFalsy();
 
@@ -180,6 +182,7 @@ describe(LabEqCrewContainerComponent.name, () => {
         let crew = new LabEqCrewDto();
         crew.id = "1";
         crew.code = "code";
+        crew.name = "test";
         crew.databaseId = "123";
 
         component.crew = crew;
@@ -192,7 +195,7 @@ describe(LabEqCrewContainerComponent.name, () => {
         expect(spy).toHaveBeenCalled();
     });
 
-    it('should update crew name', ()=> {
+    it('should update crew code', ()=> {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
         const facadeStubSpy = spyOn(facadeStub, "updateCrew");
         const item = <LabEqCrewDto>{
@@ -205,7 +208,8 @@ describe(LabEqCrewContainerComponent.name, () => {
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
     });
 
-    it('should update crew code', ()=> {
+    it('should update crew name', ()=> {
+        const spy = spyOn(component,'setBreadcrumbs'); 
         const facadeStub = TestBed.inject(LabEqDbsFacade);
         const facadeStubSpy = spyOn(facadeStub, "updateCrew");
         const item = <LabEqCrewDto>{
@@ -216,5 +220,6 @@ describe(LabEqCrewContainerComponent.name, () => {
         component.crew = item;
         component.onUpdateCrewName('test');
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
+        expect(spy).toHaveBeenCalled();
     });
 });

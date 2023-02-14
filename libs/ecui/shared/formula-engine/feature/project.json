@@ -1,0 +1,27 @@
+{
+  "name": "ecui-shared-formula-engine-feature",
+  "projectType": "library",
+  "sourceRoot": "libs/ecui/shared/formula-engine/feature/src",
+  "prefix": "twineworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/shared/formula-engine/feature/**/*.ts",
+          "libs/ecui/shared/formula-engine/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/shared/formula-engine/feature/src/test.ts",
+        "tsConfig": "libs/ecui/shared/formula-engine/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/shared/formula-engine/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-formula-engine-feature"]
+    }
+  },
+  "generators": {}
+}

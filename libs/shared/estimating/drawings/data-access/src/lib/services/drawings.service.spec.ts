@@ -539,4 +539,20 @@ describe('DrawingService', () => {
       expect(emittedResult).toBeTruthy();
     });
   });
+
+  describe('deleteDrawingOverlay', () => {
+    it('should call the delete drawing overlay endpoint using the DELETE request method', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+      subject.deleteDrawingOverlay('drawing-overlay-1').subscribe();
+
+      const req = httpTestingController.expectOne('http://service/drawings/overlay/drawing-overlay-1');
+      expect(req.request.method).toEqual('DELETE');
+      expect(req.request.url).toEqual('http://service/drawings/overlay/drawing-overlay-1');
+    });
+  });
 });

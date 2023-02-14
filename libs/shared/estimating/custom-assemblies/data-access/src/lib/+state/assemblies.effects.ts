@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -17,6 +16,25 @@ import { AssetManagerService } from '../services/assetmanager.service';
 import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
+
+function mapDiscoveryItemResponseToTopazItem(item: DiscoveryItemResponse): TopazItem {
+  const itemSources = discoveryItemMapper.determineModelSources(item);
+  const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
+
+  const topazItem: TopazItem = {
+    id: item.componentId,
+    itemDescription: item.product.description,
+    size: discoveryItemMapper.componentSize(item),
+    price: priceLaborDetail.unitPrice ?? 0,
+    labor: priceLaborDetail.laborHours ?? 0,
+    priceUnit: priceLaborDetail.priceQuantity,
+    laborUnit: priceLaborDetail.laborQuantity,
+    measureType: item.attributes.measureType as MeasureType,
+    hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
+  };
+
+  return topazItem;
+}
 
 @Injectable()
 export class AssembliesEffects {
@@ -340,23 +358,4 @@ export class AssembliesEffects {
       )
     )
   );
-}
-
-function mapDiscoveryItemResponseToTopazItem(item: DiscoveryItemResponse): TopazItem {
-  const itemSources = discoveryItemMapper.determineModelSources(item);
-  const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
-
-  const topazItem: TopazItem = {
-    id: item.componentId,
-    itemDescription: item.product.description,
-    size: discoveryItemMapper.componentSize(item),
-    price: priceLaborDetail.unitPrice ?? 0,
-    labor: priceLaborDetail.laborHours ?? 0,
-    priceUnit: priceLaborDetail.priceQuantity,
-    laborUnit: priceLaborDetail.laborQuantity,
-    measureType: item.attributes.measureType as MeasureType,
-    hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
-  };
-
-  return topazItem;
 }

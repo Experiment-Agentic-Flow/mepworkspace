@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { ImportedFileHeader } from '@hcworkspace/construction-content-portal/job-management/model';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
 import mockData from './../../assets/json/jobConfigurationMock1.json';
@@ -16,7 +17,7 @@ export class JobConfigurationComponent implements OnInit {
   public userInputCount: number = 0;
   public suggestedMapCount: number = 0;
 
-  constructor() { }
+  constructor(private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
     this.importedFileHeaders = importedFileHeaders;
@@ -32,4 +33,11 @@ export class JobConfigurationComponent implements OnInit {
     })
   }
 
+  public onJobConfigDialogClose(): void {
+    const onJobConfigDialogOpen = {
+      name: "",
+      flag: false
+    }
+    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+  }
 }
