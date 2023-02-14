@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';

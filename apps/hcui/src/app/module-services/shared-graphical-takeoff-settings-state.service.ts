@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { defaultData, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -21,7 +21,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   enableShowOnDrawingFeature$: Observable<boolean>;
   enablePolarModeSettingsfeature$: Observable<boolean>;
   enableSymbolPointsFeature$: Observable<boolean>;
-  enableStylesFeature$: Observable<boolean>;
   enablePerformanceFeature$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
@@ -108,9 +107,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
     );
     this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints)
-    );
-    this.enableStylesFeature$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
     );
     this.enablePerformanceFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CanvasRendering || environmentFeatures.canvasRendering)

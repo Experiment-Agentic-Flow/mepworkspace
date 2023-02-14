@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 
@@ -11,13 +12,13 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
   templateUrl: './library-takeoff.component.html',
   styleUrls: ['./library-takeoff.component.scss'],
 })
-export class LibraryTakeoffComponent implements OnInit {
+export class LibraryTakeoffComponent implements OnInit, OnDestroy {
   @Input() panelHeight = 'calc(100vh - 86px)';
   @Input() panelTopPosition: string = '39px';
 
-  @Output() takeoffCancelled = new EventEmitter<void>();
-
   contentSearchOptions = new ContentSearchOptions();
+
+  unsubscribe$ = new Subject();
 
   constructor(
     private stateService: HcuiTakeoffLibraryFeatureStateService,
@@ -40,18 +41,13 @@ export class LibraryTakeoffComponent implements OnInit {
     });
   }
 
-  onCancelClicked() {
-    this.takeoffCancelled.emit();
-  }
-
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemAdded$.subscribe((e) => {
-      const searchedItem = e.data as any;
-      this.sharedTakeoffFacade.takeoffContentSelected(
-        searchedItem.catalog,
-        searchedItem.itemDescription,
-        searchedItem.itemId
-      );
+      this.sharedTakeoffFacade.takeoffContentSelected(e.providerKey, e.data.id);
     });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }
