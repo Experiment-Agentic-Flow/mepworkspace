@@ -177,7 +177,7 @@ describe('Assemblies Selectors', () => {
       it('should get the status for root folders', () => {
         storeState.assemblies.isRootFoldersLoaded = value;
 
-        const result = assembliesQuery.getRootFolderLoaded(storeState);
+        const result = assembliesQuery.getRootFoldersLoaded(storeState);
         expect(result).toEqual(value);
       });
     });
