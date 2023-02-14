@@ -235,7 +235,7 @@ describe('ApplicationSettingsEffects', () => {
     beforeEach(() => {
       const appSettingsStateService = TestBed.inject(StateService);
     });
-    it('should return a different toast message when Industry is updated successfully and user has the improveIndustrySelection feature flag', () => {
+    it('should return a different toast message when Industry is updated successfully', () => {
       const euSettings: RegionalSettings = {};
       const settings: ApplicationSettings = <any>{
         region: 'UK',
