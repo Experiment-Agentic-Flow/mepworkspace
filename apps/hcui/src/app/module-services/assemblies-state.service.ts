@@ -7,6 +7,7 @@ import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/f
 import { Observable } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesStateService extends StateService {
@@ -31,7 +32,7 @@ export class AssembliesStateService extends StateService {
     this.accessCraftTableEnabled$ = this.licenseFacade.featureFlagData$.pipe(
       withLatestFrom(license$),
       map(([featureData, license]) => {
-        return featureData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1;
+        return featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1;
       })
     );
   }
