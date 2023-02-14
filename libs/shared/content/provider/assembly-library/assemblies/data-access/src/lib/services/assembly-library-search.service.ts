@@ -108,7 +108,7 @@ export class AssemblyLibrarySearchService {
     let mappedData = <LengthCountAssemblyComponent>{};
 
     mappedData.componentId = itemDetails.componentId;
-    mappedData.componentName = itemDetails.componentName;
+    mappedData.componentName = discoveryItemMapper.componentSize(itemDetails);
     //As all assemblies in Assembly library are count, this needs to be count, regardless of it the component measure type is length
     //This is to stop being unable to commit takeoff
     mappedData.calculationType = 'Count';
