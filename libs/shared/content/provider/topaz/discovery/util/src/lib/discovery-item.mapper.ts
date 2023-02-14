@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-use-before-define */
 import {
   AccubidData,
   Contributor,
@@ -40,7 +41,7 @@ const determinePriceLaborDetail = (
   priceQuantity: number;
   laborQuantity: number;
   laborUnit: string;
-  pricePerUnit: string;
+  priceUnit: string;
   currency: string;
 } => {
   let unitPrice: number;
@@ -48,7 +49,7 @@ const determinePriceLaborDetail = (
   let priceQuantity: number;
   let laborQuantity: number;
   let laborUnit: string;
-  let pricePerUnit: string;
+  let priceUnit: string;
   let currency: string;
 
   if (response.contributors) {
@@ -67,7 +68,7 @@ const determinePriceLaborDetail = (
     if (traserData) {
       unitPrice = traserData.column3Price as number;
       priceQuantity = traserData.uomQuantity as number;
-      pricePerUnit = traserData.uom?.trim();
+      priceUnit = traserData.uom?.trim();
       currency = traserData.currency;
     }
 
@@ -96,7 +97,7 @@ const determinePriceLaborDetail = (
     priceQuantity,
     laborQuantity,
     laborUnit,
-    pricePerUnit,
+    priceUnit,
     currency,
   };
 };

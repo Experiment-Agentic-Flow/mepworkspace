@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-use-before-define */
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -351,16 +352,8 @@ function mapDiscoveryItemResponseToTopazItem(item: DiscoveryItemResponse): Topaz
     size: discoveryItemMapper.componentSize(item),
     price: priceLaborDetail.unitPrice ?? 0,
     labor: priceLaborDetail.laborHours ?? 0,
-    priceUnit: priceLaborDetail.priceQuantity
-      ? priceLaborDetail.priceQuantity
-      : priceLaborDetail.laborQuantity
-      ? priceLaborDetail.laborQuantity
-      : 1,
-    laborUnit: priceLaborDetail.laborQuantity
-      ? priceLaborDetail.laborQuantity
-      : priceLaborDetail.priceQuantity
-      ? priceLaborDetail.priceQuantity
-      : 1,
+    priceUnit: priceLaborDetail.priceQuantity,
+    laborUnit: priceLaborDetail.laborQuantity,
     measureType: item.attributes.measureType as MeasureType,
     hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
   };
