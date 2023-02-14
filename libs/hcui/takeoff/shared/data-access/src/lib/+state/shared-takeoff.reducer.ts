@@ -1,5 +1,5 @@
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
-import { createReducer, on } from '@ngrx/store';
+import { Action, ActionReducer, createReducer, INIT, MetaReducer, on } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import {
   contentSelected,
@@ -11,6 +11,7 @@ import {
   takeoffLengthUpdated,
   takeoffPanelCancelled,
   takeoffPanelClosed,
+  takeoffPanelDestroyed,
 } from './shared-takeoff.actions';
 
 export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
@@ -95,3 +96,13 @@ export const sharedTakeoffReducer = createReducer(
     };
   })
 );
+
+const clearStateActions = [takeoffPanelDestroyed.type] as string[];
+export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
+  return (state: T, action: Action) => {
+    if (clearStateActions.includes(action?.type)) {
+      return reducer(undefined, { type: INIT });
+    }
+    return reducer(state, action);
+  };
+};

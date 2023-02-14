@@ -6,7 +6,8 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./item-catalog-number.component.scss'],
 })
 export class ItemCatalogNumberComponent {
-  @Input() catalogNumber: string = '';
+  @Input() catalogNumber: string;
 
-  constructor() {}
+  constructor() {
+  }
 }
