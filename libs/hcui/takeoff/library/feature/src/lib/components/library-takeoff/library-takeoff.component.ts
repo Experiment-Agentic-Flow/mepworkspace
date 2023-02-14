@@ -4,7 +4,7 @@ import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 
 @Component({
@@ -36,7 +36,8 @@ export class LibraryTakeoffComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text =
       this.translocoService.translateObject('takeoff.addTakeoffButton');
-    this.stateService.searchProviderConfigs$.pipe(take(1)).subscribe((configs) => {
+
+    this.stateService.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((configs) => {
       this.contentSearchOptions.providers = configs;
     });
   }
