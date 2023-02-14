@@ -68,7 +68,6 @@ import {
   HcuiContentProvidersTopazComponentDataAccessModule,
   StateService as TopazDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
-import { HcuiLicenseDataAccessModule } from '@hcworkspace/hcui/hcui-license/data-access';
 import {
   HcuiItemManagerDataAccessModule,
   StateService as ItemManagerDataAccessStateServiceInterface,
@@ -233,7 +232,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { AssetManager } from '@trimble-creator/creator-craft-table';
+import { AssetManager } from '@trimble-creator/assembly';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -361,6 +360,8 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
 import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/content-provider/luckins/feature';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -510,7 +511,8 @@ import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/conte
     { provide: SharedAssemblyLibrarySearchStateServiceInterface, useExisting: AssemblyLibrarySearchStateService },
     {
       provide: AssetManagerConfig,
-      useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
+      useFactory: () =>
+        new AssetManager(env.environment.assetsURI, env.environment.topazURI.replace('/consumer/v3', '')),
     },
     { provide: HcuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: HcuiDiscoveryNAStateService },
     {
@@ -525,6 +527,8 @@ import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/conte
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
+    SharedMepLicenseFeatureModule,
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     DxTooltipModule,
     DxMenuModule,
     AngularSvgIconModule,
@@ -565,7 +569,6 @@ import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/conte
     }),
     EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedGainsightDataAccessModule,
-    HcuiLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     EstimateModelsModule,

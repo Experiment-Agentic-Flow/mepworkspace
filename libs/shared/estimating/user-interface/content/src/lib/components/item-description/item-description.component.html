@@ -1,7 +1,7 @@
 <div
   id="itemDescription"
-  *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.takeoffItemDescription'"
+  *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.itemDescription'"
 >
   <label class="theme-input-label" data-test-label="itemDescription">{{ t('itemDescription') }}</label>
-  <div class="theme-info-text" data-test-info-text="itemDescription">{{ description }}</div>
+  <div class="theme-info-text" data-test-info-text="itemDescription">{{ description || '--' }}</div>
 </div>
