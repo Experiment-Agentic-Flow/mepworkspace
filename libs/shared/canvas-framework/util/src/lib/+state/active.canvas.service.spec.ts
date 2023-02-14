@@ -281,12 +281,12 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('shouldSetViewportOnCanvas()', () => {
+  describe('toggleIsCanvasViewportSet()', () => {
     [true, false].forEach((value) => {
       it(`should ${value ? 'set' : 'not set'}`, (done) => {
-        activeCanvasService.shouldSetViewportOnCanvas(value);
+        activeCanvasService.toggleIsCanvasViewportSet(value);
 
-        activeCanvasService.setViewport$.subscribe((item) => {
+        activeCanvasService.isCanvasViewportSet$.subscribe((item) => {
           expect(item).toEqual(value);
           done();
         });
@@ -319,7 +319,7 @@ describe('ActiveCanvasService', () => {
 
   describe('whenViewportIsSet', () => {
     it('should call the given callback when viewport is set', () => {
-      activeCanvasService.setViewport$ = of(true);
+      activeCanvasService.isCanvasViewportSet$ = of(true);
       const callback = jasmine.createSpy('callback');
 
       activeCanvasService.whenViewportIsSet(callback);
@@ -328,7 +328,7 @@ describe('ActiveCanvasService', () => {
     });
     
     it('should not call the given callback when viewport is set', () => {
-      activeCanvasService.setViewport$ = of(false);
+      activeCanvasService.isCanvasViewportSet$ = of(false);
       const callback = jasmine.createSpy('callback');
 
       activeCanvasService.whenViewportIsSet(callback);
