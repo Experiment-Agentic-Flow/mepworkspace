@@ -2,7 +2,12 @@
   <div class="measure-form-container" *transloco="let t; read: 'sharedTakeoffFeature.takeoffMeasure'">
     <div class="measure-type-div">
       <label class="theme-input-label">{{ t('itemIs') }}</label>
-      <select class="custom-select mb-3" formControlName="measureType" data-test-select="measureType">
+      <select
+        class="custom-select mb-3"
+        formControlName="measureType"
+        data-test-select="measureType"
+        (change)="onMeasureTypeChange()"
+      >
         <option *ngFor="let measure of measureTypes" [ngValue]="measure.value">
           {{ t(measure.value + 'Based') }}
         </option>

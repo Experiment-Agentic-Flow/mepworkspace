@@ -50,7 +50,7 @@ describe('JobImportComponent', () => {
   });
 
   it('should display upload container when manufacturer is selected', () => {
-    let event = { value : ''};
+    let event = '';
     let mfr = {name: 'Signify', type: 'Abc'}
     spyOn(component, 'selectedMfr').and.callThrough();
     component.selectedMfr(event)
@@ -59,7 +59,7 @@ describe('JobImportComponent', () => {
    });
 
    it('should display upload container when manufacturer is selected', () => {
-    let event = { value : 'Signify'};
+    let event = 'Signify';
     let mfr = {name: 'Signify', type: 'Abc'}
     spyOn(component, 'selectedMfr').and.callThrough();
     component.selectedMfr(event)
@@ -149,5 +149,12 @@ describe('JobImportComponent', () => {
     expect(component.fileHandler).toHaveBeenCalled();
     expect(component.uploadedFile.length).toEqual(1);
   });
+
+  it('Should allow scroll inside ngselect', () => {
+    const event = { stopPropagation: () => {}, preventDefault: () =>  {} } as MouseEvent;
+    spyOn(component, 'mousewheel').and.callThrough();
+    component.mousewheel(event);
+    expect(component.mousewheel).toHaveBeenCalled();
+  })
 
 });

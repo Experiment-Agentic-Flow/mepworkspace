@@ -25,13 +25,12 @@ describe('SharedScalesStateService', () => {
     });
   });
 
-  it('should get region from ApplicationSettingsFacade', () => {
-    const result = [];
+  it('region$ should provide US by default', (done) => {
     const subject = TestBed.inject(SharedScalesStateService);
-    subject.region$ = of('US');
-
-    subject.region$.subscribe((res) => result.push(res));
-    expect(result[0]).toEqual('US');
+    subject.region$.subscribe(result => {
+      expect(result).toBe('US');
+      done();
+    });
   });
 
   it('should get user Id from MepAuthenticateFacade', () => {

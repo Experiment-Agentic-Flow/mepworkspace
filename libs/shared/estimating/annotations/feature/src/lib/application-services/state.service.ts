@@ -25,8 +25,6 @@ export abstract class StateService {
   abstract enableAddersElevation$: Observable<boolean>;
   abstract enableUnlinkedFeature$: Observable<boolean>;
   abstract featureAnnotationProperties$: Observable<boolean>;
-  abstract featureLayers$: Observable<boolean>;
-  abstract featureStyles$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract activeStyleId$: Observable<string>;
   abstract canvasSettings$: Observable<CanvasSettings>;
@@ -68,4 +66,5 @@ export abstract class StateService {
   abstract renameDrawing(drawingId: string, newName: string, oldName: string);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract setDrawingsListFilterText(filteredText: string);
+  abstract deleteDrawingOverlay(drawingOverlayId: string);
 }

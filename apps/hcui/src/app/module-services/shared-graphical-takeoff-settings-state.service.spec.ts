@@ -37,6 +37,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     userSettings$: of(),
     IsUserSettingsLoaded$: of(true),
     saveUserSettings() {},
+    updateUserSettings() {},
   };
 
   beforeEach(() => {
@@ -146,17 +147,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SymbolPoints: value } });
         const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
         expect(subject.enableSymbolPointsFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableStylesFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Styles: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableStylesFeature$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -363,6 +353,14 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       inputData.canvasSettings.showOutline = null;
       inputData.canvasSettings.outlineColor = null;
       inputData.canvasSettings.strokeWidth = null;
+      inputData.canvasSettings.polarSettings = null;
+      inputData.canvasSettings.showOnCanvas = null;
+
+      inputData.performanceSettings.cacheDuration = null;
+      inputData.performanceSettings.isKeepCaching = null;
+      inputData.performanceSettings.isSkip = null;
+      inputData.performanceSettings.performanceLevel = null;
+      inputData.performanceSettings.useCaching = null;
 
       const expectedData = { ...defaultData };
       expectedData.keyboardShortcuts = {};
@@ -388,6 +386,16 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       subject.saveUserSettings(<any>{});
 
       expect(sharedUserSettingsFacadeStub.saveUserSettings).toHaveBeenCalled();
+    });
+
+    it('should call sharedUserSettingsFacade.updateUserSettings', () => {
+      const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
+      spyOn(sharedUserSettingsFacadeStub, 'updateUserSettings').and.callThrough();
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+      subject.updateUserSettings('property', 'value');
+
+      expect(sharedUserSettingsFacadeStub.updateUserSettings).toHaveBeenCalled();
     });
   });
 });
