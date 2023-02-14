@@ -244,11 +244,9 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const selectedAssembly: Assembly = {
       assetName: 'name',
-      createdBy: 'smb',
-      createdDate: new Date().toString(),
+      createdDate: new Date(),
       id: '1',
-      modifiedBy: 'smb',
-      modifiedDate: new Date().toString(),
+      modifiedDate: new Date(),
       path: 'path',
     };
 
