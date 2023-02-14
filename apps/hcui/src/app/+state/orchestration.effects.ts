@@ -21,7 +21,6 @@ import {
 } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
-import { LicenseFacade, RestLicenseService } from '@hcworkspace/hcui/hcui-license/data-access';
 import { CustomSizeAdded, PicklistsActionTypes } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import {
   CollapseTicksheetPanel,
@@ -36,13 +35,10 @@ import {
   EstimateLineItemSummaryService,
   SummaryActionTypes
 } from '@hcworkspace/hcui/summary/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import {
-  MepAuthenticateActionTypes,
-  MepAuthenticateFacade,
-  TokenRefreshSuccess
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -69,24 +65,9 @@ export class OrchestrationEffects {
     private buildingDataSearchService: BuildingDataSearchService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private licenseService: RestLicenseService,
     private wbsFacade: WbsFacade,
     private estimatesFacade: HcuiEstimatesFacade
   ) {}
-
-  updateLicenseAccessToken$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(MepAuthenticateActionTypes.TokenRefreshSuccess),
-        withLatestFrom(this.licenseFacade.license$),
-        skipUntil(this.licenseFacade.loaded$.pipe(filter((loaded) => !!loaded))),
-        switchMap(([action, _]) => {
-          const oldAccessToken = (action as TokenRefreshSuccess).payload.expiredToken.accessToken;
-          return this.licenseService.updateAccessToken(oldAccessToken);
-        })
-      ),
-    { dispatch: false }
-  );
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(() =>
     this.actions$.pipe(

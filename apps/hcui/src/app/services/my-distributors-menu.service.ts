@@ -3,7 +3,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
 import { MenuDefinition } from '../menu/menu-definition';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { environment } from '../../environments/environment';

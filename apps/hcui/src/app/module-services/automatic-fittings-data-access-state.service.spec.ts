@@ -1,6 +1,6 @@
 import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { AutomaticFittingsDataAccessStateService } from './automatic-fittings-data-access-state.service';
 import { MockService } from 'ng-mocks';
 

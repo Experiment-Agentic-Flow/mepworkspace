@@ -1,54 +1,35 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { tap, map, switchMap, withLatestFrom, mergeMap, } from 'rxjs/operators';
+import { of } from 'rxjs';
+import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import {
   saveApplicationWbsForest,
   saveApplicationWbsForestSuccess,
 } from '@hcworkspace/hcui/application-settings/data-access';
-import {
-  CheckoutLicense,
-  CustomerActionTypes,
-  CustomerClaimAdded,
-  CustomerFacade,
-  CustomerSelected,
-  LicenseActionTypes,
-  LicenseFacade,
-  LoadFeatureFlagsByGroup,
-  NewCustomerSelection,
-  RequestInitialFeatureFlags,
-} from '@hcworkspace/hcui/hcui-license/data-access';
-import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import { getBrowserCultureLang } from '@ngneat/transloco';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
+import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import {
   GetSession,
   MepAuthenticateActionTypes,
   MepAuthenticateFacade,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import {
-  ApplicationSettingsFacade,
-  applicationSettingsFailure,
-  clearApplicationSettings,
-  loadApplicationSettings,
-  loadApplicationSettingsSuccess,
-  saveApplicationSettingsSuccess,
-  selectRegionForApplicationSettings,
-  updateApplicationSettingsLoading,
-} from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AssembliesActions, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { CustomerActions, LicenseActions, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
-import { of } from 'rxjs';
-import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 
@@ -87,15 +68,14 @@ export class LoginOrchestrationEffects {
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService
-  ) {}
+  ) { }
 
   userAccessError$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(
-          LicenseActionTypes.LicenseLoadError,
-          CustomerActionTypes.CustomerLoadError,
-          CustomerActionTypes.CustomerSelectedError
+          LicenseActions.loadLicenseFailure,
+          CustomerActions.LoadCustomersToSelectFailure,
         ),
         tap(() => this.router.navigate(['apiError']))
       ),
@@ -104,8 +84,8 @@ export class LoginOrchestrationEffects {
 
   applicationSettingsError$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.FeatureFlagError, applicationSettingsFailure),
-      switchMap(() => of(updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))),
+      ofType(LicenseActions.loadFeatureFlagsFailure, ApplicationSettingsActionTypes.applicationSettingsFailure),
+      switchMap(() => of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))),
       tap(() => this.router.navigate(['apiError']))
     )
   );
@@ -113,7 +93,7 @@ export class LoginOrchestrationEffects {
   sameCustomerSelection$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(LicenseActionTypes.SameCustomerSelection),
+        ofType(LicenseActions.sameCustomerSelection),
         tap(() => {
           this.router.navigate(['projects']);
         })
@@ -123,15 +103,15 @@ export class LoginOrchestrationEffects {
 
   customerSelection$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.NewCustomerSelection),
-      map((action: NewCustomerSelection) => new CustomerSelected(action.payload))
+      ofType(LicenseActions.newCustomerSelection),
+      map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
     )
   );
 
   invalidLicense$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(CustomerActionTypes.NoCustomerAvailable),
+        ofType(CustomerActions.NoCustomerAvailable),
         tap(() => {
           this.router.navigate(['invalidLicense']);
         })
@@ -139,40 +119,44 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
+  loadLicense$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CustomerActions.CustomerSelected),
+      withLatestFrom(this.customerFacade.customer$),
+      map(([_, customer]) =>
+        LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
+      )
+    )
+  );
+
   getAcceptanceTermsStatus$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.CustomerClaimAdded),
-      map((action: CustomerClaimAdded) => TermsActions.getAcceptanceTermsStatus(action.payload, true))
+      ofType(LicenseActions.loadLicenseSuccess),
+      withLatestFrom(this.customerFacade.customer$),
+      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
 
-  checkoutLicense$ = createEffect(() =>
+
+  clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
-      withLatestFrom(this.customerFacade.sku$),
-      map(([_, sku]) => new CheckoutLicense(sku))
-    )
-  );
-
-  clearCompanySettings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActionTypes.LicenseCheckedOut),
-      map(() => clearApplicationSettings())
+      map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
     )
   );
 
   checkSessionAcquired$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(clearApplicationSettings),
+      ofType(ApplicationSettingsActionTypes.clearApplicationSettings),
       map(() => new GetSession())
     )
   );
 
-  fetchFlags$ = createEffect(() =>
+  loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
       mergeMap(() => [
-        new RequestInitialFeatureFlags(),
+        LicenseActions.loadInitialFeatureFlags(),
         new RequestLoadUserSettings(),
         loadScales(),
         LayersAction.initializeLayersForest(),
@@ -183,15 +167,15 @@ export class LoginOrchestrationEffects {
 
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-      map(() => loadApplicationSettings())
+      ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
+      map(() => ApplicationSettingsActionTypes.loadApplicationSettings())
     )
   );
 
   selectRegion$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(selectRegionForApplicationSettings),
+        ofType(ApplicationSettingsActionTypes.selectRegionForApplicationSettings),
         tap(() => this.router.navigate(['region']))
       ),
     { dispatch: false }
@@ -199,21 +183,20 @@ export class LoginOrchestrationEffects {
 
   fetchFlagsByRegion$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(loadApplicationSettingsSuccess, saveApplicationSettingsSuccess),
+      ofType(ApplicationSettingsActionTypes.loadApplicationSettingsSuccess, ApplicationSettingsActionTypes.saveApplicationSettingsSuccess),
       withLatestFrom(this.licenseFacade.featureFlagData$, this.licenseFacade.license$),
       mergeMap(([action, featureFlagData, license]) => {
         if (featureFlagData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
           return [
             OrchestrationActions.sendGainsightInfo(),
-            new LoadFeatureFlagsByGroup(action.applicationSettings.region),
-            updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-            AssembliesActions.createFolderStructure(),
-          ];
+            LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
+            ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+            AssembliesActions.createFolderStructure()];
         } else {
           return [
             OrchestrationActions.sendGainsightInfo(),
-            new LoadFeatureFlagsByGroup(action.applicationSettings.region),
-            updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+            LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
+            ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
           ];
         }
       })
@@ -226,13 +209,13 @@ export class LoginOrchestrationEffects {
       tap(() => {
         this.router.navigate(['projects']);
       }),
-      switchMap(() => of(updateApplicationSettingsLoading({ isApplicationSettingsPending: false })))
+      switchMap(() => of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false })))
     )
   );
 
   featureFlagsByGroupSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
+      ofType(LicenseActions.loadFeatureFlagsByGroupSuccess),
       map(() => {
         return WbsActions.loadWbsReferenceData();
       })

@@ -1,5 +1,6 @@
-import { inject, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { TestBed, inject } from '@angular/core/testing';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
@@ -9,7 +10,6 @@ import {
 } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
-import { LicenseFacade, RestLicenseService } from '@hcworkspace/hcui/hcui-license/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
@@ -44,7 +44,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
 
 describe('Orchestration effects', () => {
@@ -111,11 +111,6 @@ describe('Orchestration effects', () => {
 
     const toastServiceStub = MockService(ToastService);
 
-    const licenseServiceStub = MockService(RestLicenseService, {
-      updateAccessToken() {
-        return of();
-      },
-    });
     const wbsFacadeStub: WbsFacade = <any>{
       getRegionalWbsReferenceDataByTierAndIndustry() {},
     };
@@ -133,7 +128,6 @@ describe('Orchestration effects', () => {
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: BuildingDataSearchService, useFactory: () => buildingDataSearchServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: RestLicenseService, useFactory: () => licenseServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
@@ -669,54 +663,6 @@ describe('Orchestration effects', () => {
         })
       );
       expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
-    });
-  });
-
-  describe('updateLicenseAccessToken$', () => {
-    it('should update the license access token when a token refresh occurs', () => {
-      const licenseService = TestBed.inject(RestLicenseService);
-      licenseService.updateAccessToken = jasmine.createSpy('updateAccessToken').and.returnValue(of());
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.license$ = of(<any>{ id: 'license-id' });
-      licenseFacade.loaded$ = of(true);
-
-      const actionsSource$ = new ReplaySubject(1);
-      actionsSource$.next(
-        new TokenRefreshSuccess({
-          refreshedToken: <any>{ accessToken: 'refreshed-access-token' },
-          expiredToken: <any>{ accessToken: 'old-access-token' },
-        })
-      );
-      actions$ = actionsSource$.asObservable();
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.updateLicenseAccessToken$.subscribe();
-
-      expect(licenseService.updateAccessToken).toHaveBeenCalledWith('old-access-token');
-    });
-
-    it('should NOT attempt to update the license access token when a token refresh occurs and no license has been checked out', () => {
-      const licenseService = TestBed.inject(RestLicenseService);
-      licenseService.updateAccessToken = jasmine.createSpy('updateAccessToken').and.returnValue(of());
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.license$ = of(<any>{ id: 'license-id' });
-      licenseFacade.loaded$ = of(false);
-
-      const actionsSource$ = new ReplaySubject(1);
-      actionsSource$.next(
-        new TokenRefreshSuccess({
-          refreshedToken: <any>{ accessToken: 'refreshed-access-token' },
-          expiredToken: <any>{ accessToken: 'old-access-token' },
-        })
-      );
-      actions$ = actionsSource$.asObservable();
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.updateLicenseAccessToken$.subscribe();
-
-      expect(licenseService.updateAccessToken).not.toHaveBeenCalled();
     });
   });
 
