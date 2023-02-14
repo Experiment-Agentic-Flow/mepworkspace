@@ -213,7 +213,7 @@ describe('ContentProviderFactory ', () => {
     });
   });
 
-  describe('libraryTakeoffProviders', () => {
+   describe('libraryTakeoffProviders', () => {
     it('should return both search providers if the Takeoff Refactor feature is enabled', () => {
       const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
       buildingDataContentProvider.providerKey = Catalog.BuildingData;
@@ -228,6 +228,22 @@ describe('ContentProviderFactory ', () => {
       subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
 
       expect(providers).toEqual([buildingDataContentProvider, itemLibraryContentProvider]);
+    });
+
+    it('should return no search providers if the Takeoff Refactor feature is NOT enabled', () => {
+      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
+      buildingDataContentProvider.providerKey = Catalog.BuildingData;
+      const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
+      itemLibraryContentProvider.providerKey = Catalog.ItemLibrary;
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevRefactorTakeoff$ = of(false);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([]);
     });
   });
 
