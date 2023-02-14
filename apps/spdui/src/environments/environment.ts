@@ -1,3 +1,4 @@
+import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -11,6 +12,7 @@ export const environment: IEnvironment = {
   productId: 'e7149d23-0631-42db-9942-fe9cdc25b051',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [null],
+  licenseURIv4: '',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -19,5 +21,6 @@ export const environment: IEnvironment = {
   type: 'dev',
   features: {
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
   }
 };
