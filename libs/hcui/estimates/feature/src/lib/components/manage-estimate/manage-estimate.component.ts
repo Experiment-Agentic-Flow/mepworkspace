@@ -129,23 +129,19 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.buildForm();
 
-    combineLatest([this.estimateStateService.companySettings$, this.estimateStateService.featureFlagData$])
-      .pipe(take(1))
-      .subscribe(([companySettings, featureFlagData]) => {
-        this.region = companySettings.region;
+    this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+      this.region = companySettings.region;
 
-        if (!companySettings.selectedIndustries ||
-          companySettings.selectedIndustries.length < 1
-        ) {
-          this.selectedIndustries = [companySettings.industry];
-        } else {
-          this.selectedIndustries = companySettings.selectedIndustries;
-        }
+      if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
+        this.selectedIndustries = [companySettings.industry];
+      } else {
+        this.selectedIndustries = companySettings.selectedIndustries;
+      }
 
-        this.setAvailableIndustries();
-        this.loadPreviousIndustry();
-        this.setIsMechanicalNA(this.currentIndustry.type);
-      });
+      this.setAvailableIndustries();
+      this.loadPreviousIndustry();
+      this.setIsMechanicalNA(this.currentIndustry.type);
+    });
 
     this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe((applicationId) => {
       this.applicationId = applicationId;
@@ -245,7 +241,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     this.setAvailableIndustries();
     this.loadPreviousIndustry();
-   
 
     if (this.isUkLicense || this.isCHLicense) {
       this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
@@ -362,7 +357,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     );
     this.availableIndustries = [{ type: this.estimateViewModel.industry, name: localisedIndustry }];
     this.loadPreviousIndustry();
-   
+
     if (this.isCHLicense) {
       const currentContentLanguageType =
         Object.keys(ContentLanguage)[
@@ -424,7 +419,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     if (this.isNewEstimate) {
-      
       this.storeSelectedIndustry();
       this.isFormSubmitted = true;
       this.estimateStateService.setProjectId(this.selectedProjectId);
@@ -436,11 +430,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   isEstimateDataFormInvalid(): boolean {
-    if (
-      this.isProjectRequired &&
-      !this.selectedProjectId &&
-      !this.selectedProject.isCreateNewProjectOption
-    ) {
+    if (this.isProjectRequired && !this.selectedProjectId && !this.selectedProject.isCreateNewProjectOption) {
       return true;
     }
     if (this.isNewEstimate) {

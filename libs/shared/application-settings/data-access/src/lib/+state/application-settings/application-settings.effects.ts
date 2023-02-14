@@ -13,7 +13,6 @@ import { ApplicationSettingsService } from '../../services/application-settings.
 import * as ApplicationActions from './application-settings.actions';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 import { RegionalSettingsService } from '../../services/regional-settings.service';
-import { StateService } from '../../application-services/state.service';
 
 @Injectable()
 export class ApplicationSettingsEffects {
@@ -124,6 +123,5 @@ export class ApplicationSettingsEffects {
     protected applicationSettingsFacade: ApplicationSettingsFacade,
     protected regionalSettingsService: RegionalSettingsService,
     protected logsFacade: LogsFacade,
-    protected appSettingsStateService: StateService
   ) {}
 }

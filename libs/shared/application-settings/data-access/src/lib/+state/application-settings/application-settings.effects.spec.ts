@@ -23,7 +23,6 @@ import { ApplicationSettingsService } from '../../services/application-settings.
 import { ApplicationSettingsFacade } from './application-settings.facade';
 import { ApplicationSettingsEffects } from './application-settings.effects';
 import * as ApplicationSettingsActions from './application-settings.actions';
-import { StateService } from '../../application-services/state.service';
 
 describe('ApplicationSettingsEffects', () => {
   let actions$: Observable<any>;
@@ -74,7 +73,6 @@ describe('ApplicationSettingsEffects', () => {
             }),
         },
         { provide: ApplicationSettingsService, useFactory: () => applicationSettingsServiceStub },
-        { provide: StateService, useFactory: () => appSettingsStateService },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -231,10 +229,7 @@ describe('ApplicationSettingsEffects', () => {
 
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
     });
-
-    beforeEach(() => {
-      const appSettingsStateService = TestBed.inject(StateService);
-    });
+    
     it('should return a different toast message when Industry is updated successfully', () => {
       const euSettings: RegionalSettings = {};
       const settings: ApplicationSettings = <any>{
