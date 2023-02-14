@@ -40,10 +40,6 @@ describe('ApplicationSettingsEffects', () => {
       buildSettings() {},
     };
 
-    const appSettingsStateService: StateService = <any>{
-      improveIndustrySelectionEnabled$: of(false),
-    };
-
     const toastServiceStub: ToastService = <any>{
       error() {},
       success() {},
@@ -238,7 +234,6 @@ describe('ApplicationSettingsEffects', () => {
 
     beforeEach(() => {
       const appSettingsStateService = TestBed.inject(StateService);
-      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
     });
     it('should return a different toast message when Industry is updated successfully and user has the improveIndustrySelection feature flag', () => {
       const euSettings: RegionalSettings = {};

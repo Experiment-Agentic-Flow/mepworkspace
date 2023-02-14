@@ -42,16 +42,11 @@ export class ApplicationSettingsEffects {
   saveApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.saveApplicationSettings),
-      withLatestFrom(this.appSettingsStateService.improveIndustrySelectionEnabled$),
-      switchMap(([action,improveIndustrySelectionEnabled]) => {
+      switchMap((action) => {
         return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
           map((applicationSettings: ApplicationSettings) => {
             if (action.applicationSettings.isEditMode) {
-              if (improveIndustrySelectionEnabled) {
-                this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
-              } else {
-                this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
-              }
+              this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
             }
             return ApplicationActions.saveApplicationSettingsSuccess({ applicationSettings: applicationSettings });
           }),
