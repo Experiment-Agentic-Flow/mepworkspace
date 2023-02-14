@@ -11,7 +11,7 @@ $addItemsPanelHeight: 80vh;
   max-width: fit-content !important;
 }
 
-#favoriteToolbar { 
+#favoriteToolbar {
   position: relative;
 }
 
@@ -32,27 +32,25 @@ $addItemsPanelHeight: 80vh;
       }
     }
 
-    & .header, #closePanel {
+    & .header,
+    #closePanel {
       background-color: $col_gray_light;
       border-radius: 10px 10px 0 0;
     }
 
+    & .header {
+      border-bottom: 1px solid $col_gray_2;
+    }
+
     & .panel-content {
-      & #add-search-item {
-        margin-right: 10px;
-      }
+      height: 100%;
 
-      & #searchPanelView {
-        padding: 10px;
-      }
+      #contentSearchContainer {
+        height: calc(100% - 50px);
 
-      & #filter-panel-view, #beginYourSearch {
-        background-color: white;
-      }
-
-      & #main-container {
-        flex: none;
-        height: calc(#{$addItemsPanelHeight} - 102px);
+        #action-panel-view {
+          padding: 10px;
+        }
       }
     }
   }

@@ -24,7 +24,9 @@ import {
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
 
@@ -63,8 +65,6 @@ describe('ContentProviderFactory ', () => {
     };
     const favoritesContentProvider = {};
     const assemblyFavoritesContentProvider = {};
-    const buildingDataContentSearchProviderConfig = {};
-    const itemLibrarySearchProviderConfig = {};
 
     TestBed.configureTestingModule({
       providers: [
@@ -131,14 +131,18 @@ describe('ContentProviderFactory ', () => {
   });
 
   describe('assembliesContentProviders$', () => {
-    it('should return both of the assemblies content providers if craft table assemblies is enabled ', () => {
+    it('should return both of the assemblies content providers if craft table assemblies is enabled and SKU is FEA-MEP-CRAFTTABLE ', () => {
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
       const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
       assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureCraftTableAssembly$ = of(true);
+      const trimbleLicense = {
+        features: [FEA_MEP_CRAFTTABLE],
+      } as TrimbleLicense;
 
+      licenseFacade.license$ = of(trimbleLicense);
       const subject = TestBed.inject(ContentProviderFactory);
 
       let assembliesProviders;
@@ -147,21 +151,32 @@ describe('ContentProviderFactory ', () => {
       expect(assembliesProviders).toEqual([assembliesContentProvider, assemblyLibraryContentProvider]);
     });
 
-    it('should only return trimble assemblies content provider if craft table assemblies is not enabled ', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
-      assembliesContentProvider.providerKey = Catalog.Assemblies;
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureCraftTableAssembly$ = of(false);
+    [
+      { featureCraftTableAssembly: false, features: [FEA_MEP_CRAFTTABLE] },
+      { featureCraftTableAssembly: true, features: ['FEA-MEP-TEST'] },
+    ].forEach((testCase) =>
+      it('should only return Trimble assemblies content provider if craft table assemblies is not enabled or SKU is not FEA-MEP-CRAFTTABLE  ', () => {
+        const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+        assembliesContentProvider.providerKey = Catalog.Assemblies;
+        const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
+        assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureCraftTableAssembly$ = of(testCase.featureCraftTableAssembly);
 
-      const subject = TestBed.inject(ContentProviderFactory);
+        const trimbleLicense = {
+          features: testCase.features,
+        } as TrimbleLicense;
 
-      let assembliesProviders;
-      subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
+        licenseFacade.license$ = of(trimbleLicense);
 
-      expect(assembliesProviders).toEqual([assembliesContentProvider]);
-    });
+        const subject = TestBed.inject(ContentProviderFactory);
+
+        let assembliesProviders;
+        subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
+
+        expect(assembliesProviders).toEqual([assembliesContentProvider]);
+      })
+    );
   });
 
   describe('hvacContentProviders$', () => {
@@ -195,6 +210,24 @@ describe('ContentProviderFactory ', () => {
       subject.hvacContentProviders$.subscribe((providers) => (hvacProviders = providers));
 
       expect(hvacProviders).toEqual([]);
+    });
+  });
+
+  describe('libraryTakeoffProviders', () => {
+    it('should return both search providers if the Takeoff Refactor feature is enabled', () => {
+      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
+      buildingDataContentProvider.providerKey = Catalog.BuildingData;
+      const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
+      itemLibraryContentProvider.providerKey = Catalog.ItemLibrary;
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevRefactorTakeoff$ = of(true);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([buildingDataContentProvider, itemLibraryContentProvider]);
     });
   });
 

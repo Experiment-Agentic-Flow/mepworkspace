@@ -1,6 +1,5 @@
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
-  cancelTakeoff,
   contentSelected,
   measureTypeSelected,
   takeoffCountCleared,
@@ -8,6 +7,7 @@ import {
   takeoffDetailsLoaded,
   takeoffLengthCleared,
   takeoffLengthUpdated,
+  takeoffPanelCancelled,
   takeoffPanelClosed,
 } from './shared-takeoff.actions';
 import { initialState, sharedTakeoffReducer, SharedTakeoffState } from './shared-takeoff.reducer';
@@ -42,7 +42,6 @@ describe('SharedTakeoffReducer', () => {
     it('should set the panel to open and set the activeTakeoff details', () => {
       const action = <any>{
         catalog: Catalog.Topaz,
-        description: 'New Takeoff',
         itemId: 'ID_5678',
       };
       const result = sharedTakeoffReducer(state, contentSelected(action));
@@ -53,7 +52,6 @@ describe('SharedTakeoffReducer', () => {
           count: null,
           length: null,
           catalog: Catalog.Topaz,
-          description: 'New Takeoff',
           itemId: 'ID_5678',
         })
       );
@@ -75,13 +73,13 @@ describe('SharedTakeoffReducer', () => {
     });
   });
 
-  describe('cancelTakeoff', () => {
+  describe('takeoffPanelCancelled', () => {
     it('should set isTakeoffPanelOpen to false and clear active takeoff and set takeoff quantity read only to false', () => {
       state.isTakeoffPanelOpen = true;
       state.isTakeoffQuantityReadOnly = true;
       state.activeTakeoff = <any>{ id: '1234' };
 
-      const result = sharedTakeoffReducer(state, cancelTakeoff());
+      const result = sharedTakeoffReducer(state, takeoffPanelCancelled());
 
       expect(result.isTakeoffPanelOpen).toEqual(false);
       expect(result.isTakeoffQuantityReadOnly).toEqual(false);

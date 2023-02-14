@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 // import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import {
@@ -7,6 +7,11 @@ import {
   MepAuthenticateFacade,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
 import {
   CustomerActions,
   CustomerFacade,
@@ -14,16 +19,12 @@ import {
   LicenseFacade,
 } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
-import * as OrchestrationActions from '../orchestration.actions';
 import { ROUTE_PATHS } from '../../app.constants';
-import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
-import { getBrowserCultureLang } from '@ngneat/transloco';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import * as OrchestrationActions from '../orchestration.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -90,7 +91,12 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      mergeMap(() => [LicenseActions.loadInitialFeatureFlags(), loadScales()])
+      mergeMap(() => [
+        LicenseActions.loadInitialFeatureFlags(),
+        loadScales(),
+        LayersAction.initializeLayersForest(),
+        loadStyles(),
+      ])
     )
   );
 

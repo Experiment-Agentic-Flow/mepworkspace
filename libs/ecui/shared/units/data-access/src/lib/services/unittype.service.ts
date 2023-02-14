@@ -10,7 +10,7 @@ import { UnitTypeDto } from '../models/dto/unittype';
 })
 export class UnitTypeService extends CrudService {
   constructor(http: HttpClient, @Inject(UnitConfig) public env: UnitConfig) {
-    // It's defined in twineui\src\assets\environment.*.js, w/ URI (like http://localhost:49791).
+    // It's defined in apps\ecui\src\environments\environment.ts, w/ URI (like http://localhost:49791).
     // units is from the prefix of controller name, UnitTypesController
     super(env.unitURI, 'unittypes', http);
   }

@@ -10,7 +10,6 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ViewItem } from './view-manager.component';
 import { of } from 'rxjs';
 import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
-// import { FeatureFacade/*, FormulaDto*/ } from '@hcworkspace/ecui/twine-persist';
 // TODO: Uncomment if really used
 //import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 //import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';

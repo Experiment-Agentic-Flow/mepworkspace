@@ -98,7 +98,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
 import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
-import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
+import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
   AutoCompleteComponent,
   ChangeMethod,
@@ -3133,7 +3133,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       let newValue: number;
       // EstimateItem.initialize sets takeoffQuantity already
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-      const convertedValue = this.doUnitConversion(resultValue, resultUnit, estimateItem.takeoffUnit);
+      const convertedValue = this.unitRepository.doUnitConversion(resultValue, resultUnit, estimateItem.takeoffUnit);
 
       //on clicking ADD/Sub on assembly header level, a member can have conversion error, so skip add/sub opertaion for the member
       if (convertedValue) {
@@ -3175,25 +3175,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             estimateDataAccess.updateItem(estimateItem.typeId, estimateItem, EstimateItem.nameof('passTable'), {}, changeMethod);
       */
     }
-  }
-
-  doUnitConversion(value: number, fromUnit: string, toUnit: string): number {
-    let result: number;
-
-    result = value;
-    if (fromUnit !== toUnit) {
-      const unitWithCodeFrom = this.unitByCodeRepository.getByKey(fromUnit);
-      const unitWithCodeTo = this.unitByCodeRepository.getByKey(toUnit);
-
-      if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)) {
-        result = UnitWithCode.convertTo(value, unitWithCodeFrom, unitWithCodeTo);
-      } else {
-        // TODO: display an error to the user
-        result = undefined;
-      }
-    }
-
-    return result;
   }
 
   setEstimateItemFieldInfoDisplayCategories() {
