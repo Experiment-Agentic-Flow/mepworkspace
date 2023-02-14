@@ -1,29 +1,30 @@
-import { AnnotationLayerComponent } from './annotation-layer.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { MockComponent, MockModule } from 'ng-mocks';
-import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
-import { ManageAnnotationLayerComponent } from '../manage-annotation-layer/manage-annotation-layer.component';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { LayerSelectorComponent } from '../layer-selector/layer-selector.component';
+import { ManageAnnotationLayerComponent } from '../manage-annotation-layer/manage-annotation-layer.component';
+import { AnnotationLayerComponent } from './annotation-layer.component';
 
 describe('AnnotationLayerComponent', () => {
   let component: AnnotationLayerComponent;
   let fixture: ComponentFixture<AnnotationLayerComponent>;
-  const stateServiceStub = {
-    featureLayers$: of(),
-    selectedAnnotationLayerId$: of(),
-    selectedAnnotationLayerChanged() {},
-  };
-
-  const layersFacadeStub = {
-    toggleManageLayerSlider() {},
-    isManageLayersVisible$: of(),
-  };
+  let stateService: StateService;
 
   beforeEach(async () => {
+    stateService = MockService(StateService, {
+      selectedAnnotationLayerId$: EMPTY,
+      selectedAnnotationLayerChanged() {},
+    });
+
+    const layersFacadeStub = {
+      toggleManageLayerSlider() {},
+      isManageLayersVisible$: of(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [MockModule(NgSelectModule), TranslocoTestingModule],
       declarations: [
@@ -32,7 +33,7 @@ describe('AnnotationLayerComponent', () => {
         MockComponent(LayerSelectorComponent),
       ],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useValue: stateService },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],

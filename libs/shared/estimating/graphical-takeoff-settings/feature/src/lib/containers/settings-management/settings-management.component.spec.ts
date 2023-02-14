@@ -69,9 +69,6 @@ describe('SettingsManagementComponent', () => {
     get enableSymbolPointsFeature$() {
       return of(true);
     },
-    get enableStylesFeature$() {
-      return of(true);
-    },
     get enablePerformanceFeature$() {
       return of(true);
     },
@@ -91,7 +88,12 @@ describe('SettingsManagementComponent', () => {
   beforeEach(async () => {
     history.pushState({ tabName: '' }, '');
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DevextremeTestDoublesModule],
+      imports: [
+        RouterTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+        DevextremeTestDoublesModule,
+      ],
       declarations: [
         SettingsManagementComponent,
         MockUserSettingsManagementComponent,
@@ -246,34 +248,6 @@ describe('SettingsManagementComponent', () => {
     expect(component.tabs.length).toEqual(1);
   });
 
-  describe('styles feature', () => {
-    it('should enable scales features tab when enableStylesFeature', () => {
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableStylesFeature$').and.returnValue(of(true));
-
-      fixture.detectChanges();
-
-      const scalesElement = fixture.debugElement.query(By.css('#styles-settings'));
-      expect(scalesElement).toBeDefined();
-    });
-
-    it('should not enable scales features tab when enableStylesFeature is false', () => {
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableStylesFeature$').and.returnValue(of(false));
-
-      fixture.detectChanges();
-
-      const scalesElement = fixture.debugElement.query(By.css('#styles-settings'));
-      expect(scalesElement).toBeNull();
-    });
-  });
-
   describe('performance feature', () => {
     it('should enable performance features tab when enablePerformanceFeature$', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
@@ -305,7 +279,7 @@ describe('SettingsManagementComponent', () => {
   describe('setTabIndex()', () => {
     it('should call setTabIndex when history.state.tabName is other than stylesList', () => {
       history.pushState({ tabName: 'style' }, '');
-      component.tabs = [{ name: 'scale', template: 'scale' }];
+      component.tabs = [{ name: 'scale', template: 'scale', disabled: false }];
 
       component.setTabIndex();
       expect(component.selectedTabIndex).toBe(0);
@@ -320,8 +294,8 @@ describe('SettingsManagementComponent', () => {
     it('should call setTabIndex when history.state.tabName is stylesList ', () => {
       history.pushState({ tabName: 'stylesList' }, '');
       component.tabs = [
-        { name: 'scale', template: 'scale' },
-        { name: 'style', template: 'stylesList' },
+        { name: 'scale', template: 'scale', disabled: false },
+        { name: 'style', template: 'stylesList', disabled: false },
       ];
       component.setTabIndex();
 

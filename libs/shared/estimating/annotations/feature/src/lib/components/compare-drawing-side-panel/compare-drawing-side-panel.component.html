@@ -23,6 +23,7 @@
         id="savedOverlaysList"
         [savedOverlays]="savedOverlays$ | async"
         (compareDrawingClicked)="onCompareDrawingsButtonClicked()"
+        (deleteClicked)="onDeleteClicked($event)"
         (showOverlayClicked)="onShowOverlayClicked($event)"
       ></mep-saved-overlays>
 
