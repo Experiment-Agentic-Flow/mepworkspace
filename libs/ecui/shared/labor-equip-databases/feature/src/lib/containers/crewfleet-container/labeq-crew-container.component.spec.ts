@@ -130,6 +130,7 @@ describe(LabEqCrewContainerComponent.name, () => {
 
       component.crew = new LabEqCrewDto();
       component.crew.databaseId = "123";
+      component.crew.name = "test";
       component.filterTrades();
       expect(component.trades.length).toBe(0);
 
@@ -150,6 +151,7 @@ describe(LabEqCrewContainerComponent.name, () => {
 
       component.crew = new LabEqCrewDto();
       component.crew.id = "123";
+      component.crew.name = "test";
       component.crewsLoaded("123", []);
       expect(component.crew).toBeFalsy();
 
@@ -180,6 +182,7 @@ describe(LabEqCrewContainerComponent.name, () => {
         let crew = new LabEqCrewDto();
         crew.id = "1";
         crew.code = "code";
+        crew.name = "test";
         crew.databaseId = "123";
 
         component.crew = crew;
