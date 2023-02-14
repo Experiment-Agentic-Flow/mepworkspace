@@ -109,6 +109,7 @@ import { ManageContractorsStateService } from './module-services/manage-contract
 import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatTabsModule } from '@angular/material/tabs';
+import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -227,7 +228,8 @@ import { MatTabsModule } from '@angular/material/tabs';
     SxuiManageContractorsFeatureModule,
     SxuiManageContractorsDataAccessModule,
     BrowserAnimationsModule,
-    MatTabsModule
+    MatTabsModule,
+    SxuiJobAnalysisFeatureModule
   ],
 
   bootstrap: [AppComponent],

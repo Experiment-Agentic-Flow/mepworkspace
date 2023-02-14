@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { ApplicationSettingsDataAccessStateService } from './application-settings-data-access-state.service';
 import { of } from 'rxjs';
