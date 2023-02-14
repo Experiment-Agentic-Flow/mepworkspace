@@ -41,7 +41,6 @@ describe('FavoriteListsComponent', () => {
         industry: 'Electrical',
         selectedIndustries: [],
       }),
-      companyIndustry$: of('Electrical'),
       importFavourites$: of(false),
       customerId$: of('testId123'),
     };
@@ -475,6 +474,10 @@ describe('FavoriteListsComponent', () => {
       const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.companyIndustry = 'Electrical';
+      component.industryList = [
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+      ];
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
 
       component.addItem('');
@@ -554,7 +557,6 @@ describe('FavoriteListsComponent', () => {
   describe('editItem', () => {
     it('should set the modal parameters', () => {
       const fixture = TestBed.createComponent(FavoriteListsComponent);
-      const appSettingsStateService = TestBed.inject(StateService);
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
 
@@ -607,6 +609,7 @@ describe('FavoriteListsComponent', () => {
         name: { value: 'asdf' },
         industry: { value: { industry: 'Electrical' } },
       };
+      component.modalParameters = { industry: { value: { industry: component.companyIndustry } } };
 
       component.modalCallback(mockData);
 

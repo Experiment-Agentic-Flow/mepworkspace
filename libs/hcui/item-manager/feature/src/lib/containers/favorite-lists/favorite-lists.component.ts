@@ -174,10 +174,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       },
     ];
 
-    combineLatest([this.stateService.companySettings$])
+    this.stateService.companySettings$
       .pipe(take(1))
-      .subscribe(([companySettings]) => {
+      .subscribe((companySettings) => {
         this.companyRegion = companySettings.region;
+        this.companyIndustry = companySettings.industry;
        
         for (const industry in DiscriminatorIndustry) {
           if (companySettings.selectedIndustries.findIndex((si) => si === industry) >= 0) {
@@ -185,7 +186,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
             this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
           }
         }
-         
       });
 
     this.favouriteLists$.pipe(takeWhile(() => this.isAlive)).subscribe((list) => {
