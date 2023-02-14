@@ -5,7 +5,7 @@
     {
       "files": ["*.ts"],
       "parserOptions": {
-        "project": ["libs/hcui/content-providers/luckins/data-access/tsconfig.*?.json"]
+        "project": ["libs/hcui/content-provider/luckins/data-access/tsconfig.*?.json"]
       },
       "extends": ["plugin:@nrwl/nx/angular", "plugin:@angular-eslint/template/process-inline-templates"],
       "rules": {

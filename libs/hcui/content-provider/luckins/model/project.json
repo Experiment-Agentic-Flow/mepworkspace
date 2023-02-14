@@ -1,0 +1,16 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/content-provider/luckins/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/content-provider/luckins/model/src/test.ts",
+        "tsConfig": "libs/hcui/content-provider/luckins/model/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/content-provider/luckins/model/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:hcui", "type:model"]
+}
