@@ -51,6 +51,9 @@ export class ActiveCanvasService {
     return this.initializedCanvasManagerSubject.getValue();
   }
 
+  private setViewportSubject = new BehaviorSubject<boolean>(false);
+  setViewport$ = this.setViewportSubject.asObservable();
+
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();
 
@@ -161,11 +164,15 @@ export class ActiveCanvasService {
   setInitializedCanvasManager() {
     this.initializedCanvasManagerSubject.next(true);
   }
-
+  
   resetInitializedCanvasManager() {
     this.initializedCanvasManagerSubject.next(false);
   }
 
+  shouldSetViewportOnCanvas(value: boolean) {
+    this.setViewportSubject.next(value);
+  }
+ 
   setAnyAnnotationsLoaded(isLoaded: boolean) {
     this.areAnyAnnotationsLoadedSubject.next(isLoaded);
   }
@@ -177,6 +184,20 @@ export class ActiveCanvasService {
     this.initializedCanvasManager$
       .pipe(
         filter((initialized) => initialized),
+        take(1)
+      )
+      .subscribe(() => {
+        callback();
+      });
+  }
+
+  /**
+   * Runs the given callback when viewport is set.
+   */
+  whenViewportIsSet(callback: () => void) {
+    this.setViewport$
+      .pipe(
+        filter((set) => set),
         take(1)
       )
       .subscribe(() => {
