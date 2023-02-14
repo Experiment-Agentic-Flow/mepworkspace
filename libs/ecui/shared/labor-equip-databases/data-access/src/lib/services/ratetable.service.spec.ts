@@ -181,7 +181,7 @@ describe('RateTableService', () => {
     const databaseId = "1";
     let results:LabEqRateTableMemberDto;
     const rateTableMember = labeqRateTableMember('1', databaseId, 'rt1', 't1', true);
-    service.updateRateTableMember(rateTableMember).subscribe(result => {
+    service.updateRateTableMember([rateTableMember]).subscribe(result => {
       results = result;
     });
 
