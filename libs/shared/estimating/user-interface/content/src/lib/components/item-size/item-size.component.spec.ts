@@ -41,10 +41,10 @@ describe('ItemSizeComponent', () => {
       const fixture = setupFixture();
       fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
-      
+
       const fieldHeading = fixture.debugElement.query(By.css(`[data-test-label='itemSize']`))
         .nativeElement as HTMLLabelElement;
-  
+
       expect(fieldHeading.classList).toContain('theme-input-required-asterisk');
     });
 
@@ -55,7 +55,7 @@ describe('ItemSizeComponent', () => {
 
       const fieldHeading = fixture.debugElement.query(By.css(`[data-test-label='itemSize']`))
         .nativeElement as HTMLLabelElement;
-  
+
       expect(fieldHeading.classList).not.toContain('theme-input-required-asterisk');
     });
 
@@ -63,7 +63,7 @@ describe('ItemSizeComponent', () => {
       const fixture = setupFixture();
       const fieldHeading = fixture.debugElement.query(By.css(`[data-test-label='itemSize']`))
         .nativeElement as HTMLLabelElement;
-  
+
       expect(fieldHeading.classList).not.toContain('theme-input-required-asterisk');
     });
 
@@ -71,7 +71,7 @@ describe('ItemSizeComponent', () => {
       const fixture = setupFixture();
       const fieldHeading = fixture.debugElement.query(By.css(`[data-test-label='itemSize']`))
         .nativeElement as HTMLLabelElement;
-  
+
       expect(fieldHeading.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemSize.size');
     });
   });
@@ -81,20 +81,20 @@ describe('ItemSizeComponent', () => {
       const fixture = setupFixture();
       fixture.componentInstance.sizes = ['size-a'];
       fixture.detectChanges();
-  
+
       const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemSize']`))
         .nativeElement as HTMLDivElement;
-  
+
       expect(textElement.textContent).toEqual('size-a');
     });
-  
+
     it('should NOT display when multiple size elements exists', () => {
       const fixture = setupFixture();
       fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
-  
+
       const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemSize']`));
-  
+
       expect(textElement).toBeNull();
     });
 
@@ -102,10 +102,10 @@ describe('ItemSizeComponent', () => {
       const fixture = setupFixture();
       fixture.componentInstance.sizes = [];
       fixture.detectChanges();
-  
+
       const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemSize']`))
         .nativeElement as HTMLDivElement;
-  
+
       expect(textElement.textContent).toEqual('--');
     });
   });
@@ -113,43 +113,43 @@ describe('ItemSizeComponent', () => {
   describe('Size Selection', () => {
     it('should display when multiple sizes exists', () => {
       const fixture = setupFixture();
-      fixture.componentInstance.sizes = ['size-a', 'size-b']
+      fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
-  
+
       const selectBox = fixture.debugElement.query(By.css(`[data-test-select='itemSize']`));
       expect(selectBox).not.toBeNull();
     });
 
     it('should NOT display when only a single size exists', () => {
       const fixture = setupFixture();
-      fixture.componentInstance.sizes = ['size-a']
+      fixture.componentInstance.sizes = ['size-a'];
       fixture.detectChanges();
-  
+
       const selectBox = fixture.debugElement.query(By.css(`[data-test-select='itemSize']`));
       expect(selectBox).toBeNull();
     });
-  
+
     it('should display all of the available sizes', () => {
       const fixture = setupFixture();
-      fixture.componentInstance.sizes = ['size-a', 'size-b']
+      fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
-  
+
       const sizeOptions = fixture.debugElement
         .queryAll(By.css(`[data-test-select='itemSize'] [data-test-option]`))
         .map((de) => (de.nativeElement as HTMLElement).getAttribute('data-test-option'));
-  
+
       expect(sizeOptions).toEqual(['size-a', 'size-b']);
     });
-  
+
     it('should display placeholder text', () => {
       const fixture = setupFixture();
-      fixture.componentInstance.sizes = ['size-a', 'size-b']
+      fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
-  
+
       const selectPlaceholder = fixture.debugElement
         .query(By.css(`[data-test-select='itemSize']`))
         .injector.get(NgSelectComponent);
-  
+
       expect(selectPlaceholder.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemSize.placeHolder');
     });
 
@@ -159,7 +159,7 @@ describe('ItemSizeComponent', () => {
       fixture.detectChanges();
       fixture.componentInstance.onSizeSelectionChanged('size-a');
 
-      fixture.componentInstance.ngOnChanges({ sizes: { } } as any);
+      fixture.componentInstance.ngOnChanges({ sizes: {} } as any);
 
       expect(fixture.componentInstance.selectedSize).toBeUndefined();
     });
@@ -170,7 +170,7 @@ describe('ItemSizeComponent', () => {
       fixture.detectChanges();
       fixture.componentInstance.onSizeSelectionChanged('size-a');
 
-      fixture.componentInstance.ngOnChanges({ other: { } } as any);
+      fixture.componentInstance.ngOnChanges({ other: {} } as any);
 
       expect(fixture.componentInstance.selectedSize).toEqual('size-a');
     });
@@ -180,7 +180,7 @@ describe('ItemSizeComponent', () => {
     it('should register as supporting control value accessor', () => {
       const fixture = setupFixture();
       const accessors = fixture.debugElement.injector.get(NG_VALUE_ACCESSOR);
-      
+
       expect(accessors).toContain(fixture.componentInstance);
     });
 
@@ -188,7 +188,7 @@ describe('ItemSizeComponent', () => {
       const fixture = setupFixture();
       fixture.componentInstance.writeValue('size-a');
       fixture.detectChanges();
-  
+
       expect(fixture.componentInstance.selectedSize).toEqual('size-a');
     });
 
@@ -200,8 +200,20 @@ describe('ItemSizeComponent', () => {
       fixture.detectChanges();
 
       fixture.componentInstance.onSizeSelectionChanged(selectedSize);
-  
+
       expect(onChangeSpy).toHaveBeenCalledWith(selectedSize);
+    });
+
+    it('should fire the onChange event when the selected size is cleared', () => {
+      const selectedSize = 'size-a';
+      const onChangeSpy = jasmine.createSpy('onChange');
+      const fixture = setupFixture();
+      fixture.componentInstance.registerOnChange(onChangeSpy);
+      fixture.detectChanges();
+
+      fixture.componentInstance.ngOnChanges({ sizes: [] } as any);
+
+      expect(onChangeSpy).toHaveBeenCalledWith(undefined);
     });
 
     it('should fire the onTouch event when size selection is focused', () => {
@@ -211,7 +223,7 @@ describe('ItemSizeComponent', () => {
       fixture.detectChanges();
 
       fixture.componentInstance.onSizeSelectionFocused();
-  
+
       expect(onTouchSpy).toHaveBeenCalled();
     });
   });
@@ -220,14 +232,14 @@ describe('ItemSizeComponent', () => {
     it('should register as supporting control validation', () => {
       const fixture = setupFixture();
       const validators = fixture.debugElement.injector.get(NG_VALIDATORS);
-      
+
       expect(validators).toContain(fixture.componentInstance);
     });
 
     it('should pass required validation when no sizes exists', () => {
       const fixture = setupFixture();
       fixture.detectChanges();
-      
+
       const validationResult = fixture.componentInstance.validate(null);
       expect(validationResult).toBeNull();
     });
@@ -236,7 +248,7 @@ describe('ItemSizeComponent', () => {
       const fixture = setupFixture();
       fixture.componentInstance.sizes = ['size-a'];
       fixture.detectChanges();
-      
+
       const validationResult = fixture.componentInstance.validate(null);
       expect(validationResult).toBeNull();
     });
@@ -247,7 +259,7 @@ describe('ItemSizeComponent', () => {
       fixture.detectChanges();
 
       fixture.componentInstance.onSizeSelectionChanged('size-a');
-      
+
       const validationResult = fixture.componentInstance.validate(null);
       expect(validationResult).toBeNull();
     });
