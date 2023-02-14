@@ -54,9 +54,6 @@ export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnCha
   debugTools: CanvasCommand[];
   linkedTakeoffTools: CanvasCommand[];
 
-  enableStylesFeature$ = this.stateService.featureStyles$;
-  enableLayersFeature$ = this.stateService.featureLayers$;
-
   takeoffEditingDisabled = false;
 
   constructor(

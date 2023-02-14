@@ -9,7 +9,6 @@ export abstract class StateService {
   abstract enableShowOnDrawingFeature$: Observable<boolean>;
   abstract enablePolarModeSettingsfeature$: Observable<boolean>;
   abstract enableSymbolPointsFeature$: Observable<boolean>;
-  abstract enableStylesFeature$: Observable<boolean>;
   abstract enablePerformanceFeature$: Observable<boolean>;
   abstract enableKeyboardShortcutsFeature$: Observable<boolean>;
   abstract defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
