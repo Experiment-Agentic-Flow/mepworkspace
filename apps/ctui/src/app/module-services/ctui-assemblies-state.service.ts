@@ -4,9 +4,10 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class CtuiAssembliesStateService extends StateService {
@@ -27,6 +28,12 @@ export class CtuiAssembliesStateService extends StateService {
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.CT_Access3DViewer));
-    this.accessCraftTableEnabled$ = of(true);
+    const license$ = this.licenseFacade.license$;
+    this.accessCraftTableEnabled$ = this.licenseFacade.featureFlagData$.pipe(
+      withLatestFrom(license$),
+      map(([featureData, license]) => {
+        return featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1;
+      })
+    );
   }
 }
