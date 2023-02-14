@@ -1,4 +1,3 @@
-import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, of } from 'rxjs';
@@ -7,8 +6,14 @@ import { CustomerActions, LicenseActions, CustomerFacade, LicenseFacade } from '
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { Router } from '@angular/router';
 import { EstimationSettings } from '@hcworkspace/data-models/estimate-models';
+import {
+  saveApplicationWbsForest,
+  saveApplicationWbsForestSuccess,
+} from '@hcworkspace/hcui/application-settings/data-access';
+import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import {
@@ -19,24 +24,21 @@ import {
   SessionAcquired,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
-import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
-import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import {
-  saveApplicationWbsForest,
-  saveApplicationWbsForestSuccess,
-} from '@hcworkspace/hcui/application-settings/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Customer, TrimbleLicense, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -228,16 +230,18 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
-  it('should dispatch RequestInitialFeatureFlags, RequestLoadUserSettings and loadScales on SessionAcquired action', () => {
+  it('should dispatch loadInitialFeatureFlags, RequestLoadUserSettings, loadScales, initializeLayersForest, loadStyles on SessionAcquired action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: new SessionAcquired() });
 
     expect(subject.loadFeatureFlags$).toBeObservable(
-      hot('(abc)', {
+      hot('(abcde)', {
         a: LicenseActions.loadInitialFeatureFlags(),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
+        d: LayersAction.initializeLayersForest(),
+        e: loadStyles(),
       })
     );
   });

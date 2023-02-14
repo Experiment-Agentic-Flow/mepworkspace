@@ -156,9 +156,23 @@
   background-color: transparent;
   border-color: transparent;
 }
+
 ::ng-deep
   .edit-relationship-wrap
   .dx-editor-filled.dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered)
   .dx-dropdowneditor-icon {
   background-color: transparent;
+}
+
+::ng-deep .edit-relationship-wrap .dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered) .dx-dropdowneditor-icon {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+::ng-deep .edit-relationship-wrap .dx-editor-filled.dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered) .dx-dropdowneditor-icon {
+  background-color: transparent;
+}
+
+::ng-deep .edit-relationship-wrap .dx-texteditor.dx-editor-outlined {
+  border-radius: 0px;
 }

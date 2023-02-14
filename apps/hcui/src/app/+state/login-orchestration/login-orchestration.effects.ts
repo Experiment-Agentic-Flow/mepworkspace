@@ -1,10 +1,7 @@
 import { Injectable } from '@angular/core';
-import { StylesActionTypes } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, map, switchMap, withLatestFrom, mergeMap, } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import {
   saveApplicationWbsForest,
@@ -12,26 +9,29 @@ import {
 } from '@hcworkspace/hcui/application-settings/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import {
-  MepAuthenticateFacade,
-  MepAuthenticateActionTypes,
-  GetSession,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
-import { OrchestrationFacade } from '../orchestration.facade';
-import * as OrchestrationActions from '../orchestration.actions';
-import { TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import cloneDeep from 'lodash/cloneDeep';
-import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
+import {
+  GetSession,
+  MepAuthenticateActionTypes,
+  MepAuthenticateFacade,
+  TokenParserService,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AssembliesActions, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { CustomerActions, LicenseActions, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import cloneDeep from 'lodash/cloneDeep';
+import * as OrchestrationActions from '../orchestration.actions';
+import { OrchestrationFacade } from '../orchestration.facade';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
@@ -68,7 +68,7 @@ export class LoginOrchestrationEffects {
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService
-  ) {}
+  ) { }
 
   userAccessError$ = createEffect(
     () =>
@@ -155,7 +155,13 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      mergeMap(() => [LicenseActions.loadInitialFeatureFlags(), new RequestLoadUserSettings(), loadScales()])
+      mergeMap(() => [
+        LicenseActions.loadInitialFeatureFlags(),
+        new RequestLoadUserSettings(),
+        loadScales(),
+        LayersAction.initializeLayersForest(),
+        loadStyles(),
+      ])
     )
   );
 
@@ -174,7 +180,6 @@ export class LoginOrchestrationEffects {
       ),
     { dispatch: false }
   );
-
 
   fetchFlagsByRegion$ = createEffect(() =>
     this.actions$.pipe(
@@ -267,26 +272,12 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  loadStyles$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(StylesActionTypes.loadStylesSuccess, StylesActionTypes.loadStylesError),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
   LoadSelectedSymbolPointIds$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
         SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
         SymbolPointsActions.loadSelectedSymbolPointIdsFailure
       ),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  initializeLayersForest$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.initializeLayersForestSuccess, LayersActions.initializeLayersForestFailure),
       map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
     )
   );
