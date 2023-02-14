@@ -1,12 +1,13 @@
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { initialState, SharedTakeoffPartialState, SHARED_TAKEOFF_FEATURE_KEY } from './shared-takeoff.reducer';
 import {
   getActiveTakeoff,
   getIsTakeoffActive,
+  getIsTakeoffLoaded,
   getIsTakeoffPanelOpen,
   getTakeoffCount,
-  getTakeoffLength,
+  getTakeoffLength
 } from './shared-takeoff.selectors';
-import { initialState, SharedTakeoffPartialState, SHARED_TAKEOFF_FEATURE_KEY } from './shared-takeoff.reducer';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Shared Takeoff Selectors', () => {
   let state: SharedTakeoffPartialState;
@@ -75,6 +76,22 @@ describe('Shared Takeoff Selectors', () => {
       };
 
       const result = getIsTakeoffActive(state);
+
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('getIsTakeoffLoaded', () => {
+    it('should return false if isLoaded is NOT set', () => {
+      const result = getIsTakeoffActive(state);
+
+      expect(result).toEqual(false);
+    });
+
+    it('should return true if isLoaded is set', () => {
+      state[SHARED_TAKEOFF_FEATURE_KEY].isLoaded = true;
+
+      const result = getIsTakeoffLoaded(state);
 
       expect(result).toEqual(true);
     });

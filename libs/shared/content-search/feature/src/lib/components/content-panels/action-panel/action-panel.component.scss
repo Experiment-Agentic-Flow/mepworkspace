@@ -23,3 +23,44 @@
   pointer-events: none;
   color: $col_gray_2;
 }
+
+#filterSearchContainer {
+  display: flex;
+  align-self: center;
+  margin-right: auto;
+}
+
+#filterSearch {
+  height: 24px;
+  width: 24px;
+  padding: 0px;
+  border-radius: 4px;
+  margin-left: 5px;
+
+  i {
+    line-height: 1.5;
+  }
+
+  &:hover {
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  &:focus {
+    box-shadow: none;
+  }
+
+  &.filter-panel-open {
+    background-color: #eef3f6;
+
+    i {
+      color: #0063a3;
+    }
+  }
+
+  &.result-filter-applied {
+    i {
+      color: #0063a3;
+    }
+  }
+}

@@ -281,6 +281,69 @@ describe(LabEqCrewFleetComponent.name, () => {
             component.onSearchTextChanged('ELEV');
             expect(component.tradesList.length).toBe(1);
         });
+
+        it('validate Crew Name', () => {
+            component.crewNameLogic.value = undefined;
+            component.validateCrewName();
+            expect(component.crewNameLogic.errorCode).toBe('');
+
+            component.crewNameLogic.value = 'test';
+            component.validateCrewName();
+            expect(component.crewNameLogic.errorCode).toBe('');
+
+            component.crewNameLogic.value = 'The Validation of crew name should not exceed more than 80 characters of the length.'
+            component.validateCrewName();
+            expect(component.crewNameLogic.errorCode).toBe('fieldMustBeFewerChars');
+            expect(component.crewNameLogic.validatorBlur()).toBeFalsy();
+        });
+
+        it('validate Crew Code', () => {
+            component.crewCodeLogic.value = undefined;
+            component.validateCrewCodeKey();
+            expect(component.crewCodeLogic.errorCode).toBe('');
+
+            component.crewCodeLogic.value = 'test';
+            component.validateCrewCodeKey();
+            expect(component.crewCodeLogic.errorCode).toBe('');
+
+            component.crewCodeLogic.value = 'The Validation of crew code should not exceed more than 40 characters of the length.'
+            component.validateCrewCodeKey();
+            expect(component.crewCodeLogic.errorCode).toBe('fieldMustBeFewerChars');
+            expect(component.crewCodeLogic.validatorKey()).toBeFalsy();
+        });
+
+        it('validate Crew Code on blur', () => {
+            component.crewCodeLogic.value = undefined;
+            component.validateCrewCodeBlur();
+            expect(component.crewCodeLogic.errorCode).toBe('fieldIsRequired');
+
+            component.crews = crews;
+            component.crewOrFleet = crews[0]; 
+            component.crewCodeLogic.value = 'test';
+            component.crewCodeLogic.dirty = true;
+            component.crewCodeLogic.validateBlur();
+            expect(component.crewCodeLogic.errorCode).toBe('');
+
+            component.crews = crews;
+            component.crewOrFleet = crews[0]; 
+            component.crewCodeLogic.value = 'CLAB';
+            component.crewCodeLogic.dirty = true;
+            component.crewCodeLogic.validateBlur();
+            expect(component.crewCodeLogic.errorCode).toBe('codeAlreadyExists2');
+
+            component.crews = crews;
+            component.crewOrFleet = crews[0]; 
+            component.crewCodeLogic.value = 'CARP';
+            component.crewCodeLogic.dirty = true;
+            component.crewCodeLogic.validateBlur();
+            expect(component.crewCodeLogic.errorCode).toBe('');
+
+            component.crewCodeLogic.value = 'The Validation of crew code should not exceed more than 40 characters of the length.'
+            component.validateCrewCodeBlur();
+            expect(component.crewCodeLogic.errorCode).toBe('fieldMustBeFewerChars');
+            expect(component.crewCodeLogic.validatorBlur()).toBeFalsy();
+        });
+
     })
 
 });

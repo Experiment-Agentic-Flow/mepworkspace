@@ -14,6 +14,8 @@ describe('Content search transloco scope', () => {
           actionPanel: {
             addSearchItem: 'Add Item',
             createNewItem: 'Create new item',
+            filterIconTooltip: 'Filter Results',
+            filterIconDisabledTooltip: 'Filters are unavailable for category search results',
           },
           defaultComponents: {
             searchBar: {
@@ -21,8 +23,7 @@ describe('Content search transloco scope', () => {
               search: 'Search',
               clear: 'Clear',
               searchTermRequired: 'Search term is required',
-              filterIconTooltip: 'Filter Results',
-              filterIconDisabledTooltip: "Filters are unavailable for category search results"
+              searchTheEntireLibrary: 'Search The Entire Library',
             },
             searchResults: {
               noResultsText: 'No results found',
@@ -54,6 +55,8 @@ describe('Content search transloco scope', () => {
           actionPanel: {
             addSearchItem: 'Add Item',
             createNewItem: 'Create new item',
+            filterIconTooltip: 'Filter Results',
+            filterIconDisabledTooltip: 'Filters are unavailable for category search results',
           },
           defaultComponents: {
             searchBar: {
@@ -61,8 +64,7 @@ describe('Content search transloco scope', () => {
               search: 'Search',
               clear: 'Clear',
               searchTermRequired: 'Search term is required',
-              filterIconTooltip: 'Filter Results',
-              filterIconDisabledTooltip: "Filters are unavailable for category search results"
+              searchTheEntireLibrary: 'Search The Entire Library',
             },
             searchResults: {
               noResultsText: 'No results found',
@@ -94,6 +96,8 @@ describe('Content search transloco scope', () => {
           actionPanel: {
             addSearchItem: 'Artikel hinzufügen',
             createNewItem: 'Neuen Artikel anlegen',
+            filterIconTooltip: 'Ergebnisse filtern',
+            filterIconDisabledTooltip: 'Filter sind für Kategoriesuchergebnisse nicht verfügbar',
           },
           defaultComponents: {
             searchBar: {
@@ -101,8 +105,7 @@ describe('Content search transloco scope', () => {
               search: 'Suchen',
               clear: 'Löschen',
               searchTermRequired: 'Suchbegriff erforderlich',
-              filterIconTooltip: 'Ergebnisse filtern',
-              filterIconDisabledTooltip: "Filter sind für Kategoriesuchergebnisse nicht verfügbar"
+              searchTheEntireLibrary: 'Suchen Sie in der gesamten Bibliothek',
             },
             searchResults: {
               noResultsText: 'Keine Ergebnisse gefunden',
@@ -134,6 +137,9 @@ describe('Content search transloco scope', () => {
           actionPanel: {
             addSearchItem: "Ajouter l'article",
             createNewItem: 'Créer un nouvel article',
+            filterIconTooltip: 'Filtrer les résultats',
+            filterIconDisabledTooltip:
+              'Les filtres ne sont pas disponibles pour les résultats de la recherche par catégorie',
           },
           defaultComponents: {
             searchBar: {
@@ -141,8 +147,7 @@ describe('Content search transloco scope', () => {
               search: 'Rechercher',
               clear: 'Supprimer',
               searchTermRequired: 'Le terme recherché est requis',
-              filterIconTooltip: 'Filtrer les résultats',
-              filterIconDisabledTooltip: "Les filtres ne sont pas disponibles pour les résultats de la recherche par catégorie"
+              searchTheEntireLibrary: 'Rechercher dans toute la bibliothèque',
             },
             searchResults: {
               noResultsText: 'Aucun résultat trouvé',

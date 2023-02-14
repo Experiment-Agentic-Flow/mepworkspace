@@ -152,17 +152,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     );
   });
 
-  describe('enableStylesFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Styles: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableStylesFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enablePerformanceFeature$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -231,15 +220,20 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     );
   });
 
-  describe('isEUContent$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_SwissLicense: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.isEUContent$).toBeObservable(hot('a', { a: value }));
-      })
-    );
+  it('isEUContent$ should provide true by default', (done) => {
+    const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+    subject.isEUContent$.subscribe(result => {
+      expect(result).toBeTruthy();
+      done();
+    });
+  });
+
+  it('defaultMeasurementUnits$ should provide UsScale by default', (done) => {
+    const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+    subject.defaultMeasurementUnits$.subscribe(result => {
+      expect(result).toBe('UsScale');
+      done();
+    });
   });
 
   describe('userSettings$', () => {
