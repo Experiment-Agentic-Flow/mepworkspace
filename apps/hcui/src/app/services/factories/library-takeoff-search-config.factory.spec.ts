@@ -4,7 +4,7 @@ import { BuildingDataSearchConfigFactory } from '@hcworkspace/hcui/content-provi
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import { LuckinsSearchConfigFactory } from '@hcworkspace/hcui/content-provider/luckins/feature';
 import { LuckinsComponentProvider } from '@hcworkspace/hcui/content-provider/luckins/model';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
