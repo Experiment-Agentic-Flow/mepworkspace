@@ -10,7 +10,7 @@
     [showCloseBtn]="true"
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
-    [showMepBusy]="showBusy"
+    [showMepBusy]="isOpen && showBusy"
     mepBusySize="medium"
     (close)="onPanelCloseClicked()"
   >

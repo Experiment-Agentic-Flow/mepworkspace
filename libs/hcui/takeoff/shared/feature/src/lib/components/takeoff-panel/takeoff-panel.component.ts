@@ -1,4 +1,4 @@
-import { Component, ContentChildren, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChild } from '@angular/core';
+import { Component, ContentChildren, Input, OnDestroy, OnInit, QueryList, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
@@ -19,12 +19,10 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Input() showBusy = false;
   @Input() title: string = '';
 
-  @Output() cancelClicked = new EventEmitter<void>();
-
   @ContentChildren(MEPFormTemplateDirective) mepTemplateDirectives: QueryList<MEPFormTemplateDirective>;
 
   get detailsTemplate() {
-    return this.mepTemplateDirectives?.find(x => x.templateName === "details");
+    return this.mepTemplateDirectives?.find((x) => x.templateName === 'details');
   }
 
   isOpen = false;
@@ -32,49 +30,38 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
   takeoffPanelForm: FormGroup;
 
-  constructor(
-    formBuilder: FormBuilder, 
-    private sharedTakeoffPanelFacade: TakeoffPanelFacade
-  ) {
+  constructor(formBuilder: FormBuilder, private takeoffPanelFacade: TakeoffPanelFacade) {
     this.takeoffPanelForm = formBuilder.group({});
   }
 
   ngOnInit(): void {
     this.toggleVisibilityOnOpenChange();
 
-    //Listen to command stream to commit takeoff
-    this.sharedTakeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.formGroupRef.onSubmit({} as Event);
     });
 
-    this.sharedTakeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.showBusy = false;
-      this.isOpen = false;
+    this.takeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.handlePanelClosed();
     });
   }
 
-  ngOnDestroy(): void {
-    this.sharedTakeoffPanelFacade.takeoffPanelClosed();
-    this.unsubscribe$.next();
-  }
-
   onPanelCloseClicked() {
-    this.closePanel();
+    this.handlePanelClosed();
   }
 
   onCancelButtonClicked() {
-    this.closePanel();
-    this.cancelClicked.emit();
+    this.handlePanelClosed();
   }
 
-  private closePanel() {
+  private handlePanelClosed() {
+    this.takeoffPanelFacade.takeoffPanelCancelled();
     this.showBusy = false;
     this.isOpen = false;
-    this.sharedTakeoffPanelFacade.takeoffPanelClosed();
   }
 
   private toggleVisibilityOnOpenChange() {
-    this.sharedTakeoffPanelFacade.isTakeoffPanelOpen$
+    this.takeoffPanelFacade.isTakeoffPanelOpen$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
       .subscribe((isOpen) => {
         this.isOpen = isOpen;
@@ -82,7 +69,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onFormSubmit() {
-    //To be removed once submit code added
-    console.log('Form Submitted');
+    console.log('Form Submitted'); // To be removed once submit code added
+  }
+
+  ngOnDestroy() {
+    this.takeoffPanelFacade.takeoffPanelClosed();
+    this.unsubscribe$.next();
   }
 }
