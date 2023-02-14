@@ -1,52 +1,51 @@
 import { Router } from '@angular/router';
 import { TestBed, inject } from '@angular/core/testing';
-import { OrchestrationEffects } from './orchestration.effects';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
-import { hot, getTestScheduler, cold } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  BuildingDataSearchService,
+  UpdateFittingItemLaborViewModel,
+} from '@hcworkspace/hcui/content-provider/building-data/data-access';
+import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
+import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import {
   ApplyPricingUpdateSuccess,
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
-import { MockService } from 'ng-mocks';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import {
-  BuildingDataSearchService,
-  UpdateFittingItemLaborViewModel,
-} from '@hcworkspace/hcui/content-provider/building-data/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
+import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
-import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
-import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
-import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { cold, getTestScheduler, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { OrchestrationEffects } from './orchestration.effects';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -65,10 +64,6 @@ describe('Orchestration effects', () => {
       get estimateItemToCreate$() {
         return EMPTY;
       },
-    };
-
-    const sharedLayerStateServiceStub = <any>{
-      featureLayers$: of(true),
     };
 
     const drawingFacadeStub: DrawingsFacade = <any>{
@@ -128,7 +123,6 @@ describe('Orchestration effects', () => {
         { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: SharedLayerStateService, useFactory: () => sharedLayerStateServiceStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: PriceLaborService, useFactory: () => priceLaborServiceStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
