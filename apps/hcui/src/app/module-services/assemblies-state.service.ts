@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';

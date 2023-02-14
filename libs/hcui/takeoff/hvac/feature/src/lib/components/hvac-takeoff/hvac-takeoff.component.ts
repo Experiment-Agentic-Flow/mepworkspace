@@ -53,7 +53,6 @@ export class HvacTakeoffComponent implements OnInit, OnDestroy {
       const searchedItem = e.data as any;
       this.sharedTakeoffFacade.takeoffContentSelected(
         searchedItem.catalog,
-        searchedItem.itemDescription,
         searchedItem.itemId
       );
     });

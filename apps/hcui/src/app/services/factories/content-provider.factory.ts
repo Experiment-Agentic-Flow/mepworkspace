@@ -21,7 +21,7 @@ import {
   TopazCaElectricalContentProvider,
   TopazUsElectricalContentProvider
 } from '@hcworkspace/hcui/content-providers/feature';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
@@ -46,6 +46,7 @@ export class ContentProviderFactory {
   assembliesContentProviders$: Observable<ContentProvider[]>;
   libraryContentProviders$: Observable<ContentProvider[]>;
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  libraryTakeoffProviders$: Observable<ContentProvider[]>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -73,6 +74,13 @@ export class ContentProviderFactory {
       takeUntil(this.unsubscribe$),
       map((isHvacFeatureEnabled) => {
         return isHvacFeatureEnabled ? [this.hvacRectangularProvider, this.hvacRoundProvider] : [];
+      })
+    );
+
+    this.libraryTakeoffProviders$ = this.licenseFacade.featureDevRefactorTakeoff$.pipe(
+      takeUntil(this.unsubscribe$),
+      map((isRefactorTakeoffFeatureEnabled) => {
+        return isRefactorTakeoffFeatureEnabled ? [this.buildingDataProvider, this.itemLibraryProvider] : [];
       })
     );
 
