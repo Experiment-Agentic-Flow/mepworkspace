@@ -2,15 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ClassificationsResponse, SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import {
-  AccubidData,
   DiscoveryItemResponse,
-  DiscoveryItemViewModel,
   DiscoveryResultFilterResponse,
   DiscoverySearchFilter,
   TopazMultipleItemResponse,
-  TraserData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
