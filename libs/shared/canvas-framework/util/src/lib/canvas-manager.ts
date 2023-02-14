@@ -719,7 +719,7 @@ export class CanvasManager {
       } else {
         ActiveCanvas.fitImageToViewport(originalImageConfig.image);
       }
-      
+
       [originalImageConfig, revisedImageConfig].forEach((config) => {
         this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
         this.drawingCompareProcessor.addImageToCanvas(config.image);
@@ -739,7 +739,7 @@ export class CanvasManager {
 
       ActiveCanvas.processEvent.select = false;
       const oldObjects = ActiveCanvas.canvas.getObjects();
-      var editingStickyId = (oldObjects as any[]).find((obj: any) => obj.groupType === 'stickyNote' && obj.isEditing === true)?.id;
+      const editingStickyId = (oldObjects as any[]).find((obj: any) => obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote && obj.isEditing === true)?.id;
       ActiveCanvas.canvas.remove(...oldObjects);
       const enlivenedObjects = this.enlivenObjects(annotations);
       ActiveCanvas.canvas.add(...enlivenedObjects);
@@ -753,11 +753,12 @@ export class CanvasManager {
 
       this.selectObjectsByIds(defaultSelectedIds);
 
-      if(editingStickyId) {
-        var editingSticky = enlivenedObjects.find(obj => obj.id === editingStickyId);
-        editingSticky.cursorColor = "black";
-        editingSticky.enterEditing();
-        editingSticky.selectAll(); 
+      if (editingStickyId) {
+        const editingSticky = enlivenedObjects.find(obj => obj.id === editingStickyId);
+        if (editingSticky) {
+          editingSticky.enterEditing();
+          editingSticky.selectAll();
+        }
       }
 
       if (ActiveCanvas.detached) {
@@ -1479,7 +1480,7 @@ export class CanvasManager {
             saveCallback: () => {
               this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
             },
-            cancelCallback: () => {},
+            cancelCallback: () => { },
           };
           CallbackInvoker.invokeCalibrateWorkspaceCallback(workspace);
         } else {
@@ -1946,11 +1947,11 @@ export class CanvasManager {
     console.timeEnd(timeLabel);
   }
 
-  async setOverlayImage(drawingOverlay: DrawingOverlay) {  
+  async setOverlayImage(drawingOverlay: DrawingOverlay) {
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     await ActiveCanvas.setOverlayImageAsync(drawingOverlay.revisedDrawingPath, { crossOrigin: 'anonymous' });
-   
+
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
 
     ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
@@ -1965,13 +1966,13 @@ export class CanvasManager {
     ActiveCanvas.fitToViewport();
   }
 
-  removeOverlayImage(){
+  removeOverlayImage() {
     ActiveCanvas.backgroundCanvas.overlayImage = null;
-    const image =  ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     ActiveCanvas.removeImageColorFilters(image);
     ActiveCanvas.requestRenderAll();
   }
-  
+
   drawPaths(paths: any) {
     for (var obj in paths) {
       if (paths.hasOwnProperty(obj)) {
