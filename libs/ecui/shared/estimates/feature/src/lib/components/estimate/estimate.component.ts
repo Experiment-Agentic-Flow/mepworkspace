@@ -1619,10 +1619,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     );
   }
 
-  panelToolbarChangeView(isEstimateItemView: boolean, isTakeoffView: boolean) {
+  panelToolbarChangeView(isEstimateItemView: boolean, isTakeoffView: boolean, isTotalsView: boolean) {
     this.panelToolbarItemFilter.disabled = !(isEstimateItemView && !isTakeoffView);
     this.panelToolbarItemGroupSort.disabled = !(isEstimateItemView && !isTakeoffView);
-    this.panelToolbarItemTakeoffCalc.disabled = !(isEstimateItemView && isTakeoffView);
+    this.panelToolbarItemTakeoffCalc.disabled = !(isEstimateItemView && !isTotalsView);
   }
 
   onCloseWbsItemsTable(wbsTypes: { id: string; code: string; name: string; isOnline: boolean }[]) {
@@ -2281,7 +2281,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
           this.chipHelper.changeView();
           this.toolbarHelper.changeView(this.viewTypeIsEstimateItem || this.viewTypeIsTotalsPageItem);
-          this.panelToolbarChangeView(view.viewRecTypeId === TypeId.EstimateItem, view.key === ViewInfoKeys.Takeoff);
+          this.panelToolbarChangeView(view.viewRecTypeId === TypeId.EstimateItem, view.key === ViewInfoKeys.Takeoff, view.key === ViewInfoKeys.TotalsPage);
           this.changeHelper.changeView(view.viewRecTypeId);
 
           // For MEPTW-1824, uncomment to see the difference
