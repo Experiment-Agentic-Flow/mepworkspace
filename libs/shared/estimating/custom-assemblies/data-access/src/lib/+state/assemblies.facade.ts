@@ -19,7 +19,7 @@ export class AssembliesFacade {
 
   folders$ = this.store.select(assembliesQuery.getAllFolders);
   rootFolders$ = this.store.select(assembliesQuery.getRootFolders);
-  isRootFoldersLoaded$ = this.store.select(assembliesQuery.getRootFolderLoaded);
+  isRootFoldersLoaded$ = this.store.select(assembliesQuery.getRootFoldersLoaded);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
   selectedFolder$ = this.store.select(assembliesQuery.getSelectedFolder);
   selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);

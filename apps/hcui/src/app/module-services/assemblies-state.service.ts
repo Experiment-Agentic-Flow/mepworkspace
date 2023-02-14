@@ -31,8 +31,8 @@ export class AssembliesStateService extends StateService {
     const license$ = this.licenseFacade.license$;
     this.accessCraftTableEnabled$ = this.licenseFacade.featureFlagData$.pipe(
       withLatestFrom(license$),
-      map(([featureData, license]) => {
-        return featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1;
+      map(([featureFlagData, license]) => {
+        return featureFlagData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1;
       })
     );
   }

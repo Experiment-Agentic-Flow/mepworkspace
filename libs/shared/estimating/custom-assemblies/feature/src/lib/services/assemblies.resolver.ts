@@ -22,7 +22,7 @@ export class AssembliesResolver implements Resolve<boolean> {
         if (!accessCraftTableEnabled) {
           return of(false);
         }
-        if (accessCraftTableEnabled && rootFoldersLoaded) {
+        if (rootFoldersLoaded) {
           return of(true);
         }
 
@@ -31,7 +31,7 @@ export class AssembliesResolver implements Resolve<boolean> {
         const success$ = this.actions$.pipe(
           ofType(AssembliesActions.getRootFoldersSuccess),
           switchMapTo(this.assembliesFacade.isRootFoldersLoaded$),
-          filter((loaded) => loaded === true)
+          filter((loaded) => loaded)
         );
 
         const error$ = this.actions$.pipe(
