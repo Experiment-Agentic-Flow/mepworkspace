@@ -83,7 +83,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         data: {
           breadcrumb: {
             label: (breadcrumb, activatedRouteSnapshot) => {
-              switch (activatedRouteSnapshot?.queryParams?.laborChild) {
+              switch (activatedRouteSnapshot?.fragment) {
                 case 'directLabor':
                   return [
                     {
