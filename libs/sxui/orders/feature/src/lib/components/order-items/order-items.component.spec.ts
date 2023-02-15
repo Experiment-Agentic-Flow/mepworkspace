@@ -481,7 +481,7 @@ describe('OrderItemsComponent', () => {
 
     beforeEach(() => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'order-items-delete-item');
+      deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'deleteItem');
     });
 
     it('should be created', () => {
@@ -1447,13 +1447,13 @@ describe('OrderItemsComponent', () => {
       fixture.detectChanges();
     });
     it('should show total cost of order', () => {
-      const totalOrderCost = fixture.debugElement.query(By.css('#order-total-cost .order-total-value'))
+      const totalOrderCost = fixture.debugElement.query(By.css('#orderTotalCost .order-total-value'))
         .nativeElement as HTMLLabelElement;
       expect(totalOrderCost.innerText).toEqual('500.00');
     });
 
     it('should show total quantity of order', () => {
-      const totalOrderQuantity = fixture.debugElement.query(By.css('#order-total-quantity .order-total-value'))
+      const totalOrderQuantity = fixture.debugElement.query(By.css('#orderTotalQuantity .order-total-value'))
         .nativeElement as HTMLLabelElement;
       expect(totalOrderQuantity.innerText).toEqual('30.00');
     });
@@ -1467,7 +1467,7 @@ describe('OrderItemsComponent', () => {
       fixture.detectChanges();
 
       component['calculateOrderTotal']('quantity');
-      const totalOrderQuantity = fixture.debugElement.query(By.css('#order-total-quantity .order-total-value'))
+      const totalOrderQuantity = fixture.debugElement.query(By.css('#orderTotalQuantity .order-total-value'))
         .nativeElement as HTMLLabelElement;
 
       expect(totalOrderQuantity.innerText).toEqual('0.00');
