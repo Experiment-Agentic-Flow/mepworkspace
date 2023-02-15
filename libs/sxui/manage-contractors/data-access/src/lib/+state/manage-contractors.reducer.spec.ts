@@ -1,7 +1,5 @@
-import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
-
+import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
 import * as ManageContractorsActions from './manage-contractors.actions';
-import { ContractorList } from '../../../../model/src/lib/models/contractors-list.model';
 import { ManageContractorsState, manageContractorsReducer } from './manage-contractors.reducer';
 
 describe('ManageContractors Reducer', () => {
@@ -32,12 +30,13 @@ describe('ManageContractors Reducer', () => {
         imageSrc: '/assets/images/profile.svg',
       },
     ],
-  };
+  } as Contractor;
+
   const mockRequest1 = {
     flag: true,
     data: contractorsMockData,
   };
-  
+
   const mockRequest2 = {
     flag: true,
     data: null,
@@ -47,74 +46,84 @@ describe('ManageContractors Reducer', () => {
     flag: false,
     data: null,
   };
-  
-  describe('ManageContractors Reducer', () => {
 
-    describe('assign popup', () => {
-      it('should open assign popup', () => {
-        const action = ManageContractorsActions.openAssignPopUp({ assignPopupRequest: mockRequest2 });
+  describe('assign popup', () => {
+    it('should open assign popup', () => {
+      const action = ManageContractorsActions.openAssignPopUp({ assignPopupRequest: mockRequest2 });
 
-        const result = manageContractorsReducer({ assignPopupVisible: true } as ManageContractorsState, action);
+      const result = manageContractorsReducer({ assignPopupVisible: true } as ManageContractorsState, action);
 
-        expect(result.assignPopupVisible).toBeTruthy();
-      });
-
-      it('should close assign popup', () => {
-        const action = ManageContractorsActions.closeAssignPopUp({ assignPopupRequest: mockRequest3 });
-
-        const result = manageContractorsReducer({ assignPopupVisible: false } as ManageContractorsState, action);
-
-        expect(result.assignPopupVisible).toBeFalsy();
-      });
+      expect(result.assignPopupVisible).toBeTruthy();
     });
 
-    describe('upload popup', () => {
-      it('should open upload popup', () => {
-        const action = ManageContractorsActions.openUploadPopUp({ uploadPopupRequest: mockRequest2 });
+    it('should close assign popup', () => {
+      const action = ManageContractorsActions.closeAssignPopUp({ assignPopupRequest: mockRequest3 });
 
-        const result = manageContractorsReducer({ uploadPopupVisible: true } as ManageContractorsState, action);
+      const result = manageContractorsReducer({ assignPopupVisible: false } as ManageContractorsState, action);
 
-        expect(result.uploadPopupVisible).toBeTruthy();
-      });
+      expect(result.assignPopupVisible).toBeFalsy();
+    });
+  });
 
-      it('should close upload popup', () => {
-        const action = ManageContractorsActions.closeUploadPopUp({ uploadPopupRequest: mockRequest3 });
+  describe('upload popup', () => {
+    it('should open upload popup', () => {
+      const action = ManageContractorsActions.openUploadPopUp({ uploadPopupRequest: mockRequest2 });
 
-        const result = manageContractorsReducer({ uploadPopupVisible: false } as ManageContractorsState, action);
+      const result = manageContractorsReducer({ uploadPopupVisible: true } as ManageContractorsState, action);
 
-        expect(result.uploadPopupVisible).toBeFalsy();
-      });
+      expect(result.uploadPopupVisible).toBeTruthy();
     });
 
-    describe('edit popup', () => {
-      it('should open edit popup', () => {
-        const action = ManageContractorsActions.openEditPopUp({ editPopupRequest: mockRequest2 });
+    it('should close upload popup', () => {
+      const action = ManageContractorsActions.closeUploadPopUp({ uploadPopupRequest: mockRequest3 });
 
-        const result = manageContractorsReducer({ editPopupVisible: true } as ManageContractorsState, action);
+      const result = manageContractorsReducer({ uploadPopupVisible: false } as ManageContractorsState, action);
 
-        expect(result.editPopupVisible).toBeTruthy();
-      });
+      expect(result.uploadPopupVisible).toBeFalsy();
+    });
+  });
 
-      it('should close edit popup', () => {
-        const action = ManageContractorsActions.closeEditPopUp({ editPopupRequest: mockRequest3 });
+  describe('edit popup', () => {
+    it('should open edit popup', () => {
+      const action = ManageContractorsActions.openEditPopUp({ editPopupRequest: mockRequest2 });
 
-        const result = manageContractorsReducer({ editPopupVisible: false } as ManageContractorsState, action);
+      const result = manageContractorsReducer({ editPopupVisible: true } as ManageContractorsState, action);
 
-        expect(result.editPopupVisible).toBeFalsy();
-      });
+      expect(result.editPopupVisible).toBeTruthy();
     });
 
-    describe('assign contractor list data', () => {
-      it('should get popup data', () => {
-        const action = ManageContractorsActions.openAssignPopUp({ assignPopupRequest: mockRequest1 });
+    it('should close edit popup', () => {
+      const action = ManageContractorsActions.closeEditPopUp({ editPopupRequest: mockRequest3 });
 
-        const result = manageContractorsReducer(
-          { assignPopupVisible: mockRequest1.flag, assignPopupData: mockRequest1.data } as ManageContractorsState,
-          action
-        );
+      const result = manageContractorsReducer({ editPopupVisible: false } as ManageContractorsState, action);
 
-        expect(result.assignPopupData).toEqual(contractorsMockData);
-      });
+      expect(result.editPopupVisible).toBeFalsy();
+    });
+  });
+
+  describe('assign contractor list data', () => {
+    it('should get popup data', () => {
+      const action = ManageContractorsActions.openAssignPopUp({ assignPopupRequest: mockRequest1 });
+
+      const result = manageContractorsReducer(
+        { assignPopupVisible: mockRequest1.flag, assignPopupData: mockRequest1.data } as ManageContractorsState,
+        action
+      );
+
+      expect(result.assignPopupData).toEqual(contractorsMockData);
+    });
+  });
+
+  describe('edit Relationship data', () => {
+    it('should get edit Relationship data', () => {
+      const action = ManageContractorsActions.openEditPopUp({ editPopupRequest: mockRequest1 });
+
+      const result = manageContractorsReducer(
+        { editPopupVisible: mockRequest1.flag, editRelationShipData: mockRequest1.data } as ManageContractorsState,
+        action
+      );
+
+      expect(result.editRelationShipData).toEqual(contractorsMockData);
     });
   });
 });

@@ -1,0 +1,36 @@
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'mep-approval-status-cell-template',
+  template: `
+    <div
+      *dxTemplate="let cell of 'approvalStatusTemplate'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+      class="approval-status"
+      >
+      <button
+        [ngClass]="!cell.data.approvalStatus ? 'close-icon-reject': 'close-icon'"
+        (click)="approvalStatus(cell)"
+        >
+        <i class="modus-icons">close</i>
+      </button>
+      <button
+        [ngClass]="cell.data.approvalStatus ? 'check-icon-approve': 'check-icon'"
+        (click)="approvalStatus(cell)"
+        >
+        <i class="modus-icons">check</i>
+      </button>
+    </div>
+  `,
+})
+
+export class ApprovalStatusCellTemplateComponent {
+
+  constructor() {}
+
+  public approvalStatus (cell): void{
+    cell.data.approvalStatus = !cell.data.approvalStatus;
+  }
+
+}

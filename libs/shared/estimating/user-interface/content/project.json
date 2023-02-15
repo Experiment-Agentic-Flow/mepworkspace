@@ -22,6 +22,10 @@
       "outputs": ["testreports/shared-estimating-user-interface-content"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:estimating", "type:ui"]
 }

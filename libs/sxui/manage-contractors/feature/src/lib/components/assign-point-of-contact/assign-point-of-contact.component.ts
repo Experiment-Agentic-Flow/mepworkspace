@@ -1,10 +1,8 @@
 import { Component, OnDestroy } from '@angular/core';
-import { OnInit } from '@angular/core';
-import { ContractorStatusEnum } from '../../../../../model/src/lib/models/contractor-status.enum';
-import { ContractorList } from '../../../../../model/src/lib/models/contractors-list.model';
+import { OnInit } from '@angular/core'; 
 import mockData from './../../assets/json/mockdata.json';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { UserName } from '@hcworkspace/sxui/manage-contractors/model';
+import { UserName, Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 @Component({
@@ -14,7 +12,7 @@ import { takeUntil } from 'rxjs/operators';
 })
 export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   statusList = ContractorStatusEnum;
-  assignPopupData: ContractorList;
+  assignPopupData: Contractor;
   users: UserName[] = mockData.userList;
   seletedUsers = [];
   private readonly unsubscribe$ = new Subject<void>();
@@ -22,7 +20,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   constructor(private manageContractorsFacade: ManageContractorsFacade) { }
 
   ngOnInit() {
-    this.manageContractorsFacade.assignPopupData$.pipe(takeUntil(this.unsubscribe$)).subscribe((res: ContractorList) => {
+    this.manageContractorsFacade.assignPopupData$.pipe(takeUntil(this.unsubscribe$)).subscribe((res: Contractor) => {
       this.assignPopupData = res;
       this.seletedUsers = res.users.map((data) => data.id);
     });
@@ -45,7 +43,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
         return 'pending';
 
       case ContractorStatusEnum.NeedPriceFile:
-        return 'needPriceFile';
+        return 'pricefile';
 
       case ContractorStatusEnum.Rejected:
         return 'rejected';

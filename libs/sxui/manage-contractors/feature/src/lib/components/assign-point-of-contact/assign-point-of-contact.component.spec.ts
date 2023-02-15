@@ -1,12 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { AssignPopupRequest, ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { AssignPointOfContactComponent } from './assign-point-of-contact.component';
-import { ContractorStatusEnum } from '../../../../../model/src/lib/models/contractor-status.enum';
 
 describe('AssignPointOfContactComponent', () => {
   let component: AssignPointOfContactComponent;
@@ -22,14 +21,14 @@ describe('AssignPointOfContactComponent', () => {
     },
     {
       status: ContractorStatusEnum.NeedPriceFile,
-      expectedValue: 'needPriceFile',
+      expectedValue: 'pricefile',
     },
     {
       status: ContractorStatusEnum.Rejected,
       expectedValue: 'rejected',
     }
-  ];;
-  const mockData: ContractorList = {
+  ];
+  const mockData: Contractor = {
     branch: 'Branch Name',
     address: 'Address',
     contractorName: 'Trade Service Contract',
@@ -101,7 +100,6 @@ describe('AssignPointOfContactComponent', () => {
       const fixture = TestBed.createComponent(AssignPointOfContactComponent);
       const component = fixture.componentInstance;
       component.users;
-
       component.updatedUserList(component.users)
     })
   })

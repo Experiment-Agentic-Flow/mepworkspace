@@ -142,5 +142,20 @@
   "search": "Suche",
   "glCode": "GL Code",
   "vendorCode": "Vendor Code",
-  "erpJobCode": "ERP Job Code"
+  "erpJobCode": "ERP Job Code",
+  "country": "Country",
+  "addressLine1": "Address Line 1",
+  "addressLine2": "Address Line 2",
+  "city": "City",
+  "state": "State",
+  "postalCode": "Postal Code",
+  "sameAddress": "Same address as billing",
+  "countryPlaceholder": "Select country",
+  "adr1Placeholder": "Enter project`s address",
+  "adr2Placeholder": "Enter address 2",
+  "cityPlaceholder": "Enter city",
+  "statePlaceholder": "Select",
+  "postalCodePlaceholder": "Enter postal",
+  "orderDetailsTab": "Order Details",
+  "deliveryDetailsTab": "Delivery Details"
 }

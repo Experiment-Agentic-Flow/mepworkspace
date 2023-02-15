@@ -1,21 +1,15 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { StoreModule } from '@ngrx/store';
-import { SHARED_TAKEOFF_FEATURE_KEY,  sharedTakeoffReducer } from './+state/shared-takeoff.reducer';
-import { SharedTakeoffFacade } from './+state/shared-takeoff.facade';
-import { TakeoffPanelFacade } from './+state/takeoff-panel.facade';
+import { NgModule } from '@angular/core';
 import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
 import { SharedTakeoffEffects } from './+state/shared-takeoff.effects';
+import { clearFeatureState, sharedTakeoffReducer, SHARED_TAKEOFF_FEATURE_KEY } from './+state/shared-takeoff.reducer';
 
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(SHARED_TAKEOFF_FEATURE_KEY, sharedTakeoffReducer),
+    StoreModule.forFeature(SHARED_TAKEOFF_FEATURE_KEY, sharedTakeoffReducer, { metaReducers: [clearFeatureState] }),
     EffectsModule.forFeature([SharedTakeoffEffects]),
-  ],
-  providers: [
-    SharedTakeoffFacade, 
-    TakeoffPanelFacade
   ],
 })
 export class HcuiTakeoffSharedDataAccessModule {}

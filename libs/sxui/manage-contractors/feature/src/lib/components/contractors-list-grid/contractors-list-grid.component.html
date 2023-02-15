@@ -255,7 +255,7 @@
     </dx-scroll-view>
   </div>
   <dxi-toolbar-item toolbar="bottom" location="after">
-    <button class="theme-button-secondary" id="btnCancelProject" (click)="onAssignPopUpClose()">Cancel</button>
+    <button class="theme-button-outline" id="btnCancelProject" (click)="onAssignPopUpClose()">Cancel</button>
   </dxi-toolbar-item>
 
   <dxi-toolbar-item toolbar="bottom" location="after">
@@ -263,18 +263,6 @@
   </dxi-toolbar-item>
 </dx-popup>
 
-<dx-popup
-  [width]="575"
-  [height]="400"
-  [dragEnabled]="false"
-  [closeOnOutsideClick]="true"
-  [showCloseButton]="true"
-  id="edit-popup"
-  [visible]="isEditPopupVisible$ | async"
-  contentTemplate="popup-content"
-  (onHiding)="onEditPopUpClose()"
->
-  <div *dxTemplate="let data of 'popup-content'"></div>
-</dx-popup>
-
 <mep-sxui-upload-price-file *ngIf="isUploadPopupVisible$ | async"></mep-sxui-upload-price-file>
+
+<mep-sxui-edit-relationship *ngIf="isEditPopupVisible$ | async"></mep-sxui-edit-relationship>

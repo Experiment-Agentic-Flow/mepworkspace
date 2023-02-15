@@ -105,25 +105,74 @@ describe('SavedOverlaysComponent', () => {
     });
   })
   
+  describe('onDeleteClicked', () => {
+    it('should emit deleteClicked with the item to delete', () => {  
+      component.selectedKeys = [{name: "Test 2", useAsBackground: false}];  
+      spyOn(component.deleteClicked, 'emit');
+      
+      component.onDeleteClicked();
+
+      expect(component.deleteClicked.emit).toHaveBeenCalledWith({name: "Test 2", useAsBackground: false});
+    });
+  });
+
+
   describe('onToggleClick', () => {
-    it('should set toggleInProgress to true', () => {
+    it('should set toggleInProgress to true and the lastItemClicked to the item id passed in', () => {
       component.toggleInProgress = false;
+      component.lastItemClicked = "12345"
      
-      component.onToggleClick({});
+      component.onToggleClick({},"678910");
 
       expect(component.toggleInProgress).toEqual(true);
+      expect(component.lastItemClicked).toEqual("678910");
     });
   });
 
   describe('useAsBackgroundClicked', () => {
-    it('should set toggleInProgress to false and the currentOverlay to the component in the event', () => {
+    it(`should set toggleInProgress to false and the currentOverlay to the component in the event 
+        and emit showOverlayClicked if the itemId is the actual item that was clicked`, () => {
       component.toggleInProgress = true;
-      const event = {component: {id: "1234"}}
+      component.lastItemClicked = "5678"
+      const event = {
+        component: {name: "last item clicked"},
+        value: true
+      }
+      spyOn(component.showOverlayClicked,"emit");
      
-      component.useAsBackgroundClicked(event);
+      component.useAsBackgroundClicked(event,"5678");
 
       expect(component.toggleInProgress).toEqual(false);
       expect(component.currentOverlay).toBe(event.component);
+      expect(component.showOverlayClicked.emit).toHaveBeenCalledWith({show: true, overlayId: "5678"});
+    });
+
+    it('should not emit showOverlayClicked if the itemId is not the actual item that was clicked', () => {
+      component.toggleInProgress = true;
+      component.lastItemClicked = "1234"
+      const event = {
+        component: {name: "last item clicked"},
+        value: true
+      }
+      spyOn(component.showOverlayClicked,"emit");
+     
+      component.useAsBackgroundClicked(event,"5678");
+  
+      expect(component.showOverlayClicked.emit).not.toHaveBeenCalled();
+    });
+
+    it('should not emit showOverlayClicked if the itemId is falsy', () => {
+      component.toggleInProgress = true;
+      component.lastItemClicked = ""
+      const event = {
+        component: {name: "last item clicked"},
+        value: true
+      }
+      spyOn(component.showOverlayClicked,"emit");
+     
+      component.useAsBackgroundClicked(event,"");
+  
+      expect(component.showOverlayClicked.emit).not.toHaveBeenCalled();
     });
 
     it('should reset the current overlay use as background value to false if there is a current overlay and it is not the overlay in the event', () => {
@@ -138,7 +187,7 @@ describe('SavedOverlaysComponent', () => {
         }
       };
      
-      component.useAsBackgroundClicked(event);
+      component.useAsBackgroundClicked(event,"");
 
       expect(previousOverlayValue).toEqual(false);
     });
@@ -157,7 +206,7 @@ describe('SavedOverlaysComponent', () => {
       };
       component.currentOverlay = currentOverlay
      
-      component.useAsBackgroundClicked(event);
+      component.useAsBackgroundClicked(event,"");
 
       expect(previousOverlayValue).toEqual(true);
     });
@@ -167,13 +216,13 @@ describe('SavedOverlaysComponent', () => {
       let previousOverlayValue = true
       const event = {component: {id: "1234"}}     
      
-      component.useAsBackgroundClicked(event);
+      component.useAsBackgroundClicked(event,"");
 
       expect(previousOverlayValue).toEqual(true);
     });
   });
 
-  describe('useAsBackgroundClicked', () => {
+  describe('onCompareDrawingsButtonClicked', () => {
     it('should emit compareDrawingClicked when compare drawings is clicked', () => {      
       spyOn(component.compareDrawingClicked, 'emit');
       component.onCompareDrawingsButtonClicked();

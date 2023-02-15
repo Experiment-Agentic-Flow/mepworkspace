@@ -109,6 +109,11 @@ describe('ContractorsListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('en.manageContractors.contractorsListGrid.noData');
     });
+
+    it('should set the sorting mode to multiple', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
+    });
   });
 
   describe('Cell click', () => {
@@ -290,16 +295,6 @@ describe('ContractorsListGridComponent', () => {
       spyOn(component, 'getDisabledStatus').and.callThrough();
       const result = component.getDisabledStatus(component.branchesDropdown.selectedItemKeys);
       expect(result).toEqual(false);
-    });
-  });
-
-
-  describe('onEditPopUpClose', () => {
-    it(`should close edit popup`, () => {
-      const fixture = TestBed.createComponent(ContractorsListGridComponent);
-      const component = fixture.componentInstance;
-
-      component.onEditPopUpClose();
     });
   });
 });
