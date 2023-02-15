@@ -16,7 +16,7 @@ namespace MEP.automation.core.Helpers
     private WebDriverWait _wait;
     private readonly WaitHelper _waitHelper;
     private readonly Actions _actions;
-
+    
     public ActionsHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
@@ -178,8 +178,15 @@ namespace MEP.automation.core.Helpers
 
     public bool IsElementDisplayed(By locator, double maxWaitMs = Times.MINUTE)
     {
-      var element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);      
-      return element.Displayed;
+      try
+      {
+        var element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+        return element.Displayed;
+      }
+      catch (Exception)
+      {
+        return false;
+      }
     }
 
     // TODO: implement alternative without IWebElement
@@ -292,8 +299,15 @@ namespace MEP.automation.core.Helpers
 
     public int ReturnCount(By locator, double maxWaitMs = Times.MINUTE)
     {
-      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsAreVisible(locator, maxWaitMs);
-      return elements.Count;      
+      try
+      {
+        IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+        return elements.Count;
+      }
+      catch (Exception)
+      {
+        return 0;
+      }
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
@@ -394,6 +408,12 @@ namespace MEP.automation.core.Helpers
       elementName.SendKeys(Text);
     }
 
+    public void SendKeys(string text)
+    {
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(text);
+    }
+
+    // todo - use by locator
     public void UploadFile(IWebElement elementName, string filePath)
     {
       var absolutePath = Path.GetFullPath(filePath);
