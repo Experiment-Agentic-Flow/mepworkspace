@@ -19,12 +19,30 @@ describe('MenuHomeConfig', () => {
     contractorManagement() {
       return <any>{ id: 'menuContractorManagement' };
     },
+    jobAnalysis() {
+      return <any>{ id: 'menujobAnalysis' };
+    },
   };
 
   const StateServiceStub: any = <any>{
     isDistributorPortalEnabled$: of(true),
   };
 
+  const mockMenuObj = {
+    id: 'menuContractorManagement',
+    text: '',
+    link: '',
+    icon: '',
+    items: [],
+  };
+  const jobAnalysisMockData = {
+    id: 'menujobAnalysis',
+    text: '',
+    link: '',
+    icon: '',
+    items: [],
+  }
+  
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -47,7 +65,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(3);
+    expect(emissions[0].menuTop.length).toEqual(4);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
   });
 
@@ -59,7 +77,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(3);
+    expect(emissions[0].menuTop.length).toEqual(4);
     expect(emissions[0].menuTop[1].id).toEqual('menuMyOrders');
   });
 
@@ -83,8 +101,55 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(3);
+    expect(emissions[0].menuTop.length).toEqual(4);
     expect(emissions[0].menuTop[2].id).toEqual('menuContractorManagement');
+  });
+
+  it('should allow to push in array ', () => {
+    const mockData = [];
     
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(mockMenuObj);
+    expect(results).toBeTruthy();
+  });
+
+  it('should not allow to push in array', () => {
+    const mockData = [mockMenuObj];
+
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(mockMenuObj);
+    expect(results).toBeFalsy();
+  });
+
+  it('should get the home menu with Job Analysis', () => {
+    const subject = TestBed.inject(MenuHomeConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(4);
+    expect(emissions[0].menuTop[3].id).toEqual('menujobAnalysis');
+  });
+
+  it('should allow to push in array ', () => {
+    const mockData = [];
+    
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(jobAnalysisMockData);
+    expect(results).toBeTruthy();
+  });
+
+  it('should not allow to push in array', () => {
+    const mockData = [jobAnalysisMockData];
+
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(jobAnalysisMockData);
+    expect(results).toBeFalsy();
   });
 });

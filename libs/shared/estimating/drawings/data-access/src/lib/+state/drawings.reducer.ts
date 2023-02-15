@@ -659,6 +659,21 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       }
       break;
     }
+    case DrawingsActionTypes.DeleteDrawingOverlaySuccess: {
+      const drawingOverlaysList = state.drawingOverlayList.filter((overlay) => overlay.id !== action.drawingOverlayId);
+      state = {
+        ...state,
+        drawingOverlayList: drawingOverlaysList,
+      };
+      break;
+    }
+    case DrawingsActionTypes.GetDrawingOverlaysError: {
+      state = {
+        ...state,
+        drawingOverlayList: [],
+      }
+      break;
+    }
   }
   return state;
 }

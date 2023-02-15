@@ -30,6 +30,7 @@ import { TradePieceListCheckBox, TradePieceListCheckBoxChange } from "../../cont
 })
 export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   @Input('crewOrFleet') crewOrFleet: LabEqCrewDto;
+  @Input() crews: LabEqCrewDto[] = [];  
 
   @Input() labEqType: LabEqType;
   @Input() tradesOrPieces: LabEqTradeDto[] = [];
@@ -75,6 +76,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   crewCodeLogic: TextInputLogic = new TextInputLogic();
   rateTableLogic: TextInputLogic = new TextInputLogic();
   baseRateTableLogic: TextInputLogic = new TextInputLogic();
+
+  crewCodeMaxLength = LabEqCrewDto.constraints.code.maxLength;
+  crewNameMaxLength = LabEqCrewDto.constraints.name.maxLength;
 
   rateTableSearchProvider = new NameSearchProvider();
   baseRateSearchProvider = new NameSearchProvider();
@@ -152,7 +156,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     if (this.tradesOrPieces && this.crewOrFleet) {
       this.crewCodeLogic.value = this.crewOrFleet.code;
       this.crewNameLogic.value = this.crewOrFleet.name;
-      this.crewOrFleet?.crewMembers.forEach(member => {
+      this.crewOrFleet?.crewMembers?.forEach(member => {
         const memberRow = new LabEqCrewMemberRow(member, this.tradesOrPieces);
         this.memberRows.push(memberRow);
       });
@@ -160,6 +164,12 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
       this.tradeOrPieceCheckboxes = this.tradesOrPieces.map(trade => new TradePieceListCheckBox(trade, this.memberRows.any(m => m.tradeId === trade.id)));
       this.tradesList = this.tradeOrPieceCheckboxes;
     }
+
+    this.crewCodeLogic.validatorBlur = () => this.validateCrewCodeBlur();
+    this.crewCodeLogic.validatorKey = () => this.validateCrewCodeKey();
+    
+    this.crewNameLogic.validatorBlur = () => this.validateCrewName();
+    this.crewNameLogic.validatorKey = () => this.validateCrewName();    
   }
 
   validateFieldChange(row: LabEqCrewMemberRow, fieldName: string, newValue: string): { errorCode: string, errorArgs: object } {
@@ -171,6 +181,60 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     }
 
     return error;
+  }
+
+  validateCrewCodeBlur(): boolean {
+    if (this.crewCodeLogic.hasValue) {
+      if (this.crewCodeLogic.value.length > this.crewCodeMaxLength) {
+        this.crewCodeLogic.errorCode = "fieldMustBeFewerChars";
+        this.crewCodeLogic.errorArgs = { maxLength: this.crewCodeMaxLength };
+        return false;
+      }
+
+      if (this.crews && this.crewCodeLogic.dirty) {
+        const name = this.crewCodeLogic.value.trim();
+        const lower = FieldUtils.toLocaleLowerCase(name);
+        let newName = true;
+        if (this.crewOrFleet && this.crewOrFleet.code && FieldUtils.sameLocaleLowerCase(this.crewOrFleet.code.trim(), lower)) {
+          newName = false;
+        }
+        if (
+          this.crews.any(p => FieldUtils.sameLocaleLowerCase(p.code.trim(), lower) && newName)
+        ) {
+          this.crewCodeLogic.errorCode = "codeAlreadyExists2";
+          return false;
+        }
+      }
+    } else {
+      this.crewCodeLogic.errorCode = "fieldIsRequired";
+      return false;
+    }
+    this.crewCodeLogic.errorCode = "";
+    return true;
+  }
+
+  validateCrewCodeKey(): boolean {
+    if (this.crewCodeLogic.hasValue) {
+      if (this.crewCodeLogic.value.length > this.crewCodeMaxLength) {
+        this.crewCodeLogic.errorCode = "fieldMustBeFewerChars";
+        this.crewCodeLogic.errorArgs = { maxLength: this.crewCodeMaxLength };
+        return false;
+      }
+      this.crewCodeLogic.errorCode = "";
+      return true;
+    }
+  }
+
+  validateCrewName(): boolean {
+    if (this.crewNameLogic.hasValue) {
+      if (this.crewNameLogic.value.length > this.crewNameMaxLength) {
+        this.crewNameLogic.errorCode = "fieldMustBeFewerChars";
+        this.crewNameLogic.errorArgs = { maxLength: this.crewNameMaxLength };
+        return false;
+      }
+      this.crewNameLogic.errorCode = "";
+      return true;
+    }
   }
 
   ngOnInit(): void {
@@ -207,7 +271,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   onSearchTextChanged(searchText: string) {
-    this.tradesList = this.tradeOrPieceCheckboxes.filter(trade => trade.name.includes(searchText) || trade.code.includes(searchText));
+    this.tradesList = this.tradeOrPieceCheckboxes.filter(trade => trade.name.toLowerCase().includes(searchText.toLowerCase()) || trade.code.toLowerCase().includes(searchText.toLowerCase()));
   }
 
   ngOnDestroy(): void {

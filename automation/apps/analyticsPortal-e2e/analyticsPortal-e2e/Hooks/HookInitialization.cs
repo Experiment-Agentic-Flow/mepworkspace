@@ -24,7 +24,8 @@ namespace analyticsPortal_e2e.Hooks
     {
       Contractor,
       InternalUser,
-      Manufacturer
+      Manufacturer,
+      ManufacturerBasic
     }
 
     [BeforeScenario()]

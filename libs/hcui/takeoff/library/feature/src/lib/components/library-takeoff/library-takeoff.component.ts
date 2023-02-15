@@ -1,8 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
-import { TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 
 @Component({
@@ -10,34 +12,43 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
   templateUrl: './library-takeoff.component.html',
   styleUrls: ['./library-takeoff.component.scss'],
 })
-export class LibraryTakeoffComponent implements OnInit {
+export class LibraryTakeoffComponent implements OnInit, OnDestroy {
+  @Input() panelHeight = 'calc(100vh - 86px)';
+  @Input() panelTopPosition: string = '39px';
+
   contentSearchOptions = new ContentSearchOptions();
+
+  unsubscribe$ = new Subject();
 
   constructor(
     private stateService: HcuiTakeoffLibraryFeatureStateService,
     private translocoService: TranslocoService,
-    private sharedTakeoffFacade: SharedTakeoffFacade
-  ) {}
+    private sharedTakeoffFacade: SharedTakeoffFacade,
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
+  ) {
+    const featureScope = scopes.find((x) => x.scope === featureScopeName);
+    this.translocoService
+      .selectTranslate('takeoff.addTakeoffButton', {}, featureScope)
+      .pipe(take(1))
+      .subscribe((translation) => (this.contentSearchOptions.actions.addSearchItem.text = translation));
+  }
 
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text =
       this.translocoService.translateObject('takeoff.addTakeoffButton');
-    this.stateService.searchProviderConfigs$
-      .pipe(take(1))
-      .subscribe((configs) => (this.contentSearchOptions.providers = configs));
+
+    this.stateService.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((configs) => {
+      this.contentSearchOptions.providers = configs;
+    });
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemAdded$.subscribe((e) => {
-      const searchedItem = e.data as any;
-      this.sharedTakeoffFacade.takeoffStarted(
-        searchedItem.catalog,
-        searchedItem.itemDescription,
-        searchedItem.itemId,
-        searchedItem.itemType,
-        searchedItem.manufacturerName,
-        searchedItem.measureType.toLowerCase()
-      );
+      this.sharedTakeoffFacade.takeoffContentSelected(e.providerKey, e.data.id);
     });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }

@@ -17,18 +17,20 @@
             "phone": "(608) 698-9077",
             "companyName": "Trade Service",
             "contactPerson": "Hunter Wagner",
-            "supplierCompanyName" : "Innominds Distributor 1",
+            "supplierCompanyName": "Innominds Distributor 1",
             "users": [
                 {
                     "userName": "User Name",
-                    "notificationFlag": true,
-                    "attachmentFlag": true
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
+                    "id": 1,
+                    "imageSrc": "/assets/images/profile.svg"
                 }
             ]
         },
         {
             "branch": "Branch Name",
-            "address": "Address",
+            "address": "Address 1",
             "contractorName": "Trade Service Contract",
             "user": "Peter Smith",
             "companyAddress": "Rancho Bernard",
@@ -43,12 +45,14 @@
             "phone": "(608) 698-9077",
             "companyName": "Trade Service",
             "contactPerson": "Hunter Wagner",
-            "supplierCompanyName" : "Innominds Distributor 1",
+            "supplierCompanyName": "Innominds Distributor 1",
             "users": [
                 {
                     "userName": "User Name",
-                    "notificationFlag": true,
-                    "attachmentFlag": true
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
+                    "id": 1,
+                    "imageSrc": "/assets/images/profile.svg"
                 }
             ]
         },
@@ -69,18 +73,20 @@
             "phone": "(608) 698-9077",
             "companyName": "Trade Service",
             "contactPerson": "Hunter Wagner",
-            "supplierCompanyName" : "Innominds Distributor 1",
+            "supplierCompanyName": "Innominds Distributor 1",
             "users": [
                 {
                     "userName": "User Name",
-                    "notificationFlag": true,
-                    "attachmentFlag": true
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
+                    "id": 1,
+                    "imageSrc": "/assets/images/profile.svg"
                 }
             ]
         },
         {
             "branch": "Branch Name",
-            "address": "Address",
+            "address": "Address 2",
             "contractorName": "Trade Service Contract",
             "user": "Peter Smith",
             "companyAddress": "Rancho Bernard",
@@ -95,19 +101,90 @@
             "phone": "(608) 698-9077",
             "companyName": "Trade Service",
             "contactPerson": "Hunter Wagner",
-            "supplierCompanyName" : "Innominds Distributor 1",
+            "supplierCompanyName": "Innominds Distributor 1",
             "users": [
                 {
                     "userName": "User Name 1",
-                    "notificationFlag": true,
-                    "attachmentFlag": true
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
+                    "id": 1,
+                    "imageSrc": "/assets/images/profile.svg"
                 },
                 {
                     "userName": "User Name 2",
-                    "notificationFlag": true,
-                    "attachmentFlag": true
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
+                    "id": 2,
+                    "imageSrc": "/assets/images/profile.svg"
                 }
             ]
+        }
+    ],
+    "userList": [
+        {
+            "userName": "User Name 1",
+            "notificationFlag": false,
+            "attachmentFlag": false,
+            "id": 1,
+            "imageSrc": "/assets/images/profile.svg"
+        },
+        {
+            "userName": "User Name 2",
+            "notificationFlag": false,
+            "attachmentFlag": false,
+            "id": 2,
+            "imageSrc": "/assets/images/profile.svg"
+        },
+        {
+            "userName": "User Name 3",
+            "notificationFlag": false,
+            "attachmentFlag": false,
+            "id": 3,
+            "imageSrc": "/assets/images/profile.svg"
+        },
+        {
+            "userName": "User Name 4",
+            "notificationFlag": false,
+            "attachmentFlag": false,
+            "id": 4,
+            "imageSrc": "/assets/images/profile.svg"
+        },
+        {
+            "userName": "User Name 5",
+            "notificationFlag": false,
+            "attachmentFlag": false,
+            "id": 5,
+            "imageSrc": "/assets/images/profile.svg"
+        }
+    ],
+    "branchesListMockData": [
+        {
+            "id": 1,
+            "name": "Branch Name"
+        },
+        {
+            "id": 2,
+            "name": "TSC"
+        }
+    ],
+    "companiesListMockData": [
+        {
+            "id": 1,
+            "name": "Trade Service Contract"
+        },
+        {
+            "id": 2,
+            "name": "Company Name 2"
+        }
+    ],
+    "priceColumnsListMockData": [
+        {
+            "id": 1,
+            "name": "Test YE"
+        },
+        {
+            "id": 2,
+            "name": "Price 2"
         }
     ]
 }

@@ -12,6 +12,7 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { MockService } from 'ng-mocks';
 import { ToolsProvider } from './tools.provider';
 
 describe('ToolsService', () => {
@@ -20,7 +21,7 @@ describe('ToolsService', () => {
   let translocoService: TranslocoService;
 
   beforeEach(() => {
-    stateService = {
+    stateService = MockService(StateService, {
       enableCopyPasteAnnotations$: of(true),
       enableMergeSplitAnnotations$: of(true),
       enableArrowTool$: of(true),
@@ -37,8 +38,6 @@ describe('ToolsService', () => {
       polarSettings$: of(),
       enableLegend$: of(false),
       enablePolarModeTool$: of(true),
-      enableStyles$: of(),
-      enableLayers$: of(),
       selectedOrDefaultStyle$: of(),
       showSegmentLength$: of(),
       showVerticalLength$: of(),
@@ -49,7 +48,7 @@ describe('ToolsService', () => {
       enableLinkedViewTool$: of(),
       featureMeasurementSummary$: of(),
       enableRenderPDFOnCanvas$: of(),
-    } as StateService;
+    });
 
     translocoService = {
       translate: (key) => `[${key}]`,
@@ -338,11 +337,7 @@ describe('ToolsService', () => {
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools(true);
 
-      expect(tools).toEqual([
-        toolsProvider.area,
-        toolsProvider.pointGroup,
-        toolsProvider.connectedLine,
-      ]);
+      expect(tools).toEqual([toolsProvider.area, toolsProvider.pointGroup, toolsProvider.connectedLine]);
     });
 
     it('should not include manual count if not enabled', () => {

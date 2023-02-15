@@ -4,6 +4,7 @@ import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND, TOOL_CATEGORY, TOOL_TYPE 
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -988,44 +989,96 @@ describe('CompareDrawingsBaseComponent', () => {
     });
 
     describe('modalCallback', () => {
-      it('should call modal.instance.hide', () => {
-        component.modal = <any>{
-          instance: {
-            hide() {},
-          },
-        };
-        const hideSpy = spyOn(component.modal.instance, 'hide');
-        const dataSub = {
-          type: 'test type',
-          input: 'test Input',
-          action: 'not edit',
-        };
-
-        component.modalCallback(dataSub);
-
-        expect(hideSpy).toHaveBeenCalled();
-      });
-
-      it('should call saveDrawingOverlay from stateService', () => {
+      it('should call modal.instance.hide and saveDrawingOverlay from stateService with a DrawingOverlay constructed from the drawing compare config and the modal input', () => {
         const stateService = TestBed.inject(StateService);
-        
+        const drawingCompareConfig = <any>{
+          originalDrawing: { 
+            id: '123456', 
+            transformMatrix: {a: 1,b: 2,c: 3,d: 4,tx: 5,ty: 6},
+            imagePath: "Original_Test_Path",
+            pngPath: "PNG_Path_Original"
+          },
+          revisedDrawing: { 
+            id: '5779877', 
+            imagePath: "Revised_Test_path",
+            pngPath: "PNG_Path_Revised"
+          },
+        };
+        component.currentMatrix = {a: 7,b: 8,c: 9,d: 10,tx: 11,ty: 12},
+        component.drawingCompareConfig = drawingCompareConfig;
+        component.estimateId = "EST_123456"
         component.modal = <any>{
           instance: {
             hide() {},
           },
         };
-        const hideSpy = spyOn(component.modal.instance, 'hide');
-        const saveSpy = spyOn(stateService, 'saveDrawingOverlay');
-        const dataSub = {
-          type: 'test type',
-          input: 'test Input',
-          action: 'not edit',
-        };
+        spyOn(component.modal.instance, 'hide');
+        spyOn(stateService, 'saveDrawingOverlay');
+      
+        component.modalCallback({input: 'Test Overlay' });
+        const overlayResult = {
+          id: null,
+          name: 'Test Overlay',
+          estimateId: "EST_123456",
+          initialDrawingId: '123456',
+          initialDrawingPath: "Original_Test_Path",
+          initialDrawingMatrix: {a: 1,b: 2,c: 3,d: 4,tx: 5,ty: 6},
+          initialDrawingColor: '#A10000',
+          revisedDrawingId:'5779877',
+          revisedDrawingPath: "Revised_Test_path",
+          revisedDrawingMatrix: {a: 7,b: 8,c: 9,d: 10,tx: 11,ty: 12},
+          revisedDrawingColor: '#012394'
+        }
 
-        component.modalCallback(dataSub);
-
-        expect(saveSpy).toHaveBeenCalled();
+        expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult);
+        expect(component.modal.instance.hide).toHaveBeenCalled();
       });
+
+      it('should save using the pngPath if no imagePath is available', () => {
+        const stateService = TestBed.inject(StateService);
+        const drawingCompareConfig = <any>{
+          originalDrawing: { 
+            id: '123456', 
+            transformMatrix: {a: 1,b: 2,c: 3,d: 4,tx: 5,ty: 6},
+            imagePath: "",
+            pngPath: "PNG_Path_Original"
+          },
+          revisedDrawing: { 
+            id: '5779877', 
+            imagePath: "",
+            pngPath: "PNG_Path_Revised"
+          },
+        };
+        component.currentMatrix = {a: 7,b: 8,c: 9,d: 10,tx: 11,ty: 12},
+        component.drawingCompareConfig = drawingCompareConfig;
+        component.estimateId = "EST_123456"
+        component.modal = <any>{
+          instance: {
+            hide() {},
+          },
+        };
+        spyOn(component.modal.instance, 'hide');
+        spyOn(stateService, 'saveDrawingOverlay');
+      
+        component.modalCallback({input: 'Test Overlay' });
+        const overlayResult = {
+          id: null,
+          name: 'Test Overlay',
+          estimateId: "EST_123456",
+          initialDrawingId: '123456',
+          initialDrawingPath: "PNG_Path_Original",
+          initialDrawingMatrix: {a: 1,b: 2,c: 3,d: 4,tx: 5,ty: 6},
+          initialDrawingColor: '#A10000',
+          revisedDrawingId:'5779877',
+          revisedDrawingPath: "PNG_Path_Revised",
+          revisedDrawingMatrix: {a: 7,b: 8,c: 9,d: 10,tx: 11,ty: 12},
+          revisedDrawingColor: '#012394'
+        }
+
+        expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult);
+        expect(component.modal.instance.hide).toHaveBeenCalled();
+      });
+
     });
 
     describe('saveOverlaySubmitButtonIsEnabled', () => {

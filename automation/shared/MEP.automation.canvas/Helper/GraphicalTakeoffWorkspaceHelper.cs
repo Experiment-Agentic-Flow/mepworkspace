@@ -1,7 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
-using OpenQA.Selenium;
 using System.Threading;
 
 namespace MEP.automation.graphicalTakeoff.Helper
@@ -48,7 +47,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void CreateCalibratedWorkspaceWithParameters(int[] xyCoords2, string distance)
     {
-      _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCreateWorkspaceModal();
       _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceScaleDropdown();
       _actionsHelper.PressDownArrowKey();
       _actionsHelper.PressPageDownKey();
