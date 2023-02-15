@@ -1133,6 +1133,7 @@ describe('EstimateComponent', () => {
 
     it('add/remove item', () => {
       component.changeView(ViewInfoKeys.TotalsPage);
+      expect(component.panelToolbarItemTakeoffCalc.disabled).toBeTruthy();
 
       // TODO: Right logic
       const totalsPageItem = new TotalsPageItem('', '1', 'item1', TotalsPageItemType.Markup, MarkupCalcType.Percent);
@@ -1600,8 +1601,8 @@ describe('EstimateComponent', () => {
     expect(component.panelToolbarHelper).toBeDefined();
 
     component.panelToolbarHelper.updateItemTexts('prefix.', <any>{ translate: (key: string) => key });
-    component.panelToolbarChangeView(false, false);
-    component.panelToolbarChangeView(true, true);
+    component.panelToolbarChangeView(false, false, false);
+    component.panelToolbarChangeView(true, true, false);
 
     component.panelToolbarHelper.selectItem(PtbItemNames.estimateWbs);
     component.panelToolbarHelper.selectItem(PtbItemNames.takeoffCalculator);
