@@ -1251,11 +1251,30 @@ describe('CanvasManager', () => {
         width: 1000,
         height: 500,
       };
+      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+        callback();
+      });
 
       canvasManager.setViewport(viewport);
 
       [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas, ActiveCanvas.backgroundCanvas].forEach((canvas) => {
         expect(canvas.setDimensions).toHaveBeenCalledWith({
+          width: viewport.width,
+          height: viewport.height,
+        });
+      });
+    });
+    
+    it('should not set viewport if canvas manager is not initialized', () => {
+      const viewport = {
+        width: 1000,
+        height: 500,
+      };
+
+      canvasManager.setViewport(viewport);
+
+      [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas, ActiveCanvas.backgroundCanvas].forEach((canvas) => {
+        expect(canvas.setDimensions).not.toHaveBeenCalledWith({
           width: viewport.width,
           height: viewport.height,
         });
@@ -1538,6 +1557,12 @@ describe('CanvasManager', () => {
 
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(false);
     });
+
+    it('should reset the set viewport',()=>{
+      canvasManager.teardown();
+
+      expect(activeCanvasService.toggleIsCanvasViewportSet).toHaveBeenCalledWith(false);
+    })
   });
 
   describe('cleanupCalibration()', () => {
