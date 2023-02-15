@@ -42,7 +42,7 @@ namespace hcui_e2e.Pages.CustomItem
     {
       CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage = new CreateAndTakeoffItemSliderPage(_webDriverManager);
       bool isDisplayed;
-     
+
       try
       {
         if (_createAndTakeoffItemSliderPage.IsAddWBSIconDisplayed() == true)

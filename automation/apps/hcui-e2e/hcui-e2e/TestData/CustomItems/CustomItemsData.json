@@ -2,7 +2,7 @@
   {
     "itemDescription": "CustomItem1",
     "catalogueNumber": "Cat123",
-    "itemIs": "LengthBased",
+    "itemIs": "Length Based",
     "quantity": "3.33",
     "wbsTag": "",
     "sizeOne": "1",
@@ -29,7 +29,7 @@
   {
     "itemDescription": "CustomItem2",
     "catalogueNumber": "Cat456",
-    "itemIs": "CountBased",
+    "itemIs": "Count Based",
     "quantity": "100",
     "wbsTag": "",
     "sizeOne": "1/4",
@@ -56,7 +56,7 @@
   {
     "itemDescription": "EditCustomItem1",
     "catalogueNumber": "EditCat123",
-    "itemIs": "CountBased",
+    "itemIs": "Count Based",
     "quantity": "100",
     "wbsTag": "",
     "sizeOne": "1/4",
@@ -83,7 +83,7 @@
   {
     "itemDescription": "CustomItem2",
     "catalogueNumber": "Cat456",
-    "itemIs": "CountBased",
+    "itemIs": "Count Based",
     "quantity": "6",
     "wbsTag": "",
     "sizeOne": "1/4",
