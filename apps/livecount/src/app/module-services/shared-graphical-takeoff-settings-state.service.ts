@@ -21,7 +21,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   enableShowOnDrawingFeature$: Observable<boolean>;
   enablePolarModeSettingsfeature$: Observable<boolean>;
   enableSymbolPointsFeature$: Observable<boolean>;
-  enableStylesFeature$: Observable<boolean>;
   enablePerformanceFeature$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
@@ -109,9 +108,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
     );
     this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints)
-    );
-    this.enableStylesFeature$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
     );
     this.enablePerformanceFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CanvasRendering || environmentFeatures.canvasRendering)

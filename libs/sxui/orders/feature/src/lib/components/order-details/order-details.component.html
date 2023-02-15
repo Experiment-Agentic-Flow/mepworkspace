@@ -33,12 +33,12 @@
           <div class="fx-layout-row  fx-layout-align-space-between-center margin-bottom-10">
             <div  class="fx-flex-15">
               <label class="theme-input-label">{{ t('projectName') }}</label>
-              <div class="order-field-value">{{ order.projectName }}</div>
+              <div id="project-name" class="order-field-value">{{ order.projectName }}</div>
             </div>
 
             <div class="fx-flex-18">
               <label class="theme-input-label">{{ t('bomName') }}</label>
-              <div class="order-field-value">{{ order.bomName }}</div>
+              <div id="bom-name" class="order-field-value">{{ order.bomName }}</div>
             </div>
 
             <div class="fx-flex-19" #erpJobCode>
@@ -105,7 +105,7 @@
           <div class="fx-layout-row fx-layout-align-space-between-center margin-bottom-8">
             <div class="fx-flex-15">
               <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
-              <div class="order-field-value">{{ order.purchaseOrderNo }}</div>
+              <div id="purchase-order-number" class="order-field-value">{{ order.purchaseOrderNo }}</div>
             </div>
 
             <div class="fx-flex-18">

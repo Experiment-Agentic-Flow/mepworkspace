@@ -24,9 +24,7 @@ import {
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import {
-  CustomerResolverService,
   LicenseExpiredComponent,
-  MepCustomerComponent,
 } from '@hcworkspace/hcui/hcui-license/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import {
@@ -64,7 +62,7 @@ import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
-import { AccessGuard } from './services/guards/access.guard';
+import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { DistributorsGuard } from './services/guards/distributors.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
@@ -75,7 +73,7 @@ import {
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { InvalidLicenseComponent } from '@hcworkspace/shared/platform/mep-license/feature';
+import { CustomerResolverService, InvalidLicenseComponent, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { ProjectNameBreadcrumbResolver } from './services/breadcrumb-resolvers/project-name-breadcrumb.resolver';
 
