@@ -29,6 +29,7 @@ describe('AssembliesFacade', () => {
     isSpinnerVisible: false,
     isAssemblyMoved: false,
     isCreatorInitialized: false,
+    isRootFoldersLoaded: false
   };
 
   const router: Router = {
@@ -244,11 +245,9 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const selectedAssembly: Assembly = {
       assetName: 'name',
-      createdBy: 'smb',
-      createdDate: new Date().toString(),
+      createdDate: new Date(),
       id: '1',
-      modifiedBy: 'smb',
-      modifiedDate: new Date().toString(),
+      modifiedDate: new Date(),
       path: 'path',
     };
 
@@ -428,4 +427,14 @@ describe('AssembliesFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.clearInMemoryDatabase());
     });
   });
+
+  describe('getRootFolders', () => {
+    it(`should dispatch an action to get root folders`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      subject.getRootFolders();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getRootFolders());
+    });
+  });
+
 });

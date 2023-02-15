@@ -1,7 +1,6 @@
 // Karma configuration file, see link for more information
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
-const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
@@ -10,14 +9,13 @@ module.exports = function (config) {
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/hcui-takeoff-library-feature/coverage'),
       check: {
         emitWarning: false,
         global: {
-          statements: 92,
+          statements: 100,
           branches: 100,
-          functions: 80,
-          lines: 91,
+          functions: 100,
+          lines: 100,
         },
       },
     },

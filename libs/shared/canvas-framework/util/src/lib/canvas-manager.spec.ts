@@ -35,6 +35,7 @@ import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawing
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { ACTIONS_SUBJECT_PROVIDERS } from '@ngrx/store/src/actions_subject';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -54,7 +55,7 @@ import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import CallbackInvoker from './core/callback-invoker';
-import Connection, { ObjectConnection } from './core/connection';
+import Connection, { ConnectedObject, ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
@@ -221,6 +222,11 @@ describe('CanvasManager', () => {
     spyOn(ActiveCanvas, 'applyBackgroundImageOptions');
     spyOn(ActiveCanvas, 'setBackgroundImageAsync');
     spyOn(ActiveCanvas, 'applyTransform');
+    spyOn(ActiveCanvas,"setOverlayImageAsync").and.returnValue(null);
+    spyOn(ActiveCanvas,"setCanvasTextureSize");
+    spyOn(ActiveCanvas,"removeImageColorFilters");
+    spyOn(ActiveCanvas,"applyColorToImage");
+    spyOn(ActiveCanvas,"applyOverlayImageOptions").and.returnValue(null);
 
     spyOn(ActiveTool, 'changeProperties');
     spyOn(ActiveTool, 'setDefaultTool');
@@ -1290,6 +1296,83 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('setOverlayImage', () => {   
+    it('should load the overlay image', async () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const drawingOverlay = <any>{
+        revisedDrawingPath: "overlay.image.url",
+        initialDrawingColor: "#id8946",
+        revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        revisedDrawingColor: "#rd1234"
+      }
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+      
+      await canvasManager.setOverlayImage(drawingOverlay);
+      
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith("overlay.image.url",{ crossOrigin: 'anonymous' });
+      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage,overlayImage]);
+      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage,"#id8946");
+      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },0,"#rd1234",0.65);
+      expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
+    });
+
+    it('should load the overlay image but use the default colors if colors arent set', async () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const drawingOverlay = <any>{
+        revisedDrawingPath: "overlay.image.url",
+        initialDrawingColor: "",
+        revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        revisedDrawingColor: ""
+      }
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+      
+      
+      await canvasManager.setOverlayImage(drawingOverlay);
+      
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage,'#A10000');
+      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },0,'#012394',0.65);
+    });
+  });
+
   describe('setBackgroundImageByUrl', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'fitToViewport');
@@ -1478,7 +1561,7 @@ describe('CanvasManager', () => {
       ];
 
       canvasManager.connectObject(annotation, connections);
-      expect(connection.connect).toHaveBeenCalledWith(annotation, connections);
+      expect(connection.connect).toHaveBeenCalledWith(annotation as Partial<ConnectedObject>, connections);
     });
   });
 
@@ -1582,6 +1665,7 @@ describe('CanvasManager', () => {
     });
 
     it('render PDF', async () => {
+      // arrange
       const drawing = {
         id: 'Test',
         userId: 'Test',
@@ -1589,6 +1673,7 @@ describe('CanvasManager', () => {
         originalFileName: 'Test',
         imagePath: null,
         pngPath: 'Test.png',
+        pdfPath: 'Test.pdf',
         thumbnailPath: 'Test',
         estimateId: 'Test',
         scaleId: 'Test',
@@ -1605,7 +1690,7 @@ describe('CanvasManager', () => {
         transformMatrix: { a: 123.45 },
       } as Drawing;
 
-      const mockImage = <any>{
+      const loadedPdfImage = <any>{
         width: 4032,
         height: 2880,
         top: 75,
@@ -1614,12 +1699,37 @@ describe('CanvasManager', () => {
         calcTransformMatrix() {},
       };
 
-      spyOn(pdfLoader, 'loadPdf').and.returnValue(Promise.resolve(mockImage));
+      spyOn(pdfLoader, 'loadPdf').and.returnValue(Promise.resolve(loadedPdfImage));
       spyOn(canvasManager, 'setDrawingDPI');
+      spyOn(canvasManager, 'setBackgroundImageByUrl');
 
+      // act
       await canvasManager.loadDrawing(drawing, true);
 
+      // assert
+      expect(pdfLoader.loadPdf).toHaveBeenCalledWith('Test.pdf');
+      expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith(loadedPdfImage);
+
+      expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledBefore(ActiveCanvas.applyBackgroundImageOptions);
+
       expect(ActiveCanvas.applyBackgroundImageOptions).toHaveBeenCalledWith({ a: 123.45 } as TransformMatrix, 5);
+      expect(canvasManager.setBackgroundImageByUrl).not.toHaveBeenCalled();
+    });
+
+    it('should return if no drawing', async () => {
+      spyOn(canvasManager, 'setBackgroundImageByUrl');
+      spyOn(canvasManager, 'setDrawingDPI');
+      spyOn(canvasManager, 'setActiveRevisionId');
+      spyOn(canvasManager, 'setActiveRevisionName');
+      spyOn(canvasManager, 'setDrawingScale');
+
+      await canvasManager.loadDrawing(null, true);
+
+      expect(canvasManager.setBackgroundImageByUrl).not.toHaveBeenCalled();
+      expect(canvasManager.setDrawingDPI).not.toHaveBeenCalled();
+      expect(canvasManager.setActiveRevisionId).not.toHaveBeenCalled();
+      expect(canvasManager.setActiveRevisionName).not.toHaveBeenCalled();
+      expect(canvasManager.setDrawingScale).not.toHaveBeenCalled();
     });
 
     it('should call setView if nextView is not null', async function () {
@@ -3486,7 +3596,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         opacity: 0.65,
@@ -3568,7 +3678,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         top: 50,
@@ -3579,7 +3689,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 0.65,
         name: 'revised',
-      };
+      } as fabric.Image;
 
       fabric.textureSize = 1000;
 
@@ -3681,7 +3791,7 @@ describe('CanvasManager', () => {
       expect(textureSpy).toHaveBeenCalledWith(5500);
     }));
 
-    it('should adjust the revised image matrix, to allow for the realignment of the original drawig, if the original drawing has a matrix with translations', fakeAsync(() => {
+    it('should adjust the revised image matrix, to allow for the realignment of the original drawing, if the original drawing has a matrix with translations', fakeAsync(() => {
       const originalMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const transformMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
       const drawingsConfig = <any>{
@@ -3772,7 +3882,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         top: 50,
@@ -3783,7 +3893,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 0.65,
         name: 'revised',
-      };
+      } as fabric.Image;
 
       fabric.textureSize = 1000;
 
@@ -3825,7 +3935,7 @@ describe('CanvasManager', () => {
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }));
 
-    it('should call the confirmation dialog if the originalImage is undefind and invoke cancelDrawingCompareCallBack upon confirmation of notification', fakeAsync(() => {
+    it('should call the confirmation dialog if the originalImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', fakeAsync(() => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -3856,13 +3966,13 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         width: 100,
         opacity: 0.65,
         name: 'revised',
-      };
+      } as fabric.Image;
 
       spyOn(canvasManager, 'resetDrawingCompare');
       const confirmationDialog = TestBed.inject(ConfirmationDialog);
@@ -3958,22 +4068,6 @@ describe('CanvasManager', () => {
         transformMatrix
       );
 
-      const originalImg = {
-        top: 75,
-        left: 150,
-        originX: 'center',
-        originY: 'center',
-        width: 100,
-        height: 1800,
-        opacity: 1,
-        name: 'original',
-      };
-      const revisedImg = {
-        ...originalImg,
-        width: 0,
-        opacity: 0.65,
-        name: 'revised',
-      };
       spyOn(canvasManager, 'resetDrawingCompare');
       const confirmationDialog = TestBed.inject(ConfirmationDialog);
       const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -4022,7 +4116,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         top: 50,
@@ -4033,7 +4127,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 0.65,
         name: 'revised',
-      };
+      } as fabric.Image;
 
       const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
       configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
@@ -4529,6 +4623,121 @@ describe('CanvasManager', () => {
       expect(annotations.objects[0].sendToBack).toHaveBeenCalled();
       expect(annotations.objects[1].sendToBack).not.toHaveBeenCalled();
       expect(annotations.objects[2].sendToBack).toHaveBeenCalled();
+    });
+
+    it('should activate the editing mode for sticky note on creation', () => {
+      const annotations = <Annotation[]>[
+        <Annotation>{ id: 'stickyId', drawingId: 'drawingId', groupId: "groupId-1", groupType: "stickyNote", type: "stickyNote" },
+      ];
+      const annotationsObj = <any>{ objects: annotations }
+      const oldObjects = <any[]>[{
+        type: "stickyNote",
+        visible: true,
+        groupId: "groupId-1",
+        groupType: "stickyNote",
+        id: "stickyId",
+        isEditing: true
+      }]
+      const enlivenedObjects = <any[]>[{
+        type: "stickyNote",
+        visible: true,
+        groupId: "groupId-1",
+        groupType: "stickyNote",
+        id: "stickyId",
+        enterEditing() { },
+        selectAll() { }
+      }]
+
+      ActiveCanvas.detached = false;
+      spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
+
+      spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldObjects);
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue(['stickyId']);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+      spyOn(canvasManager, 'disableAllTakeoff');
+      spyOn(canvasManager, 'disableByGroupType');
+      const enterEditingSpy = spyOn(enlivenedObjects[0], 'enterEditing');
+      const selectAllSpy = spyOn(enlivenedObjects[0], 'selectAll');
+
+      canvasManager.loadAnnotations(annotationsObj);
+
+      expect(enterEditingSpy).toHaveBeenCalledTimes(1);
+      expect(selectAllSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not activate the editing mode for sticky note when it is not in editing', () => {
+      const annotations = <Annotation[]>[
+        <Annotation>{ id: 'stickyId', drawingId: 'drawingId', groupId: "groupId-1", groupType: "stickyNote", type: "stickyNote" },
+      ];
+      const annotationsObj = <any>{ objects: annotations }
+      const oldObjects = <any[]>[{
+        type: "stickyNote",
+        visible: true,
+        groupId: "groupId-1",
+        groupType: "stickyNote",
+        id: "stickyId",
+        isEditing: false
+      }]
+      const enlivenedObjects = <any[]>[{
+        type: "stickyNote",
+        visible: true,
+        groupId: "groupId-1",
+        groupType: "stickyNote",
+        id: "stickyId",
+        enterEditing() { },
+        selectAll() { }
+      }]
+
+      ActiveCanvas.detached = false;
+      spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
+
+      spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldObjects);
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue(['stickyId']);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+      spyOn(canvasManager, 'disableAllTakeoff');
+      spyOn(canvasManager, 'disableByGroupType');
+      const enterEditingSpy = spyOn(enlivenedObjects[0], 'enterEditing');
+      const selectAllSpy = spyOn(enlivenedObjects[0], 'selectAll');
+
+      canvasManager.loadAnnotations(annotationsObj);
+
+      expect(enterEditingSpy).not.toHaveBeenCalled();
+      expect(selectAllSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not activate the editing mode for sticky note when the note annotations are not displayed in canvas', () => {
+      const annotations = <Annotation[]>[
+        <Annotation>{ id: 'stickyId', drawingId: 'drawingId', groupId: "groupId-1", groupType: "stickyNote", type: "stickyNote" },
+      ];
+      const annotationsObj = <any>{ objects: annotations }
+      const oldObjects = <any[]>[{
+        type: "stickyNote",
+        visible: true,
+        groupId: "groupId-1",
+        groupType: "stickyNote",
+        id: "stickyId",
+        isEditing: true
+      }]
+      const enlivenedObjects = [];
+
+      ActiveCanvas.detached = false;
+      spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
+
+      spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldObjects);
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue(['stickyId']);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+      spyOn(canvasManager, 'disableAllTakeoff');
+      spyOn(canvasManager, 'disableByGroupType');
+
+      canvasManager.loadAnnotations(annotationsObj);
+
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
   });
 

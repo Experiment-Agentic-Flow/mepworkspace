@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { AssignPopupRequest, UploadPopupRequest, ContractorList, EditPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, UploadPopupRequest, EditPopupRequest, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
 @Component({
   selector: 'mep-contractor-actions-cell-template',
   template: `
@@ -12,7 +12,7 @@ import { AssignPopupRequest, UploadPopupRequest, ContractorList, EditPopupReques
     >
     <div *transloco="let t; read: 'manageContractors.contractorsListGrid'">
       <div class="icon-wrapper">
-      <a id="edit{{ cell.rowIndex }}" (click)="onEditClick()"><img src="/assets/images/edit.svg" /></a>
+      <a id="edit{{ cell.rowIndex }}" (click)="onEditClick(cell.data)"><img src="/assets/images/edit.svg" /></a>
       <dx-tooltip target="#edit{{ cell.rowIndex }}" showEvent="dxhoverstart" hideEvent="dxhoverend" position="top">
         <div *dxTemplate="let data of 'content'">
           <p>{{ t('editRelationship') }}</p>
@@ -42,7 +42,7 @@ import { AssignPopupRequest, UploadPopupRequest, ContractorList, EditPopupReques
 export class ContractorActionsCellTemplateComponent {
   constructor(private manageContractorsFacade: ManageContractorsFacade) { }
 
-  onAssignClick(data: ContractorList) {
+  onAssignClick(data: Contractor) {
     const assignPopupRequest: AssignPopupRequest = {
       flag: true,
       data
@@ -57,9 +57,10 @@ export class ContractorActionsCellTemplateComponent {
     this.manageContractorsFacade.openUploadPopUp(uploadPopupRequest);
   }
 
-  onEditClick() {
+  onEditClick(data: Contractor) {
     const editPopupRequest: EditPopupRequest = {
-      flag: true
+      flag: true,
+      data
     };
     this.manageContractorsFacade.openEditPopUp(editPopupRequest);
   }

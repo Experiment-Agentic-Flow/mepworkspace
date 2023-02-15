@@ -2,8 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed } from '@angular/core/testing';
 import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Web3DViewer } from '@technology/web3d';
-import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table';
-import { AssetData, FileViewModel } from '@trimble-creator/creator-craft-table';
+import { AssemblyItemData, IAssetManager, Item, AssetData, FileViewModel } from '@trimble-creator/assembly';
 
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';

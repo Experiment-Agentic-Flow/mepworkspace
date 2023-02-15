@@ -5,7 +5,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('WbsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{

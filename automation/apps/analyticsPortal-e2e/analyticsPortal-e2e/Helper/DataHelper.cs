@@ -44,6 +44,7 @@ namespace analyticsPortal_e2e.Helper
       switch (role)
       {
         case "Manufacturer":
+        case "ManufacturerBasic":
           result = hdata.HelpPageTitles.Manufacturer;
           break;
         case "Contractor":
@@ -68,6 +69,7 @@ namespace analyticsPortal_e2e.Helper
       switch (role)
       {
         case "Manufacturer":
+        case "ManufacturerBasic":
           result2 = hdata2.HelpPageText.Manufacturer;
           break;
         case "Contractor":
