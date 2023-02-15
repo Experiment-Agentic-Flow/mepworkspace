@@ -35,4 +35,12 @@ export class MockFiltersService {
   public getSearch() {
     return of([]);
   }
+
+  public getRegions(){
+    return of([]);
+  }
+
+  public clearFilters(){
+
+  }
 }

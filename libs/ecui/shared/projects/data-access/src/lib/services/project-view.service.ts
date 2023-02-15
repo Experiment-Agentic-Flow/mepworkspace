@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CrudService } from '@hcworkspace/ecui/twine-persist';
+import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { ProjectViewDto } from '../models/dto/project-view';
 import { ProjectConfig } from '../config/project.config';
 
@@ -11,7 +11,7 @@ import { ProjectConfig } from '../config/project.config';
 })
 export class ProjectViewService extends CrudService {
   constructor(http: HttpClient, @Inject(ProjectConfig) public env: ProjectConfig) {
-    // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
+    // It's defined in apps\ecui\src\environments\environment.ts, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     super(env.projectURI, 'projectviews', http);
   }
 

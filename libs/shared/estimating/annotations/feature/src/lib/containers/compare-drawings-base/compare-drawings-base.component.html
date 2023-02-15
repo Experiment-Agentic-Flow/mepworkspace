@@ -1,3 +1,11 @@
+<!-- Required for binding the undo key -->
+<canvas-toolbar 
+  [tools]="undoToolAsArray" 
+  style="display: none;"
+  (toolSelectedEvent)="onToolSelected($event)" 
+>
+</canvas-toolbar>
+
 <mep-compare-drawings-toolbar
   [originalDrawingName]="drawingCompareConfig.originalDrawing.name"
   [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
@@ -9,9 +17,10 @@
   (cancelDrawingCompareMode)="onCancelDrawingCompareMode()"
   (activateManualAlignMode)="onActivateManualAlignMode()"
   (copyAllAnnotations)="onCopyAllAnnotations()"
-  (manualAlignCancel)="onDeactivateManualAlignMode()"
+  (manualAlignCancel)="onManualAlignCancel()"
   (manualAlignNext)="onManualAlignNextClick()"
   (saveOverlay)="onSaveOverlay()"
+  (toolSelectedEvent)="onToolSelected($event)"
 >
 </mep-compare-drawings-toolbar>
 
@@ -59,8 +68,8 @@
   [shading]="true"
   [closeOnOutsideClick]="false"
   [visible]="modalParameters"
-  (onHidden)="onModalHidden($event)"
-  (onShown)="onModalShown($event)"
+  (onHidden)="onModalHidden()"
+  (onShown)="onModalShown()"
   [wrapperAttr]="{ class: 'saveOverlayDxPopup' }"
 >
   <div *dxTemplate="let data of 'content'">

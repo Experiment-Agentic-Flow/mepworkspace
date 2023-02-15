@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/content-search/data-access';
 import { AppliedResultFilter, IAppliedResultFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { Subject } from 'rxjs';
-import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
@@ -56,13 +56,16 @@ export class AppliedResultFilterPanelComponent
 
   bindComponentOutputs(component: IAppliedResultFilterPanelComponent) {
     component.filterSelected
-      .pipe(takeUntil(this.unsubscribe), withLatestFrom(this.resultFilterFacade.selectedFilterCategories$))
-      .subscribe(([id, selectedFilterCategories]) => {
-        const selectedFilter = component.appliedResultFilters.find(
-          (appliedResultFilters) => appliedResultFilters.id == id
-        );
-        this.resultFilterFacade.clearSelectedFilter(selectedFilter.filterText);
+    .pipe(takeUntil(this.unsubscribe)).subscribe((id) => {
+      const selectedFilter = component.appliedResultFilters.find(
+        (appliedResultFilters) => appliedResultFilters.id == id
+      );
+      this.resultFilterFacade.clearSelectedFilter(selectedFilter.filterText);
+    });
 
+    this.resultFilterFacade.selectedFilterCategories$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((selectedFilterCategories) => {
         this.appliedFilters(selectedFilterCategories, component);
       });
 

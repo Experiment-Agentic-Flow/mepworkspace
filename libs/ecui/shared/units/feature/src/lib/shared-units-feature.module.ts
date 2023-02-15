@@ -18,7 +18,7 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.forRoot()
   ],
   declarations: [
     UnitComponent,

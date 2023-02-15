@@ -29,7 +29,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -90,6 +90,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
+import { PdfLoader } from './utils/pdf-loader';
 
 @Injectable({
   providedIn: 'root',
@@ -101,6 +102,10 @@ export class CanvasManager {
   private pasteInProgress = false;
   private copyInProgress = false;
   private nextView;
+  private renderPdf = false;
+  private loadDrawingTimeLabel = 0;
+  private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
+  private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -127,7 +132,8 @@ export class CanvasManager {
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private patternUtils: PatternUtils
+    private patternUtils: PatternUtils,
+    private pdfLoader: PdfLoader
   ) {
     fabricExtensionsService.initialize();
 
@@ -414,6 +420,7 @@ export class CanvasManager {
   }
 
   teardown() {
+    this.activeCanvasService.toggleIsCanvasViewportSet(false);
     this.activeCanvasService.resetInitializedCanvasManager();
     this.loadedDrawingUrl.next(null);
 
@@ -537,8 +544,11 @@ export class CanvasManager {
   }
 
   setViewport(viewport: { width: number; height: number }) {
-    this.forEachCanvas((canvas) => {
-      canvas.setDimensions({ width: viewport.width, height: viewport.height });
+    this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+      this.forEachCanvas((canvas) => {
+        canvas.setDimensions({ width: viewport.width, height: viewport.height });
+      });
+      this.activeCanvasService.toggleIsCanvasViewportSet(true);
     });
   }
 
@@ -552,26 +562,69 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  loadDrawing(drawing: Drawing) {
+  private async loadPdfOnCanvas(
+    pdfFilePath: string,
+    timeLabel: string,
+    transformMatrix: TransformMatrix,
+    angle: number
+  ) {
+    ActiveCanvas.backgroundCanvas.clear();
+
+    const image = await this.pdfLoader.loadPdf(pdfFilePath);
+    await ActiveCanvas.setBackgroundImageAsync(image);
+
+    this.applyBackgroundImage(transformMatrix, angle, timeLabel);
+  }
+
+  async loadDrawing(drawing: Drawing, switchRender: boolean) {
     if (!drawing) {
       return;
     }
 
+    if (switchRender) {
+      this.renderPdf = !this.renderPdf;
+    }
+
+    const timeLabel = this.renderPdf
+      ? 'loadPdf' + this.loadDrawingTimeLabel++
+      : 'loadImage' + this.loadDrawingTimeLabel++;
+    console.time(timeLabel);
+
     drawing.rotation ||= 0;
 
-    let backgroundUrl: string;
-    if (drawing.imagePath) {
-      backgroundUrl = drawing.imagePath;
-      this.setDrawingDPI(Config.SVG_IMAGE_DPI);
-    } else {
-      backgroundUrl = drawing.pngPath;
+    let drawingUrl: string;
+
+    if (this.renderPdf && drawing.pdfPath) {
+      drawingUrl = drawing.pdfPath;
       this.setDrawingDPI(Config.PNG_IMAGE_DPI);
+      await this.loadPdfOnCanvas(drawingUrl, timeLabel, drawing.transformMatrix, drawing.rotation);
+    } else if (drawing.imagePath) {
+      drawingUrl = drawing.imagePath;
+      this.setDrawingDPI(Config.SVG_IMAGE_DPI);
+      await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
+    } else {
+      drawingUrl = drawing.pngPath;
+      this.setDrawingDPI(Config.PNG_IMAGE_DPI);
+      await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
     }
-    this.setBackgroundImage(backgroundUrl, drawing.rotation, drawing.transformMatrix);
 
     this.setActiveRevisionId(drawing.id);
     this.setActiveRevisionName(drawing.name);
     this.setDrawingScale(drawing.scale);
+
+    if (this.nextView) {
+      this.setView(this.nextView);
+      this.nextView = null;
+    } else {
+      const shouldChangeZoom = this.loadedDrawingUrl.value !== drawingUrl;
+      if (shouldChangeZoom) {
+        this.fitToViewport();
+      }
+    }
+
+    this.loadedDrawingUrl.next(drawingUrl);
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
   }
 
   activateManualAlignmentMode() {
@@ -616,6 +669,7 @@ export class CanvasManager {
 
     const originalImage = await this.drawingCompareProcessor.loadImage(originalImageConfig).catch((error) => {
       console.error(error);
+      return undefined as fabric.Image;
     });
 
     if (originalImageConfig.transformMatrix) {
@@ -625,7 +679,7 @@ export class CanvasManager {
         originalImageConfig.transformMatrix.tx + revisedImageConfig.transformMatrix.tx;
       revisedImageConfig.transformMatrix.ty =
         originalImageConfig.transformMatrix.ty + revisedImageConfig.transformMatrix.ty;
-      this.applyTransform(originalImage, originalImageConfig.transformMatrix);
+      ActiveCanvas.applyTransform(originalImage, originalImageConfig.transformMatrix);
     }
 
     const revisedImage = await this.drawingCompareProcessor.loadImage(revisedImageConfig).catch((error) => {
@@ -646,7 +700,7 @@ export class CanvasManager {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
 
-      this.applyTransform(
+      ActiveCanvas.applyTransform(
         revisedImage,
         revisedImageConfig.transformMatrix,
         Math.abs(originalImage.angle).toFixed(0) === '0'
@@ -679,52 +733,6 @@ export class CanvasManager {
     }
   }
 
-  getCalculatedTransformMatrixOptions(image, transformMatrix: number[]) {
-    // get the current transform matrix, from the image.
-    var currentT = image.calcTransformMatrix();
-
-    // multiply the matrices together to get the combined transform
-    var mT = fabric.util.multiplyTransformMatrices(currentT, transformMatrix);
-
-    // Unfold the matrix in a combination of scaleX, scaleY, skewX, skewY...
-    var options = fabric.util.qrDecompose(mT);
-
-    return options;
-  }
-
-  getTransformMatrixAsArray(transformMatrix: TransformMatrix) {
-    const { a, b, c, d, tx, ty } = transformMatrix;
-
-    return [a, b, c, d, tx, ty];
-  }
-
-  applyTransform(image, transformMatrix: TransformMatrix, setTranslations = true) {
-    const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
-    let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
-
-    if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations) {
-      const newCenter = { x: options.translateX, y: options.translateY };
-      delete options.translateX;
-      delete options.translateY;
-
-      image.set(options);
-      image.top = newCenter.y;
-      image.left = newCenter.x;
-    } else {
-      const existingLeft = image.left;
-      const existingTop = image.top;
-
-      //Apply transform when the drawing has been rotated.
-      image.set(options);
-
-      //reset the top and left back to its current position
-      image.left = existingLeft;
-      image.top = existingTop;
-      transformMatrix.tx = 0;
-      transformMatrix.ty = 0;
-    }
-  }
-
   setTextureSize(size: number) {
     fabric.textureSize = size;
   }
@@ -735,6 +743,7 @@ export class CanvasManager {
 
       ActiveCanvas.processEvent.select = false;
       const oldObjects = ActiveCanvas.canvas.getObjects();
+      const editingStickyId = (oldObjects as any[]).find((obj: any) => obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote && obj.isEditing === true)?.id;
       ActiveCanvas.canvas.remove(...oldObjects);
       const enlivenedObjects = this.enlivenObjects(annotations);
       ActiveCanvas.canvas.add(...enlivenedObjects);
@@ -748,6 +757,14 @@ export class CanvasManager {
 
       this.selectObjectsByIds(defaultSelectedIds);
 
+      if (editingStickyId) {
+        const editingSticky = enlivenedObjects.find(obj => obj.id === editingStickyId);
+        if (editingSticky) {
+          editingSticky.enterEditing();
+          editingSticky.selectAll();
+        }
+      }
+
       if (ActiveCanvas.detached) {
         if (ActiveCanvas.detachedWindowSelect) {
           this.disableAllTakeoff();
@@ -760,7 +777,10 @@ export class CanvasManager {
       }
 
       enlivenedObjects.forEach((obj) => {
-        if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace || obj.groupType === CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace) {
+        if (
+          obj.groupType === CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace ||
+          obj.groupType === CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace
+        ) {
           (obj as fabric.Object).sendToBack();
         }
       });
@@ -1464,7 +1484,7 @@ export class CanvasManager {
             saveCallback: () => {
               this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
             },
-            cancelCallback: () => {},
+            cancelCallback: () => { },
           };
           CallbackInvoker.invokeCalibrateWorkspaceCallback(workspace);
         } else {
@@ -1809,6 +1829,10 @@ export class CanvasManager {
     if (anno) this.deleteAnnotation(anno, true);
   }
 
+  nextOnDrawingCompare() {
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
+  }
+
   cancelRun(isExternal: boolean) {
     CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack, type: 'notify', data: {} });
     ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
@@ -1911,48 +1935,54 @@ export class CanvasManager {
     return Selector.getAllCountedTakeoffByGroupTypes(type);
   }
 
-  setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
-    const imageOptions = {
-      top: Config.DEFAULT_CENTER_TOP,
-      left: Config.DEFAULT_CENTER_LEFT,
-      stroke: 'red',
-      originX: 'center',
-      originY: 'center',
-      angle: rotation,
-    };
+  async setBackgroundImageByUrl(
+    imageUrl: string,
+    rotation: number,
+    transformMatrix: TransformMatrix,
+    timeLabel: string
+  ) {
+    ActiveCanvas.backgroundCanvas.clear();
+    await ActiveCanvas.setBackgroundImageAsync(imageUrl, { crossOrigin: 'anonymous' });
+    this.applyBackgroundImage(transformMatrix, rotation, timeLabel);
+  }
 
-    ActiveCanvas.backgroundCanvas.setBackgroundImage(
-      imageUrl,
-      () => {
-        const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-        //Set here because the values are required when calculating the translations in applyTransfrom
-        image.top = Config.DEFAULT_CENTER_TOP;
-        image.left = Config.DEFAULT_CENTER_LEFT;
+  private applyBackgroundImage(transformMatrix: TransformMatrix, angle: number, timeLabel: string) {
+    ActiveCanvas.applyBackgroundImageOptions(transformMatrix, angle);
+    console.timeEnd(timeLabel);
+  }
 
-        if (transformMatrix) {
-          this.applyTransform(image, transformMatrix);
-          delete imageOptions.angle;
-          delete imageOptions.top;
-          delete imageOptions.left;
-        }
+  async setOverlayImage(drawingOverlay: DrawingOverlay) {
+    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-        image.setOptions(imageOptions);
-        CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
+    await ActiveCanvas.setOverlayImageAsync(drawingOverlay.revisedDrawingPath, { crossOrigin: 'anonymous' });
 
-        if (this.nextView) {
-          this.setView(this.nextView);
-          this.nextView = null;
-        } else {
-          const shouldChangeZoom = this.loadedDrawingUrl.value !== imageUrl;
-          if (shouldChangeZoom) {
-            this.fitToViewport();
-          }
-        }
+    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
 
-        this.loadedDrawingUrl.next(imageUrl);
-      },
-      { crossOrigin: 'anonymous' }
+    ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
+    ActiveCanvas.removeImageColorFilters(activeImage);
+    ActiveCanvas.applyColorToImage(
+      activeImage,
+      drawingOverlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR
     );
+
+    this.applyOverlayImage(drawingOverlay);
+  }
+
+  private applyOverlayImage(drawingOverlay: DrawingOverlay) {
+    ActiveCanvas.applyOverlayImageOptions(
+      drawingOverlay.revisedDrawingMatrix,
+      0,
+      drawingOverlay.revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
+      0.65
+    );
+    ActiveCanvas.fitToViewport();
+  }
+
+  removeOverlayImage() {
+    ActiveCanvas.backgroundCanvas.overlayImage = null;
+    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    ActiveCanvas.removeImageColorFilters(image);
+    ActiveCanvas.requestRenderAll();
   }
 
   drawPaths(paths: any) {

@@ -1,9 +1,9 @@
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'content',
+  applicationHome: 'jobManagement',
   applicationId: 'construction-content-portal',
   applicationName: 'Construction Content Portal',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
@@ -17,6 +17,7 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
+  licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: '',
@@ -30,5 +31,9 @@ export const environment: IEnvironment = {
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_local&response_type=code&redirect_uri=',
   type: 'dev',
-  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails'
+  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
+  features: {
+    showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
+  }
 };

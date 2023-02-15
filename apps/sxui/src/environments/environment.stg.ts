@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -16,18 +16,19 @@ export const environment: IEnvironment = {
   consumerKey: '1aab3b24-be8b-4239-b600-6695993e1d64',
   contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
   contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
-  distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/topaz/distributor-relationship',
-  distributorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/topaz/distributor-integration',
+  distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship',
+  distributorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-integration/v3',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
-  extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects',
+  extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
+  licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
   procurementOrderURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/procurementorder',
-  contractorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/topaz/contractor-integration/v3',
+  contractorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
   productId: '95dd6a01-315b-4f64-b915-27222d3a2a24',
   production: true,
   redirectUrl: 'https://stg-sxui.trimbleplatform.ninja/login',
@@ -44,4 +45,8 @@ export const environment: IEnvironment = {
   requestSupplierFromName: 'Trade Service',
   requestSupplierToAddress: 'suppliertoaddress_stg@mailinator.com',
   requestSupplierToName: 'Supplier To Name',
+  features: {
+    showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
+  }
 };

@@ -124,8 +124,12 @@ export class EstimateLineItemService {
   }
 
   replaceEstimateLineItem(requestData) {
+    // As per HON-19355 direct state change has been fixed.
+    // The replace functionality laks state so the change is done in the service
     //set the id of the selectedLineItem with null because because its not used for replacement on server
-    requestData.selectedLineItem.id = null;
+    const selectedItemUpdate = { ...requestData.selectedLineItem };
+    selectedItemUpdate.id = null;
+    requestData.selectedLineItem = selectedItemUpdate;
 
     const request = {
       estimateId: requestData.estimateId,
@@ -301,7 +305,7 @@ export class EstimateLineItemService {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
       itemDescription: contentItem.itemDescription,
-      catalog: contentItem.catalog,
+      catalog: contentItem.catalog as Catalog,
       discountMultiplier: 1,
       drawingId: drawingId,
       drawingName: drawingName,

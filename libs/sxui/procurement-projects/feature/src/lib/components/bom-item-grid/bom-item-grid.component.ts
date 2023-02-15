@@ -24,7 +24,7 @@ import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-de
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
+import { CreateOrderLineViewModel, ErpSync } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 import { Actions } from '@ngrx/effects';
@@ -39,7 +39,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() selectedBom: BomModel;
 
-  @Output() createOrdersSuccess = new EventEmitter();
+  @Output() createOrdersSuccess = new EventEmitter<string[]>();
   @Output() createOrdersFailure = new EventEmitter();
 
   private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
@@ -300,12 +300,14 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       projectName: this.selectedProject.name,
       bomId: this.selectedBom.id,
       bomName: this.selectedBom.name,
-      items: items
+      items: items,
+      erpSync: new ErpSync(),
+      applicationName: this.selectedBom.applicationName
     });
 
-    this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(({ orderIds }) => {
       this.isBusy = false;
-      this.createOrdersSuccess.emit();
+      this.createOrdersSuccess.emit(orderIds);
     });
 
     this.stateService.isCreateOrdersFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -367,8 +369,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       supplierId: row.supplierId,
       supplierName: row.supplierName,
       unitPrice: row.unitPrice,
-      uom: row.priceQuantity,
+      uomQuantity: row.priceQuantity,
       isDigital: isDigital,
+      costCode: row.costCode
     }
   }
 

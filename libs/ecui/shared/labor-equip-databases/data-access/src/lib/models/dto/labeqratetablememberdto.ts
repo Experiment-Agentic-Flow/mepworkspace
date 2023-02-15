@@ -1,6 +1,7 @@
 import { UserRateColumn } from "./labeqratetabledto";
 
 export class MemberBaseRate {
+    baseRateColumnId: string;
     rates: number[]; // an array of rates to be averaged or summed
     average: boolean; // average the rates or, if false, sum the rates
     baseRate: number; // the average or sum of rates
@@ -8,6 +9,7 @@ export class MemberBaseRate {
 }
 
 export class MemberUserRate {
+    userRateColumnId: string;
     value: number; // A percent or an amount, depending on corresponding userRateColumn.valueType.
                    // It is either a per-row user-entered value or gotten from the corresponding 
                    // userRateColumn.value when userRateColumn.applyToEntireColumn is true.
@@ -21,8 +23,8 @@ export class LabEqRateTableMemberDto {
     rateTableId: string;
     tradeId: string;  // should we rename "tradeId" to "tradeOrPieceId"
     hidden: boolean;
-    baseRates: MemberBaseRate[]; // In the order of LabEqRateTableDto.baseRateColumns
-    userRates: MemberUserRate[]; // In the order of LabEqRateTableDto.userRateColumns
+    memberBaseRates: MemberBaseRate[]; // In the order of LabEqRateTableDto.baseRateColumns
+    memberUserRates: MemberUserRate[]; // In the order of LabEqRateTableDto.userRateColumns
     isDeleted: boolean;
     lastModified: Date;
   }
@@ -42,17 +44,17 @@ export class MockLabEqRateTableMemberDto {
         rateTableMember.tradeId = "t1";
         rateTableMember.hidden = false;
 
-        rateTableMember.baseRates = [];
+        rateTableMember.memberBaseRates = [];
         
         let baseRate = new MemberBaseRate();
         baseRate.totalRate = 40;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 44;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
-        rateTableMember.userRates = [];
+        rateTableMember.memberUserRates = [];
         let userRate = new MemberUserRate();
         userRate.value = 10;
         userRate.amount = 3;
@@ -67,17 +69,17 @@ export class MockLabEqRateTableMemberDto {
         rateTableMember.tradeId = "t2";
         rateTableMember.hidden = false;
 
-        rateTableMember.baseRates = [];
+        rateTableMember.memberBaseRates = [];
         
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 30;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 33;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
-        rateTableMember.userRates = [];
+        rateTableMember.memberUserRates = [];
         userRate = new MemberUserRate();
         userRate.value = 10;
         userRate.amount = 3;
@@ -92,17 +94,17 @@ export class MockLabEqRateTableMemberDto {
         rateTableMember.tradeId = "t3";
         rateTableMember.hidden = false;
 
-        rateTableMember.baseRates = [];
+        rateTableMember.memberBaseRates = [];
         
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 30;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 33;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
-        rateTableMember.userRates = [];
+        rateTableMember.memberUserRates = [];
         userRate = new MemberUserRate();
         userRate.value = 10;
         userRate.amount = 3;
@@ -117,17 +119,17 @@ export class MockLabEqRateTableMemberDto {
         rateTableMember.tradeId = "t6";
         rateTableMember.hidden = false;
 
-        rateTableMember.baseRates = [];
+        rateTableMember.memberBaseRates = [];
         
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 30;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 33;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
-        rateTableMember.userRates = [];
+        rateTableMember.memberUserRates = [];
         userRate = new MemberUserRate();
         userRate.value = 10;
         userRate.amount = 3;

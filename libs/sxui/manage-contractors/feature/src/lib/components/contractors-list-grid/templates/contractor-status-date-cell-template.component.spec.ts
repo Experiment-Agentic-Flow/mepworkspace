@@ -25,7 +25,7 @@ class WrapperComponent {
 describe('ContractorStatusDateCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, TranslocoModule, TranslocoLocaleModule.init(), NgSelectModule,FormsModule],
+      imports: [DxDataGridModule, DxTemplateModule, TranslocoModule, TranslocoLocaleModule.forRoot(), NgSelectModule,FormsModule],
       declarations: [ContractorStatusDateCellTemplateComponent, WrapperComponent],
     }).compileComponents();
   }));

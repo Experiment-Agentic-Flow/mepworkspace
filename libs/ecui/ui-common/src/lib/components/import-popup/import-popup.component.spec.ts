@@ -38,11 +38,12 @@ describe(ImportPopupComponent.name, () => {
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
     ops.availableFieldNames = ["code", "description", "unit"];
     ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFieldNames = ["", "Description"];
+    ops.mappedFieldNames = ["Code", "Description"];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
     button.click();
+    expect(component.showWarningMessage).toBeFalsy();
     // fixture.detectChanges();
     // expect(spy).toHaveBeenCalled();
   });
@@ -135,6 +136,7 @@ describe(ImportPopupComponent.name, () => {
     const dialog = fixture.nativeElement.querySelector("#" + id) as HTMLElement;
     const event = new KeyboardEvent("keydown", {key: "Enter"});
     dialog.dispatchEvent(event);
+    expect(component.showWarningMessage).toBeTruthy();
   });
 
   it('keydown Escape', () => {
@@ -198,4 +200,10 @@ describe(ImportPopupComponent.name, () => {
     fileInput.dispatchEvent(event);
     fixture.detectChanges();
   });
+
+  it('onValidateSelectedListItem', ()=> {
+    component.onValidateSelectedListItem();
+    expect(component.showWarningMessage).toBeFalsy();
+  });
+
 });

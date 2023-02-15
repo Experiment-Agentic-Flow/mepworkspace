@@ -6,8 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule, DataPersistence } from '@nrwl/angular';
-
 import { ProjectsEffects } from './projects.effects';
 import {
   LoadProjects,
@@ -38,7 +36,7 @@ import { ProjectService } from '../services/project.service';
 import { ProjectTypeService } from '../services/project-type.service';
 import { ProjectDto, UpdateItemDesc } from '../models/dto/project';
 import { ProjectConfig } from '../config/project.config';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { RouterTestingModule } from '@angular/router/testing';
 import { hot, cold } from 'jasmine-marbles';
 
@@ -82,14 +80,12 @@ describe('ProjectsEffects', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientModule,
-        NxModule.forRoot(),
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
         RouterTestingModule,
       ],
       providers: [
         ProjectsEffects,
-        DataPersistence,
         provideMockActions(() => actions),
         { provide: ProjectService, useFactory: () => serviceStub },
         { provide: ProjectTypeService, useFactory: () => projectTypeServiceStub },

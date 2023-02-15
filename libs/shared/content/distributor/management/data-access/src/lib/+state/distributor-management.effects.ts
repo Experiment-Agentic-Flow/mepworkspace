@@ -5,7 +5,7 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as DistributorManagementActions from './distributor-management.actions';
 import { DistributorManagementService } from '../services/distributor-management.service';
-import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable()
 export class DistributorManagementEffects {
@@ -27,6 +27,22 @@ export class DistributorManagementEffects {
           ),
           catchError(() => {
             return of(DistributorManagementActions.loadMyDistributorsFailure());
+          })
+        )
+      )
+    )
+  );
+
+  loadDistributors$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorManagementActions.loadDistributors),
+      switchMap((action) =>
+        this.distributorManagementService.getDistributors(action.pageNumber, action.pageSize).pipe(
+          map((myDistributors: Paginated<MyDistributor>) =>
+            DistributorManagementActions.loadDistributorsSuccess({ payload: myDistributors })
+          ),
+          catchError(() => {
+            return of(DistributorManagementActions.loadDistributorsFailure());
           })
         )
       )

@@ -40,7 +40,7 @@ import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { DataEntryMode, DataType, FieldPath, TextInputRules } from '@hcworkspace/ecui/utils-common';
 import { TextInputLogic, TextInputLogicMode, UiCommonModule, TrackableChangeUpdate, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService  } from '@hcworkspace/ecui/ui-common';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
@@ -59,7 +59,7 @@ describe(ItemFormItemRowComponent.name, () => {
         UiCommonModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         RouterTestingModule.withRoutes([
           { path: 'estimates', component: EstimateComponent }
         ])
@@ -560,15 +560,40 @@ describe(ItemFormItemRowComponent.name, () => {
       align: 'left',
       width: '19%',
       dataEntryMode: DataEntryMode.ComboBox,
+      required: true,
+      nonEditable: false
+    };
+
+    const columnInfo4 = {
+      fieldDisplayName: 'keyQuantityType',
+      fieldName: 'keyQuantityType',
+      dataType: DataType.String,
+      format: '',
+      align: 'left',
+      width: '19%',
       rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength),
       required: true,
-      nonEditable: true
+      nonEditable: false
     };
-    component.columnInfos.push(columnInfo3);
+    component.columnInfos.push(columnInfo4);
 
     component.itemRow.collections.formulas = undefined;
+
+    const keyQuantityType = new KeyQuantityType();
+    keyQuantityType.id = '1';
+    keyQuantityType.name = 'abc';
+    component.itemRow.collections.keyQuantityTypes = [keyQuantityType];
+    
+    component.itemRow.item.keyQuantityType = '5';
     component.initFromInputs();
     expect(component.dataEntryLogics[0].showPlaceHolders).toBe(true);
+    fixture.detectChanges();
+
+    component.itemRow.item.keyQuantityType = 'abc';
+    component.initFromInputs();
+    fixture.detectChanges();
+    const entry = component.dataEntryLogics.find(entry => entry.id === "item:1:keyQuantityType");
+    expect(entry.value).toEqual("abc");
   });
 
   it('costType Selected Ids', () => {

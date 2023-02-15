@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { forkJoin, Observable, of, Subject } from 'rxjs';
 import { map, first, filter, withLatestFrom } from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   MEPEstimateDto,
@@ -110,8 +110,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   // create this just before we invoke the import modal
   importData: ImportEstimateData;
 
-  private allEstimates: MEPEstimateDto[]; // Backup during init
-
   private translationLanguageChanged: TranslationLanguageChanged;
   private moveEstimate: MEPEstimateDto;
   static readonly moveKey = 'move';
@@ -209,7 +207,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           this.estimates.remove(estimate);
           // this.estimates is being watched by angular, give it a fresh array
           this.estimates = [...this.estimates];
-          this.allEstimates = [...this.estimates];
           this.columnHeadersLogic.rows = this.estimates;          
         }
       }
@@ -423,7 +420,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         es.modifiedDate = es.createdDate;
       }
     });
-    this.allEstimates = [...this.estimates];
 
     //this.arrowIcon = this.fmtSortIcon();
     //this.sortByColumn();
@@ -453,14 +449,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       this.estimates = [...this.estimates, dto];
       this.estimates.pop();
       this.estimates.splice(this.estimateIndex, 0, dto);
-      this.allEstimates = this.estimates;
     } else {
       // Then original array
       let index = this.estimates.findIndex((e) => e.id === dto.id);
       this.estimates[index] = dto;
-      // And just in case, backups
-      index = this.allEstimates.findIndex((e) => e.id === dto.id);
-      this.allEstimates[index] = dto;
     }
   }
 
@@ -828,7 +820,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       this.importPopup.init(
         this.importData,
         this.projects.filter((pr) => pr.id !== (this.projectId ? this.projectId : this.moveEstimate.projectId)),
-        this.allEstimates
+        this.estimates
       );
       this.importModal.show();
     }
@@ -869,7 +861,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.duplicateData = new DuplicateEstimateData();    
     this.duplicateData.init(this.duplicatingEstimate.sourceEstimate);
     if (this.duplicatePopup && this.duplicatePopup.init) {
-      this.duplicatePopup.init(this.duplicateData, this.allEstimates);
+      this.duplicatePopup.init(this.duplicateData, this.estimates);
       this.duplicateModal.show();
     }
   }

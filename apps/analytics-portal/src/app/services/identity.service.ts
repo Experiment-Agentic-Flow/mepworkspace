@@ -102,6 +102,10 @@ export class IdentityService {
         value: childCustomer.id.toString()
       }
     ] as CustomClaim[];
+    if (this.stateService.currentUser.customerRole.toLowerCase()
+    === CustomerRole.internal.toLowerCase()) {
+      this.stateService.setEffectiveRole(parentCustomer.role);
+    }
     this.subscriptions.push(
       this.userService.addClaim(claims).subscribe(
         (session: AuthorizationSession) => {
@@ -112,11 +116,9 @@ export class IdentityService {
           //set effective child
           this.stateService.setEffectiveChildCustomer(childCustomer);
 
-          const role = parentCustomer.role;
           // Internal users
            if (this.stateService.currentUser.customerRole.toLowerCase()
             === CustomerRole.internal.toLowerCase()) {
-             this.stateService.setEffectiveRole(role);
              // save external customer choices
              this.stateService.setEffectiveParentCustomer(parentCustomer);
              // Save role
@@ -135,7 +137,14 @@ export class IdentityService {
           }
         },
         error => {
-          //toast
+          //clear everything then toast
+          this.storageService.clearReportRoleChoice();
+          this.storageService.clearParentCustomer();
+          this.storageService.clearChildCustomer();
+          this.stateService.setEffectiveRole(null);
+          this.stateService.setEffectiveParentCustomer(null);
+          this.stateService.setEffectiveChildCustomer(null);
+          this.stateService.setSettingClaims(false);
           this.toastService.error('Error setting company.');
         }
       )
@@ -155,7 +164,6 @@ export class IdentityService {
     // }
     this.stateService.setIsAuthenticated(true);
     this.stateService.setHasValidToken(true);
-    this.stateService.refreshNotifications();
     this.stateService.setTokenTimeout(moment(res.expires));
   }
 
@@ -235,6 +243,10 @@ export class IdentityService {
   }
 
   public licenseCheck(){
+    if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.distributor.toLowerCase()){
+      sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.distributor);
+      this.logout();
+    }
     if(this.stateService.currentUser === null || this.stateService.currentUser.customerId === -1) {
       sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
       this.logout();

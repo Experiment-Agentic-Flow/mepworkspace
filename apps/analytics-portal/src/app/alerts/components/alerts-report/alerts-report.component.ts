@@ -19,6 +19,8 @@ import { AlertTrigger } from '../../../models/alert-trigger';
 import { AlertViewModel } from '../../../models/alert-view-model';
 import { EmbedReportViewModel } from '../../../models/embed-report-view-model';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
+import { RegionalFiltersViewModel } from '../../../models/regional-filters-view-model';
+import { RegionalViewModel } from '../../../models/regional-view-model';
 import { LogService } from '../../../services/log.service';
 import { ModalService, ModalSize } from '../../../services/modal.service';
 import { ReportsService } from '../../../services/reports.service';
@@ -32,6 +34,7 @@ import { ConfirmDeleteComponent } from './confirm-delete/confirm-delete.componen
 })
 export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, OnChanges {
   @Input() alert: AlertViewModel = null;
+  @Input() regionFilters: RegionalFiltersViewModel[] = null;
   @Output() deleteEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() editEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() closeEvent: EventEmitter<any> = new EventEmitter<any>();
@@ -40,6 +43,8 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   public bsModalRef: BsModalRef;
   public subscriptions: Subscription[] = [];
   public catalogKeys: string[];
+  public regions: string[];
+  public regionsAll: string[];
   public emails: string[];
   private expirationTimers: any[] = [];
 
@@ -132,6 +137,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
 
   ngOnInit(): void {
   }
+
   ngAfterViewInit(): void {
     this.initReportsExternal();
   }
@@ -141,11 +147,11 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
   ngOnChanges(changes: SimpleChanges): void {
     this.catalogKeys = [];
+    this.regions = [];
+    this.regionsAll = [];
     this.emails = [];
     if(this.alert.commodities !== null){
-      for(let i = 0; i < this.alert.commodities.length; i++) {
-        this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
-      }
+      this.formatRegionsAndCatalogs();
     }
 
     if(this.alert.emailSharing !== null) {
@@ -158,6 +164,39 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
       this.reportService.resetHtmlElement(this.report.nativeElement);
      }
     this.initReportsExternal();
+  }
+  /**
+   * Formatting list of search filters for dropdown.
+   *
+   * @memberof AlertsReportComponent
+   */
+  public formatRegionsAndCatalogs(){
+    // Turn Catalog Keys into a string list
+    for(let i = 0; i < this.alert.commodities.length; i++) {
+      this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
+    }
+
+    for(let i = 0; i < this.alert.regionalFilters.length; i++){
+      //State by state
+      const thisState = this.alert.regionalFilters[i];
+      // Match state to the one in the complete filter list
+      const detailedState = this.regionFilters.find(a => a.stateCode === thisState.state);
+      // States where all counties are selected
+      if(detailedState.counties.length === thisState.counties.length){
+        this.regionsAll = [thisState.state + ' - ' + 'All Counties', ...this.regionsAll];
+      }
+      // States where specific counties are selected
+      else{
+        const detailedCounties = detailedState.counties.filter(a => thisState.counties.indexOf(a.countyId) > -1);
+
+        detailedCounties.forEach(county => {
+          this.regions = [...this.regions, thisState.state + ' - ' + county.countyName];
+        });
+      }
+    }
+    // Sort alphabetically
+    this.regionsAll.sort((a, b)=> a > b ? 1 : -1);
+    this.regions.sort((a, b)=> a > b ? 1 : -1);
   }
 
   public formatDate(inputDate: string) {
@@ -172,7 +211,11 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     this.subscriptions.push(
       this.reportService.getAlertEmbedReport(alertId).subscribe((x: EmbedReportViewModel) => {
         this.embedReport(x, this.report.nativeElement);
-      }));
+      },
+      error => {
+        console.error('Get Embed Report Error:', error);
+      })
+      );
   }
 
   public embedReport(embedReport: EmbedReportViewModel, nativeElement: any): void {

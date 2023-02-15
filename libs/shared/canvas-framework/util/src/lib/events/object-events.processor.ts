@@ -157,8 +157,8 @@ export class ObjectEventsProcessor {
   }
 
   onObjectSelected(e: any) {
-    const selObject = e.target;
-    if (!selObject.type) {
+    const selObject = e.selected[0];
+    if (!selObject?.type) {
       //nothing selected or group selection created
       return;
     }

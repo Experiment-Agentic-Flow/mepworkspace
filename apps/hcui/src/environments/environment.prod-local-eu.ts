@@ -1,7 +1,8 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
-import { IEnvironment } from './ienvironment';
 import { environment as prodEuEnvironment } from './environment.prod-eu';
+import { IEnvironment } from './ienvironment';
+import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment: IEnvironment = {
   ...prodEuEnvironment,
@@ -45,10 +46,8 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false,
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
@@ -65,6 +64,8 @@ export const environment: IEnvironment = {
     detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
+    showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -84,7 +85,7 @@ export const environment: IEnvironment = {
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
   contentPricingSignalrURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
-  distributorManagementURI: 'https://cloud.api.trimble.com/topaz/distributor-relationship',
+  distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
@@ -105,8 +106,9 @@ export const environment: IEnvironment = {
   ipServiceURI: 'https://api.ipify.org?format=json',
   itemManagerFolderURI: 'https://euservices.trimbleplatform.com/inventories/folder',
   itemManagerPartURI: 'https://euservices.trimbleplatform.com/inventories/part',
-  licenseURI: 'https://services.trimbleplatform.com/licenses',
+  licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv2: 'https://services.trimbleplatform.com/licenses/v2',
+  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',

@@ -81,7 +81,8 @@
   "importOptions": {
     "importFileName": "nl - Import File Name",
     "importFileHasAColumnHeaderRow": "nl - Import File Has A Column Header Row",
-    "instructions": "nl - Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it."
+    "instructions": "nl - Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it.",
+    "codeFieldMandatory": "nl - Item Code is mandatory field."
   },
   "gridOptions": {
     "gridOptions": "nl - Grid Options",
@@ -218,9 +219,9 @@
     "defaultWbsTypeLabel": "Hiërarchieniveau {{value}}"
   },
   "libraries": {
-    "title": "KOSTENBIBLIOTHEKEN EN TABELLEN OP SYSTEEMNIVEAU",
+    "title": "Kostenbibliotheken en Tabellen op System",
     "costLibraries": {
-      "title": "Kostenbibliotheken",
+      "title": "Kostenbibliotheken",  
       "addButton": "Kostenbibliotheek Toevoegen",
       "view": {
         "costLibraryName": "",
@@ -407,7 +408,7 @@
     }
   },
   "editFormula": {
-    "title": "nl - EDIT SYSTEM FORMULA",
+    "title": "nl - Edit System Formula",
     "breadcrumb": "nl - Formulas Table",
     "breadcrumbFormula": "nl - Formula",
     "formulaName": "nl - Formula Name",
@@ -1940,7 +1941,9 @@
       "fieldNames": {
         "code": "nl - Trade Code",
         "name": "nl - Trade Name",
-        "quantity": "nl - Quantity"
+        "quantity": "nl - Quantity",
+        "memberRate": "nl - Member Rate",
+        "totalMembersRate": "nl - Total Members Rate"
       }
     },
     "equipment": {
@@ -1957,7 +1960,7 @@
     }
   },
 
-  "labeqratetable": {
+  "labEqRateTable": {
     "panelToolbar": {
       "info": {
         "itemCaption": "nl - Rate Table Info",
@@ -1965,7 +1968,8 @@
       }, 
       "tradeList": {
         "itemCaption": "nl - Trades",
-        "panelTitle": "nl - Trades"
+        "panelTitle": "nl - Trades",
+        "selectTradesPlaceholder": "nl - Select the trades you would like to be included in this Crew"
       }, 
       "pieceList": {
         "itemCaption": "nl - Equipment",
@@ -1973,7 +1977,7 @@
       }, 
       "userRates": {
         "itemCaption": "nl - Custom Rates",
-        "panelTitle": "nl - Custom Rates"
+        "panelTitle": "nl - Custom Rate Column Settings"
       },
       "baseRates": {
         "itemCaption": "nl - Base Rates",
@@ -1988,6 +1992,15 @@
       "totalHourly": "nl - Total Hourly",
       "totalWeekly": "nl - Total Weekly",
       "totalMonthly": "nl - Total Monthly"
+    },
+    "customRateSidePanelLabels": {
+      "sumTo": "nl - Sum to",
+      "allBaseRateColumns": "nl - All base rate columns",
+      "type": "nl - Type",
+      "percentRate": "nl - % Rate",
+      "applyTo": "nl - Apply to",
+      "name": "nl - Name",
+      "chooseRateColumns": "nl - Choose rate columns"
     },
     "addBaseRateColumnButton": "nl - Add Base Rate",
     "addUserRateColumnButton": "nl - Add Custom Rate",

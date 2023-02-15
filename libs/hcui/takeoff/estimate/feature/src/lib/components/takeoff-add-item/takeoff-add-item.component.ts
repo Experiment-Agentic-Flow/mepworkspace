@@ -31,7 +31,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Input() isQuantityReadOnly: boolean;
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
-  @Input() panelTopPosition: string = null;
+  @Input() panelTopPosition = '39px';
   @Input() showBusy = true;
   @Input() showAutomaticFittings = false;
 
@@ -349,8 +349,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  setIsAutoFittingsToggled(event: boolean) {
-    this.estimateTakeoffFacade.setIsAutoFittingsToggled(event);
+  setIsAutoFittingsToggled(event) {
+    this.estimateTakeoffFacade.setIsAutoFittingsToggled(event.value);
   }
 
   private resetForm() {

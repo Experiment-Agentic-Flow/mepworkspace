@@ -58,7 +58,6 @@ describe('RegionSelectionComponent', () => {
           useFactory: () =>
             MockService(StateService, {
               selectedCustomer$: of(<any>{ accountId: 'testId123' }),
-              improveIndustrySelectionEnabled$: of(false),
               hvacIndustryEnabled$: of(false),
             }),
         },
@@ -85,20 +84,6 @@ describe('RegionSelectionComponent', () => {
       spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
       expect(component).toBeTruthy();
     });
-
-    [true, false].forEach((value) =>
-      it(`should set the value improveIndustrySelectionEnabled to be the ${value} of improveIndustrySelectionEnabled$`, () => {
-        const appSettingsStateService = TestBed.inject(StateService);
-        appSettingsStateService.improveIndustrySelectionEnabled$ = of(value);
-        const fixture = TestBed.createComponent(RegionSelectionComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
-
-        fixture.detectChanges();
-
-        expect(component.improveIndustrySelectionEnabled).toBe(value);
-      })
-    );
 
     it('should NOT offer the HVAC industry if the hvacIndustryEnabled$ is not enabled', () => {
       const fixture = TestBed.createComponent(RegionSelectionComponent);

@@ -6,9 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
-
 import { CosttypesEffects } from './costtypes.effects';
 import {
   LoadCosttypes,
@@ -36,7 +33,7 @@ import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CosttypesState } from './costtypes.reducer';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { hot, cold } from 'jasmine-marbles';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
@@ -55,10 +52,9 @@ describe(CosttypesEffects.name, () => {
       duplicateCostType() {},
     };
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         CosttypesEffects,
-        DataPersistence,
         provideMockActions(() => actions),
         { provide: CosttypeService, useFactory: () => serviceStub },
       ],

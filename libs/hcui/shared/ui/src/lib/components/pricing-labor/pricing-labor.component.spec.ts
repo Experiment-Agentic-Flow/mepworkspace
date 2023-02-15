@@ -17,7 +17,7 @@ describe('PricingLaborComponent', () => {
           TranslocoTestingModule,
           DevextremeTestDoublesModule,
           TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
+          TranslocoLocaleModule.forRoot(),
         ],
         providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       }).compileComponents();

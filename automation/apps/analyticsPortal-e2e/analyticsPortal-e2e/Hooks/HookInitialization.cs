@@ -2,10 +2,13 @@ using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using OpenQA.Selenium;
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using TechTalk.SpecFlow.Infrastructure;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Hooks
@@ -20,8 +23,9 @@ namespace analyticsPortal_e2e.Hooks
     public enum RegionIndustry
     {
       Contractor,
-      Internal,
-      Manufacturer
+      InternalUser,
+      Manufacturer,
+      ManufacturerBasic
     }
 
     [BeforeScenario()]
@@ -43,24 +47,28 @@ namespace analyticsPortal_e2e.Hooks
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
-          outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
+          outputHelper.WriteLine($"Logging in webdriver for : {scenarioContext.ScenarioInfo.Title} ");
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
           new Helper.CALoginHelper(webDriverManager, outputHelper).StartByClickingSigninButton();
           new LoginHelper(webDriverManager).LoginToSite(
-          login.UserName,
-          login.Password);
+            login.UserName,
+            login.Password);
           new Helper.CALoginHelper(webDriverManager, outputHelper).WaitForLoginToFinish();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else
         {
-          WaitHelper waitHelper = new WaitHelper(webDriverManager);
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/home");
+          outputHelper.WriteLine($"User already logged in, starting this test : {scenarioContext.ScenarioInfo.Title} ");
+          if(featureContext.FeatureInfo.Title == "Visit Each CA Page")
+          {
+            outputHelper.WriteLine(" >>> For this test - start at Default page");
+            new Helper.ModusNavHelper(webDriverManager, outputHelper).NavigateToDefaultPage(scenarioRegionIndustry);
+          }
 
         }
       }
 
-      Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
+      outputHelper.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
     [AfterTestRun]

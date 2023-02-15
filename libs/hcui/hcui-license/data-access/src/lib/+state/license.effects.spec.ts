@@ -3,8 +3,6 @@ import { of, Observable } from 'rxjs';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
 import { hot, cold } from 'jasmine-marbles';
 import { LicenseEffects } from './license.effects';
 import {
@@ -19,9 +17,6 @@ import {
   ValidateLicense,
   LicenseValid,
   ValidationError,
-  RequestTrial,
-  TrialRequestSuccess,
-  TrialRequestError,
 } from './license.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
@@ -53,18 +48,14 @@ describe('LicenseEffects', () => {
       validateLicense() {
         return of();
       },
-      requestTrial() {
-        return of();
-      },
     };
 
     const EstimateServiceStub: EstimateService = <any>{};
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
         LicenseEffects,
-        DataPersistence,
         { provide: RestLicenseService, useFactory: () => restLicenseServiceStub },
         { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
         { provide: EstimateService, useFactory: () => EstimateServiceStub },
@@ -182,27 +173,6 @@ describe('LicenseEffects', () => {
       actions$ = hot('a', { a: new ValidateLicense() });
 
       expect(subject.validateLicense$).toBeObservable(hot('a', { a: new LicenseLoadError('') }));
-    });
-  });
-
-  describe('requestTrial$', () => {
-    it('should return a TrialRequestSuccess when the service returns results', () => {
-      const restLicenseService = TestBed.inject(RestLicenseService);
-      spyOn(restLicenseService, 'requestTrial').and.returnValue(of(<any>{}));
-
-      actions$ = hot('a', { a: new RequestTrial() });
-
-      expect(subject.requestTrial$).toBeObservable(hot('a', { a: new TrialRequestSuccess() }));
-    });
-
-    it('should emit a TrialRequestError when an error occurs', () => {
-      actions$ = hot('a', { a: new RequestTrial() });
-
-      const restLicenseService = TestBed.inject(RestLicenseService);
-      const error = 'error!';
-      spyOn(restLicenseService, 'requestTrial').and.returnValue(cold('#', {}, error));
-
-      expect(subject.requestTrial$).toBeObservable(hot('a', { a: new TrialRequestError(error) }));
     });
   });
 });

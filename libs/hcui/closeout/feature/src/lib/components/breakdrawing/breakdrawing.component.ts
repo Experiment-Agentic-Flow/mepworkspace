@@ -1,16 +1,21 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
-import { map, takeWhile, withLatestFrom } from 'rxjs/operators';
-import { Observable } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
-import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { CloseoutFacade, UpdatablePropertyNamesBreakdown } from '@hcworkspace/hcui/closeout/data-access';
-import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@hcworkspace/hcui/closeout/data-access';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import {
+  Breakdown,
+  BreakdownPayloadModel,
+  CloseoutFacade,
+  NewSystemBreakdownViewModel,
+  UpdatablePropertyNamesBreakdown,
+} from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import cloneDeep from 'lodash/cloneDeep';
+import { Observable } from 'rxjs';
+import { distinct, filter, map, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-breakdrawing',
@@ -45,46 +50,45 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
     this.currentColumnWidths = this.determineColumnWidths();
 
     this.dataSource$ = this.closeoutFacade.breakdown$.pipe(
+      withLatestFrom(this.stateService.allDrawings$, this.stateService.selectedEstimatePhysicalDrawings$),
       map(
-        (data) =>
-          new DataSource({
+        // This code changes the state directly
+        // While incorrect it would require a full refactor
+        // As such the code was maintained as close to the original
+        ([breakdown, allDrawings, physicalDrawings]) => {
+          let drawing: Drawing;
+          let physicalDrawing: PhysicalDrawing;
+          const clonedData = cloneDeep(breakdown);
+          clonedData.drawingBreakdowns.forEach((drawingBreakdown) => {
+            if (physicalDrawings.length > 0) {
+              //get drawings from physical drawings when line item has 3D Model origin
+              physicalDrawing = physicalDrawings.find(
+                (physicalDrawing) => physicalDrawing.id === drawingBreakdown.drawingId
+              );
+            }
+            drawing = allDrawings.find((drawing) => drawing.id === drawingBreakdown.drawingId);
+
+            // set No Drawingname if the drawing was deleted
+            drawingBreakdown.name = physicalDrawing
+              ? physicalDrawing.name
+              : drawing
+              ? drawing.name
+              : this.translocoService.translate('estimateTakeoff.grid.noDrawing');
+          });
+          this.updatedBreakdownPayload = clonedData;
+          breakdown = { ...this.updatedBreakdownPayload };
+          return new DataSource({
             store: new ArrayStore({
-              data: this.sortBreakdownsByName(data.drawingBreakdowns).map(
+              data: this.sortBreakdownsByName(breakdown.drawingBreakdowns).map(
                 (drawingBreakdownItem) => new NewSystemBreakdownViewModel(drawingBreakdownItem)
               ),
               key: this.keyFieldName,
               onUpdating: (key, update) => this.dataSourceUpdating(key, update),
             }),
           })
+        }
       )
     );
-
-    this.closeoutFacade.breakdown$
-      .pipe(
-        withLatestFrom(this.stateService.allDrawings$, this.stateService.selectedEstimatePhysicalDrawings$),
-        takeWhile(() => this.alive)
-      )
-      .subscribe(([data, allDrawings, physicalDrawings]) => {
-        let drawing: Drawing;
-        let physicalDrawing: PhysicalDrawing;
-        data.drawingBreakdowns.forEach((drawingBreakdown) => {
-          if (physicalDrawings.length > 0) {
-            //get drawings from physical drawings when line item has 3D Model origin
-            physicalDrawing = physicalDrawings.find(
-              (physicalDrawing) => physicalDrawing.id === drawingBreakdown.drawingId
-            );
-          }
-          drawing = allDrawings.find((drawing) => drawing.id === drawingBreakdown.drawingId);
-
-          // set No Drawingname if the drawing was deleted
-          drawingBreakdown.name = physicalDrawing
-            ? physicalDrawing.name
-            : drawing
-            ? drawing.name
-            : this.translocoService.translate('estimateTakeoff.grid.noDrawing');
-        });
-        this.updatedBreakdownPayload = cloneDeep(data);
-      });
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<Breakdown, UpdatablePropertyNamesBreakdown>>) {
@@ -127,6 +131,7 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
       }
       return a.name.localeCompare(b.name);
     };
-    return wbsBreakdowns.sort(sortFn);
+    const sortedWbsBreakdowns = [...wbsBreakdowns];
+    return sortedWbsBreakdowns.sort(sortFn);
   }
 }

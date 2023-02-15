@@ -7,7 +7,6 @@ import {
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
-
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
@@ -19,6 +18,8 @@ export class AssembliesFacade {
   constructor(protected store: Store<AssembliesPartialState>) {}
 
   folders$ = this.store.select(assembliesQuery.getAllFolders);
+  rootFolders$ = this.store.select(assembliesQuery.getRootFolders);
+  isRootFoldersLoaded$ = this.store.select(assembliesQuery.getRootFoldersLoaded);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
   selectedFolder$ = this.store.select(assembliesQuery.getSelectedFolder);
   selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);
@@ -116,4 +117,9 @@ export class AssembliesFacade {
   clearInMemoryDatabase() {
     this.store.dispatch(AssembliesActions.clearInMemoryDatabase());
   }
+
+  getRootFolders() {
+    this.store.dispatch(AssembliesActions.getRootFolders());
+  }
+
 }

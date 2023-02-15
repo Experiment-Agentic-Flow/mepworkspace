@@ -142,6 +142,8 @@ const getLoadDrawingsWithAnnotationsSuccess = createSelector(
 
 const getDrawingsListFilterText = createSelector(getDrawingsState, (state) => state.drawingsListFilterText);
 
+const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.drawingOverlayList);
+
 export const drawingsQuery = {
   getDrawingsLoaded,
   getScalesLoaded,
@@ -174,4 +176,6 @@ export const drawingsQuery = {
   getBusy,
 
   getDrawingsListFilterText,
+
+  getDrawingOverlayList,
 };

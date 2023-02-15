@@ -6,9 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
-
 import { SystemwbsesEffects } from './systemwbses.effects';
 import {
   LoadSystemwbses,
@@ -30,7 +27,7 @@ import {
 import { HttpClientModule } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsTypeService, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsTypeServiceStub } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec";
 import { cold, hot } from 'jasmine-marbles';
@@ -57,14 +54,12 @@ describe('systemWbses.effects', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientModule,
-        NxModule.forRoot(),
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
         HttpClientTestingModule,
       ],
       providers: [
         SystemwbsesEffects,
-        DataPersistence,
         WbsTypeServiceStub.provide(),
         {
           provide: WorkBreakdownStructuresConfig,

@@ -38,9 +38,8 @@ Scenario: Cancel Add to Run linked manual count draw by undo
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a five point linked manual count annotation on default layer with default style  
   And the estimator activates add to run by context menu
-  And the estimator draws additional count
-  And the estimator cancels the add to run by undo
-  And the estimator selects the annotation
+  And the estimator draws additional count and remains in draw operation
+  And the estimator cancels the add to run by undo and selects the annotation
   Then the estimator validates the linked five point manual count group on default layer and style via the Annotation Properties Side Panel
 
        Examples: 
@@ -55,9 +54,8 @@ Scenario: Cancel Add to Run linked manual count draw by annotation toolbar
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a five point linked manual count annotation on default layer with default style  
   And the estimator activates add to run by context menu
-  And the estimator draws additional count
-  And the estimator cancels the add to run by annotation toolbar count button
-  And the estimator selects the annotation
+  And the estimator draws additional count and remains in draw operation
+  And the estimator cancels the add to run by annotation toolbar count button and selets the annotation
   Then the estimator validates the linked five point manual count group on default layer and style via the Annotation Properties Side Panel
 
        Examples: 
@@ -72,9 +70,8 @@ Scenario: Cancel Add to Run linked manual count draw by context menu
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a five point linked manual count annotation on default layer with default style     
   And the estimator activates add to run by context menu
-  And the estimator draws additional count
+  And the estimator draws additional count and remains in draw operation
   And the estimator cancels the add to run by context menu cancel and selects the annotation
-  And the estimator selects the annotation
   Then the estimator validates the linked five point manual count group on default layer and style via the Annotation Properties Side Panel
 
        Examples: 
