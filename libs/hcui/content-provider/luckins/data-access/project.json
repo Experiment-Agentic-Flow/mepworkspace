@@ -1,6 +1,4 @@
 {
-  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "name": "hcui-content-providers-luckins-data-access",
   "projectType": "library",
   "sourceRoot": "libs/hcui/content-provider/luckins/data-access/src",
   "prefix": "mep",
@@ -21,13 +19,9 @@
         "tsConfig": "libs/hcui/content-provider/luckins/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/content-provider/luckins/data-access/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui-content-providers-luckins-data-access"]
+      "outputs": ["testreports/hcui-content-provider-luckins-data-access"]
     }
   },
-  "generators": {
-    "@nrwl/angular:component": {
-      "styleext": "scss"
-    }
-  },
+  "generators": { "@schematics/angular:component": { "style": "scss" } },
   "tags": ["scope:hcui", "type:data-access"]
 }
