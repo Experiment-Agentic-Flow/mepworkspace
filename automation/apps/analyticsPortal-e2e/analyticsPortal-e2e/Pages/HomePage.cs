@@ -16,7 +16,10 @@ namespace analyticsPortal_e2e.Pages
     private By _byAboutInfoCloseButton = By.CssSelector("div > app-about > div.modal-footer > button");
     private By _byMfgModusContent = By.CssSelector("div.modus-content");
     private By _byGoToReportButton = By.Id("reportsLink");                          // Internal, Contractor users
+    private By _byH1PageTitle = By.XPath("//div/h1[text()= 'Content Usage Dashboard']");
+    private By _byBasicUserClickHereLink = By.LinkText("here");
 
+    private IWebElement clickHereLink => WebDriver.FindElement(_byBasicUserClickHereLink);
     private IWebElement gotoContactsButton => WebDriver.FindElement(By.CssSelector("div > a[href='/contacts']"));    // Contractor user
     private IWebElement gotoNotificationsButton => WebDriver.FindElement(By.CssSelector("div > a[href='/notifications']"));    // Internal, Contractor users
     private IWebElement gotoHelpButton => WebDriver.FindElement(By.CssSelector("div > a[href='/help']"));  // "div > a[routerLink='/help']"         // Internal, Contractor users
@@ -72,6 +75,34 @@ namespace analyticsPortal_e2e.Pages
       }
 
       return isDisplayed;
+    }
+
+    public bool IsMFGBasicSummaryReportsDisplayed()            // Manufacturer Basic User
+    {
+      bool isDisplayed;
+      bool isLinkDisplayed = false;
+      bool combinedResult;
+
+      try
+      {
+        isDisplayed = ActionsHelper.IsElementDisplayed(_byH1PageTitle);
+      }
+      catch
+      {
+        isDisplayed = false;
+      }
+
+      try
+      {
+        isLinkDisplayed = (clickHereLink.Text == "here");
+      }
+      catch
+      {
+        isLinkDisplayed = false;
+      }
+
+      combinedResult = (isDisplayed && isLinkDisplayed);
+      return combinedResult;
     }
 
     public bool IsShowAboutInfoButtonDisplayed()            // Internal User

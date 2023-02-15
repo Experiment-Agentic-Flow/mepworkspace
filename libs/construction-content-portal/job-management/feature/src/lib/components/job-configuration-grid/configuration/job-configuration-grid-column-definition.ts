@@ -7,17 +7,19 @@ import { NotesCellTemplateComponent } from '../templates/notes-cell-template.com
 import { ApprovalStatusCellTemplateComponent } from '../templates/approval-status-cell-template.component';
 import { MapStatusCellTemplateComponent } from '../templates/map-status-cell-template.component';
 import { BusinessRulesCellTemplateComponent } from '../templates/business-rules-cell-template.component';
-
+import mockData from '../../../assets/json/jobConfigurationMock1.json';
 @Injectable()
 export class JobConfigurationGridColumnDefinition {
-
-  constructor(private translocoService: TranslocoService) {}
+  public importedHeadersCount: number;
+  constructor(private translocoService: TranslocoService) {
+    this.importedHeadersCount = mockData.length;
+  }
 
   get importedFileHeader() {
     return createColumnOptions({
       allowResizing: true,
       allowReordering: false,
-      caption: "Imported file header",
+      caption: "Imported file header" + " " + "(" +this.importedHeadersCount+ ")",
       dataField: 'importedFileHeader',
       name: 'importedFileHeader',
       customCellTemplate : {
@@ -34,7 +36,7 @@ export class JobConfigurationGridColumnDefinition {
       caption: "Mapped To",
       dataField: 'mappedTo',
       name: 'mappedTo',
-      minWidth: 180,
+      minWidth: 280,
       customCellTemplate : {
         templateName: 'mappedToTemplate',
         component: MappedToCellTemplateComponent
@@ -49,7 +51,7 @@ export class JobConfigurationGridColumnDefinition {
       caption: "Business Rule",
       dataField: 'businessRule',
       name: 'businessRule',
-      minWidth: 90,
+      minWidth: 280,
       customCellTemplate : {
         templateName: 'businessRulesTemplate',
         component: BusinessRulesCellTemplateComponent

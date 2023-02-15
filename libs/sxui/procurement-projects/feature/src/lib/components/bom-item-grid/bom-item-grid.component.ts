@@ -39,7 +39,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() selectedBom: BomModel;
 
-  @Output() createOrdersSuccess = new EventEmitter();
+  @Output() createOrdersSuccess = new EventEmitter<string[]>();
   @Output() createOrdersFailure = new EventEmitter();
 
   private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
@@ -305,9 +305,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       applicationName: this.selectedBom.applicationName
     });
 
-    this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(({ orderIds }) => {
       this.isBusy = false;
-      this.createOrdersSuccess.emit();
+      this.createOrdersSuccess.emit(orderIds);
     });
 
     this.stateService.isCreateOrdersFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {

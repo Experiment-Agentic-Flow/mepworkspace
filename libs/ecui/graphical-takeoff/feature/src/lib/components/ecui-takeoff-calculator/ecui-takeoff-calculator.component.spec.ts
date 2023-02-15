@@ -317,7 +317,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     sharedTakeoffCalulatorFeatureStateService.annotationGroups$ = of(mockAnnotationGroups);
     sharedTakeoffCalulatorFeatureStateService.annotationsSaved$ = of(mockAnnotationsSaved);
     
-    component.takeoffCalculator = new TakeoffCalculatorComponent(translocoService, null, formulaRepository, null, null, sharedTakeoffCalulatorFeatureStateService, takeoffCalculatorService, unitsFacade);
+    component.takeoffCalculator = new TakeoffCalculatorComponent(translocoService, null, formulaRepository, null, null, sharedTakeoffCalulatorFeatureStateService, takeoffCalculatorService, unitsFacade, undefined);
     component.selectedAnnotationGroup =  {id : '1', annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup;
     
     const variable = new Variable();

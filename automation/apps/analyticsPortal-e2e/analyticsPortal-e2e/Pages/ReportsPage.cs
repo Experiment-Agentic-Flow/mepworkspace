@@ -10,10 +10,13 @@ namespace analyticsPortal_e2e.Pages
   {
     private WebDriverManager _webDriverManager;
     private WebDriverWait _webDriverWait;
+    private IWebDriver driver;
+    
     public ReportsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _webDriverWait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
+      driver = _webDriverManager.WebDriver;
     }
 
     //  REPORTS page elements
@@ -25,7 +28,8 @@ namespace analyticsPortal_e2e.Pages
     private By _byPCardCaption = By.CssSelector("p.card-caption");
     private By _byInternalComponentsReport = By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to Trimble Compone']");
     private By _byContractorSysqueReport = By.CssSelector("a > span[ng-reflect-tooltip$= 'SysQue Data']");
-    private By _byAdsReport = By.CssSelector("span[ng-reflect-tooltip= 'Search to Ads']");
+    private By _byTabAdsReport = By.CssSelector("span[ng-reflect-tooltip= 'Search to Ads']");
+    private By _byTabContentHealthReport = By.CssSelector("a.nav-link.active > span[ng-reflect-tooltip = 'Quality of your content data a']");
 
     private IWebElement loadingDataLogo => WebDriver.FindElement(_byPCardCaption);
     private IWebElement trimbleLoadingDataModal => WebDriver.FindElement(By.CssSelector("div.modal-progress"));
@@ -35,7 +39,6 @@ namespace analyticsPortal_e2e.Pages
     private IWebElement itemSearchReport => WebDriver.FindElement(By.CssSelector("span[ng-reflect-tooltip= 'Search for Trade Service Item ']"));       // Mfg user   
     private IWebElement contractorMepContentReport => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to MEPcontent Data']"));  // Contractor user
     private IWebElement reportsTabName => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip='Click to go to ']'"));
-
 
     // Methods to access Elements
     public void WaitForLoadingDataModalToBeVisible() => ActionsHelper.IsElementTextPresent(loadingDataLogo, "Loading data...");
@@ -93,7 +96,34 @@ namespace analyticsPortal_e2e.Pages
       bool combinedResult;
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(_byAdsReport);
+        isDisplayed = ActionsHelper.IsElementDisplayed(_byTabAdsReport);
+      }
+      catch
+      {
+        isDisplayed = false;
+      }
+
+      try
+      {
+        isLoadingDataModalClosed = ActionsHelper.IsElementInvisible(_byLoadingDataModal, Times.MINUTE);
+      }
+      catch
+      {
+        isLoadingDataModalClosed = false;
+      }
+
+      combinedResult = (isDisplayed && isLoadingDataModalClosed);
+      return combinedResult;
+    }
+
+    public bool IsContentHealthTabDisplayed()       // Manufacturer, ManufacturerBasic User
+    {
+      bool isDisplayed;
+      bool isLoadingDataModalClosed;
+      bool combinedResult;
+      try
+      {
+        isDisplayed = ActionsHelper.IsElementDisplayed(_byTabContentHealthReport);
       }
       catch
       {

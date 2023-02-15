@@ -35,8 +35,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableManualLinkedLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
   enableAreaTool$: Observable<boolean>;
-  enableStyles$: Observable<boolean>;
-  enableLayers$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
   enablePolarModeTool$: Observable<boolean>;
@@ -109,8 +107,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
-    this.enableStyles$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles));
-    this.enableLayers$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
@@ -138,26 +134,14 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
 
     this.selectedOrDefaultStyle$ = combineLatest([
-      this.enableStyles$,
-      this.enableLayers$,
       this.stylesFacade.activeStyle$,
       this.layersFacade.activeLayerId$,
     ]).pipe(
-      map(([stylesEnabled, layersEnabled, style, layerId]) => {
-        if (stylesEnabled) {
-          const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
-          return {
-            ...canvasStyle,
-            layerId: layersEnabled ? layerId : 'default',
-          };
-        }
+      map(([style, layerId]) => {
+        const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
         return {
-          baseStroke: '#084a91',
-          strokeWidth: 3,
-          baseVertexStroke: '#084a91',
-          baseFill: '#084a91',
-          linePattern: linePatternMap[LinePatternType.Solid],
-          styleId: 'default',
+          ...canvasStyle,
+          layerId: layerId,
         };
       })
     );
