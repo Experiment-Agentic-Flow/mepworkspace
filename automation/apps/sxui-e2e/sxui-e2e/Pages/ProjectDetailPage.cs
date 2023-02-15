@@ -12,7 +12,6 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    // *********************************                   By Locators                   *****************************************************  
     private By _byBigBlueSpinner = By.ClassName("mep-spinner");
     private By _byBOMCard = By.ClassName("card");
     private By _byEditIcon = By.Id("editProjectDetailsButton");
@@ -22,8 +21,7 @@ namespace sxui_e2e.Pages
     #endregion
 
     #region Methods
-
-    // *********************************                   Methods                       *****************************************************
+   
     public void ClickBOMCard() => ActionsHelper.Click(_byBOMCard);
 
     public void ClickEditIcon() => ActionsHelper.Click(_byEditIcon);
