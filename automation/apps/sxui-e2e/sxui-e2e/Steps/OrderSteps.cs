@@ -43,7 +43,7 @@ namespace sxui_e2e.Steps
     [When(@"the user creates an order")]
     public void WhenTheUserCreatesAnOrder()
     {
-      _projectsPage.DoubleClickFirstProjectNameDisplayed();
+      _projectsPage.DoubleClickFirstProject();
       _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();      
       _projectDetailPage.ClickBOMCard();      
