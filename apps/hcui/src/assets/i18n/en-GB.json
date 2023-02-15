@@ -1595,6 +1595,14 @@
     "summary": "Summary",
     "projects": "Projects",
     "pickSuppliers": "Pick Suppliers",
-    "priceResults": "Pricing Results"
+    "priceResults": "Pricing Results",
+    "labor": "Labour",
+    "rentalEquipment": "Prelims",
+    "generalExpenses": "Overheads",
+    "subContractors": "Sub-contractors",
+    "finalPricing": "Final Pricing",
+    "directLabor": "Direct Labour",
+    "breakdownFactoring": "Breakdown Factoring",
+    "indirectLabor": "Indirect Labour"
   }
 }
