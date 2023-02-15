@@ -20,6 +20,8 @@ using hcui_e2e.TestData.CustomItems;
 using MEP.automation.project.Helper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
+using hcui_e2e.Helpers.Contacts;
+using hcui_e2e.Pages.Contacts;
 
 namespace hcui_e2e.Steps.TakeoffSteps
 {
@@ -81,7 +83,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the count based custom item is created and displayed in custom item grid")]
     public void ThenTheCountBasedCustomItemIsCreatedAndDisplayedInCustomItemGrid()
     {
-      _customItemHelper.AssertionHelperForCustomItemGrid(_scenarioRegionIndustry, _customCountItem,0);
+      _customItemHelper.CheckCustomItemInCustomItemGrid(_scenarioRegionIndustry, _customCountItem, 0);
     }
 
     [Then(@"the count based custom item is displayed in audit trail grid")]
@@ -89,14 +91,14 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailHelper.AssertionHelperForAuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 0);
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 0);
       _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the length based custom item is created and displayed in custom item grid")]
     public void ThenTheLengthBasedCustomItemIsCreatedAndDisplayedInCustomItemGrid()
     {
-      _customItemHelper.AssertionHelperForCustomItemGrid(_scenarioRegionIndustry, _customLengthItem, 0);
+      _customItemHelper.CheckCustomItemInCustomItemGrid(_scenarioRegionIndustry, _customLengthItem, 0);
     }
 
     [Then(@"the length based custom item is displayed in audit trail grid")]
@@ -104,7 +106,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailHelper.AssertionHelperForAuditTrailGrid(_scenarioRegionIndustry, _customLengthItem, 0);
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customLengthItem, 0);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -123,7 +125,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the custom item slider is closed")]
     public void ThenTheCustomItemSliderIsClosed()
     {
-      Assert.False(_createAndTakeoffItemSliderPage.IsCustomItemPanelDisplayed());
+      Assert.True(_customItemPage.IsCreateItemButtonDisplayed());
       _projectHelper.DeleteAllProjects();
     }
   }
