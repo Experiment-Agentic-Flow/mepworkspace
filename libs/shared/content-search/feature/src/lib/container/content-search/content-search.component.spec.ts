@@ -16,7 +16,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
 import { AppliedResultFilterPanelComponent } from '../../components/content-panels/applied-result-filter-panel/applied-result-filter-panel.component';
 import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
@@ -192,7 +192,7 @@ describe('ContentSearchComponent', () => {
   });
 
   describe('Filter Panel', () => {
-    it('should display the filter panel when filter search is supported by the current provider', () => {
+    it('should display the filter panel when filter search is supported by the current provider and return result filter panel is closed', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
 
@@ -206,7 +206,9 @@ describe('ContentSearchComponent', () => {
 
     it('should NOT display the filter panel when filter search is not supported', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: false } });
+      searchProviderFacade.selectedSearchProvider$ = <any>(
+        of({ searchAdapter: { filterCategoriesSupported: false } })
+      );
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
@@ -270,7 +272,7 @@ describe('ContentSearchComponent', () => {
       expect(appliedResultsFilterPanelComponent).not.toBeNull();
     });
 
-    it('should not display the return result filter panel when filter categories are not selected', () => {
+    it('should not display the applied result filter panel when filter categories are not selected', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
       const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
@@ -465,68 +467,37 @@ describe('ContentSearchComponent', () => {
     });
   });
 
-  describe('Breadcrumbs', () => {
-    it('should show the breadcrumb panel when there are filter categories selected', () => {
+  describe('Side Panel', () => {
+    it('should hide side panel when result filter panel is open', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
-
-      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-      searchFilterFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
-
-      const testFixture = TestBed.createComponent(ContentSearchComponent);
-      testFixture.detectChanges();
-
-      const breadCrumbPanelComponent = testFixture.debugElement.query(By.directive(BreadcrumbPanelComponent));
-
-      expect(breadCrumbPanelComponent).not.toBeNull();
-    });
-
-    it('should hide breadcrumb panel when there are no selected filter categories', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
-
-      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-      searchFilterFacade.selectedFilterCategories$ = <any>of(undefined);
+      searchProviderFacade.selectedSearchProvider$ = <any>(
+        of({ searchAdapter: { filterCategoriesSupported: true } })
+      );
+      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultFilterFacade.isPanelOpen$ = of(true);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const breadCrumbPanelComponent = testFixture.debugElement.query(By.directive(BreadcrumbPanelComponent));
+      const sidePanel = testFixture.debugElement.query(By.css('.side-panel')).nativeElement as HTMLDivElement;
+      expect(sidePanel.getAttribute('hidden')).not.toBeNull();
+    })
 
-      expect(breadCrumbPanelComponent).toBeNull();
-    });
-
-    it('should show the breadcrumb panel when there are filter categories selected and breadcrumbsEnabled is true', () => {
+    it('should show side panel when result filter panel is not open', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
-
-      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-      searchFilterFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
+      searchProviderFacade.selectedSearchProvider$ = <any>(
+        of({ searchAdapter: { filterCategoriesSupported: true } })
+      );
+      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultFilterFacade.isPanelOpen$ = of(false);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
-      testFixture.componentInstance.options.breadcrumbsEnabled = true;
+      component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const breadCrumbPanelComponent = testFixture.debugElement.query(By.directive(BreadcrumbPanelComponent));
-
-      expect(breadCrumbPanelComponent).not.toBeNull();
-    });
-
-    it('should hide the breadcrumb panel when there are filter categories selected and breadcrumbsEnabled is false', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
-
-      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-      searchFilterFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
-
-      const testFixture = TestBed.createComponent(ContentSearchComponent);
-      testFixture.componentInstance.options.breadcrumbsEnabled = false;
-      testFixture.detectChanges();
-
-      const breadCrumbPanelComponent = testFixture.debugElement.query(By.directive(BreadcrumbPanelComponent));
-
-      expect(breadCrumbPanelComponent).toBeNull();
-    });
-  });
+      const sidePanel = testFixture.debugElement.query(By.css('.side-panel')).nativeElement as HTMLDivElement;
+      expect(sidePanel.getAttribute('hidden')).toBeNull();
+    })
+  })
 });

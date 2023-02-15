@@ -1,17 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AppComponent } from './app.component';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { EMPTY, of } from 'rxjs';
-import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
-import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { MockService } from 'ng-mocks';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+
+import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
   const navigationFacadeStub = {
@@ -19,17 +21,17 @@ describe('AppComponent', () => {
     isMenuTypeLoaded$: EMPTY,
   };
 
+  const appSettingsFacadeStub = <ApplicationSettingsFacade>{
+    applicationSettings$: of(<CompanySettings>{}),
+  };
+
   let subject: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let router: Router;
-  let assembliesFacade: AssembliesFacade
 
   beforeEach(async () => {
-    assembliesFacade = MockService(AssembliesFacade);
-    spyOnAllFunctions(assembliesFacade);
-
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
       declarations: [LayoutComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -51,15 +53,15 @@ describe('AppComponent', () => {
         },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
         {
+          provide: ApplicationSettingsFacade,
+          useFactory: () => MockService(ApplicationSettingsFacade, appSettingsFacadeStub),
+        },
+        {
           provide: LogRocketService,
           useFactory: () =>
             MockService(LogRocketService, {
               initLogRocket(): void {},
             }),
-        },
-        {
-          provide: AssembliesFacade,
-          useValue: assembliesFacade,
         },
       ],
     }).compileComponents();
@@ -190,10 +192,29 @@ describe('AppComponent', () => {
     expect(initLogRocketSpy).not.toHaveBeenCalled();
   });
 
-  describe('ngOnInit', ()=> {
-    it('should call clear in memory database', ()=> {
-      expect(assembliesFacade.clearInMemoryDatabase).toHaveBeenCalled();
-    })
-  })
+  it('it should set locale based on application settings region', () => {
+      const fixture = TestBed.createComponent(AppComponent);
 
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'UK' });
+
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
+      fixture.detectChanges();
+
+      expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-GB');
+    });
+
+    it('it should set locale to en-US when unknows region is set in application settings', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{});
+
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
+      fixture.detectChanges();
+
+      expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
+    });
 });

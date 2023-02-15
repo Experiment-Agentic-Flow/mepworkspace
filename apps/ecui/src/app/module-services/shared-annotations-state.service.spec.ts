@@ -1,4 +1,3 @@
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -7,6 +6,7 @@ import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
@@ -14,7 +14,7 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -25,7 +25,6 @@ import { environment } from '../../environments/environment';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
@@ -76,6 +75,9 @@ describe('SharedAnnotationStateService', () => {
     swapDrawings() {},
     drawingNameExists() {},
     setDrawingsListFilterText() {},
+    saveDrawingOverlay() {},
+    getDrawingOverlays() {},
+    deleteDrawingOverlay() {}
   };
 
   const scalesFacadeStub = {
@@ -116,9 +118,6 @@ describe('SharedAnnotationStateService', () => {
 
   beforeEach(() => {
     viewsFacade = MockService(ViewsFacade);
-    const userSettingsFacadeStub = {
-      canvasSettings$: of({ verticalLength: 'Adder' }),
-    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -290,28 +289,6 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
-  describe('featureLayers$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Layers: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.featureLayers$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('featureStyles$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Styles: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.featureStyles$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('featureSaveOverlays$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -369,7 +346,7 @@ describe('SharedAnnotationStateService', () => {
       stylesFacadeStub.activeStyle$ = of(style);
 
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: true } as FeatureToggleData);
+      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
 
       const sharedAnnotationStateService = TestBed.inject(SharedAnnotationStateService);
 
@@ -396,7 +373,7 @@ describe('SharedAnnotationStateService', () => {
       });
     });
 
-    it('should return selected style and default layer if layers feature flag is disabled', () => {
+    it('should return selected style', () => {
       const style = {
         id: '1',
         name: 'style1',
@@ -441,7 +418,7 @@ describe('SharedAnnotationStateService', () => {
       stylesFacadeStub.activeStyle$ = of(style);
 
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: false } as FeatureToggleData);
+      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
 
       const sharedAnnotationStateService = TestBed.inject(SharedAnnotationStateService);
 
@@ -464,7 +441,7 @@ describe('SharedAnnotationStateService', () => {
         pointText: 'text1',
         opacity: 1,
         symbolPointId: 'id1',
-        layerId: 'default',
+        layerId: 'layerId-1',
       });
     });
   });
@@ -634,31 +611,6 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
-  it('should get keyboardShortcuts from SharedUserSettingsFacade', () => {
-    const result = [];
-    const keyboardShortcuts = {
-      [KEY_BINDING_ACTION.pan]: 'ctrl',
-      [KEY_BINDING_ACTION.select]: 's',
-      [KEY_BINDING_ACTION.count]: '1',
-      [KEY_BINDING_ACTION.length]: 'w',
-      [KEY_BINDING_ACTION.polygon]: 'e',
-      [KEY_BINDING_ACTION.search]: 'r',
-      [KEY_BINDING_ACTION.disconnect]: 'g',
-      [KEY_BINDING_ACTION.uncount]: 'shift',
-      [KEY_BINDING_ACTION.polar]: 'ctrl',
-      [KEY_BINDING_ACTION.undo]: 'esc',
-      [KEY_BINDING_ACTION.copy]: 'ctrl+c',
-      [KEY_BINDING_ACTION.paste]: 'ctrl+v',
-      [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',
-    };
-    const sharedGraphicalTakeoffSettingsStateService = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-    sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({ keyboardShortcuts: keyboardShortcuts });
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.keyboardShortcuts$.subscribe((res) => result.push(res));
-    expect(result[0]).toEqual(keyboardShortcuts);
-  });
-
   it('Should call getDrawingsForEstimate and get drawings from drawings service', () => {
     const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
     const subject = TestBed.inject(SharedAnnotationStateService);
@@ -749,6 +701,52 @@ describe('SharedAnnotationStateService', () => {
     subject.drawingsListFilterText$.subscribe((text) => {
       expect(text).toEqual(searchText);
       done();
+    });
+  });
+
+  describe('saveDrawingOverlay', () => {
+    it('should call saveDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      const spy = spyOn(drawingsFacadeStub, 'saveDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.saveDrawingOverlay(overlayMock);
+
+      expect(spy).toHaveBeenCalledOnceWith(overlayMock);
+    });
+  });
+
+  describe('getDrawingOverlays', () => {
+    it('should call getDrawingOverlays from DrawingsFacade', () => {
+      const estimateId = 'estimateId';
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      drawingsFacadeStub.drawingOverlays$ = of([overlayMock]);
+      const getDrawingOverlaysSpy = spyOn(drawingsFacadeStub, 'getDrawingOverlays');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.getDrawingOverlays(estimateId);
+
+      expect(getDrawingOverlaysSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteDrawingOverlay', () => {
+    it('should call deleteDrawingOverlay from DrawingsFacade', () => {
+      const estimateId = 'estimateId';
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      drawingsFacadeStub.drawingOverlays$ = of([overlayMock]);
+      spyOn(drawingsFacadeStub, 'deleteDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.deleteDrawingOverlay(estimateId);
+
+      expect(drawingsFacadeStub.deleteDrawingOverlay).toHaveBeenCalled();
     });
   });
 });

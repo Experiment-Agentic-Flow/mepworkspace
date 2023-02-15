@@ -4,7 +4,7 @@ import { UnitService } from './units.service';
 import { of } from 'rxjs';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { UnitConfig } from '../config/unit.config';
-import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
+import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { UnitDto } from '../models/dto/unit-dto';
 
 describe(UnitService.name, () => {
@@ -41,7 +41,7 @@ describe(UnitService.name, () => {
   });
 });
 
-// Or put it in module.spec.ts like we did for twineui-projects'
+// Or put it in module.spec.ts like we did for shared-projects-feature'
 export class UnitServiceStub extends CrudServiceStub {
   static provide() { return { provide: UnitService, useFactory: () => new UnitServiceStub() } }
 

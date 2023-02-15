@@ -15,7 +15,8 @@ LabEqDbsFacade,
 LabEqType,
 BaseRateColumn,
 UserRateColumn,
-MockLabEqDbDto} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+MockLabEqDbDto,
+LabEqDbsFacadeStub} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -38,7 +39,8 @@ import {
   SpreadsheetComponent,
   CommandInfo,
   UiCommonModule,
-  TextInputLogic
+  TextInputLogic,
+  SnackbarEntryMessageType
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -74,22 +76,6 @@ describe(LabEqRateTableComponent.name, () => {
       saveUserSettings: (settings: any) => {},
       updateUserSettings: (propertyPath: string, data: any) => {}
     };
-
-    const LabEqDbsFacadeStub = <any>{
-      get allTrades$() {
-        return of([]);
-      },
-      get allRateTables$() {
-        return of([]);
-      },
-      get allRateTableMembers$() {
-        return of([]);
-      },
-
-      loadAllRateTableMembers(rateTableId: string) {},
-      updateRateTableMember(member: LabEqRateTableMemberDto) {}
-
-    };    
 
     const snackBarServiceStub = <any>{
       show() {},
@@ -133,7 +119,7 @@ describe(LabEqRateTableComponent.name, () => {
         HttpClientModule,
         TwineSpreadsheetModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({})
       ],
       providers: [
@@ -141,7 +127,7 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: LabEqDbsFacade, useFactory: () => LabEqDbsFacadeStub },
+        LabEqDbsFacadeStub.provide(),
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
@@ -222,7 +208,7 @@ describe(LabEqRateTableComponent.name, () => {
     const trades = MockLabEqTradeDto.getMockTrades();
     const tbls = MockLabEqRateTableDto.getMockRateTables();
     const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-    component.loadRateTableData("rt1", dbs, tbls, mem, trades);
+    component.loadRateTableData(tbls[0], dbs[0], tbls, mem, trades);
   });
 
   it("should ngOnDestroy", () => {
@@ -292,7 +278,7 @@ describe(LabEqRateTableComponent.name, () => {
     labEqRateTableMemberRow.id = labEqRateTableMemberRow.id + "1";
     labEqRateTableMemberRow.code = "dummy";
     labEqRateTableMemberRow.name = "dummy";    
-    let count = labEqRateTableMemberRow.userRates.length;
+    let count = labEqRateTableMemberRow.memberUserRates.length;
 
     labEqRateTableMemberRow.getUserRate("test");
 
@@ -323,7 +309,7 @@ describe(LabEqRateTableComponent.name, () => {
 
     component.changeHistorySelectionChanged(undefined);
 
-    component.showSnackbar("hello", SnackbarEntryActionType.None)
+    component.showSnackbar("hello", SnackbarEntryMessageType.Success, SnackbarEntryActionType.None)
 
     expect(component.showSidePanel).toBeTruthy();
 
@@ -420,6 +406,7 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should updateBaseRateColumnRow", () => {
     let br = new BaseRateColumn();
+    br.id = '123';
     component.baseRateColumnRows.push(new BaseRateColumnRow(br));
     component.baseRateColumnRows[0].nameLogic = new TextInputLogic();
     component.baseRateColumnRows[0].nameLogic.value = "hello";
@@ -442,6 +429,31 @@ describe(LabEqRateTableComponent.name, () => {
     component.updateUserRateColumnRow({row: component.userRateColumnRows[0], fieldName: 'name'});
     component.changeUserRateColumnName(component.userRateColumnRows[0]);
     expect(component.userRateColumnRows[0].name).toBe("hello");
+
+
+    let ur = new UserRateColumn();
+    ur.id = '123';
+    ur.name = 'name';
+    ur.sumTo = ['test id'];
+    ur.applyTo = 'ur1';
+    ur.valueType = 'Percent';
+    let userRateColumn = new UserRateColumnRow(ur);
+    component.userRateColumnRows.push(userRateColumn);
+    let rtDto = new LabEqRateTableDto();
+    rtDto.userRateColumns = [br, ur];
+    let baseRateColumn = new BaseRateColumn();
+    baseRateColumn.id = 'test id';
+    baseRateColumn.name = 'test id';
+    rtDto.baseRateColumns = [baseRateColumn];
+    component.labEqRateTable = new LabEqRateTable(rtDto, "", LabEqType.Labor);
+    component.updateUserRateColumnRow({row: component.userRateColumnRows[1], fieldName: 'applyTo'});
+    expect(component.labEqRateTable.labEqRateTableDto.userRateColumns[1].applyTo).toEqual('ur1');
+
+    component.updateUserRateColumnRow({row: component.userRateColumnRows[1], fieldName: 'valueType'});
+    expect(component.labEqRateTable.labEqRateTableDto.userRateColumns[1].valueType).toEqual('Percent');
+
+    component.updateUserRateColumnRow({row: component.userRateColumnRows[1], fieldName: 'sumTo'});
+    expect(component.labEqRateTable.labEqRateTableDto.userRateColumns[1].sumTo).toEqual(['test id']);
   });
 
   it("should deleteUserRateColumnRow", () => {
@@ -468,11 +480,13 @@ describe(LabEqRateTableComponent.name, () => {
 
     brRow.validateNameKey();
     brRow.validateNameBlur();
+    brRow.id = '123';
     brRow.name = "hello " + brRow.name;
     let label= brRow.label;
 
     urRow.validateNameBlur();
     urRow.validateNameKey();
+    urRow.id = 'test id';
     urRow.name = "hello " + urRow.name;
     urRow.value = urRow.value + 1;
     urRow.isPercent = ! urRow.isPercent;

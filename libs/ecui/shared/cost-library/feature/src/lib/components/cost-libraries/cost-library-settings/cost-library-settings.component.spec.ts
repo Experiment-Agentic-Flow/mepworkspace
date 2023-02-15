@@ -2,7 +2,7 @@ import { FormsModule } from '@angular/forms';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import {
   LibraryData as LibraryDataVM,
   CostLibraryConfig,
@@ -60,7 +60,7 @@ describe(CostLibrarySettingsComponent.name, () => {
         RouterTestingModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot()
       ],
       // Don't declare UiCommonModule's components here
       declarations: [CostLibrarySettingsComponent, FormatDatePipe],

@@ -1,0 +1,127 @@
+import { TestBed } from '@angular/core/testing';
+import * as JobManagementActions from './job-management.actions';
+import { JobManagementFacade } from './job-management.facade';
+import { Store } from '@ngrx/store';
+
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { JobManagementState } from './job-management.reducer';
+
+interface TestSchema {
+  jobManagement: JobManagementState;
+}
+
+describe('JobManagementFacade', () => {
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [JobManagementFacade, provideMockStore({})],
+    });
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
+  describe('assign job import dialog', () => {
+    it('should dispatch an action to open job import dialog', () => {
+      const flag = false;
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleJobImportDialog(flag);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+       JobManagementActions.handleJobImportDialog({
+        flag
+        })
+      );
+    });
+
+    it('should dispatch an action to close job import dialog', () => {
+      const flag = true;
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleJobImportDialog(flag);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        JobManagementActions.handleJobImportDialog({
+          flag
+        })
+      );
+    });
+  });
+
+  describe('assign add new mfr dialog', () => {
+    it('should dispatch an action to open add new mfr dialog', () => {
+      const flag = false;
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleAddNewMfrDialog(flag);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+       JobManagementActions.handleAddNewMfrDialog({
+        flag
+        })
+      );
+    });
+
+    it('should dispatch an action to close add new mfr dialog', () => {
+      const flag = true;
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleAddNewMfrDialog(flag);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        JobManagementActions.handleAddNewMfrDialog({
+          flag
+        })
+      );
+    });
+  });
+
+  describe('assign job config dialog', () => {
+    it('should dispatch an action to open job confuig dialog', () => {
+      const data = {
+        name: "Signify",
+        flag: false
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleJobConfigDialog(data);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+       JobManagementActions.handleJobConfigDialog({
+        JobConfigDialog: data
+        })
+      );
+    });
+
+    it('should dispatch an action to open job confuig dialog', () => {
+      const data = {
+        name: "Signify",
+        flag: true
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleJobConfigDialog(data);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+       JobManagementActions.handleJobConfigDialog({
+        JobConfigDialog: data
+        })
+      );
+    });
+  });
+
+});

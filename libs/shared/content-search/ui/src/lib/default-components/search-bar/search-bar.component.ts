@@ -9,17 +9,11 @@ import { SearchComponentConfig } from '../../models/search-component-config';
 })
 export class SearchBarComponent implements ISearchPanelComponent {
   @Input() config: SearchComponentConfig;
-  @Input() isFilterIconVisible = false;
-  @Input() isResultFilteringActive = false;
-  @Input() isResultFilterApplied = false;
-  @Input() isResultFilteringEnabled = false;
 
-  isFilterTooltipVisible = false;
   searchText = '';
   searchTermChange: EventEmitter<string> = new EventEmitter();
   clearSearch: EventEmitter<void> = new EventEmitter();
   searchProviderChanged: EventEmitter<string> = new EventEmitter();
-  resultFilterClicked = new EventEmitter<void>();
 
   searchProviders = new Array<{ id: string; name: string }>();
   selectedSearchProviderId = '';
@@ -45,13 +39,5 @@ export class SearchBarComponent implements ISearchPanelComponent {
 
   onShowing(_: any) {
     //Do not remove, added so the tooltip text appears first time its hovered over
-  }
-
-  onFilterIconClick() {
-    this.resultFilterClicked.emit();
-  }
-
-  toggleFilterTooltipVisibility() {
-    this.isFilterTooltipVisible = !this.isFilterTooltipVisible;
   }
 }

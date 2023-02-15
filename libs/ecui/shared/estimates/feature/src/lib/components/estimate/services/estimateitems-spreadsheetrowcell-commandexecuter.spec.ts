@@ -41,7 +41,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+            imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
         }).compileComponents();
     });
 

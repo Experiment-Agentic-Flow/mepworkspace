@@ -19,6 +19,7 @@ export interface LicenseState {
   flagsLoaded: boolean;
   flagsByGroupLoaded: boolean;
   featureFlagsData: FeatureToggleData;
+  flagEMS4: boolean;
 }
 
 export const initialState: LicenseState = {
@@ -28,6 +29,7 @@ export const initialState: LicenseState = {
   flagsLoaded: false,
   flagsByGroupLoaded: false,
   featureFlagsData: null,
+  flagEMS4: false
 };
 
 const licenseReducer = createReducer(
@@ -50,7 +52,11 @@ const licenseReducer = createReducer(
   })),
   on(LicenseActions.renewLicense, (state) => ({ ...state, loaded: false, license: null })),
   on(LicenseActions.renewLicenseSuccess, (state, { license }) => ({ ...state, loaded: true, license: license })),
-  on(LicenseActions.deleteLicenseSuccess, (state) => ({ ...state, loaded: false, license: null }))
+  on(LicenseActions.deleteLicenseSuccess, (state) => ({ ...state, loaded: false, license: null })),
+  on(LicenseActions.checkFlagAvailabilitySuccess, (state, action) => ({
+    ...state,
+    flagEMS4: action.isAvailable,
+  })),
 );
 
 export function reducer(state: LicenseState | undefined, action: Action) {

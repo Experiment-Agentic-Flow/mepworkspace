@@ -3,7 +3,7 @@ import { DrawingsService, UploadDocument } from './drawings.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
-import { Drawing, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
@@ -496,6 +496,63 @@ describe('DrawingService', () => {
       expect(request.request.method).toEqual('POST');
       request.flush('true');
       expect(emittedResult).toBeTruthy();
+    });
+  });
+
+  describe('saveDrawingOverlay', () => {
+    it('should save drawing overlay', () => {
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+      let emittedResult = null;
+      const mockOverlay = <DrawingOverlay>{};
+      subject.saveDrawingOverlay(mockOverlay).subscribe((result) => (emittedResult = result));
+
+      const expectedUrl = configStub.drawingsURI + '/overlay';
+      const request = httpTestingController.expectOne(expectedUrl);
+
+      expect(request.request.method).toEqual('POST');
+      request.flush(mockOverlay);
+      expect(emittedResult).toBeTruthy();
+    });
+  });
+
+  describe('getDrawingOverlays', () => {
+    it('should get drawing overlays', () => {
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+      let emittedResult = null;
+      subject.getDrawingOverlays('test-id').subscribe((result) => (emittedResult = result));
+
+      const expectedUrl = configStub.drawingsURI + '/overlay/test-id';
+      const request = httpTestingController.expectOne(expectedUrl);
+
+      expect(request.request.method).toEqual('GET');
+      request.flush([]);
+      expect(emittedResult).toBeTruthy();
+    });
+  });
+
+  describe('deleteDrawingOverlay', () => {
+    it('should call the delete drawing overlay endpoint using the DELETE request method', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+      subject.deleteDrawingOverlay('drawing-overlay-1').subscribe();
+
+      const req = httpTestingController.expectOne('http://service/drawings/overlay/drawing-overlay-1');
+      expect(req.request.method).toEqual('DELETE');
+      expect(req.request.url).toEqual('http://service/drawings/overlay/drawing-overlay-1');
     });
   });
 });

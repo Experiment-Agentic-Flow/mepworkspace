@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, Legend, StatusType, UploadRequest } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, Legend, StatusType, UploadRequest } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -40,6 +40,9 @@ import {
   SwapDrawings,
   DownloadDrawingWithAnnotations,
   SetDrawingsListFilterText,
+  SaveDrawingOverlay,
+  GetDrawingOverlays,
+  DeleteDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -106,6 +109,8 @@ export class DrawingsFacade {
   activeSort$ = this.store.select(drawingsQuery.getActiveSort);
 
   drawingsListFilterText$ = this.store.select(drawingsQuery.getDrawingsListFilterText);
+
+  drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: File[], estimateId: string) {
@@ -248,5 +253,17 @@ export class DrawingsFacade {
 
   setDrawingsListFilterText(text: string) {
     this.store.dispatch(new SetDrawingsListFilterText(text));
+  }
+
+  saveDrawingOverlay(overlay: DrawingOverlay) {
+    this.store.dispatch(new SaveDrawingOverlay(overlay));
+  }
+
+  getDrawingOverlays(estimateId: string) {
+    this.store.dispatch(new GetDrawingOverlays(estimateId));
+  }
+
+  deleteDrawingOverlay(drawingOverlayId: string) {
+    this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
   }
 }

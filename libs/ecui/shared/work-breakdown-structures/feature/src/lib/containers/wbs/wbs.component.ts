@@ -32,9 +32,7 @@ import { FieldPath, FieldUtils, FileHelper, FocusHelper, TranslationLanguageChan
 import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
-import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
-import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
+import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { UnitRepository, UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { WbsItemRowComponent } from "../../components/wbs-item-row/wbs-item-row.component";
 

@@ -145,7 +145,7 @@ describe('CloseoutComponent', () => {
     const activatedRoute: ActivatedRoute = <any>{};
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [
         CloseoutComponent,
         LaborMockComponent,

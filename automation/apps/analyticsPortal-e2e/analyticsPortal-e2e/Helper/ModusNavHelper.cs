@@ -20,6 +20,8 @@ namespace analyticsPortal_e2e.Helper
     private readonly HelpPage _helpPage;
     private readonly TidPage _tidPage;
     private ITestOutputHelper _output;
+    private readonly DataHelper _dataHelper;
+    private readonly CALoginHelper _caLoginHelper;
 
     public ModusNavHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
@@ -33,6 +35,8 @@ namespace analyticsPortal_e2e.Helper
       _alertsPage = new AlertsPage(_webDriverManager);
       _helpPage = new HelpPage(_webDriverManager);
       _tidPage = new TidPage(_webDriverManager);
+      _dataHelper = new DataHelper(output);
+      _caLoginHelper = new CALoginHelper(_webDriverManager, output);
       _output = output;
     }
 
@@ -47,6 +51,10 @@ namespace analyticsPortal_e2e.Helper
           _uICommonPage.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
           _homePage.WaitForPowerBILoadingImageToClose();    
+          break;
+        case "HomeMFGbasic":
+          _uICommonPage.ClickHomeButton();
+          _waitHelper.WaitUntilUrlContains("home");
           break;
         case "HomeINT":                                    
         case "HomeCTR":                                     
@@ -68,11 +76,16 @@ namespace analyticsPortal_e2e.Helper
           _contactsPage.WaitForGettingContactsModalToBeVisible();
           _contactsPage.WaitForGettingContactsModalToClose();
           break;
-        case "Alerts":
+        case "AlertsMFG":
           _uICommonPage.ClickAlertsButton();
           _waitHelper.WaitUntilUrlContains("alerts");
           _alertsPage.WaitForGettingAlertsModalToClose();
           break;
+        case "AlertsMFGbasic":
+          _uICommonPage.ClickAlertsButton();
+          _waitHelper.WaitUntilUrlContains("alerts");
+          break;
+        case "Help":
         case "HelpMFG":
         case "HelpCTR":
         case "HelpINT":
@@ -84,7 +97,7 @@ namespace analyticsPortal_e2e.Helper
           _output.WriteLine("Invalid page");
           break;
       }
-      Thread.Sleep(500);
+      _waitHelper.PowerNap("medium");
     }
 
     public bool VerifyPageLoaded(string targetPage)
@@ -96,6 +109,9 @@ namespace analyticsPortal_e2e.Helper
         case "HomeMFG":
           result = _homePage.IsAnalyticsScoreReportsDisplayed();
           break;
+        case "HomeMFGbasic":
+          result = _homePage.IsMFGBasicSummaryReportsDisplayed();
+          break;
         case "HomeCTR":
           result = _homePage.IsGoToReportsButtonDisplayed();
           break;
@@ -103,7 +119,7 @@ namespace analyticsPortal_e2e.Helper
           result = _homePage.IsShowAboutInfoButtonDisplayed();          
           break;
         case "ReportsMFG":
-          result = _reportsPage.IsAdsTabDisplayed();
+          result = _reportsPage.IsContentHealthTabDisplayed();
           break;
         case "ReportsCTR":
           result = _reportsPage.IsSysQueTabDisplayed();
@@ -114,8 +130,11 @@ namespace analyticsPortal_e2e.Helper
         case "Contacts":
           result = _contactsPage.IsContactsPageDisplayed();
           break;
-        case "Alerts":
-          result = _alertsPage.IsAlertsPageDisplayed();
+        case "AlertsMFG":
+          result = _alertsPage.IsAlertsPageDisplayed("AlertsMFG");
+          break;
+        case "AlertsMFGbasic":
+          result = _alertsPage.IsAlertsPageDisplayed("AlertsMFGbasic");
           break;
         case "HelpMFG":
         case "HelpCTR":
@@ -137,14 +156,41 @@ namespace analyticsPortal_e2e.Helper
 
       switch (userRole)
       {
-        case "Internal":
+        case "InternalUser":
         case "Contractor":
           _waitHelper.WaitUntilUrlContains("reports", Times.MINUTE);
-          _output.WriteLine("~~~ Internal or Contractor user - Reports page");
+          _reportsPage.WaitForLoadingDataModalToClose();
+          _output.WriteLine("~~~ Wait for default page - Reports");
           break;
         case "Manufacturer":
           _waitHelper.WaitUntilUrlContains("home", Times.MINUTE);
-          _output.WriteLine("~~~ Manufacturer user - Home page");
+          _output.WriteLine("~~~ Wait for default page - Home");
+          break;
+        case "ManufacturerBasic":
+          _waitHelper.WaitUntilUrlContains("reports/contentHealth", Times.MINUTE);
+          _output.WriteLine("~~~ Wait for default page - Reports/ContentHealth tab");
+          break;
+        default:
+          _output.WriteLine("~~~ Invalid page");
+          break;
+      }
+    }
+
+    public void NavigateToDefaultPage(string testRole)
+    {
+      string defaultpage = _dataHelper.GetDataSetting(testRole, "DefaultPage");
+      _uICommonPage.MenuBtnClickableWait();
+      NavigateToPage(defaultpage);
+      WaitForDefaultPageLoaded(testRole);
+
+      switch (testRole)
+      {
+        case "InternalUser":
+        case "Contractor":
+          _waitHelper.WaitUntilUrlContains("reports", Times.MINUTE);
+          break;
+        case "Manufacturer":
+          _waitHelper.WaitUntilUrlContains("home", Times.MINUTE);
           break;
         default:
           _output.WriteLine("~~~ Invalid page");

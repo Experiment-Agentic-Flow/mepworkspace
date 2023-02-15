@@ -1,5 +1,5 @@
 import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyItemData, AssetData, IAssetManager, Item } from '@trimble-creator/creator-craft-table';
+import { AssemblyItemData, AssetData, IAssetManager, Item } from '@trimble-creator/assembly';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { Inject, Injectable } from '@angular/core';
 import { Subject, from, Observable, of } from 'rxjs';

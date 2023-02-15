@@ -3,10 +3,9 @@
     "Contractor": {
       "DefaultPage": "ReportsCTR",
       "SecondPage": "HomeCTR",
-      "ThirdPage": "Contacts",
       "HelpPage": "HelpCTR"
     },
-    "Internal": {
+    "InternalUser": {
       "DefaultPage": "ReportsINT",
       "SecondPage": "HomeINT",
       "HelpPage": "HelpINT"
@@ -14,8 +13,13 @@
     "Manufacturer": {
       "DefaultPage": "HomeMFG",
       "SecondPage": "ReportsMFG",
-      "ThirdPage": "Contacts",
-      "FourthPage": "Alerts",
+      "ThirdPage": "AlertsMFG",
+      "HelpPage": "HelpMFG"
+    },
+    "ManufacturerBasic": {
+      "DefaultPage": "ReportsMFG",
+      "SecondPage": "HomeMFGbasic",
+      "ThirdPage": "AlertsMFGbasic",
       "HelpPage": "HelpMFG"
     }
   }

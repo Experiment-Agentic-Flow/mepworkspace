@@ -1,21 +1,37 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { HvacTakeoffComponent } from './hvac-takeoff.component';
-import { EMPTY, of } from 'rxjs';
-import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
-import { MockComponent, MockService } from 'ng-mocks';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { StateService } from '../../application-services/state.service';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { HvacTakeoffComponent } from './hvac-takeoff.component';
 
 describe('HvacTakeoffComponent', () => {
   beforeEach(waitForAsync(() => {
+    const translocoServiceStub = {
+      translateObject() {},
+      config: {
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+      selectTranslate(key) {
+        return of('test');
+      },
+    };
+
     const stateServiceStub = MockService(StateService, {
       hvacContentProviders$: EMPTY,
     });
-  
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
+
+    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
+      activeTakeoff$: of(<any>{
+        id: 'takeoff_123',
+        description: 'Test_description',
+      }),
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -24,6 +40,14 @@ describe('HvacTakeoffComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: 'sharedTakeoffFeature',
+          },
+          multi: true,
+        },
       ],
     }).compileComponents();
   }));
@@ -42,6 +66,49 @@ describe('HvacTakeoffComponent', () => {
     expect(panel.style.height).toEqual('calc(100vh - 86px)');
   });
 
+  describe('ngOnInit', () => {
+    it('should set the active takeoff', () => {
+      const fixture = TestBed.createComponent(HvacTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.activeTakeoff = null;
+
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.activeTakeoff).toEqual(<any>{
+        id: 'takeoff_123',
+        description: 'Test_description',
+      });
+    });
+  });
+
+  describe('get description', () => {
+    it('should return the activeTakeoff description', () => {
+      const fixture = TestBed.createComponent(HvacTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.activeTakeoff = <any>{ description: 'Test_description' };
+
+      const result = component.description;
+
+      expect(result).toEqual('Test_description');
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe from observables', () => {
+      const fixture = TestBed.createComponent(HvacTakeoffComponent);
+      const component = fixture.componentInstance;
+      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+
+      component.ngOnDestroy();
+
+      expect(unsubscribeSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('HVAC search configuration', () => {
     it('should add the content search configuration for each content provider', () => {
       const stateService: StateService = TestBed.inject(StateService);
@@ -58,37 +125,23 @@ describe('HvacTakeoffComponent', () => {
     });
 
     it('should configure the search add button text for takeoff', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translateObject = jasmine
-        .createSpy('')
-        .and.returnValue('')
-        .withArgs('takeoff.addTakeoffButton')
-        .and.returnValue('translated-takeoff-button');
-
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
-      fixture.detectChanges();
 
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual(
-        'translated-takeoff-button'
-      );
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('test');
     });
   });
 
   describe('onContentSearchReady', () => {
-    it('should call takeoffStarted when a search item is added', () => {
+    it('should call takeoffContentSelected when a search item is added', () => {
       const sharedTakeoffFacade: SharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      spyOn(sharedTakeoffFacade, 'takeoffStarted');
+      spyOn(sharedTakeoffFacade, 'takeoffContentSelected');
       const options = {
         api: {
           events: {
             searchItemAdded$: of({
               data: {
                 catalog: Catalog.Topaz,
-                itemDescription: '',
                 itemId: '',
-                itemType: '',
-                manufacturerName: '',
-                measureType: ItemMeasureType.Count,
               },
             }),
           },
@@ -98,7 +151,7 @@ describe('HvacTakeoffComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
       fixture.componentInstance.onContentSearchReady(<any>options);
 
-      expect(sharedTakeoffFacade.takeoffStarted).toHaveBeenCalled();
+      expect(sharedTakeoffFacade.takeoffContentSelected).toHaveBeenCalled();
     });
   });
 });

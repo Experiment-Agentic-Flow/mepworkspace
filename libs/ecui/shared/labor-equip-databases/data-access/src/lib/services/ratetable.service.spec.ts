@@ -4,7 +4,7 @@ import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.confi
 import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
 
-import { RateTableService } from './ratetable.service';
+import { RateTableService, RateTableServiceStub } from './ratetable.service';
 
 describe('RateTableService', () => {
   let service: RateTableService;
@@ -43,8 +43,8 @@ describe('RateTableService', () => {
       rateTableId,
       tradeId,
       hidden,
-      baseRates,
-      userRates,
+      memberBaseRates: baseRates,
+      memberUserRates: userRates,
       isDeleted,
       lastModified
   });
@@ -179,9 +179,9 @@ describe('RateTableService', () => {
     const service: RateTableService = TestBed.inject(RateTableService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
-    let results:LabEqRateTableMemberDto;
+    let results:LabEqRateTableMemberDto[];
     const rateTableMember = labeqRateTableMember('1', databaseId, 'rt1', 't1', true);
-    service.updateRateTableMember(rateTableMember).subscribe(result => {
+    service.updateRateTableMember([rateTableMember]).subscribe(result => {
       results = result;
     });
 
@@ -189,8 +189,6 @@ describe('RateTableService', () => {
     testRequest.flush(rateTableMember);
 
     expect(results).toBeDefined();
-    expect(results.id).toBe('1');
-    expect(results.hidden).toBe(true);
     expect(testRequest.request.method).toEqual('PUT');
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/`);
   });
@@ -231,4 +229,13 @@ describe('RateTableService', () => {
     expect(testRequest.request.method).toEqual('GET');
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/getByTableId/${rateTableId}`);
   });
+
+  it('should RateTableServiceStub', () => {
+    const stub = new RateTableServiceStub();
+    const provide = RateTableServiceStub.provide();
+    provide.useFactory();
+
+    expect(stub.getAllRateTables()).toBeTruthy();
+    expect(stub.getAllRateTableMembers()).toBeTruthy();
+  });  
 });

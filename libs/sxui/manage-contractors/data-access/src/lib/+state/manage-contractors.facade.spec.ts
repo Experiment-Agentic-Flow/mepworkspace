@@ -1,0 +1,186 @@
+import { TestBed } from '@angular/core/testing';
+
+import * as ManageContractorsActions from './manage-contractors.actions';
+import { ManageContractorsFacade } from './manage-contractors.facade';
+import {
+  ManageContractorsState,
+} from './manage-contractors.reducer';
+import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { Store } from '@ngrx/store';
+import * as ManageContractorsSelectors from './manage-contractors.selectors';
+import { EMPTY, of } from 'rxjs';
+interface TestSchema {
+  manageContractors: ManageContractorsState;
+}
+
+describe('ManageContractorsFacade', () => {
+  const contractorsMockData = {
+    branch: 'TSC',
+    address: 'San Diego CA9',
+    contractorName: 'TSC IAN JOSLIN',
+    user: 'Kelly Test',
+    companyAddress: 'San Diego CA',
+    status: 'Approved',
+    statusDate: '2012-04-30T02:15:12.356Z',
+    priceColumn: 'Price',
+    requestedDate: '2012-04-30T02:15:12.356Z',
+    companyCode: 5535,
+    accountNumber: 83473873334,
+    contractorEmail: 'hwagnertsc@mail.com',
+    contractorPhone: '9843843344',
+    phone: '(608) 698-9077',
+    companyName: 'Trade Service',
+    contactPerson: 'Hunter Wagner',
+    supplierCompanyName: 'Innominds Distributor 1',
+    users: [
+      {
+        userName: 'User Name',
+        notificationFlag: true,
+        attachmentFlag: true,
+        id: 1,
+        imageSrc: '/assets/images/profile.svg',
+      },
+    ],
+  } as Contractor;
+  let store: MockStore<ManageContractorsState>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [ManageContractorsFacade, provideMockStore({})],
+    });
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
+
+  describe('assign point of contact popup: ', () => {
+    it('should dispatch an action to open assign popup', () => {
+      const assignPopupRequest = <AssignPopupRequest> {
+        flag: true
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.openAssignPopUp(assignPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.openAssignPopUp({
+          assignPopupRequest
+        })
+      );
+    });
+
+
+    it('should dispatch an action to close assign popup', () => {
+      const assignPopupRequest = <AssignPopupRequest> {
+        flag: false
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.closeAssignPopUp(assignPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.closeAssignPopUp({
+          assignPopupRequest
+        })
+      );
+    });
+  });
+
+  describe('upload price file popup: ', () => {
+    it('should dispatch an action to open upload popup', () => {
+      const uploadPopupRequest = <UploadPopupRequest> {
+        flag: true
+      }
+
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.openUploadPopUp(uploadPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.openUploadPopUp({
+          uploadPopupRequest
+        })
+      );
+    });
+
+    it('should dispatch an action to close upload popup', () => {
+      const uploadPopupRequest = <UploadPopupRequest> {
+        flag: false
+      }
+
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.closeUploadPopUp(uploadPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.closeUploadPopUp({
+          uploadPopupRequest
+        })
+      );
+    })
+  })
+
+  describe('edit popup: ', () => {
+    it('should dispatch an action to open edit popup', () => {
+      const editPopupRequest = <EditPopupRequest> {
+        flag: true
+      }
+
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.openEditPopUp(editPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.openEditPopUp({
+          editPopupRequest
+        })
+      );
+    });
+
+    it('should dispatch an action to close edit popup', () => {
+      const editPopupRequest = <EditPopupRequest> {
+        flag: false
+      }
+
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.closeEditPopUp(editPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.closeEditPopUp({
+          editPopupRequest
+        })
+      );
+    })
+  })
+
+  describe('editRelationShipData$', () => {
+    it('should return relatioShip data', () => {
+      const store = TestBed.inject(Store);
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === ManageContractorsSelectors.getRelationShipData) {
+          return of(contractorsMockData);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(ManageContractorsFacade);
+      const emits = [];
+      subject.editRelationShipData$.subscribe((data) => emits.push(data));
+
+      expect(emits[0]).toEqual(contractorsMockData);
+    });
+  });
+});

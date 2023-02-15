@@ -22,6 +22,24 @@ describe('AlertSetupComponent', () => {
   let component: AlertSetupComponent;
   let fixture: ComponentFixture<AlertSetupComponent>;
 
+  const mockRegions = [
+    {stateCode: 'OH', stateName: 'Ohio', counties: [
+      {countyId: 1, countyName: 'Athens', stateName: 'Ohio', stateCode: 'OH'},
+      {countyId: 2, countyName: 'Portage', stateName: 'Ohio', stateCode: 'OH'},
+      {countyId: 3, countyName: 'Clark', stateName: 'Ohio', stateCode: 'OH'}
+    ]},
+    {stateCode: 'MI', stateName: 'Michigan', counties: [
+      {countyId: 4, countyName: 'Bay', stateName: 'Michigan', stateCode: 'MI'},
+      {countyId: 5, countyName: 'Clare', stateName: 'Michigan', stateCode: 'MI'},
+      {countyId: 6, countyName: 'Delta', stateName: 'Michigan', stateCode: 'MI'}
+    ]},
+    {stateCode: 'TN', stateName: 'Tennessee',counties: []},
+    {stateCode: 'CA', stateName: 'California', counties: []},
+    {stateCode: 'CO', stateName: 'Colorado', counties: []},
+    {stateCode: 'MD', stateName: 'Maryland', counties: []},
+    {stateCode: 'OR', stateName: 'Oregon', counties: []}
+  ];
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ AlertSetupComponent, MockDirective(BsDatepickerInputDirective) ],
@@ -168,6 +186,19 @@ describe('AlertSetupComponent', () => {
     expect(component.alertForm.value.triggerSelection).not.toEqual('');
   });
 
+  it('should fill out the form for count on init', () => {
+    component.alert.monitor = AlertMonitor.ADCLICKS;
+    component.alert.trigger = AlertTrigger.COUNT;
+    component.alert.dataStartDate = new Date(moment().format('YYYY-MM-DD')).toISOString();
+    component.alert.dataEndDate = new Date(moment().add(1, 'year').format('YYYY-MM-DD')).toISOString();
+    component.alert.notificationEndDate = new Date(moment().format('YYYY-MM-DD')).toISOString();
+
+    component.ngOnInit();
+
+    expect(component.alertForm.value.monitorSelection).not.toEqual('');
+    expect(component.alertForm.value.triggerSelection).not.toEqual('');
+  });
+
   it('should set a new notifiactionEndDate if adjustedDate is true', () => {
     component.adjustedDate = true;
     component.notificationDateValidation(false, 7, 8);
@@ -202,7 +233,7 @@ describe('AlertSetupComponent', () => {
     expect(component.alertForm.value.alertsEmailSharing.length).toEqual(2);
   });
 
-  it('should not set exisitng emails onInit when they are null', () => {
+  it('should not set existing emails onInit when they are null', () => {
     component.alert.emailSharing = null;
 
     component.ngOnInit();
@@ -224,7 +255,7 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should call create on submit', () => {
-    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.callThrough();
     component.submit();
 
 
@@ -233,7 +264,7 @@ describe('AlertSetupComponent', () => {
 
   it('should call edit on submit if editing', () => {
     component.alert.name = 'Alert Name';
-    const editSpy = spyOn(component.alertsService, 'editAlert').and.returnValue(of(''));
+    const editSpy = spyOn(component.alertsService, 'editAlert').and.callThrough();
     component.submit();
 
 
@@ -242,7 +273,7 @@ describe('AlertSetupComponent', () => {
 
   it('should call create on submit when the trigger is daily', () => {
     component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.DAILY]);
-    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.callThrough();
     component.submit();
 
 
@@ -251,7 +282,7 @@ describe('AlertSetupComponent', () => {
 
   it('should call create on submit when the trigger is monthly', () => {
     component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.MONTHLY]);
-    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.callThrough();
     component.submit();
 
 
@@ -260,7 +291,7 @@ describe('AlertSetupComponent', () => {
 
   it('should call create on submit when the trigger is weekly', () => {
     component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.WEEKLY]);
-    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.callThrough();
     component.submit();
 
 
@@ -301,16 +332,6 @@ describe('AlertSetupComponent', () => {
     expect(component.searchSelection).toEqual(true);
   });
 
-  it('should return text for filterInfoText when the filter is ads', () => {
-    component.alertForm.value.monitorSelection = AlertMonitor[AlertMonitor.ADCLICKS];
-    expect(component.filterInfoText).not.toBeNull();
-  });
-
-  it('should not return text for filterInfoText when the filter is not ads', () => {
-    component.alertForm.value.monitorSelection = AlertMonitor[AlertMonitor.SEARCH];
-    expect(component.filterInfoText).toBeNull();
-  });
-
   it('should sort commodities to catalogs if an existing search alert is being edited', () => {
     component.alert.commodities = [
       {
@@ -346,6 +367,19 @@ describe('AlertSetupComponent', () => {
     expect(sortSpy).toHaveBeenCalled();
   });
 
+  it('should set the selected counties to selected states on select all for counties', () => {
+    component.selectedStates = [mockRegions[0], mockRegions[1]];
+    component.selectAllCounties();
+    expect(component.alertForm.value.counties.length).toEqual(2);
+    expect(component.alertForm.value.counties[0].counties.length).toEqual(3);
+  });
+
+  it('should remove the selected state from the array in selectState', () => {
+    component.selectedStates = mockRegions;
+    component.removeState({value: mockRegions[1]});
+    expect(component.selectedStates.length).toEqual(6);
+  });
+
   it('should return all the catalog numbers for the commodiities in a preexisting alert', () => {
     component.alert.commodities = [
       {
@@ -367,11 +401,21 @@ describe('AlertSetupComponent', () => {
     expect(catalogs.length).toEqual(4);
   });
 
+  it('should return the correct states and commodities for a preexisting alert', () => {
+    component.regionSelect = mockRegions;
+    component.alert.regionalFilters = [
+      {state: 'OH', counties: [1, 2, 3]},
+      {state: 'MI', counties: [4, 5]}
+    ];
+    component.regionalFiltersForForm();
+    expect(component.alertForm.value.counties.length).toEqual(3);
+  });
+
   it('should call getAds on the second step if monitor selection is ads', () => {
     component.alertForm.patchValue({
       monitorSelection: AlertMonitor[AlertMonitor.ADIMPRESSIONS]
     });
-    const spy = spyOn(component.filtersService, 'getAds').and.returnValue(of());
+    const spy = spyOn(component.filtersService, 'getAds').and.callThrough();
     component.proceedToNextStep(2);
     expect(spy).toHaveBeenCalled();
   });
@@ -380,7 +424,7 @@ describe('AlertSetupComponent', () => {
     component.alertForm.patchValue({
       monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
     });
-    const spy = spyOn(component.filtersService, 'getSearch').and.returnValue(of());
+    const spy = spyOn(component.filtersService, 'getSearch').and.callThrough();
     component.proceedToNextStep(2);
     expect(spy).toHaveBeenCalled();
   });
@@ -419,25 +463,7 @@ describe('AlertSetupComponent', () => {
     const commodities = component.sortCommodities();
     expect(commodities.length).toEqual(3);
   });
-  /*
-  it('should return an array of the correct size from checkCompanies', () => {
-    component.alertForm.value.companies = [
-      {
-        id: 1,
-        name: 'name1',
-        role: 'role'
-      },
-      {
-        id: 2,
-        name: 'name2',
-        role: 'role'
-      }
-    ];
 
-    const companies = component.checkCompanies();
-    expect(companies.length).toEqual(2);
-  });
-  */
   it('should return an empty array from sortCommodities if all catalog numbers are selected', () => {
     component.alertForm.patchValue({
       monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
@@ -467,38 +493,29 @@ describe('AlertSetupComponent', () => {
     const commodities = component.sortCommodities();
     expect(commodities.length).toEqual(0);
   });
-  /*
-  it('should return an empty array from checkCompanies if all companies are selected', () => {
-    component.alertForm.value.companies = [
-      {
-        id: 1,
-        name: 'name1',
-        role: 'role'
-      },
-      {
-        id: 2,
-        name: 'name2',
-        role: 'role'
-      }
-    ];
 
-    component.companySelect = [
-      {
-        id: 1,
-        name: 'name1',
-        role: CompanyRole.Manufacturer
-      },
-      {
-        id: 2,
-        name: 'name2',
-        role: CompanyRole.Manufacturer
-      }
-    ];
+  it('should return an array of the correct size from sortRegions', ()=>{
+    component.alertForm.patchValue({
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
+    });
+    component.regionalSelectAll = false;
+    component.selectedStates = [mockRegions[0], mockRegions[1]];
+    component.alertForm.value.counties = [mockRegions[0], mockRegions[1].counties[0], mockRegions[1].counties[1]];
+    const sorted = component.sortRegions();
 
-    const companies = component.checkCompanies();
-    expect(companies.length).toEqual(0);
+    expect(sorted[0].counties.length).toEqual(3);
+    expect(sorted[1].counties.length).toEqual(2);
   });
-  */
+
+  it('should return an empty array of from sortRegions if all are selected', ()=>{
+    component.alertForm.patchValue({
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
+    });
+    component.regionalSelectAll = true;
+    const sorted = component.sortRegions();
+
+    expect(sorted.length).toEqual(0);
+  });
 
   it('should return null from checkCompanies if monitor is not search', () => {
     component.alertForm.value.monitorSelection = AlertMonitor.ADCLICKS;
@@ -547,6 +564,21 @@ describe('AlertSetupComponent', () => {
     expect(component.disableFilterSelection()).toEqual(false);
   });
 
+  it('should return true from searchStates if the search term is in a state name', ()=>{
+    const existingItem = mockRegions[0]; //ohio
+    expect(component.searchStates('ohi', existingItem)).toEqual(true);
+  });
+
+  it('should return true from searchCounties if the search term is in a county name', ()=>{
+    const existingItem = mockRegions[0].counties[0]; //ohio, athens
+    expect(component.searchCounties('ath', existingItem)).toEqual(true);
+  });
+
+  it('should return true from searchCounties if the search term is in a state name', ()=>{
+    const existingItem = mockRegions[0].counties[0]; //ohio, athens
+    expect(component.searchCounties('oh', existingItem)).toEqual(true);
+  });
+
   it('should return false from disableFilterSelection if ads are selected', () => {
     component.alertForm.value.catalogNumbers = [];
     component.alertForm.value.selectedAds = [1, 2, 3];
@@ -568,22 +600,17 @@ describe('AlertSetupComponent', () => {
     expect(component.disableFilterSelection()).toEqual(false);
   });
 
-  it('should fill the companies selection after selectAllCompanies is called', () => {
-    component.companySelect = [
-      {
-        id: 1,
-        name: 'name1',
-        role: 'Manufacturer'
-      },
-      {
-        id: 2,
-        name: 'name2',
-        role: 'Manufacturer'
-      }
+  it('should show the missingCountyMessage if there are no counties for a state that is selected', () => {
+    component.selectedStates = [
+      mockRegions[0], mockRegions[1]
     ];
-    component.selectAllCompanies();
 
-    expect(component.alertForm.value.companies.length).toEqual(2);
+    component.alertForm.value.counties = [
+      {countyId: 1, countyName: 'Athens', stateName: 'Ohio', stateCode: 'OH'},
+      {countyId: 2, countyName: 'Portage', stateName: 'Ohio', stateCode: 'OH'}
+    ];
+    component.invalidRegions(true);
+    expect(component.missingCountyMessage).toBe(true);
   });
 
   it('should fill the catalogNumbers selection after selectAllCatalogs is called', () => {
@@ -737,7 +764,7 @@ describe('AlertSetupComponent', () => {
       }
     ];
     component.selectAllCatalogs();
-    expect(component.catalogsSelected).toEqual('all');
+    expect(component.catalogsSelected).toEqual('All');
   });
 
   it('should return the number of catalogs selected from catalogsSelected if not all catalogs are selected', () => {
@@ -760,6 +787,73 @@ describe('AlertSetupComponent', () => {
     ];
 
     expect(component.catalogsSelected).toEqual(1);
+  });
+
+  it('should return All from states selected if all states are selected', () =>{
+    component.regionSelect = mockRegions;
+    component.regionalSelectAll = false;
+    component.selectedStates = component.regionSelect;
+    expect(component.statesSelected).toEqual('All');
+  });
+
+  it('should return All from states selected if regionalSelectAll is true', () => {
+    component.regionalSelectAll = true;
+
+    expect(component.statesSelected).toEqual('All');
+  });
+
+  it('should return a list of states from states selected', () => {
+    component.regionSelect = mockRegions;
+    component.regionalSelectAll = false;
+    component.selectedStates = [
+      {stateCode: 'OH', stateName: 'Ohio', counties: []},
+      {stateCode: 'MI', stateName: 'Michigan', counties: []},
+      {stateCode: 'TN', stateName: 'Tennessee', counties: []},
+      {stateCode: 'CA', stateName: 'California', counties: []},
+      {stateCode: 'CO', stateName: 'Colorado', counties: []},
+      {stateCode: 'MD', stateName: 'Maryland', counties: []}
+    ];
+    expect(component.statesSelected).toEqual('Ohio, Michigan, Tennessee, California, Colorado, 1 more');
+  });
+
+  it('should return a list of states from a short list of states selected', () => {
+    component.regionSelect = mockRegions;
+    component.regionalSelectAll = false;
+    component.selectedStates = [
+      {stateCode: 'OH', stateName: 'Ohio', counties: []},
+      {stateCode: 'MI', stateName: 'Michigan', counties: []}
+    ];
+    expect(component.statesSelected).toEqual('Ohio, Michigan');
+  });
+
+  it('should return All from counties selected if regionalSelectAll is true', () => {
+    component.regionalSelectAll = true;
+
+    expect(component.countiesSelected).toEqual('All');
+  });
+
+  it('should return the correct number from counties selected', () => {
+    component.regionalSelectAll = false;
+    component.alertForm.value.counties = [
+      {stateCode: 'OH', stateName: 'Ohio', counties: [1, 2, 3]},
+      4, 5, 6
+    ];
+
+    expect(component.countiesSelected).toEqual(6);
+  });
+
+  it('should format the county card for a state selection', () => {
+    const item = {stateCode: 'OH', stateName: 'Ohio', counties: [1, 2, 3]};
+    expect(component.formatCountyCard(item)).toEqual('Ohio - All Counties');
+  });
+
+  it('should format the county card for a county selection', () => {
+    const item = {countyName: 'Portage', stateCode: 'OH', stateName: 'Ohio'};
+    expect(component.formatCountyCard(item)).toEqual('OH - Portage');
+  });
+
+  it('should format dates in MM/DD/yyyy format', () => {
+    expect(component.formatDate('2014-02-27T10:00:00')).toEqual('02/27/2014');
   });
 
   it('should return the email address', () => {

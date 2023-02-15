@@ -241,7 +241,7 @@ describe('CanvasComponent', () => {
     });
 
     it('should handle activeDrawing changes', () => {
-      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+      (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
 
@@ -250,7 +250,16 @@ describe('CanvasComponent', () => {
       });
 
       fixture.detectChanges();
-      expect(canvasManager.loadDrawing).toHaveBeenCalled();
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, false);
+    });
+
+    it('should not load drawings if viewport was not set', () => {
+      component.ngOnChanges({
+        activeDrawing: new SimpleChange(null, component.activeDrawing, true),
+      });
+
+      fixture.detectChanges();
+      expect(canvasManager.loadDrawing).not.toHaveBeenCalledWith(component.activeDrawing, false);
     });
 
     describe('activeAnnotations', () => {
@@ -899,6 +908,19 @@ describe('CanvasComponent', () => {
       expect(legendProcessor.toggleLegend).toHaveBeenCalled();
       const annotationsArg = (legendProcessor.toggleLegend as jasmine.Spy).calls.mostRecent().args[2];
       expect(annotationsArg).toBeFalsy();
+    });
+  });
+
+  describe('process renderPDFOnCanvas command', () => {
+    it('should call canvasmanager.loadDrawing with the active drawing and pdfRendering enabled ', () => {
+      component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
+
+      component.processCommand({
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.renderPDFOnCanvas,
+      } as CanvasCommand);
+
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, true);
     });
   });
 
