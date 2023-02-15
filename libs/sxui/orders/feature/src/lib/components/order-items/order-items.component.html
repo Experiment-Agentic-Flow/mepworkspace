@@ -49,17 +49,17 @@
     <mep-grid #orderItemGrid id="order-items-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
   </div>
 
-  <div id="order-items-totals" class="fx-layout-row fx-layout-align-end-center">
-    <div id="order-total-cost" class="fx-layout-column margin-right-40">
+  <div id="orderItemsTotals" class="fx-layout-row fx-layout-align-end-center">
+    <div id="orderTotalCost" class="fx-layout-column margin-right-40">
       <label class="theme-input-label">{{ t('totalCost') }}</label>
-      <label class="order-total-value">{{
+      <label id="totalCostValue" class="order-total-value">{{
         orderTotalCost$ | async | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
       }}</label>
     </div>
 
-    <div id="order-total-quantity" class="fx-layout-column">
+    <div id="orderTotalQuantity" class="fx-layout-column">
       <label class="theme-input-label">{{ t('totalQuantity') }}</label>
-      <label class="order-total-value">{{
+      <label id="totalQuantityValue" class="order-total-value">{{
         orderTotalQuantity$ | async | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
       }}</label>
     </div>

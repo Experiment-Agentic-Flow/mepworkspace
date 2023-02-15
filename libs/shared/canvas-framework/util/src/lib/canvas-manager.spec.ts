@@ -4624,6 +4624,121 @@ describe('CanvasManager', () => {
       expect(annotations.objects[1].sendToBack).not.toHaveBeenCalled();
       expect(annotations.objects[2].sendToBack).toHaveBeenCalled();
     });
+
+    it('should activate the editing mode for sticky note on creation', () => {
+      const annotations = <Annotation[]>[
+        <Annotation>{ id: 'stickyId', drawingId: 'drawingId', groupId: "groupId-1", groupType: "stickyNote", type: "stickyNote" },
+      ];
+      const annotationsObj = <any>{ objects: annotations }
+      const oldObjects = <any[]>[{
+        type: "stickyNote",
+        visible: true,
+        groupId: "groupId-1",
+        groupType: "stickyNote",
+        id: "stickyId",
+        isEditing: true
+      }]
+      const enlivenedObjects = <any[]>[{
+        type: "stickyNote",
+        visible: true,
+        groupId: "groupId-1",
+        groupType: "stickyNote",
+        id: "stickyId",
+        enterEditing() { },
+        selectAll() { }
+      }]
+
+      ActiveCanvas.detached = false;
+      spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
+
+      spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldObjects);
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue(['stickyId']);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+      spyOn(canvasManager, 'disableAllTakeoff');
+      spyOn(canvasManager, 'disableByGroupType');
+      const enterEditingSpy = spyOn(enlivenedObjects[0], 'enterEditing');
+      const selectAllSpy = spyOn(enlivenedObjects[0], 'selectAll');
+
+      canvasManager.loadAnnotations(annotationsObj);
+
+      expect(enterEditingSpy).toHaveBeenCalledTimes(1);
+      expect(selectAllSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not activate the editing mode for sticky note when it is not in editing', () => {
+      const annotations = <Annotation[]>[
+        <Annotation>{ id: 'stickyId', drawingId: 'drawingId', groupId: "groupId-1", groupType: "stickyNote", type: "stickyNote" },
+      ];
+      const annotationsObj = <any>{ objects: annotations }
+      const oldObjects = <any[]>[{
+        type: "stickyNote",
+        visible: true,
+        groupId: "groupId-1",
+        groupType: "stickyNote",
+        id: "stickyId",
+        isEditing: false
+      }]
+      const enlivenedObjects = <any[]>[{
+        type: "stickyNote",
+        visible: true,
+        groupId: "groupId-1",
+        groupType: "stickyNote",
+        id: "stickyId",
+        enterEditing() { },
+        selectAll() { }
+      }]
+
+      ActiveCanvas.detached = false;
+      spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
+
+      spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldObjects);
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue(['stickyId']);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+      spyOn(canvasManager, 'disableAllTakeoff');
+      spyOn(canvasManager, 'disableByGroupType');
+      const enterEditingSpy = spyOn(enlivenedObjects[0], 'enterEditing');
+      const selectAllSpy = spyOn(enlivenedObjects[0], 'selectAll');
+
+      canvasManager.loadAnnotations(annotationsObj);
+
+      expect(enterEditingSpy).not.toHaveBeenCalled();
+      expect(selectAllSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not activate the editing mode for sticky note when the note annotations are not displayed in canvas', () => {
+      const annotations = <Annotation[]>[
+        <Annotation>{ id: 'stickyId', drawingId: 'drawingId', groupId: "groupId-1", groupType: "stickyNote", type: "stickyNote" },
+      ];
+      const annotationsObj = <any>{ objects: annotations }
+      const oldObjects = <any[]>[{
+        type: "stickyNote",
+        visible: true,
+        groupId: "groupId-1",
+        groupType: "stickyNote",
+        id: "stickyId",
+        isEditing: true
+      }]
+      const enlivenedObjects = [];
+
+      ActiveCanvas.detached = false;
+      spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
+
+      spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldObjects);
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue(['stickyId']);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+      spyOn(canvasManager, 'disableAllTakeoff');
+      spyOn(canvasManager, 'disableByGroupType');
+
+      canvasManager.loadAnnotations(annotationsObj);
+
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
+    });
   });
 
   describe('enableAllTakeoff', () => {
