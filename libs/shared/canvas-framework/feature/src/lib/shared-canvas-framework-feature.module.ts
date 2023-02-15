@@ -42,7 +42,7 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
     DxTooltipModule,
     DxContextMenuModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     AngularSvgIconModule,
     NgxResizeObserverModule
   ],

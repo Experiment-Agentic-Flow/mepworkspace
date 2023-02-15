@@ -53,7 +53,7 @@ describe('EditVariableComponent', () => {
         InputLabelComponent,
         TextInputErrorComponent,
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule ],
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },

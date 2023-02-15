@@ -143,6 +143,7 @@
     "manualAlignButton": "Manuell ausrichten",
     "manualAlignAgainButton": "Erneut manuell ausrichten",
     "saveOverlay": "Überlagerung speichern",
+    "saveOverlayUniqueName": "Geben Sie bitte einen eindeutigen Name ein",
     "copyAllAnnotationsButton": "Alle Anmerkungen kopieren",
     "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung darf keine Anmerkungen enthalten.",
     "name": "Name",
@@ -169,7 +170,10 @@
     "drawing": "Zeichnung",
     "noSavedOverlays": "Keine gespeicherten Überlagerungen",
     "noSavedOverlaysPrompt": "Starten Sie den Zeichnungsvergleichsprozess, um eine neue Überlagerung zu speichern",
-    "compareDrawings": "Zeichnungen vergleichen"
+    "compareDrawings": "Zeichnungen vergleichen",
+    "useAsBackground": "Als Hintergrund verwenden",
+    "exportOverlay": "Überlagerung exportieren",
+    "selectOverlayToDelete": "Die zu löschende Überlagerung auswählen"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",

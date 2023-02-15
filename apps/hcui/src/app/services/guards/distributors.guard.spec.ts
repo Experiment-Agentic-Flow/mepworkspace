@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
@@ -50,7 +50,6 @@ describe('DistributorsGuard', () => {
             MockService(LicenseFacade, {
               featureDistributorManagement$: of(false),
               featureDistributorManagementUK$: of(false),
-              featureImproveIndustrySelection$: of(false),
             }),
         },
         {
@@ -77,7 +76,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: false,
       isTrialUser: false,
     },
     {
@@ -85,7 +83,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: false,
       isTrialUser: true,
     },
     {
@@ -93,7 +90,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
-      featureImproveIndustrySelection: true,
       isTrialUser: true,
     },
     {
@@ -101,7 +97,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: false,
       isTrialUser: false,
     },
     {
@@ -109,7 +104,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: true,
       isTrialUser: true,
     },
     {
@@ -117,7 +111,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
-      featureImproveIndustrySelection: true,
       isTrialUser: false,
     },
     {
@@ -125,7 +118,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: true,
       isTrialUser: true,
     },
     {
@@ -133,7 +125,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: false,
       isTrialUser: false,
     },
     {
@@ -141,7 +132,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: false,
       isTrialUser: true,
     },
     {
@@ -149,7 +139,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: true,
       isTrialUser: true,
     },
     {
@@ -157,7 +146,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: false,
       isTrialUser: false,
     },
     {
@@ -165,7 +153,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: false,
       isTrialUser: true,
     },
     {
@@ -173,7 +160,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
-      featureImproveIndustrySelection: true,
       isTrialUser: false,
     },
     {
@@ -181,7 +167,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: true,
       isTrialUser: true,
     },
     {
@@ -189,7 +174,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: false,
       isTrialUser: false,
     },
     {
@@ -197,7 +181,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: false,
       isTrialUser: true,
     },
     {
@@ -205,7 +188,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: true,
       isTrialUser: false,
     },
     {
@@ -213,7 +195,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: true,
       isTrialUser: true,
     },
     {
@@ -221,7 +202,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: false,
       isTrialUser: false,
     },
     {
@@ -229,7 +209,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: false,
       isTrialUser: true,
     },
     {
@@ -237,7 +216,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
-      featureImproveIndustrySelection: true,
       isTrialUser: false,
     },
     {
@@ -245,7 +223,6 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: true,
       isTrialUser: true,
     },
   ].forEach((testCase) => {
@@ -261,7 +238,6 @@ describe('DistributorsGuard', () => {
         const customerFacade = TestBed.inject(CustomerFacade);
         licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
         licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
-        licenseFacade.featureImproveIndustrySelection$ = of(testCase.featureImproveIndustrySelection);
         customerFacade.sku$ = testCase.isTrialUser ? of('SOF-TRUEST-TRIAL') : of('SUB-TRUEST-12M');
 
         const next: ActivatedRouteSnapshot = <any>{
@@ -295,7 +271,6 @@ describe('DistributorsGuard', () => {
           const customerFacade = TestBed.inject(CustomerFacade);
           licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
           licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
-          licenseFacade.featureImproveIndustrySelection$ = of(testCase.featureImproveIndustrySelection);
           customerFacade.sku$ = testCase.isTrialUser ? of('SOF-TRUEST-TRIAL') : of('SUB-TRUEST-12M');
 
           const next: ActivatedRouteSnapshot = <any>{
@@ -325,28 +300,24 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
-      featureImproveIndustrySelection: true,
     },
     {
       region: 'CA',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
-      featureImproveIndustrySelection: true,
     },
     {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
-      featureImproveIndustrySelection: true,
     },
     {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: true,
-      featureImproveIndustrySelection: true,
     },
   ].forEach((testCase) => {
     describe('canActivate', () => {
@@ -359,7 +330,6 @@ describe('DistributorsGuard', () => {
         const customerFacade = TestBed.inject(CustomerFacade);
         licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
         licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
-        licenseFacade.featureImproveIndustrySelection$ = of(testCase.featureImproveIndustrySelection);
         customerFacade.sku$ = of('SUB-TRUEST-12M');
 
         const next: ActivatedRouteSnapshot = <any>{
@@ -393,7 +363,6 @@ describe('DistributorsGuard', () => {
           const customerFacade = TestBed.inject(CustomerFacade);
           licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
           licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
-          licenseFacade.featureImproveIndustrySelection$ = of(testCase.featureImproveIndustrySelection);
           customerFacade.sku$ = of('SUB-TRUEST-12M');
 
           const next: ActivatedRouteSnapshot = <any>{
@@ -435,7 +404,6 @@ describe('DistributorsGuard', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       licenseFacade.featureDistributorManagement$ = of(false);
       licenseFacade.featureDistributorManagementUK$ = of(false);
-      licenseFacade.featureImproveIndustrySelection$ = of(false);
       customerFacade.sku$ = of('SUB-TRUEST-12M');
 
       const next: ActivatedRouteSnapshot = <any>{
@@ -474,7 +442,6 @@ describe('DistributorsGuard', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       licenseFacade.featureDistributorManagement$ = of(false);
       licenseFacade.featureDistributorManagementUK$ = of(false);
-      licenseFacade.featureImproveIndustrySelection$ = of(false);
       customerFacade.sku$ = of('SUB-TRUEST-12M');
 
       const companySettingsService = TestBed.inject(ApplicationSettingsService);

@@ -342,8 +342,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     }
 
     if (fieldName == this.fieldNameKeyQuantityType ) {
-      const keyQuantityTypeName = FieldPath.getValueFromPropertyPath(item, this.fieldNameKeyQuantityType);
-      this.keyQuantityTypeLogic.setInitialValue(keyQuantityTypeName);
+      return FieldPath.getValueFromPropertyPath(item, fieldName);
     }
     
     const costType = this.costTypesByFieldName[fieldName];

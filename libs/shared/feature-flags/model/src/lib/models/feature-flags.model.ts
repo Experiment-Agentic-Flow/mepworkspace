@@ -17,20 +17,15 @@ export interface IFeatureToggle {
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_Dimension: boolean;
   TruEst_LC_ArrowAnnotation: boolean;
-  TruEst_LC_Highlighter: boolean;
-  TruEst_LC_RectangularWorkspace: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
-  TruEst_LC_PolygonWorkspace: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
   TruEst_LC_AnnotationProperties: boolean;
   TruEst_LC_DrawingExport: boolean;
-  TruEst_LC_Layers: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
@@ -49,7 +44,6 @@ export interface IFeatureToggle {
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
-  TruEst_ImproveIndustrySelection: boolean;
   TruEst_HVAC: boolean;
   LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
@@ -74,9 +68,12 @@ export interface IFeatureToggle {
   TruEst_TopazDiscoveryDrilldowns: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
-  SX_DEV_CreateBom: boolean;
+  SX_DEV_CreateBOM: boolean;
   TruEst_AssembliesDrilldowns: boolean;
-  SX_DistributorPortal : boolean;
+  SX_DistributorPortal: boolean;
+  TruEst_DEV_RefactorTakeoff: boolean;
+  LC_TrimbleConnectProjects: boolean;
+  TruEst_LC_DEV_DiffLevelsStyles: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -101,22 +98,16 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_Dimension: boolean;
   TruEst_LC_ArrowAnnotation: boolean;
-  TruEst_LC_Highlighter: boolean;
-  TruEst_LC_RectangularWorkspace: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
-  TruEst_LC_PolygonWorkspace: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
   TruEst_LC_AnnotationProperties: boolean;
   TruEst_LC_DrawingExport: boolean;
-  TruEst_LC_Layers: boolean;
   CX_Distributor_Management: boolean;
-  TruEst_LC_Styles: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
   TruEst_TopazDiscovery: boolean;
@@ -138,7 +129,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
-  TruEst_ImproveIndustrySelection: boolean;
   TruEst_HVAC: boolean;
   LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
@@ -165,9 +155,12 @@ export class FeatureToggleData implements IFeatureToggle {
   CT_Access3DViewer: boolean;
   TruEst_LC_SaveOverlays: boolean;
   TruEst_LC_RenderPdfOnCanvas: boolean;
-  SX_DEV_CreateBom: boolean;
+  SX_DEV_CreateBOM: boolean;
   TruEst_AssembliesDrilldowns: boolean;
-  SX_DistributorPortal : boolean;
+  SX_DistributorPortal: boolean;
+  TruEst_DEV_RefactorTakeoff: boolean;
+  LC_TrimbleConnectProjects: boolean;
+  TruEst_LC_DEV_DiffLevelsStyles: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -192,22 +185,16 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ProFixedWBS: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
-  TruEst_LC_Dimension: false,
   TruEst_LC_ArrowAnnotation: false,
-  TruEst_LC_Highlighter: false,
-  TruEst_LC_RectangularWorkspace: false,
   TruEst_LC_ShowOnDrawing: false,
   TruEst_LC_DrawingLegend: false,
   TruEst_LC_PolarMode: false,
   TruEst_LC_SymbolPoints: false,
-  TruEst_LC_PolygonWorkspace: false,
   TruEst_LC_ManualCountAnnotation: false,
   TruEst_LC_LengthAnnotation: false,
   TruEst_LC_AnnotationProperties: false,
   TruEst_LC_DrawingExport: false,
-  TruEst_LC_Layers: false,
   CX_Distributor_Management: false,
-  TruEst_LC_Styles: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_AreaAnnotation: false,
   TruEst_TopazDiscovery: false,
@@ -229,7 +216,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CraftTableAssemblyTakeoff: false,
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
-  TruEst_ImproveIndustrySelection: false,
   TruEst_HVAC: false,
   LC_BetaTesting: false,
   Twine_Estimate: false,
@@ -256,7 +242,10 @@ export const initialFeatureData: FeatureToggleData = {
   CT_Access3DViewer: false,
   TruEst_LC_SaveOverlays: false,
   TruEst_LC_RenderPdfOnCanvas: false,
-  SX_DEV_CreateBom: false,
+  SX_DEV_CreateBOM: false,
   TruEst_AssembliesDrilldowns: false,
   SX_DistributorPortal: false,
+  TruEst_DEV_RefactorTakeoff: false,
+  LC_TrimbleConnectProjects: false,
+  TruEst_LC_DEV_DiffLevelsStyles: false,
 };

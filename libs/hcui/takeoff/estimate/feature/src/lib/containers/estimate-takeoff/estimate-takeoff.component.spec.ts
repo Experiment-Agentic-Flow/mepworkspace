@@ -18,8 +18,9 @@ describe('EstimateTakeoffComponent', () => {
   beforeEach(waitForAsync(() => {
     const stateService = MockService(StateService, {
       hvacIndustryEnabled$: of(false),
-      selectedEstimate$: of(<any>{industry: undefined}),
+      selectedEstimate$: of(<any>{ industry: undefined }),
       isAssembliesTakeoffEnabled$: of(false),
+      featureDevRefactorTakeoff$: of(false),
     });
 
     TestBed.configureTestingModule({

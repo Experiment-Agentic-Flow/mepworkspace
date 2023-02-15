@@ -2,7 +2,7 @@ import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/dat
 import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ContentViewTypeService } from '../services/content-view-type.service';
@@ -21,6 +21,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -49,6 +50,7 @@ describe('EstimateTakeoffStateService', () => {
     get featureDevAddTakeoffSaga$() {
       return EMPTY;
     },
+    featureFlagData$: EMPTY
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -587,9 +589,10 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs$ with licenseFacade.featureDevBreadcrumbs$', () => {
+    it('should set featureDevBreadcrumbs$', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevBreadcrumbs$ = of(testcase);
+      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
+
       const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
       const emit = [];

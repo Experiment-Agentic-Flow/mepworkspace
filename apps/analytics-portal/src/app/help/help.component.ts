@@ -24,7 +24,6 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { AboutComponent } from '../home/components/about/about.component';
 import { ProfileComponent } from '../shared/profile/profile.component';
-import { SubscriptionsComponent } from '../home/components/subscriptions/subscriptions.component';
 import { CustomerRole } from '../models/customer-role';
 import { CustomerService } from '../services/customer.service';
 import { ModalService, ModalSize } from '../services/modal.service';
@@ -188,14 +187,6 @@ export class HelpComponent implements OnInit, OnDestroy{
     });
 
     this.bsModalRef.content.agreeEvent.subscribe(() => {
-      this.closeModal();
-    });
-  }
-
-  public openModalSubscriptions(): void {
-    this.bsModalRef = this.modalService.show(SubscriptionsComponent, ModalSize.medium);
-
-    this.bsModalRef.content.closeEvent.subscribe(() => {
       this.closeModal();
     });
   }

@@ -33,7 +33,7 @@ export class ContextProcessor {
     const group = [];
     let selectedObject;
 
-    if (!activeRun) {
+    if (!activeRun){ 
       const object = this.findSelectionObj(pointer, canvas);
       if (object) {
         if (!this.objectAllowsContextMenu(object)) {
@@ -112,6 +112,21 @@ export class ContextProcessor {
     }
   }
 
+  canNextInDrawingCompare(contextInfo: ContextInfo){
+    if (!contextInfo.activeRun) {
+      return false;
+    }
+    
+    return contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare;
+  }
+
+  nextDisabledInDrawingCompare(contextInfo: ContextInfo){
+    if (contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare) {
+     return contextInfo.runLength < 2
+    }
+    return true;
+  }
+
   canCancelRun(contextInfo: ContextInfo) {
     if (!contextInfo.activeRun) {
       return false;
@@ -126,6 +141,7 @@ export class ContextProcessor {
       case GROUP_TYPE.highlighterLine:
       case GROUP_TYPE.highlighter:
       case GROUP_TYPE.searchResults:
+      case GROUP_TYPE.pointGroupDrawingCompare:
         return true;
       default:
         return false;
@@ -140,10 +156,19 @@ export class ContextProcessor {
     switch (contextInfo.runType) {
       case GROUP_TYPE.connectedLine:
       case GROUP_TYPE.pointGroup:
+      case GROUP_TYPE.pointGroupDrawingCompare:
         return true;
       default:
         return false;
     }
+  }
+
+  undoDisabled(contextInfo: ContextInfo) {
+    if (contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare) {
+      return contextInfo.runLength < 1
+    }
+
+    return false;
   }
 
   canChangeZOrder(contextInfo: ContextInfo) {
@@ -194,7 +219,7 @@ export class ContextProcessor {
     return (
       !contextInfo.activeRun &&
       !contextInfo.isLinkToEstimatingStep &&
-      AnnotationObjectInfo.supportSplit(selectedObject, group, objects)
+      this.annotationObjectInfo.supportSplit(selectedObject, group, objects)
     );
   }
 
@@ -205,7 +230,7 @@ export class ContextProcessor {
       !contextInfo.activeRun &&
       !contextInfo.isLinkToEstimatingStep &&
       Boolean(selectedObject) &&
-      AnnotationObjectInfo.supportMerge(group)
+      this.annotationObjectInfo.supportMerge(group)
     );
   }
 
@@ -243,6 +268,16 @@ export class ContextProcessor {
 
   canCancelLinkToEstimating(contextInfo: ContextInfo) {
     return contextInfo.isLinkToEstimatingStep;
+  }
+
+  canToggleIncludeInCount(contextInfo: ContextInfo) {
+    const { selectedObject } = contextInfo;
+
+    return (
+      !contextInfo.activeRun &&
+      !contextInfo.isLinkToEstimatingStep &&
+      this.annotationObjectInfo.supportIncludeInCount(selectedObject)
+    );
   }
 
   private findSelectionObj(pointer: { x: number; y: number }, canvas: AnnotationCanvas) {

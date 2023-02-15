@@ -6,6 +6,7 @@ import {
   SetToken,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -44,6 +45,10 @@ describe('LoginOrchestrationEffects', () => {
       decodeJwtClaims: () => {},
     };
 
+    const mepFeatureServiceStub = {
+      isAvailableFeatureFlag: () => {}
+    }
+
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
@@ -52,6 +57,7 @@ describe('LoginOrchestrationEffects', () => {
         { provide: TokenParserService, useFactory: () => tokenParserService },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepAuthenticateFacade, useValue: {} as any },
+        { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -71,10 +77,34 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should dispatch a NavigateToCustomer action after the customer state has been cleared', () => {
+  it('should dispatch a checkFlagAvailability action after the customer state has been cleared', () => {
     actions$ = hot('a', { a: CustomerActions.ClearCustomerState() });
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    const mepFeatureService = TestBed.inject(MepFeatureService);
+    spyOn(mepFeatureService, 'isAvailableFeatureFlag').and.returnValue(of(true));
+
     expect(subject.clearCustomerState$).toBeObservable(
+      hot('a', { a: LicenseActions.checkFlagAvailability() })
+    );
+  });
+
+  it('should dispatch a checkFlagAvailabilitySuccess action after the checkFlagAvailability action', () => {
+    actions$ = hot('a', { a: LicenseActions.checkFlagAvailability });
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    const mepFeatureService = TestBed.inject(MepFeatureService);
+    spyOn(mepFeatureService, 'isAvailableFeatureFlag').and.returnValue(of(true));
+
+    expect(subject.checkFlagAvailability$).toBeObservable(
+      hot('a', { a: LicenseActions.checkFlagAvailabilitySuccess({ isAvailable: true }) })
+    );
+
+    expect(mepFeatureService.isAvailableFeatureFlag).toHaveBeenCalledWith('TruEst_DEV_EMSv4');
+  });
+
+  it('should dispatch a NavigateToCustomer action after the flag availability was checked successfully', () => {
+    actions$ = hot('a', { a: LicenseActions.checkFlagAvailabilitySuccess });
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    expect(subject.checkFlagAvailabilitySuccess$).toBeObservable(
       hot('a', { a: LoginOrchestrationActions.navigateToCustomers() })
     );
   });

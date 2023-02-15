@@ -10,6 +10,8 @@ namespace MEP.automation.project.Pages
     {
     }
 
+    #region By Locators
+
     // *********************************                   By Elements                   *****************************************************
     private By _byAccountId = By.Id("accountProjectId");
     private By _byAddress = By.Id("projectAddress");
@@ -26,17 +28,16 @@ namespace MEP.automation.project.Pages
     private By _byPagePopUp = By.CssSelector("div.dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height");
     private By _byTextInput = By.CssSelector("[class=\"dx-texteditor-input\"]");
 
-        
+    #endregion
+
+    #region Methods
+
     // *********************************                   Methods                       *****************************************************
+
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
 
-    public void ClickCreateButton()
-    {
-      WaitHelper.WaitUntilElementExists(_byCancelButton);
-      WaitHelper.WaitUntilElementExists(_byCreateButton);
-      ActionsHelper.Click(_byCreateButton);
-    }
-
+    public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
+    
     public void EnterAccountId(string AccountId) => ActionsHelper.SendKeys(_byAccountId, AccountId);
 
     public void EnterAddress(string Address) => ActionsHelper.SendKeys(_byAddress, Address);
@@ -45,9 +46,9 @@ namespace MEP.automation.project.Pages
 
     public void EnterEstimator(string Estimator) => ActionsHelper.SendKeys(_byEstimator, Estimator);
 
-    public void EnterInviteEmail(string InviteEmail) => ActionsHelper.SendKeys(_byInviteEmail, InviteEmail);
-
     public void EnterInternalId(string InternalId) => ActionsHelper.SendKeys(_byInternalId, InternalId);
+
+    public void EnterInviteEmail(string InviteEmail) => ActionsHelper.SendKeys(_byInviteEmail, InviteEmail);
 
     public void EnterManager(string Manager) => ActionsHelper.SendKeys(_byManager, Manager);
 
@@ -66,5 +67,15 @@ namespace MEP.automation.project.Pages
     public bool IsCreateProjectPopUpDisplayed() => ActionsHelper.IsElementDisplayed(_byPagePopUp);
 
     public bool IsCreateProjectPopUpNotDisplayed() => ActionsHelper.IsElementInvisible(_byPagePopUp);
+
+    public void WaitUntilCancelButtonIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byCancelButton);
+
+    public void WaitUntilCreateButtonIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateButton);
+
+    public void WaitUntilCreateProjectPopUpIsNotVisible() => WaitHelper.WaitUntilElementIsInvisible(_byPagePopUp);
+
+    public void WaitUntilCreateProjectPopUpIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byPagePopUp);
+    
+    #endregion
   }
 }

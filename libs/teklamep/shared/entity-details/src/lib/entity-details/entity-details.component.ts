@@ -13,7 +13,7 @@ import { HttpClient } from '@angular/common/http';
 // from package(.lock).json: "ismobilejs": "^1.0.2", "lit-element": "^2.1.0", "three": "0.112.0"
 // from tsconfig.json: "skipLibCheck": true
 // web3D assets from angular.json
-import { Fly, Orbit, Pan, QualityPreset, SelectionTool, Web3DViewer, Zoom } from '@technology/web3d';
+import { Fly, Orbit, Pan, QualityPreset, Quaternion, SelectionTool, Web3DViewer, Zoom } from '@technology/web3d';
 import { TrimbimPlugin } from '@technology/web3d-plugin-trimbim';
 import { Color } from 'three/src/math/Color';
 
@@ -72,6 +72,9 @@ export class EntityDetailsComponent implements OnInit {
   viewer: Web3DViewer;
   hideWeb3DViewer = false;
 
+  //Default quaternion for the camera angle
+  cameraRotation = new Quaternion(0.55, 0.228, 0.307, 0.742);
+
   constructor(private readonly httpClient: HttpClient) {}
 
   ngOnInit(): void {
@@ -125,6 +128,14 @@ export class EntityDetailsComponent implements OnInit {
     } else {
       this.switchTo3dAdditionalAction.emit();
     }
+  }
+
+  /**
+   * Focus camera to the default position
+   */
+  focusCamera() {
+    this.viewer.camera.quaternion = this.cameraRotation;
+    this.viewer.camera.fitToView();
   }
 
   /**
@@ -207,7 +218,6 @@ export class EntityDetailsComponent implements OnInit {
     viewer.applyQualityPreset(QualityPreset.HighQuality);
 
     viewer.addPlugin(new TrimbimPlugin({ workerUrl: '/dist/workers/' }));
-
 
     this.viewer = viewer;
   }

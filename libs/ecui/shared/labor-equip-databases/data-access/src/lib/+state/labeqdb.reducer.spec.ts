@@ -113,8 +113,8 @@ describe('LabEqDbs Reducer', () => {
       rateTableId,
       tradeId,
       hidden,
-      baseRates,
-      userRates,
+      memberBaseRates: baseRates,
+      memberUserRates: userRates,
       isDeleted,
       lastModified
   });
@@ -495,7 +495,7 @@ describe('LabEqDbs Reducer', () => {
       const state = { rateTableMembersList: LabEqRateTableMembers };
       const LabEqRateTableMember = LabEqRateTableMembers[0];
       LabEqRateTableMember.databaseId = 'UPDATED-RATETABLE-ID';
-      const action = LabEqActions.RateTableMemberUpdated({ payload: LabEqRateTableMember });
+      const action = LabEqActions.RateTableMemberUpdated({ payload: [LabEqRateTableMember] });
       const result: LabEqDbsState = reducer(<any>state, action);
       expect(result.rateTableMembersList[0].databaseId).toBe(LabEqRateTableMember.databaseId)
     });

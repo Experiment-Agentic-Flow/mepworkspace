@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { MenuDefinition } from './menu-definition';
@@ -10,7 +10,6 @@ import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
@@ -43,7 +42,7 @@ describe('MenuProjectsConfig', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         MenuProjectsConfig,
         { provide: ApplicationSettingsConfigService, useFactory: () => config },

@@ -6,8 +6,6 @@ import { HttpClientModule } from '@angular/common/http';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 
-import { NxModule } from '@nrwl/angular';
-
 import { WbsItemsEffects } from './wbs-items.effects';
 import { WbsItemsFacade } from './wbs-items.facade';
 
@@ -24,7 +22,7 @@ import {
 import { WbsItemsState, WbsItem, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { RouterTestingModule } from '@angular/router/testing';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 interface TestSchema {
   wbsItems: WbsItemsState;
@@ -80,7 +78,7 @@ describe('WbsItemsFacade', () => {
       class CustomFeatureModule {}
 
       @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
       class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });

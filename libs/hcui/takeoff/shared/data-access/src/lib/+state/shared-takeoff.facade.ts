@@ -1,39 +1,34 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { filter, switchMap, take } from 'rxjs/operators';
-import { Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Store } from '@ngrx/store';
 import { ActiveTakeoff } from 'libs/hcui/takeoff/shared/model/src';
+import { Observable } from 'rxjs';
+import { switchMap, take } from 'rxjs/operators';
 import * as TakeoffActions from './shared-takeoff.actions';
 import * as TakeoffQuery from './shared-takeoff.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class SharedTakeoffFacade {
-  // Published Data Streams
-  readonly activeTakeoff$: Observable<ActiveTakeoff>;
-  readonly takeoffStarted$: Observable<ActiveTakeoff>;
+  activeTakeoff$: Observable<ActiveTakeoff>;
+  takeoffStarted$: Observable<ActiveTakeoff>;
+  isTakeoffLoaded$: Observable<boolean>;
+  takeoffCancelled$: Observable<void>;
 
   // Shared Events
-  takeoffStarted(
-    catalog: Catalog,
-    description: string,
-    itemId: string,
-    itemType: string,
-    manufacturer: string,
-    measureType: ItemMeasureType
-  ) {
-    this.store.dispatch(
-      TakeoffActions.startTakeoff({ catalog, description, itemId, itemType, manufacturer, measureType })
-    );
+  takeoffContentSelected(catalog: string, itemId: string) {
+    this.store.dispatch(TakeoffActions.contentSelected({ catalog, itemId }));
   }
 
   constructor(private store: Store<any>, private actions$: Actions) {
-    this.activeTakeoff$ = this.store.select(TakeoffQuery.getActiveTakeoff).pipe(filter((takeoff) => !!takeoff));
+    this.activeTakeoff$ = this.store.select(TakeoffQuery.getActiveTakeoff);
 
     this.takeoffStarted$ = this.actions$
-      .pipe(ofType(TakeoffActions.startTakeoff))
+      .pipe(ofType(TakeoffActions.contentSelected))
       .pipe(switchMap(() => this.store.select(TakeoffQuery.getActiveTakeoff).pipe(take(1))));
+
+    this.isTakeoffLoaded$ = this.store.select(TakeoffQuery.getIsTakeoffLoaded);
+
+    this.takeoffCancelled$ = this.actions$.pipe(ofType(TakeoffActions.takeoffPanelCancelled));
   }
 
   cancelTakeoff() {
@@ -43,5 +38,4 @@ export class SharedTakeoffFacade {
   commitTakeoff() {
     this.store.dispatch(TakeoffActions.commitTakeoff());
   }
-
 }

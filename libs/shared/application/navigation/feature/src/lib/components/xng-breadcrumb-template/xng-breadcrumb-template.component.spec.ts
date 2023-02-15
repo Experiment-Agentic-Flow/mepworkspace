@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -31,7 +31,7 @@ describe('XngBreadcrumbTemplateComponent', () => {
     expect(breadcrumbs).toBeNull();
   });
 
-  it('should display a link for each breadcrumb, if it is not the last one and if it has a path', () => {
+  it('should display a list of breadcrumbs', () => {
     const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
     const component = fixture.componentInstance;
     component.breadCrumbs = [
@@ -60,24 +60,7 @@ describe('XngBreadcrumbTemplateComponent', () => {
 
     const breadcrumbs = fixture.debugElement.queryAll(By.css('a'));
 
-    expect(breadcrumbs.length).toEqual(2);
-  });
-
-  it('should not display a link if there is just one breadcrumb', () => {
-    const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
-    const component = fixture.componentInstance;
-    component.breadCrumbs = [
-      {
-        name: 'Projects',
-        path: '/projects',
-        routeTranslationKey: 'projects',
-      },
-    ];
-    fixture.detectChanges();
-
-    const breadcrumbs = fixture.debugElement.queryAll(By.css('a'));
-
-    expect(breadcrumbs.length).toEqual(0);
+    expect(breadcrumbs.length).toEqual(component.breadCrumbs.length);
   });
 
   it('should display the breadcrumb.name if breadCrumb.routeTranslationKey is null', () => {
@@ -93,7 +76,7 @@ describe('XngBreadcrumbTemplateComponent', () => {
 
     fixture.detectChanges();
 
-    const breadcrumbText = fixture.debugElement.query(By.css('.last-breadcrumb')).nativeElement.innerText;
+    const breadcrumbText = fixture.debugElement.query(By.css('.breadcrumb')).nativeElement.innerText;
 
     expect(breadcrumbText).toEqual(component.breadCrumbs[0].name);
   });
@@ -113,18 +96,34 @@ describe('XngBreadcrumbTemplateComponent', () => {
 
     const breadcrumbText = fixture.debugElement.query(By.css('.last-breadcrumb')).nativeElement.innerText;
 
-    expect(breadcrumbText).toEqual('en.leftNavigation.projects');
+    expect(breadcrumbText).toEqual('en.breadcrumb.projects');
   });
 
-  it('breadcrumbNavigateTo should call router navigate', () => {
+  it('breadcrumbNavigateTo should call router navigate if parentUrl is undefined', () => {
     const router = TestBed.inject(Router);
     const navigateSpy = spyOn(router, 'navigate');
 
     const url = '/estimates';
     const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
     const component = fixture.componentInstance;
-    component.breadcrumbNavigateTo(url);
+    component.breadcrumbNavigateTo(url, undefined);
 
     expect(navigateSpy).toHaveBeenCalledWith([url]);
   });
+
+  it('breadcrumbNavigateTo should call router navigateByUrl and then navigate if parentUrl is defined', fakeAsync(() => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate');
+    const navigateByUrlSpy = spyOn(router, 'navigateByUrl').and.returnValue(Promise.resolve(true));
+
+    const url = '/estimates';
+    const parentUrl = '/parentUrl';
+    const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
+    const component = fixture.componentInstance;
+    component.breadcrumbNavigateTo(url, parentUrl);
+    flush();
+
+    expect(navigateByUrlSpy).toHaveBeenCalledWith(parentUrl, { skipLocationChange: true });
+    expect(navigateSpy).toHaveBeenCalledWith([url]);
+  }));
 });

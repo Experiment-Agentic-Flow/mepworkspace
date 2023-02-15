@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/hcui/content-providers/feature';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
-import { filter, map, switchMap, switchMapTo, take, tap, withLatestFrom } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ContentProvidersStateService extends StateService {
@@ -17,6 +17,7 @@ export class ContentProvidersStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   isFlagsLoaded$: Observable<boolean>;
   isDiscoveryDrillDownEnabled$: Observable<boolean>;
+  isAssembliesDrilldownEnabled$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade) {
     super();
@@ -30,6 +31,10 @@ export class ContentProvidersStateService extends StateService {
 
     this.isDiscoveryDrillDownEnabled$ = licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_TopazDiscoveryDrilldowns)
+    );
+
+    this.isAssembliesDrilldownEnabled$ = licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_AssembliesDrilldowns)
     );
   }
 }

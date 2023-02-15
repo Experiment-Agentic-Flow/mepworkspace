@@ -15,29 +15,99 @@
   box-sizing: border-box;
 }
 
-.fx-layout-align-start-center {
-  justify-content: flex-start;
-  place-content: center flex-start;
-  align-items: center;
-  flex-direction: row;
-}
-
 .fx-flex-fill {
   height: 100%;
   width: 100%;
 }
 
-.fx-flex-40 {
-  max-height: 40px;
-  min-height: 40px;
-  flex: 1 1 40px;
+@mixin fx-flex($height) {
+  max-height: $height;
+  min-height: $height;
+  flex: 1 1 $height;
   display: flex;
 }
 
-.fx-flex-48 {
-  max-height: 48px;
-  min-height: 48px;
-  flex: 1 1 48px;
+@mixin fx-flex-width($width) {
+  flex: 1 1 100%;
+  box-sizing: border-box;
+  max-width: $width;
+}
+
+.fx-flex-40 {
+  @include fx-flex(40px);
+}
+
+.fx-flex-none {
+  flex: 0 0 auto;
+}
+
+.fx-flex-align-stretch {
+  align-self: stretch;
+}
+
+.fx-layout-align-none {
+  place-content: stretch flex-start;
+  align-items: stretch;
+}
+
+.fx-layout-row-wrap {
   display: flex;
+  flex-flow: row wrap;
+  box-sizing: border-box;
+}
+
+@mixin fx-layout-gap-margin($margin) {
+  margin: 0px $margin $margin 0px;
+}
+
+@mixin fx-layout-gap-padding($padding) {
+  padding: 0px $padding $padding 0px;
+  flex-direction: row;
+  box-sizing: border-box;
+  display: flex;
+}
+
+.fx-layout-align {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+}
+
+.fx-layout-align-space-between-center {
+  @extend .fx-layout-align;
+  place-content: center space-between;
+}
+
+.fx-layout-align-end-center {
+  @extend .fx-layout-align;
+  place-content: center flex-end;
+}
+
+.fx-layout-align-start-center {
+  @extend .fx-layout-align;
+  place-content: center flex-start;
+}
+
+.fx-layout-align-start {
+  @extend .fx-layout-align;
+  place-content: stretch flex-start;
+  align-items: stretch;
+}
+
+.fx-layout-align-end {
+  @extend .fx-layout-align;
+  place-content: stretch flex-end;
+  align-items: stretch;
+}
+
+.fx-layout-align-center {
+  @extend .fx-layout-align;
+  place-content: stretch center;
+  align-items: stretch;
+}
+
+.fx-flex-auto {
+  flex: 1 1 auto;
+  box-sizing: border-box;
 }
 

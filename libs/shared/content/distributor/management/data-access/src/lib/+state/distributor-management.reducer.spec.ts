@@ -1,6 +1,6 @@
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagement Reducer', () => {
   let initialState: MyDistributorsState;
@@ -8,6 +8,7 @@ describe('DistributorManagement Reducer', () => {
   beforeEach(() => {
     initialState = {
       myDistributors: [],
+      distributors: undefined
     };
   });
 
@@ -44,6 +45,56 @@ describe('DistributorManagement Reducer', () => {
       );
 
       expect(newState.myDistributors).toEqual(dummyDistributors);
+    });
+  });
+
+  describe('loadDistributor', () => {
+    it('should reset to initial state when starting to load distributors', () => {
+      const distributors: Paginated<MyDistributor> = <any>{
+        items: [
+          { distributorId: '1' }
+        ],
+
+      }
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          distributors: distributors
+        },
+        DistributorManagementActions.loadDistributors({pageNumber: 1, pageSize: 1})
+      );
+
+      expect(newState).toEqual(initialState);
+    });
+  });
+
+
+  describe('loadDistributorsSuccess', () => {
+    it('should load Distributors successfully', () => {
+      const dummyDistributors: Paginated<MyDistributor> = <any>{
+        items: [
+          {
+            distributorId: '1',
+            name: 'Distributor one',
+          },
+          {
+            distributorId: '2',
+            name: 'Distributor two',
+          },
+        ],
+        pageNumber: 1,
+        pageSize: 1,
+        itemCount: 3,
+        totalPages: 1,
+        totalItems: 3
+      };
+
+      const newState = distributorManagementReducer(
+        initialState,
+        DistributorManagementActions.loadDistributorsSuccess({ payload: dummyDistributors })
+      );
+
+      expect(newState.distributors).toEqual(dummyDistributors);
     });
   });
 

@@ -26,12 +26,13 @@ import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { forkJoin, Observable, of, Subject } from 'rxjs';
 import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
-import { Unit, UnitDto, UnitsFacade, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
+import { Unit, UnitDto, UnitRepository, UnitsFacade, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
 import { takeUntil } from 'rxjs/operators';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 
 export enum TakeoffCalculatorStatus {
   None = "none",
@@ -118,6 +119,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         if (this.selectedAnnotationGroup && this.canLinkVariable) {
           if (this.selectedAnnotationGroup.id === canvasLink.annotationId) {
             let annotationValue = this.getAnnotationValue(variableUnitTypeName);
+            annotationValue = this.convertAnnotationValue(annotationValue, variable);
+
             takeoffVariable.textInputLogic.setValueDirect(annotationValue);
           } else {
             takeoffVariable.linked = false;
@@ -244,6 +247,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     private stateService: StateService,
     private takeoffCalculatorService: TakeoffCalculatorService,
     public unitsFacade: UnitsFacade,
+    public readonly unitRepository: UnitRepository
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
@@ -683,6 +687,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         let variableUnitTypeName: string = this.getVariableUnitTypeName(variable);
 
         this.linkedVariableAnnotationValue = this.getAnnotationValue(variableUnitTypeName);
+        this.linkedVariableAnnotationValue = this.convertAnnotationValue(this.linkedVariableAnnotationValue, variable.variable);
 
         if (this.linkedVariableAnnotationValue) {
           if (variable.textInputLogic.hasError) {
@@ -708,12 +713,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         variable.linked = false;
         variable.annotationId = null;
         variable.drawingId = null;
-
-        this.doCheckUnlinkedVariables();
-
-        if (this.takeoffCalculatorEstimateItem.takeoffId === linkedSelectedAnnotation?.takeoffId) {
-          this.takeoffCalculatorEstimateItem.takeoffId = this.takeoffCalculatorEstimateItem.id;
-        }
         this.quantityResult.setValueDirect(0);
         this.onLinkingVariable.emit(true);
       }
@@ -748,18 +747,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     return variableUnitTypeName;
   }
 
-  /**
-   * If no variables are linked in variablesList, Unlink takeoff - For the purpose of Linked/Unlinked chip status
-   */
-  private doCheckUnlinkedVariables() {
-    let linkedVariables = this.variablesList.filter((variable) => variable.linked);
-
-    if (linkedVariables.length <= 0) {
-      let unlinkTakeoffId: UnlinkTakeoffId = { takeoffId: this.takeoffCalculatorEstimateItem.takeoffId };
-      this.stateService.unlinkTakeoffs([unlinkTakeoffId]);
-    }
-  }
-
   getAnnotationValue(variableUnitTypeName: string): number {
     if (variableUnitTypeName === 'Length') {
       if (this.annotationLength) {
@@ -780,5 +767,21 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     }
 
     return undefined;
+  }
+
+  private convertAnnotationValue(annotationValue: number, variable: Variable): number {
+    if (annotationValue && this.selectedAnnotationGroup.annotations[0].groupType !== AnnotationsConstants.GROUP_TYPE.pointGroup) {
+      // Since we only support imperial, we always have only 'ft' from canvas.
+      // 'sqft' for area annotation.
+      const fromUnit =
+        this.selectedAnnotationGroup.annotations[0].groupType == AnnotationsConstants.GROUP_TYPE.areaAnnotation &&
+        annotationValue === Number(this.selectedAnnotationGroup.annotations[0].area?.toFixed(2))
+          ? 'sqft'
+          : 'ft';
+  
+      annotationValue = this.unitRepository.doUnitConversion(annotationValue, fromUnit, variable.unit);
+    }
+
+    return annotationValue;
   }
 }
