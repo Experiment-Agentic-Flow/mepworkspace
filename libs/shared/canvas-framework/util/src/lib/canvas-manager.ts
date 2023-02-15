@@ -104,8 +104,8 @@ export class CanvasManager {
   private nextView;
   private renderPdf = false;
   private loadDrawingTimeLabel = 0;
-  private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = "#A10000";
-  private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = "#012394";
+  private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
+  private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -420,6 +420,7 @@ export class CanvasManager {
   }
 
   teardown() {
+    this.activeCanvasService.toggleIsCanvasViewportSet(false);
     this.activeCanvasService.resetInitializedCanvasManager();
     this.loadedDrawingUrl.next(null);
 
@@ -543,8 +544,11 @@ export class CanvasManager {
   }
 
   setViewport(viewport: { width: number; height: number }) {
-    this.forEachCanvas((canvas) => {
-      canvas.setDimensions({ width: viewport.width, height: viewport.height });
+    this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+      this.forEachCanvas((canvas) => {
+        canvas.setDimensions({ width: viewport.width, height: viewport.height });
+      });
+      this.activeCanvasService.toggleIsCanvasViewportSet(true);
     });
   }
 
@@ -1956,13 +1960,21 @@ export class CanvasManager {
 
     ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
     ActiveCanvas.removeImageColorFilters(activeImage);
-    ActiveCanvas.applyColorToImage(activeImage, drawingOverlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    ActiveCanvas.applyColorToImage(
+      activeImage,
+      drawingOverlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR
+    );
 
     this.applyOverlayImage(drawingOverlay);
   }
 
   private applyOverlayImage(drawingOverlay: DrawingOverlay) {
-    ActiveCanvas.applyOverlayImageOptions(drawingOverlay.revisedDrawingMatrix, 0, drawingOverlay.revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR, 0.65);
+    ActiveCanvas.applyOverlayImageOptions(
+      drawingOverlay.revisedDrawingMatrix,
+      0,
+      drawingOverlay.revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
+      0.65
+    );
     ActiveCanvas.fitToViewport();
   }
 
