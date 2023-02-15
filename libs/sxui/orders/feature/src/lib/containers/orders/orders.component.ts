@@ -261,20 +261,20 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersToolbarItems = [
       {
         ...defaultCustomHtmlToolbarItem,
-        id: 'back-to-previous-page',
+        id: 'backToPreviousPage',
         location: 'before',
         htmlTemplateRef: this.backToPreviousPage,
       },
       {
         ...defaultCustomHtmlToolbarItem,
         htmlTemplateRef: this.orderSelectionComponent,
-        id: 'order-selection',
+        id: 'orderSelection',
         location: 'center',
         hideItem$: this.ordersFacade.orderIds$.pipe(map((orderIds) => orderIds.length <= 1)),
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'refresh-status-button',
+        id: 'refreshStatusButton',
         imageSrc: 'assets/icons/refresh.svg',
         hideItem$: this.ordersFacade.order$.pipe(
           filter((order) => !!order),
@@ -286,7 +286,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       },
       {
         ...defaultDeleteToolbarItem,
-        id: 'delete-order',
+        id: 'deleteOrder',
         tooltipText: this.translocoService.translateObject('orders.deleteOrderTooltip'),
         itemClicked: () => {
           this.confirmDeleteOrder();
@@ -295,7 +295,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       {
         ...defaultCustomButtonToolbarItem,
         templateCssClass: 'theme-button-outline',
-        id: 'cancel-order-button',
+        id: 'cancelOrderButton',
         text: this.translocoService.translateObject('orders.cancelOrder'),
         hideItem$: this.ordersFacade.order$.pipe(
           filter((order) => !!order),
@@ -307,7 +307,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       },
       {
         ...defaultSecondaryButtonToolbarItem,
-        id: 'save-order-button',
+        id: 'saveOrderButton',
         text: this.translocoService.translateObject('orders.save'),
         hideItem$: this.ordersFacade.order$.pipe(
           filter((order) => !!order),
@@ -326,7 +326,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'send-order-button',
+        id: 'sendOrderButton',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translateObject('orders.sendOrder.buttonLabel'),
         hideItem$: this.ordersFacade.order$.pipe(
@@ -346,7 +346,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'confirm-order-button',
+        id: 'confirmOrderButton',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translateObject('orders.sendOrder.confirmOrderBtnLabel'),
         hideItem$: this.ordersFacade.order$.pipe(
