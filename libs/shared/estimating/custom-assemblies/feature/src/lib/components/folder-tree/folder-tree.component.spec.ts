@@ -27,6 +27,7 @@ describe('FolderTreeComponent', () => {
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.folders$ = new Subject<AssemblyFolder[]>();
+    assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
     assembliesFacade.selectedFolder$ = new Subject<AssemblyFolder>();
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     mepDialogService = MockService(MepDialogService, {
@@ -675,7 +676,7 @@ describe('FolderTreeComponent', () => {
         const assembliesFacade = TestBed.inject(AssembliesFacade);
         initializeComponent();
         component.rootValue = value;
-        (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(mockFolders);
+        (assembliesFacade.rootFolders$ as Subject<AssemblyFolder[]>).next(mockFolders);
 
         expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('1');
       });
