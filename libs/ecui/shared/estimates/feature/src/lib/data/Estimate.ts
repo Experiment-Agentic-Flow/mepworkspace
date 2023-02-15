@@ -1188,6 +1188,7 @@ export interface LabEqCrewOrFleet {
 }
 
 export interface LabEqRateTableBaseColumn {
+  id: string;
   name: string;
 }
 

@@ -1,0 +1,32 @@
+{
+  "name": "sxui-job-analysis-feature",
+  "projectType": "library",
+  "sourceRoot": "libs/sxui/job-analysis/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/sxui/job-analysis/feature/**/*.ts",
+          "libs/sxui/job-analysis/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/job-analysis/feature/src/test.ts",
+        "tsConfig": "libs/sxui/job-analysis/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/job-analysis/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxui-job-analysis-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:sxui", "type:feature"]
+}

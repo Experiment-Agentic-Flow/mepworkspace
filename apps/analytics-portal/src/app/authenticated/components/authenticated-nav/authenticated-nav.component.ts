@@ -30,9 +30,6 @@ import { environment } from '../../../../environments/environment';
 })
 export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   @Output() sidebarOpenEvent = new EventEmitter<boolean>();
-  public showMessagesFeature = false;
-  public showContactsFeature = environment.showContactsFeature;
-  public isElligibleCustomerRoleContacts = false;
   public isElligibleCustomerRoleAlerts = false;
   public isElligibleForecastCustomer = false;
 
@@ -43,13 +40,9 @@ export class AuthenticatedNavComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const customerRole = this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole);
-    if (customerRole ===  CustomerRole.contractor) {
-      this.isElligibleCustomerRoleContacts = true;
-    };
 
     if (customerRole === CustomerRole.manufacturer) {
       this.isElligibleCustomerRoleAlerts = true;
-      this.isElligibleCustomerRoleContacts = true;
     }
 
     if (customerRole === CustomerRole.internal) {

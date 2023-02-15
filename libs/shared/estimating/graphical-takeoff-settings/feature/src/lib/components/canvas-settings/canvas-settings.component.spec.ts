@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { StoreModule } from '@ngrx/store';
 import { DxTabPanelModule } from 'devextreme-angular';
@@ -77,17 +77,27 @@ describe('CanvasSettingsComponent', () => {
   });
 
   describe('ngOnChanges()', () => {
-    it('should call createFormObject when form have data', () => {
+    it('should create form if data changed', fakeAsync(() => {
       component.canvasSettingsViewModel = canvasData;
       spyOn(component, 'createFormObject').and.callThrough();
+      spyOn(component.canvasSettingsChanged, 'emit');
+
       component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, undefined) });
       expect(component.createFormObject).toHaveBeenCalled();
-    });
 
-    it('should call createFormObject when form have no data', () => {
+      component.canvasSettingsForm.get('showPointText').setValue(PointTexts.showNever);
+      tick(1001);
+      expect(component.canvasSettingsChanged.emit).toHaveBeenCalledWith({
+        value: { canvasSettings: { ...canvasData, showPointText: PointTexts.showNever } },
+      });
+    }));
+
+    it('should not create form if data did not change', () => {
       component.canvasSettingsViewModel = canvasData;
       spyOn(component, 'createFormObject').and.callThrough();
+
       component.ngOnChanges({ canvasSettingsViewModel1: new SimpleChange(true, '', undefined) });
+
       expect(component.createFormObject).not.toHaveBeenCalled();
     });
   });
@@ -159,7 +169,7 @@ describe('CanvasSettingsComponent', () => {
     component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, null) });
     component.canvasSettingsForm.controls['strokeWidth'].setValue(5);
 
-    component.setIsShowOutlineToggled({value: true});
+    component.setIsShowOutlineToggled({ value: true });
     expect(component.isShowOutline).toEqual(true);
     expect(component.canvasSettingsForm.value.strokeWidth).toBe(5);
     expect(component.canvasSettingsChangedEmitter).toHaveBeenCalled();
