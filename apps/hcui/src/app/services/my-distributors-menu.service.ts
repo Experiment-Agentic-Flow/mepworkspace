@@ -24,7 +24,6 @@ export class MyDistributorsMenuService {
       this.licenseFacade.featureDistributorManagement$,
       this.licenseFacade.featureDistributorManagementUK$,
       this.customerFacade.sku$,
-      this.licenseFacade.featureImproveIndustrySelection$,
     ]).pipe(
       map(
         ([
@@ -32,9 +31,8 @@ export class MyDistributorsMenuService {
           featureDistributorManagement,
           featureDistributorManagementUK,
           selectedCustomerSku,
-          featureImproveIndustrySelection,
         ]) => {
-          const viewTypeIndustry = this.getViewTypeIndustry(companySettings, featureImproveIndustrySelection);
+          const viewTypeIndustry = this.getViewTypeIndustry(companySettings);
           switch (viewTypeIndustry) {
             case ContentViewType.NAElectrical:
               return featureDistributorManagement && !this.isTrialCustomer(selectedCustomerSku)
@@ -54,14 +52,14 @@ export class MyDistributorsMenuService {
     );
   }
 
-  private getViewTypeIndustry(companySettings: CompanySettings, featureImproveIndustrySelection): ContentViewType {
+  private getViewTypeIndustry(companySettings: CompanySettings): ContentViewType {
     switch (companySettings.region) {
       case 'UK':
         return ContentViewType.UK;
 
       case 'US':
       case 'CA':
-        if (featureImproveIndustrySelection && companySettings.selectedIndustries?.length > 0) {
+        if (companySettings.selectedIndustries?.length > 0) {
           return companySettings.selectedIndustries.includes(DiscriminatorIndustry.Electrical)
             ? ContentViewType.NAElectrical
             : ContentViewType.NAMechanical;
