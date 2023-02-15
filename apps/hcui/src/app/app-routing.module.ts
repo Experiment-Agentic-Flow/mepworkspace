@@ -10,11 +10,7 @@ import {
   LaborResolverService,
   SubResolverService,
 } from '@hcworkspace/hcui/closeout/feature';
-import {
-  estimateTakeoffRoutes,
-  EstimateV2Guard,
-  WbsNodesResolverService,
-} from '@hcworkspace/takeoff/estimate/feature';
+import { estimateTakeoffRoutes, EstimateV2Guard, WbsNodesResolverService } from '@hcworkspace/takeoff/estimate/feature';
 import {
   EstimatesComponent,
   EstimatesGuard,
@@ -71,6 +67,7 @@ import {
   AssembliesGuard,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
+  AssembliesResolver,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { CustomerResolverService, InvalidLicenseComponent, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
@@ -289,6 +286,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
     },
+    resolve: { AssembliesResolver },
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
@@ -365,7 +363,7 @@ const appRoutes: Routes = [
       },
       menuType: menuType.estimates,
     },
-    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver },
+    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver, AssembliesResolver },
   },
   {
     path: 'graphical-takeoff',
@@ -392,6 +390,7 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
+      AssembliesResolver,
     },
   },
   {
@@ -513,8 +512,8 @@ const appRoutes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: true,
       },
-      isSidebarShown: false
-    }
+      isSidebarShown: false,
+    },
   },
   {
     path: 'uicommon',
