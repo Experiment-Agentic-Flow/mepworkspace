@@ -23,6 +23,8 @@ describe('Discovery Item Mapper', () => {
           data: {
             column3Price: 1000,
             uomQuantity: 100,
+            uom: 'C',
+            currency: 'USD',
           },
         },
         {
@@ -30,6 +32,7 @@ describe('Discovery Item Mapper', () => {
           data: {
             accubidLabor: 100,
             uomQuantity: 10,
+            uom: 'C',
           },
         },
       ],
@@ -109,6 +112,8 @@ describe('Discovery Item Mapper', () => {
             data: {
               column3Price: 1000,
               uomQuantity: 100,
+              uom: 'C',
+              currency: 'USD',
             },
           },
           {
@@ -116,6 +121,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 100,
               uomQuantity: 10,
+              uom: 'C',
             },
           },
         ],
@@ -151,29 +157,30 @@ describe('Discovery Item Mapper', () => {
             {
               provider: Contributor.Luckins,
               data: {
-                labor: "0.150",
+                labor: '0.150',
                 uomQuantity: 100,
-                listPrice: "20"
+                listPrice: '20',
               },
-            }
+            },
           ],
           product: {},
           references: {},
-        } as DiscoveryItemResponse
+        } as DiscoveryItemResponse;
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
-          jasmine.objectContaining({ laborHours: 0.150, laborQuantity: 100, unitPrice: 20, priceQuantity: 100  }));
+          jasmine.objectContaining({ laborHours: 0.15, laborQuantity: 100, unitPrice: 20, priceQuantity: 100 })
+        );
       });
 
       it('should NOT map missing price and labor values', () => {
         const discoveryItemResponse = {
           attributes: {},
-          contributors: [
-          ],
+          contributors: [],
           product: {},
           references: {},
-        } as DiscoveryItemResponse
+        } as DiscoveryItemResponse;
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
-          jasmine.objectContaining({ laborHours: undefined, laborQuantity: 1, unitPrice: undefined, priceQuantity: 1  }));
+          jasmine.objectContaining({ laborHours: undefined, laborQuantity: 1, unitPrice: undefined, priceQuantity: 1 })
+        );
       });
     });
 
@@ -205,6 +212,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 100,
               uomQuantity: 10,
+              uom: 'C',
             },
           },
         ],
@@ -248,6 +256,8 @@ describe('Discovery Item Mapper', () => {
             data: {
               column3Price: 100,
               uomQuantity: 10,
+              uom: 'C',
+              currency: 'USD',
             },
           },
           {
@@ -255,6 +265,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 1000,
               uomQuantity: null,
+              uom: 'C',
             },
           },
         ],
@@ -298,6 +309,8 @@ describe('Discovery Item Mapper', () => {
             data: {
               column3Price: 100,
               uomQuantity: null,
+              uom: 'C',
+              currency: 'USD',
             },
           },
           {
@@ -305,6 +318,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 1000,
               uomQuantity: null,
+              uom: 'C',
             },
           },
         ],
@@ -348,6 +362,8 @@ describe('Discovery Item Mapper', () => {
             data: {
               column3Price: 1000,
               uomQuantity: 100,
+              uom: 'C',
+              currency: 'USD',
             },
           },
         ],
@@ -391,6 +407,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 100,
               uomQuantity: 10,
+              uom: 'C',
             },
           },
         ],
@@ -437,6 +454,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 100,
               uomQuantity: 10,
+              uom: 'C',
             },
           },
         ],
@@ -467,6 +485,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 100,
               uomQuantity: 10,
+              uom: 'C',
             },
           },
         ],
