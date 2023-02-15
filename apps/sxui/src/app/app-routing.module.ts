@@ -142,6 +142,15 @@ const routes: Routes = [
     },
   },
   {
+    path: 'jobanalysis',
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    loadChildren: () => import('@hcworkspace/sxui/job-analysis/feature').then((m) => m.SxuiJobAnalysisFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menujobAnalysis'],
+    },
+  },
+  {
     path: 'apiError',
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),

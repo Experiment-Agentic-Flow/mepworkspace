@@ -296,7 +296,9 @@
     "drawingExportError": "Le dessin n'a pas pu être téléchargé. Veuillez réessayer.",
     "drawingExportSuccess": "Le dessin a été téléchargé avec succès.",
     "saveDrawingOverlaySuccess": "La superposition a été enregistrée avec succès.",
-    "saveDrawingOverlayError": "La superposition n'a pas été enregistrée."
+    "saveDrawingOverlayError": "La superposition n'a pas été enregistrée.",
+    "deleteDrawingOverlaySuccess": "La superposition a bien été supprimée",
+    "deleteDrawingOverlayError": "La superposition n'a pas été supprimée"
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",

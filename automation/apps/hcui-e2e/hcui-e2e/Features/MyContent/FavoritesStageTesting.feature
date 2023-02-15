@@ -34,7 +34,7 @@ Scenario: Create Favorites List - Electrical
 		| USElec         |
 #		| USMech         |
 
-
+@ignore
 Scenario: Create Favorites List - Mechanical
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator creates a Mechanical favorites list

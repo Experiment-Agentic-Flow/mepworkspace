@@ -111,7 +111,7 @@ import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/
 import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
-import { FormulaEngineServiceStub } from 'libs/ecui/twineui/formula-engine/data-access/src/lib/services/formula-engine.service.spec';
+import { FormulaEngineServiceStub } from 'libs/ecui/shared/formula-engine/data-access/src/lib/services/formula-engine.service.spec';
 import { FormulaServiceStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula.service.spec';
 import { FormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula-repository.spec';
 import { SystemWbsesFacadeStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/systemwbses/systemwbses.facade.spec';
@@ -1133,6 +1133,7 @@ describe('EstimateComponent', () => {
 
     it('add/remove item', () => {
       component.changeView(ViewInfoKeys.TotalsPage);
+      expect(component.panelToolbarItemTakeoffCalc.disabled).toBeTruthy();
 
       // TODO: Right logic
       const totalsPageItem = new TotalsPageItem('', '1', 'item1', TotalsPageItemType.Markup, MarkupCalcType.Percent);
@@ -1600,8 +1601,8 @@ describe('EstimateComponent', () => {
     expect(component.panelToolbarHelper).toBeDefined();
 
     component.panelToolbarHelper.updateItemTexts('prefix.', <any>{ translate: (key: string) => key });
-    component.panelToolbarChangeView(false, false);
-    component.panelToolbarChangeView(true, true);
+    component.panelToolbarChangeView(false, false, false);
+    component.panelToolbarChangeView(true, true, false);
 
     component.panelToolbarHelper.selectItem(PtbItemNames.estimateWbs);
     component.panelToolbarHelper.selectItem(PtbItemNames.takeoffCalculator);

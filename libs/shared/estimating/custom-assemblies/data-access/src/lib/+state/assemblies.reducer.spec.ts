@@ -321,10 +321,8 @@ describe('Assemblies Reducer', () => {
       const createAssemblyAction = AssembliesActions.createAssembly();
       initialState.selectedAssembly = {
         id: '1',
-        createdDate: new Date().toString(),
-        createdBy: 'somebody',
-        modifiedDate: new Date().toString(),
-        modifiedBy: 'somebody',
+        createdDate: new Date(),
+        modifiedDate: new Date(),
         path: 'path',
         assetName: 'name',
       };
