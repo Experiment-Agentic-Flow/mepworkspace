@@ -577,9 +577,9 @@ describe(LabEqDbsEffects.name, () => {
       it('should work', () => {
         const serviceStub = TestBed.inject(RateTableService);
         const LabEqRateTableMember = new LabEqRateTableMemberDto();
-        spyOn(serviceStub, 'updateRateTableMember').and.returnValue(of(LabEqRateTableMember));
+        spyOn(serviceStub, 'updateRateTableMember').and.returnValue(of([LabEqRateTableMember]));
         actions = hot('-a-|', { a: LabEqActions.RateTableMemberUpdate({ payload: [LabEqRateTableMember] }) });
-        expect(effects.updateRateTableMember$).toBeObservable(hot('-a-|', { a: LabEqActions.RateTableMemberUpdated({ payload: LabEqRateTableMember }) }));
+        expect(effects.updateRateTableMember$).toBeObservable(hot('-a-|', { a: LabEqActions.RateTableMemberUpdated({ payload: [LabEqRateTableMember] }) }));
       });
   
       it('should emit an appropriate action error', () => {
