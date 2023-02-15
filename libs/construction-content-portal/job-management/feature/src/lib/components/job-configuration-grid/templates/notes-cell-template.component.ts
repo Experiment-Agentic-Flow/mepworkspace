@@ -8,13 +8,16 @@ import { Component } from '@angular/core';
     [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField"
     >
-    <div class="dx-field notes">
+    <div class="dx-field notes" *transloco="let t; read: translationBaseSelector">
       <div class="dx-field-value">
-        <dx-text-box placeholder="Enter..." [(ngModel)]="cell.data.notes"></dx-text-box>
+        <dx-text-box placeholder="{{t('enter')}}" [(ngModel)]="cell.data.notes"></dx-text-box>
       </div>
     </div>
   `,
 })
 export class NotesCellTemplateComponent {
+
+  readonly translationBaseSelector = 'jobManagement.jobConfiguration';
+
   constructor() {}
 }

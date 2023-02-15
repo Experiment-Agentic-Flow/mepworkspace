@@ -1,6 +1,6 @@
 <div class="row h-100" (click)="spreadsheet?.hideContextMenu();" (keyup)="spreadsheet?.hideContextMenu();" [style.backgroundColor]="'white'" *transloco="let tl;">
   <div [ngClass]="[true ? 'showComponent' : 'hideComponent', 'col', 'row-header', 'h-100']" >
-    <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
+    <div class="row p-2 row p-2 d-flex justify-content-end" style="border: 0.5px solid #E2E2E7;">
       <!-- Button is 2/3 of menu width -->
         <!-- <div class="col-auto ml-4" style="width:240px;">
           <bs-combo-box
@@ -210,12 +210,12 @@
                       <div class="col m-0 p-0">
                         <!-- <h1 style="font-size: 20px"> -->
                           <twineworkspace-labeq-user-rate-column-row
-                            [row]="userRateColumnRow"
                             [allRows]="userRateColumnRows"
+                            [allBaseRateRows]="baseRateColumnRows"
                             [isDisabled]="isDisabledUserRateRow(indexOfRow)"
                             (rowUpdated)="updateUserRateColumnRow($event)"
                             (rowDeleted)="deleteUserRateColumnRow($event)"
-                            [allBaseRateRows]="baseRateColumnRows"
+                            [row]="userRateColumnRow"
                           ></twineworkspace-labeq-user-rate-column-row>
                           <!-- <text-input
                             [id]="userRateNameInputIdPrefix + userRateColumnRow.indexOfRow"

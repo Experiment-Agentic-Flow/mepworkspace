@@ -3,7 +3,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { SharedContentPricingStateService } from './shared-content-pricing-state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';

@@ -89,7 +89,7 @@ describe('PatternSearchTool', () => {
       ActiveTool.tool.secondarySearchArea = undefined;
 
       const backgroundImage = {
-        calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
+        calcACoords: jasmine.createSpy('backgroundImage.calcACoords').and.returnValue({
           bl: { x: -411.5, y: 868.5 },
           br: { x: 711.5, y: 868.5 },
           tl: { x: -411.5, y: -718.5 },
@@ -316,7 +316,7 @@ describe('PatternSearchTool', () => {
       ];
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
       const backgroundImage = {
-        calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
+        calcACoords: jasmine.createSpy('backgroundImage.calcACoords').and.returnValue({
           bl: { x: -411.5, y: 868.5 },
           br: { x: 711.5, y: 868.5 },
           tl: { x: -411.5, y: -718.5 },
@@ -329,7 +329,7 @@ describe('PatternSearchTool', () => {
         originX: 'center',
         originY: 'center',
         angle: 90,
-      } as any as fabric.Image;
+      } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       const secondarySearchArea = {

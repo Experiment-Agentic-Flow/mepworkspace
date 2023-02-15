@@ -21,8 +21,8 @@
             "users": [
                 {
                     "userName": "User Name",
-                    "notificationFlag": true,
-                    "attachmentFlag": true,
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
                     "id": 1,
                     "imageSrc": "/assets/images/profile.svg"
                 }
@@ -49,8 +49,8 @@
             "users": [
                 {
                     "userName": "User Name",
-                    "notificationFlag": true,
-                    "attachmentFlag": true,
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
                     "id": 1,
                     "imageSrc": "/assets/images/profile.svg"
                 }
@@ -77,8 +77,8 @@
             "users": [
                 {
                     "userName": "User Name",
-                    "notificationFlag": true,
-                    "attachmentFlag": true,
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
                     "id": 1,
                     "imageSrc": "/assets/images/profile.svg"
                 }
@@ -105,15 +105,15 @@
             "users": [
                 {
                     "userName": "User Name 1",
-                    "notificationFlag": true,
-                    "attachmentFlag": true,
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
                     "id": 1,
                     "imageSrc": "/assets/images/profile.svg"
                 },
                 {
                     "userName": "User Name 2",
-                    "notificationFlag": true,
-                    "attachmentFlag": true,
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
                     "id": 2,
                     "imageSrc": "/assets/images/profile.svg"
                 }
