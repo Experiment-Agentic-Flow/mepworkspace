@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
-import { combineLatest } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
@@ -281,6 +281,19 @@ describe('ActiveCanvasService', () => {
     });
   });
 
+  describe('toggleIsCanvasViewportSet()', () => {
+    [true, false].forEach((value) => {
+      it(`should ${value ? 'set' : 'not set'}`, (done) => {
+        activeCanvasService.toggleIsCanvasViewportSet(value);
+
+        activeCanvasService.isCanvasViewportSet$.subscribe((item) => {
+          expect(item).toEqual(value);
+          done();
+        });
+      });
+    });
+  });
+
   describe('whenCanvasManagerIsInitialized', () => {
     it('should only call the given callback when canvas manager is initialized', () => {
       activeCanvasService.resetInitializedCanvasManager();
@@ -301,6 +314,26 @@ describe('ActiveCanvasService', () => {
       activeCanvasService.whenCanvasManagerIsInitialized(callback);
 
       expect(callback).toHaveBeenCalled();
+    });
+  });
+
+  describe('whenViewportIsSet', () => {
+    it('should call the given callback when viewport is set', () => {
+      activeCanvasService.isCanvasViewportSet$ = of(true);
+      const callback = jasmine.createSpy('callback');
+
+      activeCanvasService.whenViewportIsSet(callback);
+
+      expect(callback).toHaveBeenCalled();
+    });
+    
+    it('should not call the given callback when viewport is set', () => {
+      activeCanvasService.isCanvasViewportSet$ = of(false);
+      const callback = jasmine.createSpy('callback');
+
+      activeCanvasService.whenViewportIsSet(callback);
+
+      expect(callback).not.toHaveBeenCalled();
     });
   });
 });

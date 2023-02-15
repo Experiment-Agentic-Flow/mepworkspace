@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { CrudService, JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { CrudService, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Item } from '../models/viewmodel/item';
@@ -17,7 +17,7 @@ export class CostLibraryItemService extends CrudService {
     @Inject(CostLibraryConfig) public env: CostLibraryConfig,
     private readonly sanitizer: DomSanitizer
   ) {
-    // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
+    // It's defined in apps\ecui\src\environments\environment.ts, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     // items is from the prefix of controller name, ItemsController
     super(env.costLibraryURI, 'items', http);
   }

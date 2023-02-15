@@ -5,23 +5,21 @@ import {
   FolderStatusMode,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssembliesPartialState, initialState } from './assemblies.reducer';
 
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
-  let storeState;
+  let storeState: AssembliesPartialState;
 
   beforeEach(() => {
     storeState = {
-      assemblies: {
-        isAssetManagerLoaded: false,
-        folders: [],
-      },
+      assemblies: { ...initialState },
     };
   });
 
-  describe('Get All Folders', () => {
-    it("getAllFolders() should return the initial 'folders' array", () => {
+  describe('getAllFolders()', () => {
+    it("should return the initial 'folders' array", () => {
       const expectedFolders = [];
 
       const result = assembliesQuery.getAllFolders(storeState);
@@ -29,7 +27,7 @@ describe('Assemblies Selectors', () => {
       expect(result).toEqual(expectedFolders);
     });
 
-    it("getAllFolders() should return the 'folders' array", () => {
+    it("should return the 'folders' array", () => {
       const expectedFolders = [
         { id: '123', path: 'Folder1' },
         { id: '1234', path: 'Folder2' },
@@ -141,11 +139,47 @@ describe('Assemblies Selectors', () => {
   [true, false].forEach((value) => {
     it(`getIsAssemblyMoved should return the 'isAssemblyMoved' set to ${value}`, () => {
       const expectedItem = value;
-      storeState.assemblies.isAssemblyMoved = expectedItem;
+      storeState.assemblies.isAssemblyMoved = value;
 
       const result = assembliesQuery.getIsAssemblyMoved(storeState);
 
       expect(result).toEqual(expectedItem);
+    });
+  });
+
+  describe('getRootFolders', () => {
+    it('should get only root folders (folders without parent)', () => {
+      const allFolders = [
+        { id: '123', path: 'Folder1' },
+        { id: '1234', path: 'Folder2', parentId: '123' },
+      ] as AssemblyFolder[];
+
+      storeState.assemblies.folders = allFolders;
+      const result = assembliesQuery.getRootFolders(storeState);
+
+      expect(result).toEqual([{ id: '123', path: 'Folder1' }] as AssemblyFolder[]);
+    });
+  });
+
+  describe('isCreatorInitialized', () => {
+    [true, false].forEach((value) => {
+      it('should get the status of creator', () => {
+        storeState.assemblies.isCreatorInitialized = value;
+
+        const result = assembliesQuery.getIsCreatorInitialized(storeState);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
+  describe('isRootFoldersLoaded', () => {
+    [true, false].forEach((value) => {
+      it('should get the status for root folders', () => {
+        storeState.assemblies.isRootFoldersLoaded = value;
+
+        const result = assembliesQuery.getRootFoldersLoaded(storeState);
+        expect(result).toEqual(value);
+      });
     });
   });
 });

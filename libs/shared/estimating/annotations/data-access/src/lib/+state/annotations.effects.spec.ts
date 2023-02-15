@@ -30,7 +30,6 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
-import { NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
@@ -47,6 +46,7 @@ describe('AnnotationEffects', () => {
 
   let annotationsService: AnnotationsService;
   let stateService: StateService;
+  let toastService: ToastService;
   let toolsService: ToolsService;
   let logsFacade: LogsFacade;
   let measurementReportService: MeasurementReportService;
@@ -155,13 +155,17 @@ describe('AnnotationEffects', () => {
 
     toolsService = MockService(ToolsService);
 
+    toastService = MockService(ToastService);
+    spyOnAllFunctions(toastService);
+
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
         AnnotationsEffects,
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: ToastService, useValue: toastService },
         { provide: ToolsService, useValue: toolsService },
         { provide: StateService, useValue: stateService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
@@ -610,8 +614,6 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'success');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -620,8 +622,8 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action but not success toast when service result is valid and payload is empty', () => {
@@ -632,8 +634,6 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'success');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -642,8 +642,8 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
@@ -776,8 +776,6 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError('save error'));
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -785,8 +783,8 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError but not dispatch an error toast when the service errors and payload length is 0', () => {
@@ -795,8 +793,6 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError('save error'));
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -804,8 +800,8 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
     });
   });
 
@@ -854,8 +850,6 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.splitSaveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'success');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -864,7 +858,7 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
+      expect(toastService.success).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action but not success toast when service result is valid and payload is empty', () => {
@@ -875,8 +869,6 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.splitSaveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'success');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -885,7 +877,7 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
@@ -1018,8 +1010,6 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.splitSaveAnnotationGroups(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError('save error'));
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -1027,7 +1017,7 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
+      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError but not dispatch an error toast when the service errors and payload length is 0', () => {
@@ -1036,8 +1026,6 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.splitSaveAnnotationGroups(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError('save error'));
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -1045,8 +1033,8 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
     });
   });
 
@@ -1095,8 +1083,6 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.mergeSaveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'success');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -1105,7 +1091,7 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
+      expect(toastService.success).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
     });
 
     it('should call saveAnnotationGroups() and dispatch mergeSaveAnnotationGroupsSuccess action but not success toast when service result is valid and payload is empty', () => {
@@ -1116,8 +1102,6 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.mergeSaveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'success');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -1126,8 +1110,8 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
@@ -1260,8 +1244,6 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.mergeSaveAnnotationGroups(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError('save error'));
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -1269,7 +1251,7 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
+      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError but not dispatch an error toast when the service errors and payload length is 0', () => {
@@ -1278,8 +1260,6 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.mergeSaveAnnotationGroups(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError('save error'));
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -1287,8 +1267,8 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
-      expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
     });
   });
 
@@ -1740,16 +1720,14 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById('successtest') });
       annotationsService = TestBed.inject(AnnotationsService);
       const translocoService = TestBed.inject(TranslocoService);
-      const toastService = TestBed.inject(ToastService);
       const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(of(null));
-      const toastSpy = spyOn(toastService, 'success');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(
         hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdSuccess('successtest') })
       );
-      expect(toastSpy).toHaveBeenCalledWith(
+      expect(toastService.success).toHaveBeenCalledWith(
         translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'),
         'success'
       );
@@ -1758,8 +1736,6 @@ describe('AnnotationEffects', () => {
     it('should call deleteAnnotationGroupById() and dispatch deleteAnnotationGroupByIdError when the service errors', () => {
       actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById('test') });
       annotationsService = TestBed.inject(AnnotationsService);
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
 
       const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(
         throwError('save error')
@@ -1771,25 +1747,23 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith('test');
-      expect(toastSpy).toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalled();
     });
 
     it('should display an error toast message when the service errors', () => {
       actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById('errortest') });
       annotationsService = TestBed.inject(AnnotationsService);
       const translocoService = TestBed.inject(TranslocoService);
-      const toastService = TestBed.inject(ToastService);
       const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(
         throwError('save error')
       );
-      const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(
         hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() })
       );
-      expect(toastSpy).toHaveBeenCalledWith(
+      expect(toastService.error).toHaveBeenCalledWith(
         translocoService.translate('estimateTakeoff.deleteItem.failureDelete'),
         'error'
       );
@@ -1816,8 +1790,6 @@ describe('AnnotationEffects', () => {
     it('should call updateAnnotationsOnScaleChange() and dispatch updateAnnotationScaleFailure when the service errors', () => {
       const mockDrawingId = 'drawing-id';
       const mockMultiplier = 0.5;
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
 
       actions$ = hot('a', { a: AnnotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -1831,7 +1803,7 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.updateAnnotationScaleFailure({ message: null }) })
       );
       expect(serviceSpy).toHaveBeenCalledWith(mockDrawingId, mockMultiplier);
-      expect(toastSpy).toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalled();
     });
   });
 
@@ -2260,8 +2232,6 @@ describe('AnnotationEffects', () => {
       const serviceSpy = spyOn(annotationsService, 'setAnnotationsVisibilityByTakeoffId').and.returnValue(
         throwError('error')
       );
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
       const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
         {
           drawingId: 'drawingId',
@@ -2278,7 +2248,7 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffIdError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedSoftDeleteAnnotations');
+      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedSoftDeleteAnnotations');
     });
   });
 
@@ -2317,8 +2287,6 @@ describe('AnnotationEffects', () => {
       const serviceSpy = spyOn(annotationsService, 'setAnnotationsVisibilityByGroupIds').and.returnValue(
         throwError('error')
       );
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
       const groupIds: string[] = ['groupId1', 'groupId2'];
       const payload = {
         groupIds: groupIds,
@@ -2330,7 +2298,7 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByGroupIdsError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedSoftDeleteAnnotations');
+      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedSoftDeleteAnnotations');
     });
   });
 
@@ -2352,8 +2320,6 @@ describe('AnnotationEffects', () => {
 
     it('should show an error toast and dispatch manuallyAlignDrawingsError action on manuallyAlignDrawings failure', () => {
       const drawingCompareService = TestBed.inject(DrawingCompareService);
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
       const serviceSpy = spyOn(drawingCompareService, 'manuallyAlignDrawings').and.returnValue(
         throwError('Manual align error')
       );
@@ -2366,7 +2332,7 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(<any>[5, 6, 7, 8]);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed');
+      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed');
     });
   });
 
@@ -2389,8 +2355,6 @@ describe('AnnotationEffects', () => {
 
     it('should show an error toast and dispatch an automaticallyAlignDrawingsError action on automaticallyAlignDrawings failure', () => {
       const drawingCompareService = TestBed.inject(DrawingCompareService);
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
       const serviceSpy = spyOn(drawingCompareService, 'automaticallyAlignDrawings').and.returnValue(
         throwError('Automatic align error')
       );
@@ -2404,7 +2368,7 @@ describe('AnnotationEffects', () => {
 
       expect(serviceSpy).toHaveBeenCalledWith('a', 'b', 1, 2, null, 0);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed');
+      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed');
     });
   });
 
@@ -2680,6 +2644,17 @@ describe('AnnotationEffects', () => {
   });
 
   describe('getMeasurementReportData$', () => {
+    let anchorElement: HTMLAnchorElement;
+
+    beforeEach(() => {
+      spyOn(document, 'createElement').and.callFake(() => {
+        anchorElement = {
+          click: jasmine.createSpy('a.click') as any,
+        } as HTMLAnchorElement;
+        return anchorElement;
+      });
+    });
+
     it('should call getMeasurementReportData() and dispatch getMeasurementReportDataSuccess action when service result is valid', () => {
       const estimateName = 'estimateName';
       const measurementReportRequestObject: MeasurementReportRequest = {
@@ -2729,8 +2704,6 @@ describe('AnnotationEffects', () => {
       annotationsService = TestBed.inject(AnnotationsService);
 
       const translocoService = TestBed.inject(TranslocoService);
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'success');
 
       measurementReportService = TestBed.inject(MeasurementReportService);
       spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(of(<Blob>fakeBlob));
@@ -2740,7 +2713,7 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
         hot('a', { a: AnnotationsActions.getMeasurementReportDataSuccess(expectedFilename) })
       );
-      expect(toastSpy).toHaveBeenCalledWith(
+      expect(toastService.success).toHaveBeenCalledWith(
         translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
         'success'
       );
@@ -2759,8 +2732,6 @@ describe('AnnotationEffects', () => {
 
       annotationsService = TestBed.inject(AnnotationsService);
       const translocoService = TestBed.inject(TranslocoService);
-      const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, 'error');
 
       measurementReportService = TestBed.inject(MeasurementReportService);
       const getMeasurementReportDataSpy = spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(
@@ -2772,8 +2743,7 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.getMeasurementReportDataError() })
       );
       expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(measurementReportRequestObject);
-      expect(toastSpy).toHaveBeenCalled();
-      expect(toastSpy).toHaveBeenCalledWith(
+      expect(toastService.error).toHaveBeenCalledWith(
         translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
       );
     });

@@ -6,6 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { DrawingViewerStore } from '../../containers/drawing-viewer/store/drawing-viewer.component.store';
 
 @Component({
   selector: 'mep-drawings-list-panel',
@@ -33,7 +34,12 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnC
     2: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete'),
   };
 
-  constructor(private stateService: StateService, private router: Router, private translocoService: TranslocoService) {
+  constructor(
+    private drawingViewerStore: DrawingViewerStore,
+    private stateService: StateService,
+    private router: Router,
+    private translocoService: TranslocoService
+  ) {
     combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$])
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -59,7 +65,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnC
         this.scrollToActiveDrawing();
       });
   }
-  
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.activeDrawing) {
       this.scrollToActiveDrawing();
@@ -94,11 +100,12 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnC
   }
 
   setActiveDrawing(drawingId: string) {
-    if (this.detachedMode) {
+    if (this.activeDrawing?.id === drawingId) {
       return;
     }
 
-    if (this.activeDrawing?.id === drawingId) {
+    if (this.detachedMode) {
+      this.drawingViewerStore.updateSelectedDrawing(drawingId);
       return;
     }
 

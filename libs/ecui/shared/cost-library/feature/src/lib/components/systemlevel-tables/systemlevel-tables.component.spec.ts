@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsTypeDto, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Router, ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -185,7 +185,7 @@ describe('SystemlevelTablesComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({}),
         RouterTestingModule.withRoutes([
           { path: 'libraries/wbs/wbsType', component: WbsComponent }

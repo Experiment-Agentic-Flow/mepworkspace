@@ -5,15 +5,13 @@ import { readFirst } from '@nrwl/angular/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 
-import { NxModule } from '@nrwl/angular';
-
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
 
 import * as AssembliesActions from './assemblies.actions';
 import { ASSEMBLIES_FEATURE_KEY, AssembliesState, initialAssembliesState, reducer } from './assemblies.reducer';
 import { HttpClientModule } from '@angular/common/http';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '../../config/cost-library.config';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AssemblyDto } from '../../models/assembly';
@@ -75,7 +73,6 @@ describe('AssembliesFacade', () => {
       @NgModule({
         imports: [
           HttpClientModule,
-          NxModule.forRoot(),
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           CustomFeatureModule

@@ -1,32 +1,28 @@
 import { Injectable } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import {
-  CanvasSettings,
-  defaultData,
-  KeyboardShortcuts,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -46,18 +42,14 @@ export class SharedAnnotationStateService extends StateService {
   enableAddersElevation$: Observable<boolean>;
   enableUnlinkedFeature$: Observable<boolean>;
   featureAnnotationProperties$: Observable<boolean>;
-  featureLayers$: Observable<boolean>;
-  featureStyles$: Observable<boolean>;
   featureSaveOverlays$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
   selectedOrDefaultStyle$: Observable<CanvasStyle>;
-  enableLayers$: Observable<boolean>;
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
-  keyboardShortcuts$: Observable<KeyboardShortcuts>;
   isDrawingsLoaded$: Observable<boolean>;
   selectedSubJob$: Observable<SubJob>;
   enableDetachedWindows$: Observable<boolean>;
@@ -65,6 +57,7 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$ = of(false);
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
+  drawingOverlays$: Observable<DrawingOverlay[]>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -141,15 +134,7 @@ export class SharedAnnotationStateService extends StateService {
     this.featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties)
     );
-    this.featureLayers$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
-    );
-    this.featureStyles$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
-    );
-    this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_SaveOverlays || environmentFeatures.styles)
-    );
+    this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
     this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
       map(([layer, styleId]) => {
         if (layer?.metadata?.styleReferenceId) {
@@ -163,18 +148,16 @@ export class SharedAnnotationStateService extends StateService {
       map((userSettings) => userSettings?.canvasSettings ?? (defaultData.canvasSettings as CanvasSettings))
     );
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
-    this.enableLayers$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
 
     this.selectedOrDefaultStyle$ = combineLatest([
-      this.enableLayers$,
       this.stylesFacade.activeStyle$,
       this.layersFacade.activeLayerId$,
     ]).pipe(
-      map(([layersEnabled, style, layerId]) => {
+      map(([style, layerId]) => {
         const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
         return {
           ...canvasStyle,
-          layerId: layersEnabled ? layerId : 'default',
+          layerId,
         };
       })
     );
@@ -186,9 +169,6 @@ export class SharedAnnotationStateService extends StateService {
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
     );
-    this.keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-      map((usersettings) => usersettings?.keyboardShortcuts as KeyboardShortcuts)
-    );
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
     this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
 
@@ -198,6 +178,9 @@ export class SharedAnnotationStateService extends StateService {
     this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
+
+    this.drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
+
     //end of constructor
   }
 
@@ -238,11 +221,23 @@ export class SharedAnnotationStateService extends StateService {
     this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
   }
 
-  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number){
+  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
   }
 
   setDrawingsListFilterText(filteredText: string) {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
+  }
+
+  saveDrawingOverlay(overlay: DrawingOverlay) {
+    this.drawingsFacade.saveDrawingOverlay(overlay);
+  }
+
+  getDrawingOverlays(estimateId: string) {
+    this.drawingsFacade.getDrawingOverlays(estimateId);
+  }
+
+  deleteDrawingOverlay(drawingOverlayId: string) {
+    this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
   }
 }

@@ -1,7 +1,7 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, Legend } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -42,6 +42,9 @@ import {
   SortDrawings,
   DownloadDrawingWithAnnotations,
   SetDrawingsListFilterText,
+  SaveDrawingOverlay,
+  GetDrawingOverlays,
+  DeleteDrawingOverlay,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -671,5 +674,44 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new SetDrawingsListFilterText('text'));
     })
-  })
+  });
+
+  describe('saveDrawingOverlay', ()=>{
+    it('should dispatch SaveDrawingOverlay action',()=>{
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const mockOverlay = { name: "Test "} as DrawingOverlay;
+
+      subject.saveDrawingOverlay(mockOverlay);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveDrawingOverlay({ name: "Test "} as DrawingOverlay));
+    })
+  });
+
+  describe('getDrawingOverlays', ()=>{
+    it('should dispatch GetDrawingOverlays action',()=>{
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const mockid = 'test-id';
+
+      subject.getDrawingOverlays(mockid);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new GetDrawingOverlays(mockid));
+    })
+  });
+
+  describe('deleteDrawingOverlay', ()=>{
+    it('should dispatch deleteDrawingOverlay action',()=>{
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const mockid = 'test-id';
+
+      subject.deleteDrawingOverlay(mockid);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawingOverlay(mockid));
+    })
+  });
 });

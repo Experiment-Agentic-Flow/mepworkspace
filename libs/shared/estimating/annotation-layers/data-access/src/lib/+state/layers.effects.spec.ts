@@ -2,7 +2,6 @@ import { TestBed, fakeAsync } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { LayersEffects } from './layers.effects';
 import * as LayersActions from './layers.actions';
@@ -52,7 +51,7 @@ describe('LayersEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot()],
+      imports: [],
       providers: [
         LayersEffects,
         { provide: LayersStateService, useFactory: () => stateService },

@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -22,6 +22,7 @@ export const environment: IEnvironment = {
   copyJobOrchestratorURI: 'https://services.trimbleplatform.com/copyjoborchestrators',
 
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
+  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
   estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
@@ -65,10 +66,8 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: true,
     lengthTool: true,
-    styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false,
     autoCountTool: false,
     areaTool: true,
     mergeSplit: true,
@@ -88,6 +87,8 @@ export const environment: IEnvironment = {
     detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
+    showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.On
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',

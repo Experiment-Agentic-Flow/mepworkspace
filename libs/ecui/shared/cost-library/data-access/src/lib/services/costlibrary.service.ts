@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CostLibraryDto, CostLibraryCreateDto } from '../models/dto/costlibraries/costlibrary';
-import { CrudService } from '@hcworkspace/ecui/twine-persist';
+import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { ItemDto } from '../models/dto/costlibraries/item';
 import { CostLibraryConfig } from '../config/cost-library.config';
 import { LibraryDataDto } from '../models/dto/costlibraries/librarydata';
@@ -13,7 +13,7 @@ import { AssemblyDto } from '../models/assembly';
 })
 export class CostLibraryService extends CrudService {
   constructor(http: HttpClient, @Inject(CostLibraryConfig) public env: CostLibraryConfig) {
-    // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
+    // It's defined in apps\ecui\src\environments\environment.ts, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     super(env.costLibraryURI, 'libraries', http);
   }
 

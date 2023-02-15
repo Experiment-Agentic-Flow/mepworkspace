@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { ModuleWithProviders, NgModule } from '@angular/core';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
@@ -34,7 +33,6 @@ import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { BreadcrumbEstimatesRoutingResolverService } from './services/breadcrumb-estimates-resolver.service';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 
 @NgModule({
@@ -57,7 +55,7 @@ import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platfor
     SharedLegacyUtilsCommonModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     NgSelectModule,
     DxDateBoxModule,
     SharedLegacyUiModule,
@@ -66,11 +64,10 @@ import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platfor
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepDialogModule,
     SharedPlatformProjectsFeatureModule,
-    FlexLayoutModule,
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
   exports: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
-  providers: [EstimatesResolverService, UserResolverService, BreadcrumbEstimatesRoutingResolverService, EstimatesProjectGuard],
+  providers: [EstimatesResolverService, UserResolverService, EstimatesProjectGuard],
 })
 export class HcuiEstimatesFeatureModule {
   public static overrideTranslations(translations: any): ModuleWithProviders<HcuiEstimatesFeatureModule> {

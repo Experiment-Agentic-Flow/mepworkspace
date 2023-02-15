@@ -141,20 +141,22 @@ export class ProfileComponent implements OnInit {
 
   public async profileSave() {
     if(!this.isDirty()){
-      this.closeEvent.emit();
+      this.close();
       return;
     }
+    const jobTitle = this.profileForm.value.jobTitle === ''? null : this.profileForm.value.jobTitle;
+    const phoneNumber = this.profileForm.value.phoneNumber === ''? null : this.profileForm.value.phoneNumber;
     const userObj = new UserInformationWrapper();
     userObj.data = [];
-    userObj.data.push(new UserInformationModel(this.profileForm.value.jobTitle, this.profileForm.value.phoneNumber));
-    this.user.jobTitle = this.profileForm.value.jobTitle;
-    this.user.phoneNumber = this.profileForm.value.phoneNumber;
+    userObj.data.push(new UserInformationModel(jobTitle, phoneNumber));
+    this.user.jobTitle = jobTitle;
+    this.user.phoneNumber = phoneNumber;
     this.busyMessage = 'Updating Profile';
     this.userService.updateUserInformation(userObj).subscribe(
       () => {
-        this.user.jobTitle = this.profileForm.value.jobTitle;
-        this.user.phoneNumber = this.profileForm.value.phoneNumber;
-        this.closeEvent.emit();
+        this.user.jobTitle = jobTitle;
+        this.user.phoneNumber = phoneNumber;
+        this.close();
       }
     );
   }

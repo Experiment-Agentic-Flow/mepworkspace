@@ -3,7 +3,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsTypeDto, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
@@ -47,12 +47,7 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
   @ViewChild('wbsTypeCantDeleteModal') wbsTypeCantDeleteModal: BsSimpleModalComponent;
   @ViewChild('wbsTypeCantChangeOnlineModal') wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
   @Output() wbsTypeDeleted = new EventEmitter<{ showLoader: boolean }>();
-  /*
-  nomenclature = {
-    title: 'SYSTEM-LEVEL TABLES',
-    systemWbses: null
-  };
-  */
+
   //@Input() NomenTitle: string;
   menuItems: DropdownItem[] = [];
   wbsType: WbsTypeDto;

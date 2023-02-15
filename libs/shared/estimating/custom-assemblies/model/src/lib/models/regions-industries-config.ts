@@ -1,4 +1,5 @@
+import { RegionIndustries } from "./region-industries";
+
 export interface RegionsIndustriesConfig {
-  regions: string [];
-  industries: string [];
+  regionsIndustries: RegionIndustries [];
 }

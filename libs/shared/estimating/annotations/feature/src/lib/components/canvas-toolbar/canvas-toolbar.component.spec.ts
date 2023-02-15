@@ -75,7 +75,7 @@ describe('CanvasToolbarComponent', () => {
       isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,
       pointText$: EMPTY,
-      takeoffEditingDisabled$: EMPTY,
+      takeoffEditingDisabled$: of(false),
       drawingCompareMode$: EMPTY,
     });
     spyOnAllFunctions(activeCanvasService);
@@ -99,7 +99,7 @@ describe('CanvasToolbarComponent', () => {
     });
 
     stateService = MockService(StateService, {
-      featureLayers$: EMPTY,
+      featureSaveOverlays$: of(false),
       selectedDrawing$: of(drawing),
       setActiveLayer: jasmine.createSpy('stateService.setActiveLayer'),
       setActiveStyle: jasmine.createSpy('stateService.setActiveStyle'),
@@ -147,7 +147,7 @@ describe('CanvasToolbarComponent', () => {
   });
 
   it('should initialize tools', () => {
-    expect(component.workspaceTools).toEqual([{ id: 'workspace-tool' } as CanvasCommand]);
+    expect(component.workspaceTools).toEqual([{ id: 'workspace-tool', enabled: true } as CanvasCommand]);
     expect(component.takeoffTools).toEqual([{ id: 'takeoff-tool' } as CanvasCommand]);
     expect(component.nonTakeoffTools).toEqual([{ id: 'non-takeoff-tool' } as CanvasCommand]);
     expect(component.modeTools).toEqual([{ id: 'mode-tool' } as CanvasCommand]);
@@ -237,22 +237,6 @@ describe('CanvasToolbarComponent', () => {
     fixture.detectChanges();
 
     expect(layerSelectorComponent.openLayerSelector).toHaveBeenCalledTimes(1);
-  });
-
-  describe('featureLayers$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.featureLayers$ = of(value);
-        const results = [];
-        const fixture = TestBed.createComponent(CanvasToolbarComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.enableLayersFeature$.subscribe((res) => results.push(res));
-        expect(results[0]).toEqual(value);
-      })
-    );
   });
 
   describe('setActiveLayerAndStyle', () => {

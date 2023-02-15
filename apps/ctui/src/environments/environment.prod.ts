@@ -1,7 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -17,6 +17,7 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CRAFTTABLE', licenseType: LicenseType.EmsNamed}],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
+  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   logRocketKey: 'nrtgow/crafttableprod',
@@ -24,7 +25,12 @@ export const environment: IEnvironment = {
   production: true,
   redirectUrl: 'https://workbench-na.trimble.com/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  regionsIndustriesConfig:  <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] },
+  regionsIndustriesConfig: <RegionsIndustriesConfig>{
+    regionsIndustries: [
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+    ],
+  },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
@@ -32,4 +38,8 @@ export const environment: IEnvironment = {
   type: 'prod',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz/discovery/v3',
+  features: {
+    showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.On
+  }
 };

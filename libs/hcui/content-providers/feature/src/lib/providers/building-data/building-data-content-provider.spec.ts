@@ -5,7 +5,7 @@ import { scopeName } from '../../transloco.scope';
 import {
   BuildingDataSearchAdapter,
   BuildingDataSearchService,
-} from '@hcworkspace/hcui/content-providers/building-data/data-access';
+} from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { BuildingDataContentProvider } from './building-data-content-provider';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';

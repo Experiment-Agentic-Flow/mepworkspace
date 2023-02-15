@@ -26,7 +26,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     HangersDataAccessModule.forRoot(),
     TranslocoModule,
     TranslocoRootModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
   ],
   providers: [
     { provide: 'calculationApiURL', useValue: environment.apiUrl }

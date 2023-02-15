@@ -9,7 +9,7 @@ export class DistributorIntegrationService {
   private distributorIntegrationURI: string;
 
   constructor(@Inject(DistributorIntegrationConfig) config, private httpClient: HttpClient) {
-    this.distributorIntegrationURI = config.distributorIntegrationURI + '/v3';
+    this.distributorIntegrationURI = config.distributorIntegrationURI;
   }
 
   getErpRegistrations(distributorId: string, queryType: string) {

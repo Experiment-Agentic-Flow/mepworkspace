@@ -1,0 +1,18 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import {
+  MANAGE_CONTRACTORS_FEATURE_KEY,
+  ManageContractorsState,
+} from './manage-contractors.reducer';
+
+// Lookup the 'ManageContractors' feature state managed by NgRx
+export const getManageContractorsState = createFeatureSelector<ManageContractorsState>(MANAGE_CONTRACTORS_FEATURE_KEY);
+
+export const isAssignPopupVisible = createSelector(getManageContractorsState, (state) => state.assignPopupVisible);
+
+export const getAssignPopupData = createSelector(getManageContractorsState, (state) => state.assignPopupData);
+
+export const getRelationShipData = createSelector(getManageContractorsState, (state) => state.editRelationShipData);
+
+export const isUploadPopupVisible = createSelector(getManageContractorsState, (state) => state.uploadPopupVisible);
+
+export const isEditPopupVisible = createSelector(getManageContractorsState, (state) => state.editPopupVisible);

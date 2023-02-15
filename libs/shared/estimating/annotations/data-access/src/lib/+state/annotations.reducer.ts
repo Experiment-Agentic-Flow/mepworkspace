@@ -1,5 +1,5 @@
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -24,6 +24,9 @@ import {
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
   deleteLinkedViewAnnotationsSuccess,
+  getMeasurementReportData,
+  getMeasurementReportDataError,
+  getMeasurementReportDataSuccess,
   loadDrawingAnnotationsSuccess,
   manuallyAlignDrawingsError,
   manuallyAlignDrawingsSuccess,
@@ -51,13 +54,10 @@ import {
   updateAnnotationScale,
   updateAnnotationScaleFailure,
   updateAnnotationScaleSuccess,
+  updateCurrentAdderOrElevationValue,
   updateCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
-  getMeasurementReportData,
-  getMeasurementReportDataSuccess,
-  getMeasurementReportDataError,
-  updateCurrentAdderOrElevationValue,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -165,22 +165,23 @@ export function annotationsReducer(
     }
 
     case saveNonTakeoffAnnotationsSuccess.type: {
-      const newState = { ...state };
-      const oldIndex = newState.annotationGroups.findIndex((a) => a.id === action.payload.id);
+      const annotationGroups = [...state.annotationGroups];
+      const oldIndex = annotationGroups.findIndex((a) => a.id === action.payload.id);
       const replacedAnnotationGroups: AnnotationGroup[] = [];
       if (oldIndex > -1) {
-        const replaced = newState.annotationGroups.splice(oldIndex, 1);
+        const replaced = annotationGroups.splice(oldIndex, 1);
         replacedAnnotationGroups.push(replaced[0]);
       }
-      updateMultiPageGroups(newState.annotationGroups, action.payload);
+      updateMultiPageGroups(annotationGroups, action.payload);
       state = {
-        ...newState,
-        annotationGroups: [...newState.annotationGroups, action.payload],
+        ...state,
+        annotationGroups: [...annotationGroups, action.payload],
         annotationsSaved: buildAnnotationsSaved([action.payload.id], replacedAnnotationGroups),
         currentAnnotation: null,
       };
       break;
     }
+
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:
     case mergeSaveAnnotationGroupsSuccess.type: {
@@ -681,7 +682,10 @@ export function annotationsReducer(
   return state;
 }
 
-function buildAnnotationsSaved(groupIds: string[], replacedAnnotationGroups: AnnotationGroup[]): AnnotationsState['annotationsSaved'] {
+function buildAnnotationsSaved(
+  groupIds: string[],
+  replacedAnnotationGroups: AnnotationGroup[]
+): AnnotationsState['annotationsSaved'] {
   return {
     annotationGroupIds: groupIds,
     replacedAnnotationGroups,
@@ -695,8 +699,10 @@ function updateMultiPageGroups(annotationGroups: AnnotationGroup[], currentAnnot
       .filter((annotationGroup) => annotationGroup.multiPageId === currentAnnotationGroup.multiPageId)
       .map((annotationGroup) => cloneDeep(annotationGroup));
 
-    const drawingCounts = currentAnnotationGroup.annotations.find((annotation) => annotation.multiDrawingLink)
-      .multiDrawingLink.allCounts;
+    const drawingCounts = currentAnnotationGroup.annotations.find(
+      (annotation: Annotation) => annotation.multiDrawingLink
+    )?.multiDrawingLink.allCounts;
+
     multiPageAnnotationGroups.forEach((annotationGroup) => {
       //update drawingCounts
       const connectionPoints = annotationGroup.annotations.filter((annotation) => annotation.multiDrawingLink);

@@ -5,12 +5,12 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { BuildingDataSearchService } from '@hcworkspace/hcui/content-providers/building-data/data-access';
+import { BuildingDataSearchService } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
@@ -43,11 +43,11 @@ describe('EstimatesStateService', () => {
     };
 
     const projectsFacadeStub: ProjectsFacade = <any>{
-      selectedProjectId$: of("123456"),
+      selectedProjectId$: of('123456'),
       get selectedProject$() {
-        return EMPTY
+        return EMPTY;
       },
-      selectProject(){}
+      selectProject() {},
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
