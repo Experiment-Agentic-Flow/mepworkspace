@@ -1,5 +1,5 @@
 import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
-import * as ManageContractorsActions from './manage-contractors.actions'; 
+import * as ManageContractorsActions from './manage-contractors.actions';
 import { ManageContractorsState, manageContractorsReducer } from './manage-contractors.reducer';
 
 describe('ManageContractors Reducer', () => {

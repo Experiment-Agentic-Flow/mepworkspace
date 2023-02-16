@@ -21,6 +21,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { AssignPointOfContactComponent } from './components/assign-point-of-contact/assign-point-of-contact.component';
 import { DxTagBoxModule } from 'devextreme-angular/ui/tag-box';
 import { PointOfContactListComponent } from './components/point-of-contact-list/point-of-contact-list.component';
+import { UploadPriceFileComponent } from './components/upload-price-file/upload-price-file.component';
 import { EditRelationshipComponent } from './components/edit-relationship/edit-relationship.component';
 import { UploadPriceFileComponent } from './components/upload-price-file/upload-price-file.component';
 
