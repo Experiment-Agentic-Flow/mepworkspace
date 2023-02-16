@@ -141,6 +141,18 @@
       }
     }
   }
+  .disable-upload {
+    pointer-events: none;
+    opacity: 0.2;
+  }
+
+  .file-name {
+    margin-bottom: 20px;
+  }
+
+  .ghost-button {
+    width: 100%;
+  }
 }
 
 ::ng-deep .price-column-dropdown.ng-dropdown-panel:not(.ignore-overrides) {
@@ -189,5 +201,35 @@
   &-thumb {
     background-color: $col_gray_4;
     outline: 1px solid $col_gray_9;
+  }
+}
+
+::ng-deep .complete .dx-progressbar-range {
+  background-color: green;
+}
+
+.new-price-popup-wrapper {
+  .fx-flex-80 {
+    @include fx-flex-width(80%);
+  }
+
+  .margin-right-10 {
+    margin-right: 10px;
+  }
+
+  .details-wrapper {
+    margin-bottom: 12px;
+  }
+
+  .data-detail-label {
+    margin-bottom: 0;
+    font-size: $font-size-14;
+    font-family: $sans-serif;
+  }
+
+  .data-detail-value {
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+    font-family: $sans-serif;
   }
 }
