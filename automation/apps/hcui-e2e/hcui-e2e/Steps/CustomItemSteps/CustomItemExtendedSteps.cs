@@ -73,7 +73,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the custom item values are updated in custom items page grid")]
     public void ThenTheCustomItemValuesAreUpdatedInCustomItemsPageGrid()
     {
-      _customItemHelper.AssertionHelperForCustomItemGrid(_scenarioRegionIndustry, _editCustomItem, 0);
+      _customItemHelper.CheckCustomItemInCustomItemGrid(_scenarioRegionIndustry, _editCustomItem, 0);
     }
 
     [Then(@"the custom item values are updated in audit trail page grid")]
@@ -81,7 +81,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailHelper.AssertionHelperForAuditTrailGrid(_scenarioRegionIndustry, _editCustomItem, 0);
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _editCustomItem, 0);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -110,7 +110,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _auditTrailPage.ClickCustomItemsLink();
       _customItemPage.WaitForTinyBlueSpinnerToBeInvisible();
       _customItemPage.WaitForCatalogNumberHeaderToBeVisible();
-      Assert.Equal(0, _customItemPage.ReturnNoOfRowsInGrid());
+       Assert.Equal(0, _customItemPage.ReturnNoOfRowsInGrid());
       _projectHelper.DeleteAllProjects();
     }
 
@@ -125,10 +125,10 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      Assert.Equal(2, _auditTrailPage.ReturnNoOfRowsInGrid());
-      _auditTrailHelper.AssertionHelperForAuditTrailGrid(_scenarioRegionIndustry, _reTakeoffCustomItem, 0);
-      _auditTrailHelper.AssertionHelperForAuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 1);
-      _projectHelper.DeleteAllProjects();
+       Assert.Equal(2, _auditTrailPage.ReturnNoOfRowsInGrid());
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _reTakeoffCustomItem, 0);
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 1);
+      //_projectHelper.DeleteAllProjects();
     }
   }
 }

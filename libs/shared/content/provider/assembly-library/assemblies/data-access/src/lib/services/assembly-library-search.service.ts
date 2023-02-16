@@ -1,13 +1,14 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
-import { LengthCountAssemblyDetail, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-import { map, switchMap, take } from 'rxjs/operators';
-import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
+import { LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { Observable } from 'rxjs';
+import { map, switchMap, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
+import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
 @Injectable({
   providedIn: 'root',
 })
@@ -85,7 +86,7 @@ export class AssemblyLibrarySearchService {
           map((items) => {
             const assemblyComponents = assembly.components.map((component) =>
               this.mapItemDetailsToAssemblyComponent(
-                items.find((x) => x.id === component.componentId),
+                items.find((x) => x.componentId === component.componentId),
                 component
               )
             );
@@ -98,42 +99,43 @@ export class AssemblyLibrarySearchService {
     );
   }
 
-  mapItemDetailsToAssemblyComponent(itemDetails: DiscoveryItemViewModel, assemblyComponentSummary) {
+  mapItemDetailsToAssemblyComponent(itemDetails: DiscoveryItemResponse, assemblyComponentSummary) {
     if (!itemDetails) {
       throw new Error('item details not found');
     }
+    const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(itemDetails);
 
     let mappedData = <LengthCountAssemblyComponent>{};
 
-    mappedData.componentId = itemDetails.id;
-    mappedData.componentName = itemDetails.size;
+    mappedData.componentId = itemDetails.componentId;
+    mappedData.componentName = discoveryItemMapper.componentSize(itemDetails);
     //As all assemblies in Assembly library are count, this needs to be count, regardless of it the component measure type is length
     //This is to stop being unable to commit takeoff
     mappedData.calculationType = 'Count';
     mappedData.quantity = assemblyComponentSummary.quantity;
     mappedData.frequency = assemblyComponentSummary.frequency;
-    mappedData.catalogNumber = itemDetails.usCatalogueNumber;
-    mappedData.productName = itemDetails.longDescription;
+    mappedData.catalogNumber = itemDetails.references.catalogNumber;
+    mappedData.productName = itemDetails.product.description;
     mappedData.componentGroup = itemDetails.componentGroup;
-    mappedData.productClass = itemDetails.itemType;
-    mappedData.productType = itemDetails.productType;
-    mappedData.productLine = itemDetails.productLine;
-    mappedData.material = itemDetails.materialName;
-    mappedData.manufacturerName = itemDetails.manufacturerName;
+    mappedData.productClass = itemDetails.product.class;
+    mappedData.productType = itemDetails.product.type;
+    mappedData.productLine = itemDetails.product.line;
+    mappedData.material = itemDetails.attributes.material;
+    mappedData.manufacturerName = itemDetails.product.manufacturerName;
 
     mappedData.pricing = <any>{
       provider: 'traser',
-      list: Number(itemDetails.netPrice),
-      uom: itemDetails.pricePerUnit,
-      uomQuantity: Number(itemDetails.priceQuantity),
-      currency: itemDetails.currency,
+      list: Number(priceLaborDetail.unitPrice),
+      uom: priceLaborDetail.priceUnit,
+      uomQuantity: Number(priceLaborDetail.priceQuantity),
+      currency: priceLaborDetail.currency,
     };
 
     mappedData.labor = <any>{
       provider: 'accubid',
-      value: Number(itemDetails.trimbleLabor),
-      uom: itemDetails.laborUnit,
-      uomQuantity: Number(itemDetails.laborQuantity),
+      value: Number(priceLaborDetail.laborHours),
+      uom: priceLaborDetail.laborUnit,
+      uomQuantity: Number(priceLaborDetail.laborQuantity),
     };
 
     return mappedData;
