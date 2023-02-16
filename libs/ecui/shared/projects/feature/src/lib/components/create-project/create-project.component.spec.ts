@@ -741,4 +741,10 @@ describe('CreateProjectComponent', () => {
     expect(component.creating).toBeFalsy();
     expect(navigateSpy).toHaveBeenCalledWith([`/projects`]);
   }));
+
+  it('should validate project duration on minus click', () => {
+    component.clickMinusEvent();
+    expect(component.durationLogic.errorCode).toBe('');
+    expect(component.durationLogic.validatorKey()).toBeFalsy();
+  });
 });
