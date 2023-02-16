@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

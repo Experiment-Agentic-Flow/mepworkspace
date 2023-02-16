@@ -172,6 +172,17 @@ describe('Assemblies Selectors', () => {
     });
   });
 
+  describe('isRootFoldersLoaded', () => {
+    [true, false].forEach((value) => {
+      it('should get the status for root folders', () => {
+        storeState.assemblies.isRootFoldersLoaded = value;
+
+        const result = assembliesQuery.getRootFoldersLoaded(storeState);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+  
   describe('getAllAssemblies()', () => {
     it("should return the initial 'assemblies' array", () => {
       const expectedAssemblies = [];

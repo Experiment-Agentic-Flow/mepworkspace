@@ -1,14 +1,8 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import {
-  DrawingsFacade,
-  NextDrawing,
-  NextDrawingSuccess,
-  PreviousDrawing,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
@@ -93,10 +87,17 @@ import {
   SaveDrawingOverlayError,
   GetDrawingOverlays,
   GetDrawingOverlaysError,
+  DeleteDrawingOverlay,
+  DeleteDrawingOverlaySuccess,
+  PreviousDrawing,
+  NextDrawing,
+  NextDrawingSuccess,
+  DeleteDrawingOverlayError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { ExportService } from '../services/export.service';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingsFacade } from './drawings.facade';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -176,7 +177,12 @@ describe('DrawingsEffects', () => {
     );
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [
+        HttpClientTestingModule, 
+        StoreModule.forRoot({}), 
+        EffectsModule.forRoot([]),
+        TranslocoTestingModule
+      ],
       providers: [
         DrawingsEffects,
         { provide: DrawingsService, useFactory: () => drawingsService },
@@ -184,10 +190,10 @@ describe('DrawingsEffects', () => {
         { provide: ExportService, useFactory: () => exportService },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
         { provide: TrimbleNotificationsService, useFactory: () => trimbleNotificationsService },
         { provide: StateService, useFactory: () => stateService },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockStore(),
         provideMockActions(() => actions$),
         { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub },
@@ -746,7 +752,7 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', '1') }));
-      expect(toastSpy).toHaveBeenCalledWith('drawings.editDrawingScalenew scale');
+      expect(toastSpy).toHaveBeenCalledWith('en.drawings.editDrawingScalenew scale');
     });
   });
 
@@ -1564,4 +1570,40 @@ describe('DrawingsEffects', () => {
       );
     });
   });
+
+  describe('deleteDrawingOverlay$', () => {
+    it('should call the service to delete the drawing overlay and emit a DeleteDrawingOverlaySuccess action on success and show a success toast', () => {
+      actions$ = hot('a', { a: new DeleteDrawingOverlay('drawing-overlay-id') });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'deleteDrawingOverlay').and.returnValue(cold('a|', {}));
+      const toastServiceStub = TestBed.inject(ToastService);
+      spyOn(toastServiceStub, 'success').and.callThrough();
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.deleteDrawingOverlay$).toBeObservable(hot('a', {a: new DeleteDrawingOverlaySuccess('drawing-overlay-id')}));
+
+      expect(toastServiceStub.success).toHaveBeenCalledWith('en.drawings.deleteDrawingOverlaySuccess');
+      expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
+    });
+
+   
+
+    it('should emit a DeleteDrawingOverlayError action on failure and show an error toast', () => {
+      actions$ = hot('a', { a: new DeleteDrawingOverlay('drawing-overlay-id') });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'deleteDrawingOverlay').and.returnValue(throwError('error'));
+      const toastServiceStub = TestBed.inject(ToastService);
+      spyOn(toastServiceStub, 'error').and.callThrough();
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.deleteDrawingOverlay$).toBeObservable(hot('a', {a: new DeleteDrawingOverlayError('error')}));
+
+      expect(toastServiceStub.error).toHaveBeenCalledWith('en.drawings.deleteDrawingOverlayError');
+      expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
+    });
+  });
+
+
 });

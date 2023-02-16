@@ -37,12 +37,10 @@ export class OrderDetailsComponent implements OnInit {
   enableERPValidation = false;
 
   private unsubscribe$ = new Subject();
+  sameAddressIsCheck: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
-  }
-  get sameAddressControl() {
-    return this.orderForm?.get('sameAddress');
   }
   get contactEmailsControl() {
     return this.orderForm?.get('contactEmails');
@@ -75,6 +73,7 @@ export class OrderDetailsComponent implements OnInit {
   isSubmitted = false;
   isSyncSubmitted = false;
   isSendToERPEnabled$: Observable<boolean>;
+  isDigitalOrdersEnabled$: Observable<boolean>;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -86,6 +85,7 @@ export class OrderDetailsComponent implements OnInit {
     private domSanitzer: DomSanitizer,
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
+    this.isDigitalOrdersEnabled$ = this.stateService.isDigitalOrdersEnabled$;
 
     this.matIconRegistry.addSvgIcon(
       'delivery-details',
@@ -236,6 +236,10 @@ export class OrderDetailsComponent implements OnInit {
     return orderStatus.translation;
   }
 
+  onSameAddressCheckChange(event: { value: boolean }) {
+    this.sameAddressIsCheck.emit(event.value);
+ }
+
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
@@ -258,8 +262,7 @@ export class OrderDetailsComponent implements OnInit {
       glCode: [null, [ERPFieldRequiredValidator]],
       vendorCode: [null, [ERPFieldRequiredValidator]],
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
-      internalNotes: null,
-      sameAddress: false
+      internalNotes: null
     });
 
     this.orderForm.valueChanges
