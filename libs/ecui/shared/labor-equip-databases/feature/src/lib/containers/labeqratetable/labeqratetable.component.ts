@@ -1090,13 +1090,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     item = new PanelToolbarItem();
     item.name = PtbItemNames.BaseRates;
     item.caption = "Base Rates";
-    item.icon = "sum";
+    item.icon = "base-rate.svg";
+    item.isSvgIcon = true;
     items.push(item);
 
     item = new PanelToolbarItem();
     item.name = PtbItemNames.UserRates;
     item.caption = "User Rates";
-    item.icon = "takeoff-calculator.svg";
+    item.icon = "custom-rate.svg";
     item.isSvgIcon = true;
     items.push(item);
 
