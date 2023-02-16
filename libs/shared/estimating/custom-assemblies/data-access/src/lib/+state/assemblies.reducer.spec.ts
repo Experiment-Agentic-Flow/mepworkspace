@@ -1039,15 +1039,17 @@ describe('Assemblies Reducer', () => {
   describe('loadAssemblies', () => {
     it('should set assembliesLoaded to false', () => {
       initialState.assembliesLoaded = true;
+      const state = Object.freeze({ ...initialState });
       const loadassembliesAction = AssembliesActions.loadAssemblies({folderId: '123'});
 
-      const newState = reducer(initialState, loadassembliesAction);
-      expect(newState).toEqual({ ...initialState, assembliesLoaded: false });
+      const newState = reducer(state, loadassembliesAction);
+      expect(newState).toEqual({ ...state, assembliesLoaded: false });
     });
   });
 
   describe('loadAssembliesSuccess', () => {
     it('should set assemblies received from action', () => {
+      const state = Object.freeze({ ...initialState });
       const expectedAssemblies = [
         { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
         { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
@@ -1056,18 +1058,19 @@ describe('Assemblies Reducer', () => {
         assemblies: expectedAssemblies,
       });
 
-      const newState = reducer(initialState, loadassembliesAction);
-      expect(newState).toEqual({ ...initialState, assemblies: expectedAssemblies, assembliesLoaded: true });
+      const newState = reducer(state, loadassembliesAction);
+      expect(newState).toEqual({ ...state, assemblies: expectedAssemblies, assembliesLoaded: true });
     });
 
     it('should set assembliesLoaded to true', () => {
+      const state = Object.freeze({ ...initialState });
       const expectedAssemblies = [];
       const loadassembliesAction = AssembliesActions.loadAssembliesSuccess({
         assemblies: expectedAssemblies,
       });
 
-      const newState = reducer(initialState, loadassembliesAction);
-      expect(newState).toEqual({ ...initialState, assemblies: expectedAssemblies, assembliesLoaded: true });
+      const newState = reducer(state, loadassembliesAction);
+      expect(newState).toEqual({ ...state, assemblies: expectedAssemblies, assembliesLoaded: true });
     });
 
     it('should overwrite assemblies from state with assemblies received from action', () => {
@@ -1080,12 +1083,13 @@ describe('Assemblies Reducer', () => {
           id: '514723', path: 'Folder3/Duct', assetName: 'Duct Assembly'
         }
       ] as Assembly[];
+      const state = Object.freeze({ ...initialState });
       const loadassembliesAction = AssembliesActions.loadAssembliesSuccess({
         assemblies: expectedAssemblies,
       });
 
-      const newState = reducer(initialState, loadassembliesAction);
-      expect(newState).toEqual({ ...initialState, assemblies: expectedAssemblies });
+      const newState = reducer(state, loadassembliesAction);
+      expect(newState).toEqual({ ...state, assemblies: expectedAssemblies, assembliesLoaded: true });
     });
   });
 
@@ -1095,10 +1099,11 @@ describe('Assemblies Reducer', () => {
         error: { error: 'error' },
       });
       initialState.error = null;
+      const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(initialState, loadAssembliesFailureAction);
+      const newState = reducer(state, loadAssembliesFailureAction);
       expect(newState).toEqual({
-        ...initialState,
+        ...state,
         error: { error: 'error' },
       });
     });
@@ -1116,10 +1121,11 @@ describe('Assemblies Reducer', () => {
           id: '367155', path: 'Folder/Screw', assetName: 'Screw Assembly'
         },
       ] as Assembly[];
+      const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(initialState, loadAssembliesFailureAction);
+      const newState = reducer(state, loadAssembliesFailureAction);
       expect(newState).toEqual({
-        ...initialState,
+        ...state,
         assemblies: [],
         error: { error: 'error' }
       });
