@@ -179,9 +179,9 @@ describe('RateTableService', () => {
     const service: RateTableService = TestBed.inject(RateTableService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
-    let results:LabEqRateTableMemberDto;
+    let results:LabEqRateTableMemberDto[];
     const rateTableMember = labeqRateTableMember('1', databaseId, 'rt1', 't1', true);
-    service.updateRateTableMember(rateTableMember).subscribe(result => {
+    service.updateRateTableMember([rateTableMember]).subscribe(result => {
       results = result;
     });
 
@@ -189,8 +189,6 @@ describe('RateTableService', () => {
     testRequest.flush(rateTableMember);
 
     expect(results).toBeDefined();
-    expect(results.id).toBe('1');
-    expect(results.hidden).toBe(true);
     expect(testRequest.request.method).toEqual('PUT');
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/`);
   });

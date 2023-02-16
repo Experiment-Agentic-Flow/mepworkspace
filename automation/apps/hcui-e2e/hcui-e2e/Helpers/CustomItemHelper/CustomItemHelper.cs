@@ -17,22 +17,23 @@ namespace hcui_e2e.Helpers.CustomItemHelper
     private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
     private AuditTrailPage _auditTrailPage;
     private ActionsHelper _actionsHelper;
+    private TakeoffCustomItemSliderPage _takeoffCustomItemSliderPage;
 
-    public CustomItemHelper(CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, AuditTrailPage auditTrailPage, ActionsHelper actionsHelper)
+    public CustomItemHelper(CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, AuditTrailPage auditTrailPage, ActionsHelper actionsHelper, TakeoffCustomItemSliderPage takeoffCustomItemSliderPage)
     {
       _customItemPage = customItemPage;
       _createAndTakeoffItemSliderPage = createAndTakeoffItemSliderPage;
       _auditTrailPage = auditTrailPage;
       _actionsHelper = actionsHelper;
+      _takeoffCustomItemSliderPage = takeoffCustomItemSliderPage;
     }
 
     public void CreateAndCommitCustomItem(string regionIndustry, string itemDescription, string catalogueNumber, string itemIs, string quantity, string sizeOne, string sizeTwo, string sizeThree, string itemType, string manufacturer, string price, string labor)
     {
       _customItemPage.ClickCreateButton();
-
       _createAndTakeoffItemSliderPage.EnterItemDescription(itemDescription);
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(catalogueNumber);
-      _createAndTakeoffItemSliderPage.SelectItemIsOption(itemIs);
+      _createAndTakeoffItemSliderPage.SelectItemIs(itemIs);
       _createAndTakeoffItemSliderPage.EnterQuantity(quantity);
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
       {
@@ -66,9 +67,9 @@ namespace hcui_e2e.Helpers.CustomItemHelper
     {
       _customItemPage.ClickOnLineItem(lineItemIndex);
       _customItemPage.WaitForTakeoffButtonToBeClickableAndVisible();
-      _customItemPage.ClickOnTakeoffButton();
-      _customItemPage.EnterDataInQuantityTextbox(quantity);
-      _customItemPage.ClickCommitButton();
+      _customItemPage.ClickTakeoffButton();
+      _takeoffCustomItemSliderPage.EnterQuantity(quantity);
+      _takeoffCustomItemSliderPage.ClickCommitButton();
       _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(itemDescription);
     }
     public void UpdateCustomItem(string regionIndustry, CustomItemsData editCustomItemData)
@@ -86,20 +87,22 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _customItemPage.EnterNewValueInGridCell(regionIndustry, editCustomItemData, 0, CustomItemGridColumns.priceQuantity);
       _customItemPage.EnterNewValueInGridCell(regionIndustry, editCustomItemData, 0, CustomItemGridColumns.laborQuantity);
     }
-    public void AssertionHelperForCustomItemGrid(string regionIndustry, CustomItemsData customItemData,int lineItemRowindex)
+
+    public void CheckCustomItemInCustomItemGrid(string regionIndustry, CustomItemsData customItemData,int lineItemRowindex)
     {
-      Assert.Equal(_customItemPage.GetExpectedCellValue(regionIndustry, customItemData, CustomItemGridColumns.catalogNumber), _customItemPage.GetGridCellValue(lineItemRowindex, CustomItemGridColumns.catalogNumber));
-      Assert.Equal(_customItemPage.GetExpectedCellValue(regionIndustry, customItemData, CustomItemGridColumns.itemDescription), _customItemPage.GetGridCellValue(lineItemRowindex, CustomItemGridColumns.itemDescription));
+      Assert.Equal(customItemData.catalogueNumber, _customItemPage.ReturnTextForCatalogNumber(lineItemRowindex));
+      Assert.Equal(customItemData.itemDescription, _customItemPage.ReturnTextForItemDescription(lineItemRowindex));
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
       {
-        Assert.Equal(_customItemPage.GetExpectedCellValue(regionIndustry, customItemData, CustomItemGridColumns.sizes), _customItemPage.GetGridCellValue(lineItemRowindex, CustomItemGridColumns.sizes));
+        Assert.Equal(customItemData.sizes, _customItemPage.ReturnTextForSize(lineItemRowindex));
       }
-      Assert.Equal(_customItemPage.GetExpectedCellValue(regionIndustry, customItemData, CustomItemGridColumns.itemType), _customItemPage.GetGridCellValue(lineItemRowindex, CustomItemGridColumns.itemType));
-      Assert.Equal(_customItemPage.GetExpectedCellValue(regionIndustry, customItemData, CustomItemGridColumns.manufacturer), _customItemPage.GetGridCellValue(lineItemRowindex, CustomItemGridColumns.manufacturer));
-      Assert.Equal(_customItemPage.GetExpectedCellValue(regionIndustry, customItemData, CustomItemGridColumns.unitPrice), _customItemPage.GetGridCellValue(lineItemRowindex, CustomItemGridColumns.unitPrice));
-      Assert.Equal(_customItemPage.GetExpectedCellValue(regionIndustry, customItemData, CustomItemGridColumns.labor), _customItemPage.GetGridCellValue(lineItemRowindex, CustomItemGridColumns.labor));
-      Assert.Equal(_customItemPage.GetExpectedCellValue(regionIndustry, customItemData, CustomItemGridColumns.priceQuantity), _customItemPage.GetGridCellValue(lineItemRowindex, CustomItemGridColumns.priceQuantity));
-      Assert.Equal(_customItemPage.GetExpectedCellValue(regionIndustry, customItemData, CustomItemGridColumns.laborQuantity), _customItemPage.GetGridCellValue(lineItemRowindex, CustomItemGridColumns.laborQuantity));
+      Assert.Equal(customItemData.itemType, _customItemPage.ReturnTextForItemType(lineItemRowindex));
+      Assert.Equal(customItemData.manufacturer, _customItemPage.ReturnTextForManufacturer(lineItemRowindex));
+      Assert.Equal(customItemData.price, _customItemPage.ReturnTextForPrice(lineItemRowindex));
+      Assert.Equal(customItemData.labor, _customItemPage.ReturnTextForLaborHrs(lineItemRowindex));
+      Assert.Equal(customItemData.priceUnit, _customItemPage.ReturnTextForPriceUnit(lineItemRowindex));
+      Assert.Equal(customItemData.laborUnit, _customItemPage.ReturnTextForLaborUnit(lineItemRowindex));
     }
+
   }
 }

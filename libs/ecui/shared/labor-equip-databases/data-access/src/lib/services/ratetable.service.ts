@@ -53,8 +53,8 @@ export class RateTableService {
     return this.httpClient.post<LabEqRateTableMemberDto>(this.baseUrl+ '/rateTableMember/', ratetableMember);
   }
 
-  updateRateTableMember<LabEqRateTableMemberDto>(ratetableMember: LabEqRateTableMemberDto): Observable<LabEqRateTableMemberDto> {
-    return this.httpClient.put<LabEqRateTableMemberDto>(this.baseUrl+ '/rateTableMember/', ratetableMember);
+  updateRateTableMember<LabEqRateTableMemberDto>(ratetableMember: LabEqRateTableMemberDto[]): Observable<LabEqRateTableMemberDto[]> {
+    return this.httpClient.put<LabEqRateTableMemberDto[]>(this.baseUrl+ '/rateTableMember/', ratetableMember);
   }
 
   deleteRateTableMembers(ratetableIds: string[]): Observable<boolean> {

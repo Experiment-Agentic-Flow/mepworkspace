@@ -8,7 +8,6 @@ Scenario: Visit each CA page : Manufacturer user
   When User lands on the default page
   And User navigates to Second page in CA
   And User navigates to Third page in CA
-  And User navigates to Fourth page in CA
   And User navigates to Help page in CA
   Then Assert all expected pages are displayed
 
@@ -17,11 +16,23 @@ Scenario: Visit each CA page : Manufacturer user
     | Manufacturer        |
 
 
-  Scenario: Visit each CA page : Contractor user
+Scenario: Visit each CA page : ManufacturerBasic user
   Given the user '<UserRole>' has logged in
   When User lands on the default page
   And User navigates to Second page in CA
   And User navigates to Third page in CA
+  And User navigates to Help page in CA
+  Then Assert all expected pages are displayed
+
+    Examples:
+		| UserRole            |
+    | ManufacturerBasic   |
+
+
+  Scenario: Visit each CA page : Contractor user
+  Given the user '<UserRole>' has logged in
+  When User lands on the default page
+  And User navigates to Second page in CA
   And User navigates to Help page in CA
   Then Assert all expected pages are displayed
 

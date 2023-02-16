@@ -39,6 +39,10 @@
         "userToAssign": "Select User to Assign",
         "typeOrSelect": "Type or Select",
         "editRelationship":"Edit Relationship",
-        "companyBranch":"Company Branch"
+        "companyBranch":"Company Branch",
+        "select":"Select",
+        "enterAccountNumber":"Enter Account Number",
+        "submit":"Submit",
+        "cancel":"Cancel"
     }
 }

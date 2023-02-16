@@ -171,29 +171,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('featureLayers$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Layers: value } });
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(service.featureLayers$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('featureStyles$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Styles: value } });
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-        expect(service.featureStyles$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('featureSaveOverlays$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -251,7 +228,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       stylesFacadeStub.activeStyle$ = of(style);
 
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: true } as FeatureToggleData);
+      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
 
       const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
@@ -278,7 +255,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       });
     });
 
-    it('should return selected style and default layer if layers feature flag is disabled', () => {
+    it('should return selected style', () => {
       const style = {
         id: '1',
         name: 'style1',
@@ -322,7 +299,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       stylesFacadeStub.activeStyle$ = of(style);
 
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: false } as FeatureToggleData);
+      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
 
       const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
@@ -345,7 +322,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         pointText: 'text1',
         opacity: 1,
         symbolPointId: 'id1',
-        layerId: 'default',
+        layerId: 'layerId-1',
       });
     });
   });
