@@ -145,4 +145,10 @@ describe('JobConfigurationComponent', () => {
     expect(component.onJobConfigDialogClose).toHaveBeenCalled();
   });
 
+  it('Should download the sample file', () => {
+    spyOn(component, 'downloadSourceFile'). and.callThrough();
+    component.downloadSourceFile();
+    expect(component.downloadSourceFile).toHaveBeenCalled();
+  })
+
 });
