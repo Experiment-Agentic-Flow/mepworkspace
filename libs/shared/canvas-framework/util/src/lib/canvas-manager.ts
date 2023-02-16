@@ -1951,10 +1951,23 @@ export class CanvasManager {
     console.timeEnd(timeLabel);
   }
 
-  async setOverlayImage(drawingOverlay: DrawingOverlay) {
+  async setOverlayImage(drawingOverlay: DrawingOverlay, activeDrawing: Drawing) {
+    let overlayDrawingPath = drawingOverlay.revisedDrawingPath;
+    let overlayMatrix = drawingOverlay.revisedDrawingMatrix;
+
+    if (drawingOverlay.revisedDrawingId === activeDrawing.id){
+      const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+      //Reset the matrix first, this stops thematrix from being multiplied onto the matrix if it has already been applied to that image
+      ActiveCanvas.resetTransform(image);
+      ActiveCanvas.applyTransform(image,drawingOverlay.revisedDrawingMatrix);
+      overlayDrawingPath = drawingOverlay.initialDrawingPath;
+      overlayMatrix = drawingOverlay.initialDrawingMatrix;
+    }
+
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-    await ActiveCanvas.setOverlayImageAsync(drawingOverlay.revisedDrawingPath, { crossOrigin: 'anonymous' });
+    await ActiveCanvas.setOverlayImageAsync(overlayDrawingPath, { crossOrigin: 'anonymous' });
 
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
 
@@ -1965,22 +1978,26 @@ export class CanvasManager {
       drawingOverlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR
     );
 
-    this.applyOverlayImage(drawingOverlay);
+    this.applyOverlayImage(overlayMatrix,drawingOverlay.revisedDrawingColor);
   }
 
-  private applyOverlayImage(drawingOverlay: DrawingOverlay) {
+  private applyOverlayImage(drawingOverlayMatrix: TransformMatrix, drawingOverlayRevisedColor: string) {
     ActiveCanvas.applyOverlayImageOptions(
-      drawingOverlay.revisedDrawingMatrix,
+      drawingOverlayMatrix,
       0,
-      drawingOverlay.revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
+      drawingOverlayRevisedColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
       0.65
     );
     ActiveCanvas.fitToViewport();
   }
 
-  removeOverlayImage() {
+  removeOverlayImage(activeDrawing: Drawing) {
     ActiveCanvas.backgroundCanvas.overlayImage = null;
     const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    ActiveCanvas.resetTransform(image);
+
+    //Reset image as if just loaded
+    ActiveCanvas.applyBackgroundImageOptions(activeDrawing.transformMatrix,activeDrawing.rotation);
     ActiveCanvas.removeImageColorFilters(image);
     ActiveCanvas.requestRenderAll();
   }
