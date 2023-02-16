@@ -26,7 +26,7 @@ describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
   let fixture: ComponentFixture<TakeoffDuplicateItemComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: of(undefined),
       customerWbsNodes$: of([]),
@@ -41,7 +41,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       isLineItemError$: EMPTY,
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
       declarations: [
         TakeoffDuplicateItemComponent,
@@ -61,7 +61,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);

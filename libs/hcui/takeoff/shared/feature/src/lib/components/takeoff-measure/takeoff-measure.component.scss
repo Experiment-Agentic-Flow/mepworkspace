@@ -1,5 +1,9 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+#measureType {
+  min-width: 126px;
+}
+
 :host ::ng-deep .measure-form-container {
   display: flex;
 

@@ -46,7 +46,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
-    private mepDialog: MepDialogService,
+    private mepDialog: MepDialogService
   ) {
     this.onAdd = this.onAdd.bind(this);
     this.onDragChange = this.onDragChange.bind(this);
@@ -57,17 +57,16 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isSpinnerVisible = true;
     this.noDataText = this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
 
-    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
+    this.assembliesFacade.rootFolders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
       if (!this.rootValue) {
-        this.rootValue =
-          folders.find(
-            (item) =>
-              item.folderName.toLowerCase() === DiscriminatorIndustry.Electrical.toLowerCase() &&
-              !Boolean(item.parentId)
-          )?.id || '';
+        this.rootValue = folders.find(
+          (item) => item.folderName.toLowerCase() === DiscriminatorIndustry.Electrical.toLowerCase()
+        ).id;
         this.assembliesFacade.loadFolders(this.rootValue);
       }
+    });
 
+    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
       this.assembliesFoldersDataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
@@ -141,7 +140,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       const isParent = this.isParentForNode(e.key, selectedRowData[0].parentId);
       if (isParent) {
-    this.treeList.instance.selectRows(e.key, true);
+        this.treeList.instance.selectRows(e.key, true);
         this.treeList.instance.deselectRows(selectedRowData[0].id);
       }
     }

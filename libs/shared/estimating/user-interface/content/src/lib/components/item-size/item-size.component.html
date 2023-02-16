@@ -1,0 +1,27 @@
+<div id="itemSize" *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.itemSize'">
+  <label
+    class="theme-input-label"
+    [class.theme-input-required-asterisk]="sizes.length > 1"
+    data-test-label="itemSize"
+    >{{ t('size') }}</label
+  >
+  <ng-container [ngSwitch]="sizes.length">
+    <div *ngSwitchCase="0" class="theme-info-text" data-test-info-text="itemSize">{{ '--' }}</div>
+    <div *ngSwitchCase="1" class="theme-info-text" data-test-info-text="itemSize">{{ sizes[0] }}</div>
+
+    <ng-select
+      *ngSwitchDefault
+      #sizeSelector
+      [(ngModel)]="selectedSize"
+      data-test-select="itemSize"
+      [placeholder]="t('placeHolder')"
+      [multiple]="false"
+      [clearable]="false"
+      [searchable]="true"
+      (change)="onSizeSelectionChanged($event)"
+      (focus)="onSizeSelectionFocused()"
+    >
+      <ng-option *ngFor="let size of sizes" [value]="size" [attr.data-test-option]="size">{{ size }}</ng-option>
+    </ng-select>
+  </ng-container>
+</div>
