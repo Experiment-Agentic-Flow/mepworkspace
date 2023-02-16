@@ -91,6 +91,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.hasAssemblies = assemblies?.length > 0;
         //TODO: Remove cloneDeep for grid data source
         //Because not all actions for assemblies have state this needs to be used here to avoid immutability issues
+        //This should be removed after all actions are part of state
         const assembliesCopy = cloneDeep(assemblies);
         this.gridOptions.dataSource = assembliesCopy;
         const hasSelectedKey = selectedAssembly && assemblies.filter((item) => item.id === selectedAssembly.id).length > 0;
