@@ -126,4 +126,17 @@ describe('ManageContractors Reducer', () => {
       expect(result.editRelationShipData).toEqual(contractorsMockData);
     });
   });
+
+  describe('upload price modal data', () => {
+    it('should get upload price data', () => {
+      const action = ManageContractorsActions.openUploadPopUp({ uploadPopupRequest: mockRequest1 });
+
+      const result = manageContractorsReducer(
+        { uploadPopupVisible: mockRequest1.flag, uploadPriceData: mockRequest1.data } as ManageContractorsState,
+        action
+      );
+
+      expect(result.uploadPriceData).toEqual(contractorsMockData);
+    });
+  });
 });
