@@ -8,7 +8,6 @@ import {
   CheckoutLicense,
   NewCustomerSelection,
   RequestInitialFeatureFlags,
-  RequestTrial,
   SameCustomerSelection,
   ValidateLicense,
 } from './license.actions';
@@ -334,17 +333,6 @@ describe('LicenseFacade', () => {
     expect(action).toEqual(jasmine.any(ValidateLicense));
   });
 
-  it('requestTrial() should dispatch a RequestTrial action', () => {
-    const facade = TestBed.inject(LicenseFacade);
-    const store = TestBed.inject(Store);
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    facade.requestTrial();
-
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(RequestTrial));
-  });
-
   it('sameCustomerSelection() should dispatch a SameCustomerSelection action', () => {
     const facade = TestBed.inject(LicenseFacade);
     const store = TestBed.inject(Store);
@@ -573,21 +561,6 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureImproveFavorites$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureImproveIndustrySelection$ should return whether the current user has the TruEst_ImproveIndustrySelection feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.featureFlagData) {
-        return of(<FeatureToggleData>{ TruEst_ImproveIndustrySelection: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureImproveIndustrySelection$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

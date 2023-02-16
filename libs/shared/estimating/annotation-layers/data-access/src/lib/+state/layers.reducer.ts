@@ -100,11 +100,9 @@ const layersReducer = createReducer(
       ) === -1
         ? [defaultLayerNode, ...action.layerNodes]
         : [...action.layerNodes];
-    if (allLayerNodes.findIndex((x) => x.id === state.activeLayerId) === -1) {
-      state.activeLayerId = allLayerNodes[0].id;
-    }
     return {
       ...state,
+      activeLayerId: (allLayerNodes.findIndex((x) => x.id === state.activeLayerId) === -1) ? allLayerNodes[0].id : state.activeLayerId,
       layers: allLayerNodes,
       nodesLoaded: true,
     };
@@ -151,9 +149,6 @@ const layersReducer = createReducer(
     isLayerDeleteInProgress: true,
   })),
   on(LayersActions.deleteLayerSuccess, (state, action) => {
-    if (state.activeLayerId === action.node.id) {
-      state.activeLayerId = 'default';
-    }
     const targetLayerIndex = state.layers.findIndex((x) => x.id === action.node.id);
     const layer = state.layers[targetLayerIndex];
     const updatedLayer = {
@@ -167,6 +162,7 @@ const layersReducer = createReducer(
     return {
       ...state,
       layers: updatedLayers,
+      activeLayerId: (state.activeLayerId === action.node.id) ? 'default' : state.activeLayerId,
       selectedLayerId: null,
       isLayerDeleteInProgress: false,
     };

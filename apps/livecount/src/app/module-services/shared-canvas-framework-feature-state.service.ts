@@ -28,19 +28,13 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableMergeSplitAnnotations$: Observable<boolean>;
-  enableDimensionTool$: Observable<boolean>;
   enableArrowTool$: Observable<boolean>;
-  enableHighlighterTool$: Observable<boolean>;
-  enableRectangularWorkspaceTool$: Observable<boolean>;
-  enablePolygonWorkspaceTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
   enableManualLinkedCountTool$: Observable<boolean>;
   enableLengthTool$: Observable<boolean>;
   enableManualLinkedLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
   enableAreaTool$: Observable<boolean>;
-  enableStyles$: Observable<boolean>;
-  enableLayers$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
   enablePolarModeTool$: Observable<boolean>;
@@ -83,20 +77,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableDrawingCompare$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
     );
-    this.enableDimensionTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
-    );
     this.enableArrowTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ArrowAnnotation || environmentFeatures.arrowTool)
-    );
-    this.enableHighlighterTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Highlighter || environmentFeatures.highlighterTool)
-    );
-    this.enableRectangularWorkspaceTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_RectangularWorkspace || environmentFeatures.rectangularWorkspaceTool)
-    );
-    this.enablePolygonWorkspaceTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_PolygonWorkspace || environmentFeatures.polygonWorkspaceTool)
     );
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
@@ -125,8 +107,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
-    this.enableStyles$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles));
-    this.enableLayers$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
@@ -154,26 +134,14 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
 
     this.selectedOrDefaultStyle$ = combineLatest([
-      this.enableStyles$,
-      this.enableLayers$,
       this.stylesFacade.activeStyle$,
       this.layersFacade.activeLayerId$,
     ]).pipe(
-      map(([stylesEnabled, layersEnabled, style, layerId]) => {
-        if (stylesEnabled) {
-          const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
-          return {
-            ...canvasStyle,
-            layerId: layersEnabled ? layerId : 'default',
-          };
-        }
+      map(([style, layerId]) => {
+        const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
         return {
-          baseStroke: '#084a91',
-          strokeWidth: 3,
-          baseVertexStroke: '#084a91',
-          baseFill: '#084a91',
-          linePattern: linePatternMap[LinePatternType.Solid],
-          styleId: 'default',
+          ...canvasStyle,
+          layerId: layerId,
         };
       })
     );

@@ -4,7 +4,11 @@ import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimat
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { defaultDialogOptions, MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import {
+  defaultDialogOptions,
+  MEPDialogOptions,
+  MepDialogService,
+} from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -32,6 +36,7 @@ describe('AssembliesGridComponent', () => {
         visible: false,
         items: [],
       } as any,
+      stateStoring: { enabled: true },
     } as MEPGridOptions;
     const gridConfigStub = MockService(AssembliesGridConfig, {
       getGridOptions: () => mockGridOptions,
@@ -204,9 +209,7 @@ describe('AssembliesGridComponent', () => {
         id: '123',
         path: '',
         createdDate: null,
-        createdBy: 'createdBy',
         modifiedDate: null,
-        modifiedBy: 'modifiedBy',
         assetName: 'name',
       };
       assembliesFacade.selectedAssembly$ = of(assembly);
@@ -247,9 +250,9 @@ describe('AssembliesGridComponent', () => {
     });
 
     describe('on selectedFolder$ emits', () => {
-      beforeEach(()=> {
+      beforeEach(() => {
         (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([]));
-      })
+      });
       it('should call translation to display folder name', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
@@ -286,7 +289,6 @@ describe('AssembliesGridComponent', () => {
       });
 
       it('should call AssembliesService to getAssemblies', () => {
-
         const item = {
           id: '2',
           parentId: '1',
@@ -378,9 +380,7 @@ describe('AssembliesGridComponent', () => {
           path: '',
           assemblyDescription: 'assemblyDescription',
           createdDate: null,
-          createdBy: 'createdBy',
           modifiedDate: null,
-          modifiedBy: 'modifiedBy',
           assetName: 'name',
         };
 
@@ -403,9 +403,7 @@ describe('AssembliesGridComponent', () => {
           path: '',
           assemblyDescription: 'assemblyDescription',
           createdDate: null,
-          createdBy: 'createdBy',
           modifiedDate: null,
-          modifiedBy: 'modifiedBy',
           assetName: 'name',
         };
 
@@ -430,9 +428,7 @@ describe('AssembliesGridComponent', () => {
         id: '123',
         path: '',
         createdDate: null,
-        createdBy: 'createdBy',
         modifiedDate: null,
-        modifiedBy: 'modifiedBy',
         assetName: 'name',
       };
       (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([assembly]));
@@ -450,6 +446,7 @@ describe('AssembliesGridComponent', () => {
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(mepGrid.gridOptions.scrolling.columnRenderingMode).toEqual('virtual');
       expect(mepGrid.gridOptions.columnAutoWidth).toEqual(false);
+      expect(mepGrid.gridOptions.stateStoring.enabled).toEqual(false);
       expect(mepGrid.gridOptions.rowDragging.group).toEqual('none');
       expect(mepGrid.gridOptions.rowDragging.allowDropInsideItem).toBeFalse();
       expect(mepGrid.gridOptions.rowDragging.allowReordering).toBeFalse();
@@ -669,9 +666,7 @@ describe('AssembliesGridComponent', () => {
       path: '',
       assemblyDescription: 'assemblyDescription',
       createdDate: null,
-      createdBy: 'createdBy',
       modifiedDate: null,
-      modifiedBy: 'modifiedBy',
       assetName: 'name',
     };
 
@@ -686,7 +681,7 @@ describe('AssembliesGridComponent', () => {
   });
 
   it('hasAssemblies should be false if there are no assemblies', () => {
-   (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of(undefined));
+    (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of(undefined));
 
     assembliesFacade.selectedAssembly$ = of(null);
 
@@ -914,7 +909,9 @@ describe('AssembliesGridComponent', () => {
       const toastService = TestBed.inject(ToastService);
       const toastServiceErrorSpy = spyOn(toastService, 'error');
 
-      const deleteAssemblySpy = (assembliesService.deleteAssembly as jasmine.Spy).and.returnValue(throwError({ status: 404 }));
+      const deleteAssemblySpy = (assembliesService.deleteAssembly as jasmine.Spy).and.returnValue(
+        throwError({ status: 404 })
+      );
 
       initializeComponent();
 
@@ -1089,9 +1086,7 @@ describe('AssembliesGridComponent', () => {
         id: '123',
         path: '',
         createdDate: null,
-        createdBy: 'createdBy',
         modifiedDate: null,
-        modifiedBy: 'modifiedBy',
         assetName: 'name',
       };
 

@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { CrudService } from '@hcworkspace/ecui/twine-persist';
+import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { Observable } from 'rxjs';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { UnitConfig } from '../config/unit.config';
@@ -12,7 +12,7 @@ import { UnitDto } from '../models/dto/unit-dto';
 })
 export class UnitService extends CrudService {
   constructor(http: HttpClient, @Inject(UnitConfig) public env: UnitConfig) {
-    // It's defined in twineui\src\assets\environment.*.js, w/ URI (like http://localhost:49791).
+    // It's defined in apps\ecui\src\environments\environment.ts, w/ URI (like http://localhost:49791).
     // units is from the prefix of controller name, UnitsController
     super(env.unitURI, 'unitofmeasures', http);
   }

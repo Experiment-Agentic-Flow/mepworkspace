@@ -71,7 +71,7 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.supplier'),
     dataField: 'supplierName',
     name: 'supplierName',
-    allowEditing: true,
+    allowEditing: false,
     allowGrouping: true,
     calculateDisplayValue: this.calculateSupplierNameValue.bind(this),
     customGroupCellTemplate: {

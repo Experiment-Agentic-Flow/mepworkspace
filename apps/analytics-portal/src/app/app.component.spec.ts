@@ -117,13 +117,6 @@ describe('AppComponent', () => {
     expect(component.stateService.refreshModalIsOpen).toBe(false);
   });
 
-  it('should refresh notifications every 10 minutes if user is authenticated', () => {
-    component.isAuthenticated = true;
-    const spy = spyOn(component.stateService, 'refreshNotifications');
-    jasmine.clock().tick(10*60*1000 + 1);
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should logout the user after the tokenTimeout', () => {
     const spy = spyOn(component.identityService, 'logout');
     const now = moment(new Date());

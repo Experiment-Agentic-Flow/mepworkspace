@@ -5,7 +5,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { of, throwError } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { /*SystemwbsesFacade, */CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitsFacade, UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormsModule } from '@angular/forms';
@@ -31,7 +31,6 @@ import { CostType, WbsHierarchy } from '@hcworkspace/ecui/shared/estimates/featu
 import { CostType as MockCostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostItem } from '../../data/CostItem'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 describe('ItemExplorerComponent', () => {
   let estimate: Estimate;

@@ -1,8 +1,8 @@
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 export interface Takeoff {
   id: string;
-  catalog: Catalog;
+  catalog: string;
   count: number | null;
   length: number | null;
   measureType: ItemMeasureType;
@@ -10,4 +10,5 @@ export interface Takeoff {
   itemId: string;
   itemType: string;
   manufacturer: string;
+  catalogNumber: string;
 }

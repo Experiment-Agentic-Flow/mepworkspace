@@ -6,7 +6,6 @@ import {
     CheckoutLicense,
     NewCustomerSelection,
     RequestInitialFeatureFlags,
-    RequestTrial,
     SameCustomerSelection,
     ValidateLicense
 } from './license.actions';
@@ -52,11 +51,11 @@ export class LicenseFacade {
   featureCraftTableAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CraftTableAssemblyTakeoff));
   featureDevAddTakeoffSaga$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_AddTakeoff_Saga));
   featureImproveFavorites$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
-  featureImproveIndustrySelection$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveIndustrySelection));
   featureHvacIndustry$ = this.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   featureDevNodeSolver$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NodeSolver));
   featureMeasurementSummary$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_MeasurementSummary));
   featureDevBreadcrumbs$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Breadcrumbs));
+  featureDevRefactorTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RefactorTakeoff));
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 
@@ -66,10 +65,6 @@ export class LicenseFacade {
 
   validate() {
     this.store.dispatch(new ValidateLicense());
-  }
-
-  requestTrial() {
-    this.store.dispatch(new RequestTrial());
   }
 
   fetchInitialFeatureFlags() {

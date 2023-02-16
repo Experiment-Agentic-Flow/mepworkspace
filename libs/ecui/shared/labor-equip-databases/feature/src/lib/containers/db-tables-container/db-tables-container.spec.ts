@@ -31,6 +31,20 @@ describe(LabEqDatabaseTablesContainer.name, () => {
         get databases$() {
             return of([]);
         },
+
+        get allTrades$() {
+          return of([]);
+        },
+      
+        get allCrews$() {
+        return of([]);
+        },
+    
+        get allRateTables$() {
+          return of([]);
+        },    
+
+
         get selectedDbId$() {
             return of('test-id');
         },
@@ -82,7 +96,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
                 FormsModule,
                 HttpClientModule,
                 TranslocoTestingModule,
-                TranslocoLocaleModule.init(),
+                TranslocoLocaleModule.forRoot(),
                 StoreModule.forRoot({})
             ],
             providers: [
@@ -264,8 +278,12 @@ describe(LabEqDatabaseTablesContainer.name, () => {
             name: 'test-item-name',
             code: 'item-code'
         }
+        const updatedItem= item as LabEqRateTableDto;
         component.onRateTableCreateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqRateTableDto>item);
+        expect(updatedItem.baseRateColumns.length).toBe(2);
+        expect(updatedItem.userRateColumns.length).toBe(3);
+        expect(updatedItem.userRateColumns[0].name).toBe(component.defaultColumnDisplayName("userRate", 1));
     });
 
 

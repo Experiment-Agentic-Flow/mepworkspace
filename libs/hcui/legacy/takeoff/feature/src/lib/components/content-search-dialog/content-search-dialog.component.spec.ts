@@ -63,7 +63,7 @@ describe('ContentSearchDialogComponent', () => {
     const translocoPipeStub = <any>{ transform() {} };
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [
         ContentSearchDialogComponent,
         MockComponent(ContentSearchComponent),

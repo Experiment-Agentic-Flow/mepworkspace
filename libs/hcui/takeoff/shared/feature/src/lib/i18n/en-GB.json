@@ -1,4 +1,7 @@
 {
+  "takeoff": {
+    "addTakeoffButton": "Takeoff"
+  },
   "takeoffPanel": {
     "takeoffItem": "Takeoff Item",
     "cancel": "Cancel",
@@ -10,8 +13,8 @@
     "itemIs": "Item is",
     "count": "Count",
     "length": "Length",
-    "countPlaceholder": "Enter Quantity",
-    "lengthPlaceholder": "Enter Quantity",
+    "countPlaceholder": "Enter Count",
+    "lengthPlaceholder": "Enter Length",
     "countRequired": "Quantity is required",
     "lengthRequired": "Quantity is required"
   }

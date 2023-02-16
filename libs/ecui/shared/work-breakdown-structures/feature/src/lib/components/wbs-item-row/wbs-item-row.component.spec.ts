@@ -33,7 +33,7 @@ import { MockComponent } from 'ng-mocks';
 import { WbsServiceStub } from '../../../../../data-access/src/lib/services/wbs.service.spec';
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
 import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { WbsDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 
 describe('WbsItemsRowComponent', () => {
@@ -84,7 +84,7 @@ describe('WbsItemsRowComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({})
       ],
       declarations: [
@@ -1010,12 +1010,12 @@ describe('WbsItemsRowComponent', () => {
     });
 
     it("onKeyQuantityTypeSelected", () => {
-
       component.wbsRow = new EditingWbsRow();
       component.wbsRow.wbs = new WbsVM();
       component.wbsRow.wbs.wbsType = new WbsType();
 
       const kqt1 = new KeyQuantityType();
+      kqt1.id =  "1";
       kqt1.name =  "kqt1";
       const kqt2 = new KeyQuantityType();
       kqt1.name =  "kqt2";

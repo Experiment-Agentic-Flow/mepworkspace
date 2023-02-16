@@ -294,7 +294,11 @@
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
     "drawingExportError": "Le dessin n'a pas pu être téléchargé. Veuillez réessayer.",
-    "drawingExportSuccess": "Le dessin a été téléchargé avec succès."
+    "drawingExportSuccess": "Le dessin a été téléchargé avec succès.",
+    "saveDrawingOverlaySuccess": "La superposition a été enregistrée avec succès.",
+    "saveDrawingOverlayError": "La superposition n'a pas été enregistrée.",
+    "deleteDrawingOverlaySuccess": "La superposition a bien été supprimée",
+    "deleteDrawingOverlayError": "La superposition n'a pas été supprimée"
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",
@@ -763,6 +767,7 @@
     "Custom": "Personnaliser",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
+    "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
     "CustomAssembly": "Assemblage personnalisé",
     "AssemblyLibrary": "Bibliothèque des assemblages"
@@ -1578,5 +1583,26 @@
       "nextButton": "Suivant ",
       "cancelButton": "Annuler"
     }
+  },
+  "invalidLicense": {
+    "title": "[Uh-oh. No license was found.]",
+    "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
+    "logOut": "Se déconnecter"
+  },
+  "breadcrumb": {
+    "estimates": "Offres",
+    "takeoff": "Saisie",
+    "summary": "Aperçu",
+    "projects": "Projets",
+    "pickSuppliers": "Sélectionner les fournisseurs",
+    "priceResults": "Résultats de tarification",
+    "labor": "Main d'œuvre",
+    "rentalEquipment": "Matériel de location",
+    "generalExpenses": "Frais généraux",
+    "subContractors": "Sous-traitants",
+    "finalPricing": "Prix final",
+    "directLabor": "Main d'œuvre directe",
+    "breakdownFactoring": "Facteurs de groupe",
+    "indirectLabor": "Main d'œuvre indirecte"
   }
 }

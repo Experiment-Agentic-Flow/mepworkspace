@@ -1,4 +1,5 @@
 {
+  "name": "shared-legacy-ipaddress",
   "projectType": "library",
   "sourceRoot": "libs/shared/legacy/ipaddress/src",
   "prefix": "hcworkspace",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/shared/legacy/ipaddress/tsconfig.spec.json",
         "karmaConfig": "libs/shared/legacy/ipaddress/karma.conf.js"
       },
-      "outputs": ["testreports/shared-legacy-ipaddress"]
+      "outputs": ["{workspaceRoot}/testreports/shared-legacy-ipaddress"]
     }
   },
   "generators": {},

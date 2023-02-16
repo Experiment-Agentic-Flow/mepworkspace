@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { WbsDto } from '../models/dto/wbs';
 import { Observable, of } from 'rxjs';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
-import { CrudService } from '@hcworkspace/ecui/twine-persist';
+import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { WbsEstimateIntersectDto } from "../models/dto/wbs-estimate-intersect";
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with WbsServiceStub (in spec)
@@ -15,7 +15,7 @@ export class WbsService extends CrudService {
     http: HttpClient,
     @Inject(WorkBreakdownStructuresConfig) public env: WorkBreakdownStructuresConfig
   ) {
-    // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
+    // It's defined in apps\ecui\src\environments\environment.ts, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     // wbs is from the prefix of controller name, WorkBreakDownsController
     super(env.wbsURI, 'workbreakdowns', http);
   }

@@ -1,7 +1,7 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 #order-items-container {
-  padding: 16px;
+  padding: 14px 16px 86px 16px;
   box-sizing: border-box;
   background-color: white;
   height: 100%;
@@ -18,7 +18,7 @@
 .sync-order-container {
   display: flex;
   flex-direction: column;
-  align-items: end;
+  align-items: flex-end;
 }
 
 .sync-data-time {
@@ -32,9 +32,9 @@
   margin-bottom: 8px;
 }
 
-#order-items-totals {
-  margin-top: 15px;
-  
+#orderItemsTotals {
+  margin-top: 20px;
+
   .theme-input-label {
     border-bottom: 0px;
   }
@@ -53,4 +53,11 @@
 :host ::ng-deep #order-items-grid dx-data-grid {
   min-width: 100%;
   min-height: calc(100% - 55px);
+}
+.margin-right-40{
+  margin-right: 40px;
+}
+
+.margin-bottom-17 {
+  margin-bottom: 17px;
 }

@@ -111,7 +111,7 @@ import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/
 import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
-import { FormulaEngineServiceStub } from 'libs/ecui/twineui/formula-engine/data-access/src/lib/services/formula-engine.service.spec';
+import { FormulaEngineServiceStub } from 'libs/ecui/shared/formula-engine/data-access/src/lib/services/formula-engine.service.spec';
 import { FormulaServiceStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula.service.spec';
 import { FormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula-repository.spec';
 import { SystemWbsesFacadeStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/systemwbses/systemwbses.facade.spec';
@@ -128,10 +128,14 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
 import { MultiWindowService } from 'ngx-multi-window';
-import { ChooseCrewComponent, ChooseCrewState, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { ChooseCrewComponent, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { LabEqDbsFacade, LabEqDbsFacadeStub, LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
+import { DatabaseServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
+import { LabEqTradeServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/labeqtrade.service";
+import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
+import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 let messageSpy;
@@ -182,6 +186,9 @@ export async function estCompBeforeEachAsync() {
     getUnits: () => {
       return of([]);
     },
+    doUnitConversion: () => {
+      return 0;
+    }
   };
   const navigationFacadeStub = {
     setIsSidebarExpanded() {},
@@ -192,6 +199,7 @@ export async function estCompBeforeEachAsync() {
     },
     saveUserSettings: () => {},
     clearSelectedAnnotationGroup: () => {},
+    unlinkTakeoffs: (unlinkTakeoffIds) => {}
   };
 
   const estimateItemFacadeStub = <any>{
@@ -292,6 +300,7 @@ export async function estCompBeforeEachAsync() {
       WbsCreateComponent,
       EstimateWbsComponent,
       ChooseBoxComponent,
+      ChooseCrewComponent,
       ItemExplorerComponent,
       ItemFormItemRowComponent,
       ItemFormCostRowComponent,
@@ -318,6 +327,8 @@ export async function estCompBeforeEachAsync() {
       { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
       { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+      //{ provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
+      LabEqDbsFacadeStub.provide(),
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
@@ -333,7 +344,11 @@ export async function estCompBeforeEachAsync() {
       SystemWbsesFacadeStub.provide(),
       UnitServiceStub.provide(),
       WbsTypeServiceStub.provide(),
-      WbsServiceStub.provide(),
+      WbsServiceStub.provide(),      
+      DatabaseServiceStub.provide(),
+      LabEqTradeServiceStub.provide(),
+      CrewServiceStub.provide(),
+      RateTableServiceStub.provide(),
     ],
   }).compileComponents();
 }
@@ -642,7 +657,11 @@ describe('EstimateComponent', () => {
     component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
 
     const resultValue = 11;
+    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(resultValue);
+
     component.onAddOrSubtract(resultValue, false);
+
+    expect(doUnitConversionSpy).toHaveBeenCalledWith(resultValue, component.takeoffCalculator.takeoffCalculatorState.result.unit, item.takeoffUnit);
     expect(component.takeoffCalculator.takeoffCalculatorState.result.value).toBe(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
   });
@@ -1086,7 +1105,7 @@ describe('EstimateComponent', () => {
     // Dbl click 1st WBS cell
     component.gridCellDblClicked({ event: undefined, rowIndex: 0, columnIndex: 0 });
     component.openChooseBox(0, 99, undefined);
-    component.doUnitConversion(1, 'm', 'ft');
+    component.unitRepository.doUnitConversion(1, 'm', 'ft');
     component.chooserClose();
   });
 
@@ -1114,6 +1133,7 @@ describe('EstimateComponent', () => {
 
     it('add/remove item', () => {
       component.changeView(ViewInfoKeys.TotalsPage);
+      expect(component.panelToolbarItemTakeoffCalc.disabled).toBeTruthy();
 
       // TODO: Right logic
       const totalsPageItem = new TotalsPageItem('', '1', 'item1', TotalsPageItemType.Markup, MarkupCalcType.Percent);
@@ -1581,8 +1601,8 @@ describe('EstimateComponent', () => {
     expect(component.panelToolbarHelper).toBeDefined();
 
     component.panelToolbarHelper.updateItemTexts('prefix.', <any>{ translate: (key: string) => key });
-    component.panelToolbarChangeView(false, false);
-    component.panelToolbarChangeView(true, true);
+    component.panelToolbarChangeView(false, false, false);
+    component.panelToolbarChangeView(true, true, false);
 
     component.panelToolbarHelper.selectItem(PtbItemNames.estimateWbs);
     component.panelToolbarHelper.selectItem(PtbItemNames.takeoffCalculator);
@@ -1726,6 +1746,47 @@ describe('EstimateComponent', () => {
     // expect(item.costItemsByCode["Labor"].labEqDatabaseId).toBeTruthy();
     // expect(item.costItemsByCode["Labor"].labEqRateTableName).toBeTruthy();
     // expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeTruthy();
+  });
+  
+  it('should unlink annotation if it has been linked with only one estimate item', () => {
+    const variable = new Variable();
+    variable.id = 'v-123';
+    variable.name = 'X';
+    variable.initialValue = 1;
+
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.annotationId = null;
+    takeoffVariable.drawingId = 'd-123';
+
+    let canvasLink = new CanvasLink();
+    canvasLink.annotationId = 'a-123';
+    canvasLink.drawingId = 'd-123';
+    canvasLink.variableId = 'v-123';
+    canvasLink.variableName = 'X';
+
+    const estimate = new Estimate('', '');
+    const estimateItem = new EstimateItem(estimate, '1');
+    estimateItem.estimate.units = repositoryByKeyForUnits;
+    estimateItem.canvasLinks = { [canvasLink.variableName]: canvasLink };
+
+    const value = { value: JSON.stringify({ variable: takeoffVariable }) };
+
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+    spyOn(component.transition.estimateViewRecManager, 'fieldWasChangedTrackableChange');
+    getActiveViewRecSpy.and.returnValue(estimateItem);
+
+    const stateService = TestBed.inject(StateService);
+    const unlinkTakeoffsSpy = spyOn(stateService, 'unlinkTakeoffs');
+    const expectedResult = { takeoffId: estimateItem.takeoffId, groupId: canvasLink.annotationId };
+
+    const eiSvc = TestBed.inject(EstimateItemService);
+    spyOn(eiSvc, 'canUnlinkAnnotation').and.returnValue(of(true));
+
+    component.onLinkingAnnotationToVariable(value);
+
+    expect(unlinkTakeoffsSpy).toHaveBeenCalledOnceWith([expectedResult]);
   });
 
   afterEach(() => {

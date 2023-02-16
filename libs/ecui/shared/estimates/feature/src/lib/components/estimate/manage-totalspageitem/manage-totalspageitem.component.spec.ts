@@ -45,7 +45,7 @@ describe('ManageTotalsPageItemComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, HttpClientModule, TranslocoLocaleModule.init(), UiCommonModule],
+      imports: [RouterTestingModule, TranslocoTestingModule, HttpClientModule, TranslocoLocaleModule.forRoot(), UiCommonModule],
       declarations: [ManageTotalsPageItemComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -211,13 +211,6 @@ describe('ManageTotalsPageItemComponent', () => {
     component.totalsPageItemList = [netCost, item1, item2, grandTotal];
     const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.Duplicate}
     component.invokeCommandOnRow(event);
-    expect(component.totalsPageItemList.length).toBe(5);
-  });
-
-  it('should get duplicate assembly description', ()=> {
-    let item3 = new TotalsPageEditItem(new TotalsPageItem("", "3", "Copy of item3", TotalsPageItemType.Markup));
-    component.totalsPageItemList = [netCost, item1, item3, item2, grandTotal];
-    component.getDuplicateAssemblyDescription('Copy of item3');
     expect(component.totalsPageItemList.length).toBe(5);
   });
 
