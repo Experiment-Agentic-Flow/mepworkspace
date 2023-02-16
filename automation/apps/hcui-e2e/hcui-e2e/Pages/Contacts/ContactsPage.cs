@@ -12,7 +12,7 @@ namespace hcui_e2e.Pages.Contacts
     {
     }
 
-    // By Locators
+    #region By Locators
     private By _byAddressLine1Textbox = By.Name("addressLine1");
     private By _byAddressLine2Textbox = By.Name("addressLine2");
     private By _byAllContactNames = By.CssSelector("[data-test-field=\"name\"]");
@@ -40,9 +40,9 @@ namespace hcui_e2e.Pages.Contacts
     private By _byTelephoneNumberTextbox = By.Name("phoneNumber");
     private By _byYesDeleteButton = By.Id("modalSubmit");
     private By _byZipPostalCodeTextbox = By.Name("postalCode");
+    #endregion
 
-
-    // methods
+    #region  methods
 
     public void ClickCancelDeleteButton() => ActionsHelper.Click(_byCancelDeleteButton);
     public void ClickCancelEditButton() => ActionsHelper.Click(_byCancelEditButton);
@@ -51,7 +51,7 @@ namespace hcui_e2e.Pages.Contacts
     public void ClickCreateContactButton() => ActionsHelper.Click(_byCreateContact);
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
-    public void ClickFirstContactName() => ActionsHelper.Click(_byAllContactNames, 0);
+    public void ClickFirstContactName() => ActionsHelper.Click(_byAllContactNames, index: 0);
     public void ClickMenuContacts() => ActionsHelper.Click(_byMenuContacts);
     public void ClickMenuProjects() => ActionsHelper.Click(_byMenuProjects);
     public void ClickSaveButton() => ActionsHelper.Click(_bySaveButton);
@@ -114,13 +114,11 @@ namespace hcui_e2e.Pages.Contacts
     public void WaitForCreateButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(_bySaveButton);
     public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(_byNoItemsMessage, Times.ONE_SECOND);
     public void WaitForSaveButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(_bySaveButton);
-    public void WaitForYesDeleteButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(By.Id("modalSubmit"));
-    public string NameDisplayedValue()
-    {
-      WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-field=\"name\"]"));
-      return ActionsHelper.ReturnText(_byNameDisplayed);
-    }
+    public void WaitForYesDeleteButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
+    public string NameDisplayedValue() => ActionsHelper.ReturnText(_byNameDisplayed);
+    
     public void WaitForCreateContactToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateContact);
     public void WaitForMenuContactsIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byMenuContacts);
+    #endregion
   }
 }
