@@ -1,58 +1,109 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
-import ArrayStore from 'devextreme/data/array_store';
-import DataSource from 'devextreme/data/data_source';
-import { Observable } from 'rxjs';
+import { UploadPopupRequest, Contractor, Price } from '@hcworkspace/sxui/manage-contractors/model';
+import { Observable, Subject } from 'rxjs';
 import mockData from './../../assets/json/mockdata.json';
-
+import { takeUntil } from 'rxjs/operators';
 @Component({
   selector: 'mep-sxui-upload-price-file',
   templateUrl: './upload-price-file.component.html',
   styleUrls: ['./upload-price-file.component.scss'],
 })
-export class UploadPriceFileComponent implements OnInit {
+export class UploadPriceFileComponent implements OnInit, OnDestroy {
   isUploadPopupVisible$: Observable<boolean>;
-  priceColumnsList: any;
+  priceColumnsList: Price[];
   public uploadedFile = [];
+  uploadPriceData: Contractor;
+  isProgressBar: boolean = false;
+  progressValue: number = 0;
+  selectedPrice: number;
+  fileName: string = '';
+  intialValue: number = 0;
+  maxValue: number = 100;
+  interval: any;
+  newPriceName: string='';
+  showNewPriceColumnPopUp: boolean= false;
+  private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(
-    private manageContractorsFacade: ManageContractorsFacade
-  ) { }
+  constructor(private manageContractorsFacade: ManageContractorsFacade) {}
 
   ngOnInit() {
     this.isUploadPopupVisible$ = this.manageContractorsFacade.isUploadPopupVisible$;
     this.priceColumnsList = mockData.priceColumnsListMockData;
+    this.manageContractorsFacade.uploadPriceData$.pipe(takeUntil(this.unsubscribe$)).subscribe((res: Contractor) => {
+      this.uploadPriceData = res;
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 
   onUploadPopUpClose() {
     const uploadPopupRequest: UploadPopupRequest = {
-      flag: false
+      flag: false,
+      data: null,
     };
     this.manageContractorsFacade.closeUploadPopUp(uploadPopupRequest);
   }
-  
+
   public clearEvent(event: any): void {
     event.target.value = '';
   }
 
-  public fileHandler(event: any): void {
+  public fileDrapOrUpload(event: any, isDraggable) {
+    this.isProgressBar = true;
+    const file: File = isDraggable ? event[0] : event.target.files[0];
+    this.fileName = isDraggable ? event[0].name : event.target.files[0].name;
     this.uploadedFile = [];
-    const file: File = event.target.files[0];
-    this.uploadedFile.push(file);
-  }
 
-  public onFileDropped(event: any): void {
-    this.uploadedFile = [];
-    const file: File = event[0];
-    this.uploadedFile.push(file);
+    /**
+     * As of now setInterval() used to add progress once Api integration done, will remove this method
+     */
+
+    this.interval = setInterval(() => this.setProgressValue(), 1000);
+    setTimeout(() => {
+      this.uploadedFile.push(file);
+      this.isProgressBar = false;
+      this.progressValue = 0;
+    }, 5000);
   }
 
   public onRemoveFile(): void {
     this.uploadedFile = [];
   }
 
-  mousewheel(e: any) { 
+  disableUploadDiv() {
+    if (this.uploadedFile.length > 0 || this.selectedPrice===undefined) {
+      return 'disable-upload';
+    }
+  };
+
+  setProgressValue() {
+    if (this.progressValue < this.maxValue) {
+      this.progressValue = this.progressValue + 25;
+    } else {
+      clearInterval(this.interval);
+    }
+  }
+
+  mousewheel(e: any) {
     e.stopPropagation();
+  }
+
+  onAddNewPriceColumn() {
+    this.showNewPriceColumnPopUp = true;
+    this.newPriceName = '';
+  }
+
+  onNewPricePopupClose() {
+    this.showNewPriceColumnPopUp = false;
+  }
+
+  onSubmitNewPriceColumn() {
+    this.showNewPriceColumnPopUp = false;
+    let obj= {'id':this.priceColumnsList[this.priceColumnsList.length-1].id+1,'name': this.newPriceName}
+    this.priceColumnsList = [...this.priceColumnsList,obj];
+
   }
 }
