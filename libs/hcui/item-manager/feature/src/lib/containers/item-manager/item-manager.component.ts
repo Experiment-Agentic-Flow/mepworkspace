@@ -1,3 +1,4 @@
+import { AssembliesHelper } from  '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ItemManagerObject, BreadCrumb, AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener, OnDestroy, Inject } from '@angular/core';
@@ -40,6 +41,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     private itemManagerFacade: ItemManagerFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
+    private assembliesHelper: AssembliesHelper,
     @Inject(ItemManagerFeatureConfig) private itemManagerFeatureConfig: ItemManagerFeatureConfig,
   ) {
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
@@ -74,13 +76,16 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive)
       )
       .subscribe(([companySettings, accessCraftTableEnabled]) => {
-        const regions =  this.itemManagerFeatureConfig.regionsIndustriesConfig.regions;
-        const industries =  this.itemManagerFeatureConfig.regionsIndustriesConfig.industries;
-        const allIndustries = [industries, companySettings.selectedIndustries];
-         //checked if selectedIndustries contains the industries accepted by the application
-        const industriesResult = allIndustries.reduce((a, b) => a.filter(c => b.includes(c)));
 
-        if (accessCraftTableEnabled && regions.some((x) => x === companySettings.region) && industriesResult.length > 0) {
+        const regionsIndustriesConfig = this.itemManagerFeatureConfig.regionsIndustriesConfig.regionsIndustries;
+
+        if (accessCraftTableEnabled &&
+          this.assembliesHelper.checkRegionWithIndustries(
+            regionsIndustriesConfig,
+            companySettings.region,
+            companySettings.selectedIndustries
+          )
+        ) {
           this.navDataItems.push({
             path: '/assemblies',
             name: this.translocoService.translate('itemManagerFeature.sidebar.assemblyLibrary'),

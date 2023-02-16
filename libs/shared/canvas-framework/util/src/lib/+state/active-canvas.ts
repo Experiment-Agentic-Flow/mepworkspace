@@ -1,6 +1,8 @@
 import { CalibrationKnownLength, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
+import Config from '../config/config';
 import Calculate from '../core/calculate';
 import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 
@@ -59,7 +61,7 @@ export default class ActiveCanvas {
     this.fitImageToViewport(backgroundImage);
   }
 
-  static fitImageToViewport(image, centerDrawing = true, absoluteOffsetX = 0) {
+  static fitImageToViewport(image: fabric.Image, centerDrawing = true, absoluteOffsetX = 0) {
     if (!image) {
       return;
     }
@@ -72,7 +74,7 @@ export default class ActiveCanvas {
     // when setting viewport always start with zoom set to 1 otherwise calcViewportBoundaries() will use previous zoom value
     ActiveCanvas.setZoom(1);
 
-    const imgCoordinates = image.calcCoords(true);
+    const imgCoordinates = image.calcACoords();
     const boundingBox = Calculate.determineBoundingBox(imgCoordinates);
 
     const zoom = this.determineZoom(boundingBox.height, boundingBox.width, viewport, 1);
@@ -107,6 +109,168 @@ export default class ActiveCanvas {
       }
     }
     return zoom;
+  }
+
+  private static getTransformMatrixAsArray(transformMatrix: TransformMatrix) {
+    const { a, b, c, d, tx, ty } = transformMatrix;
+
+    return [a, b, c, d, tx, ty];
+  }
+
+  static getCalculatedTransformMatrixOptions(image: fabric.Image, transformMatrix: number[]) {
+    // get the current transform matrix, from the image.
+    var currentT = image.calcTransformMatrix();
+
+    // multiply the matrices together to get the combined transform
+    var mT = fabric.util.multiplyTransformMatrices(currentT, transformMatrix);
+
+    // Unfold the matrix in a combination of scaleX, scaleY, skewX, skewY...
+    var options = fabric.util.qrDecompose(mT);
+
+    return options;
+  }
+
+  static fitOverlayToViewport() {
+    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    this.fitImageToViewport(overlayImage);
+  }
+  
+  static applyTransform(image: fabric.Image, transformMatrix: TransformMatrix, setTranslations = true) {
+    const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
+    let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
+
+    if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations) {
+      const newCenter = { x: options.translateX, y: options.translateY };
+      delete options.translateX;
+      delete options.translateY;
+
+      image.set(options);
+      image.top = newCenter.y;
+      image.left = newCenter.x;
+    } else {
+      const existingLeft = image.left;
+      const existingTop = image.top;
+
+      //Apply transform when the drawing has been rotated.
+      image.set(options);
+
+      //reset the top and left back to its current position
+      image.left = existingLeft;
+      image.top = existingTop;
+    }
+  }
+
+  static setBackgroundImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
+    return new Promise<void>((resolve) => {
+      ActiveCanvas.backgroundCanvas.setBackgroundImage(
+        imageOrImageUrl,
+        () => {
+          resolve();
+        },
+        options
+      );
+    });
+  }
+
+  static applyOverlayImageOptions(
+    transformMatrix: TransformMatrix,
+    angle: number,
+    color: string = null,
+    opacity: number = 1
+  ) {
+    const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    this.applyImageOptions(image, transformMatrix, angle, opacity);
+    
+    if (color){
+      this.applyColorToImage(image, color);
+    }
+  }
+
+  static applyBackgroundImageOptions(transformMatrix: TransformMatrix, angle: number) {
+    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    this.applyImageOptions(image, transformMatrix, angle);
+  }
+
+  private static applyImageOptions(
+    image: fabric.Image,
+    transformMatrix: TransformMatrix,
+    angle: number,
+    opacity: number = 1
+  ) {
+    const imageOptions = {
+      top: Config.DEFAULT_CENTER_TOP,
+      left: Config.DEFAULT_CENTER_LEFT,
+      stroke: 'red',
+      originX: 'center',
+      originY: 'center',
+      angle,
+      opacity: opacity,
+    };
+
+    //Set here because the values are required when calculating the translations in applyTransfrom
+    image.top = Config.DEFAULT_CENTER_TOP;
+    image.left = Config.DEFAULT_CENTER_LEFT;
+
+    if (transformMatrix) {
+      this.applyTransform(image, transformMatrix);
+      delete imageOptions.angle;
+      delete imageOptions.top;
+      delete imageOptions.left;
+    }
+
+    image.setOptions(imageOptions);
+  }
+
+  static removeImageColorFilters(image: fabric.Image) {
+    if (image.filters.length < 1) {
+      return;
+    }
+
+    for (let i = image.filters.length - 1; i >= 0; i--) {
+      if (image.filters[i].hasOwnProperty('color')) {
+        image.filters.splice(i, 1);
+      }
+    }
+
+    image.applyFilters();
+  }
+
+  static setOverlayImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
+    return new Promise<void>((resolve) => {
+      ActiveCanvas.backgroundCanvas.setOverlayImage(
+        imageOrImageUrl,
+        () => {
+          resolve();
+        },
+        options
+      );
+    });
+  }
+
+  /**
+   * Sets the texture size calculated from the largest image passed in array of images
+   */
+  static setCanvasTextureSize(images: fabric.Image[]) {
+    let maxTextureSize = fabric.textureSize;
+
+    images.forEach((image) => {
+      const textureSize = image.width > image.height ? image.width : image.height;
+
+      maxTextureSize = maxTextureSize < textureSize ? textureSize : maxTextureSize;
+    });
+
+    fabric.textureSize = maxTextureSize;
+  }
+
+  static applyColorToImage(image: fabric.Image, color: string) {
+    const f = fabric.Image.filters;
+    const blend = new f.BlendColor({
+      color: color,
+      mode: 'screen',
+      alpha: 1,
+    });
+    image.filters.push(blend);
+    image.applyFilters();
   }
 
   static locked = false;

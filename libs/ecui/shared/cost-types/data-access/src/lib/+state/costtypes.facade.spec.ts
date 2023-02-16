@@ -5,8 +5,6 @@ import { readFirst } from '@nrwl/angular/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 
-import { NxModule } from '@nrwl/angular';
-
 import { CosttypesEffects } from './costtypes.effects';
 import { CosttypesFacade } from './costtypes.facade';
 
@@ -14,7 +12,7 @@ import { costtypesQuery } from './costtypes.selectors';
 import { LoadCosttypes, CosttypesLoaded, CreateCostType, CostTypeEdit, CostTypeDelete, RestoreCostType, DuplicateCostType, ClearCostType, ClearCostTypeEditError, ClearDeletedCostType, ClearRestoredCostType, CostTypeHardDelete, ClearCreatedCostType, ClearDuplicatedCostType } from './costtypes.actions';
 import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
 import { HttpClientModule } from '@angular/common/http';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostTypeDto } from '../models/dto/costtype';
@@ -113,7 +111,7 @@ describe('CosttypesFacade', () => {
       class CustomFeatureModule { }
 
       @NgModule({
-        imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
       class RootModule { }
       TestBed.configureTestingModule({ imports: [RootModule,RouterTestingModule] });

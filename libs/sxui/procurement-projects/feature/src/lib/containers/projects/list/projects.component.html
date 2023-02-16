@@ -2,6 +2,7 @@
   <mep-projects
     #projectsGrid
     id="projectsGrid"
+    [customGridOptions]="customGridOptions"
     (rowDbClickEvent)="onChildGridRowDblClick($event)"
     (editClickEvent)="onEditClick($event)"
   >

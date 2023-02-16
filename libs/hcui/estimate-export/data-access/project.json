@@ -1,4 +1,5 @@
 {
+  "name": "hcui-estimate-export-data-access",
   "projectType": "library",
   "sourceRoot": "libs/hcui/estimate-export/data-access/src",
   "prefix": "mep",
@@ -23,7 +24,7 @@
           "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": ["testreports/hcui-estimate-export-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-estimate-export-data-access"]
     }
   },
   "generators": {

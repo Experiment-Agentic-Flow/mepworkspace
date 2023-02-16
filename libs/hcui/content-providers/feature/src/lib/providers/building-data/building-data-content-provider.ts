@@ -9,7 +9,7 @@ import {
   BuildingDataItemDetailsViewModel,
   BuildingDataSearchAdapter,
   BuildingDataSearchService,
-} from '@hcworkspace/hcui/content-providers/building-data/data-access';
+} from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import {
   Catalog,
   ContentItem,

@@ -4,7 +4,7 @@
     id="estimating-filters-toggle"
     [value]="isEstimatingFilteringToggled"
     [labelValue]="t('estimatingFilters')"
-    (toggleClicked)="toggleEstimationFilters($event)"
+    (valueChanged)="toggleEstimationFilters($event)"
   >
   </mep-toggle-button>
   <div id="filter-container" [ngClass]="{ 'disabled-text': filterState.isDisabled && isEstimatingFilteringToggled }">
@@ -40,7 +40,7 @@
         </label>
       </div>
     </div>
-    <div class="filter" *ngIf="isLayersEnabled">
+    <div class="filter">
       <div class="filter-header">
         {{ t('layers') }}
       </div>

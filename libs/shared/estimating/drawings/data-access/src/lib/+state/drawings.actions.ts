@@ -1,6 +1,7 @@
 import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Drawing,
+  DrawingOverlay,
   Legend,
   Page,
   TransformMatrix,
@@ -125,6 +126,18 @@ export enum DrawingsActionTypes {
   DownloadActiveDrawingError = '[Drawings] Download Drawing With Annotations Error',
 
   SetDrawingsListFilterText = '[Drawings] Set Drawing List Filter Text',
+
+  SaveDrawingOverlay = '[Drawings] Save Drawing Overlay',
+  SaveDrawingOverlaySuccess = '[Drawings] Save Drawing Overlay Success',
+  SaveDrawingOverlayError = '[Drawings] Save Drawing Overlay Error',
+
+  GetDrawingOverlays = '[Drawings] Get Drawing Overlays',
+  GetDrawingOverlaysSuccess = '[Drawings] Get Drawing Overlays Success',
+  GetDrawingOverlaysError = '[Drawings] Get Drawing Overlays Error',
+
+  DeleteDrawingOverlay = '[Drawings] Delete Drawing Overlay',
+  DeleteDrawingOverlaySuccess = '[Drawings] Delete Drawing Overlay Success',
+  DeleteDrawingOverlayError = '[Drawings] Delete Drawing Overlay Error',
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -570,6 +583,50 @@ export class SetDrawingsListFilterText implements Action {
   constructor(public text: string) {}
 }
 
+export class SaveDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.SaveDrawingOverlay;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class SaveDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.SaveDrawingOverlaySuccess;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class SaveDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.SaveDrawingOverlayError;
+  constructor(public error) {}
+}
+
+export class GetDrawingOverlays implements Action {
+  readonly type = DrawingsActionTypes.GetDrawingOverlays;
+  constructor(public estimateId: string) {}
+}
+
+export class GetDrawingOverlaysSuccess implements Action {
+  readonly type = DrawingsActionTypes.GetDrawingOverlaysSuccess;
+  constructor(public overlays: DrawingOverlay[]) {}
+}
+
+export class GetDrawingOverlaysError implements Action {
+  readonly type = DrawingsActionTypes.GetDrawingOverlaysError;
+  constructor(public error) {}
+}
+
+export class DeleteDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingOverlay;
+  constructor(public drawingOverlayId: string) {}
+}
+export class DeleteDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingOverlaySuccess;
+  constructor(public drawingOverlayId: string) {}
+}
+
+export class DeleteDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingOverlayError;
+  constructor(public error) {}
+}
+
 export type DrawingsAction =
   | EffectsInit
   | LoadDrawings
@@ -659,7 +716,16 @@ export type DrawingsAction =
   | DownloadDrawingWithAnnotations
   | DownloadDrawingWithAnnotationsSuccess
   | DownloadDrawingWithAnnotationsError
-  | SetDrawingsListFilterText;
+  | SetDrawingsListFilterText
+  | SaveDrawingOverlay
+  | SaveDrawingOverlaySuccess
+  | SaveDrawingOverlayError
+  | GetDrawingOverlays
+  | GetDrawingOverlaysSuccess
+  | GetDrawingOverlaysError
+  | DeleteDrawingOverlay
+  | DeleteDrawingOverlaySuccess
+  | DeleteDrawingOverlayError
 
 export const fromDrawingsActions = {
   LoadDrawings,

@@ -4,10 +4,6 @@
   #sidePanel {
     z-index: 10012;
 
-    button {
-      margin: 4px;
-    }
-
     .header {
       background-color: $col_gray_light;
       height: 48px;
@@ -55,4 +51,8 @@
   .no-saved-overlays-btn {
     margin: 24px 0 24px 0;
   }
+}
+
+#drawingComparePanelHeaderSubtitle {
+  margin-bottom: 8px;
 }

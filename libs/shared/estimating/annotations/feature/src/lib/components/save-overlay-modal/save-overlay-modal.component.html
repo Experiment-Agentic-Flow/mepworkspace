@@ -1,4 +1,4 @@
-<div id="modalContainer" *transloco="let t">
+<div id="modalContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
   <form id="modalForm">
     <div id="modalBody">
       <div class="form-group">
@@ -13,7 +13,13 @@
           class="t-input"
           value="{{ data.input }}"
           [(ngModel)]="data.input"
+          [mepUniqueItemName]="data.input"
+          [sourceListToCompare]="data.existingOverlays$"
+          [ignoreInitialItemName]="true"
         />
+        <div *ngIf="overlayName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
+          {{ t('saveOverlayUniqueName') }}
+      </div>
       </div>
     </div>
     <div id="modalFooter">

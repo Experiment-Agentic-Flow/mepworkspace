@@ -3,7 +3,6 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
@@ -26,7 +25,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   unlinkDetails: {itemId: string, annotationGroupId: string};
   selectedAnnotationGroup: AnnotationGroup;
 
-  @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
   @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
   @Input() unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   

@@ -13,17 +13,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
       _webDriverManager = WebDriverManager;
     }
 
-    // By Elements
+    #region By Locators
+
     private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byStyleDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
 
-    // IReadOnlyCollection<IWebElement> elements
-    private IReadOnlyCollection<IWebElement> StyleComboBox => WebDriver.FindElements(_byStyleComboBox);
-    private IReadOnlyCollection<IWebElement> StyleDropdown => WebDriver.FindElements(_byStyleDropdown);
+    #endregion
 
-    // Methods
-    public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(StyleDropdown.ElementAt(5));
-    public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickSpecificRecord(StyleComboBox, styleName);
+    #region Methods
 
+    public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(_byStyleDropdown, index: 5);
+    public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, styleName);
+
+    #endregion
   }
 }

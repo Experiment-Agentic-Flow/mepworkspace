@@ -1,0 +1,82 @@
+import { Contractor } from '@hcworkspace/sxui/manage-contractors/model';
+import { createReducer, on, Action } from '@ngrx/store';
+
+import * as ManageContractorsActions from './manage-contractors.actions';
+
+export const MANAGE_CONTRACTORS_FEATURE_KEY = 'manageContractors';
+
+export interface ManageContractorsState {
+  selectedId?: string | number; // which ManageContractors record has been selected
+  loaded: boolean; // has the ManageContractors list been loaded
+  error?: string | null; // last known error (if any)
+  assignPopupVisible: boolean;
+  assignPopupData: Contractor;
+  editRelationShipData: Contractor;
+  uploadPopupVisible: boolean;
+  editPopupVisible: boolean;
+}
+
+export interface ManageContractorsPartialState {
+  readonly [MANAGE_CONTRACTORS_FEATURE_KEY]: ManageContractorsState;
+}
+
+export const initialManageContractorsState: ManageContractorsState = {
+  // set initial required properties
+  loaded: false,
+  assignPopupVisible: false,
+  assignPopupData: null,
+  uploadPopupVisible: false,
+  editPopupVisible: false,
+  editRelationShipData: null
+};
+
+const reducer = createReducer(
+  initialManageContractorsState,
+  on(ManageContractorsActions.openAssignPopUp, (state, action) => {
+    return {
+      ...state,
+      assignPopupVisible: action.assignPopupRequest.flag,
+      assignPopupData: action.assignPopupRequest.data
+    };
+  }),
+
+  on(ManageContractorsActions.closeAssignPopUp, (state, action) => {
+    return {
+      ...state,
+      assignPopupVisible: action.assignPopupRequest.flag
+    };
+  }),
+
+  on(ManageContractorsActions.openUploadPopUp, (state, action) => {
+    return {
+      ...state,
+      uploadPopupVisible: action.uploadPopupRequest.flag
+    };
+  }),
+
+  on(ManageContractorsActions.closeUploadPopUp, (state, action) => {
+    return {
+      ...state,
+      uploadPopupVisible: action.uploadPopupRequest.flag
+    };
+  }),
+
+  on(ManageContractorsActions.openEditPopUp, (state, action) => {
+    return {
+      ...state,
+      editPopupVisible: action.editPopupRequest.flag,
+      editRelationShipData:action.editPopupRequest.data
+    };
+  }),
+
+  on(ManageContractorsActions.closeEditPopUp, (state, action) => {
+    return {
+      ...state,
+      editPopupVisible: action.editPopupRequest.flag
+    };
+  }),
+);
+
+export function manageContractorsReducer(state: ManageContractorsState | undefined, action: Action) {
+  return reducer(state, action);
+}

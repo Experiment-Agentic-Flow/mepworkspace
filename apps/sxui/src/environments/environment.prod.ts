@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -16,18 +16,19 @@ export const environment: IEnvironment = {
   consumerKey: 'f6995a2e-1804-4498-a435-67e368fd132b',
   contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager',
-  distributorManagementURI: 'https://cloud.api.trimble.com/topaz/distributor-relationship',
-  distributorIntegrationURI: 'https://cloud.api.trimble.com/topaz/distributor-integration',
+  distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
+  distributorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-integration/v3',
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
-  extendedProjectsURI: 'https://services.trimbleplatform.com/extendedprojects',
+  extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
+  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
   procurementOrderURI: 'https://cloud.api.trimble.com/supplier-xchange/procurementorder',
-  contractorIntegrationURI: 'https://cloud.api.trimble.com/topaz/contractor-integration/v3',
+  contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
   productId: '034e1eb1-10c4-455a-a2fc-ed5fb532c84e',
   production: true,
   redirectUrl: 'https://supplierxchange.trimble.com/login',
@@ -43,4 +44,8 @@ export const environment: IEnvironment = {
   requestSupplierFromName: 'Trade Service',
   requestSupplierToAddress: 'tod_moore@trimble.com',
   requestSupplierToName: 'Tod Moore',
+  features: {
+    showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
+  }
 };

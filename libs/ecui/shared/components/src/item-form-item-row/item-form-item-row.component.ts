@@ -37,8 +37,8 @@ import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DataEntryInfo, DataEntryLogic, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   // Below [] is required as attribute directive for the component to be used as table row, and isn"t in other cases.
@@ -353,6 +353,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
               }
             }
           } 
+          
           // else if (entry.fieldName === nameof<Item>("takeoffUnit")) {
           //   if (this.itemRow.collections.units && this.itemRow.item.takeoffUnit && this.itemRow.item.takeoffUnit !== "") {
           //     //const unit = this.itemRow.collections.units.find(u => u.code === this.itemRow.item.takeoffUnit);

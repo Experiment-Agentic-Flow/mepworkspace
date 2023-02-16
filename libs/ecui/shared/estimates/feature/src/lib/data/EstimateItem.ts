@@ -63,7 +63,6 @@ export class EstimateItemBase extends EstimatingEntity {
     protected _keyQuantityType: string;
     get keyQuantityType(): string { return this._keyQuantityType; }
     set keyQuantityType(value: string) { this._keyQuantityType = value; }
-
     totalUnitCost: number;
     total: number;
     grossUnitCost: number;
@@ -3268,7 +3267,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
           const wbsItem = this.getSortWbsItem();
 
           if (wbsItem) {
-              wbsItem.keyQuantityType = value;
+            wbsItem.keyQuantityType = value;
           }
       }
 

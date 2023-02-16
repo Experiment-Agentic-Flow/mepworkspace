@@ -6,7 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule } from '@nrwl/angular';
 import { LabEqDbsEffects } from './labeqdb.effects';
 
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
@@ -69,7 +68,7 @@ describe(LabEqDbsEffects.name, () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         LabEqDbsEffects,
         provideMockActions(() => actions),
@@ -578,14 +577,14 @@ describe(LabEqDbsEffects.name, () => {
       it('should work', () => {
         const serviceStub = TestBed.inject(RateTableService);
         const LabEqRateTableMember = new LabEqRateTableMemberDto();
-        spyOn(serviceStub, 'updateRateTableMember').and.returnValue(of(LabEqRateTableMember));
-        actions = hot('-a-|', { a: LabEqActions.RateTableMemberUpdate({ payload: LabEqRateTableMember }) });
-        expect(effects.updateRateTableMember$).toBeObservable(hot('-a-|', { a: LabEqActions.RateTableMemberUpdated({ payload: LabEqRateTableMember }) }));
+        spyOn(serviceStub, 'updateRateTableMember').and.returnValue(of([LabEqRateTableMember]));
+        actions = hot('-a-|', { a: LabEqActions.RateTableMemberUpdate({ payload: [LabEqRateTableMember] }) });
+        expect(effects.updateRateTableMember$).toBeObservable(hot('-a-|', { a: LabEqActions.RateTableMemberUpdated({ payload: [LabEqRateTableMember] }) }));
       });
   
       it('should emit an appropriate action error', () => {
         const LabEqRateTableMember = new LabEqRateTableMemberDto();
-        actions = hot('a', { a: LabEqActions.RateTableMemberUpdate({ payload: LabEqRateTableMember }) });
+        actions = hot('a', { a: LabEqActions.RateTableMemberUpdate({ payload: [LabEqRateTableMember] }) });
         const serviceStub = TestBed.inject(RateTableService);
         spyOn(serviceStub, 'updateRateTableMember').and.returnValue(throwError('test-error'));
         const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);

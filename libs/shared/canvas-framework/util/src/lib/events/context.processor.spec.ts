@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -391,6 +391,7 @@ describe('ContextProcessor', () => {
       { groupType: GROUP_TYPE.rectangle, expected: false },
       { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
       { groupType: GROUP_TYPE.stickyNote, expected: false },
+      { groupType: GROUP_TYPE.pointGroupDrawingCompare, expected: true },
     ].forEach((testCase) => {
       it(`should  be ${testCase.expected} if group type is "${testCase.groupType}"`, () => {
         const result = contextProcessor.canCancelRun({
@@ -399,6 +400,146 @@ describe('ContextProcessor', () => {
         } as ContextInfo);
         expect(result).toBe(testCase.expected);
       });
+    });
+  });
+
+  describe('canNextInDrawingCompare', () => {
+    it('should return false if run is not active', () => {
+      const result = contextProcessor.canNextInDrawingCompare({
+        activeRun: false,
+        runType: GROUP_TYPE.pointGroupDrawingCompare,
+      } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    [
+      { groupType: GROUP_TYPE.connectedLine, expected: false },
+      { groupType: GROUP_TYPE.highlighterLine, expected: false },
+      { groupType: GROUP_TYPE.highlighter, expected: false },
+      { groupType: GROUP_TYPE.pointGroup, expected: false },
+      { groupType: GROUP_TYPE.searchResults, expected: false },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: false },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: false },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: false },
+      { groupType: GROUP_TYPE.arrow, expected: false },
+      { groupType: GROUP_TYPE.calibrationLine, expected: false },
+      { groupType: GROUP_TYPE.circle, expected: false },
+      { groupType: GROUP_TYPE.dimensionLine, expected: false },
+      { groupType: GROUP_TYPE.linkedView, expected: false },
+      { groupType: GROUP_TYPE.rectangle, expected: false },
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
+      { groupType: GROUP_TYPE.stickyNote, expected: false },
+      { groupType: GROUP_TYPE.pointGroupDrawingCompare, expected: true },
+    ].forEach((testCase) => {
+      it(`should  be ${testCase.expected} if group type is "${testCase.groupType}"`, () => {
+        const result = contextProcessor.canNextInDrawingCompare({
+          activeRun: true,
+          runType: testCase.groupType,
+        } as ContextInfo);
+        expect(result).toBe(testCase.expected);
+      });
+    });
+  });
+
+  describe('nextDisabledInDrawingCompare', () => {
+    [
+      GROUP_TYPE.areaAnnotation,
+      GROUP_TYPE.arrow,
+      GROUP_TYPE.calibrationLine,
+      GROUP_TYPE.circle,
+      GROUP_TYPE.connectedPolygon,
+      GROUP_TYPE.dimensionLine,
+      GROUP_TYPE.highlighter,
+      GROUP_TYPE.highlighterLine,
+      GROUP_TYPE.linkedView,
+      GROUP_TYPE.rectangle,
+      GROUP_TYPE.rectangleWorkspace,
+      GROUP_TYPE.stickyNote,
+      GROUP_TYPE.searchResults,
+      GROUP_TYPE.polygonWorkspace,
+    ].forEach((groupType) =>
+      it(`should return true if group type is "${groupType}" and points added in the active run is greater than 1`, () => {
+        ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
+
+        const result = contextProcessor.nextDisabledInDrawingCompare({
+          activeRun: true,
+          runType: groupType,
+        } as ContextInfo);
+        expect(result).toBe(true);
+      })
+    );
+
+    it(`should return false if group type is "pointGroupDrawingCompare" and points added in the active run is greater than 1`, () => {
+      const result = contextProcessor.nextDisabledInDrawingCompare({
+        activeRun: true,
+        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runLength: 2,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it(`should return true if group type is "pointGroupDrawingCompare" and points added for the current manual align step is less than 2`, () => {
+      const result = contextProcessor.nextDisabledInDrawingCompare({
+        activeRun: true,
+        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runLength: 1,
+      } as ContextInfo);
+
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('undoDisabled', () => {
+    [
+      GROUP_TYPE.areaAnnotation,
+      GROUP_TYPE.arrow,
+      GROUP_TYPE.calibrationLine,
+      GROUP_TYPE.circle,
+      GROUP_TYPE.connectedPolygon,
+      GROUP_TYPE.dimensionLine,
+      GROUP_TYPE.highlighter,
+      GROUP_TYPE.highlighterLine,
+      GROUP_TYPE.linkedView,
+      GROUP_TYPE.rectangle,
+      GROUP_TYPE.rectangleWorkspace,
+      GROUP_TYPE.stickyNote,
+      GROUP_TYPE.searchResults,
+      GROUP_TYPE.polygonWorkspace,
+    ].forEach((groupType) =>
+      it(`should return false if group type is "${groupType}"`, () => {
+        ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
+        (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([
+          { name: ManualAlignStep.step1 },
+          { name: ManualAlignStep.step2 },
+          { name: ManualAlignStep.step1 },
+        ]);
+        const result = contextProcessor.undoDisabled({
+          activeRun: true,
+          runType: groupType,
+        } as ContextInfo);
+        expect(result).toBe(false);
+      })
+    );
+
+    it(`should return true if group type is "pointGroupDrawingCompare" and points added in the active run is less than 1`, () => {
+      const result = contextProcessor.undoDisabled({
+        activeRun: true,
+        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runLength: 0,
+      } as ContextInfo);
+
+      expect(result).toBe(true);
+    });
+
+    it(`should return false if group type is "pointGroupDrawingCompare" and points added in the active run is greater than 0`, () => {
+      const result = contextProcessor.undoDisabled({
+        activeRun: true,
+        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runLength: 1,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
     });
   });
 
@@ -412,7 +553,7 @@ describe('ContextProcessor', () => {
     });
 
     describe('if run is active', () => {
-      [GROUP_TYPE.connectedLine, GROUP_TYPE.pointGroup].forEach((groupType) =>
+      [GROUP_TYPE.connectedLine, GROUP_TYPE.pointGroup, GROUP_TYPE.pointGroupDrawingCompare].forEach((groupType) =>
         it(`should return true if run type is ${groupType}`, () => {
           const result = contextProcessor.canUndoInRun({
             activeRun: true,
@@ -546,7 +687,7 @@ describe('ContextProcessor', () => {
 
   describe('canSplit()', () => {
     it('should return false if active run is in progress', () => {
-      spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
+      (annotationObjectInfo.supportSplit as jasmine.Spy).and.returnValue(true);
       const contextInfo = { activeRun: true, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canSplit(contextInfo);
@@ -555,7 +696,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return false if is linking to estimating', () => {
-      spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
+      (annotationObjectInfo.supportSplit as jasmine.Spy).and.returnValue(true);
       const contextInfo = { isLinkToEstimatingStep: true, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canSplit(contextInfo);
@@ -564,7 +705,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return true if not active run and selected object supports merge', () => {
-      const supportSpy = spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
+      const supportSpy = (annotationObjectInfo.supportSplit as jasmine.Spy).and.returnValue(true);
       const contextInfo = {
         activeRun: false,
         selectedObject: { id: 'a1' },
@@ -581,7 +722,7 @@ describe('ContextProcessor', () => {
 
   describe('canMerge()', () => {
     it('should return false if active run is in progress', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
       const contextInfo = { activeRun: true, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canMerge(contextInfo);
@@ -590,7 +731,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return false if is linking to estimating', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
       const contextInfo = { isLinkToEstimatingStep: true, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canMerge(contextInfo);
@@ -599,7 +740,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return true if not active run and selected object supports merge', () => {
-      const supportSpy = spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      const supportSpy = (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
       const contextInfo = {
         activeRun: false,
         selectedObject: { id: 'a1' },
@@ -810,6 +951,60 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.canCancelLinkToEstimating({
         isLinkToEstimatingStep: false,
       } as ContextInfo);
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('canToggleIncludeInCount', () => {
+    it('should return true if can include in / exclude from count', () => {
+      const contextInfo = {
+        isLinkToEstimatingStep: false,
+        activeRun: false,
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+      (annotationObjectInfo.supportIncludeInCount as jasmine.Spy).and.returnValue(true);
+
+      const result = contextProcessor.canToggleIncludeInCount(contextInfo);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false if linking to estimating', () => {
+      const contextInfo = {
+        isLinkToEstimatingStep: true,
+        activeRun: false,
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+      (annotationObjectInfo.supportIncludeInCount as jasmine.Spy).and.returnValue(true);
+
+      const result = contextProcessor.canToggleIncludeInCount(contextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if is in active run', () => {
+      const contextInfo = {
+        isLinkToEstimatingStep: false,
+        activeRun: true,
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+      (annotationObjectInfo.supportIncludeInCount as jasmine.Spy).and.returnValue(true);
+
+      const result = contextProcessor.canToggleIncludeInCount(contextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if cannot support include in count', () => {
+      const contextInfo = {
+        isLinkToEstimatingStep: false,
+        activeRun: false,
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+      (annotationObjectInfo.supportIncludeInCount as jasmine.Spy).and.returnValue(false);
+
+      const result = contextProcessor.canToggleIncludeInCount(contextInfo);
+
       expect(result).toBe(false);
     });
   });

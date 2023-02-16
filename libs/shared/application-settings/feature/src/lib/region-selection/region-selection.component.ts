@@ -47,7 +47,6 @@ export class RegionSelectionComponent implements OnInit {
   productSKU: string;
   allowedRegions: string[] = null;
   regions: { region: string; localisedRegion: string }[];
-  improveIndustrySelectionEnabled: boolean;
   unsubscribe$ = new Subject();
 
   constructor(
@@ -73,12 +72,6 @@ export class RegionSelectionComponent implements OnInit {
         this.applicationSettingsModel.tenant = customer.accountId;
       }
     });
-
-    this.appSettingsStateService.improveIndustrySelectionEnabled$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isEnabled) => {
-        this.improveIndustrySelectionEnabled = isEnabled;
-      });
 
     this.appSettingsStateService.hvacIndustryEnabled$.pipe(take(1)).subscribe((isHvacEnabled) => {
       for (const industry in DiscriminatorIndustry) {

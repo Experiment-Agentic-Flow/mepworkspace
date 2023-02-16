@@ -39,7 +39,7 @@ describe('FormulaRowComponent', () => {
         HttpClientModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot()
       ],
       declarations: [
         FormulaRowComponent

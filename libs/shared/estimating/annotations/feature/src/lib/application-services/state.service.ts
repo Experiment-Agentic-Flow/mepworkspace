@@ -1,13 +1,13 @@
-import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { Observable } from 'rxjs';
-import { Count, SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
@@ -25,8 +25,6 @@ export abstract class StateService {
   abstract enableAddersElevation$: Observable<boolean>;
   abstract enableUnlinkedFeature$: Observable<boolean>;
   abstract featureAnnotationProperties$: Observable<boolean>;
-  abstract featureLayers$: Observable<boolean>;
-  abstract featureStyles$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract activeStyleId$: Observable<string>;
   abstract canvasSettings$: Observable<CanvasSettings>;
@@ -38,7 +36,6 @@ export abstract class StateService {
   abstract activeDrawingSearches$: Observable<SearchResult[]>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
-  abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract isDrawingsLoaded$: Observable<boolean>;
   abstract selectedSubJob$: Observable<SubJob>;
   abstract enableDetachedWindows$: Observable<boolean>;
@@ -46,12 +43,15 @@ export abstract class StateService {
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
   abstract currentAdderOrElevationValue$: Observable<number>;
   abstract drawingsListFilterText$: Observable<string>;
+  abstract drawingOverlays$: Observable<DrawingOverlay[]>;
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;
   abstract loadAllScales();
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
+  abstract saveDrawingOverlay(overlay: DrawingOverlay);
+  abstract getDrawingOverlays(estimateId: string);
   abstract setActiveStyle(styleId: string);
   abstract setActiveLayer(layerId: string);
   abstract setSelectedSearchId(searchId: string);
@@ -66,4 +66,5 @@ export abstract class StateService {
   abstract renameDrawing(drawingId: string, newName: string, oldName: string);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract setDrawingsListFilterText(filteredText: string);
+  abstract deleteDrawingOverlay(drawingOverlayId: string);
 }

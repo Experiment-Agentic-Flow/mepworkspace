@@ -1,0 +1,162 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.job-management-grid {
+  height: 100%;
+  background-color: $col_gray_12;
+  overflow-y: auto;
+
+  .container {
+    padding: 20px;
+  }
+
+  a{
+    color: $col_blue;
+    cursor: pointer;
+  }
+
+  .job-management-header {
+    display: flex;
+    padding: 10px;
+    &-name {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 400;
+      font-size: 24px;
+      line-height: 36px;
+      color: $col_gray_13;
+    }
+    &-search-filter {
+      .form-group{
+        margin-top: 2px;
+      }
+      .form-control {
+        font-size: 14px;
+        width: 180px;
+        input {
+          margin-top: -5px;
+          height: 40px;
+        }
+      }
+    }
+
+    button {
+      margin-left: 30px;
+    }
+    &-btns{
+      display: flex;
+      flex-direction: row-reverse;
+    }
+  }
+  @media screen and (min-width: 1200px) {
+    .form-group{
+      margin-left: -30%;
+    }
+  }
+  @media screen and (max-width: 1200px) {
+    .job-management-header-btns{
+      display: flex;
+      flex-direction: unset;
+      margin-left: -30px;
+    }
+  }
+}
+
+:host ::ng-deep #jobs {
+  .dx-row {
+    .dx-treelist-text-content {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 20px;
+      color: $col_gray_14;
+    }
+  }
+
+  td {
+    padding: 10px;
+    vertical-align: inherit;
+  }
+
+  .dx-treelist-text-content,
+  td {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+    color: $col_gray_14;
+  }
+
+  .ng-select .ng-select-container {
+    border: none;
+  }
+
+  .dx-treelist-container .dx-sort-down::before {
+    content: '\f053';
+    margin-right: 10px;
+    color: #959595;;
+  }
+
+  .dx-treelist-container .dx-sort-up::before {
+    content: '\f054';
+    margin-right: 10px;
+    color: #959595;;
+  }
+
+  .dx-sort-none::before {
+    content: '\f053';
+    font-family: DXIcons, sans-serif;
+    margin-right: 10px;
+    color: #959595;;
+  }
+
+  .dx-sort-none {
+    display: inline-block !important;
+    color: #959595;;
+  }
+
+  .dx-treelist-table .dx-header-row td{
+    background-color: #f1f6f6;
+  }
+
+}
+
+::ng-deep .job-management-grid {
+  .dx-popup-content {
+    background-color: $col_gray_12;
+    padding: 0px;
+  }
+
+  .dx-datagrid-text-content {
+    background: $col_white !important;
+  }
+
+  .dx-datagrid-rowsview .dx-row {
+    border-top: none;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers{
+    border: none !important;
+  }
+
+  .dx-datagrid div.dx-datagrid-headers{
+    border: none !important;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    border: none !important;
+  }
+
+  .grid-column-header {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 18px;
+    display: flex;
+    align-items: center;
+    letter-spacing: 0.15px;
+    color: $col_black;
+  }
+}
