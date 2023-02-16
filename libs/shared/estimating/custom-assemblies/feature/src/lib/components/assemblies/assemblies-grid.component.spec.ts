@@ -341,7 +341,7 @@ describe('AssembliesGridComponent', () => {
       });
 
       [null, undefined].forEach((testCase) => {
-        it(`should set isSpinnerVisible and assembliesLoaded to false and clear grid data source when selected folder is ${JSON.stringify(
+        it(`should set hasAssemblies, isSpinnerVisible to false and clear grid data source when selected folder is ${JSON.stringify(
           testCase
         )}`, () => {
           const item = {
