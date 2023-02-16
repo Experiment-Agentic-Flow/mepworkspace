@@ -15,7 +15,6 @@ describe('Content search transloco scope', () => {
             addSearchItem: 'Add Item',
             createNewItem: 'Create new item',
             filterIconTooltip: 'Filter Results',
-            filterIconDisabledTooltip: 'Filters are unavailable for category search results',
           },
           defaultComponents: {
             searchBar: {
@@ -56,7 +55,6 @@ describe('Content search transloco scope', () => {
             addSearchItem: 'Add Item',
             createNewItem: 'Create new item',
             filterIconTooltip: 'Filter Results',
-            filterIconDisabledTooltip: 'Filters are unavailable for category search results',
           },
           defaultComponents: {
             searchBar: {
@@ -97,7 +95,6 @@ describe('Content search transloco scope', () => {
             addSearchItem: 'Artikel hinzufügen',
             createNewItem: 'Neuen Artikel anlegen',
             filterIconTooltip: 'Ergebnisse filtern',
-            filterIconDisabledTooltip: 'Filter sind für Kategoriesuchergebnisse nicht verfügbar',
           },
           defaultComponents: {
             searchBar: {
@@ -138,8 +135,6 @@ describe('Content search transloco scope', () => {
             addSearchItem: "Ajouter l'article",
             createNewItem: 'Créer un nouvel article',
             filterIconTooltip: 'Filtrer les résultats',
-            filterIconDisabledTooltip:
-              'Les filtres ne sont pas disponibles pour les résultats de la recherche par catégorie',
           },
           defaultComponents: {
             searchBar: {
