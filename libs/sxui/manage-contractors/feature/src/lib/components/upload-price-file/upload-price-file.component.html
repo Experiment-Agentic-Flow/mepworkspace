@@ -1,4 +1,4 @@
-<div id="upload-price-div" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
+<div id="uploadPriceDiv" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
   <dx-popup
     [width]="625"
     [height]="'auto'"
@@ -8,7 +8,7 @@
     [visible]="isUploadPopupVisible$ | async"
     title="{{ t('uploadPriceFile') }}"
     contentTemplate="popup-content"
-    id="upload-popup"
+    id="uploadPopup"
     (onHiding)="onUploadPopUpClose()"
     [wrapperAttr]="{ class: 'upload-popup-wrapper' }"
   >
@@ -116,7 +116,7 @@
     [visible]="showNewPriceColumnPopUp"
     title="{{ t('addNewPriceColumn') }}"
     contentTemplate="new-price-popup-content"
-    id="new-price-popup"
+    id="newPricePopup"
     (onHiding)="onNewPricePopupClose()"
     [wrapperAttr]="{ class: 'new-price-popup-wrapper' }"
   >
