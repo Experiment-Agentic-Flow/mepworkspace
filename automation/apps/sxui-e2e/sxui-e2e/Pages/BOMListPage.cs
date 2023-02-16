@@ -8,7 +8,6 @@ namespace sxui_e2e.Pages
   {
     public BOMListPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
-
     }
 
     #region By Locators
@@ -28,7 +27,7 @@ namespace sxui_e2e.Pages
 
     public void ClickAssignToProjectDropDown() => ActionsHelper.Click(_byDropDownIcon);
 
-    public void ClickAssignToProjectText() => ActionsHelper.ClickOnEqualText(_byAssignToProjectValue, "test2");
+    public void ClickAssignToProjectText(string project) => ActionsHelper.ClickOnEqualText(_byAssignToProjectValue, project);
 
     public void ClickBOMName() => ActionsHelper.Click(_byBOMName);
 
@@ -38,12 +37,11 @@ namespace sxui_e2e.Pages
 
     public void DoubleClickFirstBOM() => ActionsHelper.DoubleClick(_byBOM);
 
-    public void EnterBOMName() => ActionsHelper.SendKeys(_byBOMName, "Basement Wiring");
-
-    public void WaitUntilBOMVisible() => WaitHelper.WaitUntilElementIsVisible(_byBOM);
+    public void EnterBOMName(string BOM) => ActionsHelper.SendKeys(_byBOMName, BOM);
 
     public void WaitUntilCreateBOMPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateBOMPopUp);
 
+    //TODO these load panel waits will be used soon
     public void WaitUntilLoadPanelInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byloadPanel);
 
     public void WaitUntilLoadPanelVisible() => WaitHelper.WaitUntilElementIsVisible(_byloadPanel);
