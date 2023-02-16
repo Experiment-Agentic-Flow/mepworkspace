@@ -61,12 +61,7 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
      * As of now setInterval() used to add progress once Api integration done, will remove this method
      */
 
-    this.interval = setInterval(() => this.setProgressValue(), 1000);
-    setTimeout(() => {
-      this.uploadedFile.push(file);
-      this.isProgressBar = false;
-      this.progressValue = 0;
-    }, 5000);
+    this.interval = setInterval(() => this.setProgressValue(file), 1000); 
   }
 
   public onRemoveFile(): void {
@@ -79,10 +74,13 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
     }
   };
 
-  setProgressValue() {
+  setProgressValue(file: File) {
     if (this.progressValue < this.maxValue) {
       this.progressValue = this.progressValue + 25;
     } else {
+      this.uploadedFile.push(file);
+      this.isProgressBar = false;
+      this.progressValue = 0;
       clearInterval(this.interval);
     }
   }
