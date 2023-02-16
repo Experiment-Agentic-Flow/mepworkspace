@@ -30,6 +30,7 @@ describe('AssembliesFacade', () => {
     isAssemblyMoved: false,
     isCreatorInitialized: false,
     assemblies: [],
+    assembliesLoaded: false,
   };
 
   const router: Router = {
@@ -445,7 +446,7 @@ describe('AssembliesFacade', () => {
     const emits = [];
     subject.assemblies$.subscribe((assemblies) => emits.push(assemblies));
     expect(emits[0]).toEqual(expectedAssemblies);
-  })
+  });
 
   it('loadAsemblies should dispatch a loadAsemblies action', () => {
     const subject = TestBed.inject(AssembliesFacade);
@@ -454,5 +455,22 @@ describe('AssembliesFacade', () => {
     subject.loadAssemblies(expectedFolderId);
 
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblies({ folderId: expectedFolderId }));
+  });
+
+  [true, false].forEach((value) => {
+    it('assembliesLoaded$ should return assemblies status state', () => {
+      const expectedValue = value;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === assembliesQuery.getAssembliesLoadedStatus) {
+          return of(expectedValue);
+        }
+      });
+
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const emits = [];
+      subject.assembliesLoaded$.subscribe((assembliesLoaded) => emits.push(assembliesLoaded));
+      expect(emits[0]).toEqual(expectedValue);
+    })
   });
 });

@@ -49,6 +49,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.assemblies$ = of([]);
     assembliesFacade.selectedAssembly$ = EMPTY;
     assembliesFacade.isAssemblyMovedSuccessfully$ = of(false);
+    assembliesFacade.assembliesLoaded$ = of(false);
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
@@ -303,7 +304,7 @@ describe('AssembliesGridComponent', () => {
         expect(assembliesFacade.loadAssemblies).toHaveBeenCalledWith('2');
       });
 
-      it('should make the spinner visible and put assembliesLoaded on false', () => {
+      it('should make the spinner visible', () => {
         const item = {
           id: '2',
           parentId: '1',
@@ -317,7 +318,6 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         component.isSpinnerVisible = false;
-        component.assembliesLoaded = true;
 
         const item1: AssemblyFolder = {
           id: '3',
@@ -330,7 +330,6 @@ describe('AssembliesGridComponent', () => {
         (assembliesFacade.selectedFolder$ as BehaviorSubject<AssemblyFolder>).next(item1);
 
         expect(component.isSpinnerVisible).toBeTrue();
-        expect(component.assembliesLoaded).toBeFalse();
       });
 
       [null, undefined].forEach((testCase) => {
@@ -344,7 +343,7 @@ describe('AssembliesGridComponent', () => {
       });
 
       [null, undefined].forEach((testCase) => {
-        it(`should set hasAssemblies, isSpinnerVisible and assembliesLoaded to false and clear grid data source when selected folder is ${JSON.stringify(
+        it(`should set isSpinnerVisible and assembliesLoaded to false and clear grid data source when selected folder is ${JSON.stringify(
           testCase
         )}`, () => {
           const item = {
@@ -360,54 +359,18 @@ describe('AssembliesGridComponent', () => {
 
           component.isSpinnerVisible = true;
           component.hasAssemblies = true;
-          component.assembliesLoaded = true;
           component.gridOptions.dataSource = [{}, {}] as any;
 
           (assembliesFacade.selectedFolder$ as BehaviorSubject<AssemblyFolder>).next(testCase);
 
           expect(component.hasAssemblies).toBeFalse();
           expect(component.isSpinnerVisible).toBeFalse();
-          expect(component.assembliesLoaded).toBeFalse();
           expect(component.gridOptions.dataSource).toBeNull();
         });
       });
     });
 
     describe('assemblies$', () => {
-      it('should set assembliesLoaded to true', () => {
-        const loadedAssemblies = [
-          {
-            id: '123',
-            path: '',
-            assemblyDescription: 'assemblyDescription',
-            createdDate: null,
-            createdBy: 'createdBy',
-            modifiedDate: null,
-            modifiedBy: 'modifiedBy',
-            assetName: 'name',
-          },
-          {
-            id: '123548',
-            path: '',
-            assemblyDescription: 'assemblyDescription',
-            createdDate: null,
-            createdBy: 'createdBy',
-            modifiedDate: null,
-            modifiedBy: 'modifiedBy',
-            assetName: 'name',
-          }
-        ];
-        assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>(loadedAssemblies);
-        assembliesFacade.selectedAssembly$ = of(null);
-
-        initializeComponent();
-        component.assembliesLoaded = false;
-
-        (assembliesFacade.assemblies$ as BehaviorSubject<Assembly[]>).next(loadedAssemblies);
-
-        expect(component.assembliesLoaded).toBeTruthy();
-      });
-
       it('should set hasAssemblies to true if there are assemblies', () => {
         const loadedAssemblies = [
           {

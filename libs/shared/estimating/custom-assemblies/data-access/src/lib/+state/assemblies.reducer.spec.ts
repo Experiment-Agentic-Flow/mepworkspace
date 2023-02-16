@@ -25,6 +25,7 @@ describe('Assemblies Reducer', () => {
       isAssemblyMoved: false,
       isCreatorInitialized: false,
       assemblies: [],
+      assembliesLoaded:false,
     };
   });
 
@@ -1018,6 +1019,16 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+  describe('loadAssemblies', () => {
+    it('should set assembliesLoaded to false', () => {
+      initialState.assembliesLoaded = true;
+      const loadassembliesAction = AssembliesActions.loadAssemblies({folderId: '123'});
+
+      const newState = reducer(initialState, loadassembliesAction);
+      expect(newState).toEqual({ ...initialState, assembliesLoaded: false });
+    });
+  });
+
   describe('loadAssembliesSuccess', () => {
     it('should set assemblies received from action', () => {
       const expectedAssemblies = [
@@ -1029,7 +1040,17 @@ describe('Assemblies Reducer', () => {
       });
 
       const newState = reducer(initialState, loadassembliesAction);
-      expect(newState).toEqual({ ...initialState, assemblies: expectedAssemblies });
+      expect(newState).toEqual({ ...initialState, assemblies: expectedAssemblies, assembliesLoaded: true });
+    });
+
+    it('should set assembliesLoaded to true', () => {
+      const expectedAssemblies = [];
+      const loadassembliesAction = AssembliesActions.loadAssembliesSuccess({
+        assemblies: expectedAssemblies,
+      });
+
+      const newState = reducer(initialState, loadassembliesAction);
+      expect(newState).toEqual({ ...initialState, assemblies: expectedAssemblies, assembliesLoaded: true });
     });
 
     it('should overwrite assemblies from state with assemblies received from action', () => {
