@@ -40,8 +40,14 @@ export class NavigationStateService implements StateService {
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
 
-    this.showMyTrimbleAccountMenuLink$ = of(Boolean(environment.lmpURI));
-    this.myTrimbleAccountURI$ = of(environment.lmpURI);
+    this.showMyTrimbleAccountMenuLink$ = combineLatest([
+      this.licenseFacade.featureLMP$,
+      this.applicationSettingsFacade.applicationSettings$,
+    ]).pipe(map(([featureLMP, companySettings]) => !(featureLMP && companySettings.region === 'UK')));
+
+    this.myTrimbleAccountURI$ = this.licenseFacade.featureLMP$.pipe(
+      map((featureLMP) => (featureLMP ? environment.lmpURI : environment.ampURI))
+    );
 
     this.menuOptions$ = combineLatest([
       this.navigationFacade.menuType$,
