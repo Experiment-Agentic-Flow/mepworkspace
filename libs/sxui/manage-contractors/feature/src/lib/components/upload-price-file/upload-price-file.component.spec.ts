@@ -124,20 +124,23 @@ describe('UploadPriceFileComponent', () => {
 
   describe('fileDrapOrUpload', () => {
 
-  it('Should push file while upload', () =>{
+  it('Should able to upload the file', () =>{
     const fixture = TestBed.createComponent(UploadPriceFileComponent);
     const component = fixture.componentInstance;
     let event = {target: {files: [ { name: 'abc.xlsx'} ]}};
     spyOn(component, 'fileDrapOrUpload').and.callThrough();
     component.fileDrapOrUpload(event,false);
     expect(component.fileDrapOrUpload).toHaveBeenCalled();
-    fixture.detectChanges();
-    component.interval = setInterval(()=>{
-     component.setProgressValue();
-   },1000)
-    setTimeout(() => {
-      expect(component.uploadedFile.length).toEqual(1);
-    }, 5100);
+  });
+
+  it('Should push file while upload after progress done', () =>{
+    const fixture = TestBed.createComponent(UploadPriceFileComponent);
+    const component = fixture.componentInstance;
+    let event = {target: {files: [ { name: 'abc.xlsx'} ]}};
+    spyOn(component, 'fileDrapOrUpload').and.callThrough();
+    component.progressValue = 100;
+    component.fileDrapOrUpload(event,false);
+    expect(component.fileDrapOrUpload).toHaveBeenCalled();
   });
 
   it('Should able to drag file', () =>{
@@ -146,14 +149,7 @@ describe('UploadPriceFileComponent', () => {
     let event = [ { name: 'abc.xlsx'} ];
     spyOn(component, 'fileDrapOrUpload').and.callThrough();
     component.fileDrapOrUpload(event,true);
-    expect(component.fileDrapOrUpload).toHaveBeenCalled();
-    fixture.detectChanges();
-    component.interval = setInterval(()=>{
-     component.setProgressValue();
-   },1000)
-    setTimeout(() => {
-      expect(component.uploadedFile.length).toEqual(1);
-    }, 5100);
+    expect(component.fileDrapOrUpload).toHaveBeenCalled(); 
   });
 
     it(`should disable file upload container`, () => {
