@@ -6,6 +6,7 @@ using liveCount_e2e.Helper;
 using TechTalk.SpecFlow;
 using System;
 using Xunit;
+using MEP.automation.core.Helpers;
 
 namespace liveCount_e2e.Steps.DrawingUploadSteps
 {
@@ -16,25 +17,29 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     private JobsHelper _jobsHelper;
     private DrawingsPage _drawingsPage;
     private DrawingsHelper _drawingsHelper;
+    private WaitHelper _waitHelper;
 
     public DrawingUploadFeatureSteps
       (
       JobsPage jobsPage,
       JobsHelper jobsHelper,
       DrawingsPage drawingsPage,
-      DrawingsHelper drawingsHelper
+      DrawingsHelper drawingsHelper,
+      WaitHelper waitHelper
       )
     {
       _jobsPage = jobsPage;
       _jobsHelper = jobsHelper;
       _drawingsPage = drawingsPage;
       _drawingsHelper = drawingsHelper;
+      _waitHelper = waitHelper;
     }
 
     [Given(@"the estimator creates a new (.*) job")]
     public void GivenTheUserCreatesANewJob(string unitOfMeasure)
     {
       _jobsHelper.DeleteAllJobs();
+      _waitHelper.PowerNap("medium");
       _jobsHelper.CreateJob(unitOfMeasure);
       _jobsPage.IsFirstJobDisplayed();
       _jobsPage.ClickFirstJobDisplayed();

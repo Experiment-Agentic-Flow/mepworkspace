@@ -1,7 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
-import { IEnvironment } from './ienvironment';
 import { environment as prodEnvironment } from './environment.prod';
+import { IEnvironment } from './ienvironment';
 import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment: IEnvironment = {
@@ -58,10 +58,8 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false,
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
@@ -120,8 +118,9 @@ export const environment: IEnvironment = {
   ipServiceURI: 'https://api.ipify.org?format=json',
   itemManagerFolderURI: 'https://services.trimbleplatform.com/inventories/folder',
   itemManagerPartURI: 'https://services.trimbleplatform.com/inventories/part',
-  licenseURI: 'https://services.trimbleplatform.com/licenses',
+  licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv2: 'https://services.trimbleplatform.com/licenses/v2',
+  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',

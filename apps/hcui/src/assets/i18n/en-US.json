@@ -296,7 +296,9 @@
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
     "drawingExportSuccess": "The drawing has been successfully downloaded.",
     "saveDrawingOverlaySuccess": "Overlay was successfully saved",
-    "saveDrawingOverlayError": "Overlay was not saved"
+    "saveDrawingOverlayError": "Overlay was not saved",
+    "deleteDrawingOverlaySuccess": "Overlay was successfully deleted",
+    "deleteDrawingOverlayError": "Overlay was not deleted"
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -765,6 +767,7 @@
     "Custom": "Custom",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
+    "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
     "CustomAssembly": "Custom Assembly",
     "AssemblyLibrary": "Assembly Library"
@@ -1592,6 +1595,14 @@
     "summary": "Summary",
     "projects": "Projects",
     "pickSuppliers": "Pick Suppliers",
-    "priceResults": "Pricing Results"
+    "priceResults": "Pricing Results",
+    "labor": "Labor",
+    "rentalEquipment": "Rental Equipment",
+    "generalExpenses": "General Expenses",
+    "subContractors": "Sub-contractors",
+    "finalPricing": "Final Pricing",
+    "directLabor": "Direct Labor",
+    "breakdownFactoring": "Breakdown Factoring",
+    "indirectLabor": "Indirect Labor"
   }
 }

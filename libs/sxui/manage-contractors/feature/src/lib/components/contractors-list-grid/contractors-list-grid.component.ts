@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridColumnDefinition } from './configuration/contractors-list-grid-column-definition';
 import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
-import { ContractorList, EditPopupRequest, UploadPopupRequest, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { Contractor, EditPopupRequest, UploadPopupRequest, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Observable } from 'rxjs';
@@ -24,12 +24,12 @@ import { ChangeDetectorRef } from '@angular/core';
 export class ContractorsListGridComponent implements OnInit, AfterContentChecked {
   isDataLoaded = false;
   initialLoadDone = false;
-  contractors: ContractorList[] = mockData.contractorsMockData; // API's not ready so using mock data
-  filteredContractors: ContractorList[];
+  contractors: Contractor[] = mockData.contractorsMockData; // API's not ready so using mock data
+  filteredContractors: Contractor[];
   hasContractors: boolean = false;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   isDrawerOpen = false;
-  clickedRowData: ContractorList;
+  clickedRowData: Contractor;
   isAssignPopupVisible$: Observable<boolean>;
   isUploadPopupVisible$: Observable<boolean>;
   isEditPopupVisible$: Observable<boolean>;
@@ -164,7 +164,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     this.gridOptions.dataSource = this.filteredContractors;
   }
 
-  getFilteredData(arrayData: ContractorList[], selectedItemKeys: string[], key: string) {
+  getFilteredData(arrayData: Contractor[], selectedItemKeys: string[], key: string) {
     if (selectedItemKeys.length > 0) {
       return arrayData.filter((item) => selectedItemKeys.includes(item[key]));
     } else {
@@ -177,12 +177,5 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
       return false;
     }
     return true;
-  }
-  
-  onEditPopUpClose() {
-    const editPopupRequest: EditPopupRequest = {
-      flag: false
-    };
-    this.manageContractorsFacade.closeEditPopUp(editPopupRequest);
   }
 }

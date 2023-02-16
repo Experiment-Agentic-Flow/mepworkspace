@@ -211,9 +211,7 @@ describe('AssembliesGridComponent', () => {
         id: '123',
         path: '',
         createdDate: null,
-        createdBy: 'createdBy',
         modifiedDate: null,
-        modifiedBy: 'modifiedBy',
         assetName: 'name',
       };
       assembliesFacade.selectedAssembly$ = of(assembly);
@@ -438,9 +436,7 @@ describe('AssembliesGridComponent', () => {
           path: '',
           assemblyDescription: 'assemblyDescription',
           createdDate: null,
-          createdBy: 'createdBy',
           modifiedDate: null,
-          modifiedBy: 'modifiedBy',
           assetName: 'name',
         };
 
@@ -464,9 +460,7 @@ describe('AssembliesGridComponent', () => {
           path: '',
           assemblyDescription: 'assemblyDescription',
           createdDate: null,
-          createdBy: 'createdBy',
           modifiedDate: null,
-          modifiedBy: 'modifiedBy',
           assetName: 'name',
         };
 
@@ -492,9 +486,7 @@ describe('AssembliesGridComponent', () => {
         id: '123',
         path: '',
         createdDate: null,
-        createdBy: 'createdBy',
         modifiedDate: null,
-        modifiedBy: 'modifiedBy',
         assetName: 'name',
       };
 
@@ -731,9 +723,7 @@ describe('AssembliesGridComponent', () => {
       path: '',
       assemblyDescription: 'assemblyDescription',
       createdDate: null,
-      createdBy: 'createdBy',
       modifiedDate: null,
-      modifiedBy: 'modifiedBy',
       assetName: 'name',
     };
 
@@ -1149,9 +1139,7 @@ describe('AssembliesGridComponent', () => {
         id: '123',
         path: '',
         createdDate: null,
-        createdBy: 'createdBy',
         modifiedDate: null,
-        modifiedBy: 'modifiedBy',
         assetName: 'name',
       };
 

@@ -532,16 +532,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.isAnnotationPanelEnabled$ = combineLatest([
-      this.stateService.featureAnnotationProperties$,
-      this.stateService.featureLayers$,
-      this.stateService.featureStyles$,
-    ]).pipe(
+    this.isAnnotationPanelEnabled$ = combineLatest([this.stateService.featureAnnotationProperties$]).pipe(
       takeWhile(() => this.alive),
-      map(
-        ([featureAnnotationProperties, featureLayer, featureStyles]) =>
-          featureAnnotationProperties || featureLayer || featureStyles
-      )
+      map(([featureAnnotationProperties]) => featureAnnotationProperties)
     );
 
     this.stateService.featureSaveOverlays$

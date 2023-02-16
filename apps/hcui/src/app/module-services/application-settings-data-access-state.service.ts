@@ -5,7 +5,7 @@ import { map } from 'rxjs/operators';
 import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/data-access';
 import { Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -14,7 +14,6 @@ import { environment } from '../../environments/environment';
 export class ApplicationSettingsDataAccessStateService extends AppSettingsStateService {
   customerName$: Observable<string>;
   applicationId$: Observable<string>;
-  improveIndustrySelectionEnabled$: Observable<boolean>;
   hvacIndustryEnabled$: Observable<boolean>;
 
   constructor(
@@ -25,9 +24,6 @@ export class ApplicationSettingsDataAccessStateService extends AppSettingsStateS
     super();
     this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer.accountName));
     this.applicationId$ = of(environment.applicationId);
-    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_ImproveIndustrySelection)
-    );
     this.hvacIndustryEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   }
 
