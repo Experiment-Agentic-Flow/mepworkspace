@@ -69,7 +69,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
   onShowOverlayClicked(e){
     const overlay = this.savedOverlays.find(x => x.id === e.overlayId)
     if (overlay && e.show === true){
-      this.canvasManager.setOverlayImage(overlay, this.activeDrawing);
+      this.canvasManager.setOverlayImage(overlay, this.activeDrawing.id);
       this.currentOverlay = overlay;
     }
     else{

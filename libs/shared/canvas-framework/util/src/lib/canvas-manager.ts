@@ -1951,14 +1951,14 @@ export class CanvasManager {
     console.timeEnd(timeLabel);
   }
 
-  async setOverlayImage(drawingOverlay: DrawingOverlay, activeDrawing: Drawing) {
+  async setOverlayImage(drawingOverlay: DrawingOverlay, activeDrawingId: string) {
     let overlayDrawingPath = drawingOverlay.revisedDrawingPath;
     let overlayMatrix = drawingOverlay.revisedDrawingMatrix;
 
-    if (drawingOverlay.revisedDrawingId === activeDrawing.id){
+    if (drawingOverlay.revisedDrawingId === activeDrawingId){
       const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-      //Reset the matrix first, this stops thematrix from being multiplied onto the matrix if it has already been applied to that image
+      //Reset the matrix first, this stops the matrix from being multiplied onto any existing matrix if it had already been applied to that image
       ActiveCanvas.resetTransform(image);
       ActiveCanvas.applyTransform(image,drawingOverlay.revisedDrawingMatrix);
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
