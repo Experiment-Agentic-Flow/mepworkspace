@@ -24,6 +24,7 @@ describe('Assemblies Reducer', () => {
       isSpinnerVisible: false,
       isAssemblyMoved: false,
       isCreatorInitialized: false,
+      isRootFoldersLoaded: false,
     };
   });
 
@@ -714,7 +715,8 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('createFolderStructureSuccess', () => {
-    it('should add the created folders in state', () => {
+    it('should add the created folders in state and set is root folders loaded on true', () => {
+      const state = Object.freeze({ ...initialState });
       const expectedFolders = [
         { id: '123', path: 'Folder1' },
         { id: '1234', path: 'Folder2' },
@@ -723,10 +725,27 @@ describe('Assemblies Reducer', () => {
         folders: expectedFolders,
       });
 
-      const newState = reducer(initialState, loadFoldersAction);
-      expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+      const newState = reducer(state, loadFoldersAction);
+      expect(newState).toEqual({ ...initialState, folders: expectedFolders, isRootFoldersLoaded: true });
     });
   });
+
+  describe('getRootFoldersSuccess', () => {
+    it('should add the root folders in state and set is root folders loaded on true', () => {
+      const state = Object.freeze({ ...initialState });
+      const expectedFolders = [
+        { id: '123', path: 'Folder1' },
+        { id: '1234', path: 'Folder2' },
+      ] as AssemblyFolder[];
+      const loadFoldersAction = AssembliesActions.getRootFoldersSuccess({
+        folders: expectedFolders,
+      });
+
+      const newState = reducer(state, loadFoldersAction);
+      expect(newState).toEqual({ ...initialState, folders: expectedFolders, isRootFoldersLoaded: true });
+    });
+  });
+
   describe('moveFolderSuccess', () => {
     it('should update folder list after a folder is moved', () => {
       const folders: AssemblyFolder[] = [
@@ -1015,4 +1034,5 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+ 
 });
