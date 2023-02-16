@@ -21,7 +21,7 @@ namespace sxui_e2e.Steps
     private ProjectsPage _projectsPage;
     private WebDriverManager _webDriverManager;
     
-    public string expectedPO;
+    public string expectedOrder;
 
     public OrderSteps(BOMDetailPage bOMDetailPage, BOMListPage bOMListPage, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage,
                       PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage, ProjectDetailPage projectDetailPage,
@@ -52,9 +52,9 @@ namespace sxui_e2e.Steps
       _bOMListPage.ClickCreateNewBOMButton();
       _bOMListPage.WaitUntilCreateBOMPopUpVisible();
       _bOMListPage.ClickBOMName();
-      _bOMListPage.EnterBOMName();
+      _bOMListPage.EnterBOMName("Basement Wiring");
       _bOMListPage.ClickAssignToProjectDropDown();
-      _bOMListPage.ClickAssignToProjectText();
+      _bOMListPage.ClickAssignToProjectText("test2");
       _bOMListPage.ClickBOMCancelButton();
       _bOMListPage.DoubleClickFirstBOM();
       _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
@@ -85,17 +85,17 @@ namespace sxui_e2e.Steps
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickOrderButton();      
       _bOMDetailPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();     
-      expectedPO = _orderDetailPage.ReturnPONumber();
+      expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderDetailPage.ClickSaveButton();
       _orderDetailPage.ClickMyOrdersButton();
       _myOrdersPage.ClickSearchBox();
-      _myOrdersPage.EnterPONumber(expectedPO);
+      _myOrdersPage.EnterOrderNumber(expectedOrder);
     }
 
     [Then(@"the order is created")]
     public void ThenTheOrderIsCreated()
     {
-      Assert.Equal(expectedPO, _myOrdersPage.ReturnPONumber());     
+      Assert.Equal(expectedOrder, _myOrdersPage.ReturnOrderNumber());     
     }
   }
 }

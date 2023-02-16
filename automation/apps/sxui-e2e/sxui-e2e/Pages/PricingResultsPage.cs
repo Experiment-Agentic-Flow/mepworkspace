@@ -26,6 +26,4 @@ namespace sxui_e2e.Pages
     #endregion
 
   }
-
-
 }
