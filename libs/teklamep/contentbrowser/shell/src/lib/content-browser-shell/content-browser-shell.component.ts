@@ -119,9 +119,10 @@ export class ContentBrowserShellComponent implements OnInit {
       this.navbarDisabled = true;
     }
     if (UserConfig.IsEditMode) {
-      this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
       this.primaryButtonTextName = 'edit';
     }
+    
+    this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
   }
 
   /**

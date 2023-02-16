@@ -19,7 +19,7 @@ import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimat
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { combineLatest, EMPTY, Observable, of } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
 import { ReceivedNotificationMessage } from '../+state/notifications/models/notification-message';
@@ -45,8 +45,6 @@ export class SharedAnnotationStateService extends StateService {
   enableAddersElevation$: Observable<boolean>;
   enableUnlinkedFeature$: Observable<boolean>;
   featureAnnotationProperties$: Observable<boolean>;
-  featureLayers$: Observable<boolean>;
-  featureStyles$: Observable<boolean>;
   featureSaveOverlays$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
@@ -139,15 +137,7 @@ export class SharedAnnotationStateService extends StateService {
     this.featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties)
     );
-    this.featureLayers$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
-    );
-    this.featureStyles$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
-    );
-    this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_SaveOverlays || environmentFeatures.styles)
-    );
+    this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
     this.activeStyleId$ = this.stylesFacade.activeStyleId$;
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
@@ -156,15 +146,14 @@ export class SharedAnnotationStateService extends StateService {
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
 
     this.selectedOrDefaultStyle$ = combineLatest([
-      this.featureLayers$,
       this.stylesFacade.activeStyle$,
       this.layersFacade.activeLayerId$,
     ]).pipe(
-      map(([layersEnabled, style, layerId]) => {
+      map(([style, layerId]) => {
         const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
         return {
           ...canvasStyle,
-          layerId: layersEnabled ? layerId : 'default',
+          layerId,
         };
       })
     );
@@ -245,5 +234,9 @@ export class SharedAnnotationStateService extends StateService {
 
   public getDrawingOverlays(estimateId: string) {
     this.drawingsFacade.getDrawingOverlays(estimateId);
+  }
+
+  deleteDrawingOverlay(drawingOverlayId: string) {
+    this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
   }
 }

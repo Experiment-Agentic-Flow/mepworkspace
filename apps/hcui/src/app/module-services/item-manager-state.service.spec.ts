@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { hot } from 'jasmine-marbles';
 import { ItemManagerStateService } from './item-manager-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
@@ -7,7 +6,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { of, EMPTY } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 

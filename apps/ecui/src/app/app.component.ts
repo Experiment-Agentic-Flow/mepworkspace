@@ -21,7 +21,7 @@ import { Store } from '@ngrx/store';
 //import { BnNgIdleService } from 'bn-ng-idle';
 import { Subject } from 'rxjs';
 import { watch } from 'rxjs-watcher';
-import { filter, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { filter, skip, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
@@ -29,6 +29,7 @@ import { environment } from '../environments/environment';
 import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
 import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { LabEqRateTable } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 
 class FeatureMenuItem {
   text: string;
@@ -156,7 +157,8 @@ export class AppComponent implements OnInit {
     //private stateService: StateService,
     private multiWindowService: MultiWindowService,
     private estimatesFacade: EstimatesFacade,
-    private userAppSettingManager: UserAppSettingManager
+    private userAppSettingManager: UserAppSettingManager,
+    private sharedUserSettingsFacade: SharedUserSettingsFacade
   ) {
     this.labEqDatabaseURL = "/labor/tables";
     this.labEqRateTableURL = "/labor/ratetable";
@@ -286,9 +288,9 @@ export class AppComponent implements OnInit {
         document.title = this.translation.translate('appName');
       });
 
-    this.userAppSettingManager
-      .getSettings()
-      .pipe(take(1))
+    this.sharedUserSettingsFacade
+      .userSettings$
+      .pipe(skip(1))
       .subscribe((userDataModelValue) => {
         let selectedNavMenu = userDataModelValue.selectedNavMenu;
 
@@ -629,7 +631,9 @@ export class AppComponent implements OnInit {
       userDataModelValue.selectedNavMenu = selectedNavMenu[1];
       this.userAppSettingManager.setSettingByKeys(userDataModelValue.selectedNavMenu, FieldPath.nameof<UserDataModelValue>("selectedNavMenu"));
     }
-    this.navigateTo(menuLink);
+    if (menuLink) {
+      this.navigateTo(menuLink);
+    }
   }
 
   deSelectAll() {

@@ -5,7 +5,7 @@ import {
   HoverPanelComponent,
   StateService as CanvasStateService,
   ToolsProvider,
-  ToolsService
+  ToolsService,
 } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -17,14 +17,14 @@ import {
   COMMAND,
   LinkType,
   MultiPageRunInfo,
-  TOOL_CATEGORY
+  TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActiveCanvasService,
   CanvasManager,
   NextTakeoff,
   SaveWorkspaceCallbackData,
-  TOOLS
+  TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -49,7 +49,7 @@ import {
   QuantityPopupComponent,
   RenameDrawingComponent,
   ScaleChangeNotificationPopUpComponent,
-  ScalesService
+  ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   Annotation,
@@ -58,18 +58,18 @@ import {
   AnnotationGroupSaveObject,
   defaultKnownLength,
   DetachedMessage,
-  MeasurementReportRequest
+  MeasurementReportRequest,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
-  AnnotationSerializer
+  AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutocountRepeatSearchComponent,
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
-  AutoCountSidePanelComponent
+  AutoCountSidePanelComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   Count,
@@ -77,7 +77,7 @@ import {
   PatternSearchArea,
   ResultsToDraw,
   SearchResult,
-  SecondarySearchArea
+  SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -91,7 +91,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
-  DxTemplateTestDoubleDirective
+  DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -234,8 +234,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing') as any,
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale') as any,
       featureAnnotationProperties$: of(false),
-      featureLayers$: of(false),
-      featureStyles$: of(false),
       featureSaveOverlays$: of(false),
       selectedOrDefaultStyle$: of({} as CanvasStyle),
       canvasSettings$: of({
@@ -623,6 +621,19 @@ describe('MainGraphicalTakeoffComponent', () => {
         pngPath: 'test-png-path',
       } as Drawing);
       (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('test-png-path');
+
+      component.navigationToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(false);
+        done();
+      });
+    });
+
+    it('should emit false if selected drawing pdf url is loaded', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        isDigitalDrawing: true,
+        pdfPath: 'test-pdf-path',
+      } as Drawing);
+      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('test-pdf-path');
 
       component.navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(false);

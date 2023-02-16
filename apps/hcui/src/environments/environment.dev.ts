@@ -2,6 +2,7 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -65,10 +66,8 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false,
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
@@ -86,6 +85,7 @@ export const environment: IEnvironment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -130,8 +130,10 @@ export const environment: IEnvironment = {
   ipServiceURI: 'https://api.ipify.org?format=json',
   itemManagerFolderURI: 'https://dev-services.trimbleplatform.ninja/inventories/folder',
   itemManagerPartURI: 'https://dev-services.trimbleplatform.ninja/inventories/part',
-  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
+  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv2: 'https://dev-services.trimbleplatform.ninja/licenses/v2',
+  licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
@@ -164,8 +166,11 @@ export const environment: IEnvironment = {
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regions: [Discriminator.US, Discriminator.CA, Discriminator.UK],
-    industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+    regionsIndustries: [
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    ],
   },
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
 

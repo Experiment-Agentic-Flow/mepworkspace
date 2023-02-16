@@ -1,3 +1,5 @@
+import { skip } from 'rxjs/operators';
+import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
@@ -16,6 +18,7 @@ import { DistributorStatus } from '@hcworkspace/shared/content/distributor/manag
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { HttpErrorResponse } from '@angular/common/http';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
@@ -38,12 +41,15 @@ describe('DistributorsGridComponent', () => {
 
       const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
         myDistributors$: EMPTY,
+        distributors$: EMPTY,
         loadMyDistributors() {},
+        loadDistributors() {},
         distributorDeleted() {},
       });
 
       const distributorManagementServiceStub = MockService(DistributorManagementService, {
         deleteDistributor: () => EMPTY,
+        getDistributors: () => EMPTY
       });
 
       const toastServiceStub = MockService(ToastService, {
@@ -74,31 +80,117 @@ describe('DistributorsGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load all MyDistributors', () => {
-    const distributors = <any>[
-      {
-        distributorId: '1',
-        distributorName: 'Distributor one',
-      },
-      {
-        distributorId: '2',
-        distributorName: 'Distributor two',
-      },
-    ];
-    const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-    distributorManagementFacade.myDistributors$ = of(distributors);
-
-    const fixture = TestBed.createComponent(DistributorsGridComponent);
-    fixture.detectChanges();
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-    expect(mepGrid.gridOptions.dataSource).toEqual(distributors);
-  });
 
   describe('Grid configuration', () => {
     it('should not allow grid editing', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
+    });
+  });
+
+  describe('Load Distributors', () => {
+    [{}, {pageNumber:1, pageSize: 20}].forEach((pagination) => {
+      it(`should call the loadDistributor with pageNumber=${pagination.pageNumber} and pageSize=${pagination.pageSize}`, () => {
+        let loadDistributorsSpy;
+        const fixture = TestBed.createComponent(DistributorsGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const distributorManagementService = TestBed.inject(DistributorManagementService);
+
+        if(pagination.pageNumber && pagination.pageSize) {
+          loadDistributorsSpy = spyOn(distributorManagementService, "getDistributors")
+          .withArgs(pagination.pageNumber, pagination.pageSize).and.returnValue(
+            of({} as any)
+          );
+
+          component.loadDistributors({skip: 0, take: pagination.pageSize} as any);
+        } else {
+          loadDistributorsSpy = spyOn(distributorManagementService, "getDistributors")
+          .withArgs(1, 100).and.returnValue(
+            of({} as any)
+          );
+
+          component.loadDistributors({skip: 0, take: 100} as any);
+        }
+
+        fixture.detectChanges();
+
+        if(pagination.pageNumber && pagination.pageSize) {
+          expect(loadDistributorsSpy).toHaveBeenCalledWith(1, 20);
+        } else {
+          expect(loadDistributorsSpy).toHaveBeenCalledWith(1, 100);
+        }
+      });
+
+      it('should return valid data', () => {
+        const fixture = TestBed.createComponent(DistributorsGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const distributorManagementService = TestBed.inject(DistributorManagementService);
+        spyOn(distributorManagementService, "getDistributors")
+          .withArgs(1, 99).and.returnValue(
+            of({
+              items: [
+                {
+                  distributorId: '1',
+                  name: '1',
+                  status: 'Approved'
+                },
+                {
+                  distributorId: '2',
+                  name: '2',
+                  status: 'Approved'
+                },
+              ],
+              pageSize: 1,
+              totalItems: 2,
+            } as any)
+          );
+
+      component.loadDistributors({skip: 0, take: 99} as any)
+        .then((result) => {
+          expect(result).toEqual({
+            data: [
+              {
+                distributorId: '1',
+                name: '1',
+                status: 'Approved'
+              },
+              {
+                distributorId: '2',
+                name: '2',
+                status: 'Approved'
+              },
+            ],
+            totalCount: 2,
+          });
+        });
+      });
+    });
+
+    it('should empty list and set total count to 0 on error', () => {
+      const fixture = TestBed.createComponent(DistributorsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      spyOn(distributorManagementService, 'getDistributors').and.returnValue(
+        throwError(new HttpErrorResponse({ status: 401 }))
+      );
+
+      component
+        .loadDistributors({
+          skip: 40,
+          take: 20,
+        } as any)
+        .then(function (result) {
+          expect(result).toEqual({
+            data: [],
+            totalCount: 0,
+          } as any);
+        });
     });
   });
 

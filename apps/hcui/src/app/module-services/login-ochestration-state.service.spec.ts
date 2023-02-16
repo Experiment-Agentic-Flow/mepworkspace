@@ -1,6 +1,6 @@
 import { LoginOrchestrationStateService } from './login-ochestration-state.service';
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
