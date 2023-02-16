@@ -1,17 +1,18 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   createToolbarItem,
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultDeleteToolbarItem,
-  MEPToolbarItem,
+  MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
-import { of, Subject, Observable } from 'rxjs';
+import cloneDeep from 'lodash/cloneDeep';
+import { Observable, of, Subject } from 'rxjs';
 import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
@@ -88,7 +89,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       withLatestFrom(this.assembliesFacade.selectedAssembly$))
       .subscribe(([assemblies, selectedAssembly]) => {
         this.hasAssemblies = assemblies?.length > 0;
-        this.gridOptions.dataSource = assemblies;
+        //TODO: Remove cloneDeep for grid data source
+        //Because not all actions for assemblies have state this needs to be used here to avoid immutability issues
+        const assembliesCopy = cloneDeep(assemblies);
+        this.gridOptions.dataSource = assembliesCopy;
         const hasSelectedKey = selectedAssembly && assemblies.filter((item) => item.id === selectedAssembly.id).length > 0;
         if (hasSelectedKey) {
           this.gridOptions.selectedRowKeys = [selectedAssembly.id];
