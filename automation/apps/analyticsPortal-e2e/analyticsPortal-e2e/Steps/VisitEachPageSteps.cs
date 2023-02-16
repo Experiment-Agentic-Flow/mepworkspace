@@ -1,6 +1,7 @@
 using analyticsPortal_e2e.Helper;
 using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,6 +25,7 @@ namespace analyticsPortal_e2e.Steps
     string testRole;
     string nextPage;
     List<bool> pageLoaded;
+    private WaitHelper _waitHelper;
 
     public VisitEachPageSteps(WebDriverManager webDriverManager, ScenarioContext scenarioContext, ITestOutputHelper output)
     {
@@ -35,6 +37,7 @@ namespace analyticsPortal_e2e.Steps
       _output = output;
       testRole = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       pageLoaded = new List<bool>();
+      _waitHelper = new WaitHelper(_webDriverManager);
     }
 
     [Given(@"the user '(.*)' has logged in")]
@@ -53,20 +56,20 @@ namespace analyticsPortal_e2e.Steps
       pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(defaultpage));
     }
 
-    [Then(@"Assert that default page is displayed")]
-    public void ThenAssertThatDefaultPageIsDisplayed()
-    {
-      string defaultpage = _dataHelper.GetDataSetting(testRole, "DefaultPage");       // verify 'testRole' has landed on the specified page
-      bool result = _modusNavHelper.VerifyPageLoaded(defaultpage);                 
-      Assert.True(result);
-    }
+    //[Then(@"Assert that default page is displayed")]
+    //public void ThenAssertThatDefaultPageIsDisplayed()
+    //{
+    //  string defaultpage = _dataHelper.GetDataSetting(testRole, "DefaultPage");       // verify 'testRole' has landed on the specified page
+    //  bool result = _modusNavHelper.VerifyPageLoaded(defaultpage);                 
+    //  Assert.True(result);
+    //}
 
     [When(@"User navigates to (.*) page in CA")]
     public void WhenUserNavigatesToNextPageInCA(string next) 
     {
       nextPage = next;
       string targetPage = _dataHelper.GetDataSetting(testRole, nextPage + "Page");    // read setting for 'next' page for specified 'testRole'  
-      Thread.Sleep(1000);
+      _waitHelper.PowerNap("large");
       _modusNavHelper.NavigateToPage(targetPage);
       pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(targetPage));
     }

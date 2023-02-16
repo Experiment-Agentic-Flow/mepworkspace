@@ -500,11 +500,6 @@ export class EstimateViewRecManager implements ViewRecManager {
         const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues, 2);
         fieldNamesFromChanges.forEach(fieldName => changedFieldNames.push(fieldName));
       } else {
-        const keyQuantityTypeField = fieldName === EstimateItem.nameof("keyQuantityType"); 
-        if(keyQuantityTypeField){
-          newValue = entity.estimate.keyQuantityTypes.find(item=> item.id === newValue)?.id;
-        }
-
         const oldValue = entity.getFieldValue(fieldName);
         const oldTotal = entity.total ?? 0;
 

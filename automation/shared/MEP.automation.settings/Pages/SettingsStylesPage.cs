@@ -43,12 +43,12 @@ namespace MEP.automation.settings.Pages
     private By _byPickPointColorOrange = By.CssSelector(".custom-style-content div:nth-of-type(3) div:nth-of-type(13)");
     private By _byPickFillColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(4) > .colorPicker");
     private By _byPickFillColorBlue = By.CssSelector(".custom-style-content div:nth-of-type(4) div:nth-of-type(18)");
+    private By _byStyleCreationDialog = By.ClassName("custom-style-container");
+    private By _byCloseButtonCreateStyle = By.CssSelector("[class=\"dx-icon dx-icon-close\"]");
 
     #endregion
 
     // IWebElement elements
-    private IWebElement HighlighterWidthField => WebDriver.FindElement(_byHighlighterWidth);
-    private IWebElement PointSizeField => WebDriver.FindElement(_byPointSizeField);
     private IWebElement TransparencySlider => WebDriver.FindElement(_byTransparencySlider);
 
     // IReadOnlyCollection<IWebElement> elements
@@ -58,8 +58,16 @@ namespace MEP.automation.settings.Pages
 
     public void ClickCreateDefinedStyleButton() => ActionsHelper.Click(_byCreateDefinedStyleButton);
     public void ClickCreateNewStyleButton() => ActionsHelper.Click(_byCreateNewStyleButton);
-    public void SendKeysHighlighterWidth(string highlighterWidth) => ActionsHelper.ClearAndSendKeys(HighlighterWidthField, highlighterWidth);
-    public void SendKeysPointSizeField(string pointSize) => ActionsHelper.ClearAndSendKeys(PointSizeField, pointSize);
+    public void SendKeysHighlighterWidth(string highlighterWidth)
+    {
+      ActionsHelper.Clear(_byHighlighterWidth);
+      ActionsHelper.SendKeys(_byHighlighterWidth, highlighterWidth);
+    }
+    public void SendKeysPointSizeField(string pointSize)
+    {
+      ActionsHelper.Clear(_byPointSizeField);
+      ActionsHelper.SendKeys(_byPointSizeField, pointSize);
+    }
     public void ClickPointStyleDropdown() => ActionsHelper.Click(_byPointStyleDropdown, index: 0);
     public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle) => ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
     public void SendKeysPointTextField(string pointText) => ActionsHelper.SendKeys(_byPointTextField, pointText);
@@ -89,7 +97,8 @@ namespace MEP.automation.settings.Pages
     public void ClickCustomLcnStyle() => ActionsHelper.Click(_byCustomLCNStyle);
     public bool IsLcnCustomStyleVisible() => ActionsHelper.IsElementVisible(_byCustomLCNStyle, 1000);
     public void WaitUntilCustomStyleElementRemoved() => WaitHelper.WaitUntilElementIsInvisible(_byCustomLCNStyle);
-   
+    public bool IsStyleCreationDialogVisible() => ActionsHelper.IsElementVisible(_byStyleCreationDialog, 500);
+    public void ClickCloseButtonCreateStyle() => ActionsHelper.Click(_byCloseButtonCreateStyle);
     #endregion
   }
 }

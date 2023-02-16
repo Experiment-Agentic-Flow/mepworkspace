@@ -10,9 +10,6 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 //import { ToolBarDropdownComponent } from './components/toolbar-dropdown/toolbar-dropdown.component';
 import { TitleBarDropdownComponent } from './components/titlebar-dropdown/titlebar-dropdown.component';
-
-// Why included it here?
-//import { AttributeComponent } from '../../../twineui/estimates/feature/src/lib/components/add-estimate-item/attributes/attribute/attribute.component';
 import {
   AttributeListPanelComponent,
   Attribute,

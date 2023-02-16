@@ -17,7 +17,7 @@ import { FocusHelper } from "@hcworkspace/ecui/utils-common";
 import { BreadcrumbItem, BsConfirmModalComponent, ConfirmModalData, FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
-import { CompiledFormulaResult } from '@hcworkspace/ecui/formula-engine/data-access';
+import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';

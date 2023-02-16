@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
+import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
-import { combineLatest, Observable, of } from 'rxjs';
+import { defaultData, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
-import { defaultData, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +21,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   enableShowOnDrawingFeature$: Observable<boolean>;
   enablePolarModeSettingsfeature$: Observable<boolean>;
   enableSymbolPointsFeature$: Observable<boolean>;
-  enableStylesFeature$: Observable<boolean>;
   enablePerformanceFeature$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
@@ -44,7 +43,7 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
       this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$,
       this.sharedUserSettingsFacade.IsUserSettingsLoaded$,
     ]).pipe(
-      filter(([userSettings, defaultShortcuts, isLoaded]) => isLoaded ),
+      filter(([userSettings, defaultShortcuts, isLoaded]) => isLoaded),
       map(([userSettings, defaultShortcuts, isLoaded]) => {
         let settings: any;
         if (userSettings) {
@@ -96,18 +95,12 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
     this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints)
     );
-    this.enableStylesFeature$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
-    );
     this.enablePerformanceFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CanvasRendering || environmentFeatures.canvasRendering)
     );
-    this.isEUContent$ = licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense)
-    );
-    this.defaultMeasurementUnits$ = this.applicationSettingsFacade.applicationSettings$.pipe(
-      pluck('estimationSettings', 'defaultMeasurementUnits')
-    );
+    this.isEUContent$ = of(true);
+
+    this.defaultMeasurementUnits$ = of('UsScale');
     this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_KeyboardShortcuts || environmentFeatures.keyboardShortcuts)
     );
@@ -134,5 +127,9 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
 
   public saveUserSettings(settings) {
     this.sharedUserSettingsFacade.saveUserSettings(settings);
+  }
+
+  updateUserSettings(propertyPath: string, data: any) {
+    this.sharedUserSettingsFacade.updateUserSettings(propertyPath, data);
   }
 }

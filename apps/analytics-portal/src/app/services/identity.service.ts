@@ -164,7 +164,6 @@ export class IdentityService {
     // }
     this.stateService.setIsAuthenticated(true);
     this.stateService.setHasValidToken(true);
-    this.stateService.refreshNotifications();
     this.stateService.setTokenTimeout(moment(res.expires));
   }
 
@@ -244,6 +243,10 @@ export class IdentityService {
   }
 
   public licenseCheck(){
+    if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.distributor.toLowerCase()){
+      sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.distributor);
+      this.logout();
+    }
     if(this.stateService.currentUser === null || this.stateService.currentUser.customerId === -1) {
       sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
       this.logout();

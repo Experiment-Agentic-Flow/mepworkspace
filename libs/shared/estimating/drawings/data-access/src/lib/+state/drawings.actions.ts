@@ -134,6 +134,10 @@ export enum DrawingsActionTypes {
   GetDrawingOverlays = '[Drawings] Get Drawing Overlays',
   GetDrawingOverlaysSuccess = '[Drawings] Get Drawing Overlays Success',
   GetDrawingOverlaysError = '[Drawings] Get Drawing Overlays Error',
+
+  DeleteDrawingOverlay = '[Drawings] Delete Drawing Overlay',
+  DeleteDrawingOverlaySuccess = '[Drawings] Delete Drawing Overlay Success',
+  DeleteDrawingOverlayError = '[Drawings] Delete Drawing Overlay Error',
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -609,6 +613,20 @@ export class GetDrawingOverlaysError implements Action {
   constructor(public error) {}
 }
 
+export class DeleteDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingOverlay;
+  constructor(public drawingOverlayId: string) {}
+}
+export class DeleteDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingOverlaySuccess;
+  constructor(public drawingOverlayId: string) {}
+}
+
+export class DeleteDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingOverlayError;
+  constructor(public error) {}
+}
+
 export type DrawingsAction =
   | EffectsInit
   | LoadDrawings
@@ -704,7 +722,10 @@ export type DrawingsAction =
   | SaveDrawingOverlayError
   | GetDrawingOverlays
   | GetDrawingOverlaysSuccess
-  | GetDrawingOverlaysError;
+  | GetDrawingOverlaysError
+  | DeleteDrawingOverlay
+  | DeleteDrawingOverlaySuccess
+  | DeleteDrawingOverlayError
 
 export const fromDrawingsActions = {
   LoadDrawings,

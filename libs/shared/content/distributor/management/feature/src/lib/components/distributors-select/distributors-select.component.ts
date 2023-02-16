@@ -1,11 +1,11 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { skip, take } from 'rxjs/operators';
+import { map, skip, take, takeUntil } from 'rxjs/operators';
 import { DistributorsSelectGridColumnDefinition } from './configuration/distributors-select-grid-column-defenition';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
-import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { Distributor, DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
@@ -25,7 +25,7 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private gridConfig: DistributorsSelectGridConfig,
-    private distributorManagementFacade: DistributorManagementFacade
+    private distributorManagementService: DistributorManagementService
   ) {}
 
   ngOnInit(): void {
@@ -36,11 +36,38 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
   private setupDataSource() {
     this.gridOptions.dataSource = new DataSource(
       new CustomStore({
-        load: () => this.distributorManagementFacade.approvedDistributors$.pipe(skip(1), take(1)).toPromise(),
+        load: this.loadApprovedDistributors
       })
     );
-    this.distributorManagementFacade.loadMyDistributors();
-  }
+  };
+
+  loadApprovedDistributors = (loadOptions): Promise<any> => {
+    const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
+    const pageSize = loadOptions['take'];
+
+    return this.distributorManagementService.getDistributors(pageNumber, pageSize).pipe(
+      map(
+        (pageResult) =>
+          <Paginated<MyDistributor>>{
+            ...pageResult,
+            items: [...pageResult?.items].map(
+              (myDistributors) => <MyDistributor>{ ...myDistributors }
+            ),
+          }
+      ),
+      takeUntil(this.unsubscribe)
+    )
+    .toPromise()
+    .then((response: any) => {
+      return {
+        data: response.items.filter((distributor) => distributor.status === DistributorStatus.Approved),
+        totalCount: response.totalItems < 100 ? response.totalItems : 200 //this will be change when the backend side will be fixed.
+      };
+    })
+    .catch(() => {
+      return { data: [], totalCount: 0}
+    });
+  };
 
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
@@ -61,6 +88,11 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
       message: this.translocoService.translateObject('distributorManagement.distributorsGrid.noDataInfographicMessage'),
       showOnlyOnInitialLoad: false,
     };
+    options.remoteOperations = true;
+    options.scrolling.rowRenderingMode = 'virtual';
+    options.scrolling.mode = 'virtual';
+    options.paging.pageSize = 100;
+
     return options;
   }
 

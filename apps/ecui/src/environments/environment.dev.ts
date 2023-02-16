@@ -1,4 +1,4 @@
-import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment = {
   env: 'dev',
@@ -16,6 +16,7 @@ export const environment = {
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/V3',
+  licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
   takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/takeoff',
   batchTakeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/batchtakeoff',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
@@ -103,10 +104,8 @@ export const environment = {
     polygonWorkspaceTool: false,
     manualCountTool: true,
     lengthTool: true,
-    styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false,
     autoCountTool: false,
     createJobs: false,
     areaTool: true,
@@ -125,6 +124,7 @@ export const environment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
   },
 };
 ///log rocket account: vasistan account
