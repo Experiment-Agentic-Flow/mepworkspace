@@ -192,4 +192,21 @@ describe('Assemblies Selectors', () => {
       expect(result).toEqual(expectedAssemblies);
     });
   });
+
+  describe('getAssembliesLoadedStatus()', () => {
+    it("should return the initial 'getAssembliesLoadedStatus' status", () => {
+      const result = assembliesQuery.getAssembliesLoadedStatus(storeState);
+
+      expect(result).toBeFalsy();
+    });
+
+    [true, false].forEach((value) => {
+      it("should return the 'assemblies' array", () => {
+        storeState.assemblies.assembliesLoaded = value;
+        const result = assembliesQuery.getAssembliesLoadedStatus(storeState);
+
+        expect(result).toEqual(value);
+      });
+    })
+  });
 });

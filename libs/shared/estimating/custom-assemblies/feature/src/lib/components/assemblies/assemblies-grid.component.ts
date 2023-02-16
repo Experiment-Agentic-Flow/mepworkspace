@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
-import { of, Subject } from 'rxjs';
+import { of, Subject, Observable } from 'rxjs';
 import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
@@ -37,7 +37,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   toolbarItems = [];
   draggedRowIndex = -1;
   private folderNameItem: MEPToolbarItem;
-  assembliesLoaded = false;
+  assembliesLoaded$: Observable<boolean>;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
@@ -63,7 +63,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
       this.clearDataSource();
       this.selectedFolderId = folder?.id;
-      this.assembliesLoaded = false;
       if (folder) {
         this.isSpinnerVisible = true;
         this.assembliesFacade.loadAssemblies(this.selectedFolderId);
@@ -88,7 +87,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       takeUntil(this.unsubscribe$),
       withLatestFrom(this.assembliesFacade.selectedAssembly$))
       .subscribe(([assemblies, selectedAssembly]) => {
-        this.assembliesLoaded = true;
         this.hasAssemblies = assemblies?.length > 0;
         this.gridOptions.dataSource = assemblies;
         const hasSelectedKey = selectedAssembly && assemblies.filter((item) => item.id === selectedAssembly.id).length > 0;
@@ -99,7 +97,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.assembliesFacade.selectAssembly(null);
         }
         this.isSpinnerVisible = false;
-      })
+      });
+
+    this.assembliesLoaded$ = this.assembliesFacade.assembliesLoaded$;
   }
 
   deleteSelectedAssembly(assemblyId: string) {

@@ -23,6 +23,7 @@ export interface AssembliesState {
   isAssemblyMoved: boolean;
   isCreatorInitialized: boolean;
   assemblies: Assembly[];
+  assembliesLoaded: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -41,6 +42,7 @@ export const initialState: AssembliesState = {
   isAssemblyMoved: false,
   isCreatorInitialized: false,
   assemblies: [],
+  assembliesLoaded: false,
 };
 
 function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
@@ -281,11 +283,15 @@ const assembliesReducer = createReducer(
     ...state,
     isCreatorInitialized: false,
   })),
+  on(AssembliesActions.loadAssemblies, (state, action) => ({
+    ...state,
+    assembliesLoaded: false,
+  })),
   on(AssembliesActions.loadAssembliesSuccess, (state, action) => ({
     ...state,
     assemblies: action.assemblies,
+    assembliesLoaded: true,
   })),
-
   on(AssembliesActions.loadAssembliesFailure, (state, action) => ({
     ...state,
     assemblies: [],

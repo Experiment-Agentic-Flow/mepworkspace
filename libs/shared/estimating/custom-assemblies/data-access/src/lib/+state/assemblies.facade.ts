@@ -30,6 +30,7 @@ export class AssembliesFacade {
   isAssemblyMovedSuccessfully$ = this.store.select(assembliesQuery.getIsAssemblyMoved);
   isCreatorInitialized$ = this.store.select(assembliesQuery.getIsCreatorInitialized);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
+  assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus)
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
