@@ -160,25 +160,25 @@
   .dx-datagrid-table .dx-sort-down::before {
     content: '\f053';
     margin-right: 10px;
-    color: #959595;;
+    color: $col_gray_14;
   }
 
   .dx-datagrid-table .dx-sort-up::before {
     content: '\f054';
     margin-right: 10px;
-    color: #959595;;
+    color: $col_gray_14;
   }
 
   .dx-sort-none::before {
     content: '\f053';
     font-family: DXIcons, sans-serif;
     margin-right: 10px;
-    color: #959595;;
+    color: $col_gray_14;
   }
 
   .dx-sort-none {
     display: inline-block !important;
-    color: #959595;;
+    color: $col_gray_14;
   }
 
   .dx-column-indicators {
