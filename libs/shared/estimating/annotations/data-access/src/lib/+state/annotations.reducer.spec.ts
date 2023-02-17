@@ -16,6 +16,10 @@ import * as annotationsActions from './annotations.actions';
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 
 describe('Annotations Reducer', () => {
+  beforeEach(() => {
+    spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
+  });
+
   describe('default', () => {
     it('should return init state', () => {
       const action = {} as any;
@@ -43,8 +47,6 @@ describe('Annotations Reducer', () => {
     });
 
     it('should set a newly created id if the action group does not have one set', () => {
-      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
-
       const mockNewAnnotationGroup: AnnotationGroup = {
         id: '',
         annotations: [],
@@ -191,7 +193,7 @@ describe('Annotations Reducer', () => {
 
   describe('saveAnnotationGroupSuccess', () => {
     it('should set the saved annotation in annotationGroups', () => {
-      const mockNewAnnotationGroup: AnnotationGroup = {
+      const groupToSave: AnnotationGroup = {
         id: '111',
         annotations: [],
         drawingId: '222',
@@ -200,11 +202,31 @@ describe('Annotations Reducer', () => {
         measureType: 'count',
       };
 
-      const action = annotationsActions.saveAnnotationGroupSuccess(mockNewAnnotationGroup);
+      const action = annotationsActions.saveAnnotationGroupSuccess(groupToSave);
       const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.annotationGroups.length).toEqual(1);
-      expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
+
+      expect(result.annotationGroups).toEqual([groupToSave]);
+    });
+
+    it('should update annotationsSaved', () => {
+      const groupToSave: AnnotationGroup = {
+        id: '111',
+        annotations: [],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count',
+      };
+
+      const action = annotationsActions.saveAnnotationGroupSuccess(groupToSave);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+
+      expect(result.annotationsSaved).toEqual({
+        annotationGroupIds: ['111'],
+        drawingId: '222',
+        replacedAnnotationGroups: [],
+        correlationId: 'new-guid',
+      });
     });
   });
 
@@ -264,7 +286,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should replace the annotation Group in annotationGroups if already exists', () => {
-      const mockSaveGroupObject1: AnnotationGroupSaveObject = <any>{
+      const saveGroupObject1 = {
         annotationGroup: {
           id: '111',
           annotations: [],
@@ -272,8 +294,8 @@ describe('Annotations Reducer', () => {
           estimateId: '333',
         },
         crudOperation: CrudOperation.save,
-      };
-      const mockSaveGroupObject2: AnnotationGroupSaveObject = <any>{
+      } as AnnotationGroupSaveObject;
+      const saveGroupObject2 = {
         annotationGroup: {
           id: '345',
           annotations: [],
@@ -282,16 +304,34 @@ describe('Annotations Reducer', () => {
           estimateLineItemId: '',
         },
         crudOperation: CrudOperation.save,
-      };
+      } as AnnotationGroupSaveObject;
 
-      const payload = [mockSaveGroupObject1, mockSaveGroupObject2];
-      const expected = [mockSaveGroupObject1.annotationGroup, mockSaveGroupObject2.annotationGroup];
+      const payload = [saveGroupObject1, saveGroupObject2];
+      const expected = [saveGroupObject1.annotationGroup, saveGroupObject2.annotationGroup];
 
       const action = annotationsActions.saveLinkedViewAnnotationsSuccess(payload);
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
       expect(result.annotationGroups).toEqual(expected);
+    });
+
+    it('should update annotationsSaved', () => {
+      const previousState = deepFreeze({ ...initialState });
+      const result = annotationsReducer(
+        previousState,
+        annotationsActions.saveLinkedViewAnnotationsSuccess([
+          { annotationGroup: { id: 'test-groupId1', drawingId: 'test-drawingId1' }, crudOperation: CrudOperation.save },
+          { annotationGroup: { id: 'test-groupId2', drawingId: 'test-drawingId2' }, crudOperation: CrudOperation.save },
+        ] as AnnotationGroupSaveObject[])
+      );
+
+      expect(result.annotationsSaved).toEqual({
+        annotationGroupIds: ['test-groupId1', 'test-groupId2'],
+        drawingId: undefined,
+        replacedAnnotationGroups: [],
+        correlationId: 'new-guid',
+      });
     });
   });
 
@@ -521,8 +561,6 @@ describe('Annotations Reducer', () => {
     });
 
     it('should update annotationsSaved with replaced group', () => {
-      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
-
       const state = {
         ...initialState,
         annotationGroups: [
@@ -536,12 +574,14 @@ describe('Annotations Reducer', () => {
 
       const action = annotationsActions.saveNonTakeoffAnnotationsSuccess({
         id: 'test-groupId',
+        drawingId: 'test-drawingId',
         estimateLineItemId: 'test-takeoffId',
       } as AnnotationGroup);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
+        drawingId: 'test-drawingId',
         replacedAnnotationGroups: [
           {
             id: 'test-groupId',
@@ -553,9 +593,9 @@ describe('Annotations Reducer', () => {
     });
 
     it('should update annotationsSaved without replaced group', () => {
-      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
       const mockNewAnnotationGroup = {
         id: 'test-groupId',
+        drawingId: 'test-drawingId',
       } as AnnotationGroup;
 
       const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup);
@@ -564,6 +604,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
+        drawingId: 'test-drawingId',
         replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });
@@ -999,11 +1040,11 @@ describe('Annotations Reducer', () => {
     });
 
     it('should update annotationsSaved', () => {
-      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
       const saveObjects = [
         {
           annotationGroup: {
             id: 'deleted-group-id',
+            drawingId: 'test-drawingId',
             estimateLineItemId: 'deleted-takeoff-id',
           },
           crudOperation: CrudOperation.delete,
@@ -1012,6 +1053,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'saved-group1-id',
+            drawingId: 'test-drawingId',
             estimateLineItemId: 'saved-takeoff1-id',
           },
           crudOperation: CrudOperation.save,
@@ -1020,6 +1062,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'saved-group2-id',
+            drawingId: 'test-drawingId',
             estimateLineItemId: 'saved-takeoff2-id',
           },
           crudOperation: CrudOperation.save,
@@ -1047,12 +1090,74 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
+        drawingId: 'test-drawingId',
         replacedAnnotationGroups: [
           {
             id: 'saved-group1-id',
             estimateLineItemId: null,
           },
         ] as AnnotationGroup[],
+        correlationId: 'new-guid',
+      });
+    });
+
+    it('should update annotationsDeleted when deleted linked view was the only annotation', () => {
+      const previousState = deepFreeze({
+        ...initialState,
+        annotationGroups: [{ id: 'linkedView1-id', drawingId: 'drawing1-id' }] as AnnotationGroup[],
+      });
+
+      const result = annotationsReducer(
+        previousState,
+        annotationsActions.saveAnnotationGroupsSuccess([
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as AnnotationGroup,
+            crudOperation: CrudOperation.delete,
+          },
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as AnnotationGroup,
+            crudOperation: CrudOperation.delete,
+          },
+        ])
+      );
+
+      expect(result.annotationsDeleted).toEqual({
+        drawingId: 'drawing1-id',
+        drawingEmptied: true,
+        correlationId: 'new-guid',
+      });
+    });
+
+    it('should update annotationsDeleted when deleted linked view was the NOT the only annotation', () => {
+      const previousState = deepFreeze({
+        ...initialState,
+        annotationGroups: [
+          { id: 'linkedView1-id', drawingId: 'drawing1-id' },
+          { id: 'somethingElse-id', drawingId: 'drawing1-id' },
+        ] as AnnotationGroup[],
+      });
+
+      const result = annotationsReducer(
+        previousState,
+        annotationsActions.saveAnnotationGroupsSuccess([
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as AnnotationGroup,
+            crudOperation: CrudOperation.delete,
+          },
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as AnnotationGroup,
+            crudOperation: CrudOperation.delete,
+          },
+        ])
+      );
+
+      expect(result.annotationsDeleted).toEqual({
+        drawingId: 'drawing1-id',
+        drawingEmptied: false,
         correlationId: 'new-guid',
       });
     });
@@ -1241,11 +1346,11 @@ describe('Annotations Reducer', () => {
     });
 
     it('should update annotationsSaved', () => {
-      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
       const saveObjects = [
         {
           annotationGroup: {
             id: 'deleted-group-id',
+            drawingId: 'test-drawingId',
           },
           crudOperation: CrudOperation.delete,
           actionType: ActionType.merge,
@@ -1253,6 +1358,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'saved-group1-id',
+            drawingId: 'test-drawingId',
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -1260,6 +1366,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'saved-group2-id',
+            drawingId: 'test-drawingId',
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -1271,6 +1378,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
+        drawingId: 'test-drawingId',
         replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });
@@ -1460,11 +1568,11 @@ describe('Annotations Reducer', () => {
     });
 
     it('should update annotationsSaved', () => {
-      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
       const saveObjects = [
         {
           annotationGroup: {
             id: 'deleted-group-id',
+            drawingId: 'test-drawingId',
           },
           crudOperation: CrudOperation.delete,
           actionType: ActionType.merge,
@@ -1472,6 +1580,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'saved-group1-id',
+            drawingId: 'test-drawingId',
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -1479,6 +1588,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'saved-group2-id',
+            drawingId: 'test-drawingId',
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -1490,6 +1600,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
+        drawingId: 'test-drawingId',
         replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });
@@ -1532,9 +1643,9 @@ describe('Annotations Reducer', () => {
     });
 
     it('should update annotationsSaved', () => {
-      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
       const mockNewAnnotationGroup = {
         id: 'test-groupId',
+        drawingId: 'test-drawingId',
       } as AnnotationGroup;
 
       const action = annotationsActions.updateAnnotationGroupSuccess(mockNewAnnotationGroup);
@@ -1542,6 +1653,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
+        drawingId: 'test-drawingId',
         replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });

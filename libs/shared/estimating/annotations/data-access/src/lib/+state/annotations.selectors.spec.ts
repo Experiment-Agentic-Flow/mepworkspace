@@ -35,6 +35,7 @@ describe('Annotations Selectors', () => {
     it('getAnnotationsSaved should return annotationsSaved', () => {
       const annotationsSaved: AnnotationsState['annotationsSaved'] = {
         annotationGroupIds: ['group1-id', 'group2-id'],
+        drawingId: 'test-drawingId',
         replacedAnnotationGroups: [],
         correlationId: 'correlation-id',
       };
