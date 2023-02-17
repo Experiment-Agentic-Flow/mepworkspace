@@ -28,7 +28,7 @@ import { AssignPopupRequest, UploadPopupRequest, EditPopupRequest, Contractor } 
         </dx-tooltip>
       </div>
       <div class="icon-wrapper">
-        <a id="upload{{ cell.rowIndex }}" (click)="onUploadClick()"><img src="/assets/images/file-upload.svg" /></a>
+        <a id="upload{{ cell.rowIndex }}" (click)="onUploadClick(cell.data)"><img src="/assets/images/file-upload.svg" /></a>
         <dx-tooltip target="#upload{{ cell.rowIndex }}" showEvent="dxhoverstart" hideEvent="dxhoverend" position="top">
           <div *dxTemplate="let data of 'content'">
             <p>{{ t('uploadPriceFile') }}</p>
@@ -50,9 +50,10 @@ export class ContractorActionsCellTemplateComponent {
     this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
   }
 
-  onUploadClick() {
+  onUploadClick(data: Contractor) {
     const uploadPopupRequest: UploadPopupRequest = {
-      flag: true
+      flag: true,
+      data
     };
     this.manageContractorsFacade.openUploadPopUp(uploadPopupRequest);
   }
