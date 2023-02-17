@@ -120,6 +120,15 @@ describe('UploadPriceFileComponent', () => {
         const result = component.disableUploadDiv();
         expect(result).toEqual('disable-upload');
     });
+
+    it(`should disable file upload container`, () => {
+      const fixture = TestBed.createComponent(UploadPriceFileComponent);
+      const component = fixture.componentInstance;
+      component.selectedPrice = null;
+        spyOn(component, 'disableUploadDiv').and.callThrough();
+        const result = component.disableUploadDiv();
+        expect(result).toEqual('disable-upload');
+    });
   });
 
   describe('fileDrapOrUpload', () => {
@@ -149,7 +158,7 @@ describe('UploadPriceFileComponent', () => {
     let event = [ { name: 'abc.xlsx'} ];
     spyOn(component, 'fileDrapOrUpload').and.callThrough();
     component.fileDrapOrUpload(event,true);
-    expect(component.fileDrapOrUpload).toHaveBeenCalled(); 
+    expect(component.fileDrapOrUpload).toHaveBeenCalled();
   });
 
     it(`should disable file upload container`, () => {
