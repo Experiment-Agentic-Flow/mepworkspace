@@ -22,7 +22,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { SendToProcurementComponent } from '../send-to-procurement/send-to-procurement.component';
 import {
-  CustomizeExcelCellOptions,
   MEPGridComponent,
   MEPToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -1140,37 +1139,19 @@ describe('SummaryGridComponent', () => {
             it('should not change the args', () => {
               const fixture = TestBed.createComponent(SummaryGridComponent);
               const component = fixture.componentInstance;
-              const expectedCustomizeExcelCellOptions: CustomizeExcelCellOptions = {
-                component: null,
-                horizontalAlignment: 'center',
-                verticalAlignment: 'bottom',
-                wrapTextEnabled: false,
-                backgroundColor: null,
-                fillPatternType: 'darkGray',
-                fillPatternColor: null,
-                font: null,
-                value: 5,
-                numberFormat: '0.00',
+              const expectedOptions = {
+                excelCell: { value: 5 },
                 gridCell: { rowType: 'data', column: { dataField: 'abcd' } },
               };
 
-              const exportArgs: CustomizeExcelCellOptions = {
-                component: null,
-                horizontalAlignment: 'center',
-                verticalAlignment: 'bottom',
-                wrapTextEnabled: false,
-                backgroundColor: null,
-                fillPatternType: 'darkGray',
-                fillPatternColor: null,
-                font: null,
-                value: 5,
-                numberFormat: '0.00',
+              const exportArgs = {
+                excelCell: { value: 5 },
                 gridCell: { rowType: 'data', column: { dataField: 'abcd' } },
               };
 
               component.customizeExcelCell(exportArgs);
 
-              expect(exportArgs).toEqual(expectedCustomizeExcelCellOptions);
+              expect(exportArgs).toEqual(expectedOptions);
             });
           });
         });
