@@ -853,6 +853,46 @@ describe('AssembliesEffects', () => {
       );
     });
 
+    it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit and laborUnit default to 1 if no contributors ', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            manufacturerName: 'Powers Fasteners',
+            description: 'Stud (Wedge) Anchor - Plated Steel',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware'
+        },
+      ] as DiscoveryItemResponse[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 0,
+        labor: 0,
+        priceUnit: 1,
+        laborUnit: 1,
+        measureType: 'Count',
+        hasMateria3DImage: false,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
     it('should dispatch searchForTopazItemsFailure on error', () => {
       stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(cold('#', {}, 'error'));
       actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });

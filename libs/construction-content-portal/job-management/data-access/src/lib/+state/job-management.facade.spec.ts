@@ -124,4 +124,36 @@ describe('JobManagementFacade', () => {
     });
   });
 
+  describe('assign add new header dialog', () => {
+    it('should dispatch an action to open add new header dialog', () => {
+      const flag = false;
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleAddNewHeaderDialog(flag);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+       JobManagementActions.handleAddNewHeaderDialog({
+        flag
+        })
+      );
+    });
+
+    it('should dispatch an action to close add new header dialog', () => {
+      const flag = true;
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleAddNewHeaderDialog(flag);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        JobManagementActions.handleAddNewHeaderDialog({
+          flag
+        })
+      );
+    });
+  });
+
 });
