@@ -23,7 +23,7 @@ describe('JobManagement Selectors', () => {
       state = {
         jobManagement: {
           ...initialJobManagementState,
-          adddNewMfrDialogFlag: true
+          addNewMfrDialogFlag: true
         }
       }
       const result = JobManagementSelectors.isAddNewMfrDialogVisible(state);
@@ -48,6 +48,19 @@ describe('JobManagement Selectors', () => {
       }
       const result = JobManagementSelectors.isJobConfigDialogVisible(state);
       expect(result).toEqual(data);
+    });
+  });
+
+  describe('isAddNewHeaderDialogVisible', () => {
+    it('should return popup visibleflag', () => {
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          addNewHeaderDialogFlag: true
+        }
+      }
+      const result = JobManagementSelectors.isAddNewHeaderDialogVisible(state);
+      expect(result).toEqual(true);
     });
   });
 

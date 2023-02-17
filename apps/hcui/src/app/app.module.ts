@@ -512,7 +512,7 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
     {
       provide: AssetManagerConfig,
       useFactory: () =>
-        new AssetManager(env.environment.assetsURI, env.environment.topazURI.replace('/consumer/v3', '')),
+        new AssetManager(env.environment.assetsURI, env.environment.topazDiscoveryURI),
     },
     { provide: HcuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: HcuiDiscoveryNAStateService },
     {

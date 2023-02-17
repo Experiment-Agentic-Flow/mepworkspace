@@ -174,6 +174,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ]).pipe(
     map(([selectedDrawing, loadedDrawingUrl]) => {
       const disabled =
+        !loadedDrawingUrl ||
         !selectedDrawing?.isDigitalDrawing ||
         ![selectedDrawing.imagePath, selectedDrawing.pngPath, selectedDrawing.pdfPath].includes(loadedDrawingUrl);
       return disabled;

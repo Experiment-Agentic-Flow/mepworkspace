@@ -9,8 +9,9 @@ export interface JobManagementState {
   loaded: boolean; // has the JobManagement list been loaded
   error?: string | null; // last known error (if any)
   jobImportDialogFlag: boolean;
-  adddNewMfrDialogFlag: boolean;
   jobConfigDialog: JobConfigDialog;
+  addNewMfrDialogFlag: boolean;
+  addNewHeaderDialogFlag: boolean;
 }
 
 export interface JobManagementPartialState {
@@ -20,18 +21,20 @@ export interface JobManagementPartialState {
 export const initialJobManagementState: JobManagementState = {
   loaded: false,
   jobImportDialogFlag: false,
-  adddNewMfrDialogFlag: false,
+  addNewMfrDialogFlag: false,
   jobConfigDialog: {
     name: "",
     flag: false
-  }
+  },
+  addNewHeaderDialogFlag: false
 };
 
 const reducer = createReducer(
   initialJobManagementState,
   on(JobManagementActions.handleJobImportDialog, (state, action) => ({ ...state, jobImportDialogFlag: action.flag })),
-  on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, adddNewMfrDialogFlag: action.flag })),
-  on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog }))
+  on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, addNewMfrDialogFlag: action.flag })),
+  on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog })),
+  on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialogFlag: action.flag}))
 );
 
 export function jobManagementReducer(state: JobManagementState | undefined, action: Action) {
