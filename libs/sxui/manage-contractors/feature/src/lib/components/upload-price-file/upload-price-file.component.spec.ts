@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync, tick, fakeAsync, flush } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync, tick, fakeAsync, flush, discardPeriodicTasks } from '@angular/core/testing';
 import { UploadPriceFileComponent } from './upload-price-file.component';
 import { MockService } from 'ng-mocks';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
@@ -125,33 +125,42 @@ describe('UploadPriceFileComponent', () => {
 
   describe('fileDrapOrUpload', () => {
 
-  it('Should able to upload the file', () =>{
+  it('Should able to upload the file', fakeAsync(() =>{
     const fixture = TestBed.createComponent(UploadPriceFileComponent);
     const component = fixture.componentInstance;
     let event = {target: {files: [ { name: 'abc.xlsx'} ]}};
     spyOn(component, 'fileDrapOrUpload').and.callThrough();
     component.fileDrapOrUpload(event,false);
+    fixture.detectChanges();
+    tick(1000);
     expect(component.fileDrapOrUpload).toHaveBeenCalled();
-  });
+    discardPeriodicTasks();
+  }));
 
-  it('Should push file while upload after progress done', () =>{
+  it('Should push file while upload after progress done', fakeAsync(() =>{
     const fixture = TestBed.createComponent(UploadPriceFileComponent);
     const component = fixture.componentInstance;
     let event = {target: {files: [ { name: 'abc.xlsx'} ]}};
     spyOn(component, 'fileDrapOrUpload').and.callThrough();
     component.progressValue = 100;
     component.fileDrapOrUpload(event,false);
+    fixture.detectChanges();
+    tick(1000);
     expect(component.fileDrapOrUpload).toHaveBeenCalled();
-  });
+    discardPeriodicTasks();
+  }));
 
-  it('Should able to drag file', () =>{
+  it('Should able to drag file', fakeAsync(() =>{
     const fixture = TestBed.createComponent(UploadPriceFileComponent);
     const component = fixture.componentInstance;
     let event = [ { name: 'abc.xlsx'} ];
     spyOn(component, 'fileDrapOrUpload').and.callThrough();
     component.fileDrapOrUpload(event,true);
+    fixture.detectChanges();
+    tick(1000);
     expect(component.fileDrapOrUpload).toHaveBeenCalled();
-  });
+    discardPeriodicTasks();
+  }));
 
     it(`should disable file upload container`, () => {
       const fixture = TestBed.createComponent(UploadPriceFileComponent);
