@@ -41,7 +41,7 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           priceLaborUnitMeasure: '',
-          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+          catalog: Catalog.Luckins,
         };
         return item;
       })
