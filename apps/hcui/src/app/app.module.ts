@@ -53,7 +53,7 @@ import {
 import {
   HcuiAutomaticFittingsDataAccessModule,
   StateService as AutomaticFittingsDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/automatic-fittings/data-access';
+} from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { HcuiContentProviderBuildingDataDataAccessModule } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { HcuiContentProviderBuildingDataFeatureModule } from '@hcworkspace/hcui/content-provider/building-data/feature';
 import {
