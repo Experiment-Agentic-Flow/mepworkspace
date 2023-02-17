@@ -67,6 +67,9 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   //attachedFiles: []
 };
 
+type fileSaverType = { saveAs: Function };
+type excelExporterType = { exportDataGrid };
+
 @Component({
   selector: 'mep-priced-items',
   templateUrl: './priced-items.component.html',
@@ -78,6 +81,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   currentSelectBox: SelectBox;
   selectedPricedItemIds: string[] = [];
   previousGroupInfo: GroupRowInfo;
+  fileSaver: fileSaverType = { saveAs };
+  excelExporter: excelExporterType = { exportDataGrid };
 
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
@@ -597,7 +602,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive),
         take(1)
       )
-      .subscribe((selected) => this.exportDataGrid());
+      .subscribe((selected) => this.exportDataGrid(selected.length > 0));
   }
 
   applyMissingInformationFilter() {
@@ -748,29 +753,34 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     this.canDeactivateChanged.emit(event);
   }
 
-  private exportDataGrid() {
+  exportDataGrid(areSelectedRows: boolean) {
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
+    // outlineLevelRow = 1 -> groups are collapsed
+    // outlineLevelRow = 2 -> groups are expanded
+    worksheet.properties.outlineLevelRow = 2;
 
-    exportDataGrid({
-      component: this.dataGrid.instance,
-      worksheet,
-      customizeCell: (options) => {
-        this.customizeExcelCell(options);
-      },
-      selectedRowsOnly: true,
-    }).then(() => {
-      workbook.xlsx.writeBuffer().then((buffer) => {
-        saveAs(
-          new Blob([buffer], { type: 'application/octet-stream' }),
-          `${this.translocoService.translateObject('summary.grid.pricedItems')} ${formatDate(
-            new Date(),
-            'yyyy-MM-dd-HH-mm',
-            'en'
-          )}.xlsx`
-        );
+    this.excelExporter
+      .exportDataGrid({
+        component: this.dataGrid.instance,
+        worksheet,
+        customizeCell: (options) => {
+          this.customizeExcelCell(options);
+        },
+        selectedRowsOnly: areSelectedRows,
+      })
+      .then(() => {
+        workbook.xlsx.writeBuffer().then((buffer) => {
+          this.fileSaver.saveAs(
+            new Blob([buffer], { type: 'application/octet-stream' }),
+            `${this.translocoService.translateObject('summary.grid.pricedItems')} ${formatDate(
+              new Date(),
+              'yyyy-MM-dd-HH-mm',
+              'en'
+            )}.xlsx`
+          );
+        });
       });
-    });
   }
 
   ngOnDestroy() {
