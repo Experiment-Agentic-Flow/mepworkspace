@@ -1,0 +1,10 @@
+<!-- *ngIf="isAutoFittingsToggleVisible$ | async" -->
+<ng-container *transloco="let t; read: 'autoFittingsFeature.autoFittingsToggle'">
+  <mep-toggle-button
+    id="automaticFittingsToggle"
+    [value]="isFittingGenerationEnabled$ | async"
+    [labelValue]="t('automaticFittingsLabel')"
+    (valueChanged)="onGeAutoFittingsToggleChanged($event)"
+  >
+  </mep-toggle-button>
+</ng-container>
