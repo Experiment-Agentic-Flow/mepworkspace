@@ -1,5 +1,4 @@
 {
-  "name": "shared-estimating-content-provider-topaz-component-feature",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/content-provider/topaz-component/feature/src",
   "prefix": "mep",
@@ -23,10 +22,6 @@
       "outputs": ["testreports/shared-estimating-content-provider-topaz-component-feature"]
     }
   },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
+  "generators": { "@schematics/angular:component": { "style": "scss" } },
   "tags": ["scope:estimating", "type:feature"]
 }

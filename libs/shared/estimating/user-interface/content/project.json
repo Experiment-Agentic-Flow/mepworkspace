@@ -1,5 +1,4 @@
 {
-  "name": "shared-estimating-user-interface-content",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/user-interface/content/src",
   "prefix": "mep",

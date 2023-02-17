@@ -1,5 +1,4 @@
 {
-  "name": "construction-content-portal-job-management-data-access",
   "projectType": "library",
   "sourceRoot": "libs/construction-content-portal/job-management/data-access/src",
   "prefix": "mep",

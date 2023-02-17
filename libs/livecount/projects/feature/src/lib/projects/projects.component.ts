@@ -8,9 +8,9 @@ import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/share
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
-export class ProjectComponent {
+export class ProjectsComponent {
   @ViewChild('projectsGrid', { static: true })
-  projectsGrid!: SharedProjectsComponent;
+  projectsGrid: SharedProjectsComponent;
 
   constructor(private router: Router, private projectsFacade: ProjectsFacade) {}
 
@@ -19,7 +19,7 @@ export class ProjectComponent {
     this.projectsFacade.clearSelectedProjectUsers();
   }
 
-  onChildGridRowDblClick = (e: { data: { id: any } }) => {
+  onChildGridRowDblClick = (e: { data: { id: string } }) => {
     this.projectsFacade.selectProject(e.data.id);
     this.router.navigateByUrl(`/jobs`);
   };
