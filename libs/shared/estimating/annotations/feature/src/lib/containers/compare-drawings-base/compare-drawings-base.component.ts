@@ -13,7 +13,7 @@ import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { combineLatest, Subject } from 'rxjs';
-import { filter, skip, take, takeUntil } from 'rxjs/operators';
+import { filter, skip, take, takeUntil, map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 
@@ -232,6 +232,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
       input: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name,
+      existingOverlays$: this.stateService.drawingOverlays$
     };
   }
 
