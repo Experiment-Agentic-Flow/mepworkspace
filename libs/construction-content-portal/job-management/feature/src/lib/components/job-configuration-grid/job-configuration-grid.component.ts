@@ -32,6 +32,7 @@ export class JobConfigurationGridComponent implements OnInit {
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.showColumnLines = false;
     this.gridOptions.showRowLines = false;
+    this.gridOptions.sorting.mode = 'single';
   }
 
 }

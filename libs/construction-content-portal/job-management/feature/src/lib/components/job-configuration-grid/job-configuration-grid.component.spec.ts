@@ -97,5 +97,20 @@ describe('JobConfigurationGridComponent', () => {
       expect(mepGrid.gridOptions.scrolling!.showScrollbar).toEqual('onHover');
     });
 
+    it('should not display row lines', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.showRowLines).toBeFalsy();
+    });
+
+    it('should not display column lines', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.showColumnLines).toBeFalsy();
+    });
+
+    it('should set the sorting mode to single', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.sorting.mode).toEqual('single');
+    });
+
   });
 });

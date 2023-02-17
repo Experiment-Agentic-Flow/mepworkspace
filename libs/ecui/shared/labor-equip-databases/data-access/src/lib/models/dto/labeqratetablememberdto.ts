@@ -1,6 +1,7 @@
 import { UserRateColumn } from "./labeqratetabledto";
 
 export class MemberBaseRate {
+    baseRateColumnId: string;
     rates: number[]; // an array of rates to be averaged or summed
     average: boolean; // average the rates or, if false, sum the rates
     baseRate: number; // the average or sum of rates
@@ -8,6 +9,7 @@ export class MemberBaseRate {
 }
 
 export class MemberUserRate {
+    userRateColumnId: string;
     value: number; // A percent or an amount, depending on corresponding userRateColumn.valueType.
                    // It is either a per-row user-entered value or gotten from the corresponding 
                    // userRateColumn.value when userRateColumn.applyToEntireColumn is true.

@@ -7,4 +7,5 @@ export const handleAddNewMfrDialog = createAction('[JobManagement Page] HandleAd
 
 export const handleJobConfigDialog = createAction('[JobManagement Page] HandleJobConfigDialog', props<{ JobConfigDialog: JobConfigDialog }>());
 
+export const handleAddNewHeaderDialog = createAction('[JobManagement Page] HandleAddNewHeaderDialog', props<{ flag: boolean }>());
 
