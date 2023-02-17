@@ -58,10 +58,10 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
     this.uploadedFile = [];
 
     /**
-     * As of now setInterval() used to add progress once Api integration done, will remove this method
+     * As of now setInterval() is used for adding progress value, once API integration done, will remove this method
      */
 
-    this.interval = setInterval(() => this.setProgressValue(file), 1000); 
+    this.interval = setInterval(() => this.setProgressValue(file), 1000);
   }
 
   public onRemoveFile(): void {
