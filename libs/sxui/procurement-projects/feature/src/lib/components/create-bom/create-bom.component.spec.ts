@@ -41,7 +41,7 @@ describe('CreateBomComponent', () => {
 
   it('should close dialog when the user cancels form', () => {
     const dialogRefSpy = spyOn(dialogRefStub, 'close');
-    fixture.debugElement.nativeElement.querySelector('#cancel-button').click();
+    fixture.debugElement.nativeElement.querySelector('#cancelButton').click();
 
     fixture.detectChanges();
 
