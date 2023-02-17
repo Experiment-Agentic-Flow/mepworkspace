@@ -33,7 +33,7 @@ export interface DrawingsState {
   conversionResults: ConversionResult[];
 
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
-  drawingsWithAnnotations: string[];
+  idsOfDrawingsWithAnnotations: string[];
   isDrawingSwapComplete: boolean;
   isDrawingSwapError: boolean;
   isLoadDrawingsWithAnnotationsSuccess: boolean;
@@ -61,7 +61,7 @@ export const initialState: DrawingsState = {
 
   selectedDrawingIds: [],
   busy: false,
-  drawingsWithAnnotations: [],
+  idsOfDrawingsWithAnnotations: [],
   isDrawingSwapComplete: false,
   isDrawingSwapError: false,
   isLoadDrawingsWithAnnotationsSuccess: false,
@@ -136,7 +136,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.RefreshDrawingsSuccess: {
-      const changes = state.drawingsWithAnnotations.map((drawingId) => {
+      const changes = state.idsOfDrawingsWithAnnotations.map((drawingId) => {
         return {
           drawingId,
           changes: [{ property: <keyof Drawing>'hasAnnotations', value: true }],
@@ -517,18 +517,18 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess: {
-      const drawingsWithAnnotations = action.drawingIds;
+      const idsOfDrawingsWithAnnotations = action.drawingIds;
 
       const drawingsList: Drawing[] = state.drawingsList.map((drawing) => {
         return {
           ...drawing,
-          hasAnnotations: drawingsWithAnnotations.includes(drawing.id),
+          hasAnnotations: idsOfDrawingsWithAnnotations.includes(drawing.id),
         };
       });
 
       state = {
         ...state,
-        drawingsWithAnnotations,
+        idsOfDrawingsWithAnnotations,
         drawingsList,
         isLoadDrawingsWithAnnotationsSuccess: true,
       };
@@ -579,7 +579,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.SetDrawingHasAnnotations: {
-      const idsOfDrawingsWithAnnotations = state.drawingsWithAnnotations ? [...state.drawingsWithAnnotations] : [];
+      const idsOfDrawingsWithAnnotations = state.idsOfDrawingsWithAnnotations
+        ? [...state.idsOfDrawingsWithAnnotations]
+        : [];
 
       if (!idsOfDrawingsWithAnnotations.includes(action.drawingId)) {
         idsOfDrawingsWithAnnotations.push(action.drawingId);
@@ -596,15 +598,15 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         state = {
           ...state,
           drawingsList,
-          drawingsWithAnnotations: idsOfDrawingsWithAnnotations,
+          idsOfDrawingsWithAnnotations,
         };
       }
       break;
     }
 
     case DrawingsActionTypes.SetDrawingHasNoAnnotations: {
-      if (state.drawingsWithAnnotations && state.drawingsWithAnnotations.includes(action.drawingId)) {
-        const idsOfDrawingsWithAnnotations = state.drawingsWithAnnotations.filter(
+      if (state.idsOfDrawingsWithAnnotations && state.idsOfDrawingsWithAnnotations.includes(action.drawingId)) {
+        const idsOfDrawingsWithAnnotations = state.idsOfDrawingsWithAnnotations.filter(
           (existingId) => existingId !== action.drawingId
         );
 
@@ -620,7 +622,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         state = {
           ...state,
           drawingsList,
-          drawingsWithAnnotations: idsOfDrawingsWithAnnotations,
+          idsOfDrawingsWithAnnotations,
         };
       }
       break;
@@ -705,7 +707,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       const overlayList = [...state.drawingOverlayList, action.overlay];
 
       state = {
-        ...state, 
+        ...state,
         drawingOverlayList: overlayList,
       };
       break;
