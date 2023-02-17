@@ -61,7 +61,7 @@ namespace liveCount_e2e.Steps.DrawingDownload.Canvas
     [Then(@"the estimator validates the file is saved at location")]
     public void ThenTheEstimatorValidatesTheFileIsSavedAtLocation()
     {
-      Assert.True(_drawingDownloadHelper.CheckFileDownloaded("singlePage.pdf"));
+      Assert.True(_drawingDownloadHelper.CheckFileDownloaded("SinglePage.pdf"));
     }
   }
 }
