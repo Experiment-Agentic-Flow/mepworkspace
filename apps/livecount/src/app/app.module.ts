@@ -64,6 +64,7 @@ import {
   StateService as SharedEstimatesDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
+import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import {
@@ -208,6 +209,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedApplicationNavigationFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
+    SharedEstimatingGraphicalTakeoffDataAccessModule,
     NgxResizeObserverModule,
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',

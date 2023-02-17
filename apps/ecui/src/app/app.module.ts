@@ -207,6 +207,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './module-services/sh
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -318,6 +319,7 @@ const env = browserWindow['__environment'] || {};
     SharedAnnotationsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     SharedEstimatesDataAccessModule.forRoot(estimatesConfig),
+    SharedEstimatingGraphicalTakeoffDataAccessModule,
     // LicenseModule.forRoot(licenseConfig),
     SharedUnitsFeatureModule,
     SharedUnitsDataAccessModule.forRoot(unitConfig),
