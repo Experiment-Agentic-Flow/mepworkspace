@@ -26,6 +26,26 @@
         </div>
       </div>
 
+      <div class="row" *ngIf="canSetIndustries$ | async">
+        <div class="form-group col">
+          <label class="theme-input-label theme-input-required-asterisk">{{ t('industry') }}</label>
+          <dx-tag-box
+            formControlName="industries"
+            [showDropDownButton]="true"
+            [dataSource]="dataSource"
+            displayExpr="value"
+            valueExpr="key"
+          >
+          </dx-tag-box>
+          <label
+            class="theme-input-error-message"
+            *ngIf="this.submitted && this.formControls.industries.errors?.required"
+          >
+            {{ t('industryRequired') }}
+          </label>
+        </div>
+      </div>
+
       <div class="row">
         <div class="form-group col-md-6 point-styles">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('pointStyle') }}</label>

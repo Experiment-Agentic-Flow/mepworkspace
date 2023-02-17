@@ -7,6 +7,7 @@ import {
   DxPopupModule,
   DxScrollViewModule,
   DxSelectBoxModule,
+  DxTagBoxModule,
   DxTextBoxModule,
 } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -45,6 +46,7 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     NgxTrimDirectiveModule,
     DxSelectBoxModule,
     DxTextBoxModule,
+    DxTagBoxModule,
   ],
   declarations: [
     StylesOverviewComponent,
