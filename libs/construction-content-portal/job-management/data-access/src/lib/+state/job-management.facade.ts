@@ -14,6 +14,7 @@ export class JobManagementFacade {
   isJobImportDialogVisible$ = this.store.select(JobManagementSelectors.isJobImportDialogVisible);
   isAddNewMfrDialogVisible$ = this.store.select(JobManagementSelectors.isAddNewMfrDialogVisible);
   isJobConfigDialogVisible$ = this.store.select(JobManagementSelectors.isJobConfigDialogVisible);
+  isAddNewHeaderDialogVisible$ = this.store.select(JobManagementSelectors.isAddNewHeaderDialogVisible);
 
   constructor(private readonly store: Store) {}
 
@@ -25,5 +26,6 @@ export class JobManagementFacade {
   handleJobImportDialog = (flag : boolean) => this.store.dispatch(JobManagementActions.handleJobImportDialog({flag}));
   handleAddNewMfrDialog = (flag : boolean) => this.store.dispatch(JobManagementActions.handleAddNewMfrDialog({flag}));
   handleJobConfigDialog = (JobConfigDialog : JobConfigDialog) => this.store.dispatch(JobManagementActions.handleJobConfigDialog({JobConfigDialog}));
+  handleAddNewHeaderDialog = (flag : boolean) => this.store.dispatch(JobManagementActions.handleAddNewHeaderDialog({flag}));
 
 }
