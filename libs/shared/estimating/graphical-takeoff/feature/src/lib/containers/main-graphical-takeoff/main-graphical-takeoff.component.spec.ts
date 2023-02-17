@@ -601,6 +601,36 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
+    it('should emit true if no drawing url was loaded and all of the drawing paths are defined', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        isDigitalDrawing: true,
+        imagePath: 'test-svg-path',
+        pngPath: 'test-png-path',
+        pdfPath: 'test-pdf-path',
+      } as Drawing);
+      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next(null);
+
+      component.navigationToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit true if no drawing url was loaded and one of the drawing paths is null', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        isDigitalDrawing: true,
+        imagePath: 'test-svg-path',
+        pngPath: 'test-png-path',
+        pdfPath: null,
+      } as Drawing);
+      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next(null);
+
+      component.navigationToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
     it('should emit false if selected drawing svg url is loaded', (done) => {
       (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         isDigitalDrawing: true,
