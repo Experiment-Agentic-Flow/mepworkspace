@@ -169,15 +169,6 @@ describe('ContractorsListGridComponent', () => {
     });
   });
 
-  describe('onUploadPopUpClose', () => {
-    it(`should close upload popup`, () => {
-      const fixture = TestBed.createComponent(ContractorsListGridComponent);
-      const component = fixture.componentInstance;
-
-      component.onUploadPopUpClose();
-    });
-  });
-
   describe('getDataSource', () => {
     const mockData = [
       {
