@@ -52,12 +52,20 @@
         line-height: 18px;
         width: 160px;
       }
+      .download-btn {
+        height: 35px;
+        width: 160px;
+      }
     }
 
     .source-file {
       margin-top: 24px;
       display: flex;
       flex-direction: row-reverse;
+      .source-btn {
+        height: 35px;
+        width: 160px;
+      }
     }
     @media screen and (min-width: 1200px) {
       .add-new-map{
