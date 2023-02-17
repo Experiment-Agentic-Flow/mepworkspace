@@ -28,11 +28,10 @@ export class McaaUserSettingComponent implements OnDestroy {
     this.showMcaa$ = combineLatest([
       this.licenseFacade.featureMCAALabor$,
       this.appSettingsFacade.applicationSettings$,
-      this.licenseFacade.featureImproveIndustrySelection$,
     ]).pipe(
       takeUntil(this.unsubscribe),
-      map(([featureMCAALabor, companySettings, featureImproveIndustrySelection]) => {
-        if (featureImproveIndustrySelection && companySettings.selectedIndustries?.length > 0) {
+      map(([featureMCAALabor, companySettings]) => {
+        if (companySettings.selectedIndustries?.length > 0) {
           return featureMCAALabor && companySettings.selectedIndustries.includes(DiscriminatorIndustry.Mechanical);
         }
 

@@ -15,7 +15,8 @@ describe('JobConfigurationComponent', () => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {}
+      handleJobConfigDialog: () => {},
+      handleAddNewHeaderDialog: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -34,7 +35,7 @@ describe('JobConfigurationComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Should count number of User Inputs and Suggested Maps', () => {
+  describe('should count number of User Inputs and Suggested Maps', () => {
     let mockData1 = [
       {
         "ID": 1,
@@ -139,10 +140,22 @@ describe('JobConfigurationComponent', () => {
     });
   });
 
-  it('Close job config dailog', () => {
+  it('should close job config dialog', () => {
     spyOn(component, 'onJobConfigDialogClose').and.callThrough();
     component.onJobConfigDialogClose();
     expect(component.onJobConfigDialogClose).toHaveBeenCalled();
+  });
+
+  it('should download the sample file', () => {
+    spyOn(component, 'downloadSourceFile'). and.callThrough();
+    component.downloadSourceFile();
+    expect(component.downloadSourceFile).toHaveBeenCalled();
+  });
+
+  it('should open add new header dialog', () => {
+    spyOn(component, 'onAddNewHeaderDialogOpen').and.callThrough();
+    component.onAddNewHeaderDialogOpen();
+    expect(component.onAddNewHeaderDialogOpen).toHaveBeenCalled();
   });
 
 });
