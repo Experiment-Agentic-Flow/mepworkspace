@@ -1,4 +1,4 @@
-import { createExcelExportOptions, defaultCustomizeExcelCell } from './excel-export-options';
+import { createExcelExportOptions } from './excel-export-options';
 
 describe('createExcelExportOptions', () => {
   it('should provide default grid excel export options', () => {
