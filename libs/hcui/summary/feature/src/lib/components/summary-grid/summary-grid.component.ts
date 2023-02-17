@@ -17,7 +17,6 @@ import {
   greenCellNotificationOption,
   MEPGridComponent,
   MEPGridOptions,
-  CustomizeExcelCellOptions,
   createScrollOptions,
   addOrRemoveReadOnlyCSS,
   createMEPCellNotification,
@@ -65,6 +64,9 @@ import { SendToProcurementComponent } from '../send-to-procurement/send-to-procu
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
+
+type fileSaverType = { saveAs: Function };
+type excelExporterType = { exportDataGrid };
 
 @Component({
   selector: 'mep-summary-grid',
@@ -131,6 +133,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     })
   );
   hideNotificationsFilteredLabel$ = this.notificationFilteredLabel$.pipe(map((filteredLabel) => !filteredLabel));
+  fileSaver: fileSaverType = { saveAs };
+  excelExporter: excelExporterType = { exportDataGrid };
 
   private estimate: Estimate;
   private applicationId = 'mep'; // Need to inject this as a token
@@ -266,31 +270,37 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private downloadBom() {
-    this.exportDataGrid();
+    this.exportDataGrid(this.selectedRows$.value.length > 0);
   }
 
-  private exportDataGrid() {
+  exportDataGrid(areSelectedRows: boolean) {
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
+    // outlineLevelRow = 1 -> groups are collapsed
+    // outlineLevelRow = 2 -> groups are expanded
+    worksheet.properties.outlineLevelRow = 2;
 
-    exportDataGrid({
-      component: this.mepGrid.dxGrid.instance,
-      worksheet,
-      customizeCell: (options) => {
-        this.customizeExcelCell(options);
-      },
-    }).then(() => {
-      workbook.xlsx.writeBuffer().then((buffer) => {
-        saveAs(
-          new Blob([buffer], { type: 'application/octet-stream' }),
-          `${this.translocoService.translate('summary.grid.pricedItems')} ${formatDate(
-            new Date(),
-            'yyyy-MM-dd-HH-mm',
-            'en'
-          )}.xlsx`
-        );
+    this.excelExporter
+      .exportDataGrid({
+        component: this.mepGrid.dxGrid.instance,
+        worksheet,
+        customizeCell: (options) => {
+          this.customizeExcelCell(options);
+        },
+        selectedRowsOnly: areSelectedRows,
+      })
+      .then(() => {
+        workbook.xlsx.writeBuffer().then((buffer) => {
+          this.fileSaver.saveAs(
+            new Blob([buffer], { type: 'application/octet-stream' }),
+            `${this.translocoService.translate('summary.grid.pricedItems')} ${formatDate(
+              new Date(),
+              'yyyy-MM-dd-HH-mm',
+              'en'
+            )}.xlsx`
+          );
+        });
       });
-    });
   }
 
   private reloadGridData() {
