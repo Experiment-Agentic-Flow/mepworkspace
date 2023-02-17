@@ -69,7 +69,7 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
   }
 
   disableUploadDiv() {
-    if (this.uploadedFile.length > 0 || this.selectedPrice===undefined || this.selectedPrice===null) {
+    if (this.uploadedFile.length > 0 || this.selectedPrice===null) {
       return 'disable-upload';
     }
   };

@@ -112,14 +112,6 @@ describe('UploadPriceFileComponent', () => {
         const result = component.disableUploadDiv();
         expect(result).toEqual('disable-upload');
     });
-    it(`should disable file upload container`, () => {
-      const fixture = TestBed.createComponent(UploadPriceFileComponent);
-      const component = fixture.componentInstance;
-      component.selectedPrice = undefined;
-        spyOn(component, 'disableUploadDiv').and.callThrough();
-        const result = component.disableUploadDiv();
-        expect(result).toEqual('disable-upload');
-    });
 
     it(`should disable file upload container`, () => {
       const fixture = TestBed.createComponent(UploadPriceFileComponent);
