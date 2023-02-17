@@ -15,7 +15,8 @@
     "apply": "Apply",
     "clearFilter": "Clear filter",
     "jobConfiguration": "Job Configuration",
-    "createMfr": "Create New Manufacturer"
+    "createMfr": "Create New Manufacturer",
+    "addNewHeader": "Add New Header"
   },
   "jobImport": {
     "manufacturerName": "Manufacturer Name",
