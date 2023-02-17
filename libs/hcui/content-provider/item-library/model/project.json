@@ -1,5 +1,4 @@
 {
-  "name": "hcui-content-provider-item-library-model",
   "projectType": "library",
   "sourceRoot": "libs/hcui/content-provider/item-library/model/src",
   "prefix": "mep",
@@ -23,10 +22,6 @@
       "outputs": ["testreports/hcui-content-provider-item-library-model"]
     }
   },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
+  "generators": { "@schematics/angular:component": { "style": "scss" } },
   "tags": ["scope:hcui", "type:model"]
 }
