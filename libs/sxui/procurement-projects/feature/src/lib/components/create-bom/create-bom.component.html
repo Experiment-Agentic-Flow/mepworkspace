@@ -1,4 +1,4 @@
-<div id="create-order-container" [formGroup]="createBomForm" *transloco="let t">
+<div id="createOrderContainer" [formGroup]="createBomForm" *transloco="let t">
   <b>{{t('procurementProjects.projectDetails.bomListGrid.createNewBom')}}</b>
   <hr>
   <div class="theme-column fx-layout-column">
@@ -12,6 +12,7 @@
         {{t('procurementProjects.projectDetails.bomListGrid.bomName')}}
         </label>
         <input
+          id="bomName"
           name="bomName"
           placeholder="Entering..."
           class="theme-input"
@@ -28,6 +29,8 @@
         {{t('procurementProjects.createBomDialog.assignToPoject')}}
         </label>
         <dx-select-box
+          [inputAttr]="{id: 'inputAssignToProject'}"
+          [elementAttr]="{id: 'dropDownAssignToProject'}"
           placeholder="Type to filter..."
           [items]="mockDropdownList"
           formControlName="assignToProject"
@@ -47,6 +50,8 @@
         {{ t('procurementProjects.createBomDialog.bomFormat')}}
         </label>
         <dx-select-box
+          [inputAttr]="{id: 'inputBomFormat'}"
+          [elementAttr]="{id: 'dropDownBomFormat'}"
           placeholder="Type to filter..."
           [items]="mockDropdownList"
           formControlName="bomFormat"
@@ -63,6 +68,8 @@
         {{ t('procurementProjects.createBomDialog.costCode')}}
         </label>
         <dx-select-box
+          [inputAttr]="{id: 'inputCostCode'}"
+          [elementAttr]="{id: 'dropDownCostCode'}"
           placeholder="Type to filter..."
           [items]="mockDropdownList"
           formControlName="costCode"
@@ -82,7 +89,7 @@
         </label>
         <textarea
           name=""
-          id="bom-description"
+          id="bomDescription"
           class="bom-description-input theme-input"
           placeholder="Entering..."
           maxlength="500"
@@ -121,7 +128,7 @@
     <div  class="fx-layout-row fx-layout-align-end-center" id="dialog-buttons">
       <div class="cancel-button-container">
         <button
-          id="cancel-button"
+          id="cancelButton"
           class="theme-button-outline"
           (click)="onCancelClick()"
         >
@@ -130,6 +137,7 @@
       </div>
       <div>
         <button
+          id="createButton"
           class="theme-button-primary"
           [disabled]="createBomForm.invalid"
         >
