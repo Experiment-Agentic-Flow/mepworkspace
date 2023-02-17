@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
     DiscoverySearchService
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
@@ -21,7 +21,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
           },
         });
         const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => of()});
-    
+
         TestBed.configureTestingModule({
           imports: [TranslocoTestingModule],
           providers: [
@@ -39,26 +39,26 @@ describe('Discovery Uk Electrical Content Provider', () => {
           ],
         });
       });
-    
+
       it('should create', () => {
         const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-    
+
         expect(subject).toBeDefined();
       });
-    
+
       it('should declare the provider key', () => {
         const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-    
+
         expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
       });
-    
+
       it('should provide UK Electrical search configuration', () => {
         const expectedConfig = { provider: 'uk-elec' } as any;
         const configFactory = TestBed.inject(ComponentSearchConfigFactory);
         spyOn(configFactory, 'getSearchConfig').withArgs(TopazComponentProvider.ElectricalUK).and.returnValue(of(expectedConfig));
-        
+
         const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-    
+
         expect(subject.contentSearchConfig).toEqual(expectedConfig);
       });
 
@@ -93,7 +93,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
         expect(item).toEqual({
-          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+          catalog: Catalog.Luckins,
           catalogNumber: 'catalog-number-1',
           itemDescription: 'item-description-1',
           itemId: 'id-1',

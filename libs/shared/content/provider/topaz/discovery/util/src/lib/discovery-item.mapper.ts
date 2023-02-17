@@ -13,10 +13,11 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   discoveryItem.catalogNumber = response.references.catalogNumber;
   discoveryItem.id = response.componentId;
   discoveryItem.itemType = response.product.class;
-  discoveryItem.itemDescription = response.product.description;
+  discoveryItem.itemDescription = response.product.name;
   discoveryItem.manufacturerName = response.product.manufacturerName;
   discoveryItem.measureType = response.attributes.measureType;
   discoveryItem.size = componentSize(response);
+  console.log(discoveryItem.itemDescription);
 
   const priceLaborDetail = determinePriceLaborDetail(response);
   discoveryItem.laborHours = priceLaborDetail.laborHours;
