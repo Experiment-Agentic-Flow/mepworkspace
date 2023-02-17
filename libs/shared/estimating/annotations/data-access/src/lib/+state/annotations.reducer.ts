@@ -73,7 +73,22 @@ export interface AnnotationsState {
   selectedAnnotationIds: string[];
   annotationsSaved: {
     annotationGroupIds: string[];
+    /**
+     * Id of the drawing where one or more annotations were saved
+     * (undefined if drawing is unknown - consumers should assume it could be any one or more drawing).
+     */
+    drawingId: string;
     replacedAnnotationGroups: AnnotationGroup[];
+    correlationId: string;
+  };
+  annotationsDeleted: {
+    /**
+     * Id of the drawing where one or more annotations were deleted
+     * (undefined if drawing is unknown - consumers should assume it could be any one or more drawing).
+     */
+    drawingId: string;
+    /** True if after deletion there are no annotations left on the active drawing. */
+    drawingEmptied: boolean;
     correlationId: string;
   };
   currentDrawingCompareMatrix: TransformMatrix | {};
@@ -99,7 +114,13 @@ export const initialState: AnnotationsState = {
   selectedAnnotationIds: [],
   annotationsSaved: {
     annotationGroupIds: [],
+    drawingId: '',
     replacedAnnotationGroups: [],
+    correlationId: '',
+  },
+  annotationsDeleted: {
+    drawingId: '',
+    drawingEmptied: false,
     correlationId: '',
   },
   currentDrawingCompareMatrix: null,
@@ -159,6 +180,7 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: [...state.annotationGroups, action.payload],
+        annotationsSaved: buildAnnotationsSaved([action.payload.id], action.payload.drawingId, []),
         currentAnnotation: null,
       };
       break;
@@ -176,7 +198,11 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: [...annotationGroups, action.payload],
-        annotationsSaved: buildAnnotationsSaved([action.payload.id], replacedAnnotationGroups),
+        annotationsSaved: buildAnnotationsSaved(
+          [action.payload.id],
+          action.payload.drawingId,
+          replacedAnnotationGroups
+        ),
         currentAnnotation: null,
       };
       break;
@@ -185,8 +211,14 @@ export function annotationsReducer(
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:
     case mergeSaveAnnotationGroupsSuccess.type: {
+      // TODO: Generic "saveAnnotationGroupsSuccess" is confusing here, because the payload is
+      // set up for use cases that do not exist (for example deleting multiple multi-page groups
+      // at a time). I suggest we remove "saveAnnotationGroupsSuccess" and then keep distinct
+      // reducer handlers for split, merge, etc.
+
       const annotationGroups = [...state.annotationGroups];
       const savedGroupIds: string[] = [];
+      const deletedGroupIds: string[] = [];
 
       const replacedAnnotationGroups: AnnotationGroup[] = [];
 
@@ -198,56 +230,98 @@ export function annotationsReducer(
         if (existingIndex > -1) {
           if (saveObject.crudOperation === CrudOperation.delete) {
             annotationGroups.splice(existingIndex, 1);
+            deletedGroupIds.push(saveObject.annotationGroup.id);
           } else {
+            // if save
             const replaced = annotationGroups[existingIndex];
             replacedAnnotationGroups.push(replaced);
             savedGroupIds.push(saveObject.annotationGroup.id);
 
             annotationGroups[existingIndex] = saveObject.annotationGroup;
           }
-        } else if (saveObject.crudOperation !== CrudOperation.delete) {
-          annotationGroups.push(saveObject.annotationGroup);
-          savedGroupIds.push(saveObject.annotationGroup.id);
+        } else {
+          if (saveObject.crudOperation === CrudOperation.delete) {
+            deletedGroupIds.push(saveObject.annotationGroup.id);
+          } else {
+            // if save
+            annotationGroups.push(saveObject.annotationGroup);
+            savedGroupIds.push(saveObject.annotationGroup.id);
+          }
         }
       });
+
+      const drawingId = action.payload.some((x) => x.annotationGroup.multiPageId)
+        ? undefined // if multi-page, it saved or deleted groups on other drawings too
+        : action.payload[0].annotationGroup.drawingId;
+
+      const annotationsSaved =
+        savedGroupIds.length > 0
+          ? buildAnnotationsSaved(savedGroupIds, drawingId, replacedAnnotationGroups)
+          : state.annotationsSaved;
+
+      const annotationsDeleted =
+        deletedGroupIds.length > 0 ? buildAnnotationsDeleted(drawingId, annotationGroups) : state.annotationsDeleted;
 
       state = {
         ...state,
         annotationGroups,
-        annotationsSaved: buildAnnotationsSaved(savedGroupIds, replacedAnnotationGroups),
+        annotationsSaved,
+        annotationsDeleted,
       };
       break;
     }
     case saveLinkedViewAnnotationsSuccess.type: {
-      const updatedGroups = [...state.annotationGroups];
+      const annotationGroups = [...state.annotationGroups];
+      const savedGroupIds: string[] = [];
+
+      const replacedAnnotationGroups: AnnotationGroup[] = [];
 
       action.payload.forEach((saveObject) => {
-        const existingIndex = updatedGroups.findIndex(
+        const existingIndex = annotationGroups.findIndex(
           (existingGroup) => saveObject.annotationGroup.id === existingGroup.id
         );
 
         if (existingIndex > -1) {
-          updatedGroups[existingIndex] = saveObject.annotationGroup;
+          const replaced = annotationGroups[existingIndex];
+          replacedAnnotationGroups.push(replaced as AnnotationGroup);
+          savedGroupIds.push(saveObject.annotationGroup.id);
+
+          annotationGroups[existingIndex] = saveObject.annotationGroup;
         } else {
-          updatedGroups.push(saveObject.annotationGroup);
+          savedGroupIds.push(saveObject.annotationGroup.id);
+
+          annotationGroups.push(saveObject.annotationGroup);
         }
       });
 
+      const drawingId = undefined; // saving linked views may be also saving a linked view on a different drawing
+      const annotationsSaved = buildAnnotationsSaved(savedGroupIds, drawingId, replacedAnnotationGroups);
+
       state = {
         ...state,
-        annotationGroups: [...updatedGroups],
+        annotationGroups,
+        annotationsSaved,
       };
       break;
     }
     case deleteLinkedViewAnnotationsSuccess.type: {
-      const updatedGroups = [...state.annotationGroups];
-      const groupsToDelete = action.payload.map((saveObject) => saveObject.annotationGroup.id);
+      const groupIdsToDelete = action.payload.map((saveObject) => saveObject.annotationGroup.id);
 
-      const groupsWithItemsRemoved = updatedGroups.filter((group) => !groupsToDelete.some((i) => i === group.id));
+      const annotationGroups = state.annotationGroups.filter((group) => {
+        if (groupIdsToDelete.some((groupId) => groupId === group.id)) {
+          return false;
+        }
+        return true;
+      });
+
+
+      const drawingId = undefined; // deleting linked views may be also deleting a linked view on a different drawing
+      const annotationsDeleted = buildAnnotationsDeleted(drawingId, annotationGroups);
 
       state = {
         ...state,
-        annotationGroups: [...groupsWithItemsRemoved],
+        annotationGroups,
+        annotationsDeleted,
       };
       break;
     }
@@ -269,13 +343,25 @@ export function annotationsReducer(
       break;
     }
     case deleteAnnotationGroupByEstimateLineItemIdSuccess.type: {
-      const listWithDeletedGroupRemoved = state.annotationGroups.filter(
-        (item) => item.estimateLineItemId !== action.payload
-      );
+      let drawingId: string;
+
+      const listWithDeletedGroupRemoved = state.annotationGroups.filter((group) => {
+        if (group.estimateLineItemId === action.payload) {
+          drawingId = group.multiPageId
+            ? undefined // if multi-page, it saved groups on other drawings
+            : group.drawingId;
+          return false;
+        }
+        return true;
+      });
+
+      const annotationsDeleted = buildAnnotationsDeleted(drawingId, listWithDeletedGroupRemoved);
+
       state = {
         ...state,
         annotationGroups: [...listWithDeletedGroupRemoved],
         isAnnotationGroupDeleted: true,
+        annotationsDeleted,
       };
       break;
     }
@@ -297,22 +383,30 @@ export function annotationsReducer(
     }
     case deleteAnnotationGroupByIdSuccess.type: {
       const deletedGroupId = action.payload;
-      const annotationGroupsWithoutDeleted = state.annotationGroups.filter((group) => {
-        if (group.id === deletedGroupId) {
-          return false;
-        }
+
+      let drawingId: string;
+
+      const annotationGroups = state.annotationGroups.filter((group) => {
         if (
+          group.id === deletedGroupId ||
           group.annotations.some((annotation) =>
             annotation.multiDrawingLink?.allCounts?.some((drawingCount) => drawingCount.groupId === deletedGroupId)
           )
         ) {
+          drawingId = group.multiPageId
+            ? undefined // if multi-page, it deleted groups on other drawings
+            : group.drawingId;
           return false;
         }
         return true;
       });
+
+      const annotationsDeleted = buildAnnotationsDeleted(drawingId, annotationGroups);
+
       state = {
         ...state,
-        annotationGroups: annotationGroupsWithoutDeleted,
+        annotationGroups,
+        annotationsDeleted,
         isAnnotationGroupDeleted: true,
         selectedAnnotationGroupId: null,
       };
@@ -334,7 +428,7 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: [...updatedList, action.payload],
-        annotationsSaved: buildAnnotationsSaved([group.id], replacedAnnotationGroups),
+        annotationsSaved: buildAnnotationsSaved([group.id], group.drawingId, replacedAnnotationGroups),
         isAnnotationGroupUpdated: true,
       };
       break;
@@ -684,11 +778,24 @@ export function annotationsReducer(
 
 function buildAnnotationsSaved(
   groupIds: string[],
+  drawingId: string,
   replacedAnnotationGroups: AnnotationGroup[]
 ): AnnotationsState['annotationsSaved'] {
   return {
     annotationGroupIds: groupIds,
+    drawingId,
     replacedAnnotationGroups,
+    correlationId: Guid.create().toString(),
+  };
+}
+
+function buildAnnotationsDeleted(
+  drawingId: string,
+  remainingAnnotationGroups: AnnotationGroup[]
+): AnnotationsState['annotationsDeleted'] {
+  return {
+    drawingId,
+    drawingEmptied: remainingAnnotationGroups.length < 1,
     correlationId: Guid.create().toString(),
   };
 }

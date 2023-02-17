@@ -1,5 +1,11 @@
-import { Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { ConversionResult, Drawing, DrawingOverlay, Page, UploadRequestResponse } from '@hcworkspace/shared/estimating/drawings/model';
+import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import {
+  ConversionResult,
+  Drawing,
+  DrawingOverlay,
+  Page,
+  UploadRequestResponse,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
@@ -511,20 +517,24 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess: {
-      const updatedDrawings = [...state.drawingsList].map((currentDrawing) => {
-        const newDrawingItem = { ...currentDrawing };
-        newDrawingItem.hasAnnotations = action.payload.includes(currentDrawing.id);
-        return newDrawingItem;
+      const drawingsWithAnnotations = action.drawingIds;
+
+      const drawingsList: Drawing[] = state.drawingsList.map((drawing) => {
+        return {
+          ...drawing,
+          hasAnnotations: drawingsWithAnnotations.includes(drawing.id),
+        };
       });
 
       state = {
         ...state,
-        drawingsWithAnnotations: action.payload,
-        drawingsList: updatedDrawings,
+        drawingsWithAnnotations,
+        drawingsList,
         isLoadDrawingsWithAnnotationsSuccess: true,
       };
       break;
     }
+
     // Conversion Serverless
     case DrawingsActionTypes.RequestUploadDrawingBatch: {
       state = {
@@ -565,6 +575,54 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         pendingConversions: updatedConversions,
       };
+      break;
+    }
+
+    case DrawingsActionTypes.SetDrawingHasAnnotations: {
+      const idsOfDrawingsWithAnnotations = state.drawingsWithAnnotations ? [...state.drawingsWithAnnotations] : [];
+
+      if (!idsOfDrawingsWithAnnotations.includes(action.drawingId)) {
+        idsOfDrawingsWithAnnotations.push(action.drawingId);
+
+        const drawingsList = state.drawingsList.map((drawing) => {
+          return drawing.id === action.drawingId
+            ? {
+                ...drawing,
+                hasAnnotations: true,
+              }
+            : drawing;
+        });
+
+        state = {
+          ...state,
+          drawingsList,
+          drawingsWithAnnotations: idsOfDrawingsWithAnnotations,
+        };
+      }
+      break;
+    }
+
+    case DrawingsActionTypes.SetDrawingHasNoAnnotations: {
+      if (state.drawingsWithAnnotations && state.drawingsWithAnnotations.includes(action.drawingId)) {
+        const idsOfDrawingsWithAnnotations = state.drawingsWithAnnotations.filter(
+          (existingId) => existingId !== action.drawingId
+        );
+
+        const drawingsList = state.drawingsList.map((drawing) => {
+          return drawing.id === action.drawingId
+            ? {
+                ...drawing,
+                hasAnnotations: false,
+              }
+            : drawing;
+        });
+
+        state = {
+          ...state,
+          drawingsList,
+          drawingsWithAnnotations: idsOfDrawingsWithAnnotations,
+        };
+      }
       break;
     }
 
@@ -649,14 +707,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state, 
         drawingOverlayList: overlayList,
-      }
+      };
       break;
     }
     case DrawingsActionTypes.GetDrawingOverlaysSuccess: {
       state = {
         ...state,
         drawingOverlayList: action.overlays,
-      }
+      };
       break;
     }
     case DrawingsActionTypes.DeleteDrawingOverlaySuccess: {
@@ -671,7 +729,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingOverlayList: [],
-      }
+      };
       break;
     }
   }
