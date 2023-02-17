@@ -14,5 +14,5 @@
       }
     }
   },
-  "tags": []
+  "tags": ["scope:livecount", "type:feature"]
 }

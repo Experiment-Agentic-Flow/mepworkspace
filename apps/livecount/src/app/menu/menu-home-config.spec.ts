@@ -1,5 +1,6 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Menu } from '@hcworkspace/shared/application/navigation/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
@@ -13,16 +14,16 @@ describe('MenuHomeConfig', () => {
 
   const menuDefinitionStub = {
     jobs() {
-      return <any>{ id: 'menuJobs' };
+      return <Menu>{ id: 'menuJobs' };
     },
     settings() {
-      return <any>{ id: 'menuSettings' };
+      return <Menu>{ id: 'menuSettings' };
     },
     projects() {
-      return <any>{ id: 'menuProjects', link: '/projects' };
+      return <Menu>{ id: 'menuProjects', link: '/projects' };
     },
     separator() {
-      return <any>{ isSeparator: true };
+      return <Menu>{ isSeparator: true };
     },
   };
   beforeEach(() => {

@@ -1,5 +1,4 @@
 {
-  "name": "shared-content-provider-topaz-assemblies-model",
   "projectType": "library",
   "sourceRoot": "libs/shared/content/provider/topaz/assemblies/model/src",
   "prefix": "mep",
