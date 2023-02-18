@@ -1,4 +1,5 @@
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
+import * as AutomaticFittingsToggleActions from './automatic-fittings-toggle/automatic-fittings-toggle.actions';
 import { AutomaticFittingsState, reducer, initialState } from './automatic-fittings.reducer';
 
 describe('AutomaticFittings Reducer', () => {
@@ -28,14 +29,39 @@ describe('AutomaticFittings Reducer', () => {
     expect(result.nodeSolverResults).toEqual([]);
   });
 
-  describe('generateFittingsToggled', () => {
-    it('should update the flag to indicate if automatic fitting generation is active', () => {
-      const state = {
-        ...initialState,
-      };
-      const result = reducer(state, AutomaticFittingsActions.generateFittingsToggled({ toggleValue: true }));
+  describe('generateFittingsToggleInit', () => {
+    [
+      { currentValue: undefined, expectedValue: true },
+      { currentValue: false, expectedValue: false },
+      { currentValue: true, expectedValue: true },
+    ].forEach((testCase) => {
+      it('should ONLY update the flag to be enabled when the toggle has not previously been set', () => {
+        const state = {
+          ...initialState,
+          isFittingGenerationEnabled: testCase.currentValue,
+        };
+        const result = reducer(state, AutomaticFittingsToggleActions.generateFittingsToggleInit());
 
-      expect(result.isFittingGenerationEnabled).toBeTruthy();
+        expect(result.isFittingGenerationEnabled).toEqual(testCase.expectedValue);
+      });
+    });
+  });
+
+  describe('generateFittingsToggled', () => {
+    [
+      { currentValue: true, expectedValue: false },
+      { currentValue: false, expectedValue: true },
+      { currentValue: undefined, expectedValue: true },
+    ].forEach((testCase) => {
+      it('should toggle the flag to be the opposite of the current value', () => {
+        const state = {
+          ...initialState,
+          isFittingGenerationEnabled: testCase.currentValue,
+        };
+        const result = reducer(state, AutomaticFittingsToggleActions.generateFittingsToggled());
+
+        expect(result.isFittingGenerationEnabled).toEqual(testCase.expectedValue);
+      });
     });
   });
 });

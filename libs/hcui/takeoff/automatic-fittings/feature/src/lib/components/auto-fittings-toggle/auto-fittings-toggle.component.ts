@@ -1,8 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 
 @Component({
@@ -13,13 +10,14 @@ import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automat
 export class TakeoffAutoFittingsToggleComponent implements OnInit {
   isFittingGenerationEnabled$: Observable<boolean>;
 
-  constructor(private autoFittingsToggleFacade: AutomaticFittingsToggleFacade, private sharedTakeoffFacade: SharedTakeoffFacade) {}
+  constructor(private autoFittingsToggleFacade: AutomaticFittingsToggleFacade) {}
 
   ngOnInit(): void {
+    this.autoFittingsToggleFacade.generateFittingsToggleInit();
     this.isFittingGenerationEnabled$ = this.autoFittingsToggleFacade.isFittingGenerationEnabled$;
   }
 
-  onGeAutoFittingsToggleChanged(e) {
-    this.autoFittingsToggleFacade.generateFittingsToggled(e);
+  onGeAutoFittingsToggleChanged() {
+    this.autoFittingsToggleFacade.generateFittingsToggled();
   }
 }

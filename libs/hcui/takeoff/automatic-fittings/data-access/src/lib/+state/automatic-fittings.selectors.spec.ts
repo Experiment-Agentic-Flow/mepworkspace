@@ -13,11 +13,4 @@ describe('AutomaticFittings Selectors', () => {
 
     expect(result).toEqual([nodeSolverResults]);
   });
-
-  it("getIsFittingGenerationEnabled() should return the value of 'isFittingGenerationEnabled'", () => {
-    const storeState = { automaticFittings: { isFittingGenerationEnabled: true } };
-    const result = automaticFittingsQuery.getIsFittingGenerationEnabled(storeState);
-
-    expect(result).toEqual(true);
-  });
 });

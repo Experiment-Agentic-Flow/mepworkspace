@@ -2,11 +2,6 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
-export const generateFittingsToggled = createAction(
-  '[AutomaticFittings] Generate Fittings Toggled',
-  props<{ toggleValue: boolean }>()
-);
-
 export const generateLineItemFittings = createAction(
   '[AutomaticFittings] Generate Line Item Fittings',
   props<{ estimateLineItem: EstimateLineItem; automaticFittings: EstimateLineItem[] }>()
