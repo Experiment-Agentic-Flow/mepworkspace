@@ -1,5 +1,6 @@
 import { createReducer, Action, on } from '@ngrx/store';
-import * as AutomaticFittingsActions from './automatic-fittings.actions';
+import * as AutomaticFittingsAction from './automatic-fittings.actions';
+import * as AutomaticFittingToggleAction from './automatic-fittings-toggle/automatic-fittings-toggle.actions';
 
 export const AUTOMATIC_FITTINGS_FEATURE_KEY = 'automaticFittings';
 
@@ -19,17 +20,21 @@ export const initialState: AutomaticFittingsState = {
 
 const automaticFittingsReducer = createReducer(
   initialState,
-  on(AutomaticFittingsActions.setNodeSolverResults, (state, action) => ({
+  on(AutomaticFittingsAction.setNodeSolverResults, (state, action) => ({
     ...state,
     nodeSolverResults: [...state.nodeSolverResults, action.nodeSolverResults],
   })),
-  on(AutomaticFittingsActions.clearNodes, (state) => ({
+  on(AutomaticFittingsAction.clearNodes, (state) => ({
     ...state,
     nodeSolverResults: [],
   })),
-  on(AutomaticFittingsActions.generateFittingsToggled, (state, action) => ({
+  on(AutomaticFittingToggleAction.generateFittingsToggleInit, (state) => ({
     ...state,
-    isFittingGenerationEnabled: action.toggleValue,
+    isFittingGenerationEnabled: state.isFittingGenerationEnabled === undefined ? true : state.isFittingGenerationEnabled
+  })),
+  on(AutomaticFittingToggleAction.generateFittingsToggled, (state) => ({
+    ...state,
+    isFittingGenerationEnabled: !state.isFittingGenerationEnabled,
   }))
 );
 
