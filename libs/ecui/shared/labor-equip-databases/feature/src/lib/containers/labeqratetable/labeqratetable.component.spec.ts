@@ -200,6 +200,8 @@ describe(LabEqRateTableComponent.name, () => {
     // component.ngAfterViewChecked();
     component.gridDiv = undefined;
     component.ngAfterViewChecked();
+    component.sidePanel = new SidePanelComponent();
+    expect(component.sidePanel.isVisible).toBeTruthy();
   });
 
 
