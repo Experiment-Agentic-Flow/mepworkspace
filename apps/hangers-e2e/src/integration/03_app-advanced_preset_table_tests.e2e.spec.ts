@@ -36,7 +36,7 @@ test.describe('Advanced Preset Table tests: ', () => {
 
   test('Check that the Preset dropdown icon is visible on page and clickable', async () => {
     const iconSelect = await pageObject.getPresetDropDownIcon();
-    expect(iconSelect).toBeVisible;
+   await expect(iconSelect).toBeVisible();
   });
   
   test('Check that when Preset dropdown icon is clicked repeatedly, the dropdown menu appears/disappears', async () => {

@@ -53,7 +53,8 @@ export class AppPage {
   }
 
   async getSelectDropDownMenu_Visible() {
-    return await this.waitForLocator('.dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height');
+    //return await this.waitForLocator('.dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height');
+    return await this.waitForLocator('.dx-popup-content.dx-dropdownbutton-content');
   }
 
   async getSelectDropDownMenu_Invisible() {
@@ -132,7 +133,7 @@ export class AppPage {
   }
 
   async getSelectDropDownIcon() {
-    return await this.waitForLocator('.dx-icon');
+    return await this.waitForLocator('.dx-icon.dx-icon-spindown');
   }
 
   async getPresetDropDownIcon() {

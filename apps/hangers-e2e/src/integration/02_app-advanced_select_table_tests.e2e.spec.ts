@@ -22,35 +22,29 @@ test.describe('Advanced Selection Table tests: ', () => {
 
   test('Check that the Select dropdown icon is visible on page and clickable', async () => {
     const iconSelect = await pageObject.getSelectDropDownIcon();
-    expect(iconSelect).toBeVisible;
-    expect(iconSelect).toBeEnabled;
+    await expect(iconSelect).toBeVisible();
+    await expect(iconSelect).toBeEnabled();
   });
 
   test('Check that when Select icon is clicked repeatedly, the dropdown menu appears/disappears', async () => {
     const selectSelect = await pageObject.getSelectDropDownIcon();
-    const checkSelectDropDown_Invisible = await pageObject.getSelectDropDownMenu_Invisible();
-    expect(checkSelectDropDown_Invisible).toBeVisible;
 
     await selectSelect.click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
     const checkSelectDropDown_Visible = await pageObject.getSelectDropDownMenu_Visible();
-    expect(checkSelectDropDown_Visible).toBeVisible;
-    expect(checkSelectDropDown_Invisible).not.toBeVisible;
+    await expect(checkSelectDropDown_Visible).toBeVisible();
 
     await selectSelect.click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
-    expect(checkSelectDropDown_Visible).not.toBeVisible;
-    expect(checkSelectDropDown_Invisible).toBeVisible;
+    await expect(checkSelectDropDown_Visible).not.toBeVisible();
 
     await selectSelect.click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
-    expect(checkSelectDropDown_Visible).toBeVisible;
-    expect(checkSelectDropDown_Invisible).not.toBeVisible;
+    await expect(checkSelectDropDown_Visible).toBeVisible();
 
     await selectSelect.click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
-    expect(checkSelectDropDown_Visible).not.toBeVisible;
-    expect(checkSelectDropDown_Invisible).toBeVisible;
+    await expect(checkSelectDropDown_Visible).not.toBeVisible();
   });
 
   test('Check that the Select dropdown menu has four options', async () => {
