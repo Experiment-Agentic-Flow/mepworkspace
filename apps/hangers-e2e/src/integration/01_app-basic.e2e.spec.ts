@@ -64,7 +64,7 @@ test.describe('Basic Hanger test: ', () => {
 
     // Check that the "Cancel" label is visible on page
     const selectCancel = await pageObject.getCancel();
-    expect(selectCancel).toBeVisible();
+    await expect(selectCancel).toBeVisible();
   });
 
   //Test that the labels are correctly translated on page
