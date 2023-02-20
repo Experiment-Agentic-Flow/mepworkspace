@@ -212,9 +212,9 @@ describe('AssemblySearchAdapter', () => {
       let result: SearchFilterCategory[];
       subject.loadFilterCategories().subscribe((categories) => (result = categories));
 
-      const category = result.find((category) => category.filterKey === AssemblyClassification.componentGroup);
+      const category = result.find((category) => category.filterKey === AssemblyClassification.group);
       expect(category.id).toEqual(jasmine.any(String));
-      expect(category.filterKey).toEqual(AssemblyClassification.componentGroup);
+      expect(category.filterKey).toEqual(AssemblyClassification.group);
       expect(category.filterValue).toBeUndefined();
       expect(category.filterHeading).toEqual('Assembly Group');
       expect(category.hasChildren).toBeTruthy();
@@ -232,24 +232,16 @@ describe('AssemblySearchAdapter', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
 
       // Act
-      subject.loadFilterSubCategories(AssemblyClassification.manufacturerName, null, []).subscribe();
+      subject.loadFilterSubCategories(AssemblyClassification.group, null, []).subscribe();
 
       // Assert
-      expect(classificationSpy).toHaveBeenCalledWith(AssemblyClassification.manufacturerName, jasmine.anything());
+      expect(classificationSpy).toHaveBeenCalledWith(AssemblyClassification.group, jasmine.anything());
     });
 
     [
       {
-        classification: AssemblyClassification.manufacturerName,
-        expectedClassfication: AssemblyClassification.componentGroup,
-      },
-      {
-        classification: AssemblyClassification.componentGroup,
-        expectedClassfication: AssemblyClassification.assemblyClass,
-      },
-      {
-        classification: AssemblyClassification.assemblyClass,
-        expectedClassfication: AssemblyClassification.assemblyType,
+        classification: AssemblyClassification.group,
+        expectedClassfication: AssemblyClassification.subGroup,
       },
     ].forEach((testCase) => {
       it('should load classification values for the current category that has a category filter value', () => {
@@ -275,20 +267,16 @@ describe('AssemblySearchAdapter', () => {
       );
 
       const subject = TestBed.inject(AssemblySearchAdapter);
-      const previouslySelected = [
-        { filterKey: AssemblyClassification.manufacturerName, filterValue: ['ABB'] },
-        { filterKey: AssemblyClassification.componentGroup, filterValue: ['Hangers'] },
-      ] as any;
+      const previouslySelected = [{ filterKey: AssemblyClassification.group, filterValue: ['Hangers'] }] as any;
 
       // Act
-      subject.loadFilterSubCategories(AssemblyClassification.assemblyClass, ['Clips'], previouslySelected).subscribe();
+      subject.loadFilterSubCategories(AssemblyClassification.subGroup, ['Clips'], previouslySelected).subscribe();
 
       // Assert
-      expect(classificationSpy).toHaveBeenCalledWith(jasmine.anything(), {
+      expect(classificationSpy.calls.all()[0].args[1]).toEqual({
         filters: [
-          { property: AssemblyClassification.manufacturerName, values: ['ABB'] },
-          { property: AssemblyClassification.componentGroup, values: ['Hangers'] },
-          { property: AssemblyClassification.assemblyClass, values: ['Clips'] },
+          { property: AssemblyClassification.group, values: ['Hangers'] },
+          { property: AssemblyClassification.subGroup, values: ['Clips'] },
         ],
       });
     });
@@ -296,7 +284,7 @@ describe('AssemblySearchAdapter', () => {
     it('should map the loaded classification values into search categories', () => {
       const searchService = TestBed.inject(AssemblySearchService);
       spyOn(searchService, 'assemblyClassifications').and.returnValue(
-        of({ classifyBy: AssemblyClassification.manufacturerName, classifications: { items: ['3M', 'ABB'] } } as any)
+        of({ classifyBy: AssemblyClassification.group, classifications: { items: ['3M', 'ABB'] } } as any)
       );
 
       const subject = TestBed.inject(AssemblySearchAdapter);
@@ -304,7 +292,7 @@ describe('AssemblySearchAdapter', () => {
       // Act
       let result: SearchFilterCategory[];
       subject
-        .loadFilterSubCategories(AssemblyClassification.manufacturerName, null, [])
+        .loadFilterSubCategories(AssemblyClassification.group, null, [])
         .subscribe((categories) => (result = categories));
 
       // Assert
@@ -313,14 +301,14 @@ describe('AssemblySearchAdapter', () => {
           {
             id: jasmine.any(String),
             filterHeading: '3M',
-            filterKey: AssemblyClassification.manufacturerName,
+            filterKey: AssemblyClassification.group,
             filterValue: ['3M'],
             hasChildren: true,
           },
           {
             id: jasmine.any(String),
             filterHeading: 'ABB',
-            filterKey: AssemblyClassification.manufacturerName,
+            filterKey: AssemblyClassification.group,
             filterValue: ['ABB'],
             hasChildren: true,
           },
@@ -328,11 +316,11 @@ describe('AssemblySearchAdapter', () => {
       );
     });
 
-    it('should mark the mapped classifcation values as not having children when the classification is "assemblyType" ', () => {
+    it('should mark the mapped classifcation values as not having children when the classification is "subGroup" ', () => {
       const searchService = TestBed.inject(AssemblySearchService);
       spyOn(searchService, 'assemblyClassifications').and.returnValue(
         of({
-          classifyBy: AssemblyClassification.assemblyType,
+          classifyBy: AssemblyClassification.subGroup,
           classifications: { items: ['Cable Snap', 'Push-On'] },
         } as any)
       );
@@ -342,7 +330,7 @@ describe('AssemblySearchAdapter', () => {
       // Act
       let result: SearchFilterCategory[];
       subject
-        .loadFilterSubCategories(AssemblyClassification.assemblyType, null, [])
+        .loadFilterSubCategories(AssemblyClassification.subGroup, null, [])
         .subscribe((categories) => (result = categories));
 
       // Assert
