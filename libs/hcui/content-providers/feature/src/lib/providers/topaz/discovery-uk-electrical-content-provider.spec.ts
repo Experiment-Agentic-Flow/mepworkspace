@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import {
-    DiscoverySearchService
-} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
-import { TopazComponentProvider, TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import {
+  TopazComponentProvider,
+  TOPAZ_COMPONENT_PROVIDER_KEY,
+} from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -14,53 +15,55 @@ import { scopeName } from '../../transloco.scope';
 import { DiscoveryUKElectricalContentProvider } from './discovery-uk-electrical-content-provider';
 
 describe('Discovery Uk Electrical Content Provider', () => {
-    beforeEach(() => {
-        const discoverySearchServiceStub = MockService(DiscoverySearchService, {
-          getItemDetails() {
-            return EMPTY;
+  beforeEach(() => {
+    const discoverySearchServiceStub = MockService(DiscoverySearchService, {
+      getItemDetails() {
+        return EMPTY;
+      },
+    });
+    const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => of() });
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        DiscoveryUKElectricalContentProvider,
+        { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
+        { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: scopeName,
           },
-        });
-        const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => of()});
+          multi: true,
+        },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    });
+  });
 
-        TestBed.configureTestingModule({
-          imports: [TranslocoTestingModule],
-          providers: [
-            DiscoveryUKElectricalContentProvider,
-            { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
-            { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
-            {
-              provide: TRANSLOCO_SCOPE,
-              useValue: {
-                scope: scopeName,
-              },
-              multi: true,
-            },
-            { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          ],
-        });
-      });
+  it('should create', () => {
+    const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
 
-      it('should create', () => {
-        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
+    expect(subject).toBeDefined();
+  });
 
-        expect(subject).toBeDefined();
-      });
+  it('should declare the provider key', () => {
+    const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
 
-      it('should declare the provider key', () => {
-        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
+    expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
+  });
 
-        expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
-      });
+  it('should provide UK Electrical search configuration', () => {
+    const expectedConfig = { provider: 'uk-elec' } as any;
+    const configFactory = TestBed.inject(ComponentSearchConfigFactory);
+    spyOn(configFactory, 'getSearchConfig')
+      .withArgs(TopazComponentProvider.ElectricalUK)
+      .and.returnValue(of(expectedConfig));
 
-      it('should provide UK Electrical search configuration', () => {
-        const expectedConfig = { provider: 'uk-elec' } as any;
-        const configFactory = TestBed.inject(ComponentSearchConfigFactory);
-        spyOn(configFactory, 'getSearchConfig').withArgs(TopazComponentProvider.ElectricalUK).and.returnValue(of(expectedConfig));
+    const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
 
-        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-        expect(subject.contentSearchConfig).toEqual(expectedConfig);
-      });
+    expect(subject.contentSearchConfig).toEqual(expectedConfig);
+  });
 
   describe('Content Details', () => {
     [
@@ -93,7 +96,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
         expect(item).toEqual({
-          catalog: Catalog.Luckins,
+          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
           catalogNumber: 'catalog-number-1',
           itemDescription: 'item-description-1',
           itemId: 'id-1',
