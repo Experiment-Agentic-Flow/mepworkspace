@@ -23,10 +23,43 @@ describe('JobManagement Selectors', () => {
       state = {
         jobManagement: {
           ...initialJobManagementState,
-          adddNewMfrDialogFlag: true
+          addNewMfrDialogFlag: true
         }
       }
       const result = JobManagementSelectors.isAddNewMfrDialogVisible(state);
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('isJobConfigDialogVisible', () => {
+    it('should return popup visibleflag', () => {
+      const data = {
+        name: "Signify",
+        flag: true
+      };
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          jobConfigDialog: {
+            name: "Signify",
+            flag: true
+          }
+        }
+      }
+      const result = JobManagementSelectors.isJobConfigDialogVisible(state);
+      expect(result).toEqual(data);
+    });
+  });
+
+  describe('isAddNewHeaderDialogVisible', () => {
+    it('should return popup visibleflag', () => {
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          addNewHeaderDialogFlag: true
+        }
+      }
+      const result = JobManagementSelectors.isAddNewHeaderDialogVisible(state);
       expect(result).toEqual(true);
     });
   });

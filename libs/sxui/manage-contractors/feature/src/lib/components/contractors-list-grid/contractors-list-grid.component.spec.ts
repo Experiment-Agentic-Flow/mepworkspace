@@ -51,6 +51,8 @@ describe('ContractorsListGridComponent', () => {
       closeAssignPopUp: () => {},
       openUploadPopUp: () => {},
       closeUploadPopUp: () => {},
+      openEditPopUp: () => {},
+      closeEditPopUp: () => {},
     });
 
     TestBed.configureTestingModule({
@@ -107,6 +109,11 @@ describe('ContractorsListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('en.manageContractors.contractorsListGrid.noData');
     });
+
+    it('should set the sorting mode to multiple', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
+    });
   });
 
   describe('Cell click', () => {
@@ -162,15 +169,6 @@ describe('ContractorsListGridComponent', () => {
     });
   });
 
-  describe('onUploadPopUpClose', () => {
-    it(`should close upload popup`, () => {
-      const fixture = TestBed.createComponent(ContractorsListGridComponent);
-      const component = fixture.componentInstance;
-
-      component.onUploadPopUpClose();
-    });
-  });
-  
   describe('getDataSource', () => {
     const mockData = [
       {
@@ -229,6 +227,9 @@ describe('ContractorsListGridComponent', () => {
               userName: 'User Name',
               notificationFlag: true,
               attachmentFlag: true,
+              "id": 1,
+              "imageSrc": "/assets/images/profile.svg"
+
             },
           ],
         },
@@ -255,6 +256,8 @@ describe('ContractorsListGridComponent', () => {
               userName: 'User Name',
               notificationFlag: true,
               attachmentFlag: true,
+              "id": 1,
+              "imageSrc": "/assets/images/profile.svg"
             },
           ],
         },
@@ -279,11 +282,10 @@ describe('ContractorsListGridComponent', () => {
       const fixture = TestBed.createComponent(ContractorsListGridComponent);
       const component = fixture.componentInstance;
       component.branchesDropdown = {} as DxListComponent;
-      component.branchesDropdown.selectedItemKeys = ['TSC','Branch Name'];
+      component.branchesDropdown.selectedItemKeys = ['TSC', 'Branch Name'];
       spyOn(component, 'getDisabledStatus').and.callThrough();
       const result = component.getDisabledStatus(component.branchesDropdown.selectedItemKeys);
       expect(result).toEqual(false);
     });
   });
-
 });

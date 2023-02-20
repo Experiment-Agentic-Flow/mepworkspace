@@ -1,5 +1,3 @@
-
-using System.Threading;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
@@ -15,9 +13,11 @@ namespace MEP.automation.project.Helper
     private ProjectFields _projectFields;
     private ProjectsPage _projectsPage;
     private WebDriverManager _webDriverManager;
+    private WaitHelper _waitHelper;
 
-    public ProjectHelper(WebDriverManager webDriverManager, ProjectsPage projectsPage, CreateProjectPopUpPage createProjectPopUpPage,
-                         EditProjectPopUpPage editProjectPopUpPage, DeleteProjectPopUpPage deleteProjectPopUpPage, ProjectFields projectFields) : base(webDriverManager)
+    public ProjectHelper(WebDriverManager webDriverManager, ProjectsPage projectsPage, CreateProjectPopUpPage createProjectPopUpPage, 
+                         EditProjectPopUpPage editProjectPopUpPage, DeleteProjectPopUpPage deleteProjectPopUpPage,
+                         ProjectFields projectFields, WaitHelper waitHelper) : base(webDriverManager)
     {
       _createProjectPopUpPage = createProjectPopUpPage;
       _deleteProjectPopUpPage = deleteProjectPopUpPage;
@@ -25,6 +25,7 @@ namespace MEP.automation.project.Helper
       _projectFields = projectFields;
       _projectsPage = projectsPage;
       _webDriverManager = webDriverManager;
+      _waitHelper = waitHelper;
     }
 
     public string GetUrl() => _webDriverManager.WebDriver.Url;
@@ -33,6 +34,7 @@ namespace MEP.automation.project.Helper
     {      
       _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.ClickCreateProjectButton();
+      _waitHelper.PowerNap();
 
       _createProjectPopUpPage.EnterProjectName(projectName);
       if (_projectFields.Description != null)  _createProjectPopUpPage.EnterProjectDescription(projectFields.Description);
@@ -45,23 +47,27 @@ namespace MEP.automation.project.Helper
       if (_projectFields.InternalId != null) _createProjectPopUpPage.EnterInternalId(projectFields.InternalId);
       if (_projectFields.AccountId != null) _createProjectPopUpPage.EnterAccountId(projectFields.AccountId);
 
-      WaitHelper.PowerNap();
-
+      _waitHelper.PowerNap();
+      _createProjectPopUpPage.WaitUntilCancelButtonIsVisible();
+      _createProjectPopUpPage.WaitUntilCreateButtonIsVisible();
       _createProjectPopUpPage.ClickCreateButton();
+      _waitHelper.PowerNap();
       _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
       _createProjectPopUpPage.IsCreateProjectPopUpNotDisplayed();      
       _projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
     }
     public void CancelCreateProject(string projectName)
     {
+      _projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
       _projectsPage.ClickCreateProjectButton();
+      _waitHelper.PowerNap();
       _createProjectPopUpPage.EnterProjectName(projectName);
       _createProjectPopUpPage.ClickCancelButton();
     }
     public void EditProject(string projectName, string newProjectName, ProjectFields projectFields = null)
     {
       _projectsPage.WaitUntilProjectNameVisible();
-      WaitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("medium");
       _projectsPage.ClickOnProjectName(projectName);
       _projectsPage.ClickEditIcon();
       _editProjectPopUpPage.WaitUntilSaveButtonVisible();
@@ -69,14 +75,16 @@ namespace MEP.automation.project.Helper
 
       if (_projectFields.InviteEmail != null)
       {
-        WaitHelper.PowerNap("medium");
+        _waitHelper.PowerNap("medium");
         _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
-        WaitHelper.PowerNap("medium");
+        _waitHelper.PowerNap("medium");
         _editProjectPopUpPage.ClickInviteEmailClear();
-        WaitHelper.PowerNap("medium");
+        _waitHelper.PowerNap("medium");
         _editProjectPopUpPage.EditInviteEmail(projectFields.InviteEmail);
-      }     
+      }
+      _waitHelper.PowerNap("medium");
       WaitAndEditName(newProjectName);
+
       if (_projectFields.Description != null) _editProjectPopUpPage.EditDescription(projectFields.Description);
       if (_projectFields.StartDate != null) _editProjectPopUpPage.EditStartDate(projectFields.StartDate);
       if (_projectFields.EndDate != null) _editProjectPopUpPage.EditEndDate(projectFields.EndDate);
@@ -89,8 +97,9 @@ namespace MEP.automation.project.Helper
       _editProjectPopUpPage.ClickSaveButton();
       _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
       _editProjectPopUpPage.WaitUntilPopUpInvisible();
-
+      _waitHelper.PowerNap("medium");
     }
+
     public void CancelEditProject(string projectName, string newProjectName)
     {
       _projectsPage.ClickOnProjectName(projectName);
@@ -125,8 +134,9 @@ namespace MEP.automation.project.Helper
       _projectsPage.ClickOnProjectName(projectName);
       _projectsPage.ClickDeleteIcon();
       _deleteProjectPopUpPage.ClickYesDeleteButtonInPrompt();
-      WaitHelper.WaitUntilElementStalenessOf(_projectsPage.returnElement(projectName));
+      _waitHelper.WaitUntilElementStalenessOf(_projectsPage.returnElement(projectName));
     }
+
     public void CancelDeleteProject(string projectName)
     {
       _projectsPage.ClickOnProjectName(projectName);
@@ -136,7 +146,7 @@ namespace MEP.automation.project.Helper
 
     public void NavigateToProjects()
     {      
-      WaitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("medium");
       _projectsPage.ClickProjectsLink();
       _projectsPage.IsProjectsPageVisible();
     }
@@ -144,6 +154,7 @@ namespace MEP.automation.project.Helper
     private void WaitAndEditName(string newProjectName)
     {
       _editProjectPopUpPage.WaitUntilNameExists();
+      _waitHelper.PowerNap("medium");
       _editProjectPopUpPage.EditProjectName(newProjectName);
     }
   }

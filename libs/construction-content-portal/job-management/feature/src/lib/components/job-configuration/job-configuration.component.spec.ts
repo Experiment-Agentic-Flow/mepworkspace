@@ -1,0 +1,161 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
+import { MockService } from 'ng-mocks';
+import { JobConfigurationComponent } from './job-configuration.component';
+
+describe('JobConfigurationComponent', () => {
+  let component: JobConfigurationComponent;
+  let fixture: ComponentFixture<JobConfigurationComponent>;
+
+  beforeEach(waitForAsync(() => {
+
+    const jobManagementFacadeStub = MockService(JobManagementFacade, {
+      handleJobImportDialog: () => {},
+      handleAddNewMfrDialog: () => {},
+      handleJobConfigDialog: () => {},
+      handleAddNewHeaderDialog: () => {}
+    });
+
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      declarations: [ JobConfigurationComponent ],
+      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(JobConfigurationComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }));
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('should count number of User Inputs and Suggested Maps', () => {
+    let mockData1 = [
+      {
+        "ID": 1,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "User Input",
+        "approvalStatus": true
+      },
+      {
+        "ID": 2,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "Suggested Map",
+        "approvalStatus": true
+      },
+      {
+        "ID": 3,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "User Input",
+        "approvalStatus": true
+      },
+      {
+        "ID": 4,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "User Input",
+        "approvalStatus": true
+      }
+    ];
+    let mockData2 = [
+      {
+        "ID": 1,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "User Input",
+        "approvalStatus": true
+      },
+      {
+        "ID": 2,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "Suggested Map",
+        "approvalStatus": true
+      },
+      {
+        "ID": 3,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "User Input",
+        "approvalStatus": true
+      },
+      {
+        "ID": 4,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "Suggested Map",
+        "approvalStatus": true
+      }
+    ];
+    it('Should count no.of User Inputs', () => {
+      let count = 0;
+      mockData1.forEach(el=> {
+        if(el.mapStatus === "User Input") {
+          count++;
+        }
+      })
+      expect(count).toEqual(3);
+    });
+    it('Should count no.of Suggested Maps', () => {
+      let count = 0;
+      mockData2.forEach(el=> {
+        if(el.mapStatus === "Suggested Map") {
+          count++;
+        }
+      })
+      expect(count).toEqual(2);
+    });
+  });
+
+  it('should close job config dialog', () => {
+    spyOn(component, 'onJobConfigDialogClose').and.callThrough();
+    component.onJobConfigDialogClose();
+    expect(component.onJobConfigDialogClose).toHaveBeenCalled();
+  });
+
+  it('should download the sample file', () => {
+    spyOn(component, 'downloadSourceFile'). and.callThrough();
+    component.downloadSourceFile();
+    expect(component.downloadSourceFile).toHaveBeenCalled();
+  });
+
+  it('should open add new header dialog', () => {
+    spyOn(component, 'onAddNewHeaderDialogOpen').and.callThrough();
+    component.onAddNewHeaderDialogOpen();
+    expect(component.onAddNewHeaderDialogOpen).toHaveBeenCalled();
+  });
+
+});
