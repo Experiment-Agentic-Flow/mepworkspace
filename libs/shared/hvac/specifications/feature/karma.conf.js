@@ -4,7 +4,7 @@
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('csui/landing/feature');
+  const baseConfig = getBaseKarmaConfig('shared/hvac/specifications/feature');
   config.set({
     ...baseConfig,
     coverageReporter: {

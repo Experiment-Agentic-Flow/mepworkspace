@@ -9,7 +9,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { LandingComponent } from './components/landing/landing.component';
+import { ShellComponent } from './components/shell/shell.component';
 
 @NgModule({
   imports: [
@@ -23,7 +23,7 @@ import { LandingComponent } from './components/landing/landing.component';
     SharedLegacyUtilsCommonModule,
     SharedUserInterfaceMepCardModule
   ],
-  declarations: [LandingComponent],
+  declarations: [ShellComponent],
   providers: [
     DatePipe,
     {
@@ -33,4 +33,4 @@ import { LandingComponent } from './components/landing/landing.component';
     },
   ],
 })
-export class CsuiLandingFeatureModule {}
+export class SharedHvacSpecificationsFeatureModule {}
