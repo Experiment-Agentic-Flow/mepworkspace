@@ -26,32 +26,6 @@ export const takeoffDetailsLoaded = createAction(
   props<{ takeoff: Takeoff }>()
 );
 
-export const takeoffCountUpdated = createAction('[Shared Takeoff] Takeoff Count Updated', props<{ count: number }>());
-
-export const takeoffLengthUpdated = createAction(
-  '[Shared Takeoff] Takeoff Length Updated',
-  props<{ length: number }>()
-);
-
-export const takeoffCountCleared = createAction('[Shared Takeoff] Takeoff Count Cleared');
-
-export const takeoffLengthCleared = createAction('[Shared Takeoff] Takeoff Length Cleared');
-
-export const measureTypeSelected = createAction(
-  '[Shared Takeoff] Measure Type Selected',
-  props<{ measureType: ItemMeasureType }>()
-);
-
 export const broadcastEvents = {
   contentSelected,
 };
-
-export const takeoffPriceLoaded = createAction(
-  '[Shared Takeoff] Takeoff Price Loaded',
-  props<{ price: number; priceQuantity: number }>()
-);
-
-export const takeoffPriceCalculated = createAction(
-  '[Shared Takeoff] Takeoff Price Calculated',
-  props<{ priceTotal: number }>()
-);
