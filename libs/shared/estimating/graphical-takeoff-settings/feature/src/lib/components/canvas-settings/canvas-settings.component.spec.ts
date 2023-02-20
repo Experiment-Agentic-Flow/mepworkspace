@@ -14,7 +14,7 @@ import {
   PointTexts,
   verticalLength,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
