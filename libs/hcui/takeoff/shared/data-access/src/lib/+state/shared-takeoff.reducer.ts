@@ -12,6 +12,8 @@ import {
   takeoffPanelCancelled,
   takeoffPanelClosed,
   takeoffPanelDestroyed,
+  takeoffPriceCalculated,
+  takeoffPriceLoaded,
 } from './shared-takeoff.actions';
 
 export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
@@ -61,6 +63,7 @@ export const sharedTakeoffReducer = createReducer(
       itemId: action.itemId,
       manufacturer: undefined,
       catalogNumber: undefined,
+      pricing: undefined
     },
     isTakeoffPanelOpen: true,
     isLoaded: false,
@@ -94,7 +97,28 @@ export const sharedTakeoffReducer = createReducer(
       },
       isTakeoffQuantityReadOnly: false,
     };
-  })
+  }),
+  on(takeoffPriceCalculated, (state, action) => ({
+    ...state,
+    activeTakeoff: {
+      ...state.activeTakeoff,
+      pricing: {
+        ...state.activeTakeoff.pricing,
+        priceTotal: action.priceTotal,
+      }
+    }
+  })),
+  on(takeoffPriceLoaded, (state, action) => ({
+    ...state,
+    activeTakeoff: {
+      ...state.activeTakeoff,
+      pricing: {
+        ...state.activeTakeoff.pricing,
+        price: action.price,
+        priceQuantity: action.priceQuantity
+      }
+    }
+  }))
 );
 
 const clearStateActions = [takeoffPanelDestroyed.type] as string[];

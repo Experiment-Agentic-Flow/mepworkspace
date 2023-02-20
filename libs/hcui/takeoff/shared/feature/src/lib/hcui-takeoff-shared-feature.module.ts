@@ -13,6 +13,7 @@ import { TakeoffMeasureComponent } from './components/takeoff-measure/takeoff-me
 import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.component';
 import { MEPFormTemplateDirective } from './directives/mep-form-template.directive';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @NgModule({
   imports: [
@@ -26,6 +27,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     NgSelectModule,
+    SharedUserInterfaceMepGridModule,
   ],
   declarations: [TakeoffPanelComponent, TakeoffMeasureComponent, MEPFormTemplateDirective],
   providers: [
