@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { MappedToModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import mappedToMock from './../../../assets/json/mappedToHeaders.json'
 @Component({
   selector: 'mep-mapped-to-cell-template',
   template: `
@@ -12,6 +14,7 @@ import { Component } from '@angular/core';
             class="mapped-to-dropdown"
             [items]="mappedTo"
             [multiple]="false"
+            bindLabel="name"
             [clearable]="false"
             [searchable]="true"
             [appendTo]="'body'"
@@ -33,9 +36,11 @@ import { Component } from '@angular/core';
 export class MappedToCellTemplateComponent {
 
   readonly translationBaseSelector = 'jobManagement.jobConfiguration';
-  public mappedTo = ["Header 1", "Header 2", "Header 3", "Derived Header", "Derived Value", "Derived UOM"]
+  public mappedTo: MappedToModel[];
 
-  constructor() {}
+  constructor() {
+    this.mappedTo = mappedToMock;
+  }
 
   public mousewheel(event: any) {
     event.stopPropagation();

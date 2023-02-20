@@ -1,4 +1,4 @@
-import { JobConfigDialog } from './../../../../model/src/lib/models/job-config-dialog.model';
+import { JobConfigDialog, ImportedFileHeader } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 
@@ -12,8 +12,8 @@ export interface JobManagementState {
   jobConfigDialog: JobConfigDialog;
   addNewMfrDialogFlag: boolean;
   addNewHeaderDialogFlag: boolean;
+  addNewHeader: ImportedFileHeader
 }
-
 export interface JobManagementPartialState {
   readonly [JOB_MANAGEMENT_FEATURE_KEY]: JobManagementState;
 }
@@ -26,7 +26,17 @@ export const initialJobManagementState: JobManagementState = {
     name: "",
     flag: false
   },
-  addNewHeaderDialogFlag: false
+  addNewHeaderDialogFlag: false,
+  addNewHeader: {
+    ID: 1,
+    importedFileHeader: "",
+    sampleValue: "",
+    mappedTo: "",
+    businessRule: "",
+    notes: "",
+    mapStatus: "",
+    approvalStatus: false
+  }
 };
 
 const reducer = createReducer(
@@ -34,7 +44,8 @@ const reducer = createReducer(
   on(JobManagementActions.handleJobImportDialog, (state, action) => ({ ...state, jobImportDialogFlag: action.flag })),
   on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, addNewMfrDialogFlag: action.flag })),
   on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog })),
-  on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialogFlag: action.flag}))
+  on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialogFlag: action.flag})),
+  on(JobManagementActions.addNewHeader, (state, action) => ({...state, addNewHeader: action.AddNewHeader}))
 );
 
 export function jobManagementReducer(state: JobManagementState | undefined, action: Action) {
