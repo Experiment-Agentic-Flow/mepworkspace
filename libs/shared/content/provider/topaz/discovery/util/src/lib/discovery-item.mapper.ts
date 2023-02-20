@@ -33,6 +33,10 @@ const componentSize = (response: DiscoveryItemResponse): string => {
   return response.componentName && response.componentName !== 'NULL' ? response.componentName : 'No Size';
 };
 
+const revertComponentSize = (size: string): string => {
+  return size === 'No Size' ? 'NULL' : size;
+};
+
 const determinePriceLaborDetail = (
   response: DiscoveryItemResponse
 ): {
@@ -118,4 +122,5 @@ export const discoveryItemMapper = {
   determinePriceLaborDetail,
   componentSize,
   determineModelSources,
+  revertComponentSize
 };
