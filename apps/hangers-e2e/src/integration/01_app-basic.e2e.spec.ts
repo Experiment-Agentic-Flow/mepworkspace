@@ -127,8 +127,9 @@ test.describe('Basic Hanger test: ', () => {
     expect(iconDistributeWithEqualDistances).toBeVisible();
 
     //Check that the icon is hoverable
-    const hoverColor = 'rgb(226, 226, 231)';
-    await iconDistributeWithEqualDistances.hover;
+    const hoverColor = 'rgb(0, 154, 217)';
+    await iconDistributeWithEqualDistances.hover();
+    await pageObject.page.waitForTimeout(sleepTime_500ms);
     const backgroundColor = await pageObject.getCssProperty(iconDistributeWithEqualDistances, 'border-color');
     expect(backgroundColor).toBe(hoverColor);
 

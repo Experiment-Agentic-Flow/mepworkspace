@@ -53,7 +53,6 @@ export class AppPage {
   }
 
   async getSelectDropDownMenu_Visible() {
-    //return await this.waitForLocator('.dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height');
     return await this.waitForLocator('.dx-popup-content.dx-dropdownbutton-content');
   }
 

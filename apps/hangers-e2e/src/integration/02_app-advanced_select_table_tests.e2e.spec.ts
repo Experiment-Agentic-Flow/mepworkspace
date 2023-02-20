@@ -96,7 +96,7 @@ test.describe('Advanced Selection Table tests: ', () => {
     const listItems = ['System(s) of selected elements', 'Selected elements', 'Current view', 'Entire model'];
 
     for (let i = 0; i < index.length; i++) {
-      await index[i].hover;
+      await index[i].hover();
       await index[i]
         .textContent()
         .then(function (text) {
