@@ -822,6 +822,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
     }
+    this.selectPanelTooblarItem(PtbItemNames.Info);
+    this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
   }
 
   ngAfterViewChecked() {

@@ -342,8 +342,13 @@ describe('LabEqDbTableComponent', () => {
             expect(result).toBeInstanceOf(LabEqItemRow);
         });
         it('should create LabEqItemRow for rateTables', () => {
+            const spy = spyOn(component, "editLabEqItemRow");
+            const emitSpy = spyOn(component.editItem, 'emit');
             const result = component.createLabEqItemRow();
             expect(result).toBeInstanceOf(LabEqItemRow);
+            expect(spy).toHaveBeenCalled();
+            expect(emitSpy).toHaveBeenCalled();
+            
         });
         it('should create LabEqItemRow for blends', () => {
             const result = component.createLabEqItemRow();
@@ -382,6 +387,7 @@ describe('LabEqDbTableComponent', () => {
             const spy = spyOn(component.table, 'initializeTitles');
             component.table.languageChanged();
             expect(spy).toHaveBeenCalled();
+            expect(component.untitled).toEqual("en.labeq.rateTables.untitled");
         });
     });
 
