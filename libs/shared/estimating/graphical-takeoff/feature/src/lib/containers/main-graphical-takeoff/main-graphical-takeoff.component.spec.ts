@@ -2517,7 +2517,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
           data: {
-            targetObject: { groupId: 'id-123', id: 'id_5678', group: { _objects: [{ id: '1245' }, { id: 'id_5678' } ] } },
+            targetObject: {
+              groupId: 'id-123',
+              id: 'id_5678',
+              group: { _objects: [{ id: '1245' }, { id: 'id_5678' }] },
+            },
             takeoffId: '123456',
             group: [
               {
@@ -2585,7 +2589,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: { targetObject: { group: { _objects: [{ id: '1' }]  } } },
+          data: { targetObject: { group: { _objects: [{ id: '1' }] } } },
         } as CanvasCallback;
         component.onNotifyUser(event);
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith(['1'] as string[]);
