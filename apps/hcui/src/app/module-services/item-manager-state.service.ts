@@ -21,7 +21,6 @@ export class ItemManagerStateService extends StateService {
   importFavourites$: Observable<boolean>;
   improveFavoritesFeatureEnabled$: Observable<boolean>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
-  improveIndustrySelectionEnabled$: Observable<boolean>;
   customerId$: Observable<string>;
   accessCraftTableEnabled$: Observable<boolean>;
 
@@ -41,9 +40,6 @@ export class ItemManagerStateService extends StateService {
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.improveFavoritesFeatureEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
-    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_ImproveIndustrySelection)
-    );
     this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
     const license$ = this.licenseFacade.license$;
     this.accessCraftTableEnabled$ = featureFlagData$.pipe(

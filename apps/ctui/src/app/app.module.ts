@@ -60,7 +60,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { AssetManager } from '@trimble-creator/creator-craft-table';
+import { AssetManager } from '@trimble-creator/assembly';
 
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
@@ -157,7 +157,8 @@ import { TranslocoRootModule } from './transloco-root.module';
     },
     {
       provide: AssetManagerConfig,
-      useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
+      useFactory: () =>
+        new AssetManager(env.environment.assetURI, env.environment.topazDiscoveryURI),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
