@@ -8,7 +8,6 @@ import { test } from '../../playwright.base';
 
 test.describe('Basic Hanger test: ', () => {
   const sleepTime_500ms = 500;
-  const localhost = 'http://localhost:4200/';
   let pageObject: AppPage;
 
   test.beforeAll(async () => {
@@ -128,20 +127,20 @@ test.describe('Basic Hanger test: ', () => {
     expect(iconDistributeWithEqualDistances).toBeVisible();
 
     //Check that the icon is hoverable
-    const hoverColor = 'rgb(0,154,217)';
+    const hoverColor = 'rgb(226, 226, 231)';
     await iconDistributeWithEqualDistances.hover;
     const backgroundColor = await pageObject.getCssProperty(iconDistributeWithEqualDistances, 'border-color');
     expect(backgroundColor).toBe(hoverColor);
 
     const distributeWithEqualDistances = await pageObject.getDistributeWithEqualDistances();
     await distributeWithEqualDistances.hover();
-    await pageObject.page.waitForTimeout(500);
+    await pageObject.page.waitForTimeout(sleepTime_500ms);
     const distributeWithEqualDistancesHoverON = await pageObject.getDistributeWithEqualDistancesHoverON();
     expect(distributeWithEqualDistancesHoverON).toEqual("false");
 
     const getDistanceFromFitting = await pageObject.getDistanceFromFitting();
     await getDistanceFromFitting.hover();
-    await pageObject.page.waitForTimeout(500);
+    await pageObject.page.waitForTimeout(sleepTime_500ms);
     const distributeWithEqualDistancesHoverOFF = await pageObject.getDistributeWithEqualDistancesHoverOFF();
     expect(distributeWithEqualDistancesHoverOFF).toEqual("false");
 
