@@ -23,18 +23,18 @@ export const initialJobManagementState: JobManagementState = {
   jobImportDialogFlag: false,
   addNewMfrDialogFlag: false,
   jobConfigDialog: {
-    name: "",
+    name: null,
     flag: false
   },
   addNewHeaderDialogFlag: false,
   addNewHeader: {
-    ID: 1,
-    importedFileHeader: "",
-    sampleValue: "",
-    mappedTo: "",
-    businessRule: "",
-    notes: "",
-    mapStatus: "",
+    id: null,
+    importedFileHeader: null,
+    sampleValue: null,
+    mappedTo: null,
+    businessRule: null,
+    notes: null,
+    mapStatus: null,
     approvalStatus: false
   }
 };

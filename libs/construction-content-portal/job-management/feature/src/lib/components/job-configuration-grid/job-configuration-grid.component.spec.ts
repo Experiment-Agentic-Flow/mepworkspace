@@ -31,7 +31,7 @@ describe('JobConfigurationGridComponent', () => {
       handleAddNewHeaderDialog: () => {},
       handleAddNewHeader: () => {},
       addNewHeader$: of({
-        ID: 123,
+        id: 123,
         importedFileHeader: 'UPC',
         sampleValue: '1223',
         mappedTo: 'UPC',

@@ -37,7 +37,7 @@ describe('JobConfigurationComponent', () => {
   describe('should count number of User Inputs and Suggested Maps', () => {
     let mockData1 = [
       {
-        ID: 1,
+        id: 1,
         importedFileHeader: 'U.P.C',
         sampleValue: '44624619834',
         mappedTo: '',
@@ -47,7 +47,7 @@ describe('JobConfigurationComponent', () => {
         approvalStatus: true,
       },
       {
-        ID: 2,
+        id: 2,
         importedFileHeader: 'U.P.C',
         sampleValue: '44624619834',
         mappedTo: '',
@@ -57,7 +57,7 @@ describe('JobConfigurationComponent', () => {
         approvalStatus: true,
       },
       {
-        ID: 3,
+        id: 3,
         importedFileHeader: 'U.P.C',
         sampleValue: '44624619834',
         mappedTo: '',
@@ -67,7 +67,7 @@ describe('JobConfigurationComponent', () => {
         approvalStatus: true,
       },
       {
-        ID: 4,
+        id: 4,
         importedFileHeader: 'U.P.C',
         sampleValue: '44624619834',
         mappedTo: '',
@@ -79,7 +79,7 @@ describe('JobConfigurationComponent', () => {
     ];
     let mockData2 = [
       {
-        ID: 1,
+        id: 1,
         importedFileHeader: 'U.P.C',
         sampleValue: '44624619834',
         mappedTo: '',
@@ -89,7 +89,7 @@ describe('JobConfigurationComponent', () => {
         approvalStatus: true,
       },
       {
-        ID: 2,
+        id: 2,
         importedFileHeader: 'U.P.C',
         sampleValue: '44624619834',
         mappedTo: '',
@@ -99,7 +99,7 @@ describe('JobConfigurationComponent', () => {
         approvalStatus: true,
       },
       {
-        ID: 3,
+        id: 3,
         importedFileHeader: 'U.P.C',
         sampleValue: '44624619834',
         mappedTo: '',
@@ -109,7 +109,7 @@ describe('JobConfigurationComponent', () => {
         approvalStatus: true,
       },
       {
-        ID: 4,
+        id: 4,
         importedFileHeader: 'U.P.C',
         sampleValue: '44624619834',
         mappedTo: '',

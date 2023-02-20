@@ -39,7 +39,7 @@ describe('JobManagement Reducer', () => {
   describe('add new header', () => {
     it('should handle add new header', () => {
       const data = {
-        ID: 123,
+        id: 123,
         importedFileHeader: 'UPC',
         sampleValue: '1223',
         mappedTo: 'UPC',
