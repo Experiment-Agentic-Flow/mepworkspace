@@ -17,7 +17,6 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   discoveryItem.manufacturerName = response.product.manufacturerName;
   discoveryItem.measureType = response.attributes.measureType;
   discoveryItem.size = componentSize(response);
-  console.log(discoveryItem.itemDescription);
 
   const priceLaborDetail = determinePriceLaborDetail(response);
   discoveryItem.laborHours = priceLaborDetail.laborHours;

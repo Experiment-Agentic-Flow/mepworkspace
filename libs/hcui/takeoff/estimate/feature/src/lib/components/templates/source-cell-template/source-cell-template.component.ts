@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 
 @Component({
   template: `
@@ -19,8 +20,20 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
+  private region: string;
+
+  constructor(private applicationSettingsFacade: ApplicationSettingsFacade) {
+    super();
+    this.applicationSettingsFacade.region$.subscribe((region) => (this.region = region));
+  }
 
   getCatalog(lineItem: EstimateLineItem) {
-    return lineItem.isAssembly && lineItem.catalog === Catalog.Custom ? 'CustomAssembly' : lineItem.catalog;
+    if (lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
+      return Catalog.CustomAssembly;
+    } else if (lineItem.catalog === Catalog.TopazComponent && this.region === 'UK') {
+      return Catalog.Luckins;
+    } else {
+      return lineItem.catalog;
+    }
   }
 }
