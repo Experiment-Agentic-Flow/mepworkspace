@@ -132,7 +132,7 @@ describe('UploadPriceFileComponent', () => {
     spyOn(component, 'fileDrapOrUpload').and.callThrough();
     component.fileDrapOrUpload(event,false);
     fixture.detectChanges();
-    tick(1000);
+    tick(500);
     expect(component.fileDrapOrUpload).toHaveBeenCalled();
     discardPeriodicTasks();
   }));
@@ -145,7 +145,7 @@ describe('UploadPriceFileComponent', () => {
     component.progressValue = 100;
     component.fileDrapOrUpload(event,false);
     fixture.detectChanges();
-    tick(1000);
+    tick(500);
     expect(component.fileDrapOrUpload).toHaveBeenCalled();
     discardPeriodicTasks();
   }));
@@ -157,7 +157,7 @@ describe('UploadPriceFileComponent', () => {
     spyOn(component, 'fileDrapOrUpload').and.callThrough();
     component.fileDrapOrUpload(event,true);
     fixture.detectChanges();
-    tick(1000);
+    tick(500);
     expect(component.fileDrapOrUpload).toHaveBeenCalled();
     discardPeriodicTasks();
   }));

@@ -69,7 +69,7 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
         this.progressValue = 0;
         clearInterval(interval);
       }
-    }, 1000);
+    }, 500);
   }
 
   public onRemoveFile(): void {
