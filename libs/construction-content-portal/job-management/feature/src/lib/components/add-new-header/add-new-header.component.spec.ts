@@ -52,7 +52,7 @@ describe('AddNewHeaderComponent', () => {
       {
         id: 1,
         name: {
-          ID: 123,
+          id: 123,
           importedFileHeader: 'UPC',
           sampleValue: '123',
           mappedTo: 'UPC Number',

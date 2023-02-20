@@ -43,7 +43,7 @@ export class AddNewHeaderComponent implements OnInit {
 
   public addNewHeader() {
     let obj = {
-      ID: 123,
+      id: 123,
       importedFileHeader: this.columns[0].name.importedFileHeader,
       sampleValue: this.columns[0].name.sampleValue,
       mappedTo: this.selectedMappedTo,

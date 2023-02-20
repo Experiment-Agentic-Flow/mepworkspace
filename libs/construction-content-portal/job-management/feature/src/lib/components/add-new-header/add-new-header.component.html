@@ -19,7 +19,7 @@
       </ng-select>
     </div>
     <div class="divider"></div>
-    <div class="propertyValue" *ngFor="let col of columns; let i = index">
+    <div class="property-value" *ngFor="let col of columns; let i = index">
       <div *ngIf="i > 0">
         <label>{{t('seperator')}}*</label>
         <ng-select
@@ -38,7 +38,7 @@
         </ng-select>
       </div>
       <div class="d-flex">
-        <div style="width: 100%">
+        <div class="property-value-container">
           <label>{{t('propertyValue')}}*</label>
           <ng-select
             class="mapped-to"

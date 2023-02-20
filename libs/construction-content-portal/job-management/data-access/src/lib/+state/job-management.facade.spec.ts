@@ -124,7 +124,7 @@ describe('JobManagementFacade', () => {
   describe('assign add new header', () => {
     it('should dispatch an action to add new header', () => {
       const data = {
-        ID: 123,
+        id: 123,
         importedFileHeader: 'UPC',
         sampleValue: '1223',
         mappedTo: 'UPC',

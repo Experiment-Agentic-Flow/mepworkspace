@@ -53,7 +53,7 @@ describe('JobManagement Selectors', () => {
   describe('addnewHeader', () => {
     it('should return new header', () => {
       const data = {
-        ID: 123,
+        id: 123,
         importedFileHeader: 'UPC',
         sampleValue: '1223',
         mappedTo: 'UPC',
@@ -66,7 +66,7 @@ describe('JobManagement Selectors', () => {
         jobManagement: {
           ...initialJobManagementState,
           addNewHeader: {
-            ID: 123,
+            id: 123,
             importedFileHeader: 'UPC',
             sampleValue: '1223',
             mappedTo: 'UPC',
