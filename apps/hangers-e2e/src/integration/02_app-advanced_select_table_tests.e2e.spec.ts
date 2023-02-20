@@ -35,7 +35,7 @@ test.describe('Advanced Selection Table tests: ', () => {
     await pageObject.page.waitForTimeout(sleepTime_500ms);
     const checkSelectDropDown_Visible = await pageObject.getSelectDropDownMenu_Visible();
     expect(checkSelectDropDown_Visible).toBeVisible;
-    expect(checkSelectDropDown_Visible).not.toBeVisible;
+    expect(checkSelectDropDown_Invisible).not.toBeVisible;
 
     await selectSelect.click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
@@ -45,7 +45,7 @@ test.describe('Advanced Selection Table tests: ', () => {
     await selectSelect.click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
     expect(checkSelectDropDown_Visible).toBeVisible;
-    expect(checkSelectDropDown_Visible).not.toBeVisible;
+    expect(checkSelectDropDown_Invisible).not.toBeVisible;
 
     await selectSelect.click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);

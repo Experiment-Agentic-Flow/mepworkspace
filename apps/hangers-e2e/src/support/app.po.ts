@@ -207,4 +207,8 @@ export class AppPage {
   async getSelectCheckBox() {
     return await this.waitForLocator('#exampleCheck1');
   }
+
+  async checkLocatorPresent(){
+    return await this.page.waitForSelector('.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated', { state: 'visible' });
+  }
 }

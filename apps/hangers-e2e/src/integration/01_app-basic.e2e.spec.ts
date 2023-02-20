@@ -32,39 +32,39 @@ test.describe('Basic Hanger test: ', () => {
   test('Check that all labels are visible on page', async () => {
     //Check that the "Select" label is visible on page
     const selectSelect = await pageObject.getSelectText();
-    expect(selectSelect).toBeVisible;
+    expect(selectSelect).toBeVisible();
 
     //Check that the "(0 elements selected)" label is visible on page
     const selectSelectionLabel = await pageObject.getSelectionLabel();
-    expect(selectSelectionLabel).toBeVisible;
+    expect(selectSelectionLabel).toBeVisible();
 
     // Check that the "Diameters and distances" label is visible on page
     const selectDiametersDistances = await pageObject.getDiametersDistances();
-    expect(selectDiametersDistances).toBeVisible;
+    expect(selectDiametersDistances).toBeVisible();
 
     // Check that the "Diameter" label is visible on page
     const selectDiameter = await pageObject.getDiameter();
-    expect(selectDiameter).toBeVisible;
+    expect(selectDiameter).toBeVisible();
 
     // Check that the "Maximal distance between hangers" label is visible on page
     const selectMaximalDistanceBetweenHangers = await pageObject.getMaximalDistanceBetweenHangers();
-    expect(selectMaximalDistanceBetweenHangers).toBeVisible;
+    expect(selectMaximalDistanceBetweenHangers).toBeVisible();
 
     // Check that the "Distribute with equal distances" label is visible on page
     const selectDistributeWithEqualDistances = await pageObject.getDistributeWithEqualDistances();
-    expect(selectDistributeWithEqualDistances).toBeVisible;
+    expect(selectDistributeWithEqualDistances).toBeVisible();
 
     // Check that the "Distance from fitting" label is visible on page
     const selectDistanceFromFitting = await pageObject.getDistanceFromFitting();
-    expect(selectDistanceFromFitting).toBeVisible;
+    expect(selectDistanceFromFitting).toBeVisible();
 
     // Check that the "Place" label is visible on page
     const selectPlace = await pageObject.getPlace();
-    expect(selectPlace).toBeVisible;
+    expect(selectPlace).toBeVisible();
 
     // Check that the "Cancel" label is visible on page
     const selectCancel = await pageObject.getCancel();
-    expect(selectCancel).toBeVisible;
+    expect(selectCancel).toBeVisible();
   });
 
   //Test that the labels are correctly translated on page

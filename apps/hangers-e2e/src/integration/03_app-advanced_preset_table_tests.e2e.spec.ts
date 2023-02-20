@@ -11,11 +11,9 @@ test.describe('Advanced Preset Table tests: ', () => {
   const sleepTime_500ms = 500;
   const isPresent = async () => {
     try {
-      const checkLocatorPresent = await pageObject.page.waitForSelector('.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated', { state: 'visible' });
-      console.log(checkLocatorPresent !== null);
+      const checkLocatorPresent = await pageObject.checkLocatorPresent();
       return checkLocatorPresent !== null;
     } catch (error) {
-      console.log(error);
       return false;
     }
   };
@@ -120,7 +118,6 @@ test.describe('Advanced Preset Table tests: ', () => {
     const checkPresetSecondOptionID = await pageObject.getHiddenValue();
     const check_PresetSecondOptionID = '5fca0b620737f008b936afb3';
     expect(await checkPresetSecondOptionID).toEqual(check_PresetSecondOptionID);
-    /////
 
     await selectSelect.click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
@@ -135,7 +132,6 @@ test.describe('Advanced Preset Table tests: ', () => {
     const checkPresetThirdOptionID = await pageObject.getHiddenValue();
     const check_PresetThirdOptionID = '5fca0b620737f008b936afb4';
     expect(await checkPresetThirdOptionID).toEqual(check_PresetThirdOptionID);
-    /////
 
     await selectSelect.click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
@@ -150,7 +146,6 @@ test.describe('Advanced Preset Table tests: ', () => {
     const checkPresetFirstOptionID = await pageObject.getHiddenValue();
     const check_PresetFirstOptionID = '5fca0b620737f008b936afb2';
     expect(await checkPresetFirstOptionID).toEqual(check_PresetFirstOptionID);
-    /////
   });
 
   test('Check that the Preset dropdown menu options can be hovered over', async () => {
@@ -186,10 +181,10 @@ test.describe('Advanced Preset Table tests: ', () => {
     let checkPresetMaximalDistanceValues = await pageObject.getPresetTableMaximalDistanceValues();
     await checkTableValues(checkPresetTableDiameterValues, [0, 6, 9], ['10.20', '17.20', '20.00']);
     await checkTableValues(checkPresetMaximalDistanceValues, [0, 6, 9], ['1.50', '2.25', '2.25']);
-    /////
+    ///
 
-    ///// DIN EN 1057
-    ///// Diameter & Maximal distance between hangers values
+    /// DIN EN 1057
+    /// Diameter & Maximal distance between hangers values
     await selectSelect.click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
     await countSelectDropDownMenu_Options[1].click();
@@ -199,10 +194,9 @@ test.describe('Advanced Preset Table tests: ', () => {
     checkPresetMaximalDistanceValues = await pageObject.getPresetTableMaximalDistanceValues();
     await checkTableValues(checkPresetTableDiameterValues, [0, 6, 9], ['6.00', '16.00', '28.00']);
     await checkTableValues(checkPresetMaximalDistanceValues, [0, 6, 9], ['1.00', '1.25', '2.25']);
-    /////
 
-    ///// PVC-U, DIN 8062
-    ///// Diameter & Maximal distance between hangers values
+    /// PVC-U, DIN 8062
+    /// Diameter & Maximal distance between hangers values
     await selectSelect.click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
     await countSelectDropDownMenu_Options[2].click();
@@ -212,7 +206,6 @@ test.describe('Advanced Preset Table tests: ', () => {
     checkPresetMaximalDistanceValues = await pageObject.getPresetTableMaximalDistanceValues();
     await checkTableValues(checkPresetTableDiameterValues, [0, 6, 9], ['50.00', '160.00', '225.00']);
     await checkTableValues(checkPresetMaximalDistanceValues, [0, 6, 9], ['0.50', '1.80', '2.30']);
-    /////
   });
 
   test('Check that the scroll in the Preset table works and that the last values are correct ', async () => {
@@ -230,13 +223,12 @@ test.describe('Advanced Preset Table tests: ', () => {
     const scrollable = await pageObject.page.$('.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated .dx-scrollable-content tr:nth-child(18)');
     await scrollable.scrollIntoViewIfNeeded();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
-    // await pageObject.page.mouse.wheel(0, 1000);
 
     const checkPresetTableDiameterValues = await pageObject.getPresetTableDiameterValues();
     const checkPresetMaximalDistanceValues = await pageObject.getPresetTableMaximalDistanceValues();
     
-    ///// DIN EN 10220
-    ///// Diameter & Maximal distance between hangers values
+    /// DIN EN 10220
+    /// Diameter & Maximal distance between hangers values
     const check19thDiameterElement = await checkPresetTableDiameterValues.nth(8);
     const check19thMaximalDistanceElement = await checkPresetMaximalDistanceValues.nth(8);
     await scrollAndCheckValue(
@@ -281,8 +273,8 @@ test.describe('Advanced Preset Table tests: ', () => {
     await countSelectDropDownMenu_Options[1].click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
 
-    ///// DIN EN 1057
-    ///// Diameter & Maximal distance between hangers values;
+    /// DIN EN 1057
+    /// Diameter & Maximal distance between hangers values;
     const check23rdDiameterElement = await checkPresetTableDiameterValues.nth(8);
     const check23rdMaximalDistanceElement = await checkPresetMaximalDistanceValues.nth(8);
     await scrollAndCheckValue(
@@ -299,8 +291,8 @@ test.describe('Advanced Preset Table tests: ', () => {
     await countSelectDropDownMenu_Options[2].click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
 
-    ///// PVC-U, DIN 8062
-    ///// Diameter & Maximal distance between hangers values
+    /// PVC-U, DIN 8062
+    /// Diameter & Maximal distance between hangers values
     const check13thDiameterElement = await checkPresetTableDiameterValues.nth(12);
     const check13thMaximalDistanceElement = await checkPresetMaximalDistanceValues.nth(12);
     await scrollAndCheckValue(
