@@ -211,15 +211,15 @@ fixture.detectChanges();
     });
   });
 
-  describe('disableUploadButton', () => {
+  describe('disabledUploadButton', () => {
 
   it(`should disable upload button`, () => {
     const fixture = TestBed.createComponent(UploadPriceFileComponent);
     const component = fixture.componentInstance; 
     component.uploadedFile = [];
     component.selectedPrice = null;
-      spyOn(component, 'disableUploadButton').and.callThrough();
-      const result = component.disableUploadButton();
+      spyOn(component, 'disabledUploadButton').and.callThrough();
+      const result = component.disabledUploadButton();
       expect(result).toBeTrue();
   });
 
@@ -229,8 +229,8 @@ fixture.detectChanges();
     const files = [{ name: 'abc.xlsx'}];
     component.uploadedFile = files;
     component.selectedPrice = 1;
-      spyOn(component, 'disableUploadButton').and.callThrough();
-      const result = component.disableUploadButton();
+      spyOn(component, 'disabledUploadButton').and.callThrough();
+      const result = component.disabledUploadButton();
       expect(result).toBeFalse();
   });
   });
