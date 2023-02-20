@@ -1,4 +1,5 @@
 {
+  "name": "hcui-takeoff-automatic-fittings-data-access",
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/automatic-fittings/data-access/src",
   "prefix": "mep",
