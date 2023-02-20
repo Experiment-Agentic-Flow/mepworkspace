@@ -211,4 +211,28 @@ fixture.detectChanges();
     });
   });
 
+  describe('disableUploadButton', () => {
+
+  it(`should disable upload button`, () => {
+    const fixture = TestBed.createComponent(UploadPriceFileComponent);
+    const component = fixture.componentInstance; 
+    component.uploadedFile = [];
+    component.selectedPrice = null;
+      spyOn(component, 'disableUploadButton').and.callThrough();
+      const result = component.disableUploadButton();
+      expect(result).toBeTrue();
+  });
+
+  it(`should enable upload button`, () => {
+    const fixture = TestBed.createComponent(UploadPriceFileComponent);
+    const component = fixture.componentInstance;
+    const files = [{ name: 'abc.xlsx'}];
+    component.uploadedFile = files;
+    component.selectedPrice = 1;
+      spyOn(component, 'disableUploadButton').and.callThrough();
+      const result = component.disableUploadButton();
+      expect(result).toBeFalse();
+  });
+  });
+
 });

@@ -101,4 +101,12 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
     this.priceColumnsList = [...this.priceColumnsList,obj];
 
   }
+
+  disableUploadButton() {
+    if(this.uploadedFile.length && this.selectedPrice != null) {
+      return false;
+    } else {
+      return true;
+    }
+  }
 }
