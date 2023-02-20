@@ -3,18 +3,19 @@ import { Action, ActionReducer, createReducer, INIT, MetaReducer, on } from '@ng
 import { Guid } from 'guid-typescript';
 import {
   contentSelected,
-  measureTypeSelected,
-  takeoffCountCleared,
-  takeoffCountUpdated,
   takeoffDetailsLoaded,
-  takeoffLengthCleared,
-  takeoffLengthUpdated,
   takeoffPanelCancelled,
   takeoffPanelClosed,
   takeoffPanelDestroyed,
-  takeoffPriceCalculated,
-  takeoffPriceLoaded,
 } from './shared-takeoff.actions';
+import {
+  takeoffCountCleared,
+  takeoffCountUpdated,
+  takeoffLengthCleared,
+  takeoffLengthUpdated,
+  measureTypeSelected
+} from './takeoff-measure/takeoff-measure.actions';
+import { takeoffPriceCalculated, takeoffPriceLoaded } from './takeoff-pricing/takeoff-pricing.actions';
 
 export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
 
@@ -80,11 +81,25 @@ export const sharedTakeoffReducer = createReducer(
   })),
   on(takeoffCountUpdated, (state, action) => ({
     ...state,
-    activeTakeoff: { ...state.activeTakeoff, count: action.count },
+    activeTakeoff: { 
+      ...state.activeTakeoff, 
+      count: action.count,
+      pricing: {
+        ...state.activeTakeoff.pricing,
+        priceTotal: (state.activeTakeoff.pricing.price * action.count) / state.activeTakeoff.pricing.priceQuantity
+      } 
+    },
   })),
   on(takeoffLengthUpdated, (state, action) => ({
     ...state,
-    activeTakeoff: { ...state.activeTakeoff, length: action.length },
+    activeTakeoff: { 
+      ...state.activeTakeoff, 
+      length: action.length,
+      pricing: {
+        ...state.activeTakeoff.pricing,
+        priceTotal: (state.activeTakeoff.pricing.price * action.length) / state.activeTakeoff.pricing.priceQuantity
+      }  
+    },
   })),
   on(measureTypeSelected, (state, action) => {
     return {
@@ -94,6 +109,10 @@ export const sharedTakeoffReducer = createReducer(
         measureType: action.measureType,
         count: null,
         length: null,
+        pricing: {
+          ...state.activeTakeoff.pricing,
+          priceTotal: 0
+        }
       },
       isTakeoffQuantityReadOnly: false,
     };
@@ -108,17 +127,20 @@ export const sharedTakeoffReducer = createReducer(
       }
     }
   })),
-  on(takeoffPriceLoaded, (state, action) => ({
-    ...state,
-    activeTakeoff: {
-      ...state.activeTakeoff,
-      pricing: {
-        ...state.activeTakeoff.pricing,
-        price: action.price,
-        priceQuantity: action.priceQuantity
-      }
-    }
-  }))
+  on(takeoffPriceLoaded, (state, action) => {
+    return {
+        ...state,
+        activeTakeoff: {
+          ...state.activeTakeoff,
+          pricing: {
+            ...state.activeTakeoff.pricing,
+            price: action.price || 0,
+            priceQuantity: action.priceQuantity || 0,
+            priceTotal: action.price * action.priceQuantity  // possibly will be calculated server side on a later iteration
+          }
+        }
+      };
+    })
 );
 
 const clearStateActions = [takeoffPanelDestroyed.type] as string[];
