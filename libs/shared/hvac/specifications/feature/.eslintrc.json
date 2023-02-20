@@ -10,7 +10,7 @@
       ],
       "parserOptions": {
         "project": [
-          "libs/csui/landing/feature/tsconfig.*?.json"
+          "libs/shared/hvac/specifications/feature/tsconfig.*?.json"
         ]
       },
       "extends": [

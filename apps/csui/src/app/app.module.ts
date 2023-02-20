@@ -65,7 +65,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
-import { CsuiLandingFeatureModule } from '@hcworkspace/csui/landing/feature';
+import { SharedHvacSpecificationsFeatureModule } from '@hcworkspace/shared/hvac/specifications/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -98,7 +98,7 @@ import { CsuiLandingFeatureModule } from '@hcworkspace/csui/landing/feature';
     BrowserModule,
     CommonModule,
     HttpClientModule,
-    CsuiLandingFeatureModule,
+    SharedHvacSpecificationsFeatureModule,
     AppRoutingModule,
     RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
     StoreModule.forRoot(reducers, {
