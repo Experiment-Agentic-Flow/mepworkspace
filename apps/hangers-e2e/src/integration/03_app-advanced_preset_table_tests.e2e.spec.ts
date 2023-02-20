@@ -31,7 +31,7 @@ test.describe('Advanced Preset Table tests: ', () => {
   // 'Please select...' placeholder dropdown menu tests
   test('Check that the "Please select..." placeholder is present on the DOM', async () => {
     const checkPleaseSelectPresent = await pageObject.getPresetPresent();
-    expect(checkPleaseSelectPresent).not.toBeNull;
+    expect(checkPleaseSelectPresent).not.toBeNull();
   });
 
   test('Check that the Preset dropdown icon is visible on page and clickable', async () => {
