@@ -53,9 +53,9 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return catalog as Luckins if line item's catalog is Topaz Component and region is UK", () => {
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.region$ = of('UK');
+      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getCatalog(<EstimateLineItem>{
         catalog: Catalog.TopazComponent,
@@ -65,9 +65,9 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return catalog as same as line item's catalog if line item's catalog is not Topaz Component", () => {
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.region$ = of('UK');
+      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getCatalog(<EstimateLineItem>{
         catalog: Catalog.Assemblies,
@@ -77,9 +77,9 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return catalog as same as line item's catalog if region is not UK", () => {
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.region$ = of('CA');
+      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getCatalog(<EstimateLineItem>{
         catalog: Catalog.TopazComponent,
