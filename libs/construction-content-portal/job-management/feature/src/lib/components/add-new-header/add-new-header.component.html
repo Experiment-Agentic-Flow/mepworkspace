@@ -91,6 +91,7 @@
         type="default"
         text="{{t('add')}}"
         (click)="addNewHeader()"
+        [disabled]="!selectedMappedTo || !columns[0].name"
       >
       </dx-button>
     </div>
