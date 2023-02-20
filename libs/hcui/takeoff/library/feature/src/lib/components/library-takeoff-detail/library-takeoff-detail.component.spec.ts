@@ -3,6 +3,7 @@ import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from 
 import { By } from '@angular/platform-browser';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
@@ -26,6 +27,7 @@ describe('LibraryTakeoffDetailComponent', () => {
         MockComponent(ItemCatalogNumberComponent),
         MockComponent(ItemDescriptionComponent),
         MockComponent(ItemSizeComponent),
+        MockComponent(WbsExtendedSelectionComponent),
       ],
       providers: [
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
@@ -115,6 +117,17 @@ describe('LibraryTakeoffDetailComponent', () => {
       fixture.componentInstance.takeoffForm.controls.size.setValue(selectedSize, { emitEvent: true });
 
       expect(sizeSelectedSpy).toHaveBeenCalledWith(selectedSize);
+    });
+  });
+
+  describe('Work Breakdown Structure', () => {
+    it('should display WBS', () => {
+      const fixture = setupFixture();
+      const wbsComponent = fixture.debugElement
+        .query(By.directive(WbsExtendedSelectionComponent))
+        .injector.get(WbsExtendedSelectionComponent);
+
+      expect(wbsComponent).not.toBeNull();
     });
   });
 });
