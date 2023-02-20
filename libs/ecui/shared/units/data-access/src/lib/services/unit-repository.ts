@@ -140,4 +140,23 @@ export class UnitRepository {
 
     return repositoryByKey;    
   }
+
+  public doUnitConversion(value: number, fromUnit: string, toUnit: string): number {
+    let result: number;
+
+    result = value;
+    if (fromUnit !== toUnit) {
+      const unitWithCodeFrom = this._repositoryByKey.getByKey(fromUnit);
+      const unitWithCodeTo = this._repositoryByKey.getByKey(toUnit);
+
+      if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)) {
+        result = UnitWithCode.convertTo(value, unitWithCodeFrom, unitWithCodeTo);
+      } else {
+        // TODO: display an error to the user
+        result = undefined;
+      }
+    }
+
+    return result;
+  }
 }

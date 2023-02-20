@@ -84,13 +84,6 @@ namespace MEP.automation.core.Helpers
       return element;
     }
 
-    public IWebElement WaitUntilElementIsClickable(IWebElement element, double maxWaitMs = Times.MINUTE)
-    {
-      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-      var returnElement = _wait.Until(ExpectedConditions.ElementToBeClickable(element));
-      return returnElement;     
-    }
-
     public void WaitUntilElementStalenessOf(IWebElement element, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);

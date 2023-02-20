@@ -1,10 +1,10 @@
+import { JobConfigDialog } from './../../../../../model/src/lib/models/job-config-dialog.model';
 import { JobManagementFacade } from './../../../../../data-access/src/lib/+state/job-management.facade';
 import { Component, OnInit } from '@angular/core';
 import { AssigneeListModel, JobsModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Observable } from 'rxjs';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
-import { Observable } from 'rxjs';
-
 @Component({
   selector: 'mep-job-management-summary-grid',
   templateUrl: './job-management-summary-grid.component.html',
@@ -13,25 +13,12 @@ import { Observable } from 'rxjs';
 export class JobManagementSummaryGridComponent implements OnInit {
   readonly translationBaseSelector = 'jobManagement.jobManagementSummary';
   public prioritiesList = ['High', 'Low', 'Medium'];
-  public statusList = [
-    'Approved',
-    'Rules Configuration',
-    'Header Configuration',
-    'Job Configuration',
-    'Final Approval',
-  ];
-  public propertyGroupList = [
-    'Reference IDs',
-    'Core Properties',
-    'Pricing',
-    'Attribution',
-    'Specifications',
-    'Extention Document',
-  ];
   public assigneeList: AssigneeListModel[];
   public jobs: JobsModel[];
   public isJobImportDialogVisible$: Observable<boolean>;
   public isAddNewMfrDialogVisible$: Observable<boolean>;
+  public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
+  public isAddNewHeaderDialogVisible$: Observable<boolean>;
 
   constructor( private jobManagamentFacade: JobManagementFacade) {}
 
@@ -39,6 +26,8 @@ export class JobManagementSummaryGridComponent implements OnInit {
     this.getJobs();
     this.isJobImportDialogVisible$ = this.jobManagamentFacade.isJobImportDialogVisible$;
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
+    this.isJobConfigDialogVisible$ = this.jobManagamentFacade.isJobConfigDialogVisible$;
+    this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -58,4 +47,25 @@ export class JobManagementSummaryGridComponent implements OnInit {
   public onAddNewMfrDialogClose(){
     this.jobManagamentFacade.handleAddNewMfrDialog(false);
   }
+
+  public onJobConfigDialogOpen(mfrName: string) {
+    const onJobConfigDialogOpen = {
+      name: mfrName,
+      flag: true
+    }
+    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+  }
+
+  public onJobConfigDialogClose() {
+    const onJobConfigDialogOpen = {
+      name: "",
+      flag: false
+    }
+    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+  }
+
+  public onAddNewHeaderDialogClose() {
+    this.jobManagamentFacade.handleAddNewHeaderDialog(false);
+  }
+  
 }

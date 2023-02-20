@@ -1,0 +1,28 @@
+import * as JobManagementActions from './job-management.actions';
+
+describe('Job Management Actions', () => {
+  it('should handle job import dialog action', () => {
+    expect(JobManagementActions.handleJobImportDialog.type).toEqual(
+      '[JobManagement Page] HandleJobImportDialog'
+    );
+  });
+
+  it('should handle add new mfr dialog action', () => {
+    expect(JobManagementActions.handleAddNewMfrDialog.type).toEqual(
+      '[JobManagement Page] HandleAddNewMfrDialog'
+    );
+  });
+
+  it('should handle job config dialog action', () => {
+    expect(JobManagementActions.handleJobConfigDialog.type).toEqual(
+      '[JobManagement Page] HandleJobConfigDialog'
+    );
+  });
+
+  it('should handle add new header dialog action', () => {
+    expect(JobManagementActions.handleAddNewHeaderDialog.type).toEqual(
+      '[JobManagement Page] HandleAddNewHeaderDialog'
+    );
+  });
+
+});

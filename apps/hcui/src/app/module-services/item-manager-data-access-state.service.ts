@@ -4,7 +4,7 @@ import { StateService } from '@hcworkspace/hcui/item-manager/data-access';
 import { LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class ItemManagerDataAccessStateService extends StateService {

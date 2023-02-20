@@ -3,7 +3,7 @@ import { ItemManagerDataAccessStateService } from './item-manager-data-access-st
 import { LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MockService } from 'ng-mocks';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { of } from 'rxjs';
 
 describe('ItemManagerDataAccessStateService', () => {

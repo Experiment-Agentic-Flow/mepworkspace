@@ -86,4 +86,74 @@ describe('JobManagementFacade', () => {
     });
   });
 
+  describe('assign job config dialog', () => {
+    it('should dispatch an action to open job confuig dialog', () => {
+      const data = {
+        name: "Signify",
+        flag: false
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleJobConfigDialog(data);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+       JobManagementActions.handleJobConfigDialog({
+        JobConfigDialog: data
+        })
+      );
+    });
+
+    it('should dispatch an action to open job confuig dialog', () => {
+      const data = {
+        name: "Signify",
+        flag: true
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleJobConfigDialog(data);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+       JobManagementActions.handleJobConfigDialog({
+        JobConfigDialog: data
+        })
+      );
+    });
+  });
+
+  describe('assign add new header dialog', () => {
+    it('should dispatch an action to open add new header dialog', () => {
+      const flag = false;
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleAddNewHeaderDialog(flag);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+       JobManagementActions.handleAddNewHeaderDialog({
+        flag
+        })
+      );
+    });
+
+    it('should dispatch an action to close add new header dialog', () => {
+      const flag = true;
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleAddNewHeaderDialog(flag);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        JobManagementActions.handleAddNewHeaderDialog({
+          flag
+        })
+      );
+    });
+  });
+
 });

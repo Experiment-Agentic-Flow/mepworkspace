@@ -60,6 +60,11 @@
             "glob": "*.wasm",
             "input": "node_modules/@technology/dbkitwrapper",
             "output": "/wasm/"
+          },
+          {
+            "glob": "*/{images,dist/es,dist/workers}/**/*",
+            "input": "./node_modules/@technology",
+            "output": "/"
           }
         ],
         "styles": [

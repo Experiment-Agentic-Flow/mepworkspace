@@ -1,3 +1,5 @@
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+
 export enum LabEqUserRateColumnType {
   Percent = "percent",
   Amount = "amount"
@@ -5,12 +7,15 @@ export enum LabEqUserRateColumnType {
 
 export class BaseRateColumn {
   static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
+    id: string;
     name: string;
 }
 
 export class UserRateColumn {
   static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
+    id: string;
     name: string;
+    sumTo: string[];
     applyTo: string; //the name of the base rate column to apply this to
     applyToEntireColumn: boolean;
     valueType: string; //'percent' or 'amount'
@@ -39,6 +44,7 @@ export class MockLabEqRateTableDto {
 
   static createUserRateColumn(name: string, isPercent: boolean, value: number, applyToEntireColumn: boolean) {
     const ur = new UserRateColumn();
+    ur.id = FieldUtils.createGuidString();
     ur.name = name;
     ur.valueType = isPercent ? LabEqUserRateColumnType.Percent : LabEqUserRateColumnType.Amount;
     ur.value = value;

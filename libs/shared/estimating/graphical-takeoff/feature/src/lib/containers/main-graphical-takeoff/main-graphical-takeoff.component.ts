@@ -174,8 +174,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ]).pipe(
     map(([selectedDrawing, loadedDrawingUrl]) => {
       const disabled =
+        !loadedDrawingUrl ||
         !selectedDrawing?.isDigitalDrawing ||
-        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl); //TODO: check PDF path to enable navigation tools - HON-19460
+        ![selectedDrawing.imagePath, selectedDrawing.pngPath, selectedDrawing.pdfPath].includes(loadedDrawingUrl);
       return disabled;
     })
   );
@@ -532,16 +533,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.isAnnotationPanelEnabled$ = combineLatest([
-      this.stateService.featureAnnotationProperties$,
-      this.stateService.featureLayers$,
-      this.stateService.featureStyles$,
-    ]).pipe(
+    this.isAnnotationPanelEnabled$ = combineLatest([this.stateService.featureAnnotationProperties$]).pipe(
       takeWhile(() => this.alive),
-      map(
-        ([featureAnnotationProperties, featureLayer, featureStyles]) =>
-          featureAnnotationProperties || featureLayer || featureStyles
-      )
+      map(([featureAnnotationProperties]) => featureAnnotationProperties)
     );
 
     this.stateService.featureSaveOverlays$

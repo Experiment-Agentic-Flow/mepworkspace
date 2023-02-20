@@ -11,6 +11,8 @@ import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contact
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
+import { MatIconRegistry } from '@angular/material/icon';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -29,12 +31,12 @@ export class OrderDetailsComponent implements OnInit {
   orderForm: FormGroup;
   order = <OrderViewModel>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
-  selectedProjectAddress: string;
   isOrderReadonly = false;
   isOrderDraft = false;
   enableERPValidation = false;
 
   private unsubscribe$ = new Subject();
+  sameAddressIsCheck: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
@@ -70,15 +72,29 @@ export class OrderDetailsComponent implements OnInit {
   isSubmitted = false;
   isSyncSubmitted = false;
   isSendToERPEnabled$: Observable<boolean>;
+  isDigitalOrdersEnabled$: Observable<boolean>;
 
   constructor(
     private formBuilder: FormBuilder,
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private orderStatusService: OrderStatusService,
-    private stateService: StateService
+    private stateService: StateService,
+    private matIconRegistry: MatIconRegistry,
+    private domSanitzer: DomSanitizer,
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
+    this.isDigitalOrdersEnabled$ = this.stateService.isDigitalOrdersEnabled$;
+
+    this.matIconRegistry.addSvgIcon(
+      'delivery-details',
+      this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/delivery-details.svg')
+    );
+
+    this.matIconRegistry.addSvgIcon(
+      'order-details',
+      this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/order-details.svg')
+    );
   }
 
   submit() {
@@ -97,10 +113,6 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-      this.selectedProjectAddress = project.address?.text;
-    });
-
     this.setupOrderForm();
 
     this.orderContacts$ = this.ordersFacade.order$.pipe(
@@ -128,7 +140,7 @@ export class OrderDetailsComponent implements OnInit {
             contactEmails: this.order.contactEmails,
             requiredByDate: this.order.requiredByDate,
             shippingAddress: this.order.shippingAddress,
-            billingAddress: this.order.billingAddress ? this.order.billingAddress : this.selectedProjectAddress,
+            billingAddress: this.order.billingAddress,
             internalNotes: this.order.internalNotes,
             glCode: this.order.glCode,
             vendorCode: this.order.vendorCode,
@@ -219,6 +231,10 @@ export class OrderDetailsComponent implements OnInit {
     return orderStatus.translation;
   }
 
+  onSameAddressCheckChange(event: { value: boolean }) {
+    this.sameAddressIsCheck.emit(event.value);
+ }
+
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
@@ -241,7 +257,7 @@ export class OrderDetailsComponent implements OnInit {
       glCode: [null, [ERPFieldRequiredValidator]],
       vendorCode: [null, [ERPFieldRequiredValidator]],
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
-      internalNotes: null,
+      internalNotes: null
     });
 
     this.orderForm.valueChanges

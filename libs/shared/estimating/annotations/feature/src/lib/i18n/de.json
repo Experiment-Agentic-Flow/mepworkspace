@@ -143,6 +143,7 @@
     "manualAlignButton": "Manuell ausrichten",
     "manualAlignAgainButton": "Erneut manuell ausrichten",
     "saveOverlay": "Überlagerung speichern",
+    "saveOverlayUniqueName": "Geben Sie bitte einen eindeutigen Name ein",
     "copyAllAnnotationsButton": "Alle Anmerkungen kopieren",
     "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung darf keine Anmerkungen enthalten.",
     "name": "Name",

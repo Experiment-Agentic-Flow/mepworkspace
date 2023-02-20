@@ -46,8 +46,8 @@ describe('OrderDetailsComponent', () => {
     });
 
     const stateServiceStub = MockService(StateService, {
-      selectedProject$: of({} as ProjectResponse),
       isSendToERPEnabled$: EMPTY,
+      isDigitalOrdersEnabled$: EMPTY
     });
 
     TestBed.configureTestingModule({
@@ -324,7 +324,7 @@ describe('OrderDetailsComponent', () => {
       component.isSubmitted = true;
 
       const emailToSupplier = fixture.debugElement
-        .query(By.css('#email-order-to-supplier-checkbox'))
+        .query(By.css('#emailOrderToSupplierCheckbox'))
         .injector.get(DxCheckBoxComponent);
       emailToSupplier.onValueChanged.emit(false);
 
@@ -335,7 +335,7 @@ describe('OrderDetailsComponent', () => {
       spyOn(component.contactEmailsControl, 'updateValueAndValidity');
 
       const emailToSupplier = fixture.debugElement
-        .query(By.css('#email-order-to-supplier-checkbox'))
+        .query(By.css('#emailOrderToSupplierCheckbox'))
         .injector.get(DxCheckBoxComponent);
       emailToSupplier.onValueChanged.emit(false);
 
@@ -346,7 +346,7 @@ describe('OrderDetailsComponent', () => {
       spyOn(component.requiredByDateControl, 'updateValueAndValidity');
 
       const emailToSupplier = fixture.debugElement
-        .query(By.css('#email-order-to-supplier-checkbox'))
+        .query(By.css('#emailOrderToSupplierCheckbox'))
         .injector.get(DxCheckBoxComponent);
       emailToSupplier.onValueChanged.emit(false);
 
@@ -357,7 +357,7 @@ describe('OrderDetailsComponent', () => {
       spyOn(component.shippingAddressControl, 'updateValueAndValidity');
 
       const emailToSupplier = fixture.debugElement
-        .query(By.css('#email-order-to-supplier-checkbox'))
+        .query(By.css('#emailOrderToSupplierCheckbox'))
         .injector.get(DxCheckBoxComponent);
       emailToSupplier.onValueChanged.emit(false);
 
@@ -368,7 +368,7 @@ describe('OrderDetailsComponent', () => {
       spyOn(component.billingAddressControl, 'updateValueAndValidity');
 
       const emailToSupplier = fixture.debugElement
-        .query(By.css('#email-order-to-supplier-checkbox'))
+        .query(By.css('#emailOrderToSupplierCheckbox'))
         .injector.get(DxCheckBoxComponent);
       emailToSupplier.onValueChanged.emit(false);
 
@@ -571,7 +571,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Draft,
@@ -583,7 +583,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Draft,
@@ -595,7 +595,7 @@ describe('OrderDetailsComponent', () => {
       billingAddress: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -607,7 +607,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -619,7 +619,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -631,7 +631,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -643,7 +643,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -655,7 +655,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -667,7 +667,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Declined,
@@ -679,7 +679,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Declined,
@@ -691,7 +691,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Declined,
@@ -703,7 +703,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Declined,
@@ -715,7 +715,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Declined,
@@ -727,7 +727,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Declined,
@@ -739,7 +739,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -751,7 +751,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -763,7 +763,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -775,7 +775,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -787,7 +787,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: false,
+      valid: false
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -799,7 +799,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: true,
+      valid: true
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -811,7 +811,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
-      valid: true,
+      valid: true
     },
   ].forEach((data) =>
     it('validationChanged event should emit the correct validation status of the order details form as form values are changed', () => {
@@ -986,8 +986,8 @@ describe('OrderDetailsComponent', () => {
         orderSubject.next({ isDigital: data.isDigital, status: OrderStatusEnum.Draft } as any);
         fixture.detectChanges();
 
-        expect(fixture.debugElement.query(By.css('#email-order-to-supplier-checkbox'))).toBeDefined();
-        expect(fixture.debugElement.query(By.css('#email-order-to-supplier-text'))).toBeDefined();
+        expect(fixture.debugElement.query(By.css('#emailOrderToSupplierCheckbox'))).toBeDefined();
+        expect(fixture.debugElement.query(By.css('#emailOrderToSupplierText'))).toBeDefined();
       });
 
       it('Contacts selector should be available', () => {
@@ -1322,8 +1322,8 @@ describe('OrderDetailsComponent', () => {
       orderSubject.next({ isDigital: true, status: OrderStatusEnum.Draft } as any);
       fixture.detectChanges();
 
-      expect(fixture.debugElement.query(By.css('#email-order-to-supplier-checkbox'))).toBeNull();
-      expect(fixture.debugElement.query(By.css('#email-order-to-supplier-text'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('#emailOrderToSupplierCheckbox'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('#emailOrderToSupplierText'))).toBeNull();
     });
 
     it('Contacts selector should not be available', () => {
@@ -1367,7 +1367,7 @@ describe('OrderDetailsComponent', () => {
       });
 
       it('should disable required date input', () => {
-        const requiredDate = fixture.debugElement.query(By.css(`#requiredDate`)).injector.get(DxDateBoxComponent);
+        const requiredDate = fixture.debugElement.query(By.css(`#requiredByDate`)).injector.get(DxDateBoxComponent);
         expect(requiredDate.disabled).toBeTruthy();
       });
 
@@ -1417,7 +1417,7 @@ describe('OrderDetailsComponent', () => {
       });
 
       it('should disable required date input', () => {
-        const requiredDate = fixture.debugElement.query(By.css(`#requiredDate`)).injector.get(DxDateBoxComponent);
+        const requiredDate = fixture.debugElement.query(By.css(`#requiredByDate`)).injector.get(DxDateBoxComponent);
         expect(requiredDate.disabled).toBeTruthy();
       });
 
