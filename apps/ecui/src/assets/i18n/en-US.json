@@ -1986,7 +1986,10 @@
       "tradeList": {
         "itemCaption": "Trades",
         "panelTitle": "Trades",
-        "selectTradesPlaceholder": "Select the trades you would like to be included in this Crew"
+        "selectTradesPlaceholder": "Select the trades you would like to be included in this Crew",
+        "selectTradePieceListPlaceholder": "Select the trades you would like to be included in this rate table",
+        "emptyStateTradeText": "This database doesnot contain any trades. Return to the database page to create new trades.",
+        "emptyStateTradeTitle": "No Trades Created"
       },
       "pieceList": {
         "itemCaption": "Equipment",
