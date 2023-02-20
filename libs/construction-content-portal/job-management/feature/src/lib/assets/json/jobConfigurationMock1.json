@@ -46,7 +46,7 @@
     "mappedTo": null,
     "businessRule": null,
     "notes": null,
-    "mapStatus": "User Created",
+    "mapStatus": "User Input",
     "approvalStatus": false
   },
   {
@@ -96,7 +96,7 @@
     "mappedTo": null,
     "businessRule": null,
     "notes": null,
-    "mapStatus": "User Created",
-    "approvalStatus": false
+    "mapStatus": "User Input",
+    "approvalStatus": true
   }
 ]

@@ -2,16 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import * as JobManagementActions from './job-management.actions';
 import { JobManagementFacade } from './job-management.facade';
 import { Store } from '@ngrx/store';
-
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { JobManagementState } from './job-management.reducer';
-
 interface TestSchema {
   jobManagement: JobManagementState;
 }
 
 describe('JobManagementFacade', () => {
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [JobManagementFacade, provideMockStore({})],
@@ -32,8 +29,8 @@ describe('JobManagementFacade', () => {
       subject.handleJobImportDialog(flag);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-       JobManagementActions.handleJobImportDialog({
-        flag
+        JobManagementActions.handleJobImportDialog({
+          flag,
         })
       );
     });
@@ -48,7 +45,7 @@ describe('JobManagementFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         JobManagementActions.handleJobImportDialog({
-          flag
+          flag,
         })
       );
     });
@@ -64,8 +61,8 @@ describe('JobManagementFacade', () => {
       subject.handleAddNewMfrDialog(flag);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-       JobManagementActions.handleAddNewMfrDialog({
-        flag
+        JobManagementActions.handleAddNewMfrDialog({
+          flag,
         })
       );
     });
@@ -80,17 +77,17 @@ describe('JobManagementFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         JobManagementActions.handleAddNewMfrDialog({
-          flag
+          flag,
         })
       );
     });
   });
 
   describe('assign job config dialog', () => {
-    it('should dispatch an action to open job confuig dialog', () => {
+    it('should dispatch an action to open job config dialog', () => {
       const data = {
-        name: "Signify",
-        flag: false
+        name: 'Signify',
+        flag: false,
       };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -99,16 +96,16 @@ describe('JobManagementFacade', () => {
       subject.handleJobConfigDialog(data);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-       JobManagementActions.handleJobConfigDialog({
-        JobConfigDialog: data
+        JobManagementActions.handleJobConfigDialog({
+          JobConfigDialog: data,
         })
       );
     });
 
-    it('should dispatch an action to open job confuig dialog', () => {
+    it('should dispatch an action to open job config dialog', () => {
       const data = {
-        name: "Signify",
-        flag: true
+        name: 'Signify',
+        flag: true,
       };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -117,8 +114,34 @@ describe('JobManagementFacade', () => {
       subject.handleJobConfigDialog(data);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-       JobManagementActions.handleJobConfigDialog({
-        JobConfigDialog: data
+        JobManagementActions.handleJobConfigDialog({
+          JobConfigDialog: data,
+        })
+      );
+    });
+  });
+
+  describe('assign add new header', () => {
+    it('should dispatch an action to add new header', () => {
+      const data = {
+        ID: 123,
+        importedFileHeader: 'UPC',
+        sampleValue: '1223',
+        mappedTo: 'UPC',
+        businessRule: 'Rule 1',
+        notes: null,
+        mapStatus: 'User Created',
+        approvalStatus: false,
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleAddNewHeader(data);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        JobManagementActions.addNewHeader({
+          AddNewHeader: data,
         })
       );
     });
@@ -134,8 +157,8 @@ describe('JobManagementFacade', () => {
       subject.handleAddNewHeaderDialog(flag);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-       JobManagementActions.handleAddNewHeaderDialog({
-        flag
+        JobManagementActions.handleAddNewHeaderDialog({
+          flag,
         })
       );
     });
@@ -150,10 +173,9 @@ describe('JobManagementFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         JobManagementActions.handleAddNewHeaderDialog({
-          flag
+          flag,
         })
       );
     });
   });
-
 });

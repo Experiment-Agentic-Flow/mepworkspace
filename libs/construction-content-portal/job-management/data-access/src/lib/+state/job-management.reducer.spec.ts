@@ -4,7 +4,7 @@ import { JobManagementState, jobManagementReducer } from './job-management.reduc
 describe('JobManagement Reducer', () => {
   describe('open job import dialog', () => {
     it('should open job import popup', () => {
-      const action = JobManagementActions.handleJobImportDialog({flag: true});
+      const action = JobManagementActions.handleJobImportDialog({ flag: true });
 
       const result = jobManagementReducer({ jobImportDialogFlag: true } as JobManagementState, action);
 
@@ -14,7 +14,7 @@ describe('JobManagement Reducer', () => {
 
   describe('open add new mfr dialog', () => {
     it('should open add new mfr popup', () => {
-      const action = JobManagementActions.handleAddNewMfrDialog({flag: true});
+      const action = JobManagementActions.handleAddNewMfrDialog({ flag: true });
 
       const result = jobManagementReducer({ addNewMfrDialogFlag: true } as JobManagementState, action);
 
@@ -25,12 +25,32 @@ describe('JobManagement Reducer', () => {
   describe('open job config dialog', () => {
     it('should open add new mfr popup', () => {
       const data = {
-        name: "Signify",
-        flag: true
+        name: 'Signify',
+        flag: true,
       };
-      const action = JobManagementActions.handleJobConfigDialog({JobConfigDialog: data});
+      const action = JobManagementActions.handleJobConfigDialog({ JobConfigDialog: data });
 
-      const result = jobManagementReducer({ jobConfigDialog: {name: "", flag: true} } as JobManagementState, action);
+      const result = jobManagementReducer({ jobConfigDialog: { name: '', flag: true } } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('add new header', () => {
+    it('should handle add new header', () => {
+      const data = {
+        ID: 123,
+        importedFileHeader: 'UPC',
+        sampleValue: '1223',
+        mappedTo: 'UPC',
+        businessRule: 'Rule 1',
+        notes: null,
+        mapStatus: 'User Created',
+        approvalStatus: false,
+      };
+      const action = JobManagementActions.addNewHeader({ AddNewHeader: data });
+
+      const result = jobManagementReducer({ addNewHeader: data } as JobManagementState, action);
 
       expect(result).toBeTruthy();
     });
@@ -38,7 +58,7 @@ describe('JobManagement Reducer', () => {
 
   describe('open add new header dialog', () => {
     it('should open add new header popup', () => {
-      const action = JobManagementActions.handleAddNewHeaderDialog({flag: true});
+      const action = JobManagementActions.handleAddNewHeaderDialog({ flag: true });
 
       const result = jobManagementReducer({ addNewHeaderDialogFlag: true } as JobManagementState, action);
 

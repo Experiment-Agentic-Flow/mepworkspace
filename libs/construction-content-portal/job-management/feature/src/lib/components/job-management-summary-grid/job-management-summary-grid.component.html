@@ -137,6 +137,7 @@
     (onHiding)="onAddNewHeaderDialogClose()"
   >
   <dx-scroll-view width="100%" height="100%">
+    <mep-add-new-header *ngIf="isAddNewHeaderDialogVisible$ | async"></mep-add-new-header>
   </dx-scroll-view>
 </dx-popup>
 
