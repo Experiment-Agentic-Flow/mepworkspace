@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffLibraryDataAccessModule } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -31,6 +32,7 @@ export const takeoffLibraryFeatureRoutes: Route[] = [
     SharedContentSearchFeatureModule,
     SharedEstimatingUserInterfaceContentModule,
     TranslocoModule,
+    HcuiWbsFeatureModule,
   ],
   declarations: [LibraryTakeoffComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],
   exports: [LibraryTakeoffComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],
