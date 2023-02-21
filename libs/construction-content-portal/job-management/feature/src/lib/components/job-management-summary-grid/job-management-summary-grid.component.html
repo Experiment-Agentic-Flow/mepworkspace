@@ -148,11 +148,12 @@
     [height]="'auto'"
     [dragEnabled]="false"
     [showTitle]="true"
-    [title]="t('addNewProperty')"
+    [title]="t('addNewHeaderMap')"
     [visible]="isAddNewPropertyDialogVisible$ | async"
     (onHiding)="onAddNewPropertyDialogClose()"
   >
   <dx-scroll-view width="100%" height="100%">
+    <mep-add-new-property-map *ngIf="isAddNewPropertyDialogVisible$ | async"></mep-add-new-property-map>
   </dx-scroll-view>
   </dx-popup>
 
