@@ -8,6 +8,7 @@ import {
   PointTexts,
   PolarSettings,
   SegmentLengths,
+  SettingsLinks,
   verticalLength,
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -111,7 +112,7 @@ describe('SettingsManagementComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SettingsManagementComponent);
     component = fixture.componentInstance;
-    component.selectedTabIndex = 0;
+    component.selectedLink = SettingsLinks[0];
     location = fixture.debugElement.injector.get(Location);
     fixture.detectChanges();
   });
@@ -209,7 +210,7 @@ describe('SettingsManagementComponent', () => {
   });
 
   describe('scales feature', () => {
-    it('should enable scales features tab', () => {
+    it('should enable scales features', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
 
@@ -230,8 +231,8 @@ describe('SettingsManagementComponent', () => {
     spyOnProperty(stateService, 'enableShowOnDrawingFeature$').and.returnValue(of(false));
 
     fixture.detectChanges();
-    component.tabs = [];
-    expect(component.tabs.length).toEqual(0);
+    component.toolbarData = [];
+    expect(component.toolbarData.length).toEqual(0);
   });
 
   it('should show usersettings features tab when one of feature flag is true', () => {
@@ -244,12 +245,12 @@ describe('SettingsManagementComponent', () => {
     spyOnProperty(stateService, 'enableShowOnDrawingFeature$').and.returnValue(of(false));
 
     fixture.detectChanges();
-    component.tabs = <any>[{ name: 'userSettings' }];
-    expect(component.tabs.length).toEqual(1);
+    component.toolbarData = <any>[{ name: 'userSettings' }];
+    expect(component.toolbarData.length).toEqual(1);
   });
 
   describe('performance feature', () => {
-    it('should enable performance features tab when enablePerformanceFeature$', () => {
+    it('should enable performance features menu when enablePerformanceFeature$', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
 
@@ -262,7 +263,7 @@ describe('SettingsManagementComponent', () => {
       expect(performanceElement).toBeDefined();
     });
 
-    it('should not enable performance features tab when enablePerformanceFeature$ is false', () => {
+    it('should not enable performance features menu when enablePerformanceFeature$ is false', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
 
@@ -270,36 +271,36 @@ describe('SettingsManagementComponent', () => {
       spyOnProperty(stateService, 'enablePerformanceFeature$').and.returnValue(of(false));
 
       fixture.detectChanges();
-      component.tabs = [];
+      component.toolbarData = [];
       const performanceElement = fixture.debugElement.query(By.css('#performance-settings'));
       expect(performanceElement).toBeNull();
     });
   });
 
-  describe('setTabIndex()', () => {
-    it('should call setTabIndex when history.state.tabName is other than stylesList', () => {
+  describe('setLink()', () => {
+    it('should call setLink when history.state.tabName is other than stylesList', () => {
       history.pushState({ tabName: 'style' }, '');
-      component.tabs = [{ name: 'scale', template: 'scale', disabled: false }];
+      component.toolbarData = [{ name: 'UserSettings', links: [{ name: SettingsLinks.scales, template: 'scales' }] }];
 
-      component.setTabIndex();
-      expect(component.selectedTabIndex).toBe(0);
+      component.setLink();
+      expect(component.selectedLink).toBe(SettingsLinks.takeoff);
     });
-    it('should call setTabIndex when history.state.tabName is empty ', () => {
+    it('should call setLink when history.state.tabName is empty ', () => {
       history.pushState({ tabsName: '' }, '');
-      component.tabs = [];
+      component.toolbarData = [];
 
-      component.setTabIndex();
-      expect(component.selectedTabIndex).toBe(0);
+      component.setLink();
+      expect(component.selectedLink).toBe(SettingsLinks.takeoff);
     });
-    it('should call setTabIndex when history.state.tabName is stylesList ', () => {
+    it('should call setLink when history.state.tabName is stylesList ', () => {
       history.pushState({ tabName: 'stylesList' }, '');
-      component.tabs = [
-        { name: 'scale', template: 'scale', disabled: false },
-        { name: 'style', template: 'stylesList', disabled: false },
+      component.toolbarData = [
+        { name: 'UserSettings', links: [{ name: SettingsLinks.scales, template: 'scales' }] },
+        { name: 'UserSettings', links: [{ name: SettingsLinks.styles, template: 'stylesList' }] },
       ];
-      component.setTabIndex();
+      component.setLink();
 
-      expect(component.selectedTabIndex).toBe(1);
+      expect(component.selectedLink).toBe(SettingsLinks.styles);
     });
   });
 
@@ -310,9 +311,9 @@ describe('SettingsManagementComponent', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.tabs = [];
+      component.toolbarData = [];
 
-      expect(component.tabs.length).toEqual(0);
+      expect(component.toolbarData.length).toEqual(0);
     });
 
     it('should enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$', () => {
@@ -333,9 +334,9 @@ describe('SettingsManagementComponent', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.tabs = [];
+      component.toolbarData = [];
 
-      expect(component.tabs.length).toEqual(0);
+      expect(component.toolbarData.length).toEqual(0);
     });
 
     it('should enable symbol points features tab when enableSymbolPointsFeature$', () => {
@@ -346,6 +347,15 @@ describe('SettingsManagementComponent', () => {
       const symbolPointsElement = fixture.debugElement.query(By.css('#symbol-points-settings'));
 
       expect(symbolPointsElement).toBeDefined();
+    });
+  });
+
+  describe('onSelectSetting', () => {
+    it('should change the selected link', () => {
+      const event = SettingsLinks.takeoff;
+
+      component.onSelectSetting(event);
+      expect(component.selectedLink).toEqual(SettingsLinks.takeoff);
     });
   });
 });

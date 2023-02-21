@@ -1,25 +1,19 @@
-<div class="user-settings-container" *transloco="let t; read: 'settings'">
-  <div class="settings-header">
-    {{ t('settings') }}
-    <div id="goBack" (click)="goBack()"><i class="ticons ticons-chevron_left"></i>{{ t('goBack') }}</div>
-  </div>
-  <dx-tab-panel
-    #tabPanel
-    class="tab-panel"
-    [dataSource]="tabs"
-    [selectedIndex]="0"
-    [loop]="false"
-    [animationEnabled]="false"
-    [swipeEnabled]="false"
-    [(selectedIndex)]="selectedTabIndex"
-  >
-    <div *dxTemplate="let tab of 'title'" id="tab-title">
-      <span class="label-weight">{{ t(tab.name) }}</span>
+<div class="settings-container" *transloco="let t; read: 'settings'">
+  <div class="user-settings-container">
+    <div class="settings-header">
+      {{ t('settings') }}
+      <div id="goBack" (click)="goBack()"><i class="ticons ticons-chevron_left"></i>{{ t('goBack') }}</div>
     </div>
-
-    <div *dxTemplate="let tab of 'canvasSettings'" class="settings-body">
-      <div class="row">
-        <div class="col-md-3 col-lg-2">
+  </div>
+  <div class="settings-content-container">
+    <mep-settings-toolbar
+      [toolbarData]="toolbarData"
+      (itemSelected)="onSelectSetting($event)"
+    >
+    </mep-settings-toolbar>
+    <div class="settings-content-panel">
+      <div class="row p-4" *ngIf="selectedLink == settingsLink.takeoff">
+        <div class="col-md-3 col-lg-2" >
           <mep-canvas-settings
             [canvasSettingsViewModel]="canvasSettingsData"
             (canvasSettingsChanged)="onCanvasSettingsChanged($event)"
@@ -33,40 +27,38 @@
           </mep-polar-settings>
         </div>
       </div>
-      <div class="row">
-        <div class="col-md-6 col-lg-3">
-          <mep-default-measurement-units></mep-default-measurement-units>
-        </div>
+      <div class="col-md-6 col-lg-3" *ngIf="selectedLink == settingsLink.scales">
+        <mep-default-measurement-units></mep-default-measurement-units>
       </div>
-    </div>
 
-    <div id="scale-settings">
-      <div *dxTemplate="let tab of 'scalesList'">
+      <div id="scale-settings" *ngIf="selectedLink == settingsLink.scales">
         <mep-scales-settings></mep-scales-settings>
       </div>
-    </div>
 
-    <div id="styles-settings">
-      <div *dxTemplate="let tab of 'stylesList'">
+      <div id="styles-settings" *ngIf="(selectedLink == settingsLink.styles)">
         <mep-styles-overview></mep-styles-overview>
       </div>
-    </div>
 
-    <div id="symbol-points-settings" *ngIf="enableSymbolPointsFeature$ | async">
-      <div *dxTemplate="let tab of 'symbolPoints'" class="symbol-points-settings">
+      <div class="p-2"
+        id="symbol-points-settings"
+        *ngIf="(enableSymbolPointsFeature$ | async) && selectedLink == settingsLink.symbolPoints"
+      >
         <mep-symbol-points-management></mep-symbol-points-management>
       </div>
-    </div>
 
-    <div id="keyboardShortcuts-settings" *ngIf="enableKeyboardShortcutsFeature$ | async">
-      <div *dxTemplate="let tab of 'keyboardShortcuts'" class="keyboard-shortcuts">
+      <div
+        id="keyboardShortcuts-settings"
+        *ngIf="(enableKeyboardShortcutsFeature$ | async) && selectedLink == settingsLink.keyboardShortcuts"
+      >
         <mep-keyboard-shortcuts-management
           (saveKeyboardShortcuts)="onSaveKeyboardShortcuts($event)"
         ></mep-keyboard-shortcuts-management>
       </div>
-    </div>
-    <div id="performance-settings" *ngIf="enablePerformanceFeature$ | async">
-      <div *dxTemplate="let tab of 'performance'">
+
+      <div
+        id="performance-settings"
+        *ngIf="(enablePerformanceFeature$ | async) && selectedLink == settingsLink.performance"
+      >
         <mep-performance-settings
           [performanceSettingsViewModel]="performanceSettingsData"
           (performanceSettingsChanged)="onPerformanceSettingsChanged($event)"
@@ -74,5 +66,5 @@
         </mep-performance-settings>
       </div>
     </div>
-  </dx-tab-panel>
+  </div>
 </div>
