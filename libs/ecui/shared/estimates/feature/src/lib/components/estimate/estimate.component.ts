@@ -98,7 +98,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
 import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
-import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
+import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
   AutoCompleteComponent,
   ChangeMethod,
@@ -847,15 +847,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       fieldName == FieldPath.nameof<EstimateItem>("formulaId") ||
       fieldName == FieldPath.nameof<EstimateItem>("formulaName")
     ) {
-      this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
       this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
     } else if (fieldName == FieldPath.nameof<EstimateItem>("takeoffUnit") && this.takeoffCalculatorEstimateItem) {
       if (this.takeoffCalculatorEstimateItem.id === id) {
-        this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
         if (this.takeoffCalculator.isAutoFormulaLoaded()) {
           this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
         }
       }
+    }
+    
+    if (!fieldName.startsWith(FieldPath.nameof<EstimateItem>("costItemsByCode")) && !fieldName.startsWith(FieldPath.nameof<EstimateItem>("wbsItemsByCode"))) {
+      this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
+      this.sendMessage('estimateItemSelected', this.takeoffCalculatorEstimateItem);
     }
   }
 
@@ -1045,12 +1048,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.loadItemTotalsByWbsViews();
 
     // Double check defaultViewId
-    this.selectedEstimateViewId = this.viewInfoLoader.getDefaultViewId();
-    const found = this.views.firstOrDefault((vi) => vi.id === this.selectedEstimateViewId);
-    if (!found) {
-      this.selectedEstimateViewId = ViewInfoKeys.Takeoff;
-      this.viewInfoLoader.setDefaultViewId(this.selectedEstimateViewId);
-    }
+    this.checkDefaultViewId();    
 
     //console.log("------------------------------- this.selectedEstimateView:",   this.selectedEstimateViewId);
 
@@ -1058,6 +1056,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change
     // if (this.selectedEstimateView)
     //   this.changeView(this.selectedEstimateView);
+  }
+
+  checkDefaultViewId() {
+    this.selectedEstimateViewId = this.viewInfoLoader.getDefaultViewId();
+    const found = this.views.firstOrDefault((vi) => vi.id === this.selectedEstimateViewId);
+    if (!found) {
+      this.selectedEstimateViewId = ViewInfoKeys.Takeoff;
+      this.viewInfoLoader.setDefaultViewId(this.selectedEstimateViewId);
+    }
   }
 
   ngOnInit() {
@@ -1072,6 +1079,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.estimate.wbsTypes.forEach((wt) => {
           if (wt && wt.wbsHierarchyId === wbsTypeId) {
             this.estimate.wbsTypes.removeById(wt.id);
+            if(wt.wbsHierarchy?.code === this.selectedEstimateViewId) {
+              this.checkDefaultViewId(); 
+              this.changeView(this.selectedEstimateViewId);
+            }
           }
         });
         this.systemWbsesFacade.clearDeletedWbsType();
@@ -1619,10 +1630,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     );
   }
 
-  panelToolbarChangeView(isEstimateItemView: boolean, isTakeoffView: boolean) {
+  panelToolbarChangeView(isEstimateItemView: boolean, isTakeoffView: boolean, isTotalsView: boolean) {
     this.panelToolbarItemFilter.disabled = !(isEstimateItemView && !isTakeoffView);
     this.panelToolbarItemGroupSort.disabled = !(isEstimateItemView && !isTakeoffView);
-    this.panelToolbarItemTakeoffCalc.disabled = !(isEstimateItemView && isTakeoffView);
+    this.panelToolbarItemTakeoffCalc.disabled = !(isEstimateItemView && !isTotalsView);
   }
 
   onCloseWbsItemsTable(wbsTypes: { id: string; code: string; name: string; isOnline: boolean }[]) {
@@ -2281,7 +2292,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
           this.chipHelper.changeView();
           this.toolbarHelper.changeView(this.viewTypeIsEstimateItem || this.viewTypeIsTotalsPageItem);
-          this.panelToolbarChangeView(view.viewRecTypeId === TypeId.EstimateItem, view.key === ViewInfoKeys.Takeoff);
+          this.panelToolbarChangeView(view.viewRecTypeId === TypeId.EstimateItem, view.key === ViewInfoKeys.Takeoff, view.key === ViewInfoKeys.TotalsPage);
           this.changeHelper.changeView(view.viewRecTypeId);
 
           // For MEPTW-1824, uncomment to see the difference
@@ -2488,7 +2499,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         // SaveAs cancelled, so undo view if changed
         if (view.changedByUser) {
           // MEPTW-3034, Clicking on the cancel button in the save current view as prompt should not save/restore the changes
-          // this.restoreView(view);
+          // MEPTW-4429
+          if (this.viewToChange && this.selectedEstimateViewId !== this.viewToChange) {
+              this.restoreView(view);
+          }
           // Edited view is restored, so reset its conditions
           this.chipHelper.resetConditions();
         }
@@ -3130,7 +3144,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       let newValue: number;
       // EstimateItem.initialize sets takeoffQuantity already
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-      const convertedValue = this.doUnitConversion(resultValue, resultUnit, estimateItem.takeoffUnit);
+      const convertedValue = this.unitRepository.doUnitConversion(resultValue, resultUnit, estimateItem.takeoffUnit);
 
       //on clicking ADD/Sub on assembly header level, a member can have conversion error, so skip add/sub opertaion for the member
       if (convertedValue) {
@@ -3172,25 +3186,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             estimateDataAccess.updateItem(estimateItem.typeId, estimateItem, EstimateItem.nameof('passTable'), {}, changeMethod);
       */
     }
-  }
-
-  doUnitConversion(value: number, fromUnit: string, toUnit: string): number {
-    let result: number;
-
-    result = value;
-    if (fromUnit !== toUnit) {
-      const unitWithCodeFrom = this.unitByCodeRepository.getByKey(fromUnit);
-      const unitWithCodeTo = this.unitByCodeRepository.getByKey(toUnit);
-
-      if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)) {
-        result = UnitWithCode.convertTo(value, unitWithCodeFrom, unitWithCodeTo);
-      } else {
-        // TODO: display an error to the user
-        result = undefined;
-      }
-    }
-
-    return result;
   }
 
   setEstimateItemFieldInfoDisplayCategories() {

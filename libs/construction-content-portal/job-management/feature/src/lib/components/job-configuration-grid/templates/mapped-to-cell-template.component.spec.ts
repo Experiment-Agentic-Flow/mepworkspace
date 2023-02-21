@@ -20,7 +20,7 @@ class WrapperComponent {
   ];
 }
 
-describe('ImportedHeaderCellTemplateComponent', () => {
+describe('MappedToCellTemplateComponent', () => {
 
   beforeEach(waitForAsync(() => {
 
@@ -31,7 +31,7 @@ describe('ImportedHeaderCellTemplateComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [ 
+      imports: [
         DxDataGridModule,
         DxTemplateModule,
         DevExtremeModule
@@ -58,5 +58,43 @@ describe('ImportedHeaderCellTemplateComponent', () => {
     expect(cellTemplate.attributes.getNamedItem('data-test-row')!.value).toEqual('0');
     expect(cellTemplate.attributes.getNamedItem('data-test-field')!.value).toBe('mappedTo');
   }));
+
+});
+
+describe('MappedToCellTemplateComponent', ()=> {
+
+  beforeEach(waitForAsync(() => {
+    const jobManagementFacadeStub = MockService(JobManagementFacade, {
+      handleJobImportDialog: () => {},
+      handleAddNewMfrDialog: () => {},
+      handleJobConfigDialog: () => {},
+      handleAddNewHeaderDialog: () => {},
+      handleAddNewHeader: () => {},
+      handleAddNewPropertyDialog: () => {}
+    });
+
+    TestBed.configureTestingModule({
+      declarations: [MappedToCellTemplateComponent],
+      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
+    }).compileComponents();
+  }));
+
+  it('should allow scroll inside ngselect', () => {
+    const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
+    const component = fixture.componentInstance;
+    const event = { stopPropagation: () => {}, preventDefault: () =>  {} } as MouseEvent;
+    spyOn(component, 'mousewheel').and.callThrough();
+    component.mousewheel(event);
+    expect(component.mousewheel).toHaveBeenCalled();
+  });
+
+  it('should open add new property dialog', () => {
+    const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
+    const component = fixture.componentInstance;
+
+    spyOn(component, 'onAddNewPropertyDialogOpen').and.callThrough();
+    component.onAddNewPropertyDialogOpen();
+    expect(component.onAddNewPropertyDialogOpen).toHaveBeenCalled();
+  });
 
 });

@@ -351,6 +351,9 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.subscriptions.push(this.stateService.settingClaims.subscribe(
       setting => {
         if(!setting){
+          if(this.reportTabs[0].report !== null){
+            return;
+          }
           if (this.isUserInternal) {
             this.embedPowerBIReportInternal();
           }

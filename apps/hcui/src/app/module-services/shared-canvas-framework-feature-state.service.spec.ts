@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -118,15 +118,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-  describe('enableLayers$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Layers: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableLayers$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
   describe('enableDrawingCompare$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -218,7 +209,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   });
 
   describe('selectedOrDefaultStyle$', () => {
-    it('should return selected style and layer based on activeStyleId and layerId feature flags', () => {
+    it('should return selected style and layer based on activeStyleId and layerId', () => {
       const style = {
         id: '1',
         name: 'style1',
@@ -262,7 +253,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       stylesFacadeStub.activeStyle$ = of(style);
 
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: true, TruEst_LC_Styles: true } as FeatureToggleData);
+      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
 
       const sharedAnnotationStateService = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
 
@@ -289,7 +280,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       });
     });
 
-    it('should return selected style and default layer if layers feature flag is disabled', () => {
+    it('should return selected style', () => {
       const style = {
         id: '1',
         name: 'style1',
@@ -333,7 +324,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       stylesFacadeStub.activeStyle$ = of(style);
 
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: false, TruEst_LC_Styles: true } as FeatureToggleData);
+      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
 
       const sharedAnnotationStateService = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
 
@@ -356,54 +347,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         pointText: 'text1',
         opacity: 1,
         symbolPointId: 'id1',
-        layerId: 'default',
-      });
-    });
-
-    it('should return default style if stylesEnabled feature flag is not active', () => {
-      const style = {
-        id: '1',
-        name: 'style1',
-        pointStyle: 'arrow',
-        strokeWidth: 1,
-        highlighterWidth: 2,
-        linePattern: LinePatternType.DashDot,
-        pointSize: 3,
-        lineColor: 'blue',
-        highlighterColor: 'yellow',
-        pointText: 'text1',
-        transparency: 0.5,
-        pointColor: 'green',
-        fillColor: 'red',
-        opacity: 1,
-        symbolPointId: 'id1',
-      };
-
-      const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
-      spyOn(canvasStyleMapper, 'mapToCanvasProperties');
-
-      const layersFacadeStub = TestBed.inject(LayersFacade);
-      layersFacadeStub.activeLayerId$ = of('layerId-1');
-
-      const stylesFacadeStub = TestBed.inject(StylesFacade);
-      stylesFacadeStub.activeStyle$ = of(style);
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: false, TruEst_LC_Styles: false } as FeatureToggleData);
-
-      const sharedAnnotationStateService = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-
-      const emits = [];
-      sharedAnnotationStateService.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
-
-      expect(canvasStyleMapper.mapToCanvasProperties).not.toHaveBeenCalled();
-      expect(emits[0]).toEqual({
-        baseStroke: '#084a91',
-        strokeWidth: 3,
-        baseVertexStroke: '#084a91',
-        baseFill: '#084a91',
-        linePattern: { name: 'Solid', strokeDashArray: null },
-        styleId: 'default',
+        layerId: 'layerId-1',
       });
     });
   });

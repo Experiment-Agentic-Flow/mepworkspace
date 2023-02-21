@@ -42,7 +42,9 @@
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
     "drawingExportSuccess": "The drawing has been successfully downloaded.",
     "saveDrawingOverlaySuccess": "Overlay was successfully saved",
-    "saveDrawingOverlayError": "Overlay was not saved"
+    "saveDrawingOverlayError": "Overlay was not saved",
+    "deleteDrawingOverlaySuccess": "Overlay was successfully deleted",
+    "deleteDrawingOverlayError": "Overlay was not deleted"
   },
   "ticksheet": {
     "noDrawing": "No drawing"
@@ -247,5 +249,8 @@
     "title": "Uh-oh. No license was found.",
     "message": "No LiveCount license associated with this email was found. Don’t let your time with LiveCount end! Contact your system administrator today to renew your license.",
     "logOut": "Log Out"
+  },
+  "calendar": {
+    "today": "Today"
   }
 }

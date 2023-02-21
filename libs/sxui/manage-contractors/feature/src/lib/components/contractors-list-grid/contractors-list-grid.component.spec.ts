@@ -47,10 +47,12 @@ describe('ContractorsListGridComponent', () => {
     });
 
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-      openAssignPopUp: () => { },
-      closeAssignPopUp: () => { },
-      openUploadPopUp: () => { },
-      closeUploadPopUp: () => { },
+      openAssignPopUp: () => {},
+      closeAssignPopUp: () => {},
+      openUploadPopUp: () => {},
+      closeUploadPopUp: () => {},
+      openEditPopUp: () => {},
+      closeEditPopUp: () => {},
     });
 
     TestBed.configureTestingModule({
@@ -107,6 +109,11 @@ describe('ContractorsListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('en.manageContractors.contractorsListGrid.noData');
     });
+
+    it('should set the sorting mode to multiple', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
+    });
   });
 
   describe('Cell click', () => {
@@ -159,15 +166,6 @@ describe('ContractorsListGridComponent', () => {
       const component = fixture.componentInstance;
 
       component.onAssignPopUpClose();
-    });
-  });
-
-  describe('onUploadPopUpClose', () => {
-    it(`should close upload popup`, () => {
-      const fixture = TestBed.createComponent(ContractorsListGridComponent);
-      const component = fixture.componentInstance;
-
-      component.onUploadPopUpClose();
     });
   });
 
@@ -290,5 +288,4 @@ describe('ContractorsListGridComponent', () => {
       expect(result).toEqual(false);
     });
   });
-
 });

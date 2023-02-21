@@ -22,6 +22,9 @@ export interface AssembliesState {
   isSpinnerVisible: boolean;
   isAssemblyMoved: boolean;
   isCreatorInitialized: boolean;
+  isRootFoldersLoaded: boolean;
+  assemblies: Assembly[];
+  assembliesLoaded: boolean;  
 }
 
 export interface AssembliesPartialState {
@@ -39,6 +42,9 @@ export const initialState: AssembliesState = {
   isSpinnerVisible: false,
   isAssemblyMoved: false,
   isCreatorInitialized: false,
+  isRootFoldersLoaded: false,
+  assemblies: [],
+  assembliesLoaded: false,
 };
 
 function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
@@ -64,10 +70,17 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.createFolderStructureSuccess, (state, action) => {
     return {
       ...state,
+      isRootFoldersLoaded: true,
       folders: action.folders,
     };
   }),
-
+  on(AssembliesActions.getRootFoldersSuccess, (state, action) => {
+    return {
+      ...state,
+      isRootFoldersLoaded: true,
+      folders: action.folders,
+    };
+  }),
   on(AssembliesActions.loadFoldersSuccess, (state, action) => {
     //Take latest folders information from the service
     //Concat new data to existing state data
@@ -278,7 +291,21 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.clearInMemoryDatabase, (state) => ({
     ...state,
     isCreatorInitialized: false,
-  }))
+  })),
+  on(AssembliesActions.loadAssemblies, (state, action) => ({
+    ...state,
+    assembliesLoaded: false,
+  })),
+  on(AssembliesActions.loadAssembliesSuccess, (state, action) => ({
+    ...state,
+    assemblies: action.assemblies,
+    assembliesLoaded: true,
+  })),
+  on(AssembliesActions.loadAssembliesFailure, (state, action) => ({
+    ...state,
+    assemblies: [],
+    error: action.error,
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

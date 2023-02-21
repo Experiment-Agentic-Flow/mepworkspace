@@ -3,7 +3,7 @@
 // import { CommandState, ViewColumnInfo, ViewGroupEndRow, ViewGroupRow, ViewRow, ViewState } from '@twineworkspace/ui-common';
 // import { RepositoryByKey } from "@twineworkspace/utils-common";
 // import { UnitWithCode } from "libs/shared/units/data-access/src/lib/models/unitwithcode";
-// import { EstimateItemParentHeader, EstimateItem, EstimateItemParentFooter, EstimatingEntity, CostItem, AdjustmentMethod } from '@twineworkspace/twineui/estimates/feature';
+// import { EstimateItemParentHeader, EstimateItem, EstimateItemParentFooter, EstimatingEntity, CostItem, AdjustmentMethod } from '@twineworkspace/ecui/shared/estimates/feature';
 // import { SpreadsheetClipboard, SpreadsheetClipboardCell, SpreadsheetClipboardRow } from 'libs/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
 // import { TotalsPageRowItem, TotalsPageRowItemType } from '../../../data/totalspagerowitem';
 // import { WbsItem } from '../../../data/WbsItem';
