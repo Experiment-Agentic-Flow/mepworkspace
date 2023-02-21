@@ -63,7 +63,7 @@ import {
 import {
   SharedContentProvidersLuckinsDataAccessModule,
   StateService as LuckinsDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/content-providers/luckins/data-access';
+} from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import {
   HcuiContentProvidersTopazComponentDataAccessModule,
   StateService as TopazDataAccessStateServiceInterface,
@@ -359,6 +359,7 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/content-provider/luckins/feature';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 
@@ -511,7 +512,7 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
     {
       provide: AssetManagerConfig,
       useFactory: () =>
-        new AssetManager(env.environment.assetsURI, env.environment.topazURI.replace('/consumer/v3', '')),
+        new AssetManager(env.environment.assetsURI, env.environment.topazDiscoveryURI),
     },
     { provide: HcuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: HcuiDiscoveryNAStateService },
     {
@@ -520,6 +521,7 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
     },
   ],
   imports: [
+    HcuiContentProviderLuckinsFeatureModule,
     SharedEstimatingContentProviderTopazComponentFeatureModule,
     SharedLegacyUtilsCommonModule,
     BrowserModule,

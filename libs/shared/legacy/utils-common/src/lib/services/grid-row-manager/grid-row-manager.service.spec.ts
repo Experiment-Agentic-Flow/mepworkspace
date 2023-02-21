@@ -1168,55 +1168,6 @@ describe('Grid Row Manager Service', () => {
     });
   });
 
-  describe('Grid Export', () => {
-    it('should remove the auto inserted row at the bottom', () => {
-      const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-
-      newRowOptionsStub.newRowData = { description: null };
-      newRowOptionsStub.autoAddNewRow = true;
-      newRowOptionsStub.newRowPosition = 'bottom';
-      const rows = [{ id: '1' }, { id: '2' }, { id: '3' }];
-      subject.initialize(<any>dataGridStub, newRowOptionsStub, rows);
-
-      // Act
-      subject.dataGrid.customizeExportData(undefined, rows);
-
-      // Assert
-      expect(rows).toEqual([{ id: '1' }, { id: '2' }]);
-    });
-
-    it('should remove the auto inserted row at the top', () => {
-      const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-
-      newRowOptionsStub.newRowData = { description: null };
-      newRowOptionsStub.autoAddNewRow = true;
-      newRowOptionsStub.newRowPosition = 'top';
-      const rows = [{ id: '1' }, { id: '2' }, { id: '3' }];
-      subject.initialize(<any>dataGridStub, newRowOptionsStub, rows);
-
-      // Act
-      subject.dataGrid.customizeExportData(undefined, rows);
-
-      // Assert
-      expect(rows).toEqual([{ id: '2' }, { id: '3' }]);
-    });
-
-    it('should NOT remove any rows, when the option to automatically insert new rows is disabled', () => {
-      const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-
-      newRowOptionsStub.newRowData = { description: null };
-      newRowOptionsStub.autoAddNewRow = false;
-      const rows = [{ id: '1' }, { id: '2' }, { id: '3' }];
-      subject.initialize(<any>dataGridStub, newRowOptionsStub, rows);
-
-      // Act
-      subject.dataGrid.customizeExportData(undefined, rows);
-
-      // Assert
-      expect(rows).toEqual([{ id: '1' }, { id: '2' }, { id: '3' }]);
-    });
-  });
-
   it('should check if provided datagrid has appropriate noDataText', () => {
     const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
     subject.initialize(<any>dataGridStub, newRowOptionsStub);

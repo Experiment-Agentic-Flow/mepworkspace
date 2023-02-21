@@ -181,6 +181,7 @@ export class ProjectSettingsComponent {
 
     this.architectLogic.validatorKey = () => this.validateArchitectKey();
     this.architectLogic.validatorBlur = () => this.validateArchitectBlur();
+    this.durationLogic.validatorKey = () => false;
 
     this.clientNameLogic.validatorKey = () => this.validateClientNameKey();
     this.clientNameLogic.validatorBlur = () => this.validateClientNameBlur();
@@ -335,6 +336,9 @@ export class ProjectSettingsComponent {
       } else if (this.oldValue && !this.oldValue.duration) {
         patch.replace('/duration', this.durationLogic.value);
       }
+    }
+    if (this.durationLogic.integerValue <= this.durationMaxValue) {
+       this.durationLogic.errorCode = '';
     }
 
     if (

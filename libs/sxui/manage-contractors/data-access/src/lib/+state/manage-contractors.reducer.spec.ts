@@ -1,5 +1,5 @@
 import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
-import * as ManageContractorsActions from './manage-contractors.actions'; 
+import * as ManageContractorsActions from './manage-contractors.actions';
 import { ManageContractorsState, manageContractorsReducer } from './manage-contractors.reducer';
 
 describe('ManageContractors Reducer', () => {
@@ -124,6 +124,19 @@ describe('ManageContractors Reducer', () => {
       );
 
       expect(result.editRelationShipData).toEqual(contractorsMockData);
+    });
+  });
+
+  describe('upload price modal data', () => {
+    it('should get upload price data', () => {
+      const action = ManageContractorsActions.openUploadPopUp({ uploadPopupRequest: mockRequest1 });
+
+      const result = manageContractorsReducer(
+        { uploadPopupVisible: mockRequest1.flag, uploadPriceData: mockRequest1.data } as ManageContractorsState,
+        action
+      );
+
+      expect(result.uploadPriceData).toEqual(contractorsMockData);
     });
   });
 });
