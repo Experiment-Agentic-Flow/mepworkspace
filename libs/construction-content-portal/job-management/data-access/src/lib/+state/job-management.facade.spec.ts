@@ -178,4 +178,36 @@ describe('JobManagementFacade', () => {
       );
     });
   });
+
+  describe('assign add new property dialog', () => {
+    it('should dispatch an action to open add new property dialog', () => {
+      const flag = false;
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleAddNewPropertyDialog(flag);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        JobManagementActions.handleAddNewPropertyDialog({
+          flag,
+        })
+      );
+    });
+
+    it('should dispatch an action to close add new property dialog', () => {
+      const flag = true;
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleAddNewPropertyDialog(flag);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        JobManagementActions.handleAddNewPropertyDialog({
+          flag,
+        })
+      );
+    });
+  });
 });

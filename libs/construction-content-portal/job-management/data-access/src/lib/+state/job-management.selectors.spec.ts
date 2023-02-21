@@ -94,4 +94,17 @@ describe('JobManagement Selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('isAddNewPropertyDialogVisible', () => {
+    it('should return popup visibleflag', () => {
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          addNewPropertyDialogFlag: true,
+        },
+      };
+      const result = JobManagementSelectors.isAddNewPropertyDialogVisible(state);
+      expect(result).toEqual(true);
+    });
+  });
 });
