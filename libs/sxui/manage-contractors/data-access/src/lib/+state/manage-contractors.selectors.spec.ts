@@ -82,9 +82,9 @@ describe('ManageContractors Selectors', () => {
       expect(result).toEqual(true);
     });
   });
-  
+
   describe('getRelationShipData', () => {
-    it('should return edit relationship popup data', () => {     
+    it('should return edit relationship popup data', () => {
       state = {
         manageContractors: {
           ...initialManageContractorsState,
@@ -92,6 +92,19 @@ describe('ManageContractors Selectors', () => {
         },
       };
       const result = ManageContractorsSelectors.getRelationShipData(state);
+      expect(result).toEqual(mockData);
+    });
+  });
+
+  describe('getUploadPriceData', () => {
+    it('should return upload price popup data', () => {
+      state = {
+        manageContractors: {
+          ...initialManageContractorsState,
+          uploadPriceData: mockData,
+        },
+      };
+      const result = ManageContractorsSelectors.getUploadPriceData(state);
       expect(result).toEqual(mockData);
     });
   });

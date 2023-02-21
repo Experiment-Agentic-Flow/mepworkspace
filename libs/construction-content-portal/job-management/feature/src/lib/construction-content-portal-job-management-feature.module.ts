@@ -24,6 +24,7 @@ import { JobManagementSummaryGridComponent } from './components/job-management-s
 import { JobImportComponent } from './components/job-import/job-import.component';
 import { DndDirective } from './directives/dnd.directive';
 import { AddNewManufacturerComponent } from './components/add-new-manufacturer/add-new-manufacturer.component';
+import { AddNewHeaderComponent } from './components/add-new-header/add-new-header.component';
 import { JobConfigurationComponent } from './components/job-configuration/job-configuration.component';
 import { JobConfigurationGridComponent } from './components/job-configuration-grid/job-configuration-grid.component';
 import { MappedToCellTemplateComponent } from './components/job-configuration-grid/templates/mapped-to-cell-template.component';
@@ -74,6 +75,7 @@ export const jobManagementFeatureRoutes: Route[] = [
     ApprovalStatusCellTemplateComponent,
     MapStatusCellTemplateComponent,
     BusinessRulesCellTemplateComponent,
+    AddNewHeaderComponent
   ],
   providers: [
     {

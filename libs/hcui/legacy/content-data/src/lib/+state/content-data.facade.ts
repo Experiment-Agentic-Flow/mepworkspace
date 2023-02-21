@@ -18,7 +18,7 @@ import {
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { DataFilter } from '../models/data-filter.model';
-import { LuckinsSearchResultsViewModel } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsSearchResultsViewModel } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 
 @Injectable({
   providedIn: 'root',
