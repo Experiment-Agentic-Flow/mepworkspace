@@ -7,7 +7,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
   styleUrls: ['./assemblies-industry-toolbar.component.scss'],
 })
 export class AssembliesIndustryToolbarComponent implements OnInit {
-  @Input() showElectricalAssemblies = true;
+  @Input() showElectricalAssemblies;
 
   activeAssemblyTab: DiscriminatorIndustry = DiscriminatorIndustry.Electrical;
 
@@ -31,7 +31,7 @@ export class AssembliesIndustryToolbarComponent implements OnInit {
     }
   }
 
-  get assembliesIndustries() {
+  get discriminatorIndustries() {
     return DiscriminatorIndustry;
   }
 }
