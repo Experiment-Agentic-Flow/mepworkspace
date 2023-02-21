@@ -17,6 +17,7 @@ import {
   DxSelectBoxModule,
   DxTextBoxModule,
   DxDateBoxModule,
+  DxTextAreaModule,
 } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
@@ -33,6 +34,7 @@ import { NotesCellTemplateComponent } from './components/job-configuration-grid/
 import { ApprovalStatusCellTemplateComponent } from './components/job-configuration-grid/templates/approval-status-cell-template.component';
 import { MapStatusCellTemplateComponent } from './components/job-configuration-grid/templates/map-status-cell-template.component';
 import { BusinessRulesCellTemplateComponent } from './components/job-configuration-grid/templates/business-rules-cell-template.component';
+import { AddNewPropertyMapComponent } from './components/add-new-property-map/add-new-property-map.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -61,6 +63,7 @@ export const jobManagementFeatureRoutes: Route[] = [
     DxTextBoxModule,
     SharedUserInterfaceMepGridModule,
     DxDateBoxModule,
+    DxTextAreaModule
   ],
   declarations: [
     JobManagementSummaryGridComponent,
@@ -75,7 +78,8 @@ export const jobManagementFeatureRoutes: Route[] = [
     ApprovalStatusCellTemplateComponent,
     MapStatusCellTemplateComponent,
     BusinessRulesCellTemplateComponent,
-    AddNewHeaderComponent
+    AddNewHeaderComponent,
+    AddNewPropertyMapComponent
   ],
   providers: [
     {
