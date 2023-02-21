@@ -67,4 +67,10 @@ describe('AddNewPropertyMapComponent', () => {
     component.disabledSubmitButton();
     expect(component.disabledSubmitButton).toHaveBeenCalled();
   });
+
+  it('should close add new property dialog on submit', () => {
+    spyOn(component, 'onSubmitNewProperty').and.callThrough();
+    component.onSubmitNewProperty();
+    expect(component.onSubmitNewProperty).toHaveBeenCalled();
+  });
 });

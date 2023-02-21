@@ -1,3 +1,4 @@
+import { DxToastModule } from 'devextreme-angular/ui/toast';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -63,7 +64,8 @@ export const jobManagementFeatureRoutes: Route[] = [
     DxTextBoxModule,
     SharedUserInterfaceMepGridModule,
     DxDateBoxModule,
-    DxTextAreaModule
+    DxTextAreaModule,
+    DxToastModule
   ],
   declarations: [
     JobManagementSummaryGridComponent,
