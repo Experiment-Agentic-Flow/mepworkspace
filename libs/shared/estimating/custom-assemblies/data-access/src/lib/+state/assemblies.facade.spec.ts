@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import * as AssembliesActions from './assemblies.actions';
 import {
   Assembly,
   AssemblyFolder,
@@ -29,7 +29,9 @@ describe('AssembliesFacade', () => {
     isSpinnerVisible: false,
     isAssemblyMoved: false,
     isCreatorInitialized: false,
-    isRootFoldersLoaded: false
+    isRootFoldersLoaded: false,
+    assemblies: [],
+    assembliesLoaded: false,
   };
 
   const router: Router = {
@@ -426,6 +428,49 @@ describe('AssembliesFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.clearInMemoryDatabase());
     });
+  });
+
+  it('assemblies$ should return assemblies', () => {
+    const expectedAssemblies = [
+      { id: '422875', path: 'Folder', assetName: 'New Assembly' },
+      { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' }
+    ];
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === assembliesQuery.getAllAssemblies) {
+        return of(expectedAssemblies);
+      }
+    });
+    const subject = TestBed.inject(AssembliesFacade);
+
+    const emits = [];
+    subject.assemblies$.subscribe((assemblies) => emits.push(assemblies));
+    expect(emits[0]).toEqual(expectedAssemblies);
+  });
+
+  it('loadAsemblies should dispatch a loadAsemblies action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedFolderId = '123456';
+
+    subject.loadAssemblies(expectedFolderId);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblies({ folderId: expectedFolderId }));
+  });
+
+  [true, false].forEach((value) => {
+    it('assembliesLoaded$ should return assemblies status state', () => {
+      const expectedValue = value;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === assembliesQuery.getAssembliesLoadedStatus) {
+          return of(expectedValue);
+        }
+      });
+
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const emits = [];
+      subject.assembliesLoaded$.subscribe((assembliesLoaded) => emits.push(assembliesLoaded));
+      expect(emits[0]).toEqual(expectedValue);
+    })
   });
 
   describe('getRootFolders', () => {
