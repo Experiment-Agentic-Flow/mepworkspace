@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync, tick, fakeAsync, flush } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync, tick, fakeAsync, flush, discardPeriodicTasks } from '@angular/core/testing';
 import { UploadPriceFileComponent } from './upload-price-file.component';
 import { MockService } from 'ng-mocks';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
@@ -112,10 +112,11 @@ describe('UploadPriceFileComponent', () => {
         const result = component.disableUploadDiv();
         expect(result).toEqual('disable-upload');
     });
+
     it(`should disable file upload container`, () => {
       const fixture = TestBed.createComponent(UploadPriceFileComponent);
       const component = fixture.componentInstance;
-      component.selectedPrice = undefined;
+      component.selectedPrice = null;
         spyOn(component, 'disableUploadDiv').and.callThrough();
         const result = component.disableUploadDiv();
         expect(result).toEqual('disable-upload');
@@ -124,33 +125,42 @@ describe('UploadPriceFileComponent', () => {
 
   describe('fileDrapOrUpload', () => {
 
-  it('Should able to upload the file', () =>{
+  it('Should able to upload the file', fakeAsync(() =>{
     const fixture = TestBed.createComponent(UploadPriceFileComponent);
     const component = fixture.componentInstance;
     let event = {target: {files: [ { name: 'abc.xlsx'} ]}};
     spyOn(component, 'fileDrapOrUpload').and.callThrough();
     component.fileDrapOrUpload(event,false);
+    fixture.detectChanges();
+    tick(500);
     expect(component.fileDrapOrUpload).toHaveBeenCalled();
-  });
+    discardPeriodicTasks();
+  }));
 
-  it('Should push file while upload after progress done', () =>{
+  it('Should push file while upload after progress done', fakeAsync(() =>{
     const fixture = TestBed.createComponent(UploadPriceFileComponent);
     const component = fixture.componentInstance;
     let event = {target: {files: [ { name: 'abc.xlsx'} ]}};
     spyOn(component, 'fileDrapOrUpload').and.callThrough();
     component.progressValue = 100;
     component.fileDrapOrUpload(event,false);
+    fixture.detectChanges();
+    tick(500);
     expect(component.fileDrapOrUpload).toHaveBeenCalled();
-  });
+    discardPeriodicTasks();
+  }));
 
-  it('Should able to drag file', () =>{
+  it('Should able to drag file', fakeAsync(() =>{
     const fixture = TestBed.createComponent(UploadPriceFileComponent);
     const component = fixture.componentInstance;
     let event = [ { name: 'abc.xlsx'} ];
     spyOn(component, 'fileDrapOrUpload').and.callThrough();
     component.fileDrapOrUpload(event,true);
-    expect(component.fileDrapOrUpload).toHaveBeenCalled(); 
-  });
+    fixture.detectChanges();
+    tick(500);
+    expect(component.fileDrapOrUpload).toHaveBeenCalled();
+    discardPeriodicTasks();
+  }));
 
     it(`should disable file upload container`, () => {
       const fixture = TestBed.createComponent(UploadPriceFileComponent);
@@ -199,6 +209,30 @@ fixture.detectChanges();
     component.onSubmitNewPriceColumn();
     expect(component.onSubmitNewPriceColumn).toHaveBeenCalled();
     });
+  });
+
+  describe('disabledUploadButton', () => {
+
+  it(`should disable upload button`, () => {
+    const fixture = TestBed.createComponent(UploadPriceFileComponent);
+    const component = fixture.componentInstance; 
+    component.uploadedFile = [];
+    component.selectedPrice = null;
+      spyOn(component, 'disabledUploadButton').and.callThrough();
+      const result = component.disabledUploadButton();
+      expect(result).toBeTrue();
+  });
+
+  it(`should enable upload button`, () => {
+    const fixture = TestBed.createComponent(UploadPriceFileComponent);
+    const component = fixture.componentInstance;
+    const files = [{ name: 'abc.xlsx'}];
+    component.uploadedFile = files;
+    component.selectedPrice = 1;
+      spyOn(component, 'disabledUploadButton').and.callThrough();
+      const result = component.disabledUploadButton();
+      expect(result).toBeFalse();
+  });
   });
 
 });

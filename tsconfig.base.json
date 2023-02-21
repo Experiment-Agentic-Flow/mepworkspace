@@ -104,8 +104,6 @@
       "@hcworkspace/hcui/estimates/data-access": ["libs/hcui/estimates/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimates/feature": ["libs/hcui/estimates/feature/src/index.ts"],
       "@hcworkspace/hcui/estimates/model": ["libs/hcui/estimates/model/src/index.ts"],
-      "@hcworkspace/hcui/hcui-license/data-access": ["libs/hcui/hcui-license/data-access/src/index.ts"],
-      "@hcworkspace/hcui/hcui-license/feature": ["libs/hcui/hcui-license/feature/src/index.ts"],
       "@hcworkspace/hcui/item-manager/data-access": ["libs/hcui/item-manager/data-access/src/index.ts"],
       "@hcworkspace/hcui/item-manager/feature": ["libs/hcui/item-manager/feature/src/index.ts"],
       "@hcworkspace/hcui/item-manager/model": ["libs/hcui/item-manager/model/src/index.ts"],

@@ -90,6 +90,16 @@ describe('Discovery Item Mapper', () => {
     );
   });
 
+  describe('Revert Component Size', () => {
+    it(`should revert 'No Size' string to 'NULL'`, () => {
+      expect(discoveryItemMapper.revertComponentSize('No Size')).toEqual('NULL');
+    });
+
+    it(`should not revert size string other than 'No Size'`, () => {
+      expect(discoveryItemMapper.revertComponentSize('Size-1')).toEqual('Size-1');
+    });
+  });
+
   describe('Price Labor Unit is enabled', () => {
     it('should map discovery item from the discovery item response', () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{

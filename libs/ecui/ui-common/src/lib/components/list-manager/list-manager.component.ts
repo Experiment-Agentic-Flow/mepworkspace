@@ -101,7 +101,7 @@ export class ListManagerComponent implements OnDestroy {
       case KeyboardEventKey.Enter:
       case 'a':
         if (this.selectedItemList1 < this.mappedItems.length && this.selectedItemList2 < this.availableItems.length)
-          this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
+          this.onAssign(); 
         break;
 
       case KeyboardEventKey.ArrowDown:
@@ -125,7 +125,7 @@ export class ListManagerComponent implements OnDestroy {
         break;
 
       case KeyboardEventKey.Delete:
-        this.mappedItems[this.selectedItemList1] = undefined;
+        this.onRemove();
         break;
       
       default:
@@ -179,8 +179,7 @@ export class ListManagerComponent implements OnDestroy {
 
       case KeyboardEventKey.Enter:
       case 'a':
-        if (this.selectedItemList2 < this.availableItems.length)
-          this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
+        this.onAssign();
         break;
 
       case KeyboardEventKey.ArrowDown:
@@ -254,13 +253,14 @@ export class ListManagerComponent implements OnDestroy {
   }
 
   onAssign() {
-    if (this.selectedItemList2 < this.availableItems.length)
+    if( this.mapToItems.length > 0 && this.selectedItemList1 != undefined && this.selectedItemList2 != undefined && this.selectedItemList2 < this.availableItems.length) {
       this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
       let hasCode = this.mappedItems.find(field => field === "Code");
       if(hasCode) {
         this.selectedListItem.emit();
       }
       this.reloadDisplayAvailableItems();
+    }
   }
 
   onRemove() {
