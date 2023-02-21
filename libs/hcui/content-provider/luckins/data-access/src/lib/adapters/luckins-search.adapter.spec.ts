@@ -7,7 +7,7 @@ import {
   LuckinsIdentifierType,
   LuckinsSearchResultsViewModel,
   TSIUniqueIdentifierPair,
-} from '@hcworkspace/hcui/content-providers/luckins/data-access';
+} from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { CategoryFilterKeys } from '../models/category-filter-keys';
 import { PagedSearchParams, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 
