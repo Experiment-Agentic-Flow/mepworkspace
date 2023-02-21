@@ -54,6 +54,8 @@ import {
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
+  SetDrawingHasAnnotations,
+  SetDrawingHasNoAnnotations,
   SetDrawingsListFilterText,
   SortDrawings,
   SwapDrawings,
@@ -1008,6 +1010,80 @@ describe('Drawings Reducer', () => {
         const result: DrawingsState = drawingsReducer(<any>state, action);
 
         expect(result.pendingConversions).toEqual(expected);
+      });
+    });
+
+    describe('SetDrawingHasAnnotations', () => {
+      it('should set hasAnnotations to true for drawing specified by action.drawingId', () => {
+        const state = {
+          drawingsList: [
+            { id: 'other-drawingId', hasAnnotations: false },
+            { id: 'another-drawingId', hasAnnotations: true },
+            { id: 'test-drawingId', hasAnnotations: false },
+          ] as Drawing[],
+          idsOfDrawingsWithAnnotations: ['another-drawingId'],
+        } as DrawingsState;
+
+        const result = drawingsReducer(state, new SetDrawingHasAnnotations('test-drawingId'));
+
+        expect(result.drawingsList).toEqual([
+          { id: 'other-drawingId', hasAnnotations: false },
+          { id: 'another-drawingId', hasAnnotations: true },
+          { id: 'test-drawingId', hasAnnotations: true },
+        ] as Drawing[]);
+        expect(result.idsOfDrawingsWithAnnotations).toEqual(['another-drawingId', 'test-drawingId']);
+      });
+
+      it('should should do nothing if drawing specified by action.drawingId already set hasAnnotations to true', () => {
+        const state = {
+          drawingsList: [
+            { id: 'other-drawingId', hasAnnotations: false },
+            { id: 'another-drawingId', hasAnnotations: true },
+            { id: 'test-drawingId', hasAnnotations: true },
+          ] as Drawing[],
+          idsOfDrawingsWithAnnotations: ['another-drawingId', 'test-drawingId'],
+        } as DrawingsState;
+
+        const result = drawingsReducer(state, new SetDrawingHasAnnotations('test-drawingId'));
+
+        expect(result).toBe(state);
+      });
+    });
+
+    describe('SetDrawingHasNoAnnotations', () => {
+      it('should set hasAnnotations to false for drawing specified by action.drawingId', () => {
+        const state = {
+          drawingsList: [
+            { id: 'other-drawingId', hasAnnotations: false },
+            { id: 'another-drawingId', hasAnnotations: true },
+            { id: 'test-drawingId', hasAnnotations: true },
+          ] as Drawing[],
+          idsOfDrawingsWithAnnotations: ['another-drawingId', 'test-drawingId'],
+        } as DrawingsState;
+
+        const result = drawingsReducer(state, new SetDrawingHasNoAnnotations('test-drawingId'));
+
+        expect(result.drawingsList).toEqual([
+          { id: 'other-drawingId', hasAnnotations: false },
+          { id: 'another-drawingId', hasAnnotations: true },
+          { id: 'test-drawingId', hasAnnotations: false },
+        ] as Drawing[]);
+        expect(result.idsOfDrawingsWithAnnotations).toEqual(['another-drawingId']);
+      });
+
+      it('should should do nothing if drawing specified by action.drawingId already set hasAnnotations to false', () => {
+        const state = {
+          drawingsList: [
+            { id: 'other-drawingId', hasAnnotations: false },
+            { id: 'another-drawingId', hasAnnotations: true },
+            { id: 'test-drawingId', hasAnnotations: false },
+          ] as Drawing[],
+          idsOfDrawingsWithAnnotations: ['another-drawingId'],
+        } as DrawingsState;
+
+        const result = drawingsReducer(state, new SetDrawingHasNoAnnotations('test-drawingId'));
+
+        expect(result).toBe(state);
       });
     });
 
