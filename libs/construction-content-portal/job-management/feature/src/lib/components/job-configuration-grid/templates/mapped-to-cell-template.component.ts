@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MappedToModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import mappedToMock from './../../../assets/json/mappedToHeaders.json'
@@ -26,7 +26,7 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
             <ng-template ng-footer-tmp>
               <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen()">
                 <i class="ticons ticons-add small-icon"></i>
-                <span>{{t('addNewProperty')}}</span>
+                <span>{{t('addNewHeader')}}</span>
               </button>
             </ng-template>
           </ng-select>
