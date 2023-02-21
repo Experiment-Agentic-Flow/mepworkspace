@@ -9,7 +9,7 @@ import { StateService } from '../../application-services/state.service';
 import {
   LuckinsFittingViewModel,
   LuckinsSearchResultsViewModel,
-} from '@hcworkspace/hcui/content-providers/luckins/data-access';
+} from '@hcworkspace/hcui/content-provider/luckins/data-access';
 
 @Component({
   selector: 'mep-data-grid',

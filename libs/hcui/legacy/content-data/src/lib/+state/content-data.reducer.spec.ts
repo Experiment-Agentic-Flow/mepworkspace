@@ -13,7 +13,7 @@ import { ContentDataState, initialState, contentDataReducer } from './content-da
 import {
   LuckinsFittingViewModel,
   LuckinsItemPriceViewModel,
-} from '@hcworkspace/hcui/content-providers/luckins/data-access';
+} from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { using } from 'jasmine-test-cases';
 
 describe('ContentData Reducer', () => {

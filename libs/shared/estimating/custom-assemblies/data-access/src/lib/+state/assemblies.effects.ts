@@ -375,4 +375,20 @@ export class AssembliesEffects {
       )
     )
   );
+  loadAssemblies$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.loadAssemblies),
+      switchMap((action) =>
+        this.assembliesService.getAssemblies(action.folderId).pipe(
+          map((assemblies) => {
+            return AssembliesActions.loadAssembliesSuccess({ assemblies });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.loadAssembliesFailure({ error }));
+          })
+        )
+      )
+    )
+  );
 }
