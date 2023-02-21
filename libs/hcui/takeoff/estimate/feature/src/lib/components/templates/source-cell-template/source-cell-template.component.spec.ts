@@ -1,20 +1,21 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
 import { SourceCellTemplateComponent } from './source-cell-template.component';
 
 describe('SourceCellTemplateComponent', () => {
-  const applicationSettingsFacadeStub = MockService(ApplicationSettingsFacade, {
-    region$: EMPTY,
+  const stateServiceStub = MockService(StateService, {
+    contentViewType$: EMPTY,
   });
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [SourceCellTemplateComponent],
-      providers: [{ provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub }],
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
     }).compileComponents();
   }));
 
@@ -53,8 +54,8 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return catalog as Luckins if line item's catalog is Topaz Component and region is UK", () => {
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.region$ = of('UK');
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getCatalog(<EstimateLineItem>{
@@ -65,8 +66,8 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return catalog as same as line item's catalog if line item's catalog is not Topaz Component", () => {
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.region$ = of('UK');
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getCatalog(<EstimateLineItem>{
@@ -77,8 +78,8 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return catalog as same as line item's catalog if region is not UK", () => {
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.region$ = of('CA');
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getCatalog(<EstimateLineItem>{

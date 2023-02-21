@@ -2,7 +2,8 @@ import { Component, Input } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { StateService } from '../../../application-services/state.service';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   template: `
@@ -20,17 +21,17 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
-  private region: string;
+  private contentViewType: ContentViewType;
 
-  constructor(private applicationSettingsFacade: ApplicationSettingsFacade) {
+  constructor(private stateService: StateService) {
     super();
-    this.applicationSettingsFacade.region$.subscribe((region) => (this.region = region));
+    this.stateService.contentViewType$.subscribe((contentViewType) => (this.contentViewType = contentViewType));
   }
 
   getCatalog(lineItem: EstimateLineItem) {
     if (lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
       return Catalog.CustomAssembly;
-    } else if (lineItem.catalog === Catalog.TopazComponent && this.region === 'UK') {
+    } else if (lineItem.catalog === Catalog.TopazComponent && this.contentViewType === ContentViewType.UK) {
       return Catalog.Luckins;
     } else {
       return lineItem.catalog;
