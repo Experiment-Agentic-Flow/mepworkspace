@@ -48,4 +48,14 @@ export class MenuDefinition {
       items: [],
     };
   }
+
+  jobAnalysis(): Menu {
+    return {
+      id: 'menujobAnalysis',
+      text: this.translocoService.translate('leftNavigation.jobAnalysis'),
+      link: '/jobanalysis',
+      icon: 'icon-job-analysis.svg',
+      items: [],
+    };
+  }
 }

@@ -18,6 +18,35 @@ export class LicenseFacade {
   isUkLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
   featureTopazDiscovery$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscovery));
   featureTopazDiscoveryUK$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscoveryUK));
+  isEmsV4$ = this.store.select(licenseQuery.getEmsV4Flag);
+
+  isCHLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_SwissLicense));
+  isNALicenseFlag$ = this.featureFlagData$.pipe(map((data) => !data.TruEst_UKLicense && !data.TruEst_SwissLicense));
+  featureMCAALabor$ = this.featureFlagData$.pipe(map((data) => data.TruEst_MCAA_Labor));
+  isEUContent$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense));
+  flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
+  hideSystems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hide_Systems));
+  featureContractManagement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ContractManagement));
+  featureServerSideCalculations$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ServerSideCalculations));
+  featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DuplicateRowAuditTrail));
+  featureProFixedWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ProFixedWBS));
+  featureServerlessConversion$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ServerlessConversion));
+  featureLineItemAttachments$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LineItemAttachments));
+  featureDistributorManagement$ = this.featureFlagData$.pipe(map((data) => data.CX_Distributor_Management));
+  featureDistributorManagementUK$ = this.featureFlagData$.pipe(map((data) => data.CX_Distributor_Management_UK));
+  featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP));
+  featureTruEstCXSupplierPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing));
+  featureTruEstCXSupplierPricingUK$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing_UK));
+  featureAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_AutomaticFittings));
+  featureProcurement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Procurement));
+  featureCraftTableAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CraftTableAssemblyTakeoff));
+  featureDevAddTakeoffSaga$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_AddTakeoff_Saga));
+  featureImproveFavorites$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
+  featureHvacIndustry$ = this.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
+  featureDevNodeSolver$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NodeSolver));
+  featureMeasurementSummary$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_MeasurementSummary));
+  featureDevBreadcrumbs$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Breadcrumbs));
+  featureDevRefactorTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RefactorTakeoff));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

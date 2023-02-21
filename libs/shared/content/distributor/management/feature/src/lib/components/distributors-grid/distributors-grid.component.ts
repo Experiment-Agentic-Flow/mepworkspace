@@ -120,7 +120,7 @@ export class DistributorsGridComponent implements OnInit {
           <Paginated<MyDistributor>>{
             ...pageResult,
             items: [...pageResult?.items].map(
-              (myDistributors) => <MyDistributor>{ ...myDistributors }
+              (myDistributor) => <MyDistributor>{ ...myDistributor, status: this.mapStatus(myDistributor.status.replace(/\s/g, '')) }
             ),
           }
       ),
@@ -137,6 +137,13 @@ export class DistributorsGridComponent implements OnInit {
       return { data: [], totalCount: 0}
     });
   };
+
+  private mapStatus(status: string): string {
+    if (status.toLocaleLowerCase() === DistributorStatus.AuthorizedForApproval.toLocaleLowerCase() || status.toLocaleLowerCase() === DistributorStatus.ContractorRequested.toLocaleLowerCase()) {
+      return DistributorStatus.Submitted;
+    }
+    return status;
+  }
 
   private onDeleteDistributorClicked(relationshipId: string) {
     this.showBusy = true;

@@ -1,0 +1,27 @@
+{
+  "name": "ecui-shared-formula-engine-data-access",
+  "projectType": "library",
+  "sourceRoot": "libs/ecui/shared/formula-engine/data-access/src",
+  "prefix": "twineworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/shared/formula-engine/data-access/**/*.ts",
+          "libs/ecui/shared/formula-engine/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/shared/formula-engine/data-access/src/test.ts",
+        "tsConfig": "libs/ecui/shared/formula-engine/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/shared/formula-engine/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-formula-engine-data-access"]
+    }
+  },
+  "generators": {}
+}

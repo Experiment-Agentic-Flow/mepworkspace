@@ -46,8 +46,10 @@ describe('AssembliesGridComponent', () => {
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.selectedFolder$ = EMPTY;
     assembliesFacade.folders$ = of([]);
+    assembliesFacade.assemblies$ = of([]);
     assembliesFacade.selectedAssembly$ = EMPTY;
     assembliesFacade.isAssemblyMovedSuccessfully$ = of(false);
+    assembliesFacade.assembliesLoaded$ = of(false);
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
@@ -209,9 +211,7 @@ describe('AssembliesGridComponent', () => {
         id: '123',
         path: '',
         createdDate: null,
-        createdBy: 'createdBy',
         modifiedDate: null,
-        modifiedBy: 'modifiedBy',
         assetName: 'name',
       };
       assembliesFacade.selectedAssembly$ = of(assembly);
@@ -252,9 +252,6 @@ describe('AssembliesGridComponent', () => {
     });
 
     describe('on selectedFolder$ emits', () => {
-      beforeEach(() => {
-        (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([]));
-      });
       it('should call translation to display folder name', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
@@ -290,7 +287,7 @@ describe('AssembliesGridComponent', () => {
         expect(component.selectedFolderId).toEqual(item.id);
       });
 
-      it('should call AssembliesService to getAssemblies', () => {
+      it('should call assembliesFacade to loadAssemblies', () => {
         const item = {
           id: '2',
           parentId: '1',
@@ -302,10 +299,10 @@ describe('AssembliesGridComponent', () => {
 
         initializeComponent();
 
-        expect(assembliesService.getAssemblies).toHaveBeenCalledWith('2');
+        expect(assembliesFacade.loadAssemblies).toHaveBeenCalledWith('2');
       });
 
-      it('should make the spinner visible and put assembliesLoaded on false', () => {
+      it('should make the spinner visible', () => {
         const item = {
           id: '2',
           parentId: '1',
@@ -319,7 +316,6 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         component.isSpinnerVisible = false;
-        component.assembliesLoaded = true;
 
         const item1: AssemblyFolder = {
           id: '3',
@@ -332,7 +328,6 @@ describe('AssembliesGridComponent', () => {
         (assembliesFacade.selectedFolder$ as BehaviorSubject<AssemblyFolder>).next(item1);
 
         expect(component.isSpinnerVisible).toBeTrue();
-        expect(component.assembliesLoaded).toBeFalse();
       });
 
       [null, undefined].forEach((testCase) => {
@@ -346,7 +341,7 @@ describe('AssembliesGridComponent', () => {
       });
 
       [null, undefined].forEach((testCase) => {
-        it(`should set hasAssemblies, isSpinnerVisible and assembliesLoaded to false and clear grid data source when selected folder is ${JSON.stringify(
+        it(`should set hasAssemblies, isSpinnerVisible to false and clear grid data source when selected folder is ${JSON.stringify(
           testCase
         )}`, () => {
           const item = {
@@ -362,34 +357,90 @@ describe('AssembliesGridComponent', () => {
 
           component.isSpinnerVisible = true;
           component.hasAssemblies = true;
-          component.assembliesLoaded = true;
           component.gridOptions.dataSource = [{}, {}] as any;
 
           (assembliesFacade.selectedFolder$ as BehaviorSubject<AssemblyFolder>).next(testCase);
 
           expect(component.hasAssemblies).toBeFalse();
           expect(component.isSpinnerVisible).toBeFalse();
-          expect(component.assembliesLoaded).toBeFalse();
           expect(component.gridOptions.dataSource).toBeNull();
         });
       });
     });
 
-    describe('setupDataSource', () => {
+    describe('assemblies$', () => {
+      it('should set hasAssemblies to true if there are assemblies', () => {
+        const loadedAssemblies = [
+          {
+            id: '123',
+            path: '',
+            assemblyDescription: 'assemblyDescription',
+            createdDate: null,
+            createdBy: 'createdBy',
+            modifiedDate: null,
+            modifiedBy: 'modifiedBy',
+            assetName: 'name',
+          }
+        ];
+
+        assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>(loadedAssemblies);
+        assembliesFacade.selectedAssembly$ = of(null);
+
+        initializeComponent();
+        component.hasAssemblies = false;
+
+        (assembliesFacade.assemblies$ as BehaviorSubject<Assembly[]>).next(loadedAssemblies);
+
+        expect(component.hasAssemblies).toBeTruthy();
+      });
+
+      it('should set hasAssemblies to false if there are no assemblies', () => {
+        assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([]);
+        assembliesFacade.selectedAssembly$ = of(null);
+
+        initializeComponent();
+        component.hasAssemblies = true;
+
+        (assembliesFacade.assemblies$ as BehaviorSubject<Assembly[]>).next([]);
+
+        expect(component.hasAssemblies).toBeFalsy();
+      });
+
+      it('should set grid data source with loaded assemblies', () => {
+        const loadedAssemblies = [
+          {
+            id: '123',
+            path: '',
+            assemblyDescription: 'assemblyDescription',
+            createdDate: null,
+            createdBy: 'createdBy',
+            modifiedDate: null,
+            modifiedBy: 'modifiedBy',
+            assetName: 'name',
+          }
+        ]
+        assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>(loadedAssemblies);
+        assembliesFacade.selectedAssembly$ = of(null);
+
+        initializeComponent();
+        component.gridOptions.dataSource = [];
+
+        (assembliesFacade.assemblies$ as BehaviorSubject<Assembly[]>).next(loadedAssemblies);
+
+        expect(component.gridOptions.dataSource).toEqual(loadedAssemblies);
+      })
+
       it('should set selectedRowKeys when data is loaded and selectedAssembly is in the dataSource', () => {
         const assembly = {
           id: '123',
           path: '',
           assemblyDescription: 'assemblyDescription',
           createdDate: null,
-          createdBy: 'createdBy',
           modifiedDate: null,
-          modifiedBy: 'modifiedBy',
           assetName: 'name',
         };
 
-        (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([assembly]));
-
+        assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
         assembliesFacade.selectedAssembly$ = of(assembly);
         assembliesFacade.selectedFolder$ = of({
           id: '1',
@@ -397,6 +448,8 @@ describe('AssembliesGridComponent', () => {
         } as AssemblyFolder);
 
         initializeComponent();
+
+        (assembliesFacade.assemblies$ as BehaviorSubject<Assembly[]>).next([assembly]);
 
         expect(component.gridOptions.selectedRowKeys[0]).toEqual(assembly.id);
       });
@@ -407,14 +460,11 @@ describe('AssembliesGridComponent', () => {
           path: '',
           assemblyDescription: 'assemblyDescription',
           createdDate: null,
-          createdBy: 'createdBy',
           modifiedDate: null,
-          modifiedBy: 'modifiedBy',
           assetName: 'name',
         };
 
-        (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([assembly]));
-
+        assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
         assembliesFacade.selectedAssembly$ = of(null);
         assembliesFacade.selectedFolder$ = of({
           id: '1',
@@ -422,6 +472,8 @@ describe('AssembliesGridComponent', () => {
         } as AssemblyFolder);
 
         initializeComponent();
+
+        (assembliesFacade.assemblies$ as BehaviorSubject<Assembly[]>).next([assembly]);
 
         expect(component.gridOptions.selectedRowKeys.length).toEqual(0);
       });
@@ -434,13 +486,11 @@ describe('AssembliesGridComponent', () => {
         id: '123',
         path: '',
         createdDate: null,
-        createdBy: 'createdBy',
         modifiedDate: null,
-        modifiedBy: 'modifiedBy',
         assetName: 'name',
       };
-      (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([assembly]));
 
+      assembliesFacade.assemblies$ = of([assembly])
       assembliesFacade.selectedAssembly$ = of(assembly);
       assembliesFacade.selectedFolder$ = of({ id: 'testFolder' } as AssemblyFolder);
 
@@ -579,7 +629,6 @@ describe('AssembliesGridComponent', () => {
           hasItems: false,
         };
         assembliesFacade.selectedFolder$ = of(assemblyFolder);
-        (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([]));
 
         initializeComponent();
 
@@ -674,13 +723,9 @@ describe('AssembliesGridComponent', () => {
       path: '',
       assemblyDescription: 'assemblyDescription',
       createdDate: null,
-      createdBy: 'createdBy',
       modifiedDate: null,
-      modifiedBy: 'modifiedBy',
       assetName: 'name',
     };
-
-    (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([assembly]));
 
     const assembliesFacade = TestBed.inject(AssembliesFacade);
     assembliesFacade.selectedAssembly$ = of(assembly);
@@ -691,8 +736,6 @@ describe('AssembliesGridComponent', () => {
   });
 
   it('hasAssemblies should be false if there are no assemblies', () => {
-    (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of(undefined));
-
     assembliesFacade.selectedAssembly$ = of(null);
 
     initializeComponent();
@@ -1096,9 +1139,7 @@ describe('AssembliesGridComponent', () => {
         id: '123',
         path: '',
         createdDate: null,
-        createdBy: 'createdBy',
         modifiedDate: null,
-        modifiedBy: 'modifiedBy',
         assetName: 'name',
       };
 

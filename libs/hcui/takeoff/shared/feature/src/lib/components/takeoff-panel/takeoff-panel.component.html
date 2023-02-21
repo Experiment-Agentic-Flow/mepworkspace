@@ -10,7 +10,7 @@
     [showCloseBtn]="true"
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
-    [showMepBusy]="showBusy"
+    [showMepBusy]="isOpen && showBusy"
     mepBusySize="medium"
     (close)="onPanelCloseClicked()"
   >
@@ -20,9 +20,14 @@
 
     <ng-template #panelContent *ngIf="isOpen">
       <form autocomplete="off" id="takeoffPanelForm" [formGroup]="takeoffPanelForm" (ngSubmit)="onFormSubmit($event)">
-        <div id="detailsSection" class="form-group" *ngIf="detailsTemplate">
+        <div id="detailsSection" class="template-container" *ngIf="detailsTemplate">
           <ng-container *ngTemplateOutlet="detailsTemplate.tRef; context: { $implicit: takeoffPanelForm }"></ng-container>
         </div>
+
+        <div id="wbsSection">
+          <mep-wbs-extended-selection [form]="takeoffPanelForm"></mep-wbs-extended-selection>
+        </div>
+
         <div class="panel-bottom-spacing"></div>
       </form>
     </ng-template>
@@ -40,7 +45,7 @@
         id="submitButton"
         type="submit"
         class="theme-button-primary submit-button"
-        [disabled]="!takeoffPanelForm.valid || !takeoffPanelForm.dirty"
+        [disabled]="!takeoffPanelForm.valid"
         form="takeoffPanelForm"
       >
         {{ t('commit') }}

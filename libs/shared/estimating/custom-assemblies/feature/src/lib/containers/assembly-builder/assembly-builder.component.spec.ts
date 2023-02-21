@@ -2,14 +2,23 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyItem,
+  TopazItem,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { defaultDialogOptions, MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import {
+  defaultDialogOptions,
+  MEPDialogOptions,
+  MepDialogService,
+} from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
-import { Item } from '@trimble-creator/creator-craft-table';
+import { Item } from '@trimble-creator/assembly';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, Subject } from 'rxjs';
 
@@ -439,9 +448,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(canDeactivate).toBeTrue();
     });
 
-    it('should not create another dialog if one already exists', fakeAsync((
-      done
-    ) => {
+    it('should not create another dialog if one already exists', fakeAsync((done) => {
       assetManagerService.assemblyIsSaved$ = of(false);
       const dialogSpy = spyOn(mepDialogService, 'customDialog');
       initComponent();
@@ -532,7 +539,7 @@ describe('AssemblyBuilderComponent', () => {
       component.onChangeAssemblyName('name');
 
       const result$ = component.canDeactivate() as Observable<boolean>;
-     
+
       result$.subscribe((result) => {
         expect(result).toBeFalse();
         done();

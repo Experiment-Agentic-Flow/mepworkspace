@@ -49,21 +49,6 @@ describe('ApplicationSettingsDataAccessStateService', () => {
     expect(() => subject.createLuckinsCustomer('', '').subscribe()).not.toThrow();
   });
 
-  describe('improveIndustrySelectionEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = of({ TruEst_ImproveIndustrySelection: value } as FeatureToggleData);
-        const subject = TestBed.inject(ApplicationSettingsDataAccessStateService);
-
-        const emits = [];
-        subject.improveIndustrySelectionEnabled$.subscribe((enabled) => emits.push(enabled));
-
-        expect(emits[0]).toEqual(value);
-      })
-    );
-  });
-
   describe('hvacIndustryEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

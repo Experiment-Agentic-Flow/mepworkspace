@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { AssignPopupRequest, UploadPopupRequest, ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, UploadPopupRequest, EditPopupRequest, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
 @Component({
   selector: 'mep-contractor-actions-cell-template',
   template: `
@@ -12,7 +12,12 @@ import { AssignPopupRequest, UploadPopupRequest, ContractorList } from '@hcworks
     >
     <div *transloco="let t; read: 'manageContractors.contractorsListGrid'">
       <div class="icon-wrapper">
-      <a><img src="/assets/images/edit.svg" /></a>
+      <a id="edit{{ cell.rowIndex }}" (click)="onEditClick(cell.data)"><img src="/assets/images/edit.svg" /></a>
+      <dx-tooltip target="#edit{{ cell.rowIndex }}" showEvent="dxhoverstart" hideEvent="dxhoverend" position="top">
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('editRelationship') }}</p>
+        </div>
+      </dx-tooltip>
       </div>
       <div class="icon-wrapper">
         <a id="assign{{ cell.rowIndex }}" (click)="onAssignClick(cell.data)"><img src="/assets/images/assign.svg" /></a>
@@ -23,7 +28,7 @@ import { AssignPopupRequest, UploadPopupRequest, ContractorList } from '@hcworks
         </dx-tooltip>
       </div>
       <div class="icon-wrapper">
-        <a id="upload{{ cell.rowIndex }}" (click)="onUploadClick()"><img src="/assets/images/file-upload.svg" /></a>
+        <a id="upload{{ cell.rowIndex }}" (click)="onUploadClick(cell.data)"><img src="/assets/images/file-upload.svg" /></a>
         <dx-tooltip target="#upload{{ cell.rowIndex }}" showEvent="dxhoverstart" hideEvent="dxhoverend" position="top">
           <div *dxTemplate="let data of 'content'">
             <p>{{ t('uploadPriceFile') }}</p>
@@ -37,7 +42,7 @@ import { AssignPopupRequest, UploadPopupRequest, ContractorList } from '@hcworks
 export class ContractorActionsCellTemplateComponent {
   constructor(private manageContractorsFacade: ManageContractorsFacade) { }
 
-  onAssignClick(data: ContractorList) {
+  onAssignClick(data: Contractor) {
     const assignPopupRequest: AssignPopupRequest = {
       flag: true,
       data
@@ -45,10 +50,19 @@ export class ContractorActionsCellTemplateComponent {
     this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
   }
 
-  onUploadClick() {
+  onUploadClick(data: Contractor) {
     const uploadPopupRequest: UploadPopupRequest = {
-      flag: true
+      flag: true,
+      data
     };
     this.manageContractorsFacade.openUploadPopUp(uploadPopupRequest);
+  }
+
+  onEditClick(data: Contractor) {
+    const editPopupRequest: EditPopupRequest = {
+      flag: true,
+      data
+    };
+    this.manageContractorsFacade.openEditPopUp(editPopupRequest);
   }
 }

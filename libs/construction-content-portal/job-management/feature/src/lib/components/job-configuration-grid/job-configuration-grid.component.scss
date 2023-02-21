@@ -1,6 +1,11 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 :host ::ng-deep #job-config {
+
+  .dx-template-wrapper {
+    line-height: 24px !important;
+  }
+
   .imported-header{
     font-family: 'Open Sans';
     font-style: normal;
@@ -18,12 +23,14 @@
       color: $col_gray_16;
     }
   }
+
   .notes {
     .dx-field-value-static, .dx-field-value:not(.dx-switch):not(.dx-checkbox):not(.dx-button) {
       width: 100%!important;
       margin-top: 5px;
     }
   }
+
   .mapped-to{
     margin-top: 10px;
   }
@@ -33,6 +40,7 @@
       font-size: 20px;
       top: -4px;
       left: -1px;
+      line-height: 36px;
     }
     .close-icon{
       margin-top: 5px;
@@ -42,24 +50,24 @@
     .check-icon{
       margin-top: 5px;
       color: $col_gray_11;
-      margin-left: 10px;
+      margin-left: 12px;
     }
 
     .close-icon-reject{
       margin-top: 5px;
       height: 30px;
       width: 30px;
-      color: #DA212C;
-      background: $col_red_pale;
+      color: $col_red_1;
+      background: $col_red_pale;;
       border-radius: 4px;
     }
 
     .check-icon-approve{
       margin-top: 5px;
-      color: #349C44;
+      color: $col_green_1;
       height: 30px;
       width: 30px;
-      background: $col_red_pale;
+      background: $col_green_pale;
       border-radius: 4px;
       margin-left: 10px;
     }
@@ -75,6 +83,7 @@
   .status{
     align-items: center;
     margin-left: 0px;
+    line-height: 42px;
     &-user{
       color: #FBAD26;
     }
@@ -95,6 +104,7 @@
       color: #0688DC;
     }
   }
+
   .grid-column-header {
     font-family: "Open Sans" !important;
     font-style: normal !important;
@@ -102,5 +112,85 @@
     font-size: 14px !important;
     line-height: 20px !important;
     color: $col_gray_14 !important;
+  }
+}
+
+::ng-deep .mapped-to-dropdown.ng-dropdown-panel:not(.ignore-overrides) {
+  margin-top: 4px;
+  border-radius: 0px;
+  box-shadow: 0px 0px 3px rgba(54, 53, 69, 0.4);
+  z-index: 10100 !important;
+
+  & .ng-option {
+    white-space: normal;
+
+    &.ng-option-selected {
+      background-color: $col_white;
+      color: $col_blue_dark;
+      font-weight: bold;
+
+      &::before {
+        font-family: trimble-icons !important;
+        content: '\f177'; /* ticons-check */
+        position: absolute;
+        right: 8px;
+        font-weight: bold;
+      }
+    }
+
+    &.ng-option-marked:not(.ng-option-selected) {
+      background-color: $col_blue_pale_2;
+      font-weight: 600;
+    }
+  }
+}
+
+::ng-deep #btnCreateNewProjectOption {
+  margin: 0 auto;
+}
+
+::ng-deep .mapped-to {
+  .ng-select-container {
+    min-height: 35px !important;
+    border-radius: 4px !important;
+  }
+}
+
+::ng-deep #job-config {
+  .dx-datagrid-table .dx-sort-down::before {
+    content: '\f053';
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+
+  .dx-datagrid-table .dx-sort-up::before {
+    content: '\f054';
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+
+  .dx-sort-none::before {
+    content: '\f053';
+    font-family: DXIcons, sans-serif;
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+
+  .dx-sort-none {
+    display: inline-block !important;
+    color: $col_gray_14;
+  }
+
+  .dx-column-indicators {
+    padding: 16px 0px 0px 0px !important;
+    float: right;
+  }
+
+  .dx-datagrid-text-content {
+    float: left;
+  }
+
+  .dx-datagrid-action {
+    background-color: $col_white !important;
   }
 }

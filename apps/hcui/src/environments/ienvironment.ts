@@ -1,6 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: Do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -62,8 +63,10 @@ export interface IEnvironment {
   readonly ipServiceURI: string;
   readonly itemManagerFolderURI: string;
   readonly itemManagerPartURI: string;
+  readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
   readonly licenseURIv2: string;
+  readonly licenseURIv4: string;
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
@@ -116,10 +119,8 @@ interface IEnvironmentFeatures {
   polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
-  styles: boolean;
   annotationProperties: boolean;
   drawingExport: boolean;
-  layers: boolean;
   autoCountTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
@@ -137,6 +138,7 @@ interface IEnvironmentFeatures {
   measurementSummary: boolean;
   renderPDFOnCanvas: boolean;
   showBreadcrumbs: boolean;
+  useLicenseV4: LicenseV4Using;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -195,8 +197,10 @@ export class IEnvironmentTest implements IEnvironment {
   ipServiceURI = null;
   itemManagerFolderURI = null;
   itemManagerPartURI = null;
+  licenseFeatures = null;
   licenseURI = null;
   licenseURIv2 = null;
+  licenseURIv4 = null;
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;

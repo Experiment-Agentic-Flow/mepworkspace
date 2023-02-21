@@ -18,8 +18,8 @@ export class JobManagementSummaryGridComponent implements OnInit {
   public isJobImportDialogVisible$: Observable<boolean>;
   public isAddNewMfrDialogVisible$: Observable<boolean>;
   public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
-  public jobConfigDialogName: string;
-  public jobConfigDialogFlag: boolean;
+  public isAddNewHeaderDialogVisible$: Observable<boolean>;
+  public isAddNewPropertyDialogVisible$: Observable<boolean>;
 
   constructor( private jobManagamentFacade: JobManagementFacade) {}
 
@@ -28,6 +28,8 @@ export class JobManagementSummaryGridComponent implements OnInit {
     this.isJobImportDialogVisible$ = this.jobManagamentFacade.isJobImportDialogVisible$;
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
     this.isJobConfigDialogVisible$ = this.jobManagamentFacade.isJobConfigDialogVisible$;
+    this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
+    this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -62,5 +64,13 @@ export class JobManagementSummaryGridComponent implements OnInit {
       flag: false
     }
     this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+  }
+
+  public onAddNewHeaderDialogClose() {
+    this.jobManagamentFacade.handleAddNewHeaderDialog(false);
+  }
+
+  public onAddNewPropertyDialogClose() {
+    this.jobManagamentFacade.handleAddNewPropertyDialog(false);
   }
 }
