@@ -1,0 +1,85 @@
+@import 'theme.scss';
+
+.assemblies-industry-toolbar-container {
+  height: 36px;
+  background: $col_gray_half;
+  border: 1px solid $col_gray_2;
+
+  .dx-toolbar {
+    background: $col_gray_half;
+    ::ng-deep.dx-toolbar-items-container {
+      height: 34px;
+    }
+  }
+
+  .dx-toolbar-item-content {
+    a {
+      vertical-align: middle;
+      width: fit-content;
+      padding: 10px 8px 4px 8px;
+      height: 36px;
+    }
+  }
+
+  .dx-toolbar-after,
+  .dx-toolbar-before {
+    left: none !important;
+  }
+
+  .dx-toolbar-after {
+    right: none !important;
+  }
+
+  .toolbar-tab-text {
+    margin-left: 5px;
+    font-size: 14px;
+  }
+
+  .trimble-icon-anchor {
+    @include trimble-icon-wrapper;
+    background: $col_gray_half;
+  }
+
+  .toolbar-icon {
+   line-height: 0;
+  }
+
+  .toolbar-button {
+    cursor: pointer;
+    margin-bottom: -1px;
+    background-color: inherit;
+    border-bottom: transparent 2px solid;
+    border-radius: 0;
+    transition: color ease-in-out 0.3s, border-color ease-in-out 0.3s;
+
+    ::ng-deep path {
+      fill: $col_gray_8 !important;
+      transition: ease-in-out 0.3s;
+    }
+
+    &.active {
+      background-color: unset;
+      color: $col_blue;
+      border-bottom-color: $col_blue;
+
+      ::ng-deep path {
+        fill: $col_blue !important;
+      }
+    }
+
+    &:not(.active):hover {
+      background-color: unset !important;
+      border-bottom-color: $col_gray_2;
+      color: $col_gray_10;
+
+      .toolbar-icon {
+        &::before {
+          color: inherit !important;
+        }
+        ::ng-deep path {
+          fill: $col_gray_10 !important;
+        }
+      }
+    }
+  }
+}

@@ -94,6 +94,9 @@
     "invalidFolderName": "Vous avez saisi un nom invalide",
     "uniqueFolderNameRequired": "Un nom de dossier unique est requis"
   },
+  "assembliesIndustryToolbar": {
+    "electrical": "Électricité"
+  },
   "noDataText": "Il n'y a pas d'articles à afficher.",
   "deleteConfirmButtonText": "Supprimer",
   "deleteCancelButtonText": "Annuler"
