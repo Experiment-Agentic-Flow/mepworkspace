@@ -210,8 +210,11 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should open info panel by default on opening a rate table while creation",()=>{
     component.sidePanel = new SidePanelComponent();
+    const focusSpy = spyOn(component["focusHelper"],"requestFocusAndSelectOnId");
+
     component.ngAfterViewInit();
     expect(component.sidePanel.isVisible).toBeTruthy();
+    expect(focusSpy).toHaveBeenCalled();
   })
 
   it('should loadRateTableData', () => {

@@ -349,6 +349,8 @@ describe('LabEqDbTableComponent', () => {
         });
         it('should create LabEqItemRow for rateTables', () => {
             const spy = spyOn(component, "editLabEqItemRow");
+            const textSpy = spyOn(component, "onTextEditChanged");
+
             let service = TestBed.inject(LabEqService);
             let serviceSpy = spyOn(service, "createRateTableSelected");
             const result = component.createLabEqItemRow("Rate Tables");
@@ -356,6 +358,7 @@ describe('LabEqDbTableComponent', () => {
             expect(serviceSpy).toHaveBeenCalledWith(true);
             expect(result).toBeInstanceOf(LabEqItemRow);
             expect(spy).toHaveBeenCalled();
+            expect(textSpy).toHaveBeenCalledWith({row:result, fieldName: "name", newValue: component.generateRateTableEntryName()});
             
         });
         it('should create LabEqItemRow for blends', () => {
