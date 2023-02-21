@@ -241,7 +241,7 @@ test.describe('Advanced Preset Table tests: ', () => {
     );
 
     await check19thDiameterElement.hover();
-    await pageObject.page.mouse.wheel(0, 10000);
+    await pageObject.page.mouse.wheel(0, 20000);
 
     const check39thDiameterElement = await checkPresetTableDiameterValues.nth(8);
     const check39thMaximalDistanceElement = await checkPresetMaximalDistanceValues.nth(8);
