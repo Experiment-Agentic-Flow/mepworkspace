@@ -87,7 +87,7 @@
     [visible]="isJobImportDialogVisible$ | async"
     (onHiding)="onJobImportDialogClose()"
   >
-  <dx-scroll-view width="100%" height="100%">
+  <dx-scroll-view class="scroll-view">
     <mep-job-import *ngIf="isJobImportDialogVisible$ | async"></mep-job-import>
   </dx-scroll-view>
   </dx-popup>
@@ -103,7 +103,7 @@
     [visible]="isAddNewMfrDialogVisible$ | async"
     (onHiding)="onAddNewMfrDialogClose()"
     >
-    <dx-scroll-view width="100%" height="100%">
+    <dx-scroll-view class="scroll-view">
       <mep-add-new-manufacturer *ngIf="isAddNewMfrDialogVisible$ | async"></mep-add-new-manufacturer>
     </dx-scroll-view>
   </dx-popup>
@@ -120,7 +120,7 @@
     (onHiding)="onJobConfigDialogClose()"
     [wrapperAttr]="{ class: 'job-management-grid' }"
   >
-  <dx-scroll-view width="100%" height="100%">
+  <dx-scroll-view class="scroll-view">
     <mep-job-configuration *ngIf="jobConfig.flag"></mep-job-configuration>
   </dx-scroll-view>
   </dx-popup>
@@ -136,7 +136,7 @@
     [visible]="isAddNewHeaderDialogVisible$ | async"
     (onHiding)="onAddNewHeaderDialogClose()"
   >
-  <dx-scroll-view width="100%" height="100%">
+  <dx-scroll-view class="scroll-view">
     <mep-add-new-header *ngIf="isAddNewHeaderDialogVisible$ | async"></mep-add-new-header>
   </dx-scroll-view>
   </dx-popup>
@@ -152,7 +152,7 @@
     [visible]="isAddNewPropertyDialogVisible$ | async"
     (onHiding)="onAddNewPropertyDialogClose()"
   >
-  <dx-scroll-view width="100%" height="100%">
+  <dx-scroll-view class="scroll-view">
   </dx-scroll-view>
   </dx-popup>
 
