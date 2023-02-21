@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   Assembly,
   AssemblyFolder,
@@ -12,6 +11,7 @@ import {
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
+import { AssembliesActions } from '../..';
 
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
@@ -29,7 +29,8 @@ describe('AssembliesFacade', () => {
     isSpinnerVisible: false,
     isAssemblyMoved: false,
     isCreatorInitialized: false,
-    isRootFoldersLoaded: false
+    isRootFoldersLoaded: false,
+    expandedFoldersKeys: [],
   };
 
   const router: Router = {
@@ -165,7 +166,6 @@ describe('AssembliesFacade', () => {
 
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }));
   });
-
 
   it('selectedFolderChanged should dispatch a selectFolder action', () => {
     const subject = TestBed.inject(AssembliesFacade);
@@ -437,4 +437,41 @@ describe('AssembliesFacade', () => {
     });
   });
 
+  describe('addExpandedFolderKey', () => {
+    it(`should dispatch an action to add expanded folder key `, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const folderKeyExpected = 'test1234';
+      subject.addExpandedFolderKey(folderKeyExpected);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.addExpandedFolderKey({ folderKey: folderKeyExpected })
+      );
+    });
+  });
+
+  describe('removeExpandedFolderKey', () => {
+    it(`should dispatch an action to remove expanded folder key `, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const folderKeyExpected = 'test1234';
+      subject.removeExpandedFolderKey(folderKeyExpected);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.removeExpandedFolderKey({ folderKey: folderKeyExpected })
+      );
+    });
+  });
+
+  it('expandedFoldersKeys$ should return expanded folders keys', () => {
+    const expectedFolders = ['1', '2', '3', '4'];
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === assembliesQuery.getExpandedFoldersKeys) {
+        return of(expectedFolders);
+      }
+    });
+    const subject = TestBed.inject(AssembliesFacade);
+
+    const emits = [];
+    subject.expandedFoldersKeys$.subscribe((foldersKeys) => emits.push(foldersKeys));
+    expect(emits[0]).toEqual(expectedFolders);
+  });
 });
