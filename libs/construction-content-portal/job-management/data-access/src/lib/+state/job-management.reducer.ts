@@ -12,7 +12,8 @@ export interface JobManagementState {
   jobConfigDialog: JobConfigDialog;
   addNewMfrDialogFlag: boolean;
   addNewHeaderDialogFlag: boolean;
-  addNewHeader: ImportedFileHeader
+  addNewPropertyDialogFlag: boolean;
+  addNewHeader: ImportedFileHeader;
 }
 export interface JobManagementPartialState {
   readonly [JOB_MANAGEMENT_FEATURE_KEY]: JobManagementState;
@@ -22,11 +23,12 @@ export const initialJobManagementState: JobManagementState = {
   loaded: false,
   jobImportDialogFlag: false,
   addNewMfrDialogFlag: false,
+  addNewHeaderDialogFlag: false,
+  addNewPropertyDialogFlag: false,
   jobConfigDialog: {
     name: null,
     flag: false
   },
-  addNewHeaderDialogFlag: false,
   addNewHeader: {
     id: null,
     importedFileHeader: null,
@@ -45,7 +47,8 @@ const reducer = createReducer(
   on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, addNewMfrDialogFlag: action.flag })),
   on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog })),
   on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialogFlag: action.flag})),
-  on(JobManagementActions.addNewHeader, (state, action) => ({...state, addNewHeader: action.AddNewHeader}))
+  on(JobManagementActions.addNewHeader, (state, action) => ({...state, addNewHeader: action.AddNewHeader})),
+  on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({ ...state, addNewPropertyDialogFlag: action.flag })),
 );
 
 export function jobManagementReducer(state: JobManagementState | undefined, action: Action) {

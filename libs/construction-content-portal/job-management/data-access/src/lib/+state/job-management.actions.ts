@@ -9,4 +9,6 @@ export const handleJobConfigDialog = createAction('[JobManagement Page] HandleJo
 
 export const handleAddNewHeaderDialog = createAction('[JobManagement Page] HandleAddNewHeaderDialog', props<{ flag: boolean }>());
 
+export const handleAddNewPropertyDialog = createAction('[JobManagement Page] HandleAddNewPropertyDialog', props<{ flag: boolean }>());
+
 export const addNewHeader = createAction('[JobManagement Page] AddNewHeader', props<{ AddNewHeader: ImportedFileHeader}>());
