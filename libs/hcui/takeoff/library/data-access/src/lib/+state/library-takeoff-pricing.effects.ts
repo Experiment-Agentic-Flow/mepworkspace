@@ -9,7 +9,7 @@ export class LibraryTakeoffPricingEffects {
   recalculatePricing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
-      filter((action) => action.updatedValue > 0),
+      filter((action) => action.updatedValue >= 0),
       withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$),
       switchMap(([action, takeoff]) => {
         return of(takeoffPriceCalculated({ priceTotal: this.calculateTotalPrice(takeoff.pricing.price, action.updatedValue, takeoff.pricing.priceQuantity) }));
