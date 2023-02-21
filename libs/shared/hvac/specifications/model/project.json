@@ -1,0 +1,32 @@
+{
+  "name": "shared-hvac-specifications-model",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/hvac/specifications/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/hvac/specifications/model/**/*.ts",
+          "libs/shared/hvac/specifications/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/hvac/specifications/model/src/test.ts",
+        "tsConfig": "libs/shared/hvac/specifications/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/hvac/specifications/model/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-hvac-specifications-model"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

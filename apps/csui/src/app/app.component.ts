@@ -21,7 +21,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private logRocketService: LogRocketService,
     private aptrinsicService: AptrinsicService,
     private translocoService: TranslocoService,
-    private navigationFacade: NavigationFacade
+    private navigationFacade: NavigationFacade,    
   ) {}
 
   ngOnInit(): void {
