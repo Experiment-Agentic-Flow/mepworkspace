@@ -1,3 +1,4 @@
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -29,6 +30,13 @@ describe('SearchResultsTool', () => {
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
+    (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake((objects) => {
+      objects.forEach((obj) => {
+        obj.rawShape = JSON.stringify(obj);
+      });
+
+      return objects;
+    });
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
@@ -174,6 +182,15 @@ describe('SearchResultsTool', () => {
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
+      expect(CallbackInvoker.invoke).toHaveBeenCalled();
+      const invokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(invokeArgs).toEqual(
+        jasmine.objectContaining({
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+          type: 'notify',
+        })
+      );
     });
 
     it('should build circle', () => {
@@ -190,6 +207,16 @@ describe('SearchResultsTool', () => {
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+
+      expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
+      expect(CallbackInvoker.invoke).toHaveBeenCalled();
+      const invokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(invokeArgs).toEqual(
+        jasmine.objectContaining({
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+          type: 'notify',
+        })
+      );
     });
 
     it('should add pointText to build circles', () => {
@@ -214,6 +241,16 @@ describe('SearchResultsTool', () => {
       expect(decorationAttachArgs[2]).toEqual(true);
 
       expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
+
+      expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
+      expect(CallbackInvoker.invoke).toHaveBeenCalled();
+      const invokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(invokeArgs).toEqual(
+        jasmine.objectContaining({
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+          type: 'notify',
+        })
+      );
     });
 
     it('should not add pointText to build circles', () => {
@@ -232,6 +269,16 @@ describe('SearchResultsTool', () => {
 
       expect(decoration.attach).not.toHaveBeenCalled();
       expect(addedCircle.showDecorations).not.toHaveBeenCalled();
+
+      expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
+      expect(CallbackInvoker.invoke).toHaveBeenCalled();
+      const invokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(invokeArgs).toEqual(
+        jasmine.objectContaining({
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+          type: 'notify',
+        })
+      );
     });
   });
 

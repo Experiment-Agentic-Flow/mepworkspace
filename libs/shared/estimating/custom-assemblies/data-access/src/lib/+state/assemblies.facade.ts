@@ -29,6 +29,8 @@ export class AssembliesFacade {
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
   isAssemblyMovedSuccessfully$ = this.store.select(assembliesQuery.getIsAssemblyMoved);
   isCreatorInitialized$ = this.store.select(assembliesQuery.getIsCreatorInitialized);
+  assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
+  assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus)
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
@@ -116,6 +118,10 @@ export class AssembliesFacade {
 
   clearInMemoryDatabase() {
     this.store.dispatch(AssembliesActions.clearInMemoryDatabase());
+  }
+
+  loadAssemblies(folderId: string) {
+    this.store.dispatch(AssembliesActions.loadAssemblies({ folderId }));
   }
 
   getRootFolders() {

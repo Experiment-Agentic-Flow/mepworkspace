@@ -1,5 +1,5 @@
 export interface ImportedFileHeader {
-  ID: number;
+  id: number;
   importedFileHeader: string;
   sampleValue: string;
   mappedTo: string;

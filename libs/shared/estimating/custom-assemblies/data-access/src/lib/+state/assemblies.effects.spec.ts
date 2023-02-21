@@ -1107,4 +1107,64 @@ describe('AssembliesEffects', () => {
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('loadAssembly$', () => {
+    it('should dispatch an action to loadAssembliesSuccess after success retrieving assemblies', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const assembliesResponse = of([
+        {
+          id: '854925',
+          assetName: 'Asset',
+          createdDate: '10.02.2023',
+          createdBy: 'Anonymous',
+          modifiedBy: 'Anonymous',
+          path: 'Electrical/sub/path'
+        },
+        {
+          id: '466752',
+          assetName: 'Asset Creation ',
+          createdDate: '09.02.2023',
+          createdBy: 'The Mouse',
+          modifiedDate: '09.02.2023',
+          modifiedBy: 'The Mouse',
+          path: 'Electrical/Dimmer/Folder'
+        }
+      ]);
+      const serviceResponse = cold('a', { a: assembliesResponse });
+      const serviceSpy = spyOn(serviceStub, 'getAssemblies').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblies({
+          folderId: null,
+        }),
+      });
+
+      expect(subject.loadAssemblies$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadAssembliesSuccess({ assemblies: <any>assembliesResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to loadAssembliesFailure when there has been error retrieving assemblies', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      spyOn(serviceStub, 'getAssemblies').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblies({
+          folderId: null,
+        }),
+      });
+
+      expect(subject.loadAssemblies$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadAssembliesFailure({ error: errorResponse }) })
+      );
+    });
+  });
 });
