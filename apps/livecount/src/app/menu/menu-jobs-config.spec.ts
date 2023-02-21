@@ -1,6 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { MenuDefinition } from './menu-definition';
 import { MenuJobsConfig } from './menu-jobs-config';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -14,27 +14,27 @@ describe('MenuJobsConfig', () => {
 
   const menuDefinitionStub = {
     projects() {
-      return <any>{ id: 'menuProjects', link: '/projects' };
+      return <Menu>{ id: 'menuProjects', link: '/projects' };
     },
 
     jobs() {
-      return <any>{ id: 'menuJobs', link: '/jobs' };
+      return <Menu>{ id: 'menuJobs', link: '/jobs' };
     },
 
     drawings() {
-      return <any>{ id: 'menuDrawings', link: '/drawings' };
+      return <Menu>{ id: 'menuDrawings', link: '/drawings' };
     },
 
     graphicalTakeoff() {
-      return <any>{ id: 'menuGraphicalTakeoff', link: '/graphical-takeoff' };
+      return <Menu>{ id: 'menuGraphicalTakeoff', link: '/graphical-takeoff' };
     },
 
     settings() {
-      return <any>{ id: 'menuSettings', link: '/settings' };
+      return <Menu>{ id: 'menuSettings', link: '/settings' };
     },
 
     separator() {
-      return <any>{ isSeparator: true };
+      return <Menu>{ isSeparator: true };
     },
   };
 

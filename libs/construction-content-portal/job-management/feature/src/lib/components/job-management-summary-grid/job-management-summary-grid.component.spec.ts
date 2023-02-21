@@ -18,7 +18,8 @@ describe('JobManagementSummaryGridComponent', () => {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {}
+      handleAddNewHeader: () => {},
+      handleAddNewPropertyDialog: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -77,6 +78,12 @@ describe('JobManagementSummaryGridComponent', () => {
     spyOn(component, 'onAddNewHeaderDialogClose').and.callThrough();
     component.onAddNewHeaderDialogClose();
     expect(component.onAddNewHeaderDialogClose).toHaveBeenCalled();
+  });
+
+  it('close add new property dialog', () => {
+    spyOn(component, 'onAddNewPropertyDialogClose').and.callThrough();
+    component.onAddNewPropertyDialogClose();
+    expect(component.onAddNewPropertyDialogClose).toHaveBeenCalled();
   });
 });
 
