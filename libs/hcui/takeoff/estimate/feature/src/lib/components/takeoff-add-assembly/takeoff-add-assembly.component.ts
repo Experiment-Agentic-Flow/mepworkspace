@@ -33,7 +33,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   @Input() isOpen: boolean;
   @Input() alwaysShowClearButton = false;
   @Input() panelHeight: string = null;
-  @Input() panelTopPosition = '39px';
+  @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
   @Input() isQuantityReadOnly: boolean;
   @Output() isOpenChange = new EventEmitter<boolean>();
