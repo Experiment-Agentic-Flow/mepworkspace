@@ -64,19 +64,38 @@ export const sharedTakeoffReducer = createReducer(
       itemId: action.itemId,
       manufacturer: undefined,
       catalogNumber: undefined,
-      pricing: undefined
+      pricing: {
+        price: 0,
+        priceQuantity: 1,
+        priceTotal: 0
+      }
     },
     isTakeoffPanelOpen: true,
     isLoaded: false,
   })),
   on(takeoffCountCleared, (state) => ({
     ...state,
-    activeTakeoff: { ...state.activeTakeoff, count: null },
+    activeTakeoff: { 
+      ...state.activeTakeoff, 
+      count: null, 
+      pricing: {
+        ...state.activeTakeoff.pricing,
+        priceTotal: 0
+      }
+    },
     isTakeoffQuantityReadOnly: false,
+    
   })),
   on(takeoffLengthCleared, (state) => ({
     ...state,
-    activeTakeoff: { ...state.activeTakeoff, length: null },
+    activeTakeoff: { 
+      ...state.activeTakeoff, 
+      length: null,
+      pricing: {
+        ...state.activeTakeoff.pricing,
+        priceTotal: 0
+      } 
+    },
     isTakeoffQuantityReadOnly: false,
   })),
   on(takeoffCountUpdated, (state, action) => ({
@@ -84,21 +103,13 @@ export const sharedTakeoffReducer = createReducer(
     activeTakeoff: { 
       ...state.activeTakeoff, 
       count: action.count,
-      pricing: {
-        ...state.activeTakeoff.pricing,
-        priceTotal: (state.activeTakeoff.pricing.price * action.count) / state.activeTakeoff.pricing.priceQuantity
-      } 
     },
   })),
   on(takeoffLengthUpdated, (state, action) => ({
     ...state,
     activeTakeoff: { 
       ...state.activeTakeoff, 
-      length: action.length,
-      pricing: {
-        ...state.activeTakeoff.pricing,
-        priceTotal: (state.activeTakeoff.pricing.price * action.length) / state.activeTakeoff.pricing.priceQuantity
-      }  
+      length: action.length
     },
   })),
   on(measureTypeSelected, (state, action) => {
@@ -134,9 +145,9 @@ export const sharedTakeoffReducer = createReducer(
           ...state.activeTakeoff,
           pricing: {
             ...state.activeTakeoff.pricing,
-            price: action.price || 0,
-            priceQuantity: action.priceQuantity || 0,
-            priceTotal: action.price * action.priceQuantity  // possibly will be calculated server side on a later iteration
+            price: action.price,
+            priceQuantity: action.priceQuantity,
+            priceTotal: 0 
           }
         }
       };
