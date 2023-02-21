@@ -1945,6 +1945,10 @@
     "toggleCards": "Show Tables"
   },
   "labEqCrewFleet": {
+    "code": "Code",
+    "name": "Name",
+    "showRatesBasedOn": "Show Rates Based On",
+    "baseRateColumn": "Base Rate Column",
     "labor": {
       "title": "Crew",
       "checkboxListLabel": "Trades",
