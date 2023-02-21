@@ -67,7 +67,10 @@ describe('MappedToCellTemplateComponent', ()=> {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {}
+      handleJobConfigDialog: () => {},
+      handleAddNewHeaderDialog: () => {},
+      handleAddNewHeader: () => {},
+      handleAddNewPropertyDialog: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -76,13 +79,22 @@ describe('MappedToCellTemplateComponent', ()=> {
     }).compileComponents();
   }));
 
-  it('Should allow scroll inside ngselect', () => {
+  it('should allow scroll inside ngselect', () => {
     const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
     const component = fixture.componentInstance;
     const event = { stopPropagation: () => {}, preventDefault: () =>  {} } as MouseEvent;
     spyOn(component, 'mousewheel').and.callThrough();
     component.mousewheel(event);
     expect(component.mousewheel).toHaveBeenCalled();
+  });
+
+  it('should open add new property dialog', () => {
+    const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
+    const component = fixture.componentInstance;
+
+    spyOn(component, 'onAddNewPropertyDialogOpen').and.callThrough();
+    component.onAddNewPropertyDialogOpen();
+    expect(component.onAddNewPropertyDialogOpen).toHaveBeenCalled();
   });
 
 });
