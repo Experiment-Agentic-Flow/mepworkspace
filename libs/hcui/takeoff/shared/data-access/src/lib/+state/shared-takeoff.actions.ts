@@ -25,7 +25,3 @@ export const takeoffDetailsLoaded = createAction(
   '[Shared Takeoff] Takeoff Details Loaded',
   props<{ takeoff: Takeoff }>()
 );
-
-export const broadcastEvents = {
-  contentSelected,
-};
