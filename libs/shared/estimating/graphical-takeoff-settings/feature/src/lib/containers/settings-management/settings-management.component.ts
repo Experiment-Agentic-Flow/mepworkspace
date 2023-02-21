@@ -143,18 +143,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     return SettingsLinks;
   }
 
-  saveSettings() {
-    const objectToSave = {
-      canvasSettings: {
-        ...this.canvasSettingsData,
-        polarSettings: { ...this.polarSettingsData },
-      },
-      performanceSettings: this.performanceSettingsData,
-      keyboardShortcuts: this.keyboardShortcuts,
-    };
-    this.stateService.saveUserSettings(objectToSave);
-  }
-
   ngOnDestroy(): void {
     this.alive = false;
   }
