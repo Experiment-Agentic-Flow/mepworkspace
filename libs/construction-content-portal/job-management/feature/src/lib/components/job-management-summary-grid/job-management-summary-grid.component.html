@@ -17,7 +17,7 @@
     cssClass="jobs"
     [dataSource]="jobs"
     [rootValue]="-1"
-    keyExpr="ID"
+    keyExpr="id"
     parentIdExpr="Head_ID"
     [autoExpandAll]="false"
     [showRowLines]="true"
@@ -137,6 +137,7 @@
     (onHiding)="onAddNewHeaderDialogClose()"
   >
   <dx-scroll-view width="100%" height="100%">
+    <mep-add-new-header *ngIf="isAddNewHeaderDialogVisible$ | async"></mep-add-new-header>
   </dx-scroll-view>
 </dx-popup>
 
