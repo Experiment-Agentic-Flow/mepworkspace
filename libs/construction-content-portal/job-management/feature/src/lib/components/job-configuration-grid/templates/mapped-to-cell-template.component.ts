@@ -27,7 +27,7 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
             <ng-template ng-footer-tmp>
               <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen()">
                 <i class="ticons ticons-add small-icon"></i>
-                <span>{{t('addNewHeader')}}</span>
+                <span>{{t('addNewHeaderMap')}}</span>
               </button>
             </ng-template>
           </ng-select>

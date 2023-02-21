@@ -83,7 +83,7 @@
     "dateFormat": "MM/DD/YYYY",
     "select": "Select...",
     "enter": "Enter...",
-    "addNewHeader": "Add New Header Map",
+    "addNewHeaderMap": "Add New Header Map",
     "cancel": "Cancel",
     "save": "Save",
     "submit": "Submit",
