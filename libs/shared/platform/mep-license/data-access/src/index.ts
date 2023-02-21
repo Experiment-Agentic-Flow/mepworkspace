@@ -8,3 +8,4 @@ export * from './lib/+state/license/license.selectors';
 export * from './lib/config/mep-license.config';
 export * from './lib/services/license.service';
 export * from './lib/shared-mep-license-data-access.module';
+export * from './lib/product.model';
