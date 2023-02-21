@@ -16,9 +16,6 @@ export class SharedGraphicalTakeoffFacade {
   /** @deprecated generated code //TODO: replace or remove */
   allSharedGraphicalTakeoff$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getAllSharedGraphicalTakeoff));
 
-  /** @deprecated generated code //TODO: replace or remove */
-  selectedSharedGraphicalTakeoff$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getSelected));
-
   constructor(private readonly store: Store) {}
 
   /**
