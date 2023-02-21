@@ -49,7 +49,7 @@ const defaultStyle: Style = {
   lineColor: '#084a91',
   highlighterColor: '#ffff00',
   transparency: 0,
-  // industries: [IndustryType.Mechanical, IndustryType.Electrical, IndustryType.HVAC, IndustryType.ICT],
+  industries: []
 };
 
 const stylesReducer = createReducer(

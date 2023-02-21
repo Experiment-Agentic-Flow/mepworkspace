@@ -155,6 +155,7 @@ import {
   SharedLayersDataAccessModule,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { StateService as SharedStylesStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
   SharedAnnotationsDataAccessModule,
@@ -345,6 +346,7 @@ import { SharedEstimatesDataAccessStateService } from './module-services/shared-
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
+import { SharedStylesStateService } from './module-services/shared-styles-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
@@ -403,6 +405,7 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
+    { provide: SharedStylesStateServiceInterface, useExisting: SharedStylesStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
     { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },

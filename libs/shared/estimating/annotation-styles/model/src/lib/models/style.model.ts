@@ -17,5 +17,5 @@ export interface Style {
   fillColor: string;
   opacity?: number;
   symbolPointId?: string;
-  industries?: IndustryType[],//temporary set as optional property -> see styles.reducer to update the default style afterwards
+  industries?: IndustryType[]
 }

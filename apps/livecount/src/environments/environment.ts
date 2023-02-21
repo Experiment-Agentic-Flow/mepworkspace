@@ -24,7 +24,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
     //return 'http://localhost:12485/annotations';
   },
-  annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
+  get annotationsStylesURI() {
+    return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
+   //return 'http://localhost:49791/annotationsstyles';
+  },
 
   licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',

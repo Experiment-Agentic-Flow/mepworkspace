@@ -26,7 +26,7 @@
         </div>
       </div>
 
-      <div class="row" *ngIf="canSetIndustries$ | async">
+      <div class="row" *ngIf="isIndustrySelectionEnabled$ | async">
         <div class="form-group col">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('industry') }}</label>
           <dx-tag-box
