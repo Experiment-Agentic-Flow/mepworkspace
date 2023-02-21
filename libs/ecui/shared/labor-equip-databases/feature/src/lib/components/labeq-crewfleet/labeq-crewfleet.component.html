@@ -35,10 +35,10 @@
           <div class="col-3 mr-3">
             <label class="text-area-label" for="crewTextInput"> Labor Rate Column </label>
             <auto-complete rightIconIsMaterial="true" [rightIcon]="'arrow_drop_down'" iconSize="24px" height="38px"
-              width="100%" menuWidth="100%" [id]="'rateTableColumn-combo'" label="" includeMagicLabel="true"
+              width="100%" menuWidth="100%" [id]="'baserateTableColumn-combo'" label="" includeMagicLabel="true"
               placeHolder="" [textInput]="baseRateTableLogic" [title]="baseRateTableLogic.value"
               [isBubbleErrorToolTip]="true" [searchProvider]="baseRateSearchProvider" [overrideCss]="true"
-              [escapeKeyReverts]="rateTableEscapeKeyReverts" [disabled]="crewCodeLogic.hasError" (suggestionSelected)="onRateTableSelected($event)"
+              [escapeKeyReverts]="baseRateEscapeKeyReverts" [disabled]="crewCodeLogic.hasError" (suggestionSelected)="onBaseRateColumnSelected($event)"
               (suggestionEntered)="onRateTableLogicEntered()">
             </auto-complete>
           </div>
@@ -50,7 +50,7 @@
               [columnInfos]="columnInfos" [rowCollection]="memberRows" [textInputFieldNames]="textInputFieldNames"
               [moreMenuItems]="moreMenuItems" (onMoreMenuItem)="invokeCommandOnRow($event)"
               [moreMenuAsToolbarButtons]="true" [border]="true" [notDraggable]="true" [selectedRow]="selectedRow"
-              [validateInputField]="validateInputField" [notSortable]="true" [findState]="findState" [disabled]="crewCodeLogic.hasError"
+              [validateInputField]="validateInputField" [initialSortFieldName]="initialSortFieldName" [findState]="findState" [disabled]="crewCodeLogic.hasError"
               (rowClick)="onRowClick($event)"
               (rowDoubleClick)="onRowDoubleClick($event)" (nonRowClick)="onNonRowClick()"
               (textEditChanged)="onTextEditChanged($event)" buttonType="None"></twineworkspace-table>
