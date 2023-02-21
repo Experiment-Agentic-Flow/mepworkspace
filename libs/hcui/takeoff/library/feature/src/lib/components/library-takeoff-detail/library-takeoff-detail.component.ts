@@ -33,7 +33,6 @@ export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
 
   private setupTakeoffForm() {
     this.takeoffForm.addControl('size', new FormControl<string>(''));
-    this.takeoffForm.addControl('workBreakdowns', new FormGroup({}));
   }
 
   private updateTakeoffOnFormEdits() {
