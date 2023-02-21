@@ -182,10 +182,11 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     this.table.refreshMoreMenuItems();
   }
 
-  onRowDoubleClick(event: { row: LabEqItemRow }) {
+  onRowDoubleClick(event: { row: LabEqItemRow, tableType: TableType }) {
     this.selectedTable.emit(this.table);
     this.table.selectedRow = event.row;
-    if (event.row.nameLogic.hasValue && event.row.lastModified) {
+    if (( event.row.nameLogic.hasValue || event.tableType === TableType.rateTables) && event.row.lastModified) {
+      this.labeqService.createRateTableSelected(false);
       this.editLabEqItemRow(event.row);
     }
   }
@@ -223,14 +224,14 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     }
   }
 
-  createLabEqItemRow(event?: string, duplicateFromRow?: LabEqItemRow): LabEqItemRow {
+  createLabEqItemRow(tableTitle?: string, duplicateFromRow?: LabEqItemRow): LabEqItemRow {
     const isNewItem = this.table.items.find(i => i.isNewItem)
     if (!duplicateFromRow && isNewItem) return;
 
     this.selectedTable.emit(this.table);
     const tableType = this.table.tableType;
     // if (tableType !== tableType.databases && this.isNewLabEqDb && this.showHeaderCard) {
-    //   const message = this.translation.translate("labeqdbs.nameRequiredMessage");
+    //   const message = this.translation.translate("labeqdbs.nameRequiredMessage");  
     //   this.focusHelper.requestFocusOnId("databaseName");
     //   this.showSnackbar(message, SnackbarEntryMessageType.Error);
     //   return undefined;
@@ -243,7 +244,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
     if (duplicateFromRow)
       this.copyFromItemRow(newLabEqItemRow, duplicateFromRow);
-    else if(event === this.rateTablesName){
+    else if(tableTitle === this.rateTablesName){
      this.onTextEditChanged( { row: newLabEqItemRow, fieldName: "name", newValue: this.generateRateTableEntryName() });
     }
     
@@ -266,9 +267,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
     if (!duplicateFromRow) {
       this.disableCreateButton = true;
-      if(event === this.rateTablesName){
-        this.editLabEqItemRow(newLabEqItemRow);
+      if(tableTitle === this.rateTablesName){
         this.labeqService.createRateTableSelected(true);
+        this.editLabEqItemRow(newLabEqItemRow);
       }
     }
 
@@ -364,6 +365,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     if (event.menuItem === MoreKeys.Delete) {
       this.deleteLabEqItemRow(event.row);
     } else if (event.menuItem === MoreKeys.Edit) {
+      this.labeqService.createRateTableSelected(false);
       this.editLabEqItemRow(event.row);
     } else if (event.menuItem === MoreKeys.Duplicate) {
       this.duplicateLabEqItemRow(event.row);

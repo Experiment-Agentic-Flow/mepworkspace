@@ -10,7 +10,7 @@ import {
   AfterViewInit,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { take, takeUntil } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { forkJoin, Subject, Subscription } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { Menu } from '@grapecity/wijmo.input';
@@ -826,10 +826,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
 
     this.labeqService.isCreateRateTableClicked$.pipe(takeUntil(this.unsubscribe)).subscribe((isCreate) => {
-      if(isCreate){
         this.selectPanelTooblarItem(PtbItemNames.Info);
         this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
-      }
     });
     
   }
