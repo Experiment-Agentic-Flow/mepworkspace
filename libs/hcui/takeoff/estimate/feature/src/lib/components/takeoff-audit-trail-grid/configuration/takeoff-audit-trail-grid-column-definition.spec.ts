@@ -274,7 +274,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(result).toEqual([['Catalog', '=', 'Custom'], 'and', ['IsAssembly', '=', true]]);
     });
 
-    it('should apply catalog with same as selected value when not equal to Custom Assembly or Custom Items', () => {
+    it('should apply with Catalog=Luckins or Catalog=TopazComponent on Luckins Items filtering', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.catalogFilterExpression(Catalog.Luckins);
+
+      expect(result).toEqual([['Catalog', '=', 'Luckins'], 'or', ['Catalog', '=', 'TopazComponent']]);
+    });
+
+    it('should apply catalog with same as selected value when not equal to Custom Assembly, Custom Items or Luckins', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.catalogFilterExpression(Catalog.Assemblies);
 
