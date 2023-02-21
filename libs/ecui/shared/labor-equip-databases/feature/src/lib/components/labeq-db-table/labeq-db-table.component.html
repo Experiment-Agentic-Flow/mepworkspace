@@ -28,7 +28,7 @@
           [validateInputField]="validateInputField"
           [initialSortFieldName]="table.initialSortFieldName" 
           [findState]="table.findState"
-          (newEntryEvent)="createLabEqItemRow()"
+          (newEntryEvent)="createLabEqItemRow(table.title)"
           (rowClick)="onRowClick($event)" 
           (rowDoubleClick)="onRowDoubleClick($event)"
           (nonRowClick)="onNonRowClick()" 
