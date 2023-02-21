@@ -5,3 +5,4 @@ export * from './lib/models/manufacturer-list.model';
 export * from './lib/models/job-config-dialog.model';
 export * from './lib/models/imported-file-header.model';
 export * from './lib/models/country.model';
+export * from './lib/models/mapped-to-header.model';

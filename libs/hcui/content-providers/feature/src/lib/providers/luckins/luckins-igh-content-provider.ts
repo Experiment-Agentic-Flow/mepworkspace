@@ -4,25 +4,25 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, map, switchMap, take } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
-import { LuckinsIghSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsIghSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class LuckinsIghContentProvider implements ContentProvider {
-  providerKey = Catalog.LuckinsIGH
+  providerKey = Catalog.LuckinsIGH;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
     luckinsSearchAdapter: LuckinsIghSearchAdapter,
     private translocoService: TranslocoService,
-    private luckinsSearchService: LuckinsSearchService,
+    private luckinsSearchService: LuckinsSearchService
   ) {
     combineLatest([
       this.translocoService.events$.pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
-      )
+      ),
     ])
       .pipe(take(1))
       .subscribe(([_]) => {
@@ -90,9 +90,7 @@ export class LuckinsIghContentProvider implements ContentProvider {
       },
       {
         dataField: 'per',
-        caption: this.translocoService.translate(
-          `${scopeName}.luckinsIgh.priceUnit`
-        ),
+        caption: this.translocoService.translate(`${scopeName}.luckinsIgh.priceUnit`),
       },
     ];
   }
