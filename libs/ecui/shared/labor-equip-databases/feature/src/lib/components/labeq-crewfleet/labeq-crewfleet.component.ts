@@ -286,9 +286,16 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   onRateTableSelected(selectedRateTable: SuggestionSelection) {
+    this.baseRateTableLogic.value = '';
+    this.selectedBaseRate = '';
+    this.initData();
     let value = selectedRateTable.suggestion.getValue();
     this.selectedRateTable.emit(value?.id);
-    let baseRateColumn =  value?.baseRateColumns;
+    this.loadBaseRateColumnValue(value);   
+  }
+
+  loadBaseRateColumnValue(values) {
+    let baseRateColumn =  values?.baseRateColumns;
     if(baseRateColumn) {
       this.baseRateSearchProvider?.setItems(baseRateColumn);
       this.baseRateSearchProvider.reloadSuggestions();
@@ -302,7 +309,19 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   onRateTableLogicEntered() {
-    this.selectedRateTable.emit();
+    this.selectedBaseRate = '';
+    this.rateTableLogic.errorCode = "";
+    let value;
+    if (this.rateTableLogic.hasValue) {
+      value = this.baseRateSearchProvider.getEnteredValue(this.rateTableLogic.value);
+      if (!value) {
+        this.rateTableLogic.errorCode = "noMatchesFound";
+      }
+    }
+    if (!this.rateTableLogic.errorCode) {
+      this.selectedRateTable.emit(value?.id);
+      this.loadBaseRateColumnValue(value);
+    }
   }
 
   onCrewCodeChanged() {

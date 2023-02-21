@@ -1932,6 +1932,10 @@
     "toggleCards": "nl - Show Tables"    
   },
   "labEqCrewFleet": {
+    "code": "nl - Code",
+    "name": "nl - Name",
+    "showRatesBasedOn": "nl - Show Rates Based On",
+    "baseRateColumn": "nl - Base Rate Column",
     "labor": {
       "title": "nl - Crew",
       "checkboxListLabel": "nl - Trades",
