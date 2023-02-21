@@ -153,3 +153,7 @@ export const clearInMemoryDatabaseFailure = createAction(
   '[Assemblies] Clear In Memory Database Failure',
   props<{ error: any }>()
 );
+
+
+export const addExpandedFolderKey = createAction('[Assemblies] Add Expanded Folder Key', props<{folderKey: string }>());
+export const removeExpandedFolderKey = createAction('[Assemblies] Remove Expanded Folder Key', props<{folderKey: string }>());

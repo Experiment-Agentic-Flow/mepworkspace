@@ -182,4 +182,16 @@ describe('Assemblies Selectors', () => {
       });
     });
   });
+
+  describe('getExpandedFoldersKeys ', () => {
+
+      it('should get expanded folders keys', () => {
+        const expandedFoldersKeys = ['1','2','3'];
+        storeState.assemblies.expandedFoldersKeys = expandedFoldersKeys;
+
+        const result = assembliesQuery.getExpandedFoldersKeys (storeState);
+        expect(result).toEqual(expandedFoldersKeys);
+      });
+    });
+
 });
