@@ -50,22 +50,32 @@ describe('AddNewPropertyMapComponent', () => {
     expect(component.onAddNewPropertyDialogClose).toHaveBeenCalled();
   });
 
-  it('should enable submit button', () => {
-    component.definition = "abc";
-    component.propertyGroup = "Group 1";
-    component.headerName = "Header";
-    spyOn(component, 'disabledSubmitButton').and.callThrough();
-    component.disabledSubmitButton();
-    expect(component.disabledSubmitButton).toHaveBeenCalled();
-  });
+  describe('submit button behaviour', () => {
+    const cases: any = [
+      {
+        definition: "abc",
+        propertyGroup: "Group 1",
+        headerName: "Header",
+        expected: false
+      },
+      {
+        definition: "",
+        propertyGroup: "",
+        headerName: "",
+        expected: true
+      }
+    ]
 
-  it('should disable submit button', () => {
-    component.definition = "";
-    component.propertyGroup = "";
-    component.headerName = "";
-    spyOn(component, 'disabledSubmitButton').and.callThrough();
-    component.disabledSubmitButton();
-    expect(component.disabledSubmitButton).toHaveBeenCalled();
+    cases.forEach(data => {
+      it('should disable/enable submit button', () => {
+        component.definition = data.definition;
+        component.propertyGroup = data.propertyGroup;
+        component.headerName = data.headerName;
+        spyOn(component, 'disabledSubmitButton').and.callThrough();
+        const result = component.disabledSubmitButton();
+        expect(result).toEqual(data.expected);  
+      });
+    });
   });
 
   it('should close add new property dialog on submit', () => {
