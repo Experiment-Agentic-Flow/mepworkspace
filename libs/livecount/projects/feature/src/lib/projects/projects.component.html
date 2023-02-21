@@ -1,0 +1,10 @@
+<div class="projects-hcui-view-container">
+  <mep-projects #projectsGrid id="projectsGrid" (rowDbClickEvent)="onChildGridRowDblClick($event)">
+    <mep-manage-project
+      manageProjectComponent
+      (close)="onCloseManageProjectPopup()"
+      [isPopUpVisible]="projectsGrid.isManageProjectPopUpVisible"
+      [isNewProject]="projectsGrid.isNewProject"
+    ></mep-manage-project>
+  </mep-projects>
+</div>
