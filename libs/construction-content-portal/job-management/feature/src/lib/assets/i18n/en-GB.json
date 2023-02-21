@@ -16,7 +16,8 @@
     "clearFilter": "Clear filter",
     "jobConfiguration": "Job Configuration",
     "createMfr": "Create New Manufacturer",
-    "addNewHeader": "Add New Header"
+    "addNewHeader": "Add New Header",
+    "addNewProperty": "Add New Property Map"
   },
   "jobImport": {
     "manufacturerName": "Manufacturer Name",

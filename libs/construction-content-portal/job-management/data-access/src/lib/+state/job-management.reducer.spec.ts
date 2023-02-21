@@ -65,4 +65,14 @@ describe('JobManagement Reducer', () => {
       expect(result).toBeTruthy();
     });
   });
+
+  describe('open add new property dialog', () => {
+    it('should open add new property popup', () => {
+      const action = JobManagementActions.handleAddNewPropertyDialog({ flag: true });
+
+      const result = jobManagementReducer({ addNewPropertyDialogFlag: true } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
 });
