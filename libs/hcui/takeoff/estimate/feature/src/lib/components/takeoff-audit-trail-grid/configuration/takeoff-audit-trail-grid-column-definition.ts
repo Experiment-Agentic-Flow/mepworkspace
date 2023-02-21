@@ -309,9 +309,13 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   }
 
   catalogFilterExpression(value) {
-    return value === Catalog.CustomAssembly || value === Catalog.Custom
-      ? [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]]
-      : ['Catalog', '=', value];
+    if (value === Catalog.CustomAssembly || value === Catalog.Custom) {
+      return [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]];
+    } else if (value === Catalog.Luckins) {
+      return [['Catalog', '=', Catalog.Luckins], 'or', ['Catalog', '=', Catalog.TopazComponent]];
+    } else {
+      return ['Catalog', '=', value];
+    }
   }
 
   //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
