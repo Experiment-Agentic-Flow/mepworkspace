@@ -17,13 +17,14 @@
       <a
         id="electricalAssemblies"
         class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button"
-        [class.active]="activeAssemblyTab === assembliesIndustries.Electrical"
-        (click)="onToolbarItemClick(assembliesIndustries.Electrical)"
+        [class.active]="activeAssemblyTab === discriminatorIndustries.Electrical"
+        (click)="onToolbarItemClick(discriminatorIndustries.Electrical)"
       >
-      <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/electrical.svg"></svg-icon>
-        <span class="custom-item-icon-text toolbar-tab-text"> {{ t('electrical') }}</span>
+        <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/electrical.svg"></svg-icon>
+        <span class="custom-item-icon-text toolbar-tab-text">
+          {{ t(discriminatorIndustries.Electrical.toLowerCase()) }}</span
+        >
       </a>
     </div>
-
   </dx-toolbar>
 </div>
