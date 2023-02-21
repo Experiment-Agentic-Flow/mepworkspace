@@ -395,6 +395,32 @@ describe('Annotations Reducer', () => {
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
+      expect(result.annotationsDeleted).toEqual({ drawingId: '222', drawingEmptied: false, correlationId: 'new-guid' });
+    });
+
+    it('should not specify drawingId in annotationsDeleted if deleted group is multi-page', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: 'test-groupId',
+            estimateLineItemId: 'test-takeoffId',
+            drawingId: 'test-drawingId',
+            multiPageId: 'test-multiPageId',
+          },
+        ] as AnnotationGroup[],
+      } as AnnotationsState;
+
+      const result = annotationsReducer(
+        state,
+        annotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess('test-takeoffId')
+      );
+
+      expect(result.annotationsDeleted).toEqual({
+        drawingId: undefined,
+        drawingEmptied: true,
+        correlationId: 'new-guid',
+      });
     });
   });
 
@@ -459,14 +485,16 @@ describe('Annotations Reducer', () => {
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
+      expect(result.annotationsDeleted).toEqual({ drawingId: '222', drawingEmptied: false, correlationId: 'new-guid' });
     });
 
-    it('should remove the deleted annotation group linked with deleted group id', () => {
+    it('should remove the deleted annotation group with multi drawing link to deleted group id', () => {
       const state = {
         ...initialState,
         annotationGroups: [
           {
             id: '222',
+            multiPageId: 'test-multiPageId',
             annotations: [{}, { multiDrawingLink: { allCounts: [{ groupId: 'group-id-to-delete' }] } }],
             drawingId: '222',
             estimateId: '333',
@@ -500,6 +528,11 @@ describe('Annotations Reducer', () => {
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
+      expect(result.annotationsDeleted).toEqual({
+        drawingId: undefined,
+        drawingEmptied: false,
+        correlationId: 'new-guid',
+      });
     });
   });
 
@@ -1157,6 +1190,39 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsDeleted).toEqual({
         drawingId: 'drawing1-id',
+        drawingEmptied: false,
+        correlationId: 'new-guid',
+      });
+    });
+
+    it('should not specify drawingId in annotationsSaved and annotationsDeleted if groups include multi-page', () => {
+      // There is currently no feature that makes use of saveAnnotationGroupsSuccess for saving
+      // multi-page groups, but the reducer logic handles that possibility.
+
+      const result: AnnotationsState = annotationsReducer(
+        initialState,
+        annotationsActions.saveAnnotationGroupsSuccess([
+          {
+            actionType: 'test' as ActionType,
+            crudOperation: CrudOperation.save,
+            annotationGroup: { id: 'test-groupId1', multiPageId: 'test-multiPageId1' },
+          },
+          {
+            actionType: 'test' as ActionType,
+            crudOperation: CrudOperation.delete,
+            annotationGroup: { id: 'test-groupId2', multiPageId: 'test-multiPageId2' },
+          },
+        ] as AnnotationGroupSaveObject[])
+      );
+
+      expect(result.annotationsSaved).toEqual({
+        annotationGroupIds: ['test-groupId1'],
+        drawingId: undefined,
+        replacedAnnotationGroups: [],
+        correlationId: 'new-guid',
+      });
+      expect(result.annotationsDeleted).toEqual({
+        drawingId: undefined,
         drawingEmptied: false,
         correlationId: 'new-guid',
       });
@@ -2415,6 +2481,11 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
       expect(result.annotationGroups).toEqual(<any>[{ id: '113' }]);
+      expect(result.annotationsDeleted).toEqual({
+        drawingId: undefined,
+        drawingEmptied: false,
+        correlationId: 'new-guid',
+      });
     });
   });
 
