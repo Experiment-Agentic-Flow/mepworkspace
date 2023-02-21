@@ -19,6 +19,7 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
             [clearable]="false"
             [searchable]="true"
             [appendTo]="'body'"
+            [isOpen]="closeDropdown"
             [(ngModel)]="cell.data.mappedTo"
             placeholder="{{t('select')}}"
             (mousewheel)="mousewheel($event)"
@@ -38,6 +39,7 @@ export class MappedToCellTemplateComponent {
 
   readonly translationBaseSelector = 'jobManagement.jobConfiguration';
   public mappedTo: MappedToModel[];
+  public closeDropdown = null;
 
   constructor(private jobManagamentFacade: JobManagementFacade) {
     this.mappedTo = mappedToMock;
@@ -49,5 +51,11 @@ export class MappedToCellTemplateComponent {
 
   public onAddNewPropertyDialogOpen() {
     this.jobManagamentFacade.handleAddNewPropertyDialog(true);
+    // Manually closing ng-select dropdown on button click inside dropdown
+    this.closeDropdown = false;
+    setTimeout(() => {
+    // Resetting the 'isOpen' dropdown value 
+      this.closeDropdown = null;
+    }, 500);
   }
 }

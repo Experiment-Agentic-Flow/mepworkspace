@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 
 @Component({
@@ -7,7 +7,7 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
   styleUrls: ['./add-new-property-map.component.scss']
 })
 export class AddNewPropertyMapComponent implements OnInit {
-
+  @Output() isToastVisible: EventEmitter<boolean> = new EventEmitter();
   readonly translationBaseSelector = 'jobManagement.jobConfiguration';
   public propertyGroup: string;
   public headerName: string;
@@ -33,6 +33,13 @@ export class AddNewPropertyMapComponent implements OnInit {
     } else {
       return true
     }
+  }
+
+  public onSubmitNewProperty() {
+    this.jobManagamentFacade.handleAddNewPropertyDialog(false);
+
+    //Using static toast until API's are ready
+    this.isToastVisible.emit(true);
   }
 
 }
