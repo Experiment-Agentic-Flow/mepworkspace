@@ -29,6 +29,7 @@ import { QuantityCellTemplateComponent } from './components/assembly-details-gri
 import { AssembliesGuard } from './services/assemblies.guard';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
+import { AssembliesIndustryToolbarComponent } from './components/assemblies-industry-toolbar/assemblies-industry-toolbar.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -64,6 +65,7 @@ import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
     AssemblyPriceLaborGridComponent,
     ManageFolderComponent,
     QuantityCellTemplateComponent,
+    AssembliesIndustryToolbarComponent,
   ],
   providers: [
     {

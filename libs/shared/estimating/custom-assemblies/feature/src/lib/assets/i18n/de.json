@@ -94,6 +94,9 @@
     "invalidFolderName": "Sie haben einen ungültigen Namen eingegeben",
     "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich"
   },
+  "assembliesIndustryToolbar": {
+    "electrical": "Elektro"
+  },
   "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
   "deleteConfirmButtonText": "Löschen",
   "deleteCancelButtonText": "Abbrechen"
