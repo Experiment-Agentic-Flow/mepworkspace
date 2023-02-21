@@ -1,9 +1,7 @@
 using hcui_e2e.Pages.ItemLibrary;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using MEP.automation.project.Pages;
-using System.Threading;
 using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Helpers.ItemLibrary
@@ -16,12 +14,12 @@ namespace hcui_e2e.Helpers.ItemLibrary
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
-    public ItemLibraryHelper(WebDriverManager webDriverManager, ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage)
+    public ItemLibraryHelper(ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, WaitHelper waitHelper, WebDriverManager webDriverManager)
     {
       _itemLibraryPage = itemLibraryPage;
       _projectsPage = projectsPage;
-      _webDriverManager = webDriverManager;
-      _waitHelper = new WaitHelper(_webDriverManager);
+      _waitHelper = waitHelper;
+      _webDriverManager = webDriverManager;    
     }
 
     public void CreateFolder(string folderName)
