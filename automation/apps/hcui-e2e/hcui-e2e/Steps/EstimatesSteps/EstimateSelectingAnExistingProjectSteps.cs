@@ -5,6 +5,7 @@ using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using System;
 using TechTalk.SpecFlow;
+using Xunit.Sdk;
 
 namespace hcui_e2e.Features.Estimate
 {
@@ -39,6 +40,7 @@ namespace hcui_e2e.Features.Estimate
     {
       _projectHelper.CreateProject(projectName);
       _estimatesPage.IsEstimatesPageVisible();
+      _waitHelper.PowerNap("large");
       _projectsPage.ClickProjectsLink();
     }
 
