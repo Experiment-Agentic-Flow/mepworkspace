@@ -31,10 +31,10 @@
 
   & a {
     display:flex;
-    height: 19px;
-    color: $col_trimble_gray;
-    width: 100%;
     height: 100%;
+    align-items: center;
+    color: $col_trimble_gray;
+    width: 100vh;
   }
 }
 
