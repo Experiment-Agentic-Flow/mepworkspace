@@ -85,6 +85,11 @@
     "addNewProperty": "Add New Property",
     "cancel": "Cancel",
     "save": "Save",
-    "submit": "Submit"
+    "submit": "Submit",
+    "mapTo": "Map To",
+    "seperator": "Seperator",
+    "propertyValue": "Property Value(s)",
+    "addColumn": "Add Column",
+    "add": "Add"
   }
 }

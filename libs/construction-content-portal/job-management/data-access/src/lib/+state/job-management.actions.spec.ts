@@ -25,4 +25,10 @@ describe('Job Management Actions', () => {
     );
   });
 
+  it('should handle add new header obj', () => {
+    expect(JobManagementActions.addNewHeader.type).toEqual(
+      '[JobManagement Page] AddNewHeader'
+    );
+  });
+
 });
