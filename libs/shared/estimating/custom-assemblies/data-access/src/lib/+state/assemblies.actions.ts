@@ -153,3 +153,12 @@ export const clearInMemoryDatabaseFailure = createAction(
   '[Assemblies] Clear In Memory Database Failure',
   props<{ error: any }>()
 );
+
+export const loadAssemblies = createAction('[Assemblies] Load Assemblies', props<{ folderId: string }>());
+
+export const loadAssembliesSuccess = createAction(
+  '[Assemblies] Load Assemblies Success',
+  props<{ assemblies: Assembly[] }>()
+);
+
+export const loadAssembliesFailure = createAction('[Assemblies] Load Assemblies Failure', props<{ error: any }>());
