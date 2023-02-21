@@ -2,8 +2,7 @@
   "actionPanel": {
     "addSearchItem": "Add Item",
     "createNewItem": "Create new item",
-    "filterIconTooltip": "Filter Results",
-    "filterIconDisabledTooltip": "Filters are unavailable for category search results"
+    "filterIconTooltip": "Filter Results"
   },
   "defaultComponents": {
     "searchBar": {

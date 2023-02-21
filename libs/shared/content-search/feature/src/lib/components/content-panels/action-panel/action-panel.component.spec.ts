@@ -316,20 +316,6 @@ describe('ActionPanelComponent', () => {
       expect(filterIcon).not.toBeNull();
     });
 
-    it('should disable result filter icon if search term is empty', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.searchResults$ = of([{ id: '1' }]);
-      searchFacade.searchTerm$ = of('');
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { resultsFilteringSupported: true } });
-
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-
-      const filterIcon = fixture.debugElement.query(By.css('#filterSearch')).nativeElement as HTMLButtonElement;
-      expect(filterIcon.disabled).toBeTruthy();
-    });
-
     it('should highlight result filter icon if result filters are applied', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.searchResults$ = of([{ id: '1' }]);
