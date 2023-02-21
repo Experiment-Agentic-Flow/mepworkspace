@@ -26,7 +26,7 @@ describe('ProjectsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      declarations: [ProjectsComponent, MockComponent(ProjectsComponent), MockComponent(ManageProjectComponent)],
+      declarations: [ProjectsComponent, MockComponent(SharedProjectsComponent), MockComponent(ManageProjectComponent)],
       providers: [
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: Router, useFactory: () => router },
