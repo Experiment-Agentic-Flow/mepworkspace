@@ -1,6 +1,3 @@
-import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
-import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
-import { DxTemplateModule } from 'devextreme-angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -12,9 +9,8 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { JobConfigurationGridColumnDefinition } from './configuration/job-configuration-grid-column-definition';
 import { JobConfigurationGridConfig } from './configuration/job-configuration-grid-config';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-
 import { JobConfigurationGridComponent } from './job-configuration-grid.component';
-import { DxDataGridModule, DevExtremeModule } from 'devextreme-angular';
+import { of } from 'rxjs';
 
 describe('JobConfigurationGridComponent', () => {
   let component: JobConfigurationGridComponent;
@@ -31,7 +27,19 @@ describe('JobConfigurationGridComponent', () => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {}
+      handleJobConfigDialog: () => {},
+      handleAddNewHeaderDialog: () => {},
+      handleAddNewHeader: () => {},
+      addNewHeader$: of({
+        id: 123,
+        importedFileHeader: 'UPC',
+        sampleValue: '1223',
+        mappedTo: 'UPC',
+        businessRule: 'Rule 1',
+        notes: null,
+        mapStatus: 'User Created',
+        approvalStatus: false,
+      }),
     });
 
     const jobConfigGridColumnDefinitionStub = MockService(JobConfigurationGridColumnDefinition, {
@@ -40,32 +48,30 @@ describe('JobConfigurationGridComponent', () => {
       businessRule: { dataField: 'businessRule' },
       notes: { dataField: 'notes' },
       mapStatus: { dataField: 'mapStatus' },
-      approvalStatus: { dataField: 'approvalStatus' }
+      approvalStatus: { dataField: 'approvalStatus' },
     });
 
     const gridConfigFactoryStub = MockService(JobConfigurationGridConfig, {
       getGridOptions: () => mockGridOptions(),
     });
 
-    
     TestBed.configureTestingModule({
-      imports: [ 
-        RouterTestingModule, 
-        FormsModule, 
-        RouterTestingModule, 
-        ReactiveFormsModule, 
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
         HttpClientTestingModule,
-        TranslocoTestingModule
+        TranslocoTestingModule,
       ],
-      declarations: [ JobConfigurationGridComponent, MockComponent(MEPGridComponent) ],
-      providers: [ 
+      declarations: [JobConfigurationGridComponent, MockComponent(MEPGridComponent)],
+      providers: [
         { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
         { provide: JobConfigurationGridColumnDefinition, useFactory: () => jobConfigGridColumnDefinitionStub },
         { provide: JobConfigurationGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ]
-    })
-    .compileComponents();
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(JobConfigurationGridComponent);
     component = fixture.componentInstance;
@@ -97,5 +103,19 @@ describe('JobConfigurationGridComponent', () => {
       expect(mepGrid.gridOptions.scrolling!.showScrollbar).toEqual('onHover');
     });
 
+    it('should not display row lines', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.showRowLines).toBeFalsy();
+    });
+
+    it('should not display column lines', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.showColumnLines).toBeFalsy();
+    });
+
+    it('should set the sorting mode to single', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.sorting.mode).toEqual('single');
+    });
   });
 });

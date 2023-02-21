@@ -738,6 +738,27 @@ describe('EstimateComponent', () => {
     fixture.detectChanges();
   });
 
+  it('change view while selected wbs got deleted', () => {
+    let estimate = new Estimate('21', 'test 1');
+    const wbsType = new WbsType('1', '1', 'test', 'code');
+    const wbsHierarchy = new WbsHierarchy('1', '1', 'test', 'wbs_name');
+
+    wbsType.wbsHierarchyId = wbsHierarchy.id;
+    wbsType.wbsHierarchy = wbsHierarchy;
+    wbsHierarchy.wbsTypes = [wbsType];
+    estimate.wbsTypes.add(wbsType);
+
+    component.selectedEstimateViewId = 'wbs_name';
+    fixture.detectChanges();
+
+    const stub = TestBed.inject(SystemwbsesFacade);
+    component.estimate = estimate;
+    const spy = spyOnProperty(stub, 'deletedWbsType$', 'get').and.returnValue(of('1') as any);
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+    expect(component.selectedEstimateViewId).toBe(ViewInfoKeys.Takeoff);
+  });
+
   /*it('ngOnInit', () => {
   //   let estimate = new EstimateDto()
   //   const estimateFacade = TestBed.inject(EstimatesFacade);
@@ -1273,7 +1294,36 @@ describe('EstimateComponent', () => {
     component.viewState.selectionChangedSubject.next();
     component.viewState.selectedItemChangedSubject.next();
 
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+
     component.itemFieldChanged('id2', 'takeoffUnit', ChangeMethod.CellEdit);
+
+    expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(component.takeoffCalculatorEstimateItem);
+    expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', component.takeoffCalculatorEstimateItem);
+  });
+
+  it('should not emit estimate item to redux and multi window service if costItems field is changed', () => {
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+
+    component.itemFieldChanged('id-1', 'costItemsByCode', ChangeMethod.CellEdit);
+
+    expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
+    expect(component.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('should not emit estimate item to redux and multi window service if wbsItems field is changed', () => {
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+
+    component.itemFieldChanged('id-1', 'wbsItemsByCode', ChangeMethod.CellEdit);
+
+    expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
+    expect(component.sendMessage).not.toHaveBeenCalled();
   });
 
   describe('setupTakeoffCalculatorOnEstmateItem', () => {

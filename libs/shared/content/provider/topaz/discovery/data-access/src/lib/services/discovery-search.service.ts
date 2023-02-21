@@ -18,7 +18,7 @@ export class DiscoverySearchService {
   constructor(private config: DiscoveryDataAccessConfig, private httpClient: HttpClient) {}
 
   componentClassifications(classification: string, searchOptions: DiscoverySearchFilter) {
-    const url = `${this.config.topazDiscoveryURI}/productClassifications?classifyBy=${classification}`;
+    const url = `${this.config.topazDiscoveryURI}/discovery/v3/productClassifications?classifyBy=${classification}`;
     return this.httpClient.post<ClassificationsResponse>(url, searchOptions);
   }
 
@@ -28,7 +28,7 @@ export class DiscoverySearchService {
     searchOptions: DiscoverySearchFilter
   ): Observable<SearchResponse<DiscoveryItemResponse>> {
     pageSize = pageSize > 100 ? 100 : pageSize;
-    const url = `${this.config.topazDiscoveryURI}/componentSearches?pageNumber=${pageNumber}&pageSize=${pageSize}`;
+    const url = `${this.config.topazDiscoveryURI}/discovery/v3/componentSearches?pageNumber=${pageNumber}&pageSize=${pageSize}`;
     return this.httpClient.post<SearchResponse<DiscoveryItemResponse>>(url, searchOptions);
   }
 
@@ -36,17 +36,17 @@ export class DiscoverySearchService {
     fields: Array<string>,
     searchOptions: DiscoverySearchFilter
   ): Observable<DiscoveryResultFilterResponse> {
-    const url = `${this.config.topazDiscoveryURI}/componentFilters?fields=${fields}`;
+    const url = `${this.config.topazDiscoveryURI}/discovery/v3/componentFilters?fields=${fields}`;
     return this.httpClient.post<DiscoveryResultFilterResponse>(url, searchOptions);
   }
 
   getItemDetails(itemId: string): Observable<DiscoveryItemResponse> {
-    return this.httpClient.get<DiscoveryItemResponse>(`${this.config.topazDiscoveryURI}/Components/${itemId}`);
+    return this.httpClient.get<DiscoveryItemResponse>(`${this.config.topazDiscoveryURI}/discovery/v3/Components/${itemId}`);
   }
 
   getMultipleItemsDetails(itemIds: string[]) {
     return this.httpClient
-      .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/Components`, { ComponentIds: itemIds })
+      .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/discovery/v3/Components`, { ComponentIds: itemIds })
       .pipe(map((multiItemResponse) => multiItemResponse.items));
   }
 

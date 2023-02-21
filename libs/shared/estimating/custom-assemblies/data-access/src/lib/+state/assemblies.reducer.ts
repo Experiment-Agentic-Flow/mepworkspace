@@ -24,6 +24,8 @@ export interface AssembliesState {
   isCreatorInitialized: boolean;
   isRootFoldersLoaded: boolean;
   expandedFoldersKeys: string[];
+  assemblies: Assembly[];
+  assembliesLoaded: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -43,6 +45,8 @@ export const initialState: AssembliesState = {
   isCreatorInitialized: false,
   isRootFoldersLoaded: false,
   expandedFoldersKeys: [],
+  assemblies: [],
+  assembliesLoaded: false,
 };
 
 function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
@@ -316,12 +320,26 @@ const assembliesReducer = createReducer(
     const oldExpandedFoldersKeys = [...state.expandedFoldersKeys];
     oldExpandedFoldersKeys.splice(index, 1);
     updateExpandedFoldersKeys(action.folderKey, state.folders, oldExpandedFoldersKeys);
-    
+
     return {
       ...state,
       expandedFoldersKeys: oldExpandedFoldersKeys,
     };
-  })
+  }),
+  on(AssembliesActions.loadAssemblies, (state, action) => ({
+    ...state,
+    assembliesLoaded: false,
+  })),
+  on(AssembliesActions.loadAssembliesSuccess, (state, action) => ({
+    ...state,
+    assemblies: action.assemblies,
+    assembliesLoaded: true,
+  })),
+  on(AssembliesActions.loadAssembliesFailure, (state, action) => ({
+    ...state,
+    assemblies: [],
+    error: action.error,
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

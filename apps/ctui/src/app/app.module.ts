@@ -158,7 +158,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     {
       provide: AssetManagerConfig,
       useFactory: () =>
-        new AssetManager(env.environment.assetURI, env.environment.topazURI.replace('/consumer/v3', '')),
+        new AssetManager(env.environment.assetURI, env.environment.topazDiscoveryURI),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },

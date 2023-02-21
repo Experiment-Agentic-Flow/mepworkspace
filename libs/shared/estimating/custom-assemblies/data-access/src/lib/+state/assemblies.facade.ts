@@ -30,6 +30,8 @@ export class AssembliesFacade {
   isAssemblyMovedSuccessfully$ = this.store.select(assembliesQuery.getIsAssemblyMoved);
   isCreatorInitialized$ = this.store.select(assembliesQuery.getIsCreatorInitialized);
   expandedFoldersKeys$ = this.store.select(assembliesQuery.getExpandedFoldersKeys);
+  assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
+  assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
@@ -117,6 +119,10 @@ export class AssembliesFacade {
 
   clearInMemoryDatabase() {
     this.store.dispatch(AssembliesActions.clearInMemoryDatabase());
+  }
+
+  loadAssemblies(folderId: string) {
+    this.store.dispatch(AssembliesActions.loadAssemblies({ folderId }));
   }
 
   getRootFolders() {

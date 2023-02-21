@@ -1,6 +1,6 @@
 [
   {
-    "ID": 1,
+    "id": 1,
     "importedFileHeader": "U.P.C",
     "sampleValue": "44624619834",
     "mappedTo": null,
@@ -10,7 +10,7 @@
     "approvalStatus": true
   },
   {
-    "ID": 2,
+    "id": 2,
     "importedFileHeader": "GTIN",
     "sampleValue": "00724619834",
     "mappedTo": null,
@@ -20,7 +20,7 @@
     "approvalStatus": false
   },
   {
-    "ID": 3,
+    "id": 3,
     "importedFileHeader": "Price Field",
     "sampleValue": "$98.45, $46.54",
     "mappedTo": null,
@@ -30,7 +30,7 @@
     "approvalStatus": false
   },
   {
-    "ID": 4,
+    "id": 4,
     "importedFileHeader": "Field Example",
     "sampleValue": "Example..",
     "mappedTo": null,
@@ -40,17 +40,17 @@
     "approvalStatus": true
   },
   {
-    "ID": 5,
+    "id": 5,
     "importedFileHeader": "Inner Quality",
     "sampleValue": "2017-21, 460.198",
     "mappedTo": null,
     "businessRule": null,
     "notes": null,
-    "mapStatus": "User Created",
+    "mapStatus": "User Input",
     "approvalStatus": false
   },
   {
-    "ID": 6,
+    "id": 6,
     "importedFileHeader": "U.P.C",
     "sampleValue": "44624619834",
     "mappedTo": null,
@@ -60,7 +60,7 @@
     "approvalStatus": true
   },
   {
-    "ID": 7,
+    "id": 7,
     "importedFileHeader": "GTIN",
     "sampleValue": "00724619834",
     "mappedTo": null,
@@ -70,7 +70,7 @@
     "approvalStatus": false
   },
   {
-    "ID": 8,
+    "id": 8,
     "importedFileHeader": "Price Field",
     "sampleValue": "$98.45, $46.54",
     "mappedTo": null,
@@ -80,7 +80,7 @@
     "approvalStatus": false
   },
   {
-    "ID": 9,
+    "id": 9,
     "importedFileHeader": "Field Example",
     "sampleValue": "Example..",
     "mappedTo": null,
@@ -90,13 +90,13 @@
     "approvalStatus": true
   },
   {
-    "ID": 10,
+    "id": 10,
     "importedFileHeader": "Inner Quality",
     "sampleValue": "2017-21, 460.198",
     "mappedTo": null,
     "businessRule": null,
     "notes": null,
-    "mapStatus": "User Created",
-    "approvalStatus": false
+    "mapStatus": "User Input",
+    "approvalStatus": true
   }
 ]
