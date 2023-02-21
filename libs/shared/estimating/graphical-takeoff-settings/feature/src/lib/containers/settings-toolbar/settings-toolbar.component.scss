@@ -1,0 +1,52 @@
+@import 'trimbleThemes/hcui/core/colors.scss';
+@import 'trimbleThemes/hcui/core/font.scss';
+
+.navigation-bar {
+  border-right: 1px solid $col_gray_4;
+  width: 200px;
+  height: 100%;
+  background-color: $col_white;
+}
+
+.nav-list {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-submenu {
+  font-weight: bold;
+  padding: 17px;
+  font-size: 15px;
+  border-bottom: 1px solid $col_gray_4;
+}
+
+.nav-link {
+  height: 50px;
+  color: $col_white;
+  font-family: $primary-font;
+  font-size: 15px;
+  line-height: 21px;
+  width: 100%;
+
+  & a {
+    display:flex;
+    height: 19px;
+    color: $col_trimble_gray;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.nav-link:hover {
+  background-color: $col_blue_pale_2;
+  color: $col_blue_dark;
+  font-weight: bold;
+  cursor: pointer;
+
+  & a {
+    text-decoration: none;
+    font-weight: bold;
+    color: $col_blue_dark;
+  }
+}

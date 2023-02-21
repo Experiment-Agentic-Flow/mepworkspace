@@ -29,6 +29,7 @@ import { PerformanceSettingsComponent } from './components/performance-settings/
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
 import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
+import { SettingsToolbarComponent } from './containers/settings-toolbar/settings-toolbar.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 export const graphicalTakeoffSettingsRoute: Route[] = [
@@ -67,6 +68,7 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
   declarations: [
     SettingsManagementComponent,
     CanvasSettingsComponent,
+    SettingsToolbarComponent,
     PolarSettingsComponent,
     SymbolPointsManagementComponent,
     DefaultMeasurementUnitsComponent,

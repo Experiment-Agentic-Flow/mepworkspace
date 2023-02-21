@@ -1,0 +1,18 @@
+<div class="navigation-bar" *transloco="let t; read: 'settings'">
+  <div *ngFor="let section of toolbarData">
+    <p class="nav-submenu">{{ t(section.name) }}</p>
+    <ul class="nav-list">
+      <!-- add lang attr and custom identifier class so we can adjust height when hovered in other langs (fr) -->
+      <li class="nav-link" *ngFor="let link of section.links">
+        <a
+          [routerLinkActiveOptions]="{ exact: true }"
+          routerLinkActive="active"
+          (click)="selectLink(link.name)"
+          id="{{ link.name }}"
+        >
+          {{ t(link.name) }}
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>
