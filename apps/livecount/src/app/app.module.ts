@@ -158,6 +158,11 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
+import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
+import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
+import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { projectsConfig } from './module-configs/projects.config';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent, NothingComponent],
@@ -209,6 +214,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
     NgxResizeObserverModule,
+    LivecountProjectsFeatureModule,
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,
@@ -280,6 +286,10 @@ import { SetJobComponent } from './set-job/set-job.component';
       useValue: estimatesConfig,
     },
     {
+      provide: ProjectsConfig,
+      useValue: projectsConfig,
+    },
+    {
       provide: HcuiEstimatesConfig,
       useValue: estimatesConfig as HcuiEstimatesConfig,
     },
@@ -298,6 +308,10 @@ import { SetJobComponent } from './set-job/set-job.component';
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
+    },
+    {
+      provide: ProjectSharedFeatureStateServiceInterface,
+      useExisting: ProjectsSharedFeatureStateService,
     },
   ],
   bootstrap: [AppComponent],
