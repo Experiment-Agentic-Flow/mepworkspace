@@ -44,13 +44,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
-    it('getSelected() should return the selected Entity', () => {
-      const result = SharedGraphicalTakeoffSelectors.getSelected(state) as SharedGraphicalTakeoffEntity;
-      const selId = getSharedGraphicalTakeoffId(result);
-
-      expect(selId).toBe('PRODUCT-BBB');
-    });
-
     it('getSharedGraphicalTakeoffLoaded() should return the current "loaded" status', () => {
       const result = SharedGraphicalTakeoffSelectors.getSharedGraphicalTakeoffLoaded(state);
 

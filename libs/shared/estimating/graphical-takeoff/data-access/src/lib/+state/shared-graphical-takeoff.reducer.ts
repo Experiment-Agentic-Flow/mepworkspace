@@ -30,11 +30,11 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
 
 const reducer = createReducer(
   initialSharedGraphicalTakeoffState,
-  on(SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff, (state) => ({ ...state, loaded: false, error: null })),
+  // on(SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff, (state) => ({ ...state, loaded: false, error: null })),
   on(SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffSuccess, (state, { sharedGraphicalTakeoff }) =>
     sharedGraphicalTakeoffAdapter.setAll(sharedGraphicalTakeoff, { ...state, loaded: true })
   ),
-  on(SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffFailure, (state, { error }) => ({ ...state, error }))
+  // on(SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffFailure, (state, { error }) => ({ ...state, error }))
 );
 
 export function sharedGraphicalTakeoffReducer(state: SharedGraphicalTakeoffState | undefined, action: Action) {

@@ -28,10 +28,10 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
           // Your custom service 'load' logic goes here. For now just return a success action...
           return SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffSuccess({ sharedGraphicalTakeoff: [] });
         },
-        onError: (action, error) => {
-          console.error('Error', error);
-          return SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffFailure({ error });
-        },
+        // onError: (action, error) => {
+        //   console.error('Error', error);
+        //   return SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffFailure({ error });
+        // },
       })
     )
   );

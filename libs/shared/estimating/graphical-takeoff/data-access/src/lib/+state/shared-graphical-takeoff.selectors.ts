@@ -10,7 +10,7 @@ export const getSharedGraphicalTakeoffState = createFeatureSelector<SharedGraphi
   SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY
 );
 
-const { selectAll, selectEntities } = sharedGraphicalTakeoffAdapter.getSelectors();
+const { selectAll } = sharedGraphicalTakeoffAdapter.getSelectors();
 
 /** @deprecated generated code //TODO: replace or remove */
 export const getSharedGraphicalTakeoffLoaded = createSelector(
@@ -28,21 +28,4 @@ export const getSharedGraphicalTakeoffError = createSelector(
 export const getAllSharedGraphicalTakeoff = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => selectAll(state)
-);
-
-/** @deprecated generated code //TODO: replace or remove */
-export const getSharedGraphicalTakeoffEntities = createSelector(
-  getSharedGraphicalTakeoffState,
-  (state: SharedGraphicalTakeoffState) => selectEntities(state)
-);
-
-/** @deprecated generated code //TODO: replace or remove */
-export const getSelectedId = createSelector(
-  getSharedGraphicalTakeoffState,
-  (state: SharedGraphicalTakeoffState) => state.selectedId
-);
-
-/** @deprecated generated code //TODO: replace or remove */
-export const getSelected = createSelector(getSharedGraphicalTakeoffEntities, getSelectedId, (entities, selectedId) =>
-  selectedId ? entities[selectedId] : undefined
 );
