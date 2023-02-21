@@ -1,4 +1,7 @@
 import { Component } from '@angular/core';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
+import { MappedToModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import mappedToMock from './../../../assets/json/mappedToHeaders.json'
 @Component({
   selector: 'mep-mapped-to-cell-template',
   template: `
@@ -12,6 +15,7 @@ import { Component } from '@angular/core';
             class="mapped-to-dropdown"
             [items]="mappedTo"
             [multiple]="false"
+            bindLabel="name"
             [clearable]="false"
             [searchable]="true"
             [appendTo]="'body'"
@@ -20,7 +24,7 @@ import { Component } from '@angular/core';
             (mousewheel)="mousewheel($event)"
             >
             <ng-template ng-footer-tmp>
-              <button id="btnCreateNewProjectOption" class="t-button ghost-button">
+              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen()">
                 <i class="ticons ticons-add small-icon"></i>
                 <span>{{t('addNewProperty')}}</span>
               </button>
@@ -33,11 +37,17 @@ import { Component } from '@angular/core';
 export class MappedToCellTemplateComponent {
 
   readonly translationBaseSelector = 'jobManagement.jobConfiguration';
-  public mappedTo = ["Header 1", "Header 2", "Header 3", "Derived Header", "Derived Value", "Derived UOM"]
+  public mappedTo: MappedToModel[];
 
-  constructor() {}
+  constructor(private jobManagamentFacade: JobManagementFacade) {
+    this.mappedTo = mappedToMock;
+  }
 
   public mousewheel(event: any) {
     event.stopPropagation();
+  }
+
+  public onAddNewPropertyDialogOpen() {
+    this.jobManagamentFacade.handleAddNewPropertyDialog(true);
   }
 }
