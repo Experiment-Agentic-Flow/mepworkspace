@@ -17,7 +17,8 @@ describe('JobManagementSummaryGridComponent', () => {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
-      handleAddNewHeaderDialog: () => {}
+      handleAddNewHeaderDialog: () => {},
+      handleAddNewHeader: () => {}
     });
 
     TestBed.configureTestingModule({
