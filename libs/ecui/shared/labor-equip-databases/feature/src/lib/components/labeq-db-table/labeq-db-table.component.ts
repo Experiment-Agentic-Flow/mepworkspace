@@ -15,6 +15,7 @@ import { FieldPath, FieldUtils, FocusHelper, TranslationLanguageChanged } from "
 import { LabEqDbTableDefinition, TableType } from '../../models/tables'
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { UserAppSettingManager, UserAppSettingsLabEqDb, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
+import { LabEqService } from "../../utils/labeq-service";
 
 @Component({
   selector: 'twineworkspace-labor-equipment-dbs-table',
@@ -48,10 +49,12 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   disableCreateButton = false;
   private translationLanguageChanged: TranslationLanguageChanged;
   public tableDivObserver: { disconnect: () => void, observe: (HTMLElement) => void };
+  rateTablesName = "Rate Tables";
 
   constructor(
     private readonly _snackbarService: SnackbarService,
     private userAppSettingManager: UserAppSettingManager,
+    private labeqService: LabEqService,
     private translation: TranslocoService
   ) {
 
@@ -220,7 +223,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     }
   }
 
-  createLabEqItemRow(duplicateFromRow?: LabEqItemRow): LabEqItemRow {
+  createLabEqItemRow(event?: string, duplicateFromRow?: LabEqItemRow): LabEqItemRow {
     const isNewItem = this.table.items.find(i => i.isNewItem)
     if (!duplicateFromRow && isNewItem) return;
 
@@ -240,8 +243,8 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
     if (duplicateFromRow)
       this.copyFromItemRow(newLabEqItemRow, duplicateFromRow);
-    else {
-     this.onTextEditChanged( { row: newLabEqItemRow, fieldName: "name", newValue: this.generateRateTablesName() });
+    else if(event === this.rateTablesName){
+     this.onTextEditChanged( { row: newLabEqItemRow, fieldName: "name", newValue: this.generateRateTableEntryName() });
     }
     
     table.items = [...table.items, newLabEqItemRow];
@@ -263,7 +266,10 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
     if (!duplicateFromRow) {
       this.disableCreateButton = true;
-      this.editLabEqItemRow(newLabEqItemRow);
+      if(event === this.rateTablesName){
+        this.editLabEqItemRow(newLabEqItemRow);
+        this.labeqService.createRateTableSelected(true);
+      }
     }
 
     return newLabEqItemRow;
@@ -372,7 +378,8 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   duplicateLabEqItemRow(rowToDuplicate: LabEqItemRow) {
-    this.createLabEqItemRow(rowToDuplicate);
+    this.createLabEqItemRow("",rowToDuplicate);
+    this.labeqService.createRateTableSelected(false);
   }
 
   deleteLabEqItemRow(row: LabEqItemRow) {
@@ -491,7 +498,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     }
   }
 
-  generateRateTablesName(): string {
+  generateRateTableEntryName(): string {
     let temp: string;
     for (let i = 1; ; i++) {
       temp = `${this.untitled} ${i}`;

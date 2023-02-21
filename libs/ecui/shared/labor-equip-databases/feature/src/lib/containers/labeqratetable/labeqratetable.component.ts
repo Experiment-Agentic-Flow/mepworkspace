@@ -112,6 +112,7 @@ import {
   TradePieceListCheckBoxChange
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { runInThisContext } from "vm";
+import { LabEqService } from '../../utils/labeq-service';
 //import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
 //import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 
@@ -317,7 +318,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     private licenseFacade: LicenseFacade,
     public readonly clipboard: SpreadsheetClipboard,
     private commandRouter: CommandRouter,
-    private userAppSettingManager: UserAppSettingManager,        
+    private userAppSettingManager: UserAppSettingManager,
+    private labeqService: LabEqService     
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -822,8 +824,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
     }
-    this.selectPanelTooblarItem(PtbItemNames.Info);
-    this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
+
+    this.labeqService.isCreateRateTableClicked$.pipe(takeUntil(this.unsubscribe)).subscribe((isCreate) => {
+      if(isCreate){
+        this.selectPanelTooblarItem(PtbItemNames.Info);
+        this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
+      }
+    });
+    
   }
 
   ngAfterViewChecked() {
