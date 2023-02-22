@@ -42,7 +42,7 @@ export class ShellComponent implements OnInit, OnDestroy {
     console.log('ShellComponent: ', 'receiving notification on selectedShopId: ', shopId); //TODO remove
       if (shopId) {
         this.isSpinnerVisible = false;
-      }
+      } // TODO - how to handle if this doesn't work out?
     });
 
     console.log('ShellComponent: ', 'ngOnInit end'); //TODO remove
