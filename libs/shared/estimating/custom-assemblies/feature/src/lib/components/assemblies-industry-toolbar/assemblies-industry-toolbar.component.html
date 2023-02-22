@@ -6,17 +6,11 @@
       *ngIf="showElectricalAssemblies"
       id="electricalAssembliesBtn"
     ></dxi-item>
-    <dxi-item
-      [template]="'mechanicalAssembliesTemplate'"
-      location="before"
-      *ngIf="showMechanicalAssemblies"
-      id="mechanicalAssembliesBtn"
-    ></dxi-item>
 
     <div *dxTemplate="let data of 'electricalAssembliesTemplate'">
       <a
         id="electricalAssemblies"
-        class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button"
+        class="btn btn-light trimble-icon-anchor toolbar-button"
         [class.active]="activeAssemblyTab === discriminatorIndustries.Electrical"
         (click)="onToolbarItemClick(discriminatorIndustries.Electrical)"
       >
