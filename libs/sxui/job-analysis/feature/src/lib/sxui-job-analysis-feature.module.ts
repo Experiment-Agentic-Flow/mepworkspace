@@ -4,6 +4,9 @@ import { PriceRequestListGridComponent } from './components/price-request-list-g
 import { Route, RouterModule } from '@angular/router';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { DistributorPriceAltCellTemplateComponent } from './components/price-request-list-grid/templates/distributor-price-alt-cell-template.component';
+import { DistributorPriceItemCellTemplateComponent } from './components/price-request-list-grid/templates/distributor-price-item-cell-template.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
@@ -15,9 +18,14 @@ export const JobAnalysisFeatureRoute: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
-    RouterModule.forChild(JobAnalysisFeatureRoute)
+    RouterModule.forChild(JobAnalysisFeatureRoute),
+    SharedUserInterfaceMepGridModule
   ],
-  declarations:[PriceRequestListGridComponent],
+  declarations:[
+    PriceRequestListGridComponent,
+    DistributorPriceItemCellTemplateComponent,
+    DistributorPriceAltCellTemplateComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
