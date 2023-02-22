@@ -1,37 +1,29 @@
 @import 'theme.scss';
 
 .assemblies-industry-toolbar-container {
-  height: 36px;
+  height: 40px;
   background: $col_gray_half;
   border: 1px solid $col_gray_2;
 
   .dx-toolbar {
     background: $col_gray_half;
-    ::ng-deep.dx-toolbar-items-container {
-      height: 34px;
+    ::ng-deep .dx-toolbar-items-container {
+      height: 38px;
     }
   }
 
   .dx-toolbar-item-content {
     a {
-      vertical-align: middle;
       width: fit-content;
-      padding: 10px 8px 4px 8px;
-      height: 36px;
+      padding: 11px 8px 8px 8px;
+      line-height: 21px;
+      height: 38px;
+      background: inherit;
     }
   }
 
-  .dx-toolbar-after,
-  .dx-toolbar-before {
-    left: none !important;
-  }
-
-  .dx-toolbar-after {
-    right: none !important;
-  }
-
   .toolbar-tab-text {
-    margin-left: 5px;
+    margin-left: 4px;
     font-size: 14px;
   }
 
@@ -46,7 +38,6 @@
 
   .toolbar-button {
     cursor: pointer;
-    margin-bottom: -1px;
     background-color: inherit;
     border-bottom: transparent 2px solid;
     border-radius: 0;
