@@ -6,10 +6,14 @@ const getHvacSpecificationsState = createFeatureSelector<HvacSpecificationsState
 
 const getSelectedShopId = createSelector(
   getHvacSpecificationsState,
-  (state: HvacSpecificationsState) => state.selectedShopId
+  (state: HvacSpecificationsState) => {
+    console.log('getSelectedShopId selector: ', 'getSelectedShopId'); //TODO remove
+
+    return state.selectedShopId;
+  }
 );
 
-const getShops = createSelector(
+const getShops = createSelector( //TODO to be removed when shops are not needed for debugging
   getHvacSpecificationsState,
   (state: HvacSpecificationsState) => state.shops
 );

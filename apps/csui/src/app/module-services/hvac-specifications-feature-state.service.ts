@@ -17,6 +17,8 @@ export class HvacSpecificationsFeatureStateService extends StateService {
   ) {
     super();
 
+    console.log('HvacSpecificationsFeatureStateService: ', 'Before customer assignment'); //TODO remove
+
     this.customer$ = this.customerFacade.customer$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
   }

@@ -34,7 +34,7 @@ describe('HvacSpecificationsFacade', () => {
 
   it('should return the selected shop id', () => {
     const mockStore = TestBed.inject(Store);
-    const selectedShopId = "DummyShopId";
+    const selectedShopId = 'DummyShopId';
     spyOn(mockStore, 'select').and.callFake(selector => {
       if (selector === hvacSpecificationsQuery.getSelectedShopId) {
         return of(selectedShopId);
@@ -52,8 +52,8 @@ describe('HvacSpecificationsFacade', () => {
   it('should return the shops', () => { //TODO to remove
     const mockStore = TestBed.inject(Store);
     const shops: Shop[] = [
-      { "shopId": "shop1Id", "name": "Shop 1" },
-      { "shopId": "shop2Id", "name": "Shop 2" },
+      { 'shopId': 'shop1Id', 'name': 'Shop 1' },
+      { 'shopId': 'shop2Id', 'name': 'Shop 2' },
     ];
 
     spyOn(mockStore, 'select').and.callFake(selector => {

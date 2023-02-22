@@ -33,8 +33,8 @@ describe('HvacShopDataService', () => {
     // });
 
     // const shops: Shop[] = [
-    //   { "shopId": "shop1Id", "name": "Shop 1" },
-    //   { "shopId": "shop2Id", "name": "Shop 2" },
+    //   { 'shopId': 'shop1Id', 'name': 'Shop 1' },
+    //   { 'shopId': 'shop2Id', 'name': 'Shop 2' },
     // ];
     // req.flush(shops);
 
@@ -54,7 +54,7 @@ describe('HvacShopDataService', () => {
     // const emissions = [];
 
     // const shopCreateRequest: ShopCreateRequest = {
-    //   "name" : "NewShopName"
+    //   'name' : 'NewShopName'
     // };
 
     // service.createShop(shopCreateRequest).subscribe((e) => emissions.push(e));

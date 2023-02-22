@@ -3,9 +3,10 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { Shop, ShopCreateRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
+import { from } from 'rxjs';
+import { delay, skip } from 'rxjs/internal/operators';
+import { concatMap } from 'rxjs/internal/operators';
 //import { LogsFacade } from '@hcworkspace/shared/legacy/logger'; // TODO - add later, see feature flags
-
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 @Injectable({ providedIn: 'root' })
 export class HvacShopDataService {
@@ -16,21 +17,40 @@ export class HvacShopDataService {
 
   getAllShops(): Observable<Shop[]> {
     //return this.httpClient.get<Shop[]>(this.config.hvacShopDataURI + '/shops'); //TODO
-    console.log("Before sleep getAllShops");
-    sleep(500);
-    console.log("After sleep getAllShops");
+    console.log('HvacShopDataService: ', 'getAllShops start');
+    
     let availableShops: Shop[] = [
-        { "shopId": "shop1Id", "name": "Shop 1" },
-        { "shopId": "shop2Id", "name": "Shop 2" },
+      { 'shopId': 'shop1Id', 'name': 'Shop 1' },
+      { 'shopId': 'shop2Id', 'name': 'Shop 2' },
     ];
-    return of(availableShops);
+
+    const myArray : Shop[][] = [
+      availableShops, availableShops
+    ];
+    
+    return from(myArray).pipe(
+      skip(1),
+      concatMap( item => {
+        console.log("Getting shops; before delay");
+        return of(item).pipe(delay(5000))
+      })
+    );
   }
 
   createShop(shopCreateRequest: ShopCreateRequest): Observable<string> {
     //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest); //TODO
-    console.log("Before sleep createShop");
-    sleep(500);
-    console.log("After sleep createShop");
-    return of("shop3Id");
+    console.log('HvacShopDataService: ', 'createShop start');
+    
+    const myArray : string[] = [
+      'shop3Id', 'shop4Id'
+    ];
+
+    return from(myArray).pipe(
+      skip(1),
+      concatMap( item => {
+        console.log("Creating shop; before delay");
+        return of(item).pipe(delay(5000))
+      })
+    );
   }
 }

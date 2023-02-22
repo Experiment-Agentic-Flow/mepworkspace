@@ -22,7 +22,9 @@ export class AppComponent implements OnInit, OnDestroy {
     private aptrinsicService: AptrinsicService,
     private translocoService: TranslocoService,
     private navigationFacade: NavigationFacade,    
-  ) {}
+  ) {
+    console.log('AppComponent: ', 'constructor'); //TODO remove
+  }
 
   ngOnInit(): void {
     this.mepAuthenticateFacade.sessionToken$
@@ -37,6 +39,7 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
+    console.log('AppComponent: ', 'ngOnInit before initLogRocket'); //TODO remove
     this.logRocketService.initLogRocket();
 
     this.translocoService.events$
