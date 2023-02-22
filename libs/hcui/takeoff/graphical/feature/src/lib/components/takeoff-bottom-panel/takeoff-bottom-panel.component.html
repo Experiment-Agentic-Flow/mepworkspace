@@ -26,6 +26,8 @@
     <div id="hvacTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.HVAC">
       <mep-hvac-takeoff [panelHeight]="'100%'" [panelTopPosition]="sliderPanelTopPosition"></mep-hvac-takeoff>
     </div>
+
+    <!--!MW! TODO: Account for new featureDevRefactorAssbmylTakeoff$ FF -->
     <div id="assembliesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Assemblies">
       <mep-assemblies-takeoff
         [alwaysShowClearButtonOnQuantity]="true"
