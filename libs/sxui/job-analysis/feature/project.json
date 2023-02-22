@@ -7,10 +7,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/sxui/job-analysis/feature/**/*.ts",
-          "libs/sxui/job-analysis/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/sxui/job-analysis/feature/**/*.ts", "libs/sxui/job-analysis/feature/**/*.html"]
       }
     },
     "test": {
