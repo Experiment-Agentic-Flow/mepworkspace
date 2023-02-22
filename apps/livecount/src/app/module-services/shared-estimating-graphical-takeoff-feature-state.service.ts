@@ -36,9 +36,13 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
+  enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_DetachedWindowSelect || environment.features.detachedWindowSelect)
+  );
   featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AnnotationProperties || environment.features.annotationProperties)
   );
+  featureFlagData$ = this.licenseFacade.featureFlagData$;
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   loadAllScales = () => this.drawingsFacade.loadAllScales();
@@ -58,6 +62,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
+  selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
   updateCounts = (drawingUrl: string, counts: Count[]) => this.autocountFacade.updateCounts(drawingUrl, counts);
   updateCurrentAdderOrElevationValue = (currentAdderOrElevationValue?: number) =>

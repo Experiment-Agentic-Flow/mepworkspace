@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
-import { DrawingViewerStore } from './containers/drawing-viewer/store/drawing-viewer.component.store';
-import { SharedAnnotationsFeatureModule } from './shared-annotations-feature.module';
+import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
+import { DrawingViewerComponent } from './containers/detached-graphical-takeoff/drawing-viewer.component';
+import { DrawingViewerStore } from './containers/detached-graphical-takeoff/store/drawing-viewer.component.store';
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingViewerComponent }];
 
 @NgModule({

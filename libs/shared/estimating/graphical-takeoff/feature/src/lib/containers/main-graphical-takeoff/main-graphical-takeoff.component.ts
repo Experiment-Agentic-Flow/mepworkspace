@@ -26,7 +26,6 @@ import {
   CanvasToolbarComponent,
   CreateWorkspacePopupComponent,
   DataHandlerOptions,
-  DrawingViewToolbarComponent,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
@@ -72,6 +71,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
 
