@@ -947,6 +947,16 @@ describe('BomGridComponent', () => {
       expect(disabled).toEqual(false);
     });
 
+    it('should not enable order button if selected row has null supplierId', () => {
+      let disabled: boolean;
+      orderButtonToolbarItem.disableItem$.subscribe((result) => (disabled = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, supplierId: null , supplierName: 'supplier-name-1' }],
+      } as any);
+
+      expect(disabled).toEqual(true);
+    });
+
     it('should show disable tooltip text from translocoService if no row selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
