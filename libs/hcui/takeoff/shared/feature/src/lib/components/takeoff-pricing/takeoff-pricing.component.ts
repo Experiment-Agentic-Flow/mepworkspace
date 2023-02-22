@@ -63,9 +63,6 @@ export class TakeoffPricingComponent implements OnInit {
       editing: createEditingOptions({
         mode: 'cell',
       }),
-      // !! Should not be static like this. Need to fix css
-      width: '100%',
-      height: '60px',
     });
 
     this.takeoffPricingFacade.takeoffPricing$.subscribe((pricing) => {
