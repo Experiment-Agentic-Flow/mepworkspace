@@ -21,6 +21,10 @@ export class TakeoffBottomPanelComponent {
       .pipe(take(1))
       .subscribe((featureDevRefactorTakeoff) => (this.featureDevRefactorTakeoff = featureDevRefactorTakeoff));
 
+    stateService.featureDevRefactorAssemblyTakeoff$
+      .pipe(take(1))
+      .subscribe((featureDevRefactorAssemblyTakeoff) => (this.featureDevRefactorAssemblyTakeoff = featureDevRefactorAssemblyTakeoff));
+
     stateService.selectedDrawing$.pipe(take(1)).subscribe((selectedDrawing) => {
       this.sliderPanelTopPosition = selectedDrawing ? '102px' : '39px';
     });
@@ -52,6 +56,7 @@ export class TakeoffBottomPanelComponent {
 
   sliderPanelTopPosition = '39px';
   featureDevRefactorTakeoff = false;
+  featureDevRefactorAssemblyTakeoff = false;
 
   closePanel() {
     this.isPanelOpen = false;

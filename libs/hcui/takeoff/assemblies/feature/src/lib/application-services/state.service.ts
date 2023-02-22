@@ -1,7 +1,6 @@
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Observable } from 'rxjs';
-import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-
 
 export abstract class TakeoffAssembliesStateService {
-  abstract assembliesContentProviders$: Observable<ContentProvider[]>;
+  abstract searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 }
