@@ -1,3 +1,32 @@
-<div id="price-request-list-container" class="mep-grid mep-grid-list">
-  <mep-grid id="price-request-list-grid" [gridOptions]="gridOptions"></mep-grid>
+<div *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'" class="price-request-outer-wrapper">
+  <div class="fx-layout-row header-row">
+    <div class="fx-flex-50 fx-layout-align-start">
+      <div class="list-count">{{ priceRequestList.length }} {{ t(getTranslation(priceRequestList.length)) }}</div>
+    </div>
+    <div class="fx-flex-50 fx-layout-align-end margin-right-24">
+      <dx-button
+        class="export-btn"
+        stylingMode="outlined"
+        type="default"
+        text="{{ t('export') }}"
+        icon="/assets/images/export.svg"
+        height="32px"
+      >
+      </dx-button>
+
+      <dx-button
+        class="import-btn"
+        stylingMode="outlined"
+        type="default"
+        text="{{ t('import') }}"
+        icon="/assets/images/import.svg"
+        height="32px"
+      >
+      </dx-button>
+    </div>
+  </div>
+
+  <div id="priceRequestListContainer" class="mep-grid mep-grid-list">
+    <mep-grid id="priceRequestListGrid" [gridOptions]="gridOptions"></mep-grid>
+  </div>
 </div>

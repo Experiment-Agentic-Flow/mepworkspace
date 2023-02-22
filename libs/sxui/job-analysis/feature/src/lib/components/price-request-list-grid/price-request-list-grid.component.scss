@@ -1,0 +1,91 @@
+@import 'trimbleThemes/hcui/theme.scss';
+:host ::ng-deep .price-request-outer-wrapper{
+  .list-count {
+    padding: 16px 24px;
+    background-color: $col-white;
+    font-family: $sans-serif;
+  }
+  
+  .header-row {
+    align-items: center;
+    background: $col-white;
+  }
+  
+  .dx-button.import-btn {
+    margin: 0px 5px;
+    .dx-icon {
+      float: right;
+      margin-left: 10px;
+      margin-right: 0px;
+    }
+  }
+
+  .dx-button.export-btn {
+    margin: 0px 5px;
+    .dx-icon {
+      float: right;
+      margin-left: 10px;
+      margin-right: 0px;
+    }
+  }
+  
+  
+  .margin-right-24 {
+    margin-right: 24px;
+  }
+}
+
+:host ::ng-deep #priceRequestListGrid {
+  .dx-datagrid .dx-datagrid-rowsview {
+    .dx-column-lines > td {
+      border-right: 1px solid $col_gray_11;
+    }
+  }
+
+  .dx-datagrid .dx-datagrid-headers {
+    tr:nth-child(1).dx-column-lines > td {
+      border-right: 1px solid $col_gray_11;
+    }
+
+    tr:nth-child(2).dx-column-lines {
+      border-top: 1px solid $col_gray_11;
+    }
+
+    tr:nth-child(2).dx-column-lines > td {
+      border-right: 1px solid $col_gray_11;
+    }
+
+    td {
+      font-family: $sans-serif;
+    }
+  }
+
+  .dx-datagrid .dx-datagrid-total-footer {
+    td > .dx-datagrid-summary-item {
+      background: $col-white;
+    }
+  }
+
+  .dx-header-row td {
+    background-color: $col_gray_12;
+  }
+
+  .dx-datagrid-text-content {
+    background-color: $col_gray_12;
+    color: #464b52;
+  }
+
+  .dx-datagrid tr.dx-row.dx-data-row {
+    border-color: $col_gray_11;
+  }
+
+  .dx-column-indicators {
+    margin-top: 12px;
+    margin-right: 8px;
+    color: #464b52;
+  }
+}
+
+.fx-flex-50 {
+  @include fx-flex-width(50%);
+}

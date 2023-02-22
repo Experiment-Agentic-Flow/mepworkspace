@@ -114,6 +114,7 @@ export class PriceRequestListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.items`),
       dataField: 'items',
       name: 'items',
+      alignment: 'right'
     });
   }
 
@@ -124,6 +125,7 @@ export class PriceRequestListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.mainItem`),
       dataField: 'mainItem',
       name: 'mainItem',
+      alignment: 'right'
     });
   }
 
@@ -134,6 +136,7 @@ export class PriceRequestListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.altOnly`),
       dataField: 'altOnly',
       name: 'altOnly',
+      alignment: 'right'
     });
   }
 
@@ -144,6 +147,7 @@ export class PriceRequestListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.noPrice`),
       dataField: 'noPrice',
       name: 'noPrice',
+      alignment: 'right'
     });
   }
 
@@ -154,6 +158,7 @@ export class PriceRequestListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.noMatch`),
       dataField: 'noMatch',
       name: 'noMatch',
+      alignment: 'right'
     });
   }
 }
