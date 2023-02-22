@@ -19,7 +19,7 @@ export class LibraryTakeoffCalculationEffects {
 
   constructor(private actions$: Actions, private sharedTakeoffFacade: SharedTakeoffFacade) {}
 
-  calculateTotalPrice(price: number, quantity: number,priceQuantity: number): number {
+  private calculateTotalPrice(price: number, quantity: number,priceQuantity: number): number {
     const validCalculationTerms = price && quantity && priceQuantity;
     
     //possibly will be calculated server side on a later iteration
