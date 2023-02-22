@@ -1,7 +1,9 @@
+import { getCurrencySymbol } from '@angular/common';
 import { Component, forwardRef, Input, OnInit } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { createEditingOptions } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/options/editing-options';
 import { take } from 'rxjs/operators';
@@ -29,10 +31,12 @@ export class TakeoffPricingComponent implements OnInit {
   gridOptions: MEPGridOptions;
   @Input() isEditable = false;
   @Input() priceQuantityCaption = undefined;
+  @Input() currency: string;
   
   constructor(
     private takeoffPricingFacade: TakeoffPricingFacade,
-    private columnDefinitions: TakeoffPricingGridColumnDefinition
+    private columnDefinitions: TakeoffPricingGridColumnDefinition,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit(): void {
@@ -41,6 +45,9 @@ export class TakeoffPricingComponent implements OnInit {
     }
 
     this.columnDefinitions.price.allowEditing = this.isEditable;
+    this.columnDefinitions.price.caption = `${this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.price')}  (${getCurrencySymbol(this.currency,'narrow')})`;
+    this.columnDefinitions.priceQuantity.caption = this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.priceUnit');
+    this.columnDefinitions.priceTotal.caption = `${this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.totalPrice')}  (${getCurrencySymbol(this.currency,'narrow')})`;
     this.columnDefinitions.priceQuantity.allowEditing = this.isEditable;
 
     this.gridOptions = createGridOptions({
@@ -57,7 +64,7 @@ export class TakeoffPricingComponent implements OnInit {
         mode: 'cell',
       }),
       // !! Should not be static like this. Need to fix css
-      width: '320px',
+      width: '100%',
       height: '60px',
     });
 

@@ -28,7 +28,7 @@
         <div class="panel-bottom-spacing"></div>
 
         <div id="priceLaborSection" class="template-container" *ngIf="priceLaborDetailsTemplate">
-          <div class="section-header">Pricing and Labor</div>
+          <div class="section-header">{{ t('pricingAndLabor') }}</div>
           <div class="form-group item-pricing-container">
             <ng-container
               *ngTemplateOutlet="priceLaborDetailsTemplate.tRef; context: { $implicit: takeoffPanelForm }"

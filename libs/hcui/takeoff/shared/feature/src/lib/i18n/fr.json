@@ -5,7 +5,8 @@
   "takeoffPanel": {
     "takeoffItem": "Ajouter un article",
     "cancel": "Annuler",
-    "commit": "Valider"
+    "commit": "Valider",
+    "pricingAndLabor": "Prix et Main-d'œuvre"
   },
   "takeoffMeasure": {
     "countBased": "Coût",
@@ -17,5 +18,10 @@
     "lengthPlaceholder": "Entrer une longueur",
     "countRequired": "La quantité est requise",
     "lengthRequired": "La quantité est requise"
+  },
+  "takeoffPricing": {
+    "price": "Prix",
+    "priceUnit": "Unité de prix",
+    "totalPrice": "Prix total"
   }
 }

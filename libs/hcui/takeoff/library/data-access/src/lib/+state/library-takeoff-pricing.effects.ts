@@ -30,5 +30,4 @@ export class LibraryTakeoffPricingEffects {
     const p = Math.pow(10, decimals);
     return Math.round(value * p) / p;
   }
-
 }
