@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { filter, switchMap, withLatestFrom } from 'rxjs/operators';
 
 @Injectable()
-export class LibraryTakeoffPricingEffects {
+export class LibraryTakeoffCalculationEffects {
   recalculatePricing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
