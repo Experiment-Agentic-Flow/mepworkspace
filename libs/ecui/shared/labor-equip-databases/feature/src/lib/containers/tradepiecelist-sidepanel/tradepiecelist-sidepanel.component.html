@@ -1,8 +1,8 @@
 <div style="padding: 0 8px" *transloco="let tl;">
-  <div class="ml-2 mb-2" *ngIf="tradePieceList.length > 0"> {{ tl('labEqRateTable.panelToolbar.tradeList.selectTradePieceListPlaceholder') }} </div>
+  <ng-container *ngIf="tradePieceList?.length; else noTrade">
+  <div class="ml-2 title"> {{ isRateTable ? tl('labEqRateTable.panelToolbar.tradeList.selectTradePieceListPlaceholder') : tl('labEqRateTable.panelToolbar.tradeList.selectTradesPlaceholder') }} </div>
   <div class="ml-1">
     <text-input
-    *ngIf="tradePieceList.length > 0"
     #searchTextInput
     [id]="'searchTextInput'"
     class="dropdown-toggle bs-combo"
@@ -24,7 +24,7 @@
   </div>
   <div class="row m-0" style="padding-top: 20px;">
     <div class="col">
-      <div *ngIf="includeAllCheck && tradePieceList.length > 0" class="col">
+      <div *ngIf="includeAllCheck" class="col">
         <custom-checkbox
           id="checkbox-input-all"
           [value]="'all'"
@@ -77,9 +77,10 @@
       </div>
     </div>
   </div>
+</ng-container>
+<ng-template #noTrade>
   <div style="padding-top: 50%;">
     <twineworkspace-empty-state 
-          *ngIf="tradePieceList.length === 0"
           [id]="'emptyStateTrade'"
           [icon]="'emptyStateTrade.svg'"
           [iconWidth]="'121px'"
@@ -91,6 +92,7 @@
           [innerText]="'labEqRateTable.panelToolbar.tradeList.emptyStateTradeText' | transloco"
           [backgroundColor]="transparent">
     </twineworkspace-empty-state>
-</div>
+  </div>
+</ng-template>
 
 </div>

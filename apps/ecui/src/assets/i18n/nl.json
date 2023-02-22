@@ -1969,9 +1969,9 @@
       "tradeList": {
         "itemCaption": "nl - Trades",
         "panelTitle": "nl - Trades",
-        "selectTradesPlaceholder": "nl - Select the trades you would like to be included in this Crew",
-        "selectTradePieceListPlaceholder": "nl - Select the trades you would like to be included in this rate table",
-        "emptyStateTradeText": "nl - This database doesnot contain any trades. Return to the database page to create new trades.",
+        "selectTradesPlaceholder": "nl - Select the trades you would like to be included in this Crew.",
+        "selectTradePieceListPlaceholder": "nl - Select the trades you would like to be included in this rate table.",
+        "emptyStateTradeText": "nl - This database does not contain any trades. Return to the database page to create new trades.",
         "emptyStateTradeTitle": "nl - No Trades Created"
       }, 
       "pieceList": {
