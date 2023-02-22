@@ -20,6 +20,8 @@ export class CreateBomComponent implements OnInit {
   costCode: string;
   bomDescription: string;
 
+  searchModeOption = 'contains'
+
   //TODO: delete this when the dropdowns are populated with real data
   mockDropdownList = [
     "test1",
