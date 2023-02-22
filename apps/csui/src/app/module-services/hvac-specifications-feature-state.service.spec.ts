@@ -1,9 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { hot } from 'jasmine-marbles';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 
 import { HvacSpecificationsFeatureStateService } from './hvac-specifications-feature-state.service';
 
