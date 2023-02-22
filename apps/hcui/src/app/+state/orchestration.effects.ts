@@ -49,6 +49,7 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -253,6 +254,7 @@ export class OrchestrationEffects {
       mergeMap((action) => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        ItemManagerActions.clearSelectedFavorite()
       ])
     )
   );

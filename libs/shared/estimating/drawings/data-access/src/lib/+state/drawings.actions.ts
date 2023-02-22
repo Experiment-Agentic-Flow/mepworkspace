@@ -116,6 +116,9 @@ export enum DrawingsActionTypes {
   GetDrawingsWithAnnotationsSuccess = '[Drawings] Get Drawings With Annotations Success',
   GetDrawingsWithAnnotationsError = '[Drawings] Get Drawings With Annotations Error',
 
+  SetDrawingHasAnnotations = '[Drawings] Set Drawing Has Annotations',
+  SetDrawingHasNoAnnotations = '[Drawings] Set Drawing Has No Annotations',
+
   DownloadDrawings = '[Drawings] Download Drawings',
   DownloadDrawingsSuccess = '[Drawings] Download Drawings Success',
   DownloadDrawingsError = '[Drawings] Download Drawings Error',
@@ -206,7 +209,17 @@ export class GetDrawingsWithAnnotations implements Action {
 }
 export class GetDrawingsWithAnnotationsSuccess implements Action {
   readonly type = DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess;
-  constructor(public payload: string[]) {}
+  constructor(public drawingIds: string[]) {}
+}
+
+export class SetDrawingHasAnnotations implements Action {
+  readonly type = DrawingsActionTypes.SetDrawingHasAnnotations;
+  constructor(public drawingId: string) {}
+}
+
+export class SetDrawingHasNoAnnotations implements Action {
+  readonly type = DrawingsActionTypes.SetDrawingHasNoAnnotations;
+  constructor(public drawingId: string) {}
 }
 
 export class GetDrawingsWithAnnotationsError implements Action {
@@ -688,6 +701,8 @@ export type DrawingsAction =
   | GetDrawingsWithAnnotations
   | GetDrawingsWithAnnotationsSuccess
   | GetDrawingsWithAnnotationsError
+  | SetDrawingHasAnnotations
+  | SetDrawingHasNoAnnotations
   | QueryUploadedDrawings
   | QueryUploadedDrawingsError
   | QueryUploadedDrawingsSuccess
