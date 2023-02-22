@@ -12,7 +12,7 @@ import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-i
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { DrawingViewerComponent } from './containers/detached-graphical-takeoff/drawing-viewer.component';
+import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
@@ -32,7 +32,7 @@ import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-can
     TranslocoModule,
     FeatureToggleModule
   ],
-  declarations: [MainGraphicalTakeoffComponent, DrawingViewerComponent, DrawingViewToolbarComponent, DrawingViewCanvasToolbarComponent],
-  exports: [MainGraphicalTakeoffComponent, DrawingViewerComponent ],
+  declarations: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, DrawingViewToolbarComponent, DrawingViewCanvasToolbarComponent],
+  exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent ],
 })
 export class SharedEstimatingGraphicalTakeoffFeatureModule {}
