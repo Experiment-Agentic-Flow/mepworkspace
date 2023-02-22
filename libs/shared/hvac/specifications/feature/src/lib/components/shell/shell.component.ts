@@ -5,7 +5,7 @@ import { StateService } from '../../application-services/state.service';
 import { take, takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-csui-shell',
+  selector: 'mep-hvac-specifications-shell',
   templateUrl: './shell.component.html',
   styleUrls: ['./shell.component.scss']
 })
