@@ -14,7 +14,6 @@
         <input
           id="bomName"
           name="bomName"
-          placeholder="Entering..."
           class="theme-input"
           formControlName="bomName"
           [(ngModel)]="bomName"
@@ -31,11 +30,16 @@
         <dx-select-box
           [inputAttr]="{id: 'inputAssignToProject'}"
           [elementAttr]="{id: 'dropDownAssignToProject'}"
-          placeholder="Type to filter..."
+          placeholder="{{ t('procurementProjects.createBomDialog.typeToFilterPlaceholder')}}"
           [items]="mockDropdownList"
           formControlName="assignToProject"
           [(ngModel)]="assignToProject"
+          [searchEnabled]="true"
+          [searchMode]="searchModeOption"
         >
+          <div *dxTemplate="let data of 'item'">
+            <div [attr.data-test-assign-project-select-item]="data">{{ data }}</div>
+          </div>
         </dx-select-box>
       </div>
 
@@ -52,11 +56,14 @@
         <dx-select-box
           [inputAttr]="{id: 'inputBomFormat'}"
           [elementAttr]="{id: 'dropDownBomFormat'}"
-          placeholder="Type to filter..."
           [items]="mockDropdownList"
           formControlName="bomFormat"
           [(ngModel)]="bomFormat"
+          placeholder=""
         >
+          <div *dxTemplate="let data of 'item'">
+            <div [attr.data-test-bom-format-select-item]="data">{{ data }}</div>
+          </div>
         </dx-select-box>
       </div>
 
@@ -70,12 +77,15 @@
         <dx-select-box
           [inputAttr]="{id: 'inputCostCode'}"
           [elementAttr]="{id: 'dropDownCostCode'}"
-          placeholder="Type to filter..."
           [items]="mockDropdownList"
           formControlName="costCode"
           [(ngModel)]="costCode"
+          placeholder=""
         >
-        </dx-select-box>
+          <div *dxTemplate="let data of 'item'">
+            <div [attr.data-test-cost-code-select-item]="data">{{ data }}</div>
+          </div>
+         </dx-select-box>
       </div>
     </div>
 
@@ -91,7 +101,6 @@
           name=""
           id="bomDescription"
           class="bom-description-input theme-input"
-          placeholder="Entering..."
           maxlength="500"
           formControlName="bomDescription"
           [(ngModel)]="bomDescription"
