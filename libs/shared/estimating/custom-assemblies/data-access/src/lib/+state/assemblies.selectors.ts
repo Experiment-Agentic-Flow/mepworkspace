@@ -18,6 +18,8 @@ const getTopazItems = createSelector(getAssembliesState, (state) => state.topazI
 const getIsSpinnerVisible = createSelector(getAssembliesState, (state) => state.isSpinnerVisible);
 const getIsAssemblyMoved = createSelector(getAssembliesState, (state) => state.isAssemblyMoved);
 const getIsCreatorInitialized = createSelector(getAssembliesState, (state) => state.isCreatorInitialized);
+const getAllAssemblies = createSelector(getAssembliesState, (state) => state.assemblies);
+const getAssembliesLoadedStatus = createSelector(getAssembliesState, (state) => state.assembliesLoaded);
 
 export const assembliesQuery = {
   getAllFolders,
@@ -32,4 +34,6 @@ export const assembliesQuery = {
   getIsAssemblyMoved,
   getIsCreatorInitialized,
   getRootFoldersLoaded,
+  getAllAssemblies,
+  getAssembliesLoadedStatus,
 };

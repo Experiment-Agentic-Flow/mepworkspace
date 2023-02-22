@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CreateCustomItemService } from './create-custom-item.service';
 import { StateService } from '../application-services/state.service';
-import { LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsSearchService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { of } from 'rxjs';
 import { CreateJobItemModel, PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import {

@@ -64,6 +64,7 @@ import {
   StateService as SharedEstimatesDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
+import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import {
@@ -158,6 +159,11 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
+import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
+import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
+import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { projectsConfig } from './module-configs/projects.config';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent, NothingComponent],
@@ -208,7 +214,9 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedApplicationNavigationFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
+    SharedEstimatingGraphicalTakeoffDataAccessModule,
     NgxResizeObserverModule,
+    LivecountProjectsFeatureModule,
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,
@@ -280,6 +288,10 @@ import { SetJobComponent } from './set-job/set-job.component';
       useValue: estimatesConfig,
     },
     {
+      provide: ProjectsConfig,
+      useValue: projectsConfig,
+    },
+    {
       provide: HcuiEstimatesConfig,
       useValue: estimatesConfig as HcuiEstimatesConfig,
     },
@@ -298,6 +310,10 @@ import { SetJobComponent } from './set-job/set-job.component';
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
+    },
+    {
+      provide: ProjectSharedFeatureStateServiceInterface,
+      useExisting: ProjectsSharedFeatureStateService,
     },
   ],
   bootstrap: [AppComponent],
