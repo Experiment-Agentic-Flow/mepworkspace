@@ -23,8 +23,9 @@ export interface AssembliesState {
   isAssemblyMoved: boolean;
   isCreatorInitialized: boolean;
   isRootFoldersLoaded: boolean;
+  expandedFoldersKeys: string[];
   assemblies: Assembly[];
-  assembliesLoaded: boolean;  
+  assembliesLoaded: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -43,6 +44,7 @@ export const initialState: AssembliesState = {
   isAssemblyMoved: false,
   isCreatorInitialized: false,
   isRootFoldersLoaded: false,
+  expandedFoldersKeys: [],
   assemblies: [],
   assembliesLoaded: false,
 };
@@ -62,6 +64,19 @@ function updateFolderPathChildren(movedFolder: AssemblyFolder, folders: Assembly
     updatedChildFolder.path = movedFolder.path + '/' + childFolder.folderName;
     folders.splice(index, 1, updatedChildFolder);
     return updateFolderPathChildren(updatedChildFolder, folders);
+  });
+}
+
+function updateExpandedFoldersKeys(folderId: string, folders: AssemblyFolder[], oldExpandedFoldersKeys: string[]) {
+  const childrenFolders = getChildren(folderId, folders);
+
+  childrenFolders.forEach((childFolder) => {
+    let updatedChildFolder = { ...childFolder };
+    let index = oldExpandedFoldersKeys.findIndex((item) => item === childFolder.id);
+    if (index > -1) {
+      oldExpandedFoldersKeys.splice(index, 1);
+    }
+    return updateExpandedFoldersKeys(updatedChildFolder.id, folders, oldExpandedFoldersKeys);
   });
 }
 
@@ -292,6 +307,25 @@ const assembliesReducer = createReducer(
     ...state,
     isCreatorInitialized: false,
   })),
+
+  on(AssembliesActions.addExpandedFolderKey, (state, action) => {
+    return {
+      ...state,
+      expandedFoldersKeys: [action.folderKey, ...state.expandedFoldersKeys],
+    };
+  }),
+
+  on(AssembliesActions.removeExpandedFolderKey, (state, action) => {
+    const index = state.expandedFoldersKeys.findIndex((key) => key === action.folderKey);
+    const oldExpandedFoldersKeys = [...state.expandedFoldersKeys];
+    oldExpandedFoldersKeys.splice(index, 1);
+    updateExpandedFoldersKeys(action.folderKey, state.folders, oldExpandedFoldersKeys);
+
+    return {
+      ...state,
+      expandedFoldersKeys: oldExpandedFoldersKeys,
+    };
+  }),
   on(AssembliesActions.loadAssemblies, (state, action) => ({
     ...state,
     assembliesLoaded: false,

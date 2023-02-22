@@ -25,6 +25,7 @@ describe('Assemblies Reducer', () => {
       isAssemblyMoved: false,
       isCreatorInitialized: false,
       isRootFoldersLoaded: false,
+      expandedFoldersKeys: [],
       assemblies: [],
       assembliesLoaded:false,
     };
@@ -1129,6 +1130,35 @@ describe('Assemblies Reducer', () => {
         assemblies: [],
         error: { error: 'error' }
       });
+    });
+  });
+
+  describe('addExpandedFolderKey', () => {
+    it('should add expanded folder key', () => {
+      initialState.expandedFoldersKeys = ['1', '2'];
+      const expectedExpandedFoldersKeys = ['3', '1', '2'];
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, AssembliesActions.addExpandedFolderKey({ folderKey: '3' }));
+      expect(newState).toEqual({ ...state, expandedFoldersKeys: expectedExpandedFoldersKeys });
+    });
+  });
+
+  describe('removeExpandedFolderKey', () => {
+    it('should remove expanded folder key and also remove child when the parent is the key', () => {
+      initialState.expandedFoldersKeys = ['1', '2'];
+      const expectedExpandedFoldersKeys = [];
+      const initialFolders = [
+        { id: '1', path: 'Folder1', parentId: '0' },
+        { id: '2', path: 'Folder2', parentId: '1' },
+        { id: '3', path: 'Folder3', parentId: '1' },
+        { id: '4', path: 'Folder4', parentId: '2' },
+      ] as AssemblyFolder[];
+      initialState.folders = initialFolders;
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, AssembliesActions.removeExpandedFolderKey({ folderKey: '1' }));
+      expect(newState).toEqual({ ...state, expandedFoldersKeys: expectedExpandedFoldersKeys });
     });
   });
 });
