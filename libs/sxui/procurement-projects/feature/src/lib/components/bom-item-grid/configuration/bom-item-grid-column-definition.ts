@@ -152,7 +152,6 @@ export class BomGridColumnDefinition {
     });
 
   calculateSupplierNameValue(bomLineModel: any) {
-    console.log(bomLineModel);
     return bomLineModel.supplierId && bomLineModel.supplierName && bomLineModel.supplierName.trim() !== '' ? bomLineModel.supplierName : null;
   }
 
