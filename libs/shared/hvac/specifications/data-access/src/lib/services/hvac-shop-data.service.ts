@@ -27,7 +27,7 @@ export class HvacShopDataService {
     const myArray : Shop[][] = [
       availableShops, availableShops
     ];
-    
+    // TODO - how should this should actually be implemented?
     return from(myArray).pipe(
       skip(1),
       concatMap( item => {
@@ -44,7 +44,7 @@ export class HvacShopDataService {
     const myArray : string[] = [
       'shop3Id', 'shop4Id'
     ];
-
+    // TODO - how should this should actually be implemented?
     return from(myArray).pipe(
       skip(1),
       concatMap( item => {
