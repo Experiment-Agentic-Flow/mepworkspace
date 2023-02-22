@@ -11,8 +11,11 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
+import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { DrawingViewerComponent } from './containers/detached-graphical-takeoff/drawing-viewer.component';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
-
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -27,8 +30,9 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
     SharedViewsFeatureModule,
     SharedStylesFeatureModule,
     TranslocoModule,
+    FeatureToggleModule
   ],
-  declarations: [MainGraphicalTakeoffComponent],
-  exports: [MainGraphicalTakeoffComponent],
+  declarations: [MainGraphicalTakeoffComponent, DrawingViewerComponent, DrawingViewToolbarComponent, DrawingViewCanvasToolbarComponent],
+  exports: [MainGraphicalTakeoffComponent, DrawingViewerComponent ],
 })
 export class SharedEstimatingGraphicalTakeoffFeatureModule {}

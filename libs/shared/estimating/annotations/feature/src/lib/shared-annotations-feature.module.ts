@@ -47,9 +47,8 @@ import { CompareDrawingsListComponent } from './components/compare-drawings-list
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
-import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
-import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
+import { DrawingListPanelStore } from './components/drawings-list-panel/store/drawing-list-panel.component.store';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
@@ -58,8 +57,6 @@ import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-
 import { SavedOverlaysComponent } from './components/saved-overlays/saved-overlays.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
-import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
-import { DrawingViewerStore } from './containers/drawing-viewer/store/drawing-viewer.component.store';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
@@ -99,7 +96,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
-    DrawingViewToolbarComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
     AnnotationStyleComponent,
@@ -114,10 +110,8 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     CompareDrawingsBaseComponent,
     DebugToolsPanelComponent,
     ScaleChangeNotificationPopUpComponent,
-    DrawingViewerComponent,
     AnnotationColorComponent,
     FiltersAndViewsPanelComponent,
-    DrawingViewCanvasToolbarComponent,
     AnnotationStyleInputsComponent,
     RenameDrawingComponent,
     AnnotationFlyoutComponent,
@@ -130,7 +124,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     CompareDrawingsBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
-    DrawingViewerComponent,
     AdderElevationPaneComponent,
     AnnotationDetailsComponent,
     FiltersAndViewsPanelComponent,
@@ -144,7 +137,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     AnnotationFlyoutComponent,
     QuantityPopupComponent,
     ScaleChangeNotificationPopUpComponent,
-    DrawingViewToolbarComponent,
     AnnotationPropertiesComponent,
     DrawingsListPanelComponent,
     AnnotationFiltersPanelComponent,
@@ -160,7 +152,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
       },
       multi: true,
     },
-    DrawingViewerStore,
+    DrawingListPanelStore,
   ],
 })
 export class SharedAnnotationsFeatureModule {}

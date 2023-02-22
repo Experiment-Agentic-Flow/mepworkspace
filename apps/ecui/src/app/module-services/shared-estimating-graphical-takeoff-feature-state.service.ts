@@ -9,10 +9,11 @@ import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { combineLatest } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -36,9 +37,11 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
+  enableDetachedWindowSelect$ = of(false);
   featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AnnotationProperties || environment.features.annotationProperties)
   );
+  featureFlagData$ = this.licenseFacade.featureFlagData$;
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   loadAllScales = () => this.drawingsFacade.loadAllScales();
@@ -58,6 +61,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
+  selectedSubJob$ = of(<SubJob>{});
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
   updateCounts = (drawingUrl: string, counts: Count[]) => this.autocountFacade.updateCounts(drawingUrl, counts);
   updateCurrentAdderOrElevationValue = (currentAdderOrElevationValue?: number) =>

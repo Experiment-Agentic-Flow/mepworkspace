@@ -9,13 +9,10 @@ export * from './lib/components/compare-drawing-side-panel/compare-drawing-side-
 export * from './lib/components/compare-drawings-list/compare-drawings-list.component';
 export * from './lib/components/create-workspace-popup/create-workspace-popup.component';
 export * from './lib/components/debug-tools-panel/debug-tools-panel.component';
-export * from './lib/components/drawing-view-toolbar/drawing-view-toolbar.component';
 export * from './lib/components/link-takeoff/link-takeoff.component';
 export * from './lib/components/quantity-popup/quantity-popup.component';
 export * from './lib/components/rename-drawing/rename-drawing.component';
 export * from './lib/components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
-export * from './lib/containers/drawing-viewer/drawing-viewer.component';
-export * from './lib/drawing-viewer.module';
 export * from './lib/services/annotation-filters.service';
 export * from './lib/services/canvas-callback.handler';
 export * from './lib/services/detached-window.service';

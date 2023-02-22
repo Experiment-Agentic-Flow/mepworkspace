@@ -14,9 +14,9 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
+import { CanvasCallbackHandler } from '@hcworkspace/shared/estimating/annotations/feature';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
+import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 
 @Component({
   selector: 'mep-drawing-viewer',
