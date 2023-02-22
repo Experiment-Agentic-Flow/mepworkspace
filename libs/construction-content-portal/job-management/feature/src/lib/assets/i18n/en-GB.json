@@ -16,7 +16,8 @@
     "clearFilter": "Clear filter",
     "jobConfiguration": "Job Configuration",
     "createMfr": "Create New Manufacturer",
-    "addNewHeader": "Add New Header"
+    "addNewHeader": "Add New Header",
+    "addNewHeaderMap": "Add New Header Map"
   },
   "jobImport": {
     "manufacturerName": "Manufacturer Name",
@@ -82,7 +83,7 @@
     "dateFormat": "MM/DD/YYYY",
     "select": "Select...",
     "enter": "Enter...",
-    "addNewProperty": "Add New Property",
+    "addNewHeaderMap": "Add New Header Map",
     "cancel": "Cancel",
     "save": "Save",
     "submit": "Submit",
@@ -90,6 +91,10 @@
     "seperator": "Seperator",
     "propertyValue": "Property Value(s)",
     "addColumn": "Add Column",
-    "add": "Add"
+    "add": "Add",
+    "propertyGroup": "Property Group",
+    "headerName": "Header Name",
+    "definition": "Property Definition",
+    "submitRequest": "Submit Request"
   }
 }
