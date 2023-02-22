@@ -10,7 +10,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '../../../../../../graphical-takeoff/feature/src/lib/application-services/state.service';
 
 import { DrawingViewToolbarComponent } from './drawing-view-toolbar.component';
 

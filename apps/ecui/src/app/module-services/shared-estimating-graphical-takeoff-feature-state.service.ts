@@ -37,6 +37,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
+  enableDetachedWindows$ = of(false);
   enableDetachedWindowSelect$ = of(false);
   featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AnnotationProperties || environment.features.annotationProperties)
@@ -68,6 +69,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
   updateSelectedMatches = (matchSelections: MatchSelection[]) =>
     this.autocountFacade.updateSelectedMatches(matchSelections);
+  setDrawingsListFilterText = (filteredText: string) => {
+    this.drawingsFacade.setDrawingsListFilterText(filteredText);
+  };
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

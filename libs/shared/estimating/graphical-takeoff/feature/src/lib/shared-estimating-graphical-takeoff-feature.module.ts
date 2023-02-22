@@ -11,11 +11,11 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
-import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { DrawingViewToolbarComponent } from '../../../../annotations/feature/src/lib/components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
+import { DrawingViewCanvasToolbarComponent } from './components/detached-graphical-takeoff/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
+import { FiltersAndViewsPanelComponent } from './components/detached-graphical-takeoff/filters-and-views-panel/filters-and-views-panel.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -30,9 +30,13 @@ import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-can
     SharedViewsFeatureModule,
     SharedStylesFeatureModule,
     TranslocoModule,
-    FeatureToggleModule
   ],
-  declarations: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, DrawingViewToolbarComponent, DrawingViewCanvasToolbarComponent],
-  exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent ],
+  declarations: [
+    MainGraphicalTakeoffComponent,
+    DetachedGraphicalTakeoffComponent,
+    DrawingViewCanvasToolbarComponent,
+    FiltersAndViewsPanelComponent
+  ],
+  exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent],
 })
 export class SharedEstimatingGraphicalTakeoffFeatureModule {}

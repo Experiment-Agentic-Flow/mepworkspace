@@ -10,7 +10,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '../../../application-services/state.service';
 import { DrawingViewerStore } from '../../containers/drawing-viewer/store/drawing-viewer.component.store';
 
 import { DrawingsListPanelComponent } from './drawings-list-panel.component';

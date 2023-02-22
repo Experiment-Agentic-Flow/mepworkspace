@@ -47,9 +47,7 @@ import { CompareDrawingsListComponent } from './components/compare-drawings-list
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
-import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
-import { DrawingListPanelStore } from './components/drawings-list-panel/store/drawing-list-panel.component.store';
-import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
+import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
@@ -96,6 +94,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
+    DrawingViewToolbarComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
     AnnotationStyleComponent,
@@ -111,14 +110,12 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DebugToolsPanelComponent,
     ScaleChangeNotificationPopUpComponent,
     AnnotationColorComponent,
-    FiltersAndViewsPanelComponent,
     AnnotationStyleInputsComponent,
     RenameDrawingComponent,
     AnnotationFlyoutComponent,
     DrawingCompareSidePanelComponent,
     SavedOverlaysComponent,
     SaveOverlayModalComponent,
-    DrawingsListPanelComponent,
   ],
   exports: [
     CompareDrawingsBaseComponent,
@@ -126,7 +123,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     CalibrateDrawingPaneComponent,
     AdderElevationPaneComponent,
     AnnotationDetailsComponent,
-    FiltersAndViewsPanelComponent,
     AnnotationStyleComponent,
     AnnotationColorComponent,
     AnnotationStyleInputsComponent,
@@ -136,9 +132,9 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DebugToolsPanelComponent,
     AnnotationFlyoutComponent,
     QuantityPopupComponent,
+    DrawingViewToolbarComponent,
     ScaleChangeNotificationPopUpComponent,
     AnnotationPropertiesComponent,
-    DrawingsListPanelComponent,
     AnnotationFiltersPanelComponent,
     CompareDrawingsListComponent,
     RenameDrawingComponent,
@@ -152,7 +148,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
       },
       multi: true,
     },
-    DrawingListPanelStore,
   ],
 })
 export class SharedAnnotationsFeatureModule {}
