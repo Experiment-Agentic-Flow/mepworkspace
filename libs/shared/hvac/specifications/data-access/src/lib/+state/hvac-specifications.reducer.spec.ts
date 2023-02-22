@@ -9,14 +9,14 @@ describe('HvacSpecifications Reducer', () => {
     };
 
     const shops: Shop[] = [
-      { "shopId": "shop1Id", "name": "Shop 1" },
-      { "shopId": "shop2Id", "name": "Shop 2" },
+      { 'shopId': 'shop1Id', 'name': 'Shop 1' },
+      { 'shopId': 'shop2Id', 'name': 'Shop 2' },
     ];
 
-    const action = HvacSpecificationsActions.shopSelectedSuccess("Shop 1", shops);
+    const action = HvacSpecificationsActions.shopSelectedSuccess('Shop 1', shops);
     const result: HvacSpecificationsState = hvacSpecificationsReducer(previousState, action);
 
-    expect(result.selectedShopId).toEqual("Shop 1 Shop Id");
+    expect(result.selectedShopId).toEqual('Shop 1');
     expect(result.shops).toEqual(shops); //TODO remove shops
   });
 

@@ -51,8 +51,8 @@ describe('HvacSpecificationsEffects', () => {
   //     const serviceStub = TestBed.inject(HvacShopDataService);
   //     const subject = TestBed.inject(HvacSpecificationsEffects);
   //     const shops: Shop[] = [
-  //       { "shopId": "shop1Id", "name": "Shop 1" },
-  //       { "shopId": "shop2Id", "name": "Shop 2" },
+  //       { 'shopId': 'shop1Id', 'name': 'Shop 1' },
+  //       { 'shopId': 'shop2Id', 'name': 'Shop 2' },
   //     ];
   //     const shopsResponse = of(shops);
 
@@ -70,8 +70,8 @@ describe('HvacSpecificationsEffects', () => {
   describe('initializeShops$', () => {
     it('should return shopSelectedSuccess action when it is called', () => {
       const shops: Shop[] = [
-        { "shopId": "shop1Id", "name": "Shop 1" },
-        { "shopId": "shop2Id", "name": "Shop 2" },
+        { 'shopId': 'shop1Id', 'name': 'Shop 1' },
+        { 'shopId': 'shop2Id', 'name': 'Shop 2' },
       ];
       actions$ = hot('a', { a: HvacSpecificationsActions.initializeShops('DummyCustomerName') });
 

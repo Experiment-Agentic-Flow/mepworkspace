@@ -20,10 +20,10 @@ export const initialState: HvacSpecificationsState = {
 
 export const hvacSpecificationsReducer = createReducer(
   initialState,
-  on(hvacSpecificationsActions.shopSelectedSuccess, (state, action) => ({
+  on(hvacSpecificationsActions.shopSelectedSuccess, (state, updatedValue) => ({
     ...state,
-    selectedShopId: action.selectedShopId + ' Shop Id',
-    shops: action.shops,
+    selectedShopId: updatedValue.selectedShopId,
+    shops: updatedValue.shops,
   }))
 );
 

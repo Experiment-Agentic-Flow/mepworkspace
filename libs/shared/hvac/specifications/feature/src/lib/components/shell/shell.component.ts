@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
 import { StateService } from '../../application-services/state.service';
-import { take } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-csui-shell',
@@ -10,23 +10,49 @@ import { take } from 'rxjs/operators';
   styleUrls: ['./shell.component.scss']
 })
 export class ShellComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe = new Subject();
+  private readonly unsubscribe$ = new Subject();
   private currentCustomerName: string;
+
+  isSpinnerVisible : boolean = false;
     
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
     private readonly stateService: StateService) {
 
+    console.log('ShellComponent: ', 'constructor start'); //TODO remove
+
     this.stateService.customer$
       .pipe(take(1))
-      .subscribe((customer) => (this.currentCustomerName = customer.accountName));
+      .subscribe((customer) => {
+        this.currentCustomerName = customer.accountName;
+        console.log('ShellComponent: ', 'Assign account name: ', this.currentCustomerName); //TODO remove
+      });
+
+    console.log('ShellComponent: ', 'constructor end'); //TODO remove
   }
 
   ngOnInit(): void {
+    console.log('ShellComponent: ', 'ngOnInit start'); //TODO remove
+
+    console.log('ShellComponent: ', 'ngOnInit execute initializeShops'); //TODO remove
+
+    this.isSpinnerVisible = true;
     this.hvacSpecificationsFacade.initializeShops(this.currentCustomerName);
+    this.hvacSpecificationsFacade.selectedShopId$.pipe(takeUntil(this.unsubscribe$)).subscribe((shopId) => {
+    console.log('ShellComponent: ', 'receiving notification on selectedShopId: ', shopId); //TODO remove
+      if (shopId) {
+        this.isSpinnerVisible = false;
+      }
+    });
+
+    console.log('ShellComponent: ', 'ngOnInit end'); //TODO remove
   }
 
   ngOnDestroy(): void { //TODO needed?
-    this.unsubscribe.next();
+    console.log('ShellComponent: ', 'ngOnDestroy start'); //TODO remove
+
+    this.unsubscribe$.next();
+
+    console.log('ShellComponent: ', 'ngOnDestroy end'); //TODO remove
   }
 }

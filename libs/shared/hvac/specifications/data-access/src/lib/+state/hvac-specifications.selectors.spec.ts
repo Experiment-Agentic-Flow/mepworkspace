@@ -8,7 +8,7 @@ describe('Hvac specifications Selectors', () => {
       .cases(['DummyShopId1', 'DummyShopId2'])
       .it('should return the selected shop id', (expectedResult) => {
         const storeState = {
-          "hvac-specifications": {
+          'hvac-specifications': {
             selectedShopId: expectedResult
           }
         };
@@ -20,11 +20,11 @@ describe('Hvac specifications Selectors', () => {
   describe('getShops', () => {
     it('should return the shops', () => {
       const expectedResult: Shop[] = [
-        { "shopId": "shop1Id", "name": "Shop 1" },
-        { "shopId": "shop2Id", "name": "Shop 2" },
+        { 'shopId': 'shop1Id', 'name': 'Shop 1' },
+        { 'shopId': 'shop2Id', 'name': 'Shop 2' },
       ];
       const storeState = {
-        "hvac-specifications": {
+        'hvac-specifications': {
           shops: expectedResult
         }
       };
