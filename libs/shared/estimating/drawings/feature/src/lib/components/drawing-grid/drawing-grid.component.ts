@@ -394,7 +394,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
           .store()
           .load()
           .then((result) => {
-            const keys = result.filter((x) => x.hasAnnotations).map((data) => data.id);
+            const keys = (result as Drawing[]).filter((x) => x.hasAnnotations).map((data) => data.id);
             grid.selectRows(keys, false);
           });
         break;
