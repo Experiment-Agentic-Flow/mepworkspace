@@ -200,6 +200,22 @@ describe('BomGridColumnDefinition', () => {
           testData.expectedDisplayValue
         );
       });
+
+      it('should set the supplier display name to null if the supplierId is null', () => {
+        const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
+
+        expect(bomGridColumnDefinition.calculateSupplierNameValue({ supplierId: null, supplierName: testData.supplierName })).toEqual(
+          null
+        );
+      });
+
+      it('should set the supplier name cell value to null if the supplierId is null', () => {
+        const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
+
+        expect(bomGridColumnDefinition.calculateSupplierNameCellValue({ supplierId: null, supplierName: testData.supplierName })).toEqual(
+          null
+        );
+      });
     });
   });
 
