@@ -68,6 +68,10 @@ import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-acce
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { SharedHvacSpecificationsFeatureModule } from '@hcworkspace/shared/hvac/specifications/feature';
 import { SharedHvacSpecificationsDataAccessModule } from '@hcworkspace/shared/hvac/specifications/data-access';
+import {
+  StateService as SharedHvacSpecificationsFeatureStateServiceInterface,
+} from '@hcworkspace/shared/hvac/specifications/feature';
+import { HvacSpecificationsFeatureStateService } from './module-services/hvac-specifications-feature-state.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -94,7 +98,8 @@ import { SharedHvacSpecificationsDataAccessModule } from '@hcworkspace/shared/hv
     {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
-    }
+    },
+    { provide: SharedHvacSpecificationsFeatureStateServiceInterface, useExisting: HvacSpecificationsFeatureStateService },
   ],
   imports: [
     BrowserModule,
