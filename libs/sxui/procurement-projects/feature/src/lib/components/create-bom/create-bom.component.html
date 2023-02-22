@@ -36,6 +36,9 @@
           formControlName="assignToProject"
           [(ngModel)]="assignToProject"
         >
+          <div *dxTemplate="let data of 'item'">
+            <div [attr.data-test-assign-project-select-item]="data">{{ data }}</div>
+          </div>
         </dx-select-box>
       </div>
 
@@ -57,6 +60,9 @@
           formControlName="bomFormat"
           [(ngModel)]="bomFormat"
         >
+          <div *dxTemplate="let data of 'item'">
+            <div [attr.data-test-bom-format-select-item]="data">{{ data }}</div>
+          </div>
         </dx-select-box>
       </div>
 
@@ -75,7 +81,10 @@
           formControlName="costCode"
           [(ngModel)]="costCode"
         >
-        </dx-select-box>
+          <div *dxTemplate="let data of 'item'">
+            <div [attr.data-test-cost-code-select-item]="data">{{ data }}</div>
+          </div>
+         </dx-select-box>
       </div>
     </div>
 
