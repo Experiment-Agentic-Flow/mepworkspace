@@ -170,6 +170,13 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  /**
+   * To add a new report, add it to the array for its role here, and match the "name" to the name for the id in environment.ts
+   * disabled: Displays the tab as greyed out, and displays the text rather than a report.
+   * dormant: Tab appears normal but displays "under construction" symbol along with the text.
+   * report: Power BI embedReport details.
+   * element: The html element where the tab's report will be displayed.
+   */
   public createManufacturerTabs() {
     this.reportTabs = [
       {
