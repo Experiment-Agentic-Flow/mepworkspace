@@ -7,7 +7,11 @@ import { Component } from '@angular/core';
       *dxTemplate="let cell of 'distributorPriceAltTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
-    ></div>
+    >
+      <div class="icon-wrapper">
+        <a id="alt{{ cell.rowIndex }}"><img src="/assets/images/tick.svg" /></a>
+      </div>
+    </div>
   `,
 })
 export class DistributorPriceAltCellTemplateComponent {
