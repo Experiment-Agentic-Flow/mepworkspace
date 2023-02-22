@@ -136,19 +136,23 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
             }
 
             case this.prefixCrewRate: {
-              let totalCrewRate = this.getTotalCrewRate();
-              if(totalCrewRate) {
-                text = addPrefix + FormatParse.getFormattedValueText(totalCrewRate, columnInfo.format);
+              if(this.memberRows.length > 0) {
+                let totalCrewRate = this.getTotalCrewRate();
+                if(totalCrewRate) {
+                  text = addPrefix + FormatParse.getFormattedValueText(totalCrewRate, columnInfo.format);
+                }
               }
               break;
             }
 
             case this.prefixCompositeRate: {
-              let totalCrewMembers = this.getTotalCrewMembers();
-              let totalCrewRate = this.getTotalCrewRate();
-              let totalCompositeRate = totalCrewRate / totalCrewMembers;
-              if(totalCompositeRate) {
-                text = addPrefix + FormatParse.getFormattedValueText(totalCompositeRate, columnInfo.format);
+              if(this.memberRows.length > 0) {
+                let totalCrewMembers = this.getTotalCrewMembers();
+                let totalCrewRate = this.getTotalCrewRate();
+                let totalCompositeRate = totalCrewRate / totalCrewMembers;
+                if(totalCompositeRate) {
+                  text = addPrefix + FormatParse.getFormattedValueText(totalCompositeRate, columnInfo.format);
+                }
               }
               break;
             }
@@ -161,16 +165,22 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   getTotalCrewMembers() {
-    let totalCrewMemers = this.memberRows.map(a => a.quantity).reduce(function (a, b) {
-      return a + b;
-    });
+    let totalCrewMemers;
+    if(this.memberRows.length > 0) {
+      totalCrewMemers = this.memberRows?.map(a => a.quantity).reduce(function (a, b) {
+        return a + b;
+      });
+    }
     return totalCrewMemers;
   }
 
   getTotalCrewRate() {
-    let totalCrewRate = this.memberRows.map(a => a.totalMembersRate).reduce(function (a, b) {
-      return a + b;
-    });
+    let totalCrewRate;
+    if(this.memberRows.length > 0) {
+      totalCrewRate = this.memberRows?.map(a => a.totalMembersRate).reduce(function (a, b) {
+        return a + b;
+      });
+    }
     return totalCrewRate;
   }
 
@@ -360,6 +370,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     } else {
       this.removeTradeOrPiece(change.id);
     }
+    this.initData();
   }
 
   onTableKey(event: KeyboardEvent) {

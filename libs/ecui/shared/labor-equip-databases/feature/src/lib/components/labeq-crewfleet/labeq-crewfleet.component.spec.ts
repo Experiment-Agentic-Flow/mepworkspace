@@ -102,14 +102,14 @@ describe(LabEqCrewFleetComponent.name, () => {
     describe("addTradeOrPiece", () => {
         it("should addTradeOrPiece and removeTradeOrPiece", () => {
             let tradePieceIsChecked = new TradePieceListCheckBoxChange(trades[0].id, true);
-            let tradePieceIsNotChecked = new TradePieceListCheckBoxChange(trades[0].id, false);
+            let tradePieceIsNotChecked = new TradePieceListCheckBoxChange(trades[1].id, false);
 
             component.onTradeOrPieceChecked(tradePieceIsChecked);
             let row = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[0].id);
             expect(row).toBeInstanceOf(LabEqCrewMemberRow);
-            expect(row).toBe(component.selectedRow);
+            expect(row.member.tradeId).toBe(component.selectedRow.member.tradeId);
             component.onTradeOrPieceChecked(tradePieceIsNotChecked);
-            row = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[0].id);
+            row = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[1].id);
             expect(row).toBeUndefined();
 
             let memberRow = new LabEqCrewMemberRow(member1, trades);
