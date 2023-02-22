@@ -107,7 +107,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   }
 
   setLink() {
-    let foundLink = undefined;
+    let foundLink;
     if (history.state && this.toolbarData.length > 0) {
       this.toolbarData.forEach((x) => {
         const link = x.links.find((link) => link.template === history.state.tabName);
