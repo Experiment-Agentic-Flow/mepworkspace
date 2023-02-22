@@ -30,6 +30,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
 export class AnnotationsFacade {
   annotationGroups$ = this.store.select(annotationsQuery.getAnnotationGroups);
   annotationsSaved$ = this.store.select(annotationsQuery.getAnnotationsSaved);
+  annotationsDeleted$ = this.store.select(annotationsQuery.getAnnotationsDeleted);
 
   /**
    * Emits when annotation groups are saved and quantities or linked/unlinked status changed.

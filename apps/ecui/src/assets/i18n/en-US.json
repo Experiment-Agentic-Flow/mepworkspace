@@ -1905,7 +1905,8 @@
 
       "title": "Rate Tables",
       "titleForCreate": "Create New Rate Table",
-      "titleForEdit": "Edit Rate Table"
+      "titleForEdit": "Edit Rate Table",
+      "untitled":"Rate Table"
     },
     "blends": {
         "emptyStateNoRowsTitle": "No Blended Rate Tables to display",

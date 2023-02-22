@@ -24,10 +24,6 @@ export class TakeoffBottomPanelComponent {
       .pipe(take(1))
       .subscribe((featureDevRefactorTakeoff) => (this.featureDevRefactorTakeoff = featureDevRefactorTakeoff));
 
-    stateService.selectedDrawing$.pipe(take(1)).subscribe((selectedDrawing) => {
-      this.sliderPanelTopPosition = selectedDrawing ? '102px' : '39px';
-    });
-
     const isDrawingSelected$ = stateService.selectedDrawing$.pipe(
       withLatestFrom(stateService.selectedEstimateId$),
       map(([drawingId, estimateId]) => {
@@ -70,7 +66,6 @@ export class TakeoffBottomPanelComponent {
   auditTrailGridStoreKey = 'graphical-audit-trail-grid';
   customItemGridStoreKey = 'graphical-custom-item-grid';
 
-  sliderPanelTopPosition = '39px';
   featureDevRefactorTakeoff = false;
 
   isAutoFittingsEnabled$: Observable<boolean>;
@@ -88,7 +83,8 @@ export class TakeoffBottomPanelComponent {
     this.selectItemIdFromAuditTrail.emit(id);
   }
 
-  onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean) {
+
+  onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean){
     this.duplicateItemPanelOpenChangeFromAuditTrail.emit(isOpen);
   }
 
