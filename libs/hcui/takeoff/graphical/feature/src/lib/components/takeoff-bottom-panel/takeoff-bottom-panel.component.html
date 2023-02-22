@@ -27,8 +27,7 @@
       <mep-hvac-takeoff [panelHeight]="'100%'" [panelTopPosition]="sliderPanelTopPosition"></mep-hvac-takeoff>
     </div>
 
-    <!--!MW! TODO: Account for new featureDevRefactorAssbmylTakeoff$ FF -->
-    <div id="assembliesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Assemblies">
+    <div id="oldAssembliesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Assemblies && !featureDevRefactorAssemblyTakeoff">
       <mep-assemblies-takeoff
         [alwaysShowClearButtonOnQuantity]="true"
         [annotationGroupId]="annotationGroupId"
@@ -43,6 +42,12 @@
         (takeoffCommitted)="onTakeoffCommitted($event)"
         (takeoffCancelled)="onTakeoffCancelled()"
       ></mep-assemblies-takeoff>
+    </div>
+    <div id="assembliesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Assemblies && featureDevRefactorAssemblyTakeoff">
+      <mep-assembly-takeoff
+        [panelHeight]="'100%'"
+        [panelTopPosition]="sliderPanelTopPosition"
+      ></mep-assembly-takeoff>
     </div>
 
     <div id="contentSearchContainer" *ngIf="activePanel === takeoffBottomPanelType.Library && !featureDevRefactorTakeoff">
@@ -61,7 +66,6 @@
         (takeoffCancelled)="onTakeoffCancelled()"
       ></mep-takeoff-search>
     </div>
-
     <div id="contentSearchContainer" *ngIf="activePanel === takeoffBottomPanelType.Library && featureDevRefactorTakeoff">
       <mep-library-takeoff
         [panelHeight]="'100%'"

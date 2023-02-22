@@ -163,6 +163,8 @@
     "shared-estimating-autocount-data-access": "libs/shared/estimating/autocount/data-access",
     "shared-estimating-autocount-feature": "libs/shared/estimating/autocount/feature",
     "shared-estimating-autocount-model": "libs/shared/estimating/autocount/model",
+    "shared-estimating-content-provider-topaz-assemblies-feature": "libs/shared/estimating/content-provider/topaz-assemblies/feature",
+    "shared-estimating-content-provider-topaz-assemblies-model": "libs/shared/estimating/content-provider/topaz-assemblies/model",
     "shared-estimating-content-provider-topaz-component-feature": "libs/shared/estimating/content-provider/topaz-component/feature",
     "shared-estimating-content-provider-topaz-component-model": "libs/shared/estimating/content-provider/topaz-component/model",
     "shared-estimating-custom-assemblies-data-access": "libs/shared/estimating/custom-assemblies/data-access",

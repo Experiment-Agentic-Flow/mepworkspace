@@ -365,6 +365,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
 import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/content-provider/luckins/feature';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -634,6 +635,7 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
     SharedAssembliesFeatureModule.forRoot(assembliesFeatureConfig),
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     CtuiContentProvidersFeatureModule,
+    SharedEstimatingContentProviderTopazAssembliesFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

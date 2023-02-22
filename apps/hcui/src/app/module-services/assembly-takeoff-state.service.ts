@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
-import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAssembliesStateService as TakeoffAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Observable } from 'rxjs';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { AssembliesTakeoffSearchConfigFactory } from '../services/factories/assemblies-takeoff-search-config.factory';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffAssembliesStateService extends TakeoffAssembliesStateServiceInterface {
-  assembliesContentProviders$: Observable<ContentProvider[]>;
+  searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
-  constructor(private contentProviderFactory: ContentProviderFactory) {
+  constructor(private assembliesTakeoffSearchConfigFactory: AssembliesTakeoffSearchConfigFactory) {
     super();
-    this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
+    this.searchProviderConfigs$ = this.assembliesTakeoffSearchConfigFactory.getSearchConfigs();
   }
 }
