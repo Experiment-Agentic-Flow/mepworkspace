@@ -1892,7 +1892,8 @@
 
       "title": "nl - Rate Tables",
       "titleForCreate": "nl - Create New Rate Table",
-      "titleForEdit": "nl - Edit Rate Table"
+      "titleForEdit": "nl - Edit Rate Table",
+      "untitled":"nl - Rate Table"
     },
     "blends": {
       "emptyStateNoRowsTitle": "nl - No Blended Rate Tables to display",
