@@ -8,23 +8,25 @@ export class TakeoffPricingGridColumnDefinition {
   constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
   price = createColumnOptions({
-    alignment: 'right',
+    alignment: 'left',
     allowResizing: false,
     allowSorting: false,
     dataField: 'price',
     caption: 'Price',
     cellTemplate: 'precisionTwoCell',
-    minWidth: 100
+    minWidth: 100,
+    width: '33%'
   });
 
   priceQuantity = createColumnOptions({
-    alignment: 'right',
+    alignment: 'left',
     allowResizing: false,
     allowSorting: false,
     dataField: 'priceQuantity',
     cellTemplate: 'precisionTwoCell',
     caption: "Price Unit",
-    minWidth: 100
+    minWidth: 100,
+    width: '33%'
   });
 
   priceTotal = createColumnOptions({
@@ -34,6 +36,7 @@ export class TakeoffPricingGridColumnDefinition {
     caption: "Total Price",
     cellTemplate: 'precisionTwoCell',
     dataField: 'priceTotal',
-    minWidth: 120
+    minWidth: 100,
+    width: '33%'
   });
 }
