@@ -23,11 +23,10 @@ export class TakeoffBottomPanelComponent {
 
     stateService.featureDevRefactorAssemblyTakeoff$
       .pipe(take(1))
-      .subscribe((featureDevRefactorAssemblyTakeoff) => (this.featureDevRefactorAssemblyTakeoff = featureDevRefactorAssemblyTakeoff));
-
-    stateService.selectedDrawing$.pipe(take(1)).subscribe((selectedDrawing) => {
-      this.sliderPanelTopPosition = selectedDrawing ? '102px' : '39px';
-    });
+      .subscribe(
+        (featureDevRefactorAssemblyTakeoff) =>
+          (this.featureDevRefactorAssemblyTakeoff = featureDevRefactorAssemblyTakeoff)
+      );
   }
 
   @ViewChild(TakeoffAuditTrailComponent) auditTrail: TakeoffAuditTrailComponent;
@@ -54,7 +53,6 @@ export class TakeoffBottomPanelComponent {
   auditTrailGridStoreKey = 'graphical-audit-trail-grid';
   customItemGridStoreKey = 'graphical-custom-item-grid';
 
-  sliderPanelTopPosition = '39px';
   featureDevRefactorTakeoff = false;
   featureDevRefactorAssemblyTakeoff = false;
 

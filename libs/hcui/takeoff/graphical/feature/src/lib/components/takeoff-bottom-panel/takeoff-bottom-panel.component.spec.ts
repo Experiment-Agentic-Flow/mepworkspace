@@ -41,7 +41,6 @@ describe('GraphicalPanelBottomComponent', () => {
   let fixture: ComponentFixture<TakeoffBottomPanelComponent>;
 
   const stateServiceStub: StateService = <any>{
-    selectedDrawing$: EMPTY,
     featureDevRefactorTakeoff$: of(false),
   };
 
@@ -521,7 +520,7 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     it('should set duplicate top position on audit trail grid', () => {
-      expect(takeoffAuditTrailComponent.panelTopPosition).toEqual('39px');
+      expect(takeoffAuditTrailComponent.duplicatePanelTopPosition).toEqual('40px');
     });
 
     it('should set has graphical takeoff on audit trail grid', () => {
