@@ -180,6 +180,7 @@
     "shared-estimating-estimates-data-access": "libs/shared/estimating/estimates/data-access",
     "shared-estimating-estimates-feature": "libs/shared/estimating/estimates/feature",
     "shared-estimating-estimates-model": "libs/shared/estimating/estimates/model",
+    "shared-estimating-graphical-takeoff-data-access": "libs/shared/estimating/graphical-takeoff/data-access",
     "shared-estimating-graphical-takeoff-feature": "libs/shared/estimating/graphical-takeoff/feature",
     "shared-estimating-graphical-takeoff-settings-feature": "libs/shared/estimating/graphical-takeoff-settings/feature",
     "shared-estimating-graphical-takeoff-settings-model": "libs/shared/estimating/graphical-takeoff-settings/model",
