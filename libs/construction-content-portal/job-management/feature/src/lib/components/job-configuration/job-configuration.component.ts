@@ -16,6 +16,7 @@ export class JobConfigurationComponent implements OnInit {
   public primaryKey: string;
   public userInputCount: number = 0;
   public suggestedMapCount: number = 0;
+  public tabDisabled: boolean = true;
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 

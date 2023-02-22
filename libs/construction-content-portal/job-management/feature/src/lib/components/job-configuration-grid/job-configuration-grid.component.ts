@@ -1,5 +1,6 @@
-import { Observable } from 'rxjs';
-import { Component, OnInit } from '@angular/core';
+import { Observable, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { JobConfigurationGridColumnDefinition } from './configuration/job-configuration-grid-column-definition';
 import { JobConfigurationGridConfig } from './configuration/job-configuration-grid-config';
@@ -13,10 +14,11 @@ import mockData from './../../assets/json/jobConfigurationMock1.json';
   providers: [JobConfigurationGridConfig, JobConfigurationGridColumnDefinition],
 })
 
-export class JobConfigurationGridComponent implements OnInit {
+export class JobConfigurationGridComponent implements OnInit, OnDestroy {
 
   public gridOptions: MEPGridOptions = defaultMEPGridOptions;
-  public addNewHeader$ = Observable<ImportedFileHeader>
+  public addNewHeader$ = Observable<ImportedFileHeader>;
+  private unsubscribe = new Subject<void>();
 
   constructor( private gridConfig: JobConfigurationGridConfig, private jobManagamentFacade: JobManagementFacade ) {}
 
@@ -47,4 +49,7 @@ export class JobConfigurationGridComponent implements OnInit {
     this.gridOptions.sorting.mode = 'single';
   }
 
+  ngOnDestroy() {
+    this.unsubscribe.next();
+  }
 }
