@@ -14,6 +14,7 @@ import { StateService } from 'libs/ecui/shared/components/src/application-servic
 import { LabEqDbDto, LabEqRateTableDto, LabEqTradeDto, MockLabEqRateTableDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { UserAppSettingManager, UserAppSettingsLabEqDb } from "@hcworkspace/ecui/shared/components";
 import { EventEmitter } from '@angular/core';
+import { LabEqService } from '../../utils/labeq-service';
 
 describe('LabEqDbTableComponent', () => {
     let component: LabEqDbTableComponent;
@@ -35,6 +36,10 @@ describe('LabEqDbTableComponent', () => {
       saveUserSettings: (settings: any) => {},
       updateUserSettings: (propertyPath: string, data: any) => {}
     };    
+
+    const labeqServiceStub = <any>{
+        createRateTableSelected: (value: any) => {}
+    }
 
     beforeEach(async() => {
         await TestBed.configureTestingModule({
@@ -60,6 +65,7 @@ describe('LabEqDbTableComponent', () => {
                 },
                 { provide: StateService, useFactory: () => stateServiceStub },                
                 { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+                { provide: LabEqService, useFactory: ()=> labeqServiceStub}
             ]
         }).compileComponents();
     });
@@ -342,8 +348,18 @@ describe('LabEqDbTableComponent', () => {
             expect(result).toBeInstanceOf(LabEqItemRow);
         });
         it('should create LabEqItemRow for rateTables', () => {
-            const result = component.createLabEqItemRow();
+            const spy = spyOn(component, "editLabEqItemRow");
+            const textSpy = spyOn(component, "onTextEditChanged");
+
+            let service = TestBed.inject(LabEqService);
+            let serviceSpy = spyOn(service, "createRateTableSelected");
+            const result = component.createLabEqItemRow("Rate Tables");
+
+            expect(serviceSpy).toHaveBeenCalledWith(true);
             expect(result).toBeInstanceOf(LabEqItemRow);
+            expect(spy).toHaveBeenCalled();
+            expect(textSpy).toHaveBeenCalledWith({row:result, fieldName: "name", newValue: component.generateRateTableEntryName()});
+            
         });
         it('should create LabEqItemRow for blends', () => {
             const result = component.createLabEqItemRow();
@@ -354,11 +370,14 @@ describe('LabEqDbTableComponent', () => {
             const snackbarSpy = spyOn(component, 'showSnackbar');
             component.isNewLabEqDb = true;
             component.showHeaderCard = true;
+            let service = TestBed.inject(LabEqService);
+            let spy = spyOn(service, "createRateTableSelected");
 
             const result = component.createLabEqItemRow();
             expect(result).toBeUndefined();
 
             expect(snackbarSpy).toHaveBeenCalled();
+            expect(spy).toHaveBeenCalledWith(true);
         });
     });
 
@@ -382,6 +401,7 @@ describe('LabEqDbTableComponent', () => {
             const spy = spyOn(component.table, 'initializeTitles');
             component.table.languageChanged();
             expect(spy).toHaveBeenCalled();
+            expect(component.untitled).toEqual("en.labeq.rateTables.untitled");
         });
     });
 
@@ -592,10 +612,14 @@ describe('LabEqDbTableComponent', () => {
       table.items = rateTables.map(elem => new LabEqItemRow(TableType.databases, elem, true));
       const numberOfRows = table.items.length
       let row0 = table.items[0];
+      let service = TestBed.inject(LabEqService);
+      let spy = spyOn(service, "createRateTableSelected");
+
       component.duplicateLabEqItemRow(row0);
       expect(table.items.length).toBe(numberOfRows+1);
       expect(table.items.length).toBe(numberOfRows+1);
       expect(table.items.last().id !== row0.id).toBe(true);
+      expect(spy).toHaveBeenCalledWith(false);
     });
  
     it('should createLabEqItemDto', () => {
