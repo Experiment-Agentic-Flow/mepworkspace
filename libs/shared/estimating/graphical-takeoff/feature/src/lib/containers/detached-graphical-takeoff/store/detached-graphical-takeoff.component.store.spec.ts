@@ -4,7 +4,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Observable, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
-import { DrawingViewerStore } from './drawing-viewer.component.store';
+import { DrawingViewerStore } from './detached-graphical-takeoff.component.store';
 
 describe('DrawingViewerStore', () => {
   let annotationsServiceStub: AnnotationsService = <any>{

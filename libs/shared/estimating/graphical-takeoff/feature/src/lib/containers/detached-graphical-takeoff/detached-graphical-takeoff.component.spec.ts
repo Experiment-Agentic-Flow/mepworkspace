@@ -29,12 +29,12 @@ import { DrawingViewCanvasToolbarComponent } from '../../components/drawing-view
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { FiltersAndViewsPanelComponent } from '../../components/filters-and-views-panel/filters-and-views-panel.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
-import { DrawingViewerComponent } from './drawing-viewer.component';
-import { DrawingViewerStore } from './store/drawing-viewer.component.store';
+import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
+import { DrawingViewerStore } from './store/detached-graphical-takeoff.component.store';
 
 describe('DrawingViewerComponent', () => {
-  let component: DrawingViewerComponent;
-  let fixture: ComponentFixture<DrawingViewerComponent>;
+  let component: DetachedGraphicalTakeoffComponent;
+  let fixture: ComponentFixture<DetachedGraphicalTakeoffComponent>;
 
   let annotationSerializer: AnnotationSerializer;
   let annotationsFacade: AnnotationsFacade;
@@ -81,7 +81,7 @@ describe('DrawingViewerComponent', () => {
     drawingViewerStore.selectedDrawing$ = of({ id: 'drawing1' } as Drawing);
     drawingViewerStore.updateSelectedDrawing = jasmine.createSpy();
 
-    TestBed.overrideComponent(DrawingViewerComponent, {
+    TestBed.overrideComponent(DetachedGraphicalTakeoffComponent, {
       set: {
         providers: [
           {
@@ -95,7 +95,7 @@ describe('DrawingViewerComponent', () => {
     TestBed.configureTestingModule({
       imports: [FeatureToggleModule, TranslocoTestingModule, RouterTestingModule, MultiWindowModule],
       declarations: [
-        DrawingViewerComponent,
+        DetachedGraphicalTakeoffComponent,
         MockComponent(CanvasComponent),
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(DrawingViewCanvasToolbarComponent),
@@ -124,7 +124,7 @@ describe('DrawingViewerComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(DrawingViewerComponent);
+    fixture = TestBed.createComponent(DetachedGraphicalTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
