@@ -1,3 +1,20 @@
 ﻿{
-    "jobAnalysisListGrid": {}
+    "jobAnalysisListGrid": {
+        "job": "Job",
+        "distributorPrice": "Distributor Price",
+        "id": "ID",
+        "branch": "Branch",
+        "requestType": "Request Type",
+        "requested": "Requested",
+        "contractor": "Contractor",
+        "requestedBy": "Requested By",
+        "priceColumn": "Price Column",
+        "items": "Items",
+        "mainItem": "Main Item",
+        "altOnly": "Alt Only",
+        "noPrice": "No Price",
+        "noMatch": "No Match",
+        "alt": "Alt",
+        "noData": "No data"
+    }
 }
