@@ -281,6 +281,10 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
   public createInternalTabs(){
     this.reportTabs = [
       {
+        title: 'Trimble Construction Content', name: 'trimbleConstructionContent', disabled: null, report: null, element: null,
+      	tooltip: 'Click to go to Trimble Construction Content', dormant: null
+      },
+      {
         title: 'Trimble Components', name: 'trimbleComponents', disabled: null, report: null, element: null,
       	tooltip: 'Click to go to Trimble Components', dormant: null
       },
