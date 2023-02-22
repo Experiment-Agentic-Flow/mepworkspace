@@ -23,7 +23,12 @@ export class LibraryTakeoffPricingEffects {
     const validCalculationTerms = price && quantity && priceQuantity;
     
     //possibly will be calculated server side on a later iteration
-    return validCalculationTerms ? (price * quantity) / priceQuantity : 0;
+    return validCalculationTerms ? this.roundToDecimals((price * quantity) / priceQuantity, 2) : 0;
   };
+
+  private roundToDecimals(value: number, decimals: number): number {
+    const p = Math.pow(10, decimals);
+    return Math.round(value * p) / p;
+  }
 
 }
