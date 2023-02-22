@@ -8,7 +8,7 @@ export class TakeoffPricingGridColumnDefinition {
   constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
   price = createColumnOptions({
-    alignment: 'left',
+    alignment: 'right',
     allowResizing: false,
     allowSorting: false,
     dataField: 'price',
@@ -19,11 +19,11 @@ export class TakeoffPricingGridColumnDefinition {
   });
 
   priceQuantity = createColumnOptions({
-    alignment: 'left',
+    alignment: 'right',
     allowResizing: false,
     allowSorting: false,
     dataField: 'priceQuantity',
-    cellTemplate: 'precisionTwoCell',
+    cellTemplate: 'defaultCell',
     caption: "Price Unit",
     minWidth: 100,
     width: '33%'
