@@ -1,7 +1,5 @@
-/* tslint:disable:no-unused-variable */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesIndustryToolbarComponent } from './assemblies-industry-toolbar.component';
 
