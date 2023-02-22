@@ -13,12 +13,11 @@ export class PriceRequestListGridConfig {
     createGridOptions({
       columns: this.getGridColumns()
     })
-
   private getGridColumns(){
     return [
       this.columnDefinitions.job,
-      this.columnDefinitions.distributorPrice
+      this.columnDefinitions.distributorPrice,
+      this.columnDefinitions.lastColumnAlt
     ]
   }
- 
 }

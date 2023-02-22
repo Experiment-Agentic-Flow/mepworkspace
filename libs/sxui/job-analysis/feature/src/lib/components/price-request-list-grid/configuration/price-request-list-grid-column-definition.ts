@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { DistributorPriceAltCellTemplateComponent } from '../templates/distributor-price-alt-cell-template.component';
+import { DistributorPriceItemCellTemplateComponent } from '../templates/distributor-price-item-cell-template.component';
 
 @Injectable()
 export class PriceRequestListGridColumnDefinition {
@@ -34,6 +36,15 @@ export class PriceRequestListGridColumnDefinition {
       allowSorting: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.distributorPrice`),
       columns: [this.mainItem, this.altOnly, this.noPrice, this.noMatch],
+    });
+  }
+
+  get lastColumnAlt(){
+    return createColumnOptions({
+      allowResizing: true,
+      allowReordering: false,
+      allowSorting: false,
+      columns: [this.alt],
     });
   }
 
@@ -125,7 +136,11 @@ export class PriceRequestListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.mainItem`),
       dataField: 'mainItem',
       name: 'mainItem',
-      alignment: 'right'
+      alignment: 'right',
+      customCellTemplate:{
+        templateName:'distributorPriceItemTemplate',
+        component:DistributorPriceItemCellTemplateComponent
+      }
     });
   }
 
@@ -136,7 +151,11 @@ export class PriceRequestListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.altOnly`),
       dataField: 'altOnly',
       name: 'altOnly',
-      alignment: 'right'
+      alignment: 'right',
+      customCellTemplate:{
+        templateName:'distributorPriceItemTemplate',
+        component:DistributorPriceItemCellTemplateComponent
+      }
     });
   }
 
@@ -147,7 +166,11 @@ export class PriceRequestListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.noPrice`),
       dataField: 'noPrice',
       name: 'noPrice',
-      alignment: 'right'
+      alignment: 'right',
+      customCellTemplate:{
+        templateName:'distributorPriceItemTemplate',
+        component:DistributorPriceItemCellTemplateComponent
+      }
     });
   }
 
@@ -158,7 +181,25 @@ export class PriceRequestListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.noMatch`),
       dataField: 'noMatch',
       name: 'noMatch',
-      alignment: 'right'
+      alignment: 'right',
+      customCellTemplate:{
+        templateName:'distributorPriceItemTemplate',
+        component:DistributorPriceItemCellTemplateComponent
+      }
     });
+  }
+  get alt(){
+    return createColumnOptions({
+      allowResizing: true,
+      allowReordering: false,
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.alt`),
+      dataField: 'alt',
+      name: 'alt',
+      customCellTemplate:{
+        templateName:'distributorPriceAltTemplate',
+        component:DistributorPriceAltCellTemplateComponent
+      }
+    })
+
   }
 }

@@ -9,6 +9,7 @@ import { DistributorPriceItemCellTemplateComponent } from './components/price-re
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxButtonModule } from 'devextreme-angular';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
@@ -24,7 +25,8 @@ export const JobAnalysisFeatureRoute: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule,
     SharedUserInterfaceMepGridModule,
-    DxButtonModule
+    DxButtonModule,
+    SharedUserInterfaceMepChipsModule
   ],
   declarations:[
     PriceRequestListGridComponent,
