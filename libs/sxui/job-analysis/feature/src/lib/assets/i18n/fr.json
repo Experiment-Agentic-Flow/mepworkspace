@@ -15,6 +15,9 @@
         "noPrice": "No Price",
         "noMatch": "No Match",
         "alt": "Alt",
-        "noData": "No data"
+        "noData": "No data",
+        "jobs" :"Jobs",
+        "export": "Export",
+        "import": "Import"
     }
 }
