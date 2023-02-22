@@ -20,6 +20,7 @@ export abstract class StateService {
   abstract currentDrawingScale$: Observable<any>;
   abstract drawingsListFilterText$: Observable<string>;
   abstract enableAddersElevation$: Observable<boolean>;
+  abstract enableDetachedWindows$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract featureAnnotationProperties$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
@@ -39,4 +40,5 @@ export abstract class StateService {
   abstract updateCounts(drawingUrl: string, counts: Count[]);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
+  abstract setDrawingsListFilterText(filteredText: string);
 }

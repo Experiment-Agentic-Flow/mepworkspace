@@ -25,14 +25,14 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DrawingViewCanvasToolbarComponent } from '../../components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
-import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { FiltersAndViewsPanelComponent } from '../../components/filters-and-views-panel/filters-and-views-panel.component';
+import { DrawingViewCanvasToolbarComponent } from '../../components/detached-graphical-takeoff/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
+import { DrawingViewToolbarComponent } from '../../../../../../annotations/feature/src/lib/components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { FiltersAndViewsPanelComponent } from '../../components/detached-graphical-takeoff/filters-and-views-panel/filters-and-views-panel.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
-import { DrawingViewerStore } from './store/detached-graphical-takeoff.component.store';
+import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
 
-describe('DrawingViewerComponent', () => {
+describe('DetachedGraphicalTakeoffComponent', () => {
   let component: DetachedGraphicalTakeoffComponent;
   let fixture: ComponentFixture<DetachedGraphicalTakeoffComponent>;
 
@@ -41,7 +41,7 @@ describe('DrawingViewerComponent', () => {
   let stateService: StateService;
   let canvasCallbackHandler: CanvasCallbackHandler;
   let activatedRoute: ActivatedRoute;
-  let drawingViewerStore: DrawingViewerStore;
+  let drawingViewerStore: DetachedGraphicalTakeoffStore;
   let toastService: ToastService;
   let multiWindowService: MultiWindowService;
 
@@ -76,7 +76,7 @@ describe('DrawingViewerComponent', () => {
     activatedRoute = MockService(ActivatedRoute);
     activatedRoute.queryParams = of({ drawingId: '1234' });
 
-    drawingViewerStore = MockService(DrawingViewerStore);
+    drawingViewerStore = MockService(DetachedGraphicalTakeoffStore);
     drawingViewerStore.selectedDrawingId$ = of('test');
     drawingViewerStore.selectedDrawing$ = of({ id: 'drawing1' } as Drawing);
     drawingViewerStore.updateSelectedDrawing = jasmine.createSpy();
@@ -85,7 +85,7 @@ describe('DrawingViewerComponent', () => {
       set: {
         providers: [
           {
-            provide: DrawingViewerStore,
+            provide: DetachedGraphicalTakeoffStore,
             useValue: drawingViewerStore,
           },
         ],
@@ -108,7 +108,7 @@ describe('DrawingViewerComponent', () => {
         { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
-        { provide: DrawingViewerStore, useValue: drawingViewerStore },
+        { provide: DetachedGraphicalTakeoffStore, useValue: drawingViewerStore },
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: ToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
