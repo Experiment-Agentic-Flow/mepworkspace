@@ -1,6 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
 import { Subject } from 'rxjs';
+import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
+import { StateService } from '../../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-csui-shell',
@@ -9,12 +11,19 @@ import { Subject } from 'rxjs';
 })
 export class ShellComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject();
+  private currentCustomerName: string;
     
-  constructor(private readonly hvacSpecificationsFacade: HvacSpecificationsFacade) {
+  constructor(
+    private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
+    private readonly stateService: StateService) {
+
+    this.stateService.customer$
+      .pipe(take(1))
+      .subscribe((customer) => (this.currentCustomerName = customer.accountName));
   }
 
   ngOnInit(): void {
-    this.hvacSpecificationsFacade.initializeShops("My Company"); //TODO use customer name from customerFacade
+    this.hvacSpecificationsFacade.initializeShops(this.currentCustomerName);
   }
 
   ngOnDestroy(): void { //TODO needed?
