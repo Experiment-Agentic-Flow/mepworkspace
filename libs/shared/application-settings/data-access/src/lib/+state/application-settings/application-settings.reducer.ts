@@ -68,20 +68,16 @@ const applicationSettingsReducer = createReducer(
     isApplicationSettingsPending: false,
     error: null,
   })),
-  on(
-    ApplicationSettingsActions.saveApplicationSettingsSuccess,
-    ApplicationSettingsActions.saveDefaultMeasurementUnitsSuccess,
-    (state, { applicationSettings }) => {
-      const updatedApplicationSettings = { ...applicationSettings };
-      const selectedIndustries = getSelectedIndustries(applicationSettings);
-      updatedApplicationSettings.selectedIndustries = selectedIndustries;
-      return {
-        ...state,
-        applicationSettings: updatedApplicationSettings,
-        isApplicationSettingsPending: false,
-      };
-    }
-  ),
+  on(ApplicationSettingsActions.saveApplicationSettingsSuccess, (state, { applicationSettings }) => {
+    const updatedApplicationSettings = { ...applicationSettings };
+    const selectedIndustries = getSelectedIndustries(applicationSettings);
+    updatedApplicationSettings.selectedIndustries = selectedIndustries;
+    return {
+      ...state,
+      applicationSettings: updatedApplicationSettings,
+      isApplicationSettingsPending: false,
+    };
+  }),
   on(ApplicationSettingsActions.updateApplicationSettingsLoading, (state, { isApplicationSettingsPending }) => ({
     ...state,
     isApplicationSettingsPending: isApplicationSettingsPending,
