@@ -4,7 +4,7 @@
     [canTrapFocus]="false"
     [panelWidth]="382"
     [panelHeight]="showNoSelectedAnnotationMessage ? 'calc(100% - 39px)' : 'calc(100% - 86px)'"
-    [panelTopPosition]="'102px'"
+    [panelTopPosition]="'39px'"
     direction="right"
     [isOpen]="isOpen$ | async"
     [showCloseBtn]="false"
@@ -72,9 +72,6 @@
       <div id="custom-panel-container" *ngIf="customPanel">
         <ng-container *ngTemplateOutlet="customPanel"></ng-container>
       </div>
-    </ng-template>
-    
-    <ng-template #panelFooter>
     </ng-template>
   </mep-slider-panel>
 </div>
