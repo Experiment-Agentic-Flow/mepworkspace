@@ -196,7 +196,7 @@ describe('BomGridColumnDefinition', () => {
       it('should calculate supplier column display value', () => {
         const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
 
-        expect(bomGridColumnDefinition.calculateSupplierNameValue({ supplierName: testData.supplierName })).toEqual(
+        expect(bomGridColumnDefinition.calculateSupplierNameValue({ supplierId: '1234', supplierName: testData.supplierName })).toEqual(
           testData.expectedDisplayValue
         );
       });
