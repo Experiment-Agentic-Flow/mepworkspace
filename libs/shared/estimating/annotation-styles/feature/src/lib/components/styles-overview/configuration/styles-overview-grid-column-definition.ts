@@ -25,11 +25,14 @@ export class StylesOverviewGridColumnDefinition {
     dataField: 'industries',
     caption: this.translocoService.translate('stylesFeature.style.industry'),
     cssClass: 'read-only-cell',
-    width: '10%',
+    width: '20%',
     allowSorting: true,
     sortOrder: 'asc',
     allowSearch: true,
-    calculateCellValue: (rowData) => rowData.industries?.join(', ')
+    calculateCellValue: (rowData) =>
+      rowData.industries
+        ?.map((industryKey) => this.translocoService.translate(`stylesFeature.style.${industryKey.toLowerCase()}`))
+        .join(', '),
   });
 
   pointStyle = createColumnOptions({
