@@ -48,6 +48,7 @@ export abstract class StateService {
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract featureDevBreadcrumbs$: Observable<boolean>;
   abstract featureDevRefactorTakeoff$: Observable<boolean>;
+  abstract featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);

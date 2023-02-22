@@ -34,6 +34,7 @@ export class GraphicalTakeoffStateService extends StateService {
   hvacIndustryEnabled$: Observable<boolean>;
   featureDevBreadcrumbs$: Observable<boolean>;
   featureDevRefactorTakeoff$: Observable<boolean>;
+  featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -74,7 +75,9 @@ export class GraphicalTakeoffStateService extends StateService {
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
+
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
+    this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
