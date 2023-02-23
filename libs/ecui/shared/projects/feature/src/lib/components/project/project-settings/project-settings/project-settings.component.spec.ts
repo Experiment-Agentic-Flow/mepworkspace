@@ -654,6 +654,7 @@ xdescribe('ProjectSettingsComponent', () => {
   })
 
   it('should validate project duration on minus click', () => {
+    component.durationLogic.errorCode = "fieldMustBeNumericInRange";
     component.saveSettings();
     expect(component.durationLogic.errorCode).toBe('');
     expect(component.durationLogic.validatorKey()).toBeFalsy();
