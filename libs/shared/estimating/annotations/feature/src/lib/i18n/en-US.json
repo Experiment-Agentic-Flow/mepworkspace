@@ -207,6 +207,7 @@
     "scale": "Scale",
     "status": "Status",
     "noScale": "No Scale",
+    "drawingHasAnnotations": "This drawing contains takeoff annotations",
     "detachedWindowTooltip": "Open in new tab"
   }
 }

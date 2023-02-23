@@ -10,7 +10,7 @@
         [searchable]="false"
         (change)="onMeasureTypeChange()"
       >
-        <ng-option *ngFor="let measure of measureTypes" [value]="measure.value">
+        <ng-option *ngFor="let measure of measureTypes" [value]="measure.value" [attr.data-test-option]="measure.value">
           {{ t(measure.value + 'Based') }}
         </ng-option>
       </ng-select>
@@ -34,7 +34,7 @@
         >
         </dx-number-box>
         <div
-          *ngIf="measureForm.controls.count.errors?.required && measureForm.controls.count.touched"
+          *ngIf="measureForm.controls.count.errors?.required && measureForm.controls.count.touched && isValidationEnabled"
           class="t-input-error-message"
           data-test-error="count"
         >
@@ -61,7 +61,7 @@
         >
         </dx-number-box>
         <div
-          *ngIf="measureForm.controls.length.errors?.required && measureForm.controls.length.touched"
+          *ngIf="measureForm.controls.length.errors?.required && measureForm.controls.length.touched && isValidationEnabled"
           class="t-input-error-message"
           data-test-error="length"
         >

@@ -9,6 +9,7 @@ import { SearchProviderFacade } from '../providers/search-provider.facade';
 import * as SearchActions from '../search/search.actions';
 import * as ResultFilterActions from '../result-filter/result-filter.actions';
 import { ResultFilterFacade } from './result-filter.facade';
+import { SearchFilterFacade } from '../filters/search-filter.facade';
 
 @Injectable()
 export class ResultFilterEffects extends ScopedEffects {
@@ -16,6 +17,7 @@ export class ResultFilterEffects extends ScopedEffects {
     actions$: Actions,
     scopeService: ScopeService,
     private searchFacade: SearchFacade,
+    private searchFilterFacade: SearchFilterFacade,
     private resultFilterFacade: ResultFilterFacade,
     private searchProviderFacade: SearchProviderFacade
   ) {
@@ -24,14 +26,18 @@ export class ResultFilterEffects extends ScopedEffects {
 
   loadResultFilters$ = this.createScopedEffect(() =>
     this.scopeActions$.pipe(ofType(ResultFilterActions.loadResultFilters)).pipe(
-      withLatestFrom(this.searchProviderFacade.selectedSearchProvider$, this.searchFacade.searchTerm$),
-      switchMap(([_, selectedProvider, searchTerm]) => {
+      withLatestFrom(
+        this.searchProviderFacade.selectedSearchProvider$,
+        this.searchFacade.searchTerm$,
+        this.searchFilterFacade.selectedFilterCategories$
+      ),
+      switchMap(([_, selectedProvider, searchTerm, selectedFilterCategories]) => {
         return race(
           this.scopeActions$.pipe(
             ofType(ResultFilterActions.closeResultFilterPanel),
             mapTo(ResultFilterActions.loadResultFiltersCancelled())
           ),
-          selectedProvider.searchAdapter.loadResultFilters(searchTerm).pipe(
+          selectedProvider.searchAdapter.loadResultFilters(searchTerm, selectedFilterCategories).pipe(
             map((filterCategories) => {
               return ResultFilterActions.loadResultFiltersSuccess({ filterCategories });
             }),
@@ -44,6 +50,11 @@ export class ResultFilterEffects extends ScopedEffects {
     )
   );
 
+  /* 
+    This effect not needed any more. It was added to reload result filters 
+    when search text updated and result filter panel open. Now when result filter panel 
+    open we can't change the search text only we can takeoff searched item 
+  */ 
   reloadloadResultFilters$ = this.createScopedEffect(() =>
     this.scopeActions$.pipe(ofType(SearchActions.searchTermUpdated)).pipe(
       filter((action) => !!action.searchTerm),

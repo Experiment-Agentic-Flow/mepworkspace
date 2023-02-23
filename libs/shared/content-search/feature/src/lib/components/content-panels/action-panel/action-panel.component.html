@@ -12,7 +12,6 @@
         class="btn btn-light"
         [class.filter-panel-open]="isResultFilteringActive"
         [class.result-filter-applied]="isResultFilterApplied"
-        [disabled]="!isResultFilteringEnabled"
         (click)="onFilterIconClick()"
       >
         <i class="ticons ticons-filter"></i>
@@ -20,7 +19,7 @@
     </div>
     <dx-tooltip [visible]="isFilterTooltipVisible" target="#filterSearchContainer" position="bottom">
       <div *dxTemplate="let data of 'content'">
-        <p>{{ isResultFilteringEnabled ? t('filterIconTooltip') : t('filterIconDisabledTooltip') }}</p>
+        <p>{{ t('filterIconTooltip') }}</p>
       </div>
     </dx-tooltip>
     <div id="add-search-item-container">

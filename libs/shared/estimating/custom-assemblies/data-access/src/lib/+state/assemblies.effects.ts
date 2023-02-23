@@ -27,8 +27,8 @@ function mapDiscoveryItemResponseToTopazItem(item: DiscoveryItemResponse): Topaz
     size: discoveryItemMapper.componentSize(item),
     price: priceLaborDetail.unitPrice ?? 0,
     labor: priceLaborDetail.laborHours ?? 0,
-    priceUnit: priceLaborDetail.priceQuantity,
-    laborUnit: priceLaborDetail.laborQuantity,
+    priceUnit: priceLaborDetail.priceQuantity ?? 1,
+    laborUnit: priceLaborDetail.laborQuantity ?? 1,
     measureType: item.attributes.measureType as MeasureType,
     hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
   };
@@ -370,6 +370,22 @@ export class AssembliesEffects {
           catchError((error) => {
             this.toastService.error(error.message);
             return of(AssembliesActions.getRootFoldersFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+  loadAssemblies$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.loadAssemblies),
+      switchMap((action) =>
+        this.assembliesService.getAssemblies(action.folderId).pipe(
+          map((assemblies) => {
+            return AssembliesActions.loadAssembliesSuccess({ assemblies });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.loadAssembliesFailure({ error }));
           })
         )
       )
