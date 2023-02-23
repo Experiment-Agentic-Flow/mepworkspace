@@ -105,7 +105,7 @@
     }
   }
 
-  .grid-column-header {
+  .dx-datagrid-text-content {
     font-family: "Open Sans" !important;
     font-style: normal !important;
     font-weight: 600 !important;
@@ -182,7 +182,7 @@
   }
 
   .dx-column-indicators {
-    padding: 16px 0px 0px 0px !important;
+    padding: 14px 17px 0px 0px !important;
     float: right;
   }
 
@@ -190,7 +190,13 @@
     float: left;
   }
 
-  .dx-datagrid-action {
-    background-color: $col_white !important;
+  .dx-header-row {
+    td {
+      background-color: $col_white !important;
+    }
+  }
+
+  .dx-last-data-cell {
+    text-align: left !important;
   }
 }
