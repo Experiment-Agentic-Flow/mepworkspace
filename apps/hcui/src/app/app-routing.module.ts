@@ -188,7 +188,7 @@ const appRoutes: Routes = [
   {
     path: 'drawing-viewer',
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.DrawingViewerModule),
+      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.DetachedGraphicalTakeoffModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {
