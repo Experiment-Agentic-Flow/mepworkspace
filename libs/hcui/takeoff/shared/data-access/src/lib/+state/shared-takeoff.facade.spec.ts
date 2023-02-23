@@ -29,7 +29,7 @@ describe('SharedTakeoffFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  it('takeoffContentSelected() should dispatch start takeoff action', () => {
+  it('takeoffContentSelected() should dispatch takeoff content selected action', () => {
     const storeMock = TestBed.inject(MockStore);
     const dispatchSpy = spyOn(storeMock, 'dispatch');
 
@@ -75,7 +75,7 @@ describe('SharedTakeoffFacade', () => {
   });
 
   describe('takeoffStarted$', () => {
-    it('should emit when takeoff is started', () => {
+    it('should emit when takeoff details have been loaded', () => {
       const activeTakeoff = <any>{ count: 1, length: 2 };
 
       const storeMock = TestBed.inject(MockStore);
@@ -86,7 +86,7 @@ describe('SharedTakeoffFacade', () => {
       subject.takeoffStarted$.subscribe((success) => emits.push(success));
 
       actions$.next(
-        TakeoffActions.contentSelected(<any>{
+        TakeoffActions.takeoffDetailsLoaded(<any>{
           catalog: Catalog.AssemblyLibrary,
           itemId: '',
         })
