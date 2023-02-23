@@ -26,8 +26,15 @@ export const environment: IEnvironment = {
   },
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
 
-  licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
-  licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
+  get licenseURIv3() {
+    return 'https://dev-services.trimbleplatform.ninja/licenses/v3';
+    // return "http://localhost:5000/licenses/v3";
+  },
+  get licenseURIv4() {
+    return 'https://dev-services.trimbleplatform.ninja/licenses/v4';
+    // return "http://localhost:5000/licenses/v4";
+  },
+
   get estimateDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
     // return 'http://localhost:50013/estimatedata/estimate';
