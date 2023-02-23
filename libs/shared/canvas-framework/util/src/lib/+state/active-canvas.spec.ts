@@ -313,6 +313,35 @@ describe('Active Canvas', () => {
     });
   });
 
+  describe('resetTransform()', () => {
+    it('should remove the transform from an image', () => {
+      const mockImage = <any>{
+        width: 4032,
+        height: 2880,
+        top: 400,
+        left: 97,
+        setOptions(options) {},
+        set: jasmine.createSpy(),
+      };
+
+      const optionsSpy = spyOn(mockImage, 'setOptions');
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = mockImage;
+      ActiveCanvas.resetTransform(mockImage);
+
+      expect(optionsSpy).toHaveBeenCalledWith({
+        angle: 0,
+        scaleX: 1, 
+        scaleY: 1, 
+        skewX: 0, 
+        skewY: 0 
+      });
+      expect(mockImage.top).toEqual(75);
+      expect(mockImage.left).toEqual(150);
+    });
+
+  });
+
   describe('removeImageColorFilters()', () => {
     it('should remove all color filters added to the image', () => {
       const mockImage = <any>{
