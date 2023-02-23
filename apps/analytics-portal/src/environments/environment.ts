@@ -132,6 +132,7 @@ export const environment = {
       fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
     },
     internal: {
+      trimbleConstructionContent: '4027e2cf-d057-4274-b90f-1448c1e1453b',
       trimbleComponents: 'f9699c1f-025b-4e43-b654-1fe9a7e26308',
       accountUtility: 'bf149c41-482e-4de6-89aa-315b7040b3d8',
       siteAnalytics: 'c322a132-9682-440d-8c39-bb20254aa902',
