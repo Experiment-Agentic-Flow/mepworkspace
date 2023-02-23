@@ -110,8 +110,8 @@ describe('AssembliesComponent', () => {
       it('should call selectedRootFolderChanged with correct rootFolderId for received industry', () => {
         const mockFolders = [
           { id: '1', folderName: 'electrical', path: 'customer/assemblies' },
-          { id: '2', folderName: 'mechanical', path: 'customer/assemblies' },
-          { id: '3', folderName: 'hvac', path: 'customer/assemblies' },
+          { id: '2', folderName: 'Mechanical', path: 'customer/assemblies' },
+          { id: '3', folderName: 'HVAC', path: 'customer/assemblies' },
         ] as AssemblyFolder[];
         initComponent();
         component.rootFolders = mockFolders;

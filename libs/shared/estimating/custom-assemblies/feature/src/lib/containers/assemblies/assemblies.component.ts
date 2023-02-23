@@ -35,7 +35,7 @@ export class AssembliesComponent {
 
   onIndustryChanged(selectedIndustry: DiscriminatorIndustry) {
     const industryFolderId = this.rootFolders.find(
-      (folder) => folder.folderName === selectedIndustry.toLowerCase()
+      (folder) => folder.folderName.toLowerCase() === selectedIndustry.toLowerCase()
     )?.id;
     this.assambliesFacade.selectedRootFolderChanged(industryFolderId);
   }
