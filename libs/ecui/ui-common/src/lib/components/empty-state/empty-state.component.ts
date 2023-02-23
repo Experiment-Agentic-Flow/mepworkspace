@@ -17,6 +17,7 @@ export class EmptyStateComponent {
     // Can have style but not class
     @Input() innerHtml: string;
     @Input() backgroundColor: string = "#EEF3F6";
+    @Input() titleWidth:string;
 }
 
 // optional way to pass state info

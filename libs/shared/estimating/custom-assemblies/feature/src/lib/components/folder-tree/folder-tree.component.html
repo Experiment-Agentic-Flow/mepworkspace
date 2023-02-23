@@ -28,7 +28,7 @@
     [expandedRowKeys]="folderIdsToExpand"
     [selectedRowKeys]="selectedFolder?.id"
     (onCellClick)="onCellClick($event)"
-    [rootValue] = "rootValue"
+    [rootValue]="rootValue"
     [autoNavigateToFocusedRow]="true"
     focusedRowEnabled="true"
     [focusedRowKey]="selectedFolder?.id"
@@ -37,7 +37,7 @@
     <dxo-selection mode="single"></dxo-selection>
     <dxi-column dataField="id" [visible]="false"></dxi-column>
     <dxi-column dataField="parentId" [visible]="false"></dxi-column>
-    <dxi-column dataField="folderName" [visible]="true"></dxi-column>
+    <dxi-column dataField="folderName" [visible]="true" cellTemplate="defaultCell"></dxi-column>
     <dxi-column
       dataField="_"
       [visible]="true"
@@ -49,7 +49,24 @@
     <dxo-load-panel [enabled]="false"> </dxo-load-panel>
 
     <div *dxTemplate="let cell of 'selectedFolderCheckMarkCellTemplate'">
-      <i *ngIf="isRowSelected(cell.key, cell.component)" class="ticons ticons-check"></i>
+      <i
+        *ngIf="isRowSelected(cell.key, cell.component)"
+        class="ticons ticons-check"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-id]="cell.data.id"
+        [attr.data-test-parentId]="cell.data.parentId"
+        [attr.data-test-name]="cell.data.folderName"
+      ></i>
+    </div>
+
+    <div
+      *dxTemplate="let cell of 'defaultCell'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-id]="cell.data.id"
+      [attr.data-test-parentId]="cell.data.parentId"
+      [attr.data-test-field]="cell.column.dataField"
+    >
+      {{ cell.text }}
     </div>
   </dx-tree-list>
 </div>
