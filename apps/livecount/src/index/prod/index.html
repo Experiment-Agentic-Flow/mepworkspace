@@ -6,6 +6,21 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="assets/favicons/liveCountFavicon.svg" />
+
+    <!-- Content Security Policy -->
+    <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' data: *.aptrinsic.com *.googletagmanager.com *.google-analytics.com *.lr-ingest.io *.newrelic.com *.nr-data.net 'unsafe-eval' 'unsafe-inline';
+    style-src 'self' *.aptrinsic.com fonts.googleapis.com 'unsafe-inline';
+    img-src 'self' data: *.aptrinsic.com storage.googleapis.com *.google-analytics.com *.livecount.cloud *.trimbleplatform.com;
+    font-src 'self' fonts.gstatic.com;
+    object-src 'self';
+    connect-src 'self' wss: *.google-analytics.com *.aptrinsic.com *.lr-ingest.io *.nr-data.net *.googleapis.com *.gstatic.com *.trimblecloud.com *.livecount.cloud *.amazonaws.com *.trimble.com *.trimbleplatform.com *.connect.trimble.com *.trimble.co.uk;
+    worker-src 'self' blob:;
+    frame-src 'self'
+    ">
+    <!-- End Content Security Policy -->
+
   </head>
   <body>
     <mep-root></mep-root>

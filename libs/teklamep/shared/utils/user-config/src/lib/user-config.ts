@@ -20,14 +20,6 @@ export class UserConfig {
   private static readonly stringEmpty = '';
   private static readonly wpfDisciplineUrlParam = 'discipline';
   private static readonly wpfShapeUrlParam = 'shape';
-
-  private static readonly openModeFromClient: Record<string, OpenMode> = {
-    '0': OpenMode.ForFlowpaths,
-    '1': OpenMode.ForFittings,
-    '2': OpenMode.ForEquipment,
-    '3': OpenMode.ForSystems,
-  };
-
   private static openMode = OpenMode.ForFittings;
   private static discipline = UserConfig.stringEmpty;
   private static shape = UserConfig.stringEmpty;
@@ -212,7 +204,7 @@ export class UserConfig {
       : UserConfig.stringEmpty;
 
     this.openMode = params.searchParams.get(openMode)
-      ? params.searchParams.get(openMode).toString().toLowerCase() as OpenMode
+      ? (params.searchParams.get(openMode).toString().toLowerCase() as OpenMode)
       : OpenMode.ForFlowpaths;
 
     this.protractorTrimbleId = params.searchParams.get(e2eTrimbleId)
@@ -275,6 +267,7 @@ export class UserConfig {
     const wpfTrimbleId = 'trimbleID';
     const wpfAccessToken = 'accessToken';
     const wpfOpenModeUrlParam = 'openMode';
+    const wpfOpenModeDescriptionUrlParam = 'openModeDescription';
     const wpfResultBoundObjectName = 'resultBoundObjectName';
     const wpfFeatureFlags = 'featureFlags';
     const wpfCommonProperties = 'commonProperties';
@@ -285,17 +278,15 @@ export class UserConfig {
     const wpfContentJson = 'contentJson';
     const wpfPreselectedDiscipline = 'preselectedDiscipline';
 
-    const openModeClientKey = window[this.inputObjectName][wpfOpenModeUrlParam]
-    ? window[this.inputObjectName][wpfOpenModeUrlParam]
-    :undefined;
+    let openModeClientKey = window[this.inputObjectName][wpfOpenModeUrlParam];
 
-    if(openModeClientKey === undefined || openModeClientKey === '' ){
-      this.openMode = OpenMode.ForFlowpaths;
-    }else{
-    this.openMode = this.openModeFromClient[openModeClientKey]
-      ? this.openModeFromClient[openModeClientKey]
-      : openModeClientKey.toString().toLowerCase() as OpenMode;
+    if (window[this.inputObjectName][wpfOpenModeDescriptionUrlParam]) {
+      openModeClientKey = window[this.inputObjectName][wpfOpenModeDescriptionUrlParam];
     }
+
+    this.openMode = openModeClientKey
+      ? (openModeClientKey.toString().toLowerCase() as OpenMode) : OpenMode.ForFlowpaths;
+
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
       : {};

@@ -1,5 +1,5 @@
 import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyItemData, AssetData, IAssetManager, Item } from '@trimble-creator/creator-craft-table';
+import { AssemblyItemData, AssetData, IAssetManager, Item } from '@trimble-creator/assembly';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { Inject, Injectable } from '@angular/core';
 import { Subject, from, Observable, of } from 'rxjs';
@@ -46,14 +46,6 @@ export class AssetManagerService {
   deleteItem(id: string): Observable<boolean> {
     this.assetManager.deleteItem(id);
     return of(true);
-  }
-
-  getItems(): Observable<Item[]> {
-    return of(this.assetManager.getItems());
-  }
-
-  getAssembly(name: string) {
-    return of(this.assetManager.getCurrentAssemblyFromInMemoryDB(name, 'userName'));
   }
 
   saveAssembly(

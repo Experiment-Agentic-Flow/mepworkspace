@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridColumnDefinition } from './configuration/contractors-list-grid-column-definition';
 import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
-import { ContractorList, UploadPopupRequest, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { Contractor, EditPopupRequest, UploadPopupRequest, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Observable } from 'rxjs';
@@ -24,14 +24,16 @@ import { ChangeDetectorRef } from '@angular/core';
 export class ContractorsListGridComponent implements OnInit, AfterContentChecked {
   isDataLoaded = false;
   initialLoadDone = false;
-  contractors: ContractorList[] = mockData.contractorsMockData; // API's not ready so using mock data
-  filteredContractors: ContractorList[];
+  contractors: Contractor[] = mockData.contractorsMockData; // API's not ready so using mock data
+  filteredContractors: Contractor[];
   hasContractors: boolean = false;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   isDrawerOpen = false;
-  clickedRowData: ContractorList;
+  clickedRowData: Contractor;
   isAssignPopupVisible$: Observable<boolean>;
   isUploadPopupVisible$: Observable<boolean>;
+  isEditPopupVisible$: Observable<boolean>;
+  
   branchesList: DataSource;
   companiesList: DataSource;
   statusList: DataSource;
@@ -63,6 +65,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     });
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
     this.isUploadPopupVisible$ = this.manageContractorsFacade.isUploadPopupVisible$;
+    this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
     this.branchesList = this.getDataSource(mockData.branchesListMockData);
     this.companiesList = this.getDataSource(mockData.companiesListMockData);
     this.statusList = this.getDataSource(this.getStatusArray());
@@ -72,7 +75,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
   ngAfterContentChecked() {
     this.cdref.detectChanges();
   }
-
+  
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing!.mode = 'cell';
@@ -83,7 +86,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     this.gridOptions.onCellClick = this.onCellClick;
     this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
     this.gridOptions.dataSource = this.filteredContractors;
-    this.gridOptions.sorting.mode = 'single';
+    this.gridOptions.sorting.mode = 'multiple';
   }
 
   onCellClick = (e: CellClickEvent) => {
@@ -107,14 +110,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
       flag: false,
       data: null
     };
-    this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
-  }
-
-  onUploadPopUpClose() {
-    const uploadPopupRequest: UploadPopupRequest = {
-      flag: false
-    };
-    this.manageContractorsFacade.closeUploadPopUp(uploadPopupRequest);
+    this.manageContractorsFacade.closeAssignPopUp(assignPopupRequest);
   }
 
   getDataSource(data: any) {
@@ -161,7 +157,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     this.gridOptions.dataSource = this.filteredContractors;
   }
 
-  getFilteredData(arrayData: ContractorList[], selectedItemKeys: string[], key: string) {
+  getFilteredData(arrayData: Contractor[], selectedItemKeys: string[], key: string) {
     if (selectedItemKeys.length > 0) {
       return arrayData.filter((item) => selectedItemKeys.includes(item[key]));
     } else {

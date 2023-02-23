@@ -15,7 +15,6 @@ import { StateService } from '../../application-services/state.service';
 })
 export class HvacTakeoffComponent implements OnInit, OnDestroy {
   @Input() panelHeight = 'calc(100vh - 86px)';
-  @Input() panelTopPosition: string = '39px';
 
   contentSearchOptions = new ContentSearchOptions();
   activeTakeoff: ActiveTakeoff;
@@ -53,7 +52,6 @@ export class HvacTakeoffComponent implements OnInit, OnDestroy {
       const searchedItem = e.data as any;
       this.sharedTakeoffFacade.takeoffContentSelected(
         searchedItem.catalog,
-        searchedItem.itemDescription,
         searchedItem.itemId
       );
     });

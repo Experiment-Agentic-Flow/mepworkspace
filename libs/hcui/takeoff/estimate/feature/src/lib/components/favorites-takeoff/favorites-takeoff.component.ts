@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { filter, take } from 'rxjs/operators';
+import { filter, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import {
@@ -24,7 +24,6 @@ export class FavoritesTakeoffComponent implements OnInit {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
   @Input() panelHeight = 'calc(100vh - 86px)';
-  @Input() panelTopPosition = '39px';
   @Input() showAutomaticFittings = false;
 
   @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
@@ -66,22 +65,23 @@ export class FavoritesTakeoffComponent implements OnInit {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemAdded$.subscribe((addedItem) => {
-      let itemId: string;
-      let catalog: Catalog;
-      if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
-        const { source, sourceId } = addedItem.data as any;
-        itemId = sourceId;
-        catalog = source as Catalog;
-      } else {
-        itemId = addedItem.data.id;
-        catalog = addedItem.providerKey as Catalog;
-      }
+    options.api.events.searchItemAdded$
+      .subscribe((addedItem) => {
+        let itemId: string;
+        let catalog: Catalog;
+        if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
+          const { source, sourceId } = addedItem.data as any;
+          itemId = sourceId
+          catalog = source as Catalog;
+        } else {
+          itemId = addedItem.data.id;
+          catalog = addedItem.providerKey as Catalog;
+        }
 
-      this.takeoffContentService.prepareContentForTakeoff(itemId, catalog);
-      this.showAddTakeoffPanel$.next(true);
-      this.takeoffPanelOpenChange.emit(true);
-    });
+        this.takeoffContentService.prepareContentForTakeoff(itemId, catalog);
+        this.showAddTakeoffPanel$.next(true);
+        this.takeoffPanelOpenChange.emit(true);
+      });
   }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {

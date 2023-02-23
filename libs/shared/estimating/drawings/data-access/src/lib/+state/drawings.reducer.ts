@@ -1,5 +1,11 @@
-import { Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { ConversionResult, Drawing, DrawingOverlay, Page, UploadRequestResponse } from '@hcworkspace/shared/estimating/drawings/model';
+import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import {
+  ConversionResult,
+  Drawing,
+  DrawingOverlay,
+  Page,
+  UploadRequestResponse,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
@@ -27,7 +33,7 @@ export interface DrawingsState {
   conversionResults: ConversionResult[];
 
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
-  drawingsWithAnnotations: string[];
+  idsOfDrawingsWithAnnotations: string[];
   isDrawingSwapComplete: boolean;
   isDrawingSwapError: boolean;
   isLoadDrawingsWithAnnotationsSuccess: boolean;
@@ -55,7 +61,7 @@ export const initialState: DrawingsState = {
 
   selectedDrawingIds: [],
   busy: false,
-  drawingsWithAnnotations: [],
+  idsOfDrawingsWithAnnotations: [],
   isDrawingSwapComplete: false,
   isDrawingSwapError: false,
   isLoadDrawingsWithAnnotationsSuccess: false,
@@ -130,7 +136,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.RefreshDrawingsSuccess: {
-      const changes = state.drawingsWithAnnotations.map((drawingId) => {
+      const changes = state.idsOfDrawingsWithAnnotations.map((drawingId) => {
         return {
           drawingId,
           changes: [{ property: <keyof Drawing>'hasAnnotations', value: true }],
@@ -511,20 +517,24 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess: {
-      const updatedDrawings = [...state.drawingsList].map((currentDrawing) => {
-        const newDrawingItem = { ...currentDrawing };
-        newDrawingItem.hasAnnotations = action.payload.includes(currentDrawing.id);
-        return newDrawingItem;
+      const idsOfDrawingsWithAnnotations = action.drawingIds;
+
+      const drawingsList: Drawing[] = state.drawingsList.map((drawing) => {
+        return {
+          ...drawing,
+          hasAnnotations: idsOfDrawingsWithAnnotations.includes(drawing.id),
+        };
       });
 
       state = {
         ...state,
-        drawingsWithAnnotations: action.payload,
-        drawingsList: updatedDrawings,
+        idsOfDrawingsWithAnnotations,
+        drawingsList,
         isLoadDrawingsWithAnnotationsSuccess: true,
       };
       break;
     }
+
     // Conversion Serverless
     case DrawingsActionTypes.RequestUploadDrawingBatch: {
       state = {
@@ -565,6 +575,56 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         pendingConversions: updatedConversions,
       };
+      break;
+    }
+
+    case DrawingsActionTypes.SetDrawingHasAnnotations: {
+      const idsOfDrawingsWithAnnotations = state.idsOfDrawingsWithAnnotations
+        ? [...state.idsOfDrawingsWithAnnotations]
+        : [];
+
+      if (!idsOfDrawingsWithAnnotations.includes(action.drawingId)) {
+        idsOfDrawingsWithAnnotations.push(action.drawingId);
+
+        const drawingsList = state.drawingsList.map((drawing) => {
+          return drawing.id === action.drawingId
+            ? {
+                ...drawing,
+                hasAnnotations: true,
+              }
+            : drawing;
+        });
+
+        state = {
+          ...state,
+          drawingsList,
+          idsOfDrawingsWithAnnotations,
+        };
+      }
+      break;
+    }
+
+    case DrawingsActionTypes.SetDrawingHasNoAnnotations: {
+      if (state.idsOfDrawingsWithAnnotations && state.idsOfDrawingsWithAnnotations.includes(action.drawingId)) {
+        const idsOfDrawingsWithAnnotations = state.idsOfDrawingsWithAnnotations.filter(
+          (existingId) => existingId !== action.drawingId
+        );
+
+        const drawingsList = state.drawingsList.map((drawing) => {
+          return drawing.id === action.drawingId
+            ? {
+                ...drawing,
+                hasAnnotations: false,
+              }
+            : drawing;
+        });
+
+        state = {
+          ...state,
+          drawingsList,
+          idsOfDrawingsWithAnnotations,
+        };
+      }
       break;
     }
 
@@ -647,23 +707,31 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       const overlayList = [...state.drawingOverlayList, action.overlay];
 
       state = {
-        ...state, 
+        ...state,
         drawingOverlayList: overlayList,
-      }
+      };
       break;
     }
     case DrawingsActionTypes.GetDrawingOverlaysSuccess: {
       state = {
         ...state,
         drawingOverlayList: action.overlays,
-      }
+      };
+      break;
+    }
+    case DrawingsActionTypes.DeleteDrawingOverlaySuccess: {
+      const drawingOverlaysList = state.drawingOverlayList.filter((overlay) => overlay.id !== action.drawingOverlayId);
+      state = {
+        ...state,
+        drawingOverlayList: drawingOverlaysList,
+      };
       break;
     }
     case DrawingsActionTypes.GetDrawingOverlaysError: {
       state = {
         ...state,
         drawingOverlayList: [],
-      }
+      };
       break;
     }
   }

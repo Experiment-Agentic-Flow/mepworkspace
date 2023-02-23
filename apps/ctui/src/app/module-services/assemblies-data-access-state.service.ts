@@ -1,8 +1,8 @@
-import { Observable } from 'rxjs';
-import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Injectable } from '@angular/core';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesDataAccessStateService extends StateService {
@@ -10,7 +10,7 @@ export class AssembliesDataAccessStateService extends StateService {
     super();
   }
 
-  getItemsDetails(itemIds: string[]): Observable<DiscoveryItemViewModel[]> {
+  getItemsDetails(itemIds: string[]): Observable<DiscoveryItemResponse[]> {
     return this.discoverySearchService.getMultipleItemsDetails(itemIds);
   }
 }

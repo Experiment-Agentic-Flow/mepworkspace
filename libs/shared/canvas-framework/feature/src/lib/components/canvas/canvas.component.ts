@@ -253,7 +253,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         }
 
         if (propName === 'activeDrawing') {
-          this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+          this.activeCanvasService.whenViewportIsSet(() => {
             this.canvasManager.loadDrawing({ ...this.activeDrawing }, false);
           });
         }

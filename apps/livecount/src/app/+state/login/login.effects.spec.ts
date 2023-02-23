@@ -1,20 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
-  applicationSettingsFailure,
-  updateApplicationSettingsLoading,
-} from '@hcworkspace/shared/application-settings/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import {
   GetSession,
   MepAuthenticateActionTypes,
   SessionAcquired,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseActions, CustomerActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import {
+  applicationSettingsFailure,
+  updateApplicationSettingsLoading,
+} from '@hcworkspace/shared/application-settings/data-access';
+import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -139,10 +141,12 @@ describe('LoginEffects', () => {
     actions$ = hot('a', { a: new SessionAcquired() });
     const effects = TestBed.inject(LoginEffects);
     expect(effects.sessionAcquired$).toBeObservable(
-      hot('(abc)', {
+      hot('(abcde)', {
         a: LicenseActions.loadInitialFeatureFlags(),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
+        d: LayersAction.initializeLayersForest(),
+        e: loadStyles(),
       })
     );
   });

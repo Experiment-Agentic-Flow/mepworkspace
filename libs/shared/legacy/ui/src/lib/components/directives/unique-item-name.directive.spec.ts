@@ -16,12 +16,23 @@ describe('UniqueItemNameDirective', () => {
       expect(emits[0]).toBeNull();
     });
 
-    it('should pass validation is the current item name is the same as the original item name', () => {
+    it('should pass validation if the current item name is the same as the original item name', () => {
       const subject = new UniqueItemNameDirective();
       subject.originalItemName = 'item-name';
       const emits = [];
       subject.validate(<any>{ value: 'item-name' }).subscribe((x) => emits.push(x));
       expect(emits[0]).toBeNull();
+    });
+
+    it('should fail validation if the current item name is the same as the original item name and we ignore initial name', () => {
+      const subject = new UniqueItemNameDirective();
+      const mockSourceList = of([{ name: 'item-name' }]);
+      subject.sourceList$ = mockSourceList;
+      subject.originalItemName = 'item-name';
+      subject.ignoreInitialName = true;
+      const emits = [];
+      subject.validate(<any>{ value: 'item-name' }).subscribe((x) => emits.push(x));
+      expect(emits[0]).toEqual({ duplicateName: true });
     });
 
     it('should fail validation if the current item name already exists', () => {

@@ -10,7 +10,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class WbsStateApiService extends WbsStateService {

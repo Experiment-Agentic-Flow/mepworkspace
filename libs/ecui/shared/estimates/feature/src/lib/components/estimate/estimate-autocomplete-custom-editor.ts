@@ -323,8 +323,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     }
 
     if (fieldName == this.fieldNameKeyQuantityType ) {
-      let keyQuantityType = this.keyQuantityTypes.find(k=> k.id === FieldPath.getValueFromPropertyPath(item, fieldName));
-      return keyQuantityType ? keyQuantityType.name: "";
+      return FieldPath.getValueFromPropertyPath(item, fieldName);
     }
     
     const costType = this.costTypesByFieldName[fieldName];
@@ -423,11 +422,11 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
 
   onAutoCompleteEnteredKeyQuantityType(item: {id: string}): void {
     if (this.keyQuantityTypeLogic.hasValue) {
-      const keyQuantityTypeId = this.keyQuantityTypeLogic.value;
-      if (keyQuantityTypeId) {
-        let match = this.keyQuantityTypes.firstOrDefault(kqt => kqt.id === keyQuantityTypeId);
+      const keyQuantityTypeName = this.keyQuantityTypeLogic.value;
+      if (keyQuantityTypeName) {
+        let match = this.keyQuantityTypes.firstOrDefault(kqt => kqt.name === keyQuantityTypeName);
         if (match) {
-          this.applyUserChange(item, this.fieldNameKeyQuantityType, match.id, ChangeMethod.CellEdit);
+          this.applyUserChange(item, this.fieldNameKeyQuantityType, keyQuantityTypeName, ChangeMethod.CellEdit);
         } else {
           this.keyQuantityTypeLogic.errorCode = "noMatchesFound";
         }
@@ -454,10 +453,8 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     const keyQuantityTypeName = value;
     let match = this.keyQuantityTypes.firstOrDefault(kqt => kqt.name === keyQuantityTypeName);
     let newKeyQuantityType = "";
-    if (match){
-      newKeyQuantityType = match.id;
-      this.keyQuantityTypeLogic.setValueDirect(match.name);
-    }
+    if (match)
+      newKeyQuantityType = match.name;
 
     this.applyUserChange(item, this.fieldNameKeyQuantityType, newKeyQuantityType, ChangeMethod.SelectFromList);
   }

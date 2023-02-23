@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { UserName } from '../../../../../model/src/lib/models/user-name.model';
+import { UserName } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Component({
   selector: 'mep-sxui-point-of-contact-list',

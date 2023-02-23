@@ -631,7 +631,9 @@ export class AppComponent implements OnInit {
       userDataModelValue.selectedNavMenu = selectedNavMenu[1];
       this.userAppSettingManager.setSettingByKeys(userDataModelValue.selectedNavMenu, FieldPath.nameof<UserDataModelValue>("selectedNavMenu"));
     }
-    this.navigateTo(menuLink);
+    if (menuLink) {
+      this.navigateTo(menuLink);
+    }
   }
 
   deSelectAll() {

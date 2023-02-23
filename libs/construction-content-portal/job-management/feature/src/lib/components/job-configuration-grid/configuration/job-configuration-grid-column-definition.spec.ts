@@ -76,4 +76,13 @@ describe('JobConfigurationGridColumnDefinition', () => {
       });
     });
   });
+
+  describe('approval status sorting', () => {
+    it(`should not sort approval status column`, () => {
+      const definitions = TestBed.inject(JobConfigurationGridColumnDefinition);
+      const result = definitions.approvalStatus.allowSorting;
+      expect(result).toBeFalsy();
+    });
+  });
+  
 });

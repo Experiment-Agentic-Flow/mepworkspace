@@ -7,6 +7,7 @@ import {
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -17,7 +18,7 @@ import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: CtuiContentProvidersFeatureModule })
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
-  providerKey = Catalog.TopazNaElectrical;
+  providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
   contentSearchConfig: ContentSearchProviderConfig;
   hasCT_Access3DViewerFF = false;
 
@@ -67,7 +68,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
         })
       )
       .subscribe((translation) => {
-        discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
+        discoverySearchAdapter.resultFilters = this.getResultFilterFields(translation);
         this.contentSearchConfig = {
           providerName: translation.naElectricalProviderName,
           providerKey: this.providerKey,
@@ -100,7 +101,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           priceLaborUnitMeasure: '',
-          catalog: Catalog.TopazNaElectrical,
+          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
         };
         return item;
       })
@@ -157,15 +158,15 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
     ];
   }
 
-  private getResultFilterFields(translation: any): { fieldKey: string; fieldDescription: string }[] {
+  private getResultFilterFields(translation: any): { filterProperty: string; filterHeading: string }[] {
     return [
       {
-        fieldKey: 'manufacturerName',
-        fieldDescription: translation.manufacturer,
+        filterProperty: 'manufacturerName',
+        filterHeading: translation.manufacturer,
       },
       {
-        fieldKey: 'productClass',
-        fieldDescription: translation.itemType,
+        filterProperty: 'productClass',
+        filterHeading: translation.itemType,
       },
     ];
   }

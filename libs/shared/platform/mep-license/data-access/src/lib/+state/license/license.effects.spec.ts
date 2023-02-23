@@ -17,10 +17,10 @@ import { LicenseService } from '../../services/license.service';
 import { CustomerFacade } from '../customer/customer.facade';
 import * as LicenseActions from './license.actions';
 import { LicenseEffects } from './license.effects';
+import { LicenseFacade } from './license.facade';
 
 describe('LicenseEffects', () => {
   let actions$: Observable<any>;
-  let effects: LicenseEffects;
   let configStub: MepLicenseConfig;
 
   beforeEach(() => {
@@ -56,6 +56,10 @@ describe('LicenseEffects', () => {
       customer$: of(<any>[{}]),
     };
 
+    const licenseFacadeStub: LicenseFacade = <any>{
+      isEmsV4$: of(false),
+    };
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
@@ -68,43 +72,63 @@ describe('LicenseEffects', () => {
         },
         { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ],
     });
-
-    effects = TestBed.inject(LicenseEffects);
   });
 
   describe('loadLicense$', () => {
-    it('should return loadLicense when the service returns results', () => {
-      const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.customer$ = of(<any>[
-        {
-          id: 'test',
-          name: 'customer1',
+    [true, false].forEach((isEmsv4) => {
+      it('should return loadLicense when the service returns results', () => {
+        const expectedAccountId = 'accountId_test';
+        const expectedFeature = 'feature_test';
+        const expectedSku = 'feature_sku';
+        const expectedUuid = 'feature_uuid';
+        const expectedCustomerName = 'customer1';
+        const expectedLicenseType = LicenseType.EmsNamed;
+
+        const customerFacade = TestBed.inject(CustomerFacade);
+        customerFacade.customer$ = of(<any>{
+          id: expectedAccountId,
+          name: expectedCustomerName,
           ebsAccountNumber: '',
-          licenseType: LicenseType.EmsNamed,
-          sku: 'sku-product-1',
-          feature: 'FEA-MEP-CORE',
-          uuid: 'test',
-        },
-      ]);
-      const testLicense: TrimbleLicense = {
-        id: 'test',
-        accountName: 'test',
-        features: [],
-        accountId: 'test',
-        uuid: 'test',
-        expires: new Date(),
-        productSku: '',
-      };
-      const licenseService = TestBed.inject(LicenseService);
-      spyOn(licenseService, 'checkoutLicense').and.returnValue(of(testLicense));
+          licenseType: expectedLicenseType,
+          sku: expectedSku,
+          feature: expectedFeature,
+          uuid: expectedUuid,
+        }
+        );
+        const testLicense: TrimbleLicense = {
+          id: '123_test',
+          accountName: expectedCustomerName,
+          features: [expectedFeature],
+          accountId: expectedAccountId,
+          uuid: expectedUuid,
+          expires: new Date(),
+          productSku: expectedSku,
+        };
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isEmsV4$ = of(isEmsv4);
 
-      actions$ = hot('a', { a: LicenseActions.loadLicense(<any>{ customerId: 'test', licenseType: 'EmsNamed' }) });
+        const licenseService = TestBed.inject(LicenseService);
+        const checkoutLicenseSpy = spyOn(licenseService, 'checkoutLicense').and.returnValue(of(testLicense));
 
-      expect(effects.loadLicense$).toBeObservable(
-        hot('a', { a: LicenseActions.loadLicenseSuccess({ license: testLicense }) })
-      );
+        actions$ = hot('a', { a: LicenseActions.loadLicense(<any>{ customerId: expectedAccountId, licenseType: 'EmsNamed' }) });
+
+        const expectedLicenseOnCheckout: any = {
+          licenseType: expectedLicenseType,
+          deviceId: '0',
+          accountId: expectedAccountId,
+          coreFeature: expectedFeature,
+        }
+        const effects = TestBed.inject(LicenseEffects);
+
+        expect(effects.loadLicense$).toBeObservable(
+          hot('a', { a: LicenseActions.loadLicenseSuccess({ license: testLicense }) })
+        );
+        expect(checkoutLicenseSpy).toHaveBeenCalledTimes(1);
+        expect(checkoutLicenseSpy).toHaveBeenCalledOnceWith(expectedLicenseOnCheckout, isEmsv4);
+      });
     });
 
     it('should emit a LicenseLoadError when an error occurs', () => {
@@ -113,48 +137,57 @@ describe('LicenseEffects', () => {
       const restLicenseService = TestBed.inject(LicenseService);
       const error = 'error!';
       spyOn(restLicenseService, 'checkoutLicense').and.returnValue(cold('#', {}, { error }));
+      const effects = TestBed.inject(LicenseEffects);
 
       expect(effects.loadLicense$).toBeObservable(hot('a', { a: LicenseActions.loadLicenseFailure({ error: error }) }));
     });
   });
 
   describe('automaticPoolLicenseRefresh$', () => {
-    it('should ONLY refresh the pool license when the time to expiry falls below the threshold of 5 minutes', fakeAsync(() => {
-      const licenseService = TestBed.inject(LicenseService);
-      const trimbleLicense: TrimbleLicense = {
-        id: 'id-license',
-        accountName: 'account-name',
-        features: [],
-        accountId: 'account-id',
-        uuid: 'uuid',
-        expires: new Date(),
-        productSku: '',
-      };
+    [true, false].forEach((isEmsv4) => {
 
-      licenseService.renewLicense = jasmine.createSpy('renewLicense').and.returnValue(of(trimbleLicense));
+      it('should ONLY refresh the pool license when the time to expiry falls below the threshold of 5 minutes', fakeAsync(() => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isEmsV4$ = of(isEmsv4);
 
-      const expiryAboveThreshold = new Date();
-      expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
+        const licenseService = TestBed.inject(LicenseService);
+        const expectedLicenseId = 'id-license';
+        const trimbleLicense: TrimbleLicense = {
+          id: expectedLicenseId,
+          accountName: 'account-name',
+          features: [],
+          accountId: 'account-id',
+          uuid: 'uuid',
+          expires: new Date(),
+          productSku: '',
+        };
 
-      trimbleLicense.expires = expiryAboveThreshold;
+        licenseService.renewLicense = jasmine.createSpy('renewLicense').and.returnValue(of(trimbleLicense));
 
-      actions$ = of(LicenseActions.loadLicenseSuccess({ license: trimbleLicense }));
+        const expiryAboveThreshold = new Date();
+        expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
 
-      const subject = TestBed.inject(LicenseEffects);
-      const results = [];
-      subject.automaticPoolLicenseRefresh$.subscribe((action) => results.push(action));
-      tick(5 * 60 * 1000);
+        trimbleLicense.expires = expiryAboveThreshold;
 
-      expect(subject.maxPooledLicenseRenewalLimit).toEqual(0);
-      expect(results.length).toEqual(0);
+        actions$ = of(LicenseActions.loadLicenseSuccess({ license: trimbleLicense }));
 
-      tick(15 * 60 * 1000);
+        const subject = TestBed.inject(LicenseEffects);
+        const results = [];
+        subject.automaticPoolLicenseRefresh$.subscribe((action) => results.push(action));
+        tick(5 * 60 * 1000);
 
-      expect(results.length).toEqual(1);
+        expect(subject.maxPooledLicenseRenewalLimit).toEqual(0);
+        expect(results.length).toEqual(0);
 
-      expect(results[0]).toEqual(LicenseActions.renewLicenseSuccess({ license: trimbleLicense }));
-      expect(subject.maxPooledLicenseRenewalLimit).toEqual(1);
-    }));
+        tick(15 * 60 * 1000);
+
+        expect(results.length).toEqual(1);
+
+        expect(results[0]).toEqual(LicenseActions.renewLicenseSuccess({ license: trimbleLicense }));
+        expect(subject.maxPooledLicenseRenewalLimit).toEqual(1);
+        expect(licenseService.renewLicense).toHaveBeenCalledOnceWith(expectedLicenseId, isEmsv4);
+      }));
+    });
 
     it('should continue to monitor pool license for expiry after a license refresh occurs', fakeAsync(() => {
       const actionsSubject = new ReplaySubject<any>(1);
@@ -434,32 +467,41 @@ describe('LicenseEffects', () => {
   });
 
   describe('deleteLicense$', () => {
-    it('should return deleteLicenseSuccess when the service returns an empty response', () => {
-      const httpResponse = new HttpResponse({
-        body: null,
-        headers: null,
-        status: HttpStatusCode.NoContent,
-        statusText: '',
-        url: '',
+    [true, false].forEach((isEmsv4) => {
+      it('should return deleteLicenseSuccess when the service returns an empty response', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isEmsV4$ = of(isEmsv4);
+
+        const httpResponse = new HttpResponse({
+          body: null,
+          headers: null,
+          status: HttpStatusCode.NoContent,
+          statusText: '',
+          url: '',
+        });
+        const licenseService = TestBed.inject(LicenseService);
+        const deleteLicenseSpy = spyOn(licenseService, 'deleteLicense').and.returnValue(of(httpResponse));
+        const expectedLicenseId = 'license_id_test';
+
+        actions$ = hot('a', { a: LicenseActions.deleteLicense({ licenseId: expectedLicenseId }) });
+        const effects = TestBed.inject(LicenseEffects);
+
+        expect(effects.deleteLicense$).toBeObservable(hot('a', { a: LicenseActions.deleteLicenseSuccess() }));
+        expect(deleteLicenseSpy).toHaveBeenCalledOnceWith(expectedLicenseId, isEmsv4);
       });
-      const licenseService = TestBed.inject(LicenseService);
-      spyOn(licenseService, 'deleteLicense').and.returnValue(of(httpResponse));
 
-      actions$ = hot('a', { a: LicenseActions.deleteLicense({ licenseId: 'test' }) });
+      it('should return deleteLicenseFailure when an error occurs in licenseService', () => {
+        const licenseService = TestBed.inject(LicenseService);
+        const error = 'error';
+        spyOn(licenseService, 'deleteLicense').and.returnValue(cold('#', {}, { error }));
 
-      expect(effects.deleteLicense$).toBeObservable(hot('a', { a: LicenseActions.deleteLicenseSuccess() }));
-    });
+        actions$ = hot('a', { a: LicenseActions.deleteLicense({ licenseId: 'test' }) });
+        const effects = TestBed.inject(LicenseEffects);
 
-    it('should return deleteLicenseFailure when an error occurs in licenseService', () => {
-      const licenseService = TestBed.inject(LicenseService);
-      const error = 'error';
-      spyOn(licenseService, 'deleteLicense').and.returnValue(cold('#', {}, { error }));
-
-      actions$ = hot('a', { a: LicenseActions.deleteLicense({ licenseId: 'test' }) });
-
-      expect(effects.deleteLicense$).toBeObservable(
-        hot('a', { a: LicenseActions.deleteLicenseFailure({ error: error }) })
-      );
+        expect(effects.deleteLicense$).toBeObservable(
+          hot('a', { a: LicenseActions.deleteLicenseFailure({ error: error }) })
+        );
+      });
     });
   });
 });

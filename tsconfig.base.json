@@ -24,11 +24,8 @@
       "@hcworkspace/construction-content-portal/job-management/model": [
         "libs/construction-content-portal/job-management/model/src/index.ts"
       ],
-      "@hcworkspace/csui/landing/feature": ["libs/csui/landing/feature/src/index.ts"],
       "@hcworkspace/ctui/content-providers/feature": ["libs/ctui/content-providers/feature/src/index.ts"],
       "@hcworkspace/data-models/estimate-models": ["libs/data-models/estimate-models/src/index.ts"],
-      "@hcworkspace/ecui/formula-engine/data-access": ["libs/ecui/twineui/formula-engine/data-access/src/index.ts"],
-      "@hcworkspace/ecui/formula-engine/feature": ["libs/ecui/twineui/formula-engine/feature/src/index.ts"],
       "@hcworkspace/ecui/graphical-takeoff/feature": ["libs/ecui/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/components": ["libs/ecui/shared/components/src/index.ts"],
       "@hcworkspace/ecui/shared/cost-library/data-access": ["libs/ecui/shared/cost-library/data-access/src/index.ts"],
@@ -37,6 +34,10 @@
       "@hcworkspace/ecui/shared/cost-types/feature": ["libs/ecui/shared/cost-types/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/data-access": ["libs/ecui/shared/estimates/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/feature": ["libs/ecui/shared/estimates/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/formula-engine/data-access": [
+        "libs/ecui/shared/formula-engine/data-access/src/index.ts"
+      ],
+      "@hcworkspace/ecui/shared/formula-engine/feature": ["libs/ecui/shared/formula-engine/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/data-access": ["libs/ecui/shared/formulas/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/feature": ["libs/ecui/shared/formulas/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/model": ["libs/ecui/shared/formulas/model/src/index.ts"],
@@ -68,7 +69,6 @@
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/attachments/feature": ["libs/hcui/attachments/feature/src/index.ts"],
-      "@hcworkspace/hcui/automatic-fittings/data-access": ["libs/hcui/automatic-fittings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
       "@hcworkspace/hcui/content-provider/building-data/data-access": [
@@ -77,19 +77,27 @@
       "@hcworkspace/hcui/content-provider/building-data/feature": [
         "libs/hcui/content-provider/building-data/feature/src/index.ts"
       ],
+      "@hcworkspace/hcui/content-provider/building-data/model": [
+        "libs/hcui/content-provider/building-data/model/src/index.ts"
+      ],
       "@hcworkspace/hcui/content-provider/item-library/data-access": [
         "libs/hcui/content-provider/item-library/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/content-provider/item-library/feature": [
         "libs/hcui/content-provider/item-library/feature/src/index.ts"
       ],
+      "@hcworkspace/hcui/content-provider/item-library/model": [
+        "libs/hcui/content-provider/item-library/model/src/index.ts"
+      ],
+      "@hcworkspace/hcui/content-provider/luckins/data-access": [
+        "libs/hcui/content-provider/luckins/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/content-provider/luckins/feature": ["libs/hcui/content-provider/luckins/feature/src/index.ts"],
+      "@hcworkspace/hcui/content-provider/luckins/model": ["libs/hcui/content-provider/luckins/model/src/index.ts"],
       "@hcworkspace/hcui/content-providers/assemblies/data-access": [
         "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/content-providers/feature": ["libs/hcui/content-providers/feature/src/index.ts"],
-      "@hcworkspace/hcui/content-providers/luckins/data-access": [
-        "libs/hcui/content-providers/luckins/data-access/src/index.ts"
-      ],
       "@hcworkspace/hcui/content-providers/model": ["libs/hcui/content-providers/model/src/index.ts"],
       "@hcworkspace/hcui/content-providers/topaz-component/data-access": [
         "libs/hcui/content-providers/topaz-component/data-access/src/index.ts"
@@ -98,8 +106,6 @@
       "@hcworkspace/hcui/estimates/data-access": ["libs/hcui/estimates/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimates/feature": ["libs/hcui/estimates/feature/src/index.ts"],
       "@hcworkspace/hcui/estimates/model": ["libs/hcui/estimates/model/src/index.ts"],
-      "@hcworkspace/hcui/hcui-license/data-access": ["libs/hcui/hcui-license/data-access/src/index.ts"],
-      "@hcworkspace/hcui/hcui-license/feature": ["libs/hcui/hcui-license/feature/src/index.ts"],
       "@hcworkspace/hcui/item-manager/data-access": ["libs/hcui/item-manager/data-access/src/index.ts"],
       "@hcworkspace/hcui/item-manager/feature": ["libs/hcui/item-manager/feature/src/index.ts"],
       "@hcworkspace/hcui/item-manager/model": ["libs/hcui/item-manager/model/src/index.ts"],
@@ -119,9 +125,16 @@
       "@hcworkspace/hcui/shared/ui": ["libs/hcui/shared/ui/src/index.ts"],
       "@hcworkspace/hcui/summary/data-access": ["libs/hcui/summary/data-access/src/index.ts"],
       "@hcworkspace/hcui/summary/feature": ["libs/hcui/summary/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/automatic-fittings/data-access": [
+        "libs/hcui/takeoff/automatic-fittings/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/takeoff/automatic-fittings/feature": [
+        "libs/hcui/takeoff/automatic-fittings/feature/src/index.ts"
+      ],
       "@hcworkspace/hcui/takeoff/hvac/data-access": ["libs/hcui/takeoff/hvac/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/hvac/feature": ["libs/hcui/takeoff/hvac/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/hvac/model": ["libs/hcui/takeoff/hvac/model/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/library/data-access": ["libs/hcui/takeoff/library/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/library/feature": ["libs/hcui/takeoff/library/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/shared/data-access": ["libs/hcui/takeoff/shared/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/shared/feature": ["libs/hcui/takeoff/shared/feature/src/index.ts"],
@@ -134,6 +147,7 @@
       "@hcworkspace/livecount/graphical-takeoff/feature": ["libs/livecount/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
       "@hcworkspace/livecount/jobs/feature": ["libs/livecount/jobs/feature/src/index.ts"],
+      "@hcworkspace/livecount/projects/feature": ["libs/livecount/projects/feature/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
@@ -238,6 +252,12 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/content-provider/topaz-component/feature": [
+        "libs/shared/estimating/content-provider/topaz-component/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/content-provider/topaz-component/model": [
+        "libs/shared/estimating/content-provider/topaz-component/model/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/custom-assemblies/data-access": [
         "libs/shared/estimating/custom-assemblies/data-access/src/index.ts"
       ],
@@ -280,6 +300,9 @@
       "@hcworkspace/shared/estimating/graphical-takeoff-settings-model": [
         "libs/shared/estimating/graphical-takeoff-settings/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/graphical-takeoff/data-access": [
+        "libs/shared/estimating/graphical-takeoff/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/graphical-takeoff/feature": [
         "libs/shared/estimating/graphical-takeoff/feature/src/index.ts"
       ],
@@ -294,6 +317,9 @@
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
       "@hcworkspace/shared/gainsight/model": ["libs/shared/gainsight/model/src/index.ts"],
+      "@hcworkspace/shared/hvac/specifications/data-access": ["libs/shared/hvac/specifications/data-access/src/index.ts"],
+      "@hcworkspace/shared/hvac/specifications/feature": ["libs/shared/hvac/specifications/feature/src/index.ts"],
+      "@hcworkspace/shared/hvac/specifications/model": ["libs/shared/hvac/specifications/model/src/index.ts"],
       "@hcworkspace/shared/legacy/ipaddress": ["libs/shared/legacy/ipaddress/src/index.ts"],
       "@hcworkspace/shared/legacy/logger": ["libs/shared/legacy/logger/src/index.ts"],
       "@hcworkspace/shared/legacy/ui": ["libs/shared/legacy/ui/src/index.ts"],
@@ -340,16 +366,15 @@
       "@hcworkspace/shared/user-interface/mep-snackbar": ["libs/shared/user-interface/mep-snackbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toast/util": ["libs/shared/user-interface/mep-toast/util/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
+      "@hcworkspace/shared/user-interface/toggle-button": ["libs/shared/user-interface/toggle-button/src/index.ts"],
       "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],
+      "@hcworkspace/sxui/job-analysis/feature": ["libs/sxui/job-analysis/feature/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/data-access": ["libs/sxui/manage-contractors/data-access/src/index.ts"],
-      "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
-      "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
-      "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/feature": ["libs/sxui/manage-contractors/feature/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/model": ["libs/sxui/manage-contractors/model/src/index.ts"],
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],

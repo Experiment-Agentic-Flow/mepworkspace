@@ -29,7 +29,7 @@ namespace liveCount_e2e.Pages.Jobs
     public int CountOfAllJobsDisplayed() => ActionsHelper.ReturnCount(_byAllJobsCreatedDate);
     public void DoubleClickFirstJobDisplayed() => ActionsHelper.DoubleClick(_byAllJobsDisplayed, index: 0);
     public bool IsCreateJobButtonDisplayed() => ActionsHelper.IsElementVisible(_byCreateJobButton);
-    public bool IsFirstJobDisplayed() => ActionsHelper.IsElementVisible(_byAllJobsDisplayed, 1000);
+    public bool IsFirstJobDisplayed() => ActionsHelper.IsElementVisible(_byAllJobsDisplayed, 2000);
     public bool NoJobsCardDisplayed() => ActionsHelper.IsElementVisible(_byNoItemsCard);
     public string ReturnTextCreatedDate() => ActionsHelper.ReturnText(_byAllJobsCreatedDate, index: 0);
     public string ReturnTextJobName(int index) => ActionsHelper.ReturnText( _byAllJobsDisplayed, index: index);

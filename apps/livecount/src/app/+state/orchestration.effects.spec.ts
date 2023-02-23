@@ -9,8 +9,8 @@ import {
   updateApplicationSettingsLoading,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   RefreshDrawings,
@@ -20,14 +20,12 @@ import {
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
-import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
 import { OrchestrationFacade } from './orchestration.facade';
@@ -52,10 +50,6 @@ describe('Orchestration effects', () => {
       },
     };
 
-    const sharedLayerStateServiceStub = <any>{
-      featureLayers$: of(true),
-    };
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -63,7 +57,6 @@ describe('Orchestration effects', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
-        { provide: SharedLayerStateService, useFactory: () => sharedLayerStateServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -280,36 +273,6 @@ describe('Orchestration effects', () => {
     });
   });
 
-  describe('loadStyles$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on loadStylesSuccess action', () => {
-      actions$ = hot('a', {
-        a: StylesActions.loadStylesSuccess,
-      });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadStyles$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on loadStylesError action', () => {
-      actions$ = hot('a', {
-        a: StylesActions.loadStylesError,
-      });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadStyles$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-  });
-
   describe('loadSelectedSymbolPointIds$', () => {
     it('should dispatch checkNextActionWithFeatureFlag on loadSelectedSymbolPointIdsSuccess action', () => {
       actions$ = hot('a', {
@@ -333,36 +296,6 @@ describe('Orchestration effects', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loadSelectedSymbolPointIds$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-  });
-
-  describe('initializeLayersForest$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on initializeLayersForestSuccess action', () => {
-      actions$ = hot('a', {
-        a: LayersActions.initializeLayersForestSuccess,
-      });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.initializeLayersForest$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on initializeLayersForestFailure action', () => {
-      actions$ = hot('a', {
-        a: LayersActions.initializeLayersForestFailure,
-      });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.initializeLayersForest$).toBeObservable(
         hot('a', {
           a: OrchestrationActions.checkNextActionWithFeatureFlag(),
         })
@@ -406,19 +339,23 @@ describe('Orchestration effects', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.selectEstimate}`, () => {
       actions$ = hot('a', { a: EstimateActions.selectEstimate({ id: 'some-id' }) });
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable( cold('(ab)', {
-        a: LayersActions.initializeEstimateTree(),
-        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-      }));
+      expect(subject.selectOrCreateEstimate$).toBeObservable(
+        cold('(ab)', {
+          a: LayersActions.initializeEstimateTree(),
+          b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        })
+      );
     });
 
     it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
       actions$ = hot('a', { a: EstimateActions.selectNextEstimate() });
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable( cold('(ab)', {
-        a: LayersActions.initializeEstimateTree(),
-        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-      }));
+      expect(subject.selectOrCreateEstimate$).toBeObservable(
+        cold('(ab)', {
+          a: LayersActions.initializeEstimateTree(),
+          b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        })
+      );
     });
   });
 

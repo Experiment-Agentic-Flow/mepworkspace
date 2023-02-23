@@ -12,6 +12,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Router } from '@angular/router';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
@@ -365,6 +366,26 @@ describe('LaborComponent', () => {
 
         expect(indirectLaborButton).toBeDefined();
         expect(indirectLaborButton.innerText).toEqual(testCase.expected);
+      });
+    });
+  });
+
+  [
+    { component: 'mep-crewrate', fragment: 'directLabor' },
+    { component: 'mep-indirectlabor', fragment: 'indirectLabor' },
+    { component: 'mep-breakmaster', fragment: 'breakdownFactoring' },
+    { component: 'mep-labor', fragment: null },
+  ].forEach((testCase) => {
+    it('should add a fragment and not trigger navigation on setVisibility', () => {
+      const relativeTo = 'relativeTo';
+      const router = TestBed.inject(Router);
+      const spy = spyOn(router, 'navigate');
+      spyOnProperty(router, 'url').and.returnValue(relativeTo);
+      component.setVisibility(testCase.component);
+      expect(spy).toHaveBeenCalledWith([], {
+        relativeTo: relativeTo as any,
+        fragment: testCase.fragment,
+        skipLocationChange: true,
       });
     });
   });

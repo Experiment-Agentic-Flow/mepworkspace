@@ -1,5 +1,5 @@
 <nav id="ca-header">
-  <div id="menuButton">
+  <div id="header-button-menu">
     <a
       data-modus-item="menu-btn"
       class="btn btn-lg btn-icon-only btn-text-dark mr-2"
@@ -7,7 +7,7 @@
       ><em class="modus-icons menu-btn">menu</em></a
     >
   </div>
-  <div id="logoLink">
+  <div id="header-logo">
     <a routerLink="/home">
       <img
         src="../assets/images/MEP-Trimble-Analytics-Logo-RGB-Horizontal-v01-r00.svg"
@@ -15,7 +15,7 @@
       />
     </a>
   </div>
-  <h1 *ngIf="hasChildren" id="parentCustomerName"><a
+  <h1 *ngIf="hasChildren" id="header-parentCustomerName"><a
     target="_blank"
     (click)="openModalProfile(true)"
     tooltip="Choose Customer">
@@ -25,8 +25,8 @@
     {{parentCustomerName()}}
   </h1>
   <h1 *ngIf="childIsSelected()" class="customer-breadcrumb">&gt;</h1>
-  <h1 *ngIf="childIsSelected()" id="childCustomerName">{{childCustomerName()}}</h1>
-  <div id="profileButton">
+  <h1 *ngIf="childIsSelected()" id="header-childCustomerName">{{childCustomerName()}}</h1>
+  <div id="header-button-profile">
     <a
       class="btn btn-lg btn-icon-only btn-text-dark"
       tooltip="My Profile"
@@ -36,7 +36,7 @@
       <em class="modus-icon material-icons">person</em>
     </a>
   </div>
-  <div id="logoutButton">
+  <div id="header-button-logout">
     <a
       class="btn btn-lg btn-icon-only btn-text-dark"
       tooltip="Logout"

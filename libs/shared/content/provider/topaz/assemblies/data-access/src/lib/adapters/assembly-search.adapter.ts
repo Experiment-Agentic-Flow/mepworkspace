@@ -84,7 +84,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
     const drilldownFilters = [
       {
-        filterKey: AssemblyClassification.componentGroup,
+        filterKey: AssemblyClassification.group,
         filterHeading: 'Assembly Group',
         filterValue: undefined,
         id: Guid.create().toString(),
@@ -117,14 +117,8 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
 
       // Determine the next set of classifications to load based on the current category key
       switch (categoryKey) {
-        case AssemblyClassification.componentGroup:
-          classificationToLoad = AssemblyClassification.assemblyClass;
-          break;
-        case AssemblyClassification.manufacturerName:
-          classificationToLoad = AssemblyClassification.componentGroup;
-          break;
-        case AssemblyClassification.assemblyClass:
-          classificationToLoad = AssemblyClassification.assemblyType;
+        case AssemblyClassification.group:
+          classificationToLoad = AssemblyClassification.subGroup;
           break;
       }
     } else {
@@ -140,7 +134,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
             filterHeading: classificationValue,
             filterKey: response.classifyBy,
             filterValue: [classificationValue],
-            hasChildren: response.classifyBy !== AssemblyClassification.assemblyType,
+            hasChildren: response.classifyBy !== AssemblyClassification.subGroup,
           } as SearchFilterCategory;
         });
         return subCategories;

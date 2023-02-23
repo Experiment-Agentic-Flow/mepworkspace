@@ -24,7 +24,9 @@
   "leftNavigation": {
     "projects": "Projets",
     "myOrders": "Mes commandes",
-    "mySuppliers": "Mes fournisseurs"
+    "mySuppliers": "Mes fournisseurs",
+    "contractorManagement": "Manage Contractors",
+    "jobAnalysis": "Job Analysis"
   },
   "yesDelete": "Oui, supprimer",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
@@ -39,7 +41,7 @@
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Erreur lors du recalcul des valeurs des articles modifiés"
   },
-  "region": {    
+  "region": {
     "mechanical": "CVS",
     "electrical": "Électricité",
     "hvac": "CVC"

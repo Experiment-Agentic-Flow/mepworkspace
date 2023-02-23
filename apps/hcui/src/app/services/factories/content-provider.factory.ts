@@ -3,10 +3,8 @@ import {
   ContentProvider,
   Discriminator,
   DiscriminatorIndustry,
-  Region,
+  Region
 } from '@hcworkspace/data-models/estimate-models';
-import { BuildingDataContentSearchConfig } from '@hcworkspace/hcui/content-provider/building-data/feature';
-import { ItemLibrarySearchConfig } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import {
   AssembliesContentProvider,
   AssemblyFavoritesContentProvider,
@@ -21,13 +19,14 @@ import {
   LuckinsContentProvider,
   LuckinsIghContentProvider,
   TopazCaElectricalContentProvider,
-  TopazUsElectricalContentProvider,
+  TopazUsElectricalContentProvider
 } from '@hcworkspace/hcui/content-providers/feature';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
@@ -47,6 +46,7 @@ export class ContentProviderFactory {
   assembliesContentProviders$: Observable<ContentProvider[]>;
   libraryContentProviders$: Observable<ContentProvider[]>;
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  libraryTakeoffProviders$: Observable<ContentProvider[]>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -66,9 +66,7 @@ export class ContentProviderFactory {
     private assembliesProvider: AssembliesContentProvider,
     private assemblyLibraryProvider: AssemblyLibraryContentProvider,
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
-    private hvacRoundProvider: DiscoveryHvacRoundProvider,
-    private buildingDataContentSearchConfig: BuildingDataContentSearchConfig,
-    private itemLibrarySearchConfig: ItemLibrarySearchConfig
+    private hvacRoundProvider: DiscoveryHvacRoundProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
 
@@ -79,19 +77,21 @@ export class ContentProviderFactory {
       })
     );
 
-    this.searchProviderConfigs$ = this.licenseFacade.featureDevRefactorTakeoff$.pipe(
+    this.libraryTakeoffProviders$ = this.licenseFacade.featureDevRefactorTakeoff$.pipe(
       takeUntil(this.unsubscribe$),
       map((isRefactorTakeoffFeatureEnabled) => {
-        return isRefactorTakeoffFeatureEnabled
-          ? [this.buildingDataContentSearchConfig, this.itemLibrarySearchConfig]
-          : [];
+        return isRefactorTakeoffFeatureEnabled ? [this.buildingDataProvider, this.itemLibraryProvider] : [];
       })
     );
 
-    this.assembliesContentProviders$ = this.licenseFacade.featureCraftTableAssembly$.pipe(
+    this.assembliesContentProviders$ = combineLatest([
+      this.licenseFacade.featureCraftTableAssembly$,
+      this.licenseFacade.license$,
+    ]).pipe(
       takeUntil(this.unsubscribe$),
-      map((isCraftTableAssembliesEnabled) => {
-        return isCraftTableAssembliesEnabled
+      map(([isCraftTableAssembliesEnabled, license]) => {
+
+        return isCraftTableAssembliesEnabled && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1
           ? [this.assembliesProvider, this.assemblyLibraryProvider]
           : [this.assembliesProvider];
       })

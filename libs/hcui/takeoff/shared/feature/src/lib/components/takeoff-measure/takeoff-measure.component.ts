@@ -1,10 +1,11 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
 
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { DxNumberBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-takeoff-measure',
@@ -13,6 +14,10 @@ import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-acce
 })
 export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
+
+  @ViewChild('countInput') countInput: DxNumberBoxComponent;
+  @ViewChild('lengthInput') lengthInput: DxNumberBoxComponent;
+  @Input() isValidationEnabled = false;
 
   private unsubscribe$ = new Subject();
   readonly formControlName = 'takeoffMeasure';
@@ -50,11 +55,17 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     this.updateTakeoffOnFormEdits();
 
     this.takeoffForm.addControl(this.formControlName, this.measureForm, { emitEvent: false });
+
+    this.focusQuantityInput();
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
     this.takeoffForm.removeControl(this.formControlName);
+  }
+
+  onMeasureTypeChange() {
+    this.focusQuantityInput();
   }
 
   onCountCleared() {
@@ -63,6 +74,19 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
 
   onLengthCleared() {
     this.takeoffMeasureFacade.takeoffLengthCleared();
+  }
+
+  focusQuantityInput() {
+    setTimeout(() => {
+      switch (this.measureForm.controls.measureType.value) {
+        case ItemMeasureType.Count:
+          this.countInput.instance.focus();
+          break;
+        case ItemMeasureType.Length:
+          this.lengthInput.instance.focus();
+          break;
+      }
+    }, 1000);
   }
 
   private updateFormOnTakeoffChange() {

@@ -29,47 +29,40 @@ namespace hcui_e2e.Pages.Takeoff
     private By _byNgOptionLabel = By.ClassName("ng-option-label");
     private By _bySpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byToastMessage = By.Id("toastSuccess");
-    private By _byUSCatalogNumber = By.CssSelector("[data-test-field=\"usCatalogueNumber\"]");
-
-    // IWebElement
-    private IWebElement _addToListButton => WebDriver.FindElement(_byAddSearchItem);
-    private IWebElement _assembliesSearch => WebDriver.FindElement(_byAssembliesSearch);
-    private IWebElement _closeIcon => WebDriver.FindElement(_byCloseIcon);
-    private IWebElement _contentSourcesDropdownArrow => WebDriver.FindElement(_byContentSources);
-    private IWebElement _searchButton => WebDriver.FindElement(_byBtnSearch);
-    private IWebElement _searchTextBox => WebDriver.FindElement(_byContentSearchInput);
-
+    private By _byUSCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
+   
     // IReadOnlyCollection
     private IReadOnlyCollection<IWebElement> _allAssembliesReturned => WebDriver.FindElements(_byAssemblyDescription);
     private IReadOnlyCollection<IWebElement> _allCAItemsReturned => WebDriver.FindElements(_byCanCatalogNumber);
     private IReadOnlyCollection<IWebElement> _allItemsReturned => WebDriver.FindElements(_byCatalogueNumber);
     private IReadOnlyCollection<IWebElement> _allUSItemsReturned => WebDriver.FindElements(_byUSCatalogNumber);
     private IReadOnlyCollection<IWebElement> _contentSourceToSelect => WebDriver.FindElements(_byNgOptionLabel);
+
     // Methods
-    public void AddSearchItemIsClickable() => WaitHelper.WaitUntilElementToBeClickable(_addToListButton);
-    public void ClickAddToListButton() => ActionsHelper.Click(_addToListButton);
-    public void ClickAssembliesSearch() => ActionsHelper.Click(_assembliesSearch);
-    public void ClickAssemblyListAt(string assemblyName) => ActionsHelper.ClickOnMatchingText(_allAssembliesReturned.ElementAt(0), assemblyName, _allAssembliesReturned);
+    public void AddSearchItemIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byAddSearchItem);
+    public void ClickAddToListButton() => ActionsHelper.Click(_byAddSearchItem);
+    public void ClickAssembliesSearch() => ActionsHelper.Click(_byAssembliesSearch);
+    public void ClickAssemblyListAt(string assemblyName) => ActionsHelper.ClickOnEqualText(_byAssemblyDescription, assemblyName);
     public void WaitForAddToListButtonDisabledToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byAddToListButtonDisabled);
-    public void ClickCAListAt(string catalogNumberText) => ActionsHelper.ClickOnMatchingText(_allCAItemsReturned.ElementAt(0), catalogNumberText, _allCAItemsReturned);
-    public void clickCloseIcon() => ActionsHelper.Click(_closeIcon);
-    public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_contentSourcesDropdownArrow);    
-    public void ClickListAt(string catalogNumberText) => ActionsHelper.ClickOnMatchingText(_allItemsReturned.ElementAt(0), catalogNumberText, _allItemsReturned);    
-    public void ClickSearchButton() => ActionsHelper.Click(_searchButton);
-    public void ClickSearchTextBox() => ActionsHelper.Click(_searchTextBox);
-    public void ClickUSListAt(string catalogNumberText) => ActionsHelper.ClickOnMatchingText(_allUSItemsReturned.ElementAt(0), catalogNumberText, _allUSItemsReturned);
-    public void EnterItemSearchText(string item) => ActionsHelper.SendKeys(_searchTextBox, item);    
+    public void ClickCAListAt(string catalogNumberText) => ActionsHelper.ClickOnEqualText(_byCanCatalogNumber, catalogNumberText);
+    public void clickCloseIcon() => ActionsHelper.Click(_byCloseIcon);
+    public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_byContentSources);    
+    public void ClickListAt(string catalogNumberText) => ActionsHelper.ClickOnEqualText(_byCatalogueNumber, catalogNumberText);    
+    public void ClickSearchButton() => ActionsHelper.Click(_byBtnSearch);
+    public void ClickSearchTextBox() => ActionsHelper.Click(_byContentSearchInput);
+    public void ClickUSListAt(string catalogNumberText) => ActionsHelper.ClickOnEqualText(_byUSCatalogNumber, catalogNumberText);
+    public void EnterItemSearchText(string item) => ActionsHelper.SendKeys(_byContentSearchInput, item);    
     public void SelectContentSource(string provider) => _contentSourceToSelect.First(x => x.Text == provider).Click();
     public void WaitForAssemblyDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAssemblyDescription);
     public void WaitForBeginYourSearchIconToBeVisible() => ActionsHelper.IsElementVisible(_byBeginYourSearchImg);
     public void WaitForCanCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCanCatalogNumber);
-    public void WaitForCatalogNumberToBeClickable() => WaitHelper.WaitUntilElementToBeClickable(_allItemsReturned.ElementAt(0));
+    public void WaitForCatalogNumberToBeClickable() => WaitHelper.WaitUntilElementIsClickable(_byCatalogueNumber,0);
     public void WaitForCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogueNumber);
     public void WaitForContentSourcesToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byContentSources);
     public void WaitForSpinnerIconToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySpinner);
     public void WaitForToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
     public void WaitForToastMessageToNotBeVisible() => WaitHelper.WaitUntilElementIsInvisible(_byToastMessage);
     public void WaitForUSCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byUSCatalogNumber);
-    public void WaitForUSlistToBeClickable(int elementNo) => WaitHelper.WaitUntilElementToBeClickable(_allUSItemsReturned.ElementAt(elementNo));
+    public void WaitForUSlistToBeClickable(int elementNo) => WaitHelper.WaitUntilElementIsClickable(_byUSCatalogNumber, elementNo);
   }
 }

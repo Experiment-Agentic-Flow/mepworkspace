@@ -1,82 +1,27 @@
-import { Inject, Injectable } from '@angular/core';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { map } from 'rxjs/operators';
-import { scopeName } from '../../transloco.scope';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
+import { Injectable } from '@angular/core';
+import { ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
-  DiscoverySearchAdapterFactory,
-  DiscoverySearchService,
+  DiscoverySearchService
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { combineLatest, zip } from 'rxjs';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
+import { TopazComponentProvider, TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { map } from 'rxjs/operators';
+import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryUKElectricalContentProvider implements ContentProvider {
-  providerKey = Catalog.TopazUK;
+  providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
-    private searchAdapterFactory: DiscoverySearchAdapterFactory,
-    private translocoService: TranslocoService,
-    @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
+    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
   ) {
-    const discoverySearchAdapter = this.searchAdapterFactory.createAdapter([
-      {
-        property: 'ContinentCode',
-        values: ['EU'],
-      },
-      {
-        property: 'CountryCode',
-        values: ['GB'],
-      },
-      {
-        property: 'TradeDisciplines',
-        values: ['Electrical'],
-      },
-    ]);
-
-    const scope = this.translocoScopes.find((scope) => scope.scope === scopeName);
-    const translationKeys = [
-      'ukProviderName',
-      'catalogNumber',
-      'description',
-      'size',
-      'itemType',
-      'manufacturer',
-      'price',
-      'laborHours',
-      'priceUnit',
-    ];
-
-    combineLatest(
-      translationKeys.map((key) => this.translocoService.selectTranslate<string>(`topaz.${key}`, {}, scope))
-    )
-      .pipe(
-        map((translatedValues) => {
-          const translation: any = {};
-          translationKeys.forEach((key, index) => (translation[key] = translatedValues[index]));
-          return translation;
-        })
-      )
-      .subscribe((translation) => {
-        discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
-        this.contentSearchConfig = {
-          providerName: translation.ukProviderName,
-          providerKey: this.providerKey,
-          searchAdapter: discoverySearchAdapter,
-          components: {
-            resultsComponent: {
-              componentConfig: {
-                columnDefinitions: this.getGridColumns(translation),
-              },
-            },
-          },
-        };
-      });
+    this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK).subscribe((config) => {
+      this.contentSearchConfig = config;
+    });
   }
 
   getContentDetails(itemId: string) {
@@ -96,63 +41,10 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           priceLaborUnitMeasure: '',
-          catalog: Catalog.Luckins,
+          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
         };
         return item;
       })
     );
-  }
-
-  private getGridColumns(translation: any): GridColumn[] {
-    return [
-      {
-        dataField: 'catalogNumber',
-        caption: translation.catalogNumber,
-      },
-      {
-        dataField: 'itemDescription',
-        caption: translation.description,
-      },
-      {
-        dataField: 'size',
-        caption: translation.size,
-      },
-      {
-        dataField: 'itemType',
-        caption: translation.itemType,
-      },
-      {
-        dataField: 'manufacturerName',
-        caption: translation.manufacturer,
-      },
-      {
-        dataField: 'unitPrice',
-        caption: translation.price,
-        cellTextAlign: 'right',
-        precision: 2,
-      },
-      {
-        dataField: 'laborHours',
-        caption: translation.laborHours,
-        precision: 3,
-      },
-      {
-        dataField: 'priceQuantity',
-        caption: translation.priceUnit,
-      },
-    ];
-  }
-
-  private getResultFilterFields(translation: any): { fieldKey: string; fieldDescription: string }[] {
-    return [
-      {
-        fieldKey: 'manufacturerName',
-        fieldDescription: translation.manufacturer,
-      },
-      {
-        fieldKey: 'productClass',
-        fieldDescription: translation.itemType,
-      },
-    ];
   }
 }

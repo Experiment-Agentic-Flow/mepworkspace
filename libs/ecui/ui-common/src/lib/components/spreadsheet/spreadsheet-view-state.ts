@@ -1,16 +1,17 @@
 // this is TEMP
+/* Uncomment if needed
 import { GroupRow as WjGroupRow, Row as WjRow } from '@grapecity/wijmo.grid';
-import { FlexGridUpdatableWrapper } from "../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/FlexGridUpdatableWrapper";
+import { FlexGridUpdatableWrapper } from "../../../../../ecui/shared/estimates/feature/src/lib/components/estimate/spreadsheet/view/FlexGridUpdatableWrapper";
 import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
-import { ViewStateCellEdit } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewStateCellEdit';
-import { ViewStateColumns } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewStateColumns';
-import { ViewInfo } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewInfo';
-import { ViewRec } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewRec';
-import { ViewRow, ViewGroupRow } from "../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewRow";
-import { ViewTable } from "../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewTable";
-import { ViewSelection } from "../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewSelection";
+import { ViewStateCellEdit } from '../../../../../ecui/shared/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewStateCellEdit';
+import { ViewStateColumns } from '../../../../../ecui/shared/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewStateColumns';
+import { ViewInfo } from '../../../../../ecui/shared/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewInfo';
+import { ViewRec } from '../../../../../ecui/shared/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewRec';
+import { ViewRow, ViewGroupRow } from "../../../../../ecui/shared/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewRow";
+import { ViewTable } from "../../../../../ecui/shared/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewTable";
+import { ViewSelection } from "../../../../../ecui/shared/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewSelection";
 import { InsertColumnManager } from "./insert-column/insert-column.component";
-import { ChangeMethod } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ChangeMethods';
+import { ChangeMethod } from '../../../../../ecui/shared/estimates/feature/src/lib/components/estimate/spreadsheet/view/ChangeMethods';
 
 // The intention is for the ViewState to know nothing about the data being managed.  
 // Ideally not even knowing specifics of the Flexgrid, only knowing about an UpdatableGridWrapper.  
@@ -40,3 +41,4 @@ export abstract class SpreadsheetViewState {
     abstract updateColumns(columns: ColumnInfo[]): void;
     abstract gridSelectionChangedHandler(newSelection: ViewSelection): void;
 }
+*/

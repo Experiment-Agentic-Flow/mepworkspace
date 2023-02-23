@@ -7,6 +7,7 @@ import {
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -96,7 +97,7 @@ describe('Discovery UK Mechanical Content Provider', () => {
   it('should declare the provider key', () => {
     const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
-    expect(subject.providerKey).toEqual(Catalog.TopazUK);
+    expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
   });
 
   describe('Content Search Configuration', () => {
@@ -118,7 +119,7 @@ describe('Discovery UK Mechanical Content Provider', () => {
       translationLoaded = true;
       const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
 
-      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, []);
+      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, [], []);
       const searchAdapterFactorySpy = spyOn(searchAdapterFactory, 'createAdapter').and.returnValue(expectedAdapter);
 
       const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
@@ -249,17 +250,17 @@ describe('Discovery UK Mechanical Content Provider', () => {
     beforeEach(() => {
       translationLoaded = true;
       const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
-      resultFilterFields = (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).resultFilterFields;
+      resultFilterFields = (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).resultFilters;
     });
 
     it('should configure "Manufacturer" to filter the search results', () => {
-      expect(resultFilterFields[0].fieldKey).toEqual('manufacturerName');
-      expect(resultFilterFields[0].fieldDescription).toEqual('manufacturer');
+      expect(resultFilterFields[0].filterProperty).toEqual('manufacturerName');
+      expect(resultFilterFields[0].filterHeading).toEqual('manufacturer');
     });
 
     it('should configure "Item Type" to filter the search results', () => {
-      expect(resultFilterFields[1].fieldKey).toEqual('productClass');
-      expect(resultFilterFields[1].fieldDescription).toEqual('itemType');
+      expect(resultFilterFields[1].filterProperty).toEqual('productClass');
+      expect(resultFilterFields[1].filterHeading).toEqual('itemType');
     });
   });
 
@@ -294,7 +295,7 @@ describe('Discovery UK Mechanical Content Provider', () => {
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
         expect(item).toEqual({
-          catalog: Catalog.Luckins,
+          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
           catalogNumber: 'catalog-number-1',
           itemDescription: 'item-description-1',
           itemId: 'id-1',

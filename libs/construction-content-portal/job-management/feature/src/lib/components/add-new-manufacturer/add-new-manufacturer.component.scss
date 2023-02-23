@@ -1,51 +1,60 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 .add-new-mfr {
-    &-zip{
-        width: 33%;
-        padding-right: 5px;
-    }
-    &-city{
-        width: 33%;
-        padding-right: 5px;
-    }
-    &-state{
-        width: 34%;
-    }
-    &-btns{
-      display: flex;
-      .btn-outline-dark {
-        border: 1px solid #252a2e;
-      }
-      flex-direction: row-reverse;
-        .btn-primary{
-            margin-left: 10px;
-      }
-    }
-    &-details {
-      display: flex;
-    }
-    label{
-      font-family: 'Open Sans';
-      font-style: normal;
-      font-weight: 600;
-      font-size: 12px;
-      line-height: 15px;
-      letter-spacing: 0.005em;
-      color: $col_gray_14;
-    }
-
-    input {
-      height: 36px;
-      border-radius: 5px;
-      font-family: 'Open Sans';
-      font-style: normal;
-      font-size: 14px;
+  &-details {
+    display: flex;
+    .form-group {
+      margin-bottom: 2px;
     }
   }
-
-  :host ::ng-deep .add-new-mfr {
-    .dx-field-value-static, .dx-field-value:not(.dx-switch):not(.dx-checkbox):not(.dx-button) {
-      width: 100%!important;
+  &-postal{
+    width: 50%;
+  }
+  &-city{
+    width: 50%;
+    padding-right: 5px;
+  }
+  &-state{
+    width: 50%;
+  }
+  &-country{
+    width: 50%;
+    padding-right: 5px;
+  }
+  &-parent {
+    margin-top: 10px;
+  }
+  &-btns{
+    display: flex;
+    margin-top: 25px;
+    flex-direction: row-reverse;
+    .btn-outline-dark {
+      border: 1px solid $col_gray_13;
+    }
+    .btn-primary{
+      margin-left: 10px;
     }
   }
+  label{
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 15px;
+    letter-spacing: 0.005em;
+    color: $col_gray_8;
+  }
+  input {
+    height: 36px;
+    border-radius: 5px;
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-size: 14px;
+  }
+}
+
+:host ::ng-deep .add-new-mfr {
+  .dx-field-value-static, .dx-field-value:not(.dx-switch):not(.dx-checkbox):not(.dx-button) {
+    width: 100%!important;
+  }
+}

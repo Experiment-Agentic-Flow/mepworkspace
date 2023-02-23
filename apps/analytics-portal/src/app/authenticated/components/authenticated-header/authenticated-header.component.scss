@@ -17,9 +17,9 @@
   box-shadow: 0 2px 2px 0 rgb(0 0 0 / 10%);
   user-select: none;
 
-  div#menuButton,
-  div#profileButton,
-  div#logoutButton
+  div#header-button-menu,
+  div#header-button-profile,
+  div#header-button-logout
   {
     flex-basis: 48px;
     flex-grow: 0;
@@ -40,7 +40,7 @@
     }
   }
 
-  div#logoLink {
+  div#header-logo {
     flex-grow:1;
     padding-left: 8px;
     white-space: nowrap;

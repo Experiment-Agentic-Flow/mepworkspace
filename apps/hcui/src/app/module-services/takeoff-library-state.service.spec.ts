@@ -1,18 +1,18 @@
 import { TestBed } from '@angular/core/testing';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { ContentProviderFactory } from './../services/factories/content-provider.factory';
+import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
 import { TakeoffLibraryStateService } from './takeoff-library-state.service';
 
 describe('TakeoffLibraryStateService', () => {
   beforeEach(() => {
-    const contentProviderFactoryStub: ContentProviderFactory = <any>{
-      searchProviderConfigs$: of(),
-    };
+    const configFactory = MockService(LibraryTakeoffSearchConfigFactory, { getSearchConfigs: () => of()});
 
     TestBed.configureTestingModule({
       providers: [
         TakeoffLibraryStateService,
-        { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub },
+        { provide: LibraryTakeoffSearchConfigFactory, useFactory: () => configFactory },
       ],
     });
   });
@@ -23,12 +23,13 @@ describe('TakeoffLibraryStateService', () => {
   });
 
   it('should provide searchProviderConfigs$', () => {
-    const providerFactory = TestBed.inject(ContentProviderFactory);
-    providerFactory.searchProviderConfigs$ = of(<any>{ id: 1234 });
+    const expectedConfigs = <any>[{ provider: 'A' }, { provider: 'B' }];
+    const configFactory = TestBed.inject(LibraryTakeoffSearchConfigFactory);
+    spyOn(configFactory, 'getSearchConfigs').and.returnValue(of(expectedConfigs));
 
-    const emits = [];
+    let actualConfigs: ContentSearchProviderConfig[]
     const subject = TestBed.inject(TakeoffLibraryStateService) as TakeoffLibraryStateService;
-    subject.searchProviderConfigs$.subscribe((e) => emits.push(e));
-    expect(emits[0]).toEqual({ id: 1234 });
+    subject.searchProviderConfigs$.subscribe((result) => actualConfigs = result);
+    expect(actualConfigs).toEqual(expectedConfigs);
   });
 });

@@ -4,7 +4,7 @@
     [canTrapFocus]="false"
     [panelWidth]="382"
     [panelHeight]="'calc(100% - 86px)'"
-    [panelTopPosition]="'102px'"
+    [panelTopPosition]="'39px'"
     direction="right"
     [isOpen]="isOpen"
     [showCloseBtn]="true"
@@ -23,6 +23,7 @@
         id="savedOverlaysList"
         [savedOverlays]="savedOverlays$ | async"
         (compareDrawingClicked)="onCompareDrawingsButtonClicked()"
+        (deleteClicked)="onDeleteClicked($event)"
         (showOverlayClicked)="onShowOverlayClicked($event)"
       ></mep-saved-overlays>
 

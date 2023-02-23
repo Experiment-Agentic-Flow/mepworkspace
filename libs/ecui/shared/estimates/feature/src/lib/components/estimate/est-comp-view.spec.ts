@@ -348,8 +348,11 @@ describe('EstimateComponent View Tests', () => {
         });
     
         it('closeViewModal', () => {
+          component.selectedEstimateViewId = ViewInfoKeys.TotalsPage;
+          component.views[0].changedByUser = true;
           component.onPromptSaveView('save');
           component.closeViewModal(undefined);
+          expect(component.views[0]).toBe(component.viewState.getViewInfo());
     
           component.views[0].changedByUser = true;
           component.canDeactivate();

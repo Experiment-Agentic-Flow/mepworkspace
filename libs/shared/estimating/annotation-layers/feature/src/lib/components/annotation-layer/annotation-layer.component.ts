@@ -9,13 +9,10 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./annotation-layer.component.scss'],
 })
 export class AnnotationLayerComponent implements OnInit {
-  enableLayerFeature$: Observable<boolean>;
   isManageLayerVisible$: Observable<boolean>;
   selectedAnnotationLayerId$: Observable<string>;
 
-  constructor(private stateService: StateService, private layersFacade: LayersFacade) {
-    this.enableLayerFeature$ = this.stateService.featureLayers$;
-  }
+  constructor(private stateService: StateService, private layersFacade: LayersFacade) {}
 
   ngOnInit(): void {
     this.isManageLayerVisible$ = this.layersFacade.isManageLayersVisible$;

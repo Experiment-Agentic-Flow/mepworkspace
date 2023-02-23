@@ -1,0 +1,12 @@
+{
+  "itemDescription": {
+    "itemDescription": "Description"
+  },
+  "itemCatalogNumber": {
+    "catalogNumber": "Référence catalogue"
+  },
+  "itemSize": {
+    "size": "Dimensions",
+    "placeHolder": "Sélectionner la taille"
+  }
+}

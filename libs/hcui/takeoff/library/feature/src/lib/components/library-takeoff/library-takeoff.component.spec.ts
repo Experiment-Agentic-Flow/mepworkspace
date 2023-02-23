@@ -2,44 +2,38 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
+import { LibraryTakeoffPanelComponent } from '../library-takeoff-panel/library-takeoff-panel.component';
 import { LibraryTakeoffComponent } from './library-takeoff.component';
 
 describe('LibraryTakeoffComponent', () => {
-  beforeEach(waitForAsync(() => {
-    const translocoServiceStub = {
-      translateObject() {},
-      config: {
-        reRenderOnLangChange: false,
-      },
-      langChanges$: of(),
-      selectTranslate(key) {
-        return of('test');
-      },
-    };
 
+  beforeEach(waitForAsync(() => {
     const stateServiceStub = MockService(HcuiTakeoffLibraryFeatureStateService, {
       searchProviderConfigs$: EMPTY,
     });
 
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
+    const sharedTakeoffFacade = {
+      takeoffContentSelected() {},
+      cancelTakeoff$: new Subject(),
+    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [LibraryTakeoffComponent, MockComponent(ContentSearchComponent)],
+      declarations: [LibraryTakeoffComponent, MockComponent(ContentSearchComponent), MockComponent(LibraryTakeoffPanelComponent)],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
-            scope: 'sharedTakeoffFeature',
+            scope: featureScopeName,
           },
           multi: true,
         },
@@ -50,6 +44,7 @@ describe('LibraryTakeoffComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(LibraryTakeoffComponent);
     const component = fixture.componentInstance;
+
     expect(component).toBeTruthy();
   });
 
@@ -71,7 +66,7 @@ describe('LibraryTakeoffComponent', () => {
     it('should configure the search add button text for takeoff', () => {
       const fixture = TestBed.createComponent(LibraryTakeoffComponent);
 
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('test');
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('sharedTakeoffFeatureEn.takeoff.addTakeoffButton');
     });
   });
 
@@ -97,6 +92,20 @@ describe('LibraryTakeoffComponent', () => {
       fixture.componentInstance.onContentSearchReady(<any>options);
 
       expect(sharedTakeoffFacade.takeoffContentSelected).toHaveBeenCalled();
+    });
+  });
+
+  describe('Auto Fittings', () => {
+    it('should configure the takeoff panel with the automatic fittings enabled state', () => {
+      const fixture = TestBed.createComponent(LibraryTakeoffComponent);
+      fixture.componentInstance.isAutoFittingsEnabled = true;
+      fixture.detectChanges();
+
+      const panelComponent = fixture.debugElement
+      .query(By.directive(LibraryTakeoffPanelComponent))
+      .injector.get(LibraryTakeoffPanelComponent);
+
+      expect(panelComponent.isAutoFittingsEnabled).toBeTrue();
     });
   });
 });

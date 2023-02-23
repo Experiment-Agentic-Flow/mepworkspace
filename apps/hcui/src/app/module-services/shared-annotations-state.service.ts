@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
@@ -42,14 +42,11 @@ export class SharedAnnotationStateService extends StateService {
   enableAddersElevation$: Observable<boolean>;
   enableUnlinkedFeature$: Observable<boolean>;
   featureAnnotationProperties$: Observable<boolean>;
-  featureLayers$: Observable<boolean>;
-  featureStyles$: Observable<boolean>;
   featureSaveOverlays$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
   selectedOrDefaultStyle$: Observable<CanvasStyle>;
-  enableLayers$: Observable<boolean>;
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
@@ -137,15 +134,7 @@ export class SharedAnnotationStateService extends StateService {
     this.featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties)
     );
-    this.featureLayers$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
-    );
-    this.featureStyles$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
-    );
-    this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_SaveOverlays || environmentFeatures.styles)
-    );
+    this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
     this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
       map(([layer, styleId]) => {
         if (layer?.metadata?.styleReferenceId) {
@@ -159,18 +148,16 @@ export class SharedAnnotationStateService extends StateService {
       map((userSettings) => userSettings?.canvasSettings ?? (defaultData.canvasSettings as CanvasSettings))
     );
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
-    this.enableLayers$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
 
     this.selectedOrDefaultStyle$ = combineLatest([
-      this.enableLayers$,
       this.stylesFacade.activeStyle$,
       this.layersFacade.activeLayerId$,
     ]).pipe(
-      map(([layersEnabled, style, layerId]) => {
+      map(([style, layerId]) => {
         const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
         return {
           ...canvasStyle,
-          layerId: layersEnabled ? layerId : 'default',
+          layerId,
         };
       })
     );
@@ -248,5 +235,9 @@ export class SharedAnnotationStateService extends StateService {
 
   getDrawingOverlays(estimateId: string) {
     this.drawingsFacade.getDrawingOverlays(estimateId);
+  }
+
+  deleteDrawingOverlay(drawingOverlayId: string) {
+    this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
   }
 }

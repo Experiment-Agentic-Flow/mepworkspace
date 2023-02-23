@@ -1,31 +1,53 @@
 <div id="action-panel-view" *transloco="let t; read: 'contentSearch.actionPanel'">
   <div class="action-items">
-    <div id="add-search-item-container">
-    <button
-      type="button"
-      id="add-search-item"
-      class="theme-button-primary action-item"
-      (click)="addSearchItemClicked()"
-      [ngClass]="{ 'btn-disabled': !(enableAddSearchItemButton$ | async) }"
-      [disabled]="!(enableAddSearchItemButton$ | async)"
-      *ngIf="options?.addSearchItem.isVisible"
+    <div
+      id="filterSearchContainer"
+      (mouseenter)="toggleFilterTooltipVisibility()"
+      (mouseleave)="toggleFilterTooltipVisibility()"
     >
-      {{ options?.addSearchItem.text || t('addSearchItem') }}
-    </button>
-
-     <dx-tooltip *ngIf="options?.addSearchItem.isTooltipVisible"
-          target="#add-search-item-container"
-          position="bottom"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-        >
-          <div *dxTemplate="let data of 'content'">
-            <p *ngIf="(enableAddSearchItemButton$ | async)=== false" >{{options?.addSearchItem.tooltipDisabledText}}  </p>
-            <p *ngIf="(enableAddSearchItemButton$ | async)">{{options?.addSearchItem.tooltipEnabledText}}</p>
-          </div>
-        </dx-tooltip>
+      <button
+        *ngIf="isFilterIconVisible || isResultFilterApplied"
+        id="filterSearch"
+        type="button"
+        class="btn btn-light"
+        [class.filter-panel-open]="isResultFilteringActive"
+        [class.result-filter-applied]="isResultFilterApplied"
+        (click)="onFilterIconClick()"
+      >
+        <i class="ticons ticons-filter"></i>
+      </button>
+    </div>
+    <dx-tooltip [visible]="isFilterTooltipVisible" target="#filterSearchContainer" position="bottom">
+      <div *dxTemplate="let data of 'content'">
+        <p>{{ t('filterIconTooltip') }}</p>
       </div>
+    </dx-tooltip>
+    <div id="add-search-item-container">
+      <button
+        type="button"
+        id="add-search-item"
+        class="theme-button-primary action-item"
+        (click)="addSearchItemClicked()"
+        [ngClass]="{ 'btn-disabled': !(enableAddSearchItemButton$ | async) }"
+        [disabled]="!(enableAddSearchItemButton$ | async)"
+        *ngIf="options?.addSearchItem.isVisible"
+      >
+        {{ options?.addSearchItem.text || t('addSearchItem') }}
+      </button>
 
+      <dx-tooltip
+        *ngIf="options?.addSearchItem.isTooltipVisible"
+        target="#add-search-item-container"
+        position="bottom"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <p *ngIf="(enableAddSearchItemButton$ | async) === false">{{ options?.addSearchItem.tooltipDisabledText }}</p>
+          <p *ngIf="enableAddSearchItemButton$ | async">{{ options?.addSearchItem.tooltipEnabledText }}</p>
+        </div>
+      </dx-tooltip>
+    </div>
     <button
       id="create-new-item"
       class="t-button specialty-color --small action-item"

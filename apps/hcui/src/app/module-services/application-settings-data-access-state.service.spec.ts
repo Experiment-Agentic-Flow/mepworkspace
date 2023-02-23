@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { ApplicationSettingsDataAccessStateService } from './application-settings-data-access-state.service';
 import { of } from 'rxjs';
@@ -55,19 +55,7 @@ describe('ApplicationSettingsDataAccessStateService', () => {
 
     expect(luckinsSetupServiceSpy).toHaveBeenCalled();
   });
-
-  describe('improveIndustrySelectionEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_ImproveIndustrySelection: value } });
-        const subject = TestBed.inject(ApplicationSettingsDataAccessStateService);
-
-        expect(subject.improveIndustrySelectionEnabled$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
+  
   describe('hvacIndustryEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

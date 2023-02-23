@@ -3,7 +3,7 @@ import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { of } from 'rxjs';
 import { TakeoffView, TakeoffDataModel } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';

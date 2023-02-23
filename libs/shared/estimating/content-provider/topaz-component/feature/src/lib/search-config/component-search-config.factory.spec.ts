@@ -1,0 +1,208 @@
+import { TestBed } from '@angular/core/testing';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import {
+  DiscoverySearchAdapter,
+  DiscoverySearchAdapterFactory,
+} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import {
+  ProviderScope,
+  TranslocoService,
+  TranslocoTestingModule,
+  TRANSLOCO_CONFIG,
+  TRANSLOCO_SCOPE,
+} from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, of } from 'rxjs';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '../../../../model/src/lib/component-provider-key';
+import { TopazComponentProvider } from '../../../../model/src/lib/topaz-component-source.enum';
+import { featureScopeName } from '../transloco.scope';
+import { ColumnFactory } from './columns/column.factory';
+import { ComponentSearchConfigFactory } from './component-search-config.factory';
+import { ResultFilterFactory } from './result-filters/results-filter.factory';
+import { SourceFilterFactory } from './source-filters/source-filter.factory';
+
+describe('ComponentSearchConfigFactory', () => {
+  beforeEach(() => {
+    const scopes = [];
+    const searchAdapterFactory = MockService(DiscoverySearchAdapterFactory);
+    const columnFactory = MockService(ColumnFactory, {
+      getColumns: () => of([]),
+    });
+    const resultFilterFactory = MockService(ResultFilterFactory, {
+      getFilterCategories: () => of({} as any),
+    });
+    const sourceFilterFactory = MockService(SourceFilterFactory, {
+      getFilters: () => [],
+    });
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        ComponentSearchConfigFactory,
+        { provide: ColumnFactory, useFactory: () => columnFactory },
+        { provide: ResultFilterFactory, useFactory: () => resultFilterFactory },
+        { provide: SourceFilterFactory, useFactory: () => sourceFilterFactory },
+        { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactory },
+        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    });
+  });
+
+  describe('Provider Details', () => {
+    [
+      {
+        provider: TopazComponentProvider.ElectricalNA,
+        expectedName: 'name-a',
+      },
+      {
+        provider: TopazComponentProvider.ElectricalUK,
+        expectedName: 'name-b',
+      },
+      {
+        provider: TopazComponentProvider.MechanicalUK,
+        expectedName: 'name-c',
+      },
+    ].forEach((testCase) => {
+      it(`should return configuration that includes a translated name for the provider: ${testCase.provider} `, () => {
+        const validTranslationKey = `providers.${testCase.provider}`;
+        const transloco = TestBed.inject(TranslocoService);
+
+        spyOn(transloco, 'selectTranslate')
+          .withArgs(jasmine.anything(), jasmine.anything(), undefined)
+          .and.returnValue(of(''))
+          .withArgs(validTranslationKey, jasmine.anything(), undefined)
+          .and.returnValue(of(testCase.expectedName));
+
+        const subject = TestBed.inject(ComponentSearchConfigFactory);
+        let searchConfig: ContentSearchProviderConfig;
+        subject.getSearchConfig(testCase.provider).subscribe((result) => (searchConfig = result));
+
+        expect(searchConfig.providerName).toEqual(testCase.expectedName);
+      });
+    });
+
+    it('should return configuration with the provider key', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ComponentSearchConfigFactory);
+      subject.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
+    });
+  });
+
+  describe('Search Adapter', () => {
+    describe('Result Filter Categories', () => {
+      [
+        {
+          provider: TopazComponentProvider.ElectricalNA,
+          expectedFilters: [{ filterProperty: 'filter-a', filterHeading: 'heading-a' }],
+        },
+        {
+          provider: TopazComponentProvider.ElectricalUK,
+          expectedFilters: [{ filterProperty: 'filter-b', filterHeading: 'heading-b' }],
+        },
+        {
+          provider: TopazComponentProvider.MechanicalUK,
+          expectedFilters: [{ filterProperty: 'filter-c', filterHeading: 'heading-c' }],
+        },
+      ].forEach((testCase) => {
+        it(`should return configuration with an adapter configured with result filters for provider: ${testCase.provider}`, () => {
+          const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, [], testCase.expectedFilters);
+
+          const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+          spyOn(searchAdapterFactory, 'createAdapter')
+            .withArgs(jasmine.anything(), testCase.expectedFilters)
+            .and.returnValue(expectedAdapter);
+
+          const resultFilterFactory = TestBed.inject(ResultFilterFactory);
+          spyOn(resultFilterFactory, 'getFilterCategories')
+            .withArgs(testCase.provider)
+            .and.returnValue(of(testCase.expectedFilters));
+
+          const subject = TestBed.inject(ComponentSearchConfigFactory);
+          let searchConfig: ContentSearchProviderConfig;
+          subject.getSearchConfig(testCase.provider).subscribe((result) => (searchConfig = result));
+
+          expect(searchConfig.searchAdapter).toEqual(expectedAdapter);
+        });
+      });
+    });
+
+    describe('Source Filter Categories', () => {
+      [
+        {
+          provider: TopazComponentProvider.ElectricalNA,
+          expectedFilters: [{ property: 'filter-property-a', values: ['property-value-a'] }],
+        },
+        {
+          provider: TopazComponentProvider.ElectricalUK,
+          expectedFilters: [{ property: 'filter-property-b', values: ['property-value-b'] }],
+        },
+        {
+          provider: TopazComponentProvider.MechanicalUK,
+          expectedFilters: [{ property: 'filter-property-c', values: ['property-value-c'] }],
+        },
+      ].forEach((testCase) => {
+        it(`should return configuration with an adapter configured with source filters for provider: ${testCase.provider}`, () => {
+          const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, testCase.expectedFilters, []);
+
+          const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+          spyOn(searchAdapterFactory, 'createAdapter')
+            .withArgs(testCase.expectedFilters, jasmine.anything())
+            .and.returnValue(expectedAdapter);
+
+          const sourceFilterFactory = TestBed.inject(SourceFilterFactory);
+          spyOn(sourceFilterFactory, 'getFilters')
+            .withArgs(testCase.provider)
+            .and.returnValue(testCase.expectedFilters);
+
+          const subject = TestBed.inject(ComponentSearchConfigFactory);
+          let searchConfig: ContentSearchProviderConfig;
+          subject.getSearchConfig(testCase.provider).subscribe((result) => (searchConfig = result));
+
+          expect(searchConfig.searchAdapter).toEqual(expectedAdapter);
+        });
+      });
+    });
+  });
+
+  describe('Column Configuration', () => {
+    it('should return configuration with the supported columns', () => {
+      const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+      const columnFactory = TestBed.inject(ColumnFactory);
+      spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
+
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ComponentSearchConfigFactory);
+      subject.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(expectedColumns);
+    });
+  });
+
+  it(`should not leave any active translation subscriptions`, () => {
+    const translateSubject = new BehaviorSubject('');
+    const transloco = TestBed.inject(TranslocoService);
+    spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
+
+    const subject = TestBed.inject(ComponentSearchConfigFactory);
+    subject.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe();
+
+    expect(translateSubject.observers.length).toBe(0);
+  });
+
+  it(`should lazily load translations for the current feature scope`, () => {
+    const expectedScope = { scope: featureScopeName };
+    let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
+    translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
+
+    const transloco = TestBed.inject(TranslocoService);
+    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+
+    const subject = TestBed.inject(ComponentSearchConfigFactory);
+    subject.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe();
+
+    expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+  });
+});

@@ -1,15 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { AnnotationStyleComponent } from './annotation-style.component';
 
 describe('AnnotationStyleComponent', () => {
   let component: AnnotationStyleComponent;
   let fixture: ComponentFixture<AnnotationStyleComponent>;
-  const stateServiceStub = {
-    featureStyles$: of(),
-  };
 
   const annotationsFacadeStub = {
     selectedAnnotationStyleId$: of(),
@@ -19,10 +15,7 @@ describe('AnnotationStyleComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AnnotationStyleComponent],
-      providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
-      ],
+      providers: [{ provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub }],
     }).compileComponents();
   });
 

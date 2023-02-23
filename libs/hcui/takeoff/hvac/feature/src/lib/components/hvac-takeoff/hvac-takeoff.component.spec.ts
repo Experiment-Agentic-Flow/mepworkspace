@@ -141,7 +141,6 @@ describe('HvacTakeoffComponent', () => {
             searchItemAdded$: of({
               data: {
                 catalog: Catalog.Topaz,
-                itemDescription: '',
                 itemId: '',
               },
             }),

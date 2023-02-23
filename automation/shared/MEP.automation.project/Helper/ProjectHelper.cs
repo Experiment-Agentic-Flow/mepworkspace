@@ -15,9 +15,8 @@ namespace MEP.automation.project.Helper
     private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
 
-    public ProjectHelper(WebDriverManager webDriverManager, ProjectsPage projectsPage, CreateProjectPopUpPage createProjectPopUpPage, 
-                         EditProjectPopUpPage editProjectPopUpPage, DeleteProjectPopUpPage deleteProjectPopUpPage,
-                         ProjectFields projectFields, WaitHelper waitHelper) : base(webDriverManager)
+    public ProjectHelper(CreateProjectPopUpPage createProjectPopUpPage, DeleteProjectPopUpPage deleteProjectPopUpPage, EditProjectPopUpPage editProjectPopUpPage,
+      ProjectFields projectFields, ProjectsPage projectsPage, WaitHelper waitHelper, WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _createProjectPopUpPage = createProjectPopUpPage;
       _deleteProjectPopUpPage = deleteProjectPopUpPage;
@@ -37,6 +36,7 @@ namespace MEP.automation.project.Helper
       _waitHelper.PowerNap();
 
       _createProjectPopUpPage.EnterProjectName(projectName);
+      _waitHelper.PowerNap();
       if (_projectFields.Description != null)  _createProjectPopUpPage.EnterProjectDescription(projectFields.Description);
       if (_projectFields.StartDate != null) _createProjectPopUpPage.EnterStartDate(projectFields.StartDate);
       if (_projectFields.EndDate != null) _createProjectPopUpPage.EnterEndDate(projectFields.EndDate);
@@ -56,6 +56,7 @@ namespace MEP.automation.project.Helper
       _createProjectPopUpPage.IsCreateProjectPopUpNotDisplayed();      
       _projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
     }
+
     public void CancelCreateProject(string projectName)
     {
       _projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
@@ -64,6 +65,7 @@ namespace MEP.automation.project.Helper
       _createProjectPopUpPage.EnterProjectName(projectName);
       _createProjectPopUpPage.ClickCancelButton();
     }
+
     public void EditProject(string projectName, string newProjectName, ProjectFields projectFields = null)
     {
       _projectsPage.WaitUntilProjectNameVisible();
@@ -84,6 +86,7 @@ namespace MEP.automation.project.Helper
       }
       _waitHelper.PowerNap("medium");
       WaitAndEditName(newProjectName);
+      _waitHelper.PowerNap();
 
       if (_projectFields.Description != null) _editProjectPopUpPage.EditDescription(projectFields.Description);
       if (_projectFields.StartDate != null) _editProjectPopUpPage.EditStartDate(projectFields.StartDate);
@@ -113,7 +116,6 @@ namespace MEP.automation.project.Helper
       _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
       _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.WaitUntilCreateButtonVisible();
-      _projectsPage.WaitUntilProjectNameVisible();
 
       var count = _projectsPage.ReturnNumberOfProjects();
 

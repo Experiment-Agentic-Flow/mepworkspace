@@ -14,6 +14,7 @@ export abstract class CloseoutStateService {
   abstract estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
+  abstract featureDevBreadcrumbs$:Observable<boolean>;
 
   abstract exportEstimate(selectedEstimateId: Estimate);
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;

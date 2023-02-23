@@ -42,6 +42,7 @@ import {
   SetDrawingsListFilterText,
   SaveDrawingOverlay,
   GetDrawingOverlays,
+  DeleteDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -260,5 +261,9 @@ export class DrawingsFacade {
 
   getDrawingOverlays(estimateId: string) {
     this.store.dispatch(new GetDrawingOverlays(estimateId));
+  }
+
+  deleteDrawingOverlay(drawingOverlayId: string) {
+    this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
   }
 }

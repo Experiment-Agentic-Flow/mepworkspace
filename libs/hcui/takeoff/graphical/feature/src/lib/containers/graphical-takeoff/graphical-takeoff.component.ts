@@ -12,6 +12,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
@@ -23,7 +24,6 @@ import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/dat
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
-import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -72,6 +72,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   estimateLineItem: EstimateLineItem;
   userId: string;
   featureDevBreadcrumbs: boolean;
+  featureDevRefactorTakeoff = false;
   isNewTakeoffPanel = false;
   unsubscribe$ = new Subject();
 
@@ -84,9 +85,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private localStorageService: LocalStorageService
   ) {
-    this.stateService.selectedDrawing$
+    stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+
+    stateService.featureDevRefactorTakeoff$.pipe(take(1)).subscribe((featureDevRefactorTakeoff) => {
+      this.featureDevRefactorTakeoff = featureDevRefactorTakeoff;
+      if (featureDevRefactorTakeoff) {
+        this.setupTakeoffCancelledStream();
+      }
+    });
   }
 
   ngOnInit() {
@@ -333,7 +341,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.cancelRunCallBack:
         if (this.isNewTakeoffPanel) {
           this.isNewTakeoffPanel = false;
-          this.sharedTakeoffFacade.cancelTakeoff();
+          if (!this.featureDevRefactorTakeoff) {
+            this.sharedTakeoffFacade.cancelTakeoff();
+          }
         } else {
           if (e.data.isExternal === false) {
             // User has clicked Cancel from the canvas context menu, or undone the last count/length segment
@@ -414,6 +424,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setQuantityFieldAsReadOnly(false);
   }
 
+  // Can be dropped when featureDevRefactorTakeoff is removed
   onTakeoffCancelled() {
     this.stateService.cancelCurrentTakeoff();
     this.openBottomPanel();
@@ -588,6 +599,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onToggleSpinner(value: boolean) {
     this.isSpinnerVisible = value;
+  }
+
+  private setupTakeoffCancelledStream() {
+    this.sharedTakeoffFacade.takeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.stateService.cancelCurrentTakeoff();
+      this.openBottomPanel();
+    });
   }
 
   ngOnDestroy(): void {

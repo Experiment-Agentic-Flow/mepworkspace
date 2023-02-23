@@ -1,14 +1,12 @@
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Takeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { createAction, props } from '@ngrx/store';
 
 // Commands
-
 export const contentSelected = createAction(
   '[Shared Takeoff] Content Selected',
   props<{
-    catalog: Catalog;
-    description: string;
+    catalog: string;
     itemId: string;
   }>()
 );
@@ -17,8 +15,11 @@ export const commitTakeoff = createAction('[Shared Takeoff] Commit Takeoff');
 export const cancelTakeoff = createAction('[Shared Takeoff] Cancel Takeoff');
 
 // Events
+export const takeoffPanelCancelled = createAction('[Shared Takeoff] Takeoff Panel Cancelled');
 
 export const takeoffPanelClosed = createAction('[Shared Takeoff] Takeoff Panel Closed');
+
+export const takeoffPanelDestroyed = createAction('[Shared Takeoff] Takeoff Panel Destroyed');
 
 export const takeoffDetailsLoaded = createAction(
   '[Shared Takeoff] Takeoff Details Loaded',

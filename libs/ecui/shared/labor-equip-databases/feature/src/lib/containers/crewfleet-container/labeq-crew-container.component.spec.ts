@@ -5,7 +5,7 @@ import { HttpClientModule } from "@angular/common/http";
 import { StoreModule } from "@ngrx/store";
 import { Store } from "@ngrx/store";
 import { of } from "rxjs";
-import { LabEqTradeDto, LabEqCrewDto, LabEqDbsFacade, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqTradeDto, LabEqCrewDto, LabEqDbsFacade, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -130,6 +130,7 @@ describe(LabEqCrewContainerComponent.name, () => {
 
       component.crew = new LabEqCrewDto();
       component.crew.databaseId = "123";
+      component.crew.name = "test";
       component.filterTrades();
       expect(component.trades.length).toBe(0);
 
@@ -150,6 +151,7 @@ describe(LabEqCrewContainerComponent.name, () => {
 
       component.crew = new LabEqCrewDto();
       component.crew.id = "123";
+      component.crew.name = "test";
       component.crewsLoaded("123", []);
       expect(component.crew).toBeFalsy();
 
@@ -180,6 +182,7 @@ describe(LabEqCrewContainerComponent.name, () => {
         let crew = new LabEqCrewDto();
         crew.id = "1";
         crew.code = "code";
+        crew.name = "test";
         crew.databaseId = "123";
 
         component.crew = crew;
@@ -192,7 +195,7 @@ describe(LabEqCrewContainerComponent.name, () => {
         expect(spy).toHaveBeenCalled();
     });
 
-    it('should update crew name', ()=> {
+    it('should update crew code', ()=> {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
         const facadeStubSpy = spyOn(facadeStub, "updateCrew");
         const item = <LabEqCrewDto>{
@@ -205,7 +208,8 @@ describe(LabEqCrewContainerComponent.name, () => {
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
     });
 
-    it('should update crew code', ()=> {
+    it('should update crew name', ()=> {
+        const spy = spyOn(component,'setBreadcrumbs'); 
         const facadeStub = TestBed.inject(LabEqDbsFacade);
         const facadeStubSpy = spyOn(facadeStub, "updateCrew");
         const item = <LabEqCrewDto>{
@@ -216,5 +220,29 @@ describe(LabEqCrewContainerComponent.name, () => {
         component.crew = item;
         component.onUpdateCrewName('test');
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
+        expect(spy).toHaveBeenCalled();
+    });
+
+    it('acquire rate table members and filter based on the chosen rate table', () => {
+        let rateTableMember = new LabEqRateTableMemberDto();
+        rateTableMember.id = '1';
+        rateTableMember.rateTableId = 'rateTable_1';
+        rateTableMember.tradeId = 'trade_1';
+
+        let rateTableMember_1 = new LabEqRateTableMemberDto();
+        rateTableMember_1.id = '1';
+        rateTableMember_1.rateTableId = 'rateTable_1';
+        rateTableMember_1.tradeId = 'trade_2';
+
+        let rateTableMember_2 = new LabEqRateTableMemberDto();
+        rateTableMember_2.id = '1';
+        rateTableMember_2.rateTableId = 'rateTable_2';
+        rateTableMember_2.tradeId = 'trade_1';
+
+        component.allRateTableMembers = [rateTableMember, rateTableMember_1, rateTableMember_2];
+        component.rateTableSelected('rateTable_1');
+        expect(component.selectedRateTableMembers.length).toBe(2);
+        expect(component.selectedRateTableMembers[0].tradeId).toBe('trade_1');
+        expect(component.selectedRateTableMembers[1].tradeId).toBe('trade_2');
     });
 });

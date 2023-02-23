@@ -140,7 +140,7 @@ export class AnnotationObjectInfo {
     return !obj.isIsometric && isLine;
   }
 
-  static supportSplit(obj, group, subGroup) {
+  supportSplit(obj, group, subGroup) {
     if (!obj || !obj.groupType || !Array.isArray(group)) {
       return false;
     }
@@ -165,7 +165,7 @@ export class AnnotationObjectInfo {
     }
   }
 
-  static supportMerge(group) {
+  supportMerge(group) {
     if (!Array.isArray(group) || group.length < 1) {
       return false;
     }
@@ -182,6 +182,17 @@ export class AnnotationObjectInfo {
     ];
 
     return group.every((obj) => obj && allowedTypes.includes(obj.groupType.toLowerCase()));
+  }
+
+  supportIncludeInCount(obj: Annotation) {
+    const allowedTypes = [
+      AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase(),
+      AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase(),
+      AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase(),
+    ];
+    return Boolean(
+      obj && obj.type !== AnnotationsConstants.TYPE.line && allowedTypes.includes(obj.groupType?.toLowerCase())
+    );
   }
 
   /**
@@ -210,7 +221,7 @@ export class AnnotationObjectInfo {
     return { left, top };
   }
 
-  static haveMultipageLink(objects) {
+  haveMultipageLink(objects) {
     return (
       Array.isArray(objects) &&
       objects.some((obj) => {
@@ -220,10 +231,10 @@ export class AnnotationObjectInfo {
     );
   }
 
- isValidMultiPageRun(obj: AnnotationGroup) {
+  isValidMultiPageRun(obj: AnnotationGroup) {
     // if multi page run is cancelled, annotation groups and annotation have leftover multilink properties
     // in this case, we should treat the annotation group and its annotations as non-multipage ones
 
-    return this.isMultiPageRun(obj) && AnnotationObjectInfo.haveMultipageLink(obj.annotations);
+    return this.isMultiPageRun(obj) && this.haveMultipageLink(obj.annotations);
   }
 }

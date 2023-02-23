@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySettings, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/item-manager/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +21,6 @@ export class ItemManagerStateService extends StateService {
   importFavourites$: Observable<boolean>;
   improveFavoritesFeatureEnabled$: Observable<boolean>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
-  improveIndustrySelectionEnabled$: Observable<boolean>;
   customerId$: Observable<string>;
   accessCraftTableEnabled$: Observable<boolean>;
 
@@ -40,15 +40,12 @@ export class ItemManagerStateService extends StateService {
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.improveFavoritesFeatureEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
-    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_ImproveIndustrySelection)
-    );
     this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
     const license$ = this.licenseFacade.license$;
     this.accessCraftTableEnabled$ = featureFlagData$.pipe(
       withLatestFrom(license$),
       map(([featureData, license]) => {
-        return featureData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1;
+        return featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1;
       })
     );
   }

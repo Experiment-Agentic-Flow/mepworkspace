@@ -1,22 +1,22 @@
+import { Location } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { of } from 'rxjs';
-import { SettingsManagementComponent } from './settings-management.component';
 import {
   CanvasSettings,
+  PointTexts,
   PolarSettings,
   SegmentLengths,
-  VerticalLengths,
-  PointTexts,
   verticalLength,
+  VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { By } from '@angular/platform-browser';
-import { Location } from '@angular/common';
+import { SettingsManagementComponent } from './settings-management.component';
 
 describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
@@ -69,19 +69,17 @@ describe('SettingsManagementComponent', () => {
     get enableSymbolPointsFeature$() {
       return of(true);
     },
-    get enableStylesFeature$() {
-      return of(true);
-    },
     get enablePerformanceFeature$() {
       return of(true);
     },
     get enableKeyboardShortcutsFeature$() {
       return of(true);
     },
-    get userSettings$() { 
+    get userSettings$() {
       return of(settingsData);
     },
-    saveUserSettings(any){},
+    saveUserSettings(any) {},
+    updateUserSettings(any) {},
   };
   const locationStub = {
     back: jasmine.createSpy('back'),
@@ -90,7 +88,12 @@ describe('SettingsManagementComponent', () => {
   beforeEach(async () => {
     history.pushState({ tabName: '' }, '');
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DevextremeTestDoublesModule],
+      imports: [
+        RouterTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+        DevextremeTestDoublesModule,
+      ],
       declarations: [
         SettingsManagementComponent,
         MockUserSettingsManagementComponent,
@@ -129,64 +132,72 @@ describe('SettingsManagementComponent', () => {
 
     it('should call onCanvasSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
-      spyOn(component, 'saveSettings').and.callThrough();
       component.onCanvasSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPolarSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onPolarSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onCanvasSettingsChanged when no value', () => {
       const event = { value: null };
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
-      spyOn(component, 'saveSettings').and.callThrough();
       component.onCanvasSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPolarSettingsChanged when no value', () => {
       const event = { value: null };
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onPolarSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPerformanceSettingsChanged when no value', () => {
       const event = { value: null };
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onPerformanceSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPerformanceSettingsChanged', () => {
       const event = { value: { performanceSettings: <any>{} } };
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onPerformanceSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onSaveKeyboardShortcuts when no value', () => {
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onSaveKeyboardShortcuts({ keyboardShortcuts: null });
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onSaveKeyboardShortcuts', () => {
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onSaveKeyboardShortcuts({ keyboardShortcuts: <any>{} });
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
   });
 
@@ -237,34 +248,6 @@ describe('SettingsManagementComponent', () => {
     expect(component.tabs.length).toEqual(1);
   });
 
-  describe('styles feature', () => {
-    it('should enable scales features tab when enableStylesFeature', () => {
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableStylesFeature$').and.returnValue(of(true));
-
-      fixture.detectChanges();
-
-      const scalesElement = fixture.debugElement.query(By.css('#styles-settings'));
-      expect(scalesElement).toBeDefined();
-    });
-
-    it('should not enable scales features tab when enableStylesFeature is false', () => {
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableStylesFeature$').and.returnValue(of(false));
-
-      fixture.detectChanges();
-
-      const scalesElement = fixture.debugElement.query(By.css('#styles-settings'));
-      expect(scalesElement).toBeNull();
-    });
-  });
-
   describe('performance feature', () => {
     it('should enable performance features tab when enablePerformanceFeature$', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
@@ -296,7 +279,7 @@ describe('SettingsManagementComponent', () => {
   describe('setTabIndex()', () => {
     it('should call setTabIndex when history.state.tabName is other than stylesList', () => {
       history.pushState({ tabName: 'style' }, '');
-      component.tabs = [{ name: 'scale', template: 'scale' }];
+      component.tabs = [{ name: 'scale', template: 'scale', disabled: false }];
 
       component.setTabIndex();
       expect(component.selectedTabIndex).toBe(0);
@@ -311,8 +294,8 @@ describe('SettingsManagementComponent', () => {
     it('should call setTabIndex when history.state.tabName is stylesList ', () => {
       history.pushState({ tabName: 'stylesList' }, '');
       component.tabs = [
-        { name: 'scale', template: 'scale' },
-        { name: 'style', template: 'stylesList' },
+        { name: 'scale', template: 'scale', disabled: false },
+        { name: 'style', template: 'stylesList', disabled: false },
       ];
       component.setTabIndex();
 

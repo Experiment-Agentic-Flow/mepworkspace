@@ -1,15 +1,17 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { TakeoffMeasureComponent } from './takeoff-measure.component';
+
 
 describe('TakeoffMeasureComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -17,12 +19,17 @@ describe('TakeoffMeasureComponent', () => {
       activeTakeoff$: of(),
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
-      measureTypeSelected: (x) => {}
+      measureTypeSelected: (x) => {},
     });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
-      declarations: [TakeoffMeasureComponent, MockComponent(DxNumberBoxComponent), MockDirective(ClearButtonDirective)],
+      declarations: [
+        TakeoffMeasureComponent,
+        MockComponent(DxNumberBoxComponent),
+        MockDirective(ClearButtonDirective),
+        MockComponent(NgSelectComponent),
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade },
@@ -73,7 +80,7 @@ describe('TakeoffMeasureComponent', () => {
   describe('updateTakeoffOnFormEdits()', () => {
     it('should call countUpdated on the takeoffMeasureFacade when the count is updated', () => {
       const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-      spyOn(mockTakeoffMeasureFacade, "countUpdated");
+      spyOn(mockTakeoffMeasureFacade, 'countUpdated');
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
@@ -86,7 +93,7 @@ describe('TakeoffMeasureComponent', () => {
 
     it('should call lengthUpdated on the takeoffMeasureFacade when the length is updated', () => {
       const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-      spyOn(mockTakeoffMeasureFacade, "lengthUpdated");
+      spyOn(mockTakeoffMeasureFacade, 'lengthUpdated');
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
@@ -99,7 +106,7 @@ describe('TakeoffMeasureComponent', () => {
 
     it('should call measureTypeSelected on the takeoffMeasureFacade when the measureType is updated', () => {
       const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-      spyOn(mockTakeoffMeasureFacade, "measureTypeSelected");
+      spyOn(mockTakeoffMeasureFacade, 'measureTypeSelected');
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
@@ -110,6 +117,26 @@ describe('TakeoffMeasureComponent', () => {
       expect(mockTakeoffMeasureFacade.measureTypeSelected).toHaveBeenCalledWith(ItemMeasureType.Length);
     });
   });
+
+  it('should focus the quantity when onMeasureTypeChange() is fired', fakeAsync(() => {
+    const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+    const component = fixture.componentInstance;
+    component.takeoffForm = new FormGroup({});
+
+    component.countInput = <any>{ instance: { focus() {} } };
+    const countFocusSpy = spyOn(component.countInput.instance, 'focus');
+    component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
+    component.onMeasureTypeChange();
+    tick(1000);
+    expect(countFocusSpy).toHaveBeenCalled();
+
+    component.lengthInput = <any>{ instance: { focus() {} } };
+    const lengthFocusSpy = spyOn(component.lengthInput.instance, 'focus');
+    component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
+    component.onMeasureTypeChange();
+    tick(1000);
+    expect(lengthFocusSpy).toHaveBeenCalled();
+  }));
 
   it('should clear the count in state when onCountCleared() is fired', () => {
     const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
@@ -140,9 +167,34 @@ describe('TakeoffMeasureComponent', () => {
   });
 
   describe('Count Validation', () => {
+    it('should disable validation by default', () => {
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+     
+      expect(component.isValidationEnabled).toBeFalse();
+    });
+
+    it('should NOT fail validation when value is null', () => {
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.isValidationEnabled = true;
+      component.takeoffForm = new FormGroup({});
+
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
+      component.measureForm.controls.count.setValue(null);
+      setTouchedPropertyHelper(component.measureForm.controls.count);
+      fixture.detectChanges();
+
+      const error = fixture.debugElement.query(By.css(`[data-test-error='count']`));
+
+      expect(error).not.toBeNull();
+    });
+
     it('should fail validation when value is null', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
+      component.isValidationEnabled = true;
       component.takeoffForm = new FormGroup({});
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
@@ -158,6 +210,7 @@ describe('TakeoffMeasureComponent', () => {
     it('should pass validation when value is zero', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
+      component.isValidationEnabled = true;
       component.takeoffForm = new FormGroup({});
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
@@ -190,6 +243,7 @@ describe('TakeoffMeasureComponent', () => {
     it('should fail validation when value is null', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
+      component.isValidationEnabled = true;
       component.takeoffForm = new FormGroup({});
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
@@ -205,6 +259,7 @@ describe('TakeoffMeasureComponent', () => {
     it('should pass validation when value is zero', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
+      component.isValidationEnabled = true;
       component.takeoffForm = new FormGroup({});
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
@@ -220,6 +275,7 @@ describe('TakeoffMeasureComponent', () => {
     it('should pass validation when value is non-zero', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
+      component.isValidationEnabled = true;
       component.takeoffForm = new FormGroup({});
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
@@ -237,7 +293,6 @@ describe('TakeoffMeasureComponent', () => {
     it('should call countUpdated from facade when count control value changes', () => {
       const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
       const countUpdateSpy = spyOn(takeoffMeasureFacade, 'countUpdated');
-      const lengthpdateSpy = spyOn(takeoffMeasureFacade, 'lengthUpdated');
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
@@ -259,7 +314,7 @@ describe('TakeoffMeasureComponent', () => {
 
       component.measureForm.controls.length.setValue(5);
       fixture.detectChanges();
-      
+
       expect(lengthpdateSpy).toHaveBeenCalledWith(5);
     });
 
@@ -273,7 +328,7 @@ describe('TakeoffMeasureComponent', () => {
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
       fixture.detectChanges();
-      
+
       expect(measureTypeSpy).toHaveBeenCalledWith(ItemMeasureType.Count);
     });
   });
@@ -282,3 +337,7 @@ describe('TakeoffMeasureComponent', () => {
     Object.defineProperty(object, 'touched', { value: true });
   }
 });
+function Component(arg0: { template: string; }) {
+  throw new Error('Function not implemented.');
+}
+

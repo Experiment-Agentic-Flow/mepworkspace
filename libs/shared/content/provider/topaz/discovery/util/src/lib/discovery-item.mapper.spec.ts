@@ -12,6 +12,7 @@ describe('Discovery Item Mapper', () => {
       product: {
         class: 'class-1',
         description: 'description-1',
+        name: 'name-1',
         manufacturerName: 'manufacturer-name-1',
       },
       attributes: {
@@ -23,6 +24,8 @@ describe('Discovery Item Mapper', () => {
           data: {
             column3Price: 1000,
             uomQuantity: 100,
+            uom: 'C',
+            currency: 'USD',
           },
         },
         {
@@ -30,6 +33,7 @@ describe('Discovery Item Mapper', () => {
           data: {
             accubidLabor: 100,
             uomQuantity: 10,
+            uom: 'C',
           },
         },
       ],
@@ -39,7 +43,7 @@ describe('Discovery Item Mapper', () => {
       jasmine.objectContaining({
         catalogNumber: 'catalog-number-1',
         id: 'component-id-1',
-        itemDescription: 'description-1',
+        itemDescription: 'name-1',
         itemType: 'class-1',
         laborHours: 100,
         laborQuantity: 10,
@@ -62,6 +66,7 @@ describe('Discovery Item Mapper', () => {
       product: {
         class: 'class-1',
         description: 'description-1',
+        name: 'name-1',
         manufacturerName: 'manufacturer-name-1',
       },
       attributes: {
@@ -74,7 +79,7 @@ describe('Discovery Item Mapper', () => {
       jasmine.objectContaining({
         catalogNumber: 'catalog-number-1',
         id: 'component-id-1',
-        itemDescription: 'description-1',
+        itemDescription: 'name-1',
         itemType: 'class-1',
         laborHours: undefined,
         laborQuantity: undefined,
@@ -85,6 +90,16 @@ describe('Discovery Item Mapper', () => {
         unitPrice: undefined,
       })
     );
+  });
+
+  describe('Revert Component Size', () => {
+    it(`should revert 'No Size' string to 'NULL'`, () => {
+      expect(discoveryItemMapper.revertComponentSize('No Size')).toEqual('NULL');
+    });
+
+    it(`should not revert size string other than 'No Size'`, () => {
+      expect(discoveryItemMapper.revertComponentSize('Size-1')).toEqual('Size-1');
+    });
   });
 
   describe('Price Labor Unit is enabled', () => {
@@ -98,6 +113,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -109,6 +125,8 @@ describe('Discovery Item Mapper', () => {
             data: {
               column3Price: 1000,
               uomQuantity: 100,
+              uom: 'C',
+              currency: 'USD',
             },
           },
           {
@@ -116,6 +134,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 100,
               uomQuantity: 10,
+              uom: 'C',
             },
           },
         ],
@@ -125,7 +144,7 @@ describe('Discovery Item Mapper', () => {
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
-          itemDescription: 'description-1',
+          itemDescription: 'name-1',
           itemType: 'class-1',
           laborHours: 100,
           laborQuantity: 10,
@@ -151,29 +170,30 @@ describe('Discovery Item Mapper', () => {
             {
               provider: Contributor.Luckins,
               data: {
-                labor: "0.150",
+                labor: '0.150',
                 uomQuantity: 100,
-                listPrice: "20"
+                listPrice: '20',
               },
-            }
+            },
           ],
           product: {},
           references: {},
-        } as DiscoveryItemResponse
+        } as DiscoveryItemResponse;
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
-          jasmine.objectContaining({ laborHours: 0.150, laborQuantity: 100, unitPrice: 20, priceQuantity: 100  }));
+          jasmine.objectContaining({ laborHours: 0.15, laborQuantity: 100, unitPrice: 20, priceQuantity: 100 })
+        );
       });
 
       it('should NOT map missing price and labor values', () => {
         const discoveryItemResponse = {
           attributes: {},
-          contributors: [
-          ],
+          contributors: [],
           product: {},
           references: {},
-        } as DiscoveryItemResponse
+        } as DiscoveryItemResponse;
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
-          jasmine.objectContaining({ laborHours: undefined, laborQuantity: 1, unitPrice: undefined, priceQuantity: 1  }));
+          jasmine.objectContaining({ laborHours: undefined, laborQuantity: 1, unitPrice: undefined, priceQuantity: 1 })
+        );
       });
     });
 
@@ -187,6 +207,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -205,6 +226,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 100,
               uomQuantity: 10,
+              uom: 'C',
             },
           },
         ],
@@ -214,7 +236,7 @@ describe('Discovery Item Mapper', () => {
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
-          itemDescription: 'description-1',
+          itemDescription: 'name-1',
           itemType: 'class-1',
           laborHours: 100,
           laborQuantity: 10,
@@ -237,6 +259,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -248,6 +271,8 @@ describe('Discovery Item Mapper', () => {
             data: {
               column3Price: 100,
               uomQuantity: 10,
+              uom: 'C',
+              currency: 'USD',
             },
           },
           {
@@ -255,6 +280,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 1000,
               uomQuantity: null,
+              uom: 'C',
             },
           },
         ],
@@ -264,7 +290,7 @@ describe('Discovery Item Mapper', () => {
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
-          itemDescription: 'description-1',
+          itemDescription: 'name-1',
           itemType: 'class-1',
           laborHours: 1000,
           laborQuantity: 10,
@@ -287,6 +313,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -298,6 +325,8 @@ describe('Discovery Item Mapper', () => {
             data: {
               column3Price: 100,
               uomQuantity: null,
+              uom: 'C',
+              currency: 'USD',
             },
           },
           {
@@ -305,6 +334,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 1000,
               uomQuantity: null,
+              uom: 'C',
             },
           },
         ],
@@ -314,7 +344,7 @@ describe('Discovery Item Mapper', () => {
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
-          itemDescription: 'description-1',
+          itemDescription: 'name-1',
           itemType: 'class-1',
           laborHours: 1000,
           laborQuantity: 1,
@@ -337,6 +367,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -348,6 +379,8 @@ describe('Discovery Item Mapper', () => {
             data: {
               column3Price: 1000,
               uomQuantity: 100,
+              uom: 'C',
+              currency: 'USD',
             },
           },
         ],
@@ -357,7 +390,7 @@ describe('Discovery Item Mapper', () => {
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
-          itemDescription: 'description-1',
+          itemDescription: 'name-1',
           itemType: 'class-1',
           laborHours: undefined,
           laborQuantity: 100,
@@ -380,6 +413,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -391,6 +425,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 100,
               uomQuantity: 10,
+              uom: 'C',
             },
           },
         ],
@@ -400,7 +435,7 @@ describe('Discovery Item Mapper', () => {
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
-          itemDescription: 'description-1',
+          itemDescription: 'name-1',
           itemType: 'class-1',
           laborHours: 100,
           laborQuantity: 10,
@@ -426,6 +461,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -437,6 +473,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 100,
               uomQuantity: 10,
+              uom: 'C',
             },
           },
         ],
@@ -456,6 +493,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -467,6 +505,7 @@ describe('Discovery Item Mapper', () => {
             data: {
               accubidLabor: 100,
               uomQuantity: 10,
+              uom: 'C',
             },
           },
         ],

@@ -1,7 +1,7 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { Customer, Feature, License, LicenseV4Using, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, retry } from 'rxjs/operators';
 import { MepLicenseConfig } from '../config/mep-license.config';
@@ -14,13 +14,13 @@ export class LicenseService {
     @Inject(MepLicenseConfig) private env: MepLicenseConfig,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade
-  ) {}
+  ) { }
 
-  getCustomers(): Observable<Customer[]> {
+  getCustomers(isLicenseV4Enabled: boolean): Observable<Customer[]> {
     const customers$: Observable<Customer[]>[] = [];
     this.env.features.forEach((feature) => {
       customers$.push(
-        this.getCustomerData(feature).pipe(
+        this.getCustomerData(feature, isLicenseV4Enabled).pipe(
           catchError((error) => {
             this.logsFacade.saveLog(`Get customer failed: ${error.message}`, 'error');
             return of([]);
@@ -31,27 +31,32 @@ export class LicenseService {
     return forkJoin(customers$).pipe(map((customers) => customers.reduce((a, b) => a.concat(b), [])));
   }
 
-  checkoutLicense(license: License): Observable<TrimbleLicense> {
-    return this.httpClient.post<TrimbleLicense>(this.env.licenseURI + '/license', license).pipe(
+  checkoutLicense(license: License, isLicenseV4Enabled: boolean): Observable<TrimbleLicense> {
+    const licenseUrl = (this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI) + '/license';
+
+    return this.httpClient.post<TrimbleLicense>(licenseUrl, license).pipe(
       map((license) => {
-        const newLicense = this.mapLicenseToTrimbleLicenseV3(license);
+        const newLicense = this.mapLicenseToTrimbleLicense(license);
         return newLicense;
       })
     );
   }
 
-  renewLicense(licenseId: string): Observable<TrimbleLicense> {
-    return this.httpClient.put<TrimbleLicense>(this.env.licenseURI + '/license/renew', { licenseId });
+  renewLicense(licenseId: string, isLicenseV4Enabled: boolean): Observable<TrimbleLicense> {
+    const licenseUrl = this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI;
+    return this.httpClient.put<TrimbleLicense>(licenseUrl + '/license/renew', { licenseId });
   }
 
-  deleteLicense(licenseId: string): Observable<HttpResponse<any>> {
-    return this.httpClient.delete(this.env.licenseURI + '/license/' + licenseId, { observe: 'response' });
+  deleteLicense(licenseId: string, isLicenseV4Enabled: boolean): Observable<HttpResponse<any>> {
+    const licenseUrl = this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI;
+    return this.httpClient.delete(licenseUrl + '/license/' + licenseId, { observe: 'response' });
   }
 
-  getCustomerData(feature): Observable<Customer[]> {
+  getCustomerData(feature: Feature, isLicenseV4Enabled: boolean): Observable<Customer[]> {
+    const licenseUrl = this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI;
     return this.httpClient
       .get<Customer[]>(
-        this.env.licenseURI + `/account?feature=${feature.coreFeature}&licenseType=${feature.licenseType}`
+        licenseUrl + `/account?feature=${feature.coreFeature}&licenseType=${feature.licenseType}`
       )
       .pipe(
         map((customers) => {
@@ -79,7 +84,7 @@ export class LicenseService {
     };
   }
 
-  mapLicenseToTrimbleLicenseV3(license): TrimbleLicense {
+  mapLicenseToTrimbleLicense(license): TrimbleLicense {
     return {
       id: license.id,
       productSku: license.sku ?? '',
@@ -89,5 +94,18 @@ export class LicenseService {
       expires: license.mepLicenseExpiry,
       accountName: license.accountName,
     };
+  }
+
+  private getUseLicenseV4(isLicenseV4Enabled: boolean) {
+    switch (this.env.useLicenseV4) {
+      case LicenseV4Using.Off:
+        return false;
+      case LicenseV4Using.On:
+        return isLicenseV4Enabled && true;
+      case LicenseV4Using.Always:
+        return true;
+      default:
+        return false;
+    }
   }
 }

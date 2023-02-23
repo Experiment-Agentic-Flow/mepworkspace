@@ -28,14 +28,14 @@
       </ng-template>
     </ng-select>
   </div>
-  <div class="control-section right-separator" *ngIf="enableLayersFeature$ | async">
+  <div class="control-section right-separator">
     <mep-layer-selector
       #layerSelector
       [selectedLayer]="this.stateService.activeLayerId$ | async"
       (layerSelectionChanged)="setActiveLayerAndStyle($event)"
     ></mep-layer-selector>
   </div>
-  <div class="control-section right-separator styles-container" *ngIf="enableStylesFeature$ | async">
+  <div class="control-section right-separator styles-container">
     <mep-style-selector
       #styleSelector
       [selectedStyle]="this.stateService.activeStyleId$ | async"

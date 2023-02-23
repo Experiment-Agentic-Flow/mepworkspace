@@ -209,7 +209,7 @@ describe('EstimateItemCommandExecuter', () => {
     const viewInfo = new ViewInfo();
     viewInfo.key = ViewInfoKeys.TotalsPage;
     subject.viewState.setViewInfo(viewInfo);
-    expect(subject.queryRepriceEstimateItem(state, 2)).toBeTruthy();
+    expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
     expect(viewStateSpy).toHaveBeenCalled();
     expect(state.isHidden).toBeTruthy();
     

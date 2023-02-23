@@ -1,21 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { StateService, UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { EstimateCreated, EstimatesActionTypes, SelectEstimate } from '@hcworkspace/ecui/shared/estimates/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import * as UserSettingsActions from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
-import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
-import { StateService, UserAppSettingManager, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
-import * as UserSettingsActions from '@hcworkspace/shared/platform/user-settings-data-access';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -31,10 +29,6 @@ describe('OrchestrationEffects', () => {
       },
     };
 
-    const sharedLayerStateServiceStub = <any>{
-      featureLayers$: of(true),
-    };
-
     const licenseFacadeStub: LicenseFacade = <any>{
       get featureFlagData$() {
         return EMPTY;
@@ -42,17 +36,21 @@ describe('OrchestrationEffects', () => {
     };
 
     const stateServiceStub = <any>{
-      userSettings$ : of({
-          id:'1',
-          value: {
-              addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-              settings: { dontAskClipboardFF: false, Views: {} },
-              itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-          }
+      userSettings$: of({
+        id: '1',
+        value: {
+          addItemsToEstimateBrowser: {
+            selectedCostLibraryId: '1',
+            selectedCostCenterId: '1',
+            selectedWbsHierarchyId: '1',
+          },
+          settings: { dontAskClipboardFF: false, Views: {} },
+          itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+        },
       }),
-      saveUserSettings: () => { },
-      updateUserSettings: () => { },
-  };
+      saveUserSettings: () => {},
+      updateUserSettings: () => {},
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -60,7 +58,6 @@ describe('OrchestrationEffects', () => {
         { provide: Router, useFactory: () => router },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
-        { provide: SharedLayerStateService, useFactory: () => sharedLayerStateServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
       ],
@@ -85,7 +82,7 @@ describe('OrchestrationEffects', () => {
       getTestScheduler().flush();
       expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
     });
-    
+
     it('should redirect to last landing page', () => {
       const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
       const router = TestBed.inject(Router);
@@ -101,7 +98,7 @@ describe('OrchestrationEffects', () => {
       subject.navigateToLandingPage$.subscribe();
       getTestScheduler().flush();
       expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.LIBRARIES]);
-    })
+    });
   });
 
   it('should dispatch checkNextActionWithFeatureFlag on doWorkBehindFeatureFlag action', () => {
@@ -224,36 +221,6 @@ describe('OrchestrationEffects', () => {
     });
   });
 
-  describe('loadStyles$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on loadStylesSuccess action', () => {
-      actions$ = hot('a', {
-        a: StylesActions.loadStylesSuccess,
-      });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadStyles$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on loadStylesError action', () => {
-      actions$ = hot('a', {
-        a: StylesActions.loadStylesError,
-      });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadStyles$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-  });
-
   describe('loadSelectedSymbolPointIds$', () => {
     it('should dispatch checkNextActionWithFeatureFlag on loadSelectedSymbolPointIdsSuccess action', () => {
       actions$ = hot('a', {
@@ -277,36 +244,6 @@ describe('OrchestrationEffects', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loadSelectedSymbolPointIds$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-  });
-
-  describe('initializeLayersForest$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on initializeLayersForestSuccess action', () => {
-      actions$ = hot('a', {
-        a: LayersActions.initializeLayersForestSuccess,
-      });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.initializeLayersForest$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on initializeLayersForestFailure action', () => {
-      actions$ = hot('a', {
-        a: LayersActions.initializeLayersForestFailure,
-      });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.initializeLayersForest$).toBeObservable(
         hot('a', {
           a: OrchestrationActions.checkNextActionWithFeatureFlag(),
         })

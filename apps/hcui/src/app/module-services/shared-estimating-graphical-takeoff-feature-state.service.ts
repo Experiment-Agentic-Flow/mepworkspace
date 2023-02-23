@@ -11,7 +11,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -39,15 +39,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AnnotationProperties || environment.features.annotationProperties)
   );
-  featureLayers$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_Layers || environment.features.layers)
-  );
-  featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_SaveOverlays || environment.features.styles)
-  );
-  featureStyles$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_Styles || environment.features.styles)
-  );
+  featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
@@ -56,16 +48,12 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
   selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
-  selectedOrDefaultStyle$ = combineLatest([
-    this.featureLayers$,
-    this.stylesFacade.activeStyle$,
-    this.layersFacade.activeLayerId$,
-  ]).pipe(
-    map(([layersEnabled, style, layerId]) => {
+  selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
+    map(([style, layerId]) => {
       const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
       return {
         ...canvasStyle,
-        layerId: layersEnabled ? layerId : 'default',
+        layerId,
       };
     })
   );

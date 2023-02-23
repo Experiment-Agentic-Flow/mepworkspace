@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
@@ -104,5 +104,7 @@ describe('OrderNotificationCellTemplateComponent', () => {
         breadCrumbs: [{ name: 'selected-bom', path: '/bom' }],
       },
     });
+
+    flush();
   }));
 });

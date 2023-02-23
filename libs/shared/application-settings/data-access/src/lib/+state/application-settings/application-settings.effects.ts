@@ -13,7 +13,6 @@ import { ApplicationSettingsService } from '../../services/application-settings.
 import * as ApplicationActions from './application-settings.actions';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 import { RegionalSettingsService } from '../../services/regional-settings.service';
-import { StateService } from '../../application-services/state.service';
 
 @Injectable()
 export class ApplicationSettingsEffects {
@@ -26,6 +25,7 @@ export class ApplicationSettingsEffects {
             if (!settings.region) {
               return ApplicationActions.selectRegionForApplicationSettings();
             } else if (settings.region && !settings.industry) {
+              settings.industry = DiscriminatorIndustry.Mechanical;
               return ApplicationActions.setDefaultIndustrySettings({ applicationSettings: settings });
             }
             return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
@@ -41,16 +41,11 @@ export class ApplicationSettingsEffects {
   saveApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.saveApplicationSettings),
-      withLatestFrom(this.appSettingsStateService.improveIndustrySelectionEnabled$),
-      switchMap(([action,improveIndustrySelectionEnabled]) => {
+      switchMap((action) => {
         return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
           map((applicationSettings: ApplicationSettings) => {
             if (action.applicationSettings.isEditMode) {
-              if (improveIndustrySelectionEnabled) {
-                this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
-              } else {
-                this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
-              }
+              this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
             }
             return ApplicationActions.saveApplicationSettingsSuccess({ applicationSettings: applicationSettings });
           }),
@@ -89,7 +84,6 @@ export class ApplicationSettingsEffects {
     this.actions$.pipe(
       ofType(ApplicationActions.setDefaultIndustrySettings),
       map((action) => {
-        action.applicationSettings.industry = DiscriminatorIndustry.Mechanical;
         return ApplicationActions.saveApplicationSettings({ applicationSettings: action.applicationSettings });
       })
     )
@@ -129,6 +123,5 @@ export class ApplicationSettingsEffects {
     protected applicationSettingsFacade: ApplicationSettingsFacade,
     protected regionalSettingsService: RegionalSettingsService,
     protected logsFacade: LogsFacade,
-    protected appSettingsStateService: StateService
   ) {}
 }

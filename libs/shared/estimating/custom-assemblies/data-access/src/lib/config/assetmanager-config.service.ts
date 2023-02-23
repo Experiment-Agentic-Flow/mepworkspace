@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { IAssetManager } from '@trimble-creator/creator-craft-table';
+import { IAssetManager } from '@trimble-creator/assembly';
 
 /**
  * This is not a real service, but it looks like it from the outside.

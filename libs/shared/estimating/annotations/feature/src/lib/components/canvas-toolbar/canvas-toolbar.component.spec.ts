@@ -99,7 +99,6 @@ describe('CanvasToolbarComponent', () => {
     });
 
     stateService = MockService(StateService, {
-      featureLayers$: EMPTY,
       featureSaveOverlays$: of(false),
       selectedDrawing$: of(drawing),
       setActiveLayer: jasmine.createSpy('stateService.setActiveLayer'),
@@ -238,22 +237,6 @@ describe('CanvasToolbarComponent', () => {
     fixture.detectChanges();
 
     expect(layerSelectorComponent.openLayerSelector).toHaveBeenCalledTimes(1);
-  });
-
-  describe('featureLayers$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.featureLayers$ = of(value);
-        const results = [];
-        const fixture = TestBed.createComponent(CanvasToolbarComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.enableLayersFeature$.subscribe((res) => results.push(res));
-        expect(results[0]).toEqual(value);
-      })
-    );
   });
 
   describe('setActiveLayerAndStyle', () => {

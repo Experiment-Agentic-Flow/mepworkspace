@@ -14,85 +14,58 @@
   </div>
 
   <div class="search-container">
-    <div class="search-box">
-      <button
-        id="btnSearchIcon"
-        class="t-input-icon t-input-icon-new ticons ticons-search"
-        (click)="onSearch()"
-      ></button>
-      <dx-tooltip
-        target="#btnSearchIcon"
-        position="bottom"
-        showEvent="dxhoverstart"
-        hideEvent="dxhoverend"
-        (onShowing)="onShowing($event)"
-      >
-        <div *dxTemplate="let data of 'content'">
-          <p>{{ t('search') }}</p>
-        </div>
-      </dx-tooltip>
-      <input
-        name="searchText"
-        type="text"
-        id="contentSearchInput"
-        class="t-input input-with-icon input-with-clear"
-        [ngModel]="searchText"
-        (ngModelChange)="onSearchTextChange($event)"
-        autocomplete="off"
-        required
-        placeholder="{{ t('searchTextPlaceHolder') }}"
-        aria-describedby="contentSearchIcon"
-        (keyup.enter)="onSearch()"
-      />
+    <div class="search-box-label">{{ t('searchTheEntireLibrary') }}</div>
+    <div class="search-box-container">
+      <div class="search-box">
+        <button
+          id="btnSearchIcon"
+          class="t-input-icon t-input-icon-new ticons ticons-search"
+          (click)="onSearch()"
+        ></button>
+        <dx-tooltip
+          target="#btnSearchIcon"
+          position="bottom"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+          (onShowing)="onShowing($event)"
+        >
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('search') }}</p>
+          </div>
+        </dx-tooltip>
+        <input
+          name="searchText"
+          type="text"
+          id="contentSearchInput"
+          class="t-input input-with-icon input-with-clear"
+          [ngModel]="searchText"
+          (ngModelChange)="onSearchTextChange($event)"
+          autocomplete="off"
+          placeholder="{{ t('searchTextPlaceHolder') }}"
+          aria-describedby="contentSearchIcon"
+          (keyup.enter)="onSearch()"
+        />
 
-      <button
-        id="btnClear"
-        *ngIf="!!searchText"
-        class="t-input-icon clear ticons ticons-clear"
-        (click)="onClear()"
-      ></button>
-      <dx-tooltip
-        target="#btnClear"
-        *ngIf="!!searchText"
-        position="bottom"
-        showEvent="dxhoverstart"
-        hideEvent="dxhoverend"
-        (onShowing)="onShowing($event)"
-      >
-        <div *dxTemplate="let data of 'content'">
-          <p>{{ t('clear') }}</p>
-        </div>
-      </dx-tooltip>
+        <button
+          id="btnClear"
+          *ngIf="!!searchText"
+          class="t-input-icon clear ticons ticons-clear"
+          (click)="onClear()"
+        ></button>
+        <dx-tooltip
+          target="#btnClear"
+          *ngIf="!!searchText"
+          position="bottom"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+          (onShowing)="onShowing($event)"
+        >
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('clear') }}</p>
+          </div>
+        </dx-tooltip>
+      </div>
+      <button id="btnSearch" class="btn btn-primary" (click)="onSearch()">{{ t('search') }}</button>
     </div>
   </div>
-
-  <button id="btnSearch" class="btn btn-primary" (click)="onSearch()">{{ t('search') }}</button>
-
-  <div
-    id="filterSearchContainer"
-    (mouseenter)="toggleFilterTooltipVisibility()"
-    (mouseleave)="toggleFilterTooltipVisibility()"
-  >
-    <button
-      *ngIf="isFilterIconVisible || isResultFilterApplied"
-      id="filterSearch"
-      type="button"
-      class="btn btn-light"
-      [class.filter-panel-open]="isResultFilteringActive"
-      [class.result-filter-applied]="isResultFilterApplied"
-      [disabled]="!isResultFilteringEnabled"
-      (click)="onFilterIconClick()"
-    >
-      <i class="ticons ticons-filter"></i>
-    </button>
-  </div>
-  <dx-tooltip
-    [visible]="isFilterTooltipVisible"
-    target="#filterSearchContainer"
-    position="bottom"
-  >
-    <div *dxTemplate="let data of 'content'">
-      <p>{{ isResultFilteringEnabled ? t('filterIconTooltip') : t('filterIconDisabledTooltip') }}</p>
-    </div>
-  </dx-tooltip>
 </div>

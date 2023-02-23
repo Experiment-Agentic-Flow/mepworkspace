@@ -13,8 +13,8 @@
     "itemIs": "L'article est basé sur",
     "count": "Nombre",
     "length": "Longueur",
-    "countPlaceholder": "Saisir la quantité",
-    "lengthPlaceholder": "Saisir la quantité",
+    "countPlaceholder": "Entrer un nombre",
+    "lengthPlaceholder": "Entrer une longueur",
     "countRequired": "La quantité est requise",
     "lengthRequired": "La quantité est requise"
   }

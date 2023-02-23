@@ -4,6 +4,8 @@
       <div class="form-group fx-flex-50">
         <label class="theme-input-label">{{t('country')}}</label>
           <dx-select-box
+            [elementAttr]="{id: isShippingForm ? 'dropDownShippingCountry' : 'dropDownBillingCountry'}"
+            [inputAttr]="{id: isShippingForm ? 'inputShippingCountry' : 'inputBillingCountry'}"
             [placeholder]="t('countryPlaceholder')"
             formControlName="country"
             ngDefaultControl>
@@ -14,7 +16,7 @@
         <label class="theme-input-label">{{ t('addressLine1') }}</label>
         <input
           #addressLine1
-          id="addressLine1"
+          id="{{ isShippingForm ? 'shippingAddress1' : 'billingAddress1' }}"
           class="theme-input input-with-clear border-radius-2"
           name="addressLine1"
           formControlName="addressLine1"
@@ -25,7 +27,7 @@
         <label class="theme-input-label">{{ t('addressLine2') }}</label>
         <input
           #addressLine2
-          id="addressLine2"
+          id="{{ isShippingForm ? 'shippingAddress2' : 'billingAddress2' }}"
           class="theme-input input-with-clear border-radius-2"
           name="addressLine2"
           formControlName="addressLine2"
@@ -39,7 +41,7 @@
               <label class="theme-input-label">{{ t('city') }}</label>
               <input
                 #city
-                id="city"
+                id="{{ isShippingForm ? 'shippingCity' : 'billingCity' }}"
                 class="theme-input input-with-clear border-radius-2"
                 name="city"
                 formControlName="city"
@@ -51,6 +53,8 @@
             <div class="form-group">
               <label class="theme-input-label">{{ t('state') }}</label>
                 <dx-select-box
+                  [elementAttr]="{id: isShippingForm ? 'dropDownShippingState' : 'dropDownBillingState'}"
+                  [inputAttr]="{id: isShippingForm ? 'inputShippingState' : 'inputBillingState'}"
                   [placeholder]="t('statePlaceholder')"
                   formControlName="state"
                   ngDefaultControl>
@@ -63,7 +67,7 @@
               <label class="theme-input-label">{{ t('postalCode') }}</label>
               <input
                 #postalCode
-                id="postalCode"
+                id="{{ isShippingForm ? 'shippingPostalCode' : 'billingPostalCode' }}"
                 class="theme-input input-with-clear border-radius-2"
                 name="postalCode"
                 formControlName="postalCode"

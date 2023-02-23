@@ -25,11 +25,11 @@ describe('ItemDescriptionComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should display a translated field label', () => {
+  it('should display a translated field heading', () => {
     const fixture = setupFixture();   
     const fieldLabel = fixture.debugElement.query(By.css(`[data-test-label='itemDescription']`)).nativeElement as HTMLLabelElement;
 
-    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.takeoffItemDescription.itemDescription');
+    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemDescription.itemDescription');
   });
 
   it('should display the inputted description', () => {
@@ -40,5 +40,15 @@ describe('ItemDescriptionComponent', () => {
     const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescription']`)).nativeElement as HTMLDivElement;
 
     expect(textElement.textContent).toEqual('item-description');
+  });
+
+  it('should display "--" when no description exists', () => {
+    const fixture = setupFixture();
+    fixture.detectChanges();
+
+    const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescription']`))
+      .nativeElement as HTMLDivElement;
+
+    expect(textElement.textContent).toEqual('--');
   });
 });

@@ -35,6 +35,13 @@ export const createFolderStructureSuccess = createAction(
   props<{ folders: AssemblyFolder[] }>()
 );
 
+export const getRootFolders = createAction('[Assemblies] Get Root Folders');
+export const getRootFoldersSuccess = createAction(
+  '[Assemblies] Get Root Folders Success',
+  props<{ folders: AssemblyFolder[] }>()
+);
+export const getRootFoldersFailure = createAction('[Assemblies] Get Root Folders Failure', props<{ error: any }>());
+
 export const addAssemblyItemIn3D = createAction('[Assemblies] Add Assembly Item In 3D', props<{ item: TopazItem }>());
 
 export const addAssemblyItemIn3DSuccess = createAction('[Assemblies] Add Assembly Item In 3D Success');
@@ -76,7 +83,6 @@ export const loadAssemblyItemsFailure = createAction(
   '[Assemblies] Load Assembly Items Failure',
   props<{ error: any }>()
 );
-
 
 export const deleteFolder = createAction('[Assemblies] Delete Folder', props<{ folderId: string }>());
 export const deleteFolderSuccess = createAction('[Assemblies] Delete Folder Success', props<{ folderId: string }>());
@@ -147,3 +153,15 @@ export const clearInMemoryDatabaseFailure = createAction(
   '[Assemblies] Clear In Memory Database Failure',
   props<{ error: any }>()
 );
+
+
+export const addExpandedFolderKey = createAction('[Assemblies] Add Expanded Folder Key', props<{folderKey: string }>());
+export const removeExpandedFolderKey = createAction('[Assemblies] Remove Expanded Folder Key', props<{folderKey: string }>());
+export const loadAssemblies = createAction('[Assemblies] Load Assemblies', props<{ folderId: string }>());
+
+export const loadAssembliesSuccess = createAction(
+  '[Assemblies] Load Assemblies Success',
+  props<{ assemblies: Assembly[] }>()
+);
+
+export const loadAssembliesFailure = createAction('[Assemblies] Load Assemblies Failure', props<{ error: any }>());

@@ -1,0 +1,16 @@
+{
+  "columns": {
+    "catalogNumber": "Référence catalogue",
+    "description": "Description de l'article",
+    "itemType": "Type d'article",
+    "labor": "Main d'œuvre",
+    "laborQuantity": "Unité de travail",
+    "manufacturer": "Fabricant",
+    "material": "Matériel",
+    "price": "Prix",
+    "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "priceQuantity": "Unité de prix",
+    "sizeString": "Dimensions"
+  },
+  "providerName": "Bibliothèque d'articles"
+}

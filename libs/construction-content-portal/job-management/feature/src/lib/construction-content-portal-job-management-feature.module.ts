@@ -1,3 +1,4 @@
+import { DxToastModule } from 'devextreme-angular/ui/toast';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -16,7 +17,8 @@ import {
   DxScrollViewModule,
   DxSelectBoxModule,
   DxTextBoxModule,
-  DxDateBoxModule
+  DxDateBoxModule,
+  DxTextAreaModule,
 } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
@@ -24,6 +26,7 @@ import { JobManagementSummaryGridComponent } from './components/job-management-s
 import { JobImportComponent } from './components/job-import/job-import.component';
 import { DndDirective } from './directives/dnd.directive';
 import { AddNewManufacturerComponent } from './components/add-new-manufacturer/add-new-manufacturer.component';
+import { AddNewHeaderComponent } from './components/add-new-header/add-new-header.component';
 import { JobConfigurationComponent } from './components/job-configuration/job-configuration.component';
 import { JobConfigurationGridComponent } from './components/job-configuration-grid/job-configuration-grid.component';
 import { MappedToCellTemplateComponent } from './components/job-configuration-grid/templates/mapped-to-cell-template.component';
@@ -32,6 +35,7 @@ import { NotesCellTemplateComponent } from './components/job-configuration-grid/
 import { ApprovalStatusCellTemplateComponent } from './components/job-configuration-grid/templates/approval-status-cell-template.component';
 import { MapStatusCellTemplateComponent } from './components/job-configuration-grid/templates/map-status-cell-template.component';
 import { BusinessRulesCellTemplateComponent } from './components/job-configuration-grid/templates/business-rules-cell-template.component';
+import { AddNewPropertyMapComponent } from './components/add-new-property-map/add-new-property-map.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -59,7 +63,9 @@ export const jobManagementFeatureRoutes: Route[] = [
     DxSelectBoxModule,
     DxTextBoxModule,
     SharedUserInterfaceMepGridModule,
-    DxDateBoxModule
+    DxDateBoxModule,
+    DxTextAreaModule,
+    DxToastModule
   ],
   declarations: [
     JobManagementSummaryGridComponent,
@@ -73,7 +79,9 @@ export const jobManagementFeatureRoutes: Route[] = [
     NotesCellTemplateComponent,
     ApprovalStatusCellTemplateComponent,
     MapStatusCellTemplateComponent,
-    BusinessRulesCellTemplateComponent
+    BusinessRulesCellTemplateComponent,
+    AddNewHeaderComponent,
+    AddNewPropertyMapComponent
   ],
   providers: [
     {

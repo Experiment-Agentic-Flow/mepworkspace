@@ -10,7 +10,7 @@ import {
   AfterViewInit,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { take, takeUntil } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { forkJoin, Subject, Subscription } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { Menu } from '@grapecity/wijmo.input';
@@ -24,6 +24,7 @@ import {
   ConditionCriteria,
   FocusHelper,
   FieldUtils,
+  ColumnInfo,
 } from '@hcworkspace/ecui/utils-common';
 import {
   BsSimpleModalComponent,
@@ -53,6 +54,7 @@ import {
   ViewSelection,
   TitleBarService,
   TitleBarMode,
+  TextInputLogicMode,
 } from '@hcworkspace/ecui/ui-common';
 import {
   ChangeMethod,
@@ -110,6 +112,7 @@ import {
   TradePieceListCheckBoxChange
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { runInThisContext } from "vm";
+import { LabEqService } from '../../utils/labeq-service';
 //import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
 //import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 
@@ -151,6 +154,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   public activeGridRow: ViewRow;
 
   public disabled = false;
+  setActiveTabIndex = -1;
+  backgroundColor = "#FFFFFF";
 
   // keep track of what needs to be updated
   updatesRequired = {
@@ -218,6 +223,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   private deactivating = false;
 
   rateTableNameLogic = new TextInputLogic();
+  valueAmountLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
   readonly maxLengthRateTableName = LabEqRateTableDto.constraints.name.maxLength;
   readonly rateTableNameInputId = "rate-table-name-id";
   readonly baseRateNameInputIdPrefix = "base-rate-name-";
@@ -237,6 +243,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   public undoRedoStack = new UndoRedoStack();
   private undoRedoActiveEntryChangedSubject: Subscription;
 
+  selectedMemberRow: ViewRow;
+  selectedRateColumn: ColumnInfo;
+  
   protected rateTablesDropListChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
     if (fieldName === FieldPath.nameof<LabEqRateTableDto>("id")) {
       const newRateTableId = newValue;
@@ -309,7 +318,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     private licenseFacade: LicenseFacade,
     public readonly clipboard: SpreadsheetClipboard,
     private commandRouter: CommandRouter,
-    private userAppSettingManager: UserAppSettingManager,        
+    private userAppSettingManager: UserAppSettingManager,
+    private labeqService: LabEqService     
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -332,8 +342,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.viewRecManager.updateRateTableMember = (row: LabEqRateTableMemberRow) => {
       if (this.labEqDbsFacade) {
         if ( ! row.isNewItem) {
-          this.labEqDbsFacade.updateRateTableMember(row.memberDto);
+          this.labEqDbsFacade.updateRateTableMember([row.memberDto]);
         } else {
+          this.addBaseRateAndCustomRateColumnId(row);
           this.labEqDbsFacade.createRateTableMembers(row.memberDto);
           row.isNewItem = false;
         }
@@ -401,6 +412,19 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.statusbarEntryTextGetter = this.labEqRateTableStatusBar.statusbarEntryTextGetter;
     this.statusbarEntries = this.labEqRateTableStatusBar.statusbarEntries;
     this.languageChanged();
+  }
+
+  addBaseRateAndCustomRateColumnId(row: LabEqRateTableMemberRow) {
+    for(let i=0; i < this.baseRateColumnRows.length; i++) {
+      row.memberDto.memberBaseRates[i] = new MemberBaseRate();
+      row.memberDto.memberBaseRates[i].baseRateColumnId = this.baseRateColumnRows[i].id;
+      row.memberDto.memberBaseRates[i].rates = [];
+    }
+
+    for(let i=0; i < this.userRateColumnRows.length; i++) {
+      row.memberDto.memberUserRates[i] = new MemberUserRate();
+      row.memberDto.memberUserRates[i].userRateColumnId = this.userRateColumnRows[i].id;
+    }
   }
 
   loadUserSettings(userDataModelValue: UserDataModelValue) {
@@ -589,6 +613,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     if (this.panelToolbarHelper) this.updatePanelToolbarTexts();
 
     this.updateToolbarButtonTooltips(undefined);
+
+    this.valueAmountLogic.localeChanged();
 
     //this.changeHelper.languageChanged();
   }
@@ -798,6 +824,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
     }
+
+    this.labeqService.isCreateRateTableClicked$.pipe(takeUntil(this.unsubscribe)).subscribe((isCreate) => {
+        this.selectPanelTooblarItem(PtbItemNames.Info);
+        this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
+    });
+    
   }
 
   ngAfterViewChecked() {
@@ -1066,13 +1098,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     item = new PanelToolbarItem();
     item.name = PtbItemNames.BaseRates;
     item.caption = "Base Rates";
-    item.icon = "sum";
+    item.icon = "base-rate.svg";
+    item.isSvgIcon = true;
     items.push(item);
 
     item = new PanelToolbarItem();
     item.name = PtbItemNames.UserRates;
     item.caption = "User Rates";
-    item.icon = "takeoff-calculator.svg";
+    item.icon = "custom-rate.svg";
     item.isSvgIcon = true;
     items.push(item);
 
@@ -1424,7 +1457,35 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }, 1);
   }
 
-  gridCellClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {}
+  gridCellClicked(event: { event: MouseEvent | KeyboardEvent; rowIndex: number; columnIndex: number }) {
+    this.valueAmountLogic.setInitialValue("");
+    const row = this.viewState.getRowAtIndex(event.rowIndex);
+    const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
+    let memberItem: LabEqRateTableMemberRow;
+    if(row?.dataItem) {
+      memberItem = row.dataItem as LabEqRateTableMemberRow;
+    }
+    this.selectedMemberRow = row;
+    this.selectedRateColumn = columnInfo;
+
+    if (row && columnInfo && memberItem) {
+      const selection = this.viewState.getSelection();
+      const selectedCellIsUserRateColumn = this.userRateColumnRows.find(i=> i.name === columnInfo.fieldDisplayName);
+      const memberUserRate = memberItem.memberUserRates.find(i=> i.userRateColumnId === selectedCellIsUserRateColumn.id);
+      if (selection.isSingleCell && selectedCellIsUserRateColumn) {
+        this.selectPanelTooblarItem(PtbItemNames.UserRates);
+        this.setActiveTabIndex = 1;
+        if(memberUserRate) {
+          let value = memberUserRate.value;
+          this.valueAmountLogic.setInitialValue(value? value : '');
+        } else {
+          this.valueAmountLogic.setInitialValue("");
+        }
+      } else {
+        this.onCloseSidePanel();
+      }
+    }
+   }
 
   gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {
     const row = this.viewState.getRowAtIndex(event.rowIndex);
@@ -1498,7 +1559,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           break;
         case KeyboardEventKey.F2:
           const selection = this.viewState.getSelection();
-          // if (selection.isSingleCell)
           //   this.openChooseBox(selection.range.row1, selection.range.column1, "k");
           break;
       }
@@ -1715,6 +1775,31 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     // point the index at the first column to delete
     const columnIndex = this.numberOfTradeColumns + index * 2;
     this.viewState.viewStateColumns.removeColumns([columnIndex, columnIndex + 1]);
+  }
+
+  changedValueOrAmount() {
+    const newValue = this.valueAmountLogic.floatingPointValue;
+    if (this.valueAmountLogic.hasChanges) {
+      const memberItem = this.selectedMemberRow.dataItem as LabEqRateTableMemberRow;
+      const selectedCellIsUserRateColumn = this.userRateColumnRows.find(i => i.name === this.selectedRateColumn.fieldDisplayName);
+      let memberUserRate = memberItem.memberUserRates.find(i=> i.userRateColumnId === selectedCellIsUserRateColumn.id);
+
+      let index = memberItem.memberDto.memberUserRates.indexOf(memberUserRate);
+      if (!this.valueAmountLogic.hasError) {
+        if (memberUserRate) {
+          // let index = memberItem.memberDto.memberUserRates.indexOf(memberUserRate);
+          memberItem.memberDto.memberUserRates[index].value = newValue;
+          this.labEqDbsFacade.updateRateTableMember([memberItem.memberDto]);
+          this.viewState.updateColumns(this.viewState.columns);
+        } else {
+          memberItem.memberDto.memberUserRates[index] = new MemberUserRate();
+          memberItem.memberDto.memberUserRates[index].userRateColumnId = selectedCellIsUserRateColumn.id;
+          memberItem.memberDto.memberUserRates[index].value = newValue;
+          this.labEqDbsFacade.updateRateTableMember([memberItem.memberDto]);
+          this.viewState.updateColumns(this.viewState.columns);
+        }
+      }
+    }
   }
 
   changeBaseRateColumnName(baseRateColumnRow: BaseRateColumnRow) {

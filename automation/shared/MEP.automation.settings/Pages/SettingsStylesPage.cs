@@ -43,6 +43,8 @@ namespace MEP.automation.settings.Pages
     private By _byPickPointColorOrange = By.CssSelector(".custom-style-content div:nth-of-type(3) div:nth-of-type(13)");
     private By _byPickFillColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(4) > .colorPicker");
     private By _byPickFillColorBlue = By.CssSelector(".custom-style-content div:nth-of-type(4) div:nth-of-type(18)");
+    private By _byStyleCreationDialog = By.ClassName("custom-style-container");
+    private By _byCloseButtonCreateStyle = By.CssSelector("[class=\"dx-icon dx-icon-close\"]");
 
     #endregion
 
@@ -95,7 +97,8 @@ namespace MEP.automation.settings.Pages
     public void ClickCustomLcnStyle() => ActionsHelper.Click(_byCustomLCNStyle);
     public bool IsLcnCustomStyleVisible() => ActionsHelper.IsElementVisible(_byCustomLCNStyle, 1000);
     public void WaitUntilCustomStyleElementRemoved() => WaitHelper.WaitUntilElementIsInvisible(_byCustomLCNStyle);
-   
+    public bool IsStyleCreationDialogVisible() => ActionsHelper.IsElementVisible(_byStyleCreationDialog, 500);
+    public void ClickCloseButtonCreateStyle() => ActionsHelper.Click(_byCloseButtonCreateStyle);
     #endregion
   }
 }

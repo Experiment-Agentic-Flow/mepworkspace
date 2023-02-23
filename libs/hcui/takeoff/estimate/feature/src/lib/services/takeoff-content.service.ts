@@ -1,5 +1,11 @@
 import { Injectable } from '@angular/core';
-import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyType,
+  Catalog,
+  ContentItem,
+  ContentProvider,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
@@ -16,14 +22,15 @@ export class TakeoffContentService {
   prepareContentForTakeoff(contentItemId: string, catalog: Catalog) {
     const contentProvider$ = this.stateService.contentProviders$.pipe(
       take(1),
-      map((providers) => providers.find((provider) => provider.providerKey === catalog))
+      map((providers) =>
+        providers.find(
+          (provider) =>
+            provider.providerKey === (catalog === Catalog.TopazNaElectrical ? Catalog.TopazComponent : catalog)
+        )
+      )
     );
 
-    combineLatest([
-      this.stateService.selectedEstimateId$,
-      this.stateService.selectedDrawing$,
-      contentProvider$,
-    ])
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$, contentProvider$])
       .pipe(
         take(1),
         switchMap(([selectedEstimateId, selectedDrawing, contentProvider]) => {
@@ -31,12 +38,7 @@ export class TakeoffContentService {
             map((contentItem) => {
               const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
               const drawingName = selectedDrawing?.name;
-              const estimateLineItem = this.mapToEstimateLine(
-                contentItem,
-                selectedEstimateId,
-                drawingId,
-                drawingName,
-              );
+              const estimateLineItem = this.mapToEstimateLine(contentItem, selectedEstimateId, drawingId, drawingName);
               estimateLineItem.children = contentItem.children?.map((component) =>
                 this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
               );
@@ -53,18 +55,13 @@ export class TakeoffContentService {
       });
   }
 
-  private mapToEstimateLine(
-    contentItem: ContentItem,
-    estimateId,
-    drawingId = null,
-    drawingName = null
-  ) {
+  private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null) {
     const estimateLineItem: EstimateLineItem = {
       assemblyType: contentItem.assemblyType,
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
       itemDescription: contentItem.itemDescription,
-      catalog: contentItem.catalog,
+      catalog: contentItem.catalog as Catalog,
       discountMultiplier: 1,
       drawingId: drawingId,
       drawingName: drawingName,

@@ -60,6 +60,7 @@ describe('GraphicalTakeoffComponent', () => {
       userId$: of('12343'),
       hvacIndustryEnabled$: of(false),
       featureDevBreadcrumbs$: of(false),
+      featureDevRefactorTakeoff$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
@@ -1077,6 +1078,18 @@ describe('GraphicalTakeoffComponent', () => {
       it('should cancel current annotation after add takeoff item is cancalled', () => {
         takeoffBottomPanelComponent.takeoffCancelled.emit();
 
+        expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      });
+
+      it('should call cancelCurrentTakeoff when takeoffCancelled$ emits when featureDevRefactorTakeoff$ enabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureDevRefactorTakeoff$ = of(true);
+    
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        takeoffBottomPanelComponent.takeoffCancelled.emit();
+    
         expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       });
 

@@ -34,7 +34,7 @@ features.
 | Library Name | Shared Projects Desktop UI |
 | :--- | :--- |
 | Distribution Method | Web UI application, utilized from a desktop application via the CefSharp library |
-| Current Version | stg 0.1.6 |
+| Current Version | prod 1.0.0 |
 | Summary | The Shared Projects Desktop UI (SPDU) is a small web application that is designed to be used by desktop applications to easily add basic integration to Trimble Connect projects. It is part of Trimble\'s core shared features. |
 | Target Environments | Windows Desktop (WinForms & WPF only). The UI portion is web hosted. dev, stg, and prod environments are available. |
 | Service Status | In Progress |

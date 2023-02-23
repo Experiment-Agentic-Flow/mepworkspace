@@ -5,26 +5,24 @@ import {
   loadApplicationSettingsSuccess,
   saveApplicationSettingsSuccess,
   selectRegionForApplicationSettings,
-  updateApplicationSettingsLoading,
+  updateApplicationSettingsLoading
 } from '@hcworkspace/shared/application-settings/data-access';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesActionTypes } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   DrawingsActionTypes,
   RefreshDrawings,
   UpdateCustomerForDrawingsOfEstimate,
-  UpdateCustomerForDrawingsOfEstimateSuccess,
+  UpdateCustomerForDrawingsOfEstimateSuccess
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
-import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationFacade } from './orchestration.facade';
-import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -32,8 +30,7 @@ export class OrchestrationEffects {
     private actions$: Actions,
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private orchestrationFacade: OrchestrationFacade,
-    private layersStateService: SharedLayerStateService
+    private orchestrationFacade: OrchestrationFacade
   ) {}
 
   loadSettings$ = createEffect(() =>
@@ -100,26 +97,12 @@ export class OrchestrationEffects {
     )
   );
 
-  loadStyles$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(StylesActionTypes.loadStylesSuccess, StylesActionTypes.loadStylesError),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
   loadSelectedSymbolPointIds$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
         SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
         SymbolPointsActions.loadSelectedSymbolPointIdsFailure
       ),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  initializeLayersForest$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.initializeLayersForestSuccess, LayersActions.initializeLayersForestFailure),
       map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
     )
   );
@@ -141,11 +124,9 @@ export class OrchestrationEffects {
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.selectEstimate, EstimateActions.selectNextEstimate, EstimateActions.createEstimateSuccess),
-      withLatestFrom(this.layersStateService.featureLayers$),
-      filter(([action, layersFeature]) => layersFeature),
       mergeMap((action) => [
         LayersActions.initializeEstimateTree(),
-        AnnotationsActions.updateCurrentAdderOrElevationValue(null)
+        AnnotationsActions.updateCurrentAdderOrElevationValue(null),
       ])
     )
   );
