@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { HvacSpecificationsFacade } from '../..';
-import * as HvacSpecificationsActions from './hvac-specifications.actions';
+import { initializeShop } from './hvac-specifications.actions';
 import { hvacSpecificationsQuery } from './hvac-specifications.selectors';
 import { of, EMPTY } from 'rxjs';
 import { Shop } from '@hcworkspace/shared/hvac/specifications/model';
@@ -27,9 +27,9 @@ describe('HvacSpecificationsFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacSpecificationsFacade = TestBed.inject(HvacSpecificationsFacade);
 
-    subject.initializeShops('DummyCompanyName');
+    subject.initializeShop('DummyCompanyName');
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(HvacSpecificationsActions.initializeShops('DummyCompanyName'));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(initializeShop({companyName : 'DummyCompanyName'}));
   });
 
   it('should return the selected shop id', () => {

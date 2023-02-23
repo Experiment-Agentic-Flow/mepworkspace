@@ -13,7 +13,7 @@ export class ShellComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   private currentCustomerName: string;
 
-  isSpinnerVisible : boolean = false;
+  isSpinnerVisible = false;
     
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
@@ -34,21 +34,21 @@ export class ShellComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     console.log('ShellComponent: ', 'ngOnInit start'); //TODO remove
 
-    console.log('ShellComponent: ', 'ngOnInit execute initializeShops'); //TODO remove
+    console.log('ShellComponent: ', 'ngOnInit execute initializeShop'); //TODO remove
 
     this.isSpinnerVisible = true;
-    this.hvacSpecificationsFacade.initializeShops(this.currentCustomerName);
+    this.hvacSpecificationsFacade.initializeShop(this.currentCustomerName);
     this.hvacSpecificationsFacade.selectedShopId$.pipe(takeUntil(this.unsubscribe$)).subscribe((shopId) => {
     console.log('ShellComponent: ', 'receiving notification on selectedShopId: ', shopId); //TODO remove
       if (shopId) {
         this.isSpinnerVisible = false;
-      } // TODO - how to handle if this doesn't work out?
+      } // TODO - how to handle if this doesn't work out? - https://rxjs.dev/api/operators/timeout might have the answer you're looking for
     });
 
     console.log('ShellComponent: ', 'ngOnInit end'); //TODO remove
   }
 
-  ngOnDestroy(): void { //TODO needed?
+  ngOnDestroy(): void {
     console.log('ShellComponent: ', 'ngOnDestroy start'); //TODO remove
 
     this.unsubscribe$.next();
