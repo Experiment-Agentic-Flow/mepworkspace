@@ -14,7 +14,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
     isEUContent$: of(),
-    defaultMeasurementUnits$: of(),
   };
   const symbolpointsFacadeStub = {
     allSymbolPoints$: of(),
@@ -26,7 +25,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
   const applicationSettingsFacadeStub = {
     applicationSettings$: of(),
-    setDefaultMeasurementUnits() {},
   };
 
   const sharedUserSettingsFacadeStub = {
@@ -163,17 +161,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     );
   });
 
-  it('should call setDefaultMeasurementUnits', () => {
-    const applicationSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
-    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
-      SharedGraphicalTakeoffSettingsStateService
-    );
-    spyOn(applicationSettingsFacadeStub, 'setDefaultMeasurementUnits').and.callThrough();
-    service.setDefaultMeasurementUnits('UsScale');
-
-    expect(applicationSettingsFacadeStub.setDefaultMeasurementUnits).toHaveBeenCalled();
-  });
-
   describe('enableKeyboardShortcutsFeature$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -224,14 +211,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
     subject.isEUContent$.subscribe(result => {
       expect(result).toBeTruthy();
-      done();
-    });
-  });
-
-  it('defaultMeasurementUnits$ should provide UsScale by default', (done) => {
-    const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-    subject.defaultMeasurementUnits$.subscribe(result => {
-      expect(result).toBe('UsScale');
       done();
     });
   });

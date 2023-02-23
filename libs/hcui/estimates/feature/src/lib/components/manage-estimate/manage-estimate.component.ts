@@ -239,10 +239,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (this.isUkLicense || this.isCHLicense) {
       this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
       this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
-    } else if (this.region === Discriminator.US) {
-      this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.UsScale);
+    } else {
+      if (!this.currentMeasuringUnit && this.region === Discriminator.US) {
+        this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.UsScale);
+      }
+      this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
     }
-    this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
 
     this.currentStatus = this.statuses.filter(
       (status) => status.type.localeCompare(DRAFT, undefined, { sensitivity: 'accent' }) === 0
