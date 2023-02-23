@@ -48,6 +48,7 @@ describe('GraphicalPanelBottomComponent', () => {
       selectedDrawing$: of(),
       selectedEstimateId$: of(),
       featureDevRefactorTakeoff$: of(false),
+      featureDevRefactorAssemblyTakeoff$: of(false),
     };
 
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
@@ -125,6 +126,7 @@ describe('GraphicalPanelBottomComponent', () => {
       const setupFixture = () => {
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
+        stateService.featureDevRefactorAssemblyTakeoff$ = of(true);
         fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
         component = fixture.componentInstance;
         component.activePanel = TakeoffBottomPanelType.Library;
