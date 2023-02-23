@@ -21,7 +21,6 @@
   "addPeopleByEmail": "Personen nach E-Mail-Adresse hinzufügen",
   "invalidEmailValidationError": "Eine oder mehrere E-Mail-Adressen sind ungültig",
   "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: ",
-  "estimatesWithoutProject": "Offerten ohne Projekt",
   "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
   "dontHavePermissionToDeleteTheProject": "Sie sind nicht berechtigt das Projekt zu löschen",
   "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten",
