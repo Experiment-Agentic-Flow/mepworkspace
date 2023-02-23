@@ -1,7 +1,6 @@
-import { JobConfigDialog } from './../../../../../model/src/lib/models/job-config-dialog.model';
-import { JobManagementFacade } from './../../../../../data-access/src/lib/+state/job-management.facade';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { Component, OnInit } from '@angular/core';
-import { AssigneeListModel, JobsModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AssigneeListModel, JobsModel, NewPropertyDialog, JobConfigDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable } from 'rxjs';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
@@ -19,7 +18,7 @@ export class JobManagementSummaryGridComponent implements OnInit {
   public isAddNewMfrDialogVisible$: Observable<boolean>;
   public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
   public isAddNewHeaderDialogVisible$: Observable<boolean>;
-  public isAddNewPropertyDialogVisible$: Observable<boolean>;
+  public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
   public isToastVisibleFlag = false;
 
   constructor( private jobManagamentFacade: JobManagementFacade) {}
@@ -72,7 +71,11 @@ export class JobManagementSummaryGridComponent implements OnInit {
   }
 
   public onAddNewPropertyDialogClose() {
-    this.jobManagamentFacade.handleAddNewPropertyDialog(false);
+    let newPropertyDialog = {
+      selectedIndex: null,
+      flag: false
+    }
+    this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
   }
 
   // Using static toaster until API's are ready
