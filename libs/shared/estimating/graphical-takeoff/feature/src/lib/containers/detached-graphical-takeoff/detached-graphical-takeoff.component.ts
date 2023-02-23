@@ -15,8 +15,8 @@ import { combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
-import { DrawingViewToolbarComponent } from '../../../../../../annotations/feature/src/lib/components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
+import { DrawingViewToolbarComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 
 @Component({
   selector: 'mep-drawing-viewer',
