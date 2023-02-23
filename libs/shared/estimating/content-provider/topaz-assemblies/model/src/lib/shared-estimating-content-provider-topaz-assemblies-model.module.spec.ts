@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { SharedEstimatingContentProviderTopazAssembliesModelModule } from './shared-estimating-content-provider-topaz-assemblies-model.module.ts';
+import { SharedEstimatingContentProviderTopazAssembliesModelModule } from './shared-estimating-content-provider-topaz-assemblies-model.module';
 
 describe('SharedEstimatingContentProviderTopazAssembliesModelModule', () => {
   beforeEach(waitForAsync(() => {

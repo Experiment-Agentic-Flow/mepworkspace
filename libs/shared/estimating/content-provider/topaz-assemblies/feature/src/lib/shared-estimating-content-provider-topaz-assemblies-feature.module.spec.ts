@@ -4,7 +4,7 @@ import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from './s
 describe('SharedEstimatingContentProviderTopazAssembliesFeatureModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedEstimatingContentProviderTopazAssembliesFeatureModule.forRoot(<any>{})]
+      imports: [SharedEstimatingContentProviderTopazAssembliesFeatureModule],
     }).compileComponents();
   }));
 
@@ -12,4 +12,3 @@ describe('SharedEstimatingContentProviderTopazAssembliesFeatureModule', () => {
     expect(SharedEstimatingContentProviderTopazAssembliesFeatureModule).toBeDefined();
   });
 });
-
