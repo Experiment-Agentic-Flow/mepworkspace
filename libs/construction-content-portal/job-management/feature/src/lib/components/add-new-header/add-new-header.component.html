@@ -65,7 +65,7 @@
         class="new-column-btn"
         stylingMode="outlined"
         type="default"
-        text="{{t('addColumn')}}"
+        text="{{t('addHeader')}}"
         icon="/assets/images/Vector.svg"
         (click)="onNewColumn()"
       >
@@ -91,7 +91,7 @@
         type="default"
         text="{{t('add')}}"
         (click)="addNewHeader()"
-        [disabled]="!selectedMappedTo || !columns[0].name"
+        [disabled]="disabledAddButton()"
       >
       </dx-button>
     </div>
