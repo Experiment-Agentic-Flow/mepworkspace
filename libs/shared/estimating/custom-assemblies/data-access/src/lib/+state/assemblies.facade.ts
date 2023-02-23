@@ -29,8 +29,9 @@ export class AssembliesFacade {
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
   isAssemblyMovedSuccessfully$ = this.store.select(assembliesQuery.getIsAssemblyMoved);
   isCreatorInitialized$ = this.store.select(assembliesQuery.getIsCreatorInitialized);
+  expandedFoldersKeys$ = this.store.select(assembliesQuery.getExpandedFoldersKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
-  assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus)
+  assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
@@ -126,6 +127,14 @@ export class AssembliesFacade {
 
   getRootFolders() {
     this.store.dispatch(AssembliesActions.getRootFolders());
+  }
+
+  addExpandedFolderKey(folderKey: string) {
+    this.store.dispatch(AssembliesActions.addExpandedFolderKey({ folderKey: folderKey }));
+  }
+
+  removeExpandedFolderKey(folderKey: string) {
+    this.store.dispatch(AssembliesActions.removeExpandedFolderKey({ folderKey: folderKey }));
   }
 
 }
