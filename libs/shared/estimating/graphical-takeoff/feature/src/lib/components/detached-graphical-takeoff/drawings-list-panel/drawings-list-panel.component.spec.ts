@@ -5,7 +5,6 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';

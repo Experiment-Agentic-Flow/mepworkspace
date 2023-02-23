@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
+import { ScrollingModule } from '@angular/cdk/scrolling';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -11,14 +13,17 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
-import { DrawingViewToolbarComponent } from '../../../../annotations/feature/src/lib/components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { DrawingViewCanvasToolbarComponent } from './components/detached-graphical-takeoff/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 import { FiltersAndViewsPanelComponent } from './components/detached-graphical-takeoff/filters-and-views-panel/filters-and-views-panel.component';
+import { DrawingsListPanelComponent } from './components/detached-graphical-takeoff/drawings-list-panel/drawings-list-panel.component';
 @NgModule({
   imports: [
     CommonModule,
+    ScrollingModule,
+    FormsModule,
+    ReactiveFormsModule,
     DxPopupModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
@@ -35,7 +40,8 @@ import { FiltersAndViewsPanelComponent } from './components/detached-graphical-t
     MainGraphicalTakeoffComponent,
     DetachedGraphicalTakeoffComponent,
     DrawingViewCanvasToolbarComponent,
-    FiltersAndViewsPanelComponent
+    FiltersAndViewsPanelComponent,
+    DrawingsListPanelComponent
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent],
 })

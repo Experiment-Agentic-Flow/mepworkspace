@@ -12,6 +12,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingViewToolbarComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -26,7 +27,6 @@ import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window
 import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingViewCanvasToolbarComponent } from '../../components/detached-graphical-takeoff/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
-import { DrawingViewToolbarComponent } from '../../../../../../annotations/feature/src/lib/components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { FiltersAndViewsPanelComponent } from '../../components/detached-graphical-takeoff/filters-and-views-panel/filters-and-views-panel.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
