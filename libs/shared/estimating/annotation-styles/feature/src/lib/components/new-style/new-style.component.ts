@@ -15,6 +15,7 @@ import { map } from 'rxjs/operators';
 import ArrayStore from 'devextreme/data/array_store';
 import { scopeName } from '../../transloco.scope';
 import { StateService } from '../../application-services/state.service';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'mep-new-style',
@@ -183,9 +184,11 @@ export class NewStyleComponent implements OnInit {
   }
 
   setupIndustriesDataSource() {
-    this.industriesDataSource = new ArrayStore({
-      data: this.getIndustriesData(),
-      key: 'key',
+    this.industriesDataSource = new DataSource({
+      store: new ArrayStore({
+        data: this.getIndustriesData(),
+        key: 'key',
+      }),
     });
   }
 

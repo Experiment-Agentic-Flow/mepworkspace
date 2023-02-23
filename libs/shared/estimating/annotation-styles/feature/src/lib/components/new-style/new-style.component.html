@@ -30,6 +30,7 @@
         <div class="form-group col">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('industry') }}</label>
           <dx-tag-box
+            id="industry-selector"
             formControlName="industries"
             [showDropDownButton]="true"
             [dataSource]="industriesDataSource"
