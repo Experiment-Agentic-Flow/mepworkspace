@@ -29,8 +29,6 @@ import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pric
 })
 export class TakeoffPricingComponent implements OnInit {
   gridOptions: MEPGridOptions;
-  @Input() isEditable = false;
-  @Input() priceQuantityCaption = undefined;
   @Input() currency: string;
   
   constructor(
@@ -40,15 +38,9 @@ export class TakeoffPricingComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    if (this.priceQuantityCaption) {
-      this.columnDefinitions.priceQuantity.caption = this.priceQuantityCaption;
-    }
-
-    this.columnDefinitions.price.allowEditing = this.isEditable;
     this.columnDefinitions.price.caption = `${this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.price')}  (${getCurrencySymbol(this.currency,'narrow')})`;
     this.columnDefinitions.priceQuantity.caption = this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.priceUnit');
     this.columnDefinitions.priceTotal.caption = `${this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.totalPrice')}  (${getCurrencySymbol(this.currency,'narrow')})`;
-    this.columnDefinitions.priceQuantity.allowEditing = this.isEditable;
 
     this.gridOptions = createGridOptions({
       columns: [this.columnDefinitions.price, this.columnDefinitions.priceQuantity, this.columnDefinitions.priceTotal],

@@ -1,3 +1,4 @@
+import { Component, Input } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -6,12 +7,16 @@ import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-acce
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import {  } from '@ng-select/ng-select/lib/ng-option.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { TakeoffMeasureComponent } from './takeoff-measure.component';
+
+@Component({ selector: 'ng-option', template: '' })
+class NgOptionStub {
+  @Input() value: null;
+}
 
 describe('TakeoffMeasureComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -23,12 +28,13 @@ describe('TakeoffMeasureComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule, NgSelectModule],
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
       declarations: [
         TakeoffMeasureComponent,
         MockComponent(DxNumberBoxComponent),
         MockDirective(ClearButtonDirective),
         MockComponent(NgSelectComponent),
+        NgOptionStub
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
