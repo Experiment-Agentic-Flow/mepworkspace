@@ -1,6 +1,7 @@
 // Application wide styles for overlays
 .dx-dialog .dx-overlay-wrapper.dx-popup-wrapper,
-.dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal.dx-overlay-shader{
+.dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal.dx-overlay-shader,
+.dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-shader {
   background-color: rgba(0,0,0, .33);
 
   & .dx-overlay-content {
