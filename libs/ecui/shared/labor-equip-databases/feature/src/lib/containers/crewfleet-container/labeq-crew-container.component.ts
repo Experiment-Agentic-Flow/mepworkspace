@@ -23,7 +23,6 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   public labEqType = LabEqType.Labor;
   database: LabEqDbDto;
   public allRateTable: LabEqRateTableDto[] = [];
-  public allRateTableMembers: LabEqRateTableMemberDto[] = [];
   public selectedRateTableMembers: LabEqRateTableMemberDto[] = [];
 
   crewNameLogic: TextInputLogic = new TextInputLogic();
@@ -64,11 +63,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     this.labEqDbsFacade.allRateTables$.pipe(takeUntil(this.unsubscribe)).subscribe((allRateTables) => {
       this.allRateTable = allRateTables;
       this.filterRateTable();
-    });
-
-    this.labEqDbsFacade.allRateTableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe((allRateTableMembers) => {
-      this.allRateTableMembers = allRateTableMembers;
-    });
+    });   
     
     this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
         const crewId = params["crewId"];
@@ -146,10 +141,13 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     this.labEqDbsFacade.updateCrew(crew);
   }
 
-  rateTableSelected(selectedRateTableId) {    
-    if(this.allRateTableMembers && selectedRateTableId) {
-      this.selectedRateTableMembers =  this.allRateTableMembers.filter(rt => rt.rateTableId === selectedRateTableId);
-    }
+  rateTableSelected(selectedRateTableId) {  
+    this.labEqDbsFacade.loadAllRateTableMembers(selectedRateTableId);   
+    this.labEqDbsFacade.allRateTableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe((allRateTableMembers) => {
+      if(allRateTableMembers) {
+        this.selectedRateTableMembers =  allRateTableMembers.filter(rt => rt.rateTableId === selectedRateTableId);
+      }
+    });
   }
 
   onUpdateCrewCode(code: string) {
