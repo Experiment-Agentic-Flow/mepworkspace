@@ -33,9 +33,7 @@ namespace liveCount_e2e.Helper
 
     public void CreateJob(string unitOfMeasure)
     {
-      //_waitHelper.PowerNap();
       _jobsPage.IsCreateJobButtonDisplayed();
-      //_waitHelper.PowerNap();
       try
       {
         _jobsPage.ClickCreateJobButton();
@@ -45,7 +43,6 @@ namespace liveCount_e2e.Helper
 
         _jobsPage.ClickCreateJobButton();
       }
-      //_jobsPage.ClickCreateJobButton();
       _createJobPopUpPage.SendKeysJobName(JobName);
       _createJobPopUpPage.SelectMeasurementUnit(unitOfMeasure);
       _createJobPopUpPage.ClickCreateButton();
