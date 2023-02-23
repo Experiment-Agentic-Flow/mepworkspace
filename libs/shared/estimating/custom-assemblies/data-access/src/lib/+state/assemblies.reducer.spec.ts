@@ -5,7 +5,6 @@ import {
   FolderStatusMode,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
 
@@ -17,6 +16,7 @@ describe('Assemblies Reducer', () => {
       folders: [],
       assemblyItems: [],
       selectedFolder: {} as AssemblyFolder,
+      selectedRootFolderId: undefined,
       selectedAssembly: {} as Assembly,
       error: {},
       saveFolderStatus: FolderStatusMode.None,
@@ -27,7 +27,7 @@ describe('Assemblies Reducer', () => {
       isRootFoldersLoaded: false,
       expandedFoldersKeys: [],
       assemblies: [],
-      assembliesLoaded:false,
+      assembliesLoaded: false,
     };
   });
 
@@ -1041,7 +1041,7 @@ describe('Assemblies Reducer', () => {
     it('should set assembliesLoaded to false', () => {
       initialState.assembliesLoaded = true;
       const state = Object.freeze({ ...initialState });
-      const loadassembliesAction = AssembliesActions.loadAssemblies({folderId: '123'});
+      const loadassembliesAction = AssembliesActions.loadAssemblies({ folderId: '123' });
 
       const newState = reducer(state, loadassembliesAction);
       expect(newState).toEqual({ ...state, assembliesLoaded: false });
@@ -1081,8 +1081,10 @@ describe('Assemblies Reducer', () => {
       ] as Assembly[];
       initialState.assemblies = [
         {
-          id: '514723', path: 'Folder3/Duct', assetName: 'Duct Assembly'
-        }
+          id: '514723',
+          path: 'Folder3/Duct',
+          assetName: 'Duct Assembly',
+        },
       ] as Assembly[];
       const state = Object.freeze({ ...initialState });
       const loadassembliesAction = AssembliesActions.loadAssembliesSuccess({
@@ -1116,10 +1118,14 @@ describe('Assemblies Reducer', () => {
       initialState.error = null;
       initialState.assemblies = [
         {
-          id: '422875', path: 'Folder', assetName: 'New Assembly'
+          id: '422875',
+          path: 'Folder',
+          assetName: 'New Assembly',
         },
         {
-          id: '367155', path: 'Folder/Screw', assetName: 'Screw Assembly'
+          id: '367155',
+          path: 'Folder/Screw',
+          assetName: 'Screw Assembly',
         },
       ] as Assembly[];
       const state = Object.freeze({ ...initialState });
@@ -1128,7 +1134,7 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblies: [],
-        error: { error: 'error' }
+        error: { error: 'error' },
       });
     });
   });
@@ -1159,6 +1165,15 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(state, AssembliesActions.removeExpandedFolderKey({ folderKey: '1' }));
       expect(newState).toEqual({ ...state, expandedFoldersKeys: expectedExpandedFoldersKeys });
+    });
+  });
+
+  describe('selectRootFolder', () => {
+    it('should set selectedRootFolderId with received value from action', () => {
+      initialState.selectedRootFolderId = '123';
+
+      const newState = reducer(initialState, AssembliesActions.selectRootFolder({ folderId: '123456' }));
+      expect(newState).toEqual({ ...initialState, selectedRootFolderId: '123456' });
     });
   });
 });

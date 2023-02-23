@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -11,10 +13,15 @@ import { StateService } from '../../application-services/state.service';
 export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
   selectedIndustries: DiscriminatorIndustry[] = [];
+  rootFolders: AssemblyFolder[] = [];
 
-  constructor(private stateService: StateService) {
+  constructor(private stateService: StateService, private assambliesFacade: AssembliesFacade) {
     this.stateService.applicationSettings$.pipe(take(1)).subscribe((settings) => {
       this.selectedIndustries = settings.selectedIndustries;
+    });
+
+    this.assambliesFacade.rootFolders$.pipe(take(1)).subscribe((rootFolders) => {
+      this.rootFolders = rootFolders;
     });
   }
 
@@ -24,5 +31,12 @@ export class AssembliesComponent {
 
   get discriminatorIndustries() {
     return DiscriminatorIndustry;
+  }
+
+  onIndustryChanged(selectedIndustry: DiscriminatorIndustry) {
+    const industryFolderId = this.rootFolders.find(
+      (folder) => folder.folderName === selectedIndustry.toLowerCase()
+    )?.id;
+    this.assambliesFacade.selectedRootFolderChanged(industryFolderId);
   }
 }

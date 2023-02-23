@@ -13,6 +13,7 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
 export interface AssembliesState {
   folders: AssemblyFolder[];
+  selectedRootFolderId: string;
   assemblyItems: AssemblyItem[];
   selectedFolder: AssemblyFolder;
   selectedAssembly: Assembly;
@@ -34,6 +35,7 @@ export interface AssembliesPartialState {
 
 export const initialState: AssembliesState = {
   folders: [],
+  selectedRootFolderId: null,
   assemblyItems: [],
   selectedFolder: null,
   selectedAssembly: null,
@@ -340,6 +342,10 @@ const assembliesReducer = createReducer(
     assemblies: [],
     error: action.error,
   })),
+  on(AssembliesActions.selectRootFolder, (state, action) => ({
+    ...state,
+    selectedRootFolderId: action.folderId,
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {
