@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -6,17 +6,12 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectComponent} from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { TakeoffMeasureComponent } from './takeoff-measure.component';
-
-@Component({ selector: 'ng-option', template: '' })
-class NgOptionStub {
-  @Input() value: null;
-}
 
 describe('TakeoffMeasureComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -25,7 +20,7 @@ describe('TakeoffMeasureComponent', () => {
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
       measureTypeSelected: (x) => {},
-    });
+    }); 
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
@@ -34,7 +29,6 @@ describe('TakeoffMeasureComponent', () => {
         MockComponent(DxNumberBoxComponent),
         MockDirective(ClearButtonDirective),
         MockComponent(NgSelectComponent),
-        NgOptionStub
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

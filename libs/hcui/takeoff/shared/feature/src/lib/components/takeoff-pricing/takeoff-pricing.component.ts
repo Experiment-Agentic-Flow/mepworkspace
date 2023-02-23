@@ -1,12 +1,13 @@
 import { getCurrencySymbol } from '@angular/common';
-import { Component, forwardRef, Input, OnInit } from '@angular/core';
+import { Component, forwardRef, Input, OnDestroy, OnInit } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { createEditingOptions } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/options/editing-options';
-import { take } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { debounce, debounceTime, map, take, takeUntil, tap } from 'rxjs/operators';
 import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pricing-grid-column-definition';
 
 @Component({
@@ -27,9 +28,10 @@ import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pric
     },
   ],
 })
-export class TakeoffPricingComponent implements OnInit {
+export class TakeoffPricingComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   @Input() currency: string;
+  unsubscribe$ = new Subject();
   
   constructor(
     private takeoffPricingFacade: TakeoffPricingFacade,
@@ -46,7 +48,11 @@ export class TakeoffPricingComponent implements OnInit {
       columns: [this.columnDefinitions.price, this.columnDefinitions.priceQuantity, this.columnDefinitions.priceTotal],
       dataSource: new DataSource({
         load: (options) => {
-          return this.takeoffPricingFacade.takeoffPricing$.pipe(take(1)).toPromise()
+          return this.takeoffPricingFacade.takeoffPricing$.pipe(
+            map((pricing) => {
+              return { data: pricing, totalCount: 1 }
+            }),
+            take(1)).toPromise();           
         }
       }),
       keyExpr: 'id',
@@ -57,8 +63,16 @@ export class TakeoffPricingComponent implements OnInit {
       }),
     });
 
-    this.takeoffPricingFacade.takeoffPricing$.subscribe((pricing) => {
+    //console.log('gridoptions',this.gridOptions);
+
+    this.takeoffPricingFacade.takeoffPricing$.pipe(
+      takeUntil(this.unsubscribe$)).subscribe(() => {
       (this.gridOptions.dataSource as DataSource).reload();
     });
   }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
 }
