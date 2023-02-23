@@ -11,3 +11,7 @@ export const isAddNewMfrDialogVisible = createSelector(getJobManagementState, (s
 export const isJobConfigDialogVisible = createSelector(getJobManagementState, (state) => state.jobConfigDialog);
 
 export const isAddNewHeaderDialogVisible = createSelector(getJobManagementState, (state) => state.addNewHeaderDialogFlag);
+
+export const isAddNewPropertyDialogVisible = createSelector(getJobManagementState, (state) => state.addNewPropertyDialog);
+
+export const addNewHeaderObj = createSelector(getJobManagementState, (state) => state.addNewHeader);

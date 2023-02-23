@@ -63,6 +63,7 @@ import {
   MockLabEqRateTableMemberDto,
   LabEqUserRateColumnType,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqService } from "../../utils/labeq-service";
 
 describe(LabEqRateTableComponent.name, () => {
   let component: LabEqRateTableComponent;
@@ -92,6 +93,10 @@ describe(LabEqRateTableComponent.name, () => {
       get featureFlagData$() { return of({ Twine_LaborRate: true }) },
       get flagsLoaded$() { return of(true) }
     };
+
+    const labeqServiceStub = {
+      get isCreateRateTableClicked$() {return of(true)}
+    }
     
     await TestBed.configureTestingModule({
       declarations: [
@@ -131,6 +136,7 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+        { provide: LabEqService, useFactory: () => labeqServiceStub}
       ],
     })
       .compileComponents();
@@ -202,6 +208,14 @@ describe(LabEqRateTableComponent.name, () => {
     component.ngAfterViewChecked();
   });
 
+  it("should open info panel by default on opening a rate table while creation",()=>{
+    component.sidePanel = new SidePanelComponent();
+    const focusSpy = spyOn(component["focusHelper"],"requestFocusAndSelectOnId");
+
+    component.ngAfterViewInit();
+    expect(component.sidePanel.isVisible).toBeTruthy();
+    expect(focusSpy).toHaveBeenCalled();
+  })
 
   it('should loadRateTableData', () => {
     const dbs = MockLabEqDbDto.getMockDbs();

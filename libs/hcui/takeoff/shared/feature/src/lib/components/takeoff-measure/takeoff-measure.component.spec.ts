@@ -173,9 +173,34 @@ describe('TakeoffMeasureComponent', () => {
   });
 
   describe('Count Validation', () => {
+    it('should disable validation by default', () => {
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+     
+      expect(component.isValidationEnabled).toBeFalse();
+    });
+
+    it('should NOT fail validation when value is null', () => {
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.isValidationEnabled = true;
+      component.takeoffForm = new FormGroup({});
+
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
+      component.measureForm.controls.count.setValue(null);
+      setTouchedPropertyHelper(component.measureForm.controls.count);
+      fixture.detectChanges();
+
+      const error = fixture.debugElement.query(By.css(`[data-test-error='count']`));
+
+      expect(error).not.toBeNull();
+    });
+
     it('should fail validation when value is null', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
+      component.isValidationEnabled = true;
       component.takeoffForm = new FormGroup({});
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
@@ -191,6 +216,7 @@ describe('TakeoffMeasureComponent', () => {
     it('should pass validation when value is zero', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
+      component.isValidationEnabled = true;
       component.takeoffForm = new FormGroup({});
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
@@ -223,6 +249,7 @@ describe('TakeoffMeasureComponent', () => {
     it('should fail validation when value is null', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
+      component.isValidationEnabled = true;
       component.takeoffForm = new FormGroup({});
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
@@ -238,6 +265,7 @@ describe('TakeoffMeasureComponent', () => {
     it('should pass validation when value is zero', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
+      component.isValidationEnabled = true;
       component.takeoffForm = new FormGroup({});
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
@@ -253,6 +281,7 @@ describe('TakeoffMeasureComponent', () => {
     it('should pass validation when value is non-zero', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
+      component.isValidationEnabled = true;
       component.takeoffForm = new FormGroup({});
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
@@ -270,7 +299,6 @@ describe('TakeoffMeasureComponent', () => {
     it('should call countUpdated from facade when count control value changes', () => {
       const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
       const countUpdateSpy = spyOn(takeoffMeasureFacade, 'countUpdated');
-      const lengthpdateSpy = spyOn(takeoffMeasureFacade, 'lengthUpdated');
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
@@ -315,3 +343,7 @@ describe('TakeoffMeasureComponent', () => {
     Object.defineProperty(object, 'touched', { value: true });
   }
 });
+function Component(arg0: { template: string; }) {
+  throw new Error('Function not implemented.');
+}
+
