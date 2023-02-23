@@ -19,9 +19,6 @@ import {
   EstimateV1Guard,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
-import {
-  LicenseExpiredComponent,
-} from '@hcworkspace/hcui/hcui-license/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import {
   picklistRoutes,
@@ -493,23 +490,6 @@ const appRoutes: Routes = [
       menuType: menuType.estimates,
     },
     resolve: { breadcrumbData: BreadcrumbRoutingResolver },
-  },
-  {
-    path: 'licenseExpired',
-    component: LicenseExpiredComponent,
-    data: {
-      breadcrumb: { skip: true },
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-        isSettingsCogHidden: true,
-        isMenuIconAndEstimateNameHidden: true,
-        isEstimateIconLinkActive: false,
-      } as TopBarElements,
-      isSidebarShown: false,
-    },
   },
   {
     path: 'invalidLicense',

@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { LuckinsConfig } from '../config/luckins.config';
 import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
-import { LuckinsHttpClientService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsHttpClientService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 
 @Injectable({
   providedIn: 'root',

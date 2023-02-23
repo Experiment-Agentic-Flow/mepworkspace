@@ -75,7 +75,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public void ThenProjectIsOpenedAndEstimateOverviewPageIsDisplayedForTheProject()
     {
       _estimatesPage.IsEstimatesPageVisible();
-      bool value = _estimatesPage.IsCreateEstimateButtonDisplayed;
+      bool value = _estimatesPage.IsCreateEstimateButtonDisplayed();
       Assert.True(value);
       _projectHelper.NavigateToProjects();
       _projectHelper.DeleteAllProjects();

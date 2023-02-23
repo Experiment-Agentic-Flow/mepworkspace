@@ -44,7 +44,9 @@ namespace MEP.automation.project.Pages
     public void ClickProjectsLink() => ActionsHelper.Click(_byProjectsLink);
 
     public void ClickOnSelectProjectButton() => ActionsHelper.Click(_bySelectProjectButton);
-        
+
+    public void DoubleClickFirstProject() => ActionsHelper.DoubleClick(_byProjectName, index: 0);
+
     public void DoubleClickOnProjectName(string projectName) => ActionsHelper.DoubleClick(By.CssSelector("div[title='" + projectName + "']"));
 
     public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(_byCreateButton);    

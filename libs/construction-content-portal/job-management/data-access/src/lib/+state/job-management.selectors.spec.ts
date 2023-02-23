@@ -2,7 +2,6 @@ import { JobManagementPartialState, initialJobManagementState } from './job-mana
 import * as JobManagementSelectors from './job-management.selectors';
 
 describe('JobManagement Selectors', () => {
-
   let state: JobManagementPartialState;
 
   describe('isJobImportDialogVisible', () => {
@@ -10,9 +9,9 @@ describe('JobManagement Selectors', () => {
       state = {
         jobManagement: {
           ...initialJobManagementState,
-          jobImportDialogFlag: true
-        }
-      }
+          jobImportDialogFlag: true,
+        },
+      };
       const result = JobManagementSelectors.isJobImportDialogVisible(state);
       expect(result).toEqual(true);
     });
@@ -23,9 +22,9 @@ describe('JobManagement Selectors', () => {
       state = {
         jobManagement: {
           ...initialJobManagementState,
-          addNewMfrDialogFlag: true
-        }
-      }
+          addNewMfrDialogFlag: true,
+        },
+      };
       const result = JobManagementSelectors.isAddNewMfrDialogVisible(state);
       expect(result).toEqual(true);
     });
@@ -34,19 +33,51 @@ describe('JobManagement Selectors', () => {
   describe('isJobConfigDialogVisible', () => {
     it('should return popup visibleflag', () => {
       const data = {
-        name: "Signify",
-        flag: true
+        name: 'Signify',
+        flag: true,
       };
       state = {
         jobManagement: {
           ...initialJobManagementState,
           jobConfigDialog: {
-            name: "Signify",
-            flag: true
-          }
-        }
-      }
+            name: 'Signify',
+            flag: true,
+          },
+        },
+      };
       const result = JobManagementSelectors.isJobConfigDialogVisible(state);
+      expect(result).toEqual(data);
+    });
+  });
+
+  describe('addnewHeader', () => {
+    it('should return new header', () => {
+      const data = {
+        id: 123,
+        importedFileHeader: 'UPC',
+        sampleValue: '1223',
+        mappedTo: 'UPC',
+        businessRule: 'Rule 1',
+        notes: null,
+        mapStatus: 'User Created',
+        approvalStatus: false,
+      };
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          addNewHeader: {
+            id: 123,
+            importedFileHeader: 'UPC',
+            sampleValue: '1223',
+            mappedTo: 'UPC',
+            businessRule: 'Rule 1',
+            notes: null,
+            mapStatus: 'User Created',
+            approvalStatus: false,
+          },
+        },
+      };
+      const result = JobManagementSelectors.addNewHeaderObj(state);
       expect(result).toEqual(data);
     });
   });
@@ -56,12 +87,29 @@ describe('JobManagement Selectors', () => {
       state = {
         jobManagement: {
           ...initialJobManagementState,
-          addNewHeaderDialogFlag: true
-        }
-      }
+          addNewHeaderDialogFlag: true,
+        },
+      };
       const result = JobManagementSelectors.isAddNewHeaderDialogVisible(state);
       expect(result).toEqual(true);
     });
   });
 
+  describe('isAddNewPropertyDialogVisible', () => {
+    it('should return popup visibleflag and selected index', () => {
+      const data = {
+        selectedIndex: 1,
+        flag: true,
+      };
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          addNewPropertyDialog: data,
+        },
+      };
+      const result = JobManagementSelectors.isAddNewPropertyDialogVisible(state);
+      expect(result).toEqual(data);
+    });
+  });
+  
 });
