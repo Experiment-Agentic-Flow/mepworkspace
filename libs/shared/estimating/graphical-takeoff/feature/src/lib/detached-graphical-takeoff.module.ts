@@ -10,4 +10,4 @@ export const drawingRoutes: Route[] = [{ path: '', component: DetachedGraphicalT
   imports: [CommonModule, SharedAnnotationsFeatureModule, RouterModule.forChild(drawingRoutes)],
   providers: [DetachedGraphicalTakeoffStore],
 })
-export class DrawingViewerModule {}
+export class DetachedGraphicalTakeoffModule {}

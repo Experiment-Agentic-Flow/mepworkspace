@@ -190,7 +190,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.DRAWING_VIEWER,
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.DrawingViewerModule),
+      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.DetachedGraphicalTakeoffModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
