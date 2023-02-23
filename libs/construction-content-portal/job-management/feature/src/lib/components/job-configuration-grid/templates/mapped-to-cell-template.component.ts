@@ -49,12 +49,12 @@ export class MappedToCellTemplateComponent {
     event.stopPropagation();
   }
 
-  public onAddNewPropertyDialogOpen(idx) {
-    let obj = {
+  public onAddNewPropertyDialogOpen(idx: number) {
+    let newPropertyDialog = {
       selectedIndex: idx,
       flag: true
     }
-    this.jobManagamentFacade.handleAddNewPropertyDialog(obj);
+    this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
     // Manually closing ng-select dropdown on button click inside dropdown
     this.closeDropdown = false;
     setTimeout(() => {
