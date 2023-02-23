@@ -5,7 +5,8 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import {  } from '@ng-select/ng-select/lib/ng-option.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -22,7 +23,7 @@ describe('TakeoffMeasureComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule, NgSelectModule],
       declarations: [
         TakeoffMeasureComponent,
         MockComponent(DxNumberBoxComponent),

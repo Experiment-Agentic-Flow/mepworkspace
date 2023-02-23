@@ -1,5 +1,7 @@
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as SharedTakeoffAction from './shared-takeoff.actions';
+import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
+import * as TakeoffPricingAction from './takeoff-pricing/takeoff-pricing.actions';
 import { initialState, clearFeatureState, sharedTakeoffReducer, SharedTakeoffState } from './shared-takeoff.reducer';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -79,22 +81,46 @@ describe('SharedTakeoffReducer', () => {
   });
 
   describe('takeoffCountCleared', () => {
-    it('should clear the takeoff count', () => {
-      state.activeTakeoff = <any>{ count: 234 };
+    it('should clear the takeoff count and reset the price total to 0', () => {
+      state.activeTakeoff = <any>{
+        count: 234,
+        pricing: {
+          price: 32.56,
+          priceQuantity: 1,
+          priceTotal: 78.98,
+        },
+      };
 
-      const result = sharedTakeoffReducer(state, SharedTakeoffAction.takeoffCountCleared());
+      const result = sharedTakeoffReducer(state, TakeoffMeasureAction.takeoffCountCleared());
 
       expect(result.activeTakeoff.count).toEqual(null);
+      expect(result.activeTakeoff.pricing).toEqual({
+        price: 32.56,
+        priceQuantity: 1,
+        priceTotal: 0,
+      });
     });
   });
 
   describe('takeoffLengthCleared', () => {
-    it('should clear the takeoff length', () => {
-      state.activeTakeoff = <any>{ length: 234 };
+    it('should clear the takeoff length and reset the price total to 0', () => {
+      state.activeTakeoff = <any>{
+        length: 234,
+        pricing: {
+          price: 32.56,
+          priceQuantity: 1,
+          priceTotal: 78.98,
+        },
+      };
 
-      const result = sharedTakeoffReducer(state, SharedTakeoffAction.takeoffLengthCleared());
+      const result = sharedTakeoffReducer(state, TakeoffMeasureAction.takeoffLengthCleared());
 
       expect(result.activeTakeoff.length).toEqual(null);
+      expect(result.activeTakeoff.pricing).toEqual({
+        price: 32.56,
+        priceQuantity: 1,
+        priceTotal: 0,
+      });
     });
   });
 
@@ -102,7 +128,7 @@ describe('SharedTakeoffReducer', () => {
     it('should update the takeoff count', () => {
       state.activeTakeoff = <any>{ count: undefined };
 
-      const result = sharedTakeoffReducer(state, SharedTakeoffAction.takeoffCountUpdated({ count: 123 }));
+      const result = sharedTakeoffReducer(state, TakeoffMeasureAction.takeoffCountUpdated({ count: 123 }));
 
       expect(result.activeTakeoff.count).toEqual(123);
       expect(result.isTakeoffQuantityReadOnly).toEqual(false);
@@ -113,7 +139,7 @@ describe('SharedTakeoffReducer', () => {
     it('should update the takeoff length', () => {
       state.activeTakeoff = <any>{ length: undefined };
 
-      const result = sharedTakeoffReducer(state, SharedTakeoffAction.takeoffLengthUpdated({ length: 123 }));
+      const result = sharedTakeoffReducer(state, TakeoffMeasureAction.takeoffLengthUpdated({ length: 123 }));
 
       expect(result.activeTakeoff.length).toEqual(123);
       expect(result.isTakeoffQuantityReadOnly).toEqual(false);
@@ -121,16 +147,69 @@ describe('SharedTakeoffReducer', () => {
   });
 
   describe('measureTypeSelected', () => {
-    it('should update the takeoff length', () => {
-      state.activeTakeoff = <any>{ length: undefined };
+    it('should update the takeoff length and reset the price total to 0', () => {
+      state.activeTakeoff = <any>{
+        length: undefined,
+        pricing: {
+          price: 32.56,
+          priceQuantity: 1,
+          priceTotal: 78.98,
+        },
+      };
 
       const result = sharedTakeoffReducer(
         state,
-        SharedTakeoffAction.measureTypeSelected({ measureType: ItemMeasureType.Length })
+        TakeoffMeasureAction.measureTypeSelected({ measureType: ItemMeasureType.Length })
       );
 
       expect(result.activeTakeoff.measureType).toEqual(ItemMeasureType.Length);
       expect(result.isTakeoffQuantityReadOnly).toEqual(false);
+      expect(result.activeTakeoff.pricing).toEqual({
+        price: 32.56,
+        priceQuantity: 1,
+        priceTotal: 0,
+      });
+    });
+  });
+
+  describe('takeoffPriceCalculated', () => {
+    it('should update the price total', () => {
+      state.activeTakeoff = <any>{
+        count: 5,
+        pricing: {
+          price: 15.32,
+          priceQuantity: 1,
+          priceTotal: 61.28,
+        },
+      };
+
+      const result = sharedTakeoffReducer(state, TakeoffPricingAction.takeoffPriceCalculated({ priceTotal: 76.6 }));
+
+      expect(result.activeTakeoff.pricing.priceTotal).toEqual(76.6);
+    });
+  });
+
+  describe('takeoffPriceLoaded', () => {
+    it('should update the price and priceQuantity and set the price total to 0', () => {
+      state.activeTakeoff = <any>{
+        count: 5,
+        pricing: {
+          price: 15.32,
+          priceQuantity: 1,
+          priceTotal: 61.28,
+        },
+      };
+
+      const result = sharedTakeoffReducer(
+        state,
+        TakeoffPricingAction.takeoffPriceLoaded({ price: 24.63, priceQuantity: 7 })
+      );
+
+      expect(result.activeTakeoff.pricing).toEqual({
+        price: 24.63,
+        priceQuantity: 7,
+        priceTotal: 0,
+      });
     });
   });
 
@@ -149,13 +228,12 @@ describe('SharedTakeoffReducer', () => {
     });
 
     it('should NOT clear the state when a regular action is received', () => {
-        
       const populatedState = cloneDeep(state) as SharedTakeoffState;
       populatedState.activeTakeoff = { id: 'id' } as any;
       populatedState.isLoaded = true;
 
       const reducer = clearFeatureState(sharedTakeoffReducer);
-      const reducedState = reducer(populatedState, { type: 'action'});
+      const reducedState = reducer(populatedState, { type: 'action' });
 
       expect(reducedState).toEqual(populatedState);
     });

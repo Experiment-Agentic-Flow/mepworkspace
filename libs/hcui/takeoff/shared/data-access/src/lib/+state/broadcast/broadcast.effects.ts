@@ -25,5 +25,5 @@ export class BroadcastEffects {
     )
   );
   
-  constructor(private actions$: Actions, private store: Store<any>) {}
+  constructor(private actions$: Actions) {}
 }

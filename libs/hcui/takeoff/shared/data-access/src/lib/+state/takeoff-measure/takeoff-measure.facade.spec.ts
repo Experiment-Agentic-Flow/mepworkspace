@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { SharedTakeoffPartialState, SharedTakeoffState } from '../shared-takeoff.reducer';
 import { TakeoffMeasureFacade } from './takeoff-measure.facade';
-import * as TakeoffActions from '../shared-takeoff.actions';
+import * as TakeoffActions from './takeoff-measure.actions';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffMeasureFacade', () => {
