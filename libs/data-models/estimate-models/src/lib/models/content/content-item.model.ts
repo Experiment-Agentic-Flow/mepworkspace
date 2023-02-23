@@ -5,7 +5,7 @@ import { ItemMeasureType } from './item-measure-type.enum';
 
 export interface ContentItem {
   assemblyType?: AssemblyType;
-  catalog: Catalog;
+  catalog: string;
   catalogNumber: string;
   children?: ContentItem[];
   assemblyItemFrequency?: number;

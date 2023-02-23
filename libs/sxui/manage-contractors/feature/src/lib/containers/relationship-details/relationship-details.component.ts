@@ -1,6 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
-import { ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Component({
   selector: 'mep-sxui-contractors-relationship-details',
@@ -9,7 +8,7 @@ import { ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model
 })
 export class RelationshipDetailsComponent implements OnInit {
   readonly translationBaseSelector = 'manageContractors.contractorsListGrid';
-  @Input() rowData: ContractorList;
+  @Input() rowData: Contractor;
 
   constructor() {}
 

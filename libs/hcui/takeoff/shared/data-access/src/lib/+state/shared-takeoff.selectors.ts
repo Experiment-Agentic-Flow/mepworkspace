@@ -27,3 +27,8 @@ export const getIsTakeoffActive = createSelector(
   getSharedTakeoffState,
   (state: SharedTakeoffState) => !!state.activeTakeoff
 );
+
+export const getIsTakeoffLoaded = createSelector(
+  getSharedTakeoffState,
+  (state: SharedTakeoffState) => state.isLoaded
+);

@@ -1,0 +1,22 @@
+{
+  "columns": {
+    "catalogNumber": "Catalogue Number",
+    "itemDescription": "Item Description",
+    "itemType": "Item Type",
+    "laborHours": "Labour (Hours)",
+    "manufacturerName": "Manufacturer",
+    "priceQuantity": "Price Unit",
+    "size": "Size",
+    "unitPrice": "Price"
+  },
+  "providers": {
+    "topazElectricalNA": "Trade Service",
+    "topazElectricalUK": "Luckins",
+    "topazMechanicalUK": "Luckins"
+  },
+  "resultFilters": {
+    "componentName": "Size",
+    "manufacturerName": "Manufacturer",
+    "productClass": "Item Type"
+  }
+}

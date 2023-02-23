@@ -1,15 +1,16 @@
 <div class="px-0" id="librarySearchAndTakeoffContainer">
   <mep-content-search
     id="libraryTakeoffSearch"
-    data-test="library-search"
+    data-test="librarySearch"
     [options]="contentSearchOptions"
     (searchReady)="onContentSearchReady($event)"
   ></mep-content-search>
 
   <mep-libary-takeoff-panel
+    data-test="libraryTakeoffPanel"
     [panelHeight]="panelHeight"
     [panelTopPosition]="panelTopPosition"
-    (takeoffCancelled)="onCancelClicked()"
+    [isAutoFittingsEnabled]="isAutoFittingsEnabled"
   >
   </mep-libary-takeoff-panel>
 </div>

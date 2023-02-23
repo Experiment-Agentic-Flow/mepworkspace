@@ -7,6 +7,7 @@ import {
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -15,7 +16,7 @@ import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: CtuiContentProvidersFeatureModule })
 export class DiscoveryUKMechanicalContentProvider implements ContentProvider {
-  providerKey = Catalog.TopazUK;
+  providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
@@ -63,7 +64,7 @@ export class DiscoveryUKMechanicalContentProvider implements ContentProvider {
         })
       )
       .subscribe((translation) => {
-        discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
+        discoverySearchAdapter.resultFilters = this.getResultFilterFields(translation);
         this.contentSearchConfig = {
           providerName: translation.ukMechanicalProviderName,
           providerKey: this.providerKey,
@@ -96,7 +97,7 @@ export class DiscoveryUKMechanicalContentProvider implements ContentProvider {
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           priceLaborUnitMeasure: '',
-          catalog: Catalog.Luckins,
+          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
         };
         return item;
       })
@@ -143,15 +144,15 @@ export class DiscoveryUKMechanicalContentProvider implements ContentProvider {
     ];
   }
 
-  private getResultFilterFields(translation: any): { fieldKey: string; fieldDescription: string }[] {
+  private getResultFilterFields(translation: any): { filterProperty: string; filterHeading: string }[] {
     return [
       {
-        fieldKey: 'manufacturerName',
-        fieldDescription: translation.manufacturer,
+        filterProperty: 'manufacturerName',
+        filterHeading: translation.manufacturer,
       },
       {
-        fieldKey: 'productClass',
-        fieldDescription: translation.itemType,
+        filterProperty: 'productClass',
+        filterHeading: translation.itemType,
       },
     ];
   }

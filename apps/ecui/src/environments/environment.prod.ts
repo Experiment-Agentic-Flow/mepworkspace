@@ -1,4 +1,4 @@
-import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment = {
   env: 'prod',
@@ -16,6 +16,7 @@ export const environment = {
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   licenseURI: 'https://services.trimbleplatform.com/licenses/V3',
+  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   takeoffURI: 'https://services.trimbleplatform.com/takeoffs/v2/takeoff',
   batchTakeoffURI: 'https://services.trimbleplatform.com/takeoffs/v2/batchtakeoff',
   estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
@@ -102,10 +103,8 @@ export const environment = {
     polygonWorkspaceTool: false,
     manualCountTool: true,
     lengthTool: true,
-    styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false,
     autoCountTool: false,
     createJobs: false,
     areaTool: true,
@@ -124,6 +123,7 @@ export const environment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
   },
 };
 

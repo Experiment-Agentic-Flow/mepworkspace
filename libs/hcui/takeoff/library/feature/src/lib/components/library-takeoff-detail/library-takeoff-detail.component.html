@@ -1,0 +1,14 @@
+<form autocomplete="off" [formGroup]="takeoffForm">
+  <div class="theme-form-group">
+    <mep-item-description [description]="takeoffDetail.description"></mep-item-description>
+  </div>
+  <div class="theme-form-group">
+    <mep-item-catalog-number [catalogNumber]="takeoffDetail.catalogNumber"></mep-item-catalog-number>
+  </div>
+  <div class="theme-form-group">
+    <mep-item-size formControlName="size" [sizes]="availableSizes$ | async"></mep-item-size>
+  </div>
+  <div class="theme-form-group">
+    <mep-takeoff-measure [takeoffForm]="takeoffForm"></mep-takeoff-measure>
+  </div>
+</form>

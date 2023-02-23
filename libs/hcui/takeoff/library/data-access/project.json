@@ -1,0 +1,33 @@
+{
+  "name": "hcui-takeoff-library-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/library/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/takeoff/library/data-access/**/*.ts",
+          "libs/hcui/takeoff/library/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/library/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/library/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/library/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-library-data-access"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}

@@ -8,4 +8,5 @@ export abstract class StateService {
   abstract selectedCustomerId$: Observable<string>;
   abstract applicationSettings$: Observable<ApplicationSettings>;
   abstract access3DViewer$: Observable<boolean>;
+  abstract accessCraftTableEnabled$: Observable<boolean>;
 }

@@ -5,7 +5,7 @@ import {
   DiscoveryUKMechanicalContentProvider,
 } from '@hcworkspace/ctui/content-providers/feature';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EMPTY, of } from 'rxjs';
 import { AssembliesContentProviderFactory } from './assemblies-content-provider.factory';

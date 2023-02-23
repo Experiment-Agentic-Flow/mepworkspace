@@ -1,0 +1,37 @@
+import { Inject, Injectable } from '@angular/core';
+import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { forkJoin } from 'rxjs';
+import { map, take } from 'rxjs/operators';
+import { featureScopeName } from '../../transloco.scope';
+
+@Injectable({ providedIn: 'root' })
+export class ResultFilterFactory {
+  translationScope: ProviderScope | undefined;
+  constructor(private translocoService: TranslocoService, @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]) {
+    this.translationScope = scopes.find((x) => x.scope === featureScopeName);
+  }
+
+  getFilterCategories(provider: TopazComponentProvider) {
+    switch (provider) {
+      case TopazComponentProvider.ElectricalUK:
+      case TopazComponentProvider.MechanicalUK:
+        return this.getResultFilterCategories(['manufacturerName', 'productClass']);
+      case TopazComponentProvider.ElectricalNA:
+        return this.getResultFilterCategories(['manufacturerName', 'productClass', 'componentName']);
+      default:
+        throw new Error(`No configured result filters for the specified provider: ${provider}`);
+    }
+  }
+
+  private getResultFilterCategories(filterProperties: string[]) {
+    return forkJoin(
+      filterProperties.map((filterProperty) => {
+        return this.translocoService.selectTranslate(`resultFilters.${filterProperty}`, {}, this.translationScope).pipe(
+          map((heading) => ({ filterProperty, filterHeading: heading })),
+          take(1)
+        );
+      })
+    );
+  }
+}

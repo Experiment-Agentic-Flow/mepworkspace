@@ -9,7 +9,6 @@ import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-//import { FormulaTools } from 'libs/twineui/estimates/feature/src/lib/components/estimate/view/formula-tools';
 
 @Injectable({
     providedIn: 'root'

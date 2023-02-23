@@ -15,7 +15,7 @@ export class WbsService extends CrudService {
     http: HttpClient,
     @Inject(WorkBreakdownStructuresConfig) public env: WorkBreakdownStructuresConfig
   ) {
-    // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
+    // It's defined in apps\ecui\src\environments\environment.ts, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     // wbs is from the prefix of controller name, WorkBreakDownsController
     super(env.wbsURI, 'workbreakdowns', http);
   }

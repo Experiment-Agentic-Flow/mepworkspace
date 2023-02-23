@@ -9,9 +9,8 @@ import { SharedContentProviderTopazDiscoveryDataAccessModule } from '../shared-c
 export class DiscoverySearchAdapterFactory {
   constructor(private discoverySearchService: DiscoverySearchService, private toastService: MepToastService) {}
   
-  createAdapter(contentFilters: Array<DiscoveryPropertyFilter>, categorySearchEnabled = true) {
-    const adapter = new DiscoverySearchAdapter(this.discoverySearchService, this.toastService, contentFilters);
-    adapter.filterCategoriesSupported = categorySearchEnabled;
+  createAdapter(providerFilters: Array<DiscoveryPropertyFilter>, resultFilterCategories: Array<{ filterProperty: string, filterHeading: string}> = []) {
+    const adapter = new DiscoverySearchAdapter(this.discoverySearchService, this.toastService, providerFilters, resultFilterCategories);
     return adapter;
   }
 }

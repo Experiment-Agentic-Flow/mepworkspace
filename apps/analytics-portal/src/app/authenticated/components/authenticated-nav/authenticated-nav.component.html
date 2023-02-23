@@ -8,8 +8,12 @@
       [routerLinkActiveOptions]="{ exact: true }"
       routerLinkActive="active"
       (click)="closeSidebar()"
+      id="nav-link-home"
     >
-      <span class="left-nav-icon"><i class="material-icons">home</i></span>
+      <span class="left-nav-icon"
+        id="nav-icon-home">
+        <i class="material-icons">home</i>
+      </span>
       Home
     </a>
   </li>
@@ -21,8 +25,12 @@
       [routerLinkActiveOptions]="{ exact: false }"
       routerLinkActive="active"
       (click)="closeSidebar()"
+      id="nav-link-reports"
     >
-      <span class="left-nav-icon"><i class="custom-icon"></i></span>
+      <span class="left-nav-icon"
+        id="nav-icon-reports">
+        <i class="custom-icon"></i>
+      </span>
       Reports
     </a>
   </li>
@@ -34,9 +42,13 @@
       [routerLinkActiveOptions]="{ exact: false }"
       routerLinkActive="active"
       (click)="closeSidebar()"
+      id="nav-link-forecast"
     >
-      <span class="left-nav-icon"><i class="material-symbols-outlined">show_chart</i></span>
-      Construction Forecast
+      <span class="left-nav-icon"
+        id="nav-icon-forecast">
+        <i class="material-symbols-outlined">show_chart</i>
+      </span>
+      Forecast
     </a>
   </li>
 
@@ -47,31 +59,13 @@
       [routerLinkActiveOptions]="{ exact: true }"
       routerLinkActive="active"
       (click)="closeSidebar()"
+      id="nav-link-alerts"
     >
-      <span class="left-nav-icon">
+      <span class="left-nav-icon"
+        id="nav-icon-alerts">
         <em class="modus-icon material-icons">notifications</em>
       </span>
       Alerts
-    </a>
-  </li>
-
-  <li *ngIf="showMessagesFeature">
-    <a
-      class="nav-link"
-      routerLink="/messages"
-      [routerLinkActiveOptions]="{ exact: true }"
-      routerLinkActive="active"
-      (click)="closeSidebar()"
-    >
-      <span class="left-nav-icon">
-        <em class="modus-icon material-icons">inbox</em>
-        <span
-          class="badge badge-sm badge-pill badge-danger"
-          *ngIf="(this.stateService.unreadConversationCount$ | async) > 0"
-          >{{ this.stateService.unreadConversationCount$ | async }}</span
-        >
-      </span>
-      Messages
     </a>
   </li>
 
@@ -82,8 +76,12 @@
       [routerLinkActiveOptions]="{ exact: true }"
       routerLinkActive="active"
       (click)="closeSidebar()"
+      id="nav-link-help"
     >
-      <span class="left-nav-icon"><em class="modus-icons">help</em></span>
+      <span class="left-nav-icon"
+        id="nav-icon-help">
+        <em class="modus-icons">help</em>
+      </span>
       Help
     </a>
   </li>

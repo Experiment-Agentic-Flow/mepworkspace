@@ -16,6 +16,8 @@ export class OrdersFeatureStateService extends StateService {
   sessionToken$: Observable<SessionToken>;
   selectedProject$: Observable<ProjectResponse>;
   isSendToERPEnabled$: Observable<boolean>;
+  isDigitalOrdersEnabled$: Observable<boolean>;
+
   constructor(
     private projectsFacade: ProjectsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -27,5 +29,6 @@ export class OrdersFeatureStateService extends StateService {
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
     this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
     this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
+    this.isDigitalOrdersEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
   }
 }

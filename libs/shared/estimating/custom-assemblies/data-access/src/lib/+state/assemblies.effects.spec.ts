@@ -3,7 +3,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import {
   Assembly,
   AssemblyFolder,
@@ -11,7 +11,7 @@ import {
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
@@ -397,7 +397,6 @@ describe('AssembliesEffects', () => {
     });
   });
 
-
   describe('addAssemblyItemIn3D$', () => {
     it('should dispatch an action to addAssemblyItemIn3DSuccess after added item ', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
@@ -591,24 +590,31 @@ describe('AssembliesEffects', () => {
     it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
       const topazItems = [
         {
-          id: '1',
-          longDescription: 'dimmer',
-          size: 'size',
-          usPrice: 20,
-          trimbleLabor: 30,
-          pricePerUnit: '40',
-          priceQuantity: 2,
-          laborQuantity: 3,
-          measureType: 'Count',
-          modelSources: [],
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            description: 'Stud (Wedge) Anchor - Plated Steel',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
+            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', uomQuantity: 2, currency: 'USD' } },
+          ],
         },
-      ] as DiscoveryItemViewModel[];
+      ] as DiscoveryItemResponse[];
 
       const topazItem = {
         id: '1',
-        itemDescription: 'dimmer',
-        size: 'size',
-        price: 20,
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
         labor: 30,
         priceUnit: 2,
         laborUnit: 3,
@@ -629,24 +635,31 @@ describe('AssembliesEffects', () => {
     it('should dispatch addTopazItem on success of Search For Topaz Items WITH MATERIA 3D when materia was found in source ', () => {
       const topazItems = [
         {
-          id: '1',
-          longDescription: 'dimmer',
-          size: 'size',
-          usPrice: 20,
-          trimbleLabor: 30,
-          pricePerUnit: '40',
-          priceQuantity: 2,
-          laborQuantity: 3,
-          measureType: 'Count',
-          modelSources: ['buildingData', 'materia'],
+          componentId: '1',
+          product: {
+            manufacturerName: 'Powers Fasteners',
+            description: 'Stud (Wedge) Anchor - Plated Steel',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
+            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', uomQuantity: 2, currency: 'USD' } },
+            { provider: 'materia' },
+          ],
         },
-      ] as DiscoveryItemViewModel[];
+      ] as DiscoveryItemResponse[];
 
       const topazItem = {
         id: '1',
-        itemDescription: 'dimmer',
-        size: 'size',
-        price: 20,
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
         labor: 30,
         priceUnit: 2,
         laborUnit: 3,
@@ -667,20 +680,29 @@ describe('AssembliesEffects', () => {
     it('should dispatch addTopazItem with default values on success of Search For Topaz Items if these are missing', () => {
       const topazItems = [
         {
-          id: '1',
-          longDescription: 'dimmer',
-          pricePerUnit: '9BX9',
-          measureType: 'Count',
-          modelSources: [],
-          priceQuantity: 2,
-          laborQuantity: 3,
+          componentId: '1',
+          product: {
+            manufacturerName: 'Powers Fasteners',
+            description: 'Stud (Wedge) Anchor - Plated Steel',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: undefined,
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1' } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { uom: 'C', uomQuantity: 3 } },
+            { provider: 'traser', data: { uom: '9BX9', uomQuantity: 2 } },
+          ],
         },
-      ] as DiscoveryItemViewModel[];
+      ] as DiscoveryItemResponse[];
 
       const topazItem = {
         id: '1',
-        itemDescription: 'dimmer',
-        size: undefined,
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: 'No Size',
         price: 0,
         labor: 0,
         priceUnit: 2,
@@ -702,24 +724,30 @@ describe('AssembliesEffects', () => {
     it('should dispatch addTopazItem on success of Search For Topaz Items with laborUnit taken from priceQuantity if no laborQuantity in source ', () => {
       const topazItems = [
         {
-          id: '1',
-          longDescription: 'dimmer',
-          size: 'size',
-          usPrice: 20,
-          trimbleLabor: 30,
-          pricePerUnit: '40',
-          priceQuantity: 2,
-          laborQuantity: 0,
-          measureType: 'Count',
-          modelSources: [],
+          componentId: '1',
+          product: {
+            manufacturerName: 'Powers Fasteners',
+            description: 'Stud (Wedge) Anchor - Plated Steel',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C' } },
+            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', uomQuantity: 2, currency: 'USD' } },
+          ],
         },
-      ] as DiscoveryItemViewModel[];
+      ] as DiscoveryItemResponse[];
 
       const topazItem = {
         id: '1',
-        itemDescription: 'dimmer',
-        size: 'size',
-        price: 20,
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
         labor: 30,
         priceUnit: 2,
         laborUnit: 2,
@@ -740,24 +768,30 @@ describe('AssembliesEffects', () => {
     it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit taken from laborQuantity if no priceQuantity in source ', () => {
       const topazItems = [
         {
-          id: '1',
-          longDescription: 'dimmer',
-          size: 'size',
-          usPrice: 20,
-          trimbleLabor: 30,
-          pricePerUnit: '40',
-          priceQuantity: 0,
-          laborQuantity: 3,
-          measureType: 'Count',
-          modelSources: [],
+          componentId: '1',
+          product: {
+            manufacturerName: 'Powers Fasteners',
+            description: 'Stud (Wedge) Anchor - Plated Steel',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
+            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', currency: 'USD' } },
+          ],
         },
-      ] as DiscoveryItemViewModel[];
+      ] as DiscoveryItemResponse[];
 
       const topazItem = {
         id: '1',
-        itemDescription: 'dimmer',
-        size: 'size',
-        price: 20,
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
         labor: 30,
         priceUnit: 3,
         laborUnit: 3,
@@ -778,25 +812,71 @@ describe('AssembliesEffects', () => {
     it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit and laborUnit default to 1 if no priceQuantity and laborQuantity in source ', () => {
       const topazItems = [
         {
-          id: '1',
-          longDescription: 'dimmer',
-          size: 'size',
-          usPrice: 20,
-          trimbleLabor: 30,
-          pricePerUnit: '40',
-          priceQuantity: 0,
-          laborQuantity: 0,
-          measureType: 'Count',
-          modelSources: [],
+          componentId: '1',
+          product: {
+            manufacturerName: 'Powers Fasteners',
+            description: 'Stud (Wedge) Anchor - Plated Steel',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C' } },
+            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', currency: 'USD' } },
+          ],
         },
-      ] as DiscoveryItemViewModel[];
+      ] as DiscoveryItemResponse[];
 
       const topazItem = {
         id: '1',
-        itemDescription: 'dimmer',
-        size: 'size',
-        price: 20,
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
         labor: 30,
+        priceUnit: 1,
+        laborUnit: 1,
+        measureType: 'Count',
+        hasMateria3DImage: false,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
+    it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit and laborUnit default to 1 if no contributors ', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            manufacturerName: 'Powers Fasteners',
+            description: 'Stud (Wedge) Anchor - Plated Steel',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware'
+        },
+      ] as DiscoveryItemResponse[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 0,
+        labor: 0,
         priceUnit: 1,
         laborUnit: 1,
         measureType: 'Count',
@@ -980,6 +1060,110 @@ describe('AssembliesEffects', () => {
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.clearInMemoryDatabase$).toBeObservable(
         hot('-a-|', { a: AssembliesActions.clearInMemoryDatabaseFailure({ error: 'error' }) })
+      );
+    });
+  });
+
+  describe('getRootFolders$', () => {
+    it('should dispatch getRootFoldersSuccess on success and call service to getRootFolders', () => {
+      const assembliesService = TestBed.inject(AssembliesService);
+
+      const foldersResponse = [
+        {
+          id: '123',
+          path: 'Folder',
+        },
+        {
+          id: '1234',
+          path: 'Folder1',
+        },
+      ] as AssemblyFolder[];
+
+      const serviceSpy = spyOn(assembliesService, 'getRootFolders').and.returnValue(of(foldersResponse));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.getRootFolders() });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.getRootFolders$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.getRootFoldersSuccess({ folders: foldersResponse }) })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch getRootFoldersFailure on error', () => {
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const assembliesService = TestBed.inject(AssembliesService);
+      spyOn(assembliesService, 'getRootFolders').and.returnValue(cold('#', {}, 'error'));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.getRootFolders() });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.getRootFolders$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.getRootFoldersFailure({ error: 'error' }) })
+      );
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('loadAssembly$', () => {
+    it('should dispatch an action to loadAssembliesSuccess after success retrieving assemblies', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const assembliesResponse = of([
+        {
+          id: '854925',
+          assetName: 'Asset',
+          createdDate: '10.02.2023',
+          createdBy: 'Anonymous',
+          modifiedBy: 'Anonymous',
+          path: 'Electrical/sub/path'
+        },
+        {
+          id: '466752',
+          assetName: 'Asset Creation ',
+          createdDate: '09.02.2023',
+          createdBy: 'The Mouse',
+          modifiedDate: '09.02.2023',
+          modifiedBy: 'The Mouse',
+          path: 'Electrical/Dimmer/Folder'
+        }
+      ]);
+      const serviceResponse = cold('a', { a: assembliesResponse });
+      const serviceSpy = spyOn(serviceStub, 'getAssemblies').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblies({
+          folderId: null,
+        }),
+      });
+
+      expect(subject.loadAssemblies$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadAssembliesSuccess({ assemblies: <any>assembliesResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to loadAssembliesFailure when there has been error retrieving assemblies', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      spyOn(serviceStub, 'getAssemblies').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblies({
+          folderId: null,
+        }),
+      });
+
+      expect(subject.loadAssemblies$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadAssembliesFailure({ error: errorResponse }) })
       );
     });
   });

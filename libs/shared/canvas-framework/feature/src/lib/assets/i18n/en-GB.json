@@ -12,6 +12,8 @@
     "lock": "Lock",
     "unlock": "Unlock",
     "addToRun": "Add to Run",
+    "includeInCount": "Include in Count",
+    "excludeFromCount": "Exclude from Count",
     "next": "Next",
     "undoInRun": "Undo",
     "deleteAnnotation": "Delete",

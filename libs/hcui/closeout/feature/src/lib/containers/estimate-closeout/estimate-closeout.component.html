@@ -1,4 +1,4 @@
-<div class="h-100 closeout-wrapper">
+<div class="h-100 closeout-wrapper" [ngClass]="{'hasBreadcrumbs' : (featureDevBreadcrumbsEnabled$ | async)}">
   <div [mepSpinner]="isBusy$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre" class="container-fluid h-100"
     *transloco="let t; read: 'closeout.header'">
     <div class="row flex-x1-nowrap white-bg footer-margin-bottom closeout-container" id="estimateCloseout">

@@ -24,12 +24,12 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = true;
   keywordSearchSupported = true;
   resultsFilteringSupported = true;
-  resultFilterFields: Array<{ fieldKey: string; fieldDescription: string }> = [];
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
     private toastService: MepToastService,
-    private contentFilters: Array<DiscoveryPropertyFilter>
+    private providerFilters: Array<DiscoveryPropertyFilter>,
+    public resultFilters: Array<{ filterProperty: string; filterHeading: string }>
   ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
@@ -37,14 +37,9 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
 
     filters = this.cleanupResultFilters(pagedSearchParams.resultFilters);
 
-    pagedSearchParams.filters?.forEach((category) => {
-      if (category.filterValue) {
-        filters.push({
-          property: category.filterKey,
-          values: category.filterValue,
-        });
-      }
-    });
+    if (pagedSearchParams.filters?.length > 0) {
+      filters.push(...this.mapDiscoveryPropertyFilter(pagedSearchParams.filters));
+    }
 
     const searchOptions = this.getSearchOptions(pagedSearchParams.searchTerm, filters);
 
@@ -71,20 +66,29 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
       );
   }
 
-  loadResultFilters(searchText: string): Observable<Array<ResultFilterCategory>> {
-    const searchOptions = this.getSearchOptions(searchText);
+  loadResultFilters(
+    searchText: string,
+    categoryFilters?: SearchFilterCategory[]
+  ): Observable<Array<ResultFilterCategory>> {
+    let searchOptions: DiscoverySearchFilter;
 
-    if (!(this.resultFilterFields?.length > 0)) {
+    if (categoryFilters?.length > 0) {
+      searchOptions = this.getSearchOptions(searchText, this.mapDiscoveryPropertyFilter(categoryFilters));
+    } else {
+      searchOptions = this.getSearchOptions(searchText);
+    }
+
+    if (!(this.resultFilters?.length > 0)) {
       return throwError('Result filter fields are required.');
     }
 
-    const fields = this.resultFilterFields.map((field) => field.fieldKey);
+    const fields = this.resultFilters.map((field) => field.filterProperty);
 
     return this.discoverySearchService.getResultFilters(fields, searchOptions).pipe(
       map((response) => {
         const resultFilters: Array<ResultFilterCategory> = response.items.map((item) => ({
           filterKey: item.identifier,
-          filterTitle: this.resultFilterFields.find((field) => field.fieldKey === item.identifier).fieldDescription,
+          filterTitle: this.resultFilters.find((field) => field.filterProperty === item.identifier).filterHeading,
           filterItems: item.item.valueCounts
             .map((valueCount) =>
               item.identifier.toLocaleLowerCase() === 'componentname'
@@ -115,14 +119,13 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
         id: Guid.create().toString(),
         hasChildren: true,
       },
-      //Disabled until Topaz supports >5 filters
-      // {
-      //   filterKey: ProductClassification.manufacturerName,
-      //   filterHeading: 'Manufacturer',
-      //   filterValue: undefined,
-      //   id: Guid.create().toString(),
-      //   hasChildren: true,
-      // },
+      {
+        filterKey: ProductClassification.manufacturerName,
+        filterHeading: 'Manufacturer',
+        filterValue: undefined,
+        id: Guid.create().toString(),
+        hasChildren: true,
+      },
     ];
     return of(drilldownFilters);
   }
@@ -134,7 +137,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   ): Observable<any[]> {
     let classificationToLoad: string;
     const searchOptions = <DiscoverySearchFilter>{
-      filters: [...this.contentFilters],
+      filters: [...this.providerFilters],
     };
 
     if (categoryValue) {
@@ -189,7 +192,9 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     return resultFilters.map((filter) => ({
       property: filter.filterKey,
       values: filter.filterItems.map((filterItem) => {
-        let escapedDescription = JSON.stringify(filterItem);
+        let escapedDescription = JSON.stringify(
+          filter.filterKey === 'componentName' ? discoveryItemMapper.revertComponentSize(filterItem) : filterItem
+        );
         escapedDescription = escapedDescription.substring(1, escapedDescription.length - 1);
 
         return escapedDescription;
@@ -199,11 +204,20 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
 
   private getSearchOptions(searchText: string, filters: Array<DiscoveryPropertyFilter> = []) {
     return {
-      filters: [...this.contentFilters, ...filters],
+      filters: [...this.providerFilters, ...filters],
       search: {
         mode: 'end',
         text: searchText,
       },
     } as DiscoverySearchFilter;
+  }
+
+  private mapDiscoveryPropertyFilter(filterCategories: Array<SearchFilterCategory>) {
+    return filterCategories
+      .filter((categoryFilter) => !!categoryFilter.filterValue)
+      .map((categoryFilter) => ({
+        property: categoryFilter.filterKey,
+        values: categoryFilter.filterValue,
+      }));
   }
 }

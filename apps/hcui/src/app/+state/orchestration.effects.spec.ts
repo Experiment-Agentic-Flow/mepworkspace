@@ -1,52 +1,52 @@
 import { Router } from '@angular/router';
 import { TestBed, inject } from '@angular/core/testing';
-import { OrchestrationEffects } from './orchestration.effects';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
-import { hot, getTestScheduler, cold } from 'jasmine-marbles';
-import { LicenseFacade, RestLicenseService } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import {
+  BuildingDataSearchService,
+  UpdateFittingItemLaborViewModel,
+} from '@hcworkspace/hcui/content-provider/building-data/data-access';
+import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
-import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
+import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import {
   ApplyPricingUpdateSuccess,
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
-import { MockService } from 'ng-mocks';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import {
-  BuildingDataSearchService,
-  UpdateFittingItemLaborViewModel,
-} from '@hcworkspace/hcui/content-provider/building-data/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
+import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
-import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
-import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
-import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { cold, getTestScheduler, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { OrchestrationEffects } from './orchestration.effects';
+import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -65,10 +65,6 @@ describe('Orchestration effects', () => {
       get estimateItemToCreate$() {
         return EMPTY;
       },
-    };
-
-    const sharedLayerStateServiceStub = <any>{
-      featureLayers$: of(true),
     };
 
     const drawingFacadeStub: DrawingsFacade = <any>{
@@ -116,11 +112,6 @@ describe('Orchestration effects', () => {
 
     const toastServiceStub = MockService(ToastService);
 
-    const licenseServiceStub = MockService(RestLicenseService, {
-      updateAccessToken() {
-        return of();
-      },
-    });
     const wbsFacadeStub: WbsFacade = <any>{
       getRegionalWbsReferenceDataByTierAndIndustry() {},
     };
@@ -133,13 +124,11 @@ describe('Orchestration effects', () => {
         { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: SharedLayerStateService, useFactory: () => sharedLayerStateServiceStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: PriceLaborService, useFactory: () => priceLaborServiceStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: BuildingDataSearchService, useFactory: () => buildingDataSearchServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: RestLicenseService, useFactory: () => licenseServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
@@ -678,54 +667,6 @@ describe('Orchestration effects', () => {
     });
   });
 
-  describe('updateLicenseAccessToken$', () => {
-    it('should update the license access token when a token refresh occurs', () => {
-      const licenseService = TestBed.inject(RestLicenseService);
-      licenseService.updateAccessToken = jasmine.createSpy('updateAccessToken').and.returnValue(of());
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.license$ = of(<any>{ id: 'license-id' });
-      licenseFacade.loaded$ = of(true);
-
-      const actionsSource$ = new ReplaySubject(1);
-      actionsSource$.next(
-        new TokenRefreshSuccess({
-          refreshedToken: <any>{ accessToken: 'refreshed-access-token' },
-          expiredToken: <any>{ accessToken: 'old-access-token' },
-        })
-      );
-      actions$ = actionsSource$.asObservable();
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.updateLicenseAccessToken$.subscribe();
-
-      expect(licenseService.updateAccessToken).toHaveBeenCalledWith('old-access-token');
-    });
-
-    it('should NOT attempt to update the license access token when a token refresh occurs and no license has been checked out', () => {
-      const licenseService = TestBed.inject(RestLicenseService);
-      licenseService.updateAccessToken = jasmine.createSpy('updateAccessToken').and.returnValue(of());
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.license$ = of(<any>{ id: 'license-id' });
-      licenseFacade.loaded$ = of(false);
-
-      const actionsSource$ = new ReplaySubject(1);
-      actionsSource$.next(
-        new TokenRefreshSuccess({
-          refreshedToken: <any>{ accessToken: 'refreshed-access-token' },
-          expiredToken: <any>{ accessToken: 'old-access-token' },
-        })
-      );
-      actions$ = actionsSource$.asObservable();
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.updateLicenseAccessToken$.subscribe();
-
-      expect(licenseService.updateAccessToken).not.toHaveBeenCalled();
-    });
-  });
-
   describe('updateEstimates$', () => {
     it('should dispatch [Estimates] EstimatesUpdated action on [Estimates] EstimatesLoaded when workBreakdownTreeList is empty', () => {
       const expectedWbsReferenceData = [
@@ -817,27 +758,34 @@ describe('Orchestration effects', () => {
   });
 
   describe('selectOrCreateEstimate$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.selectEstimate}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} 
+          and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
+          and ${ItemManagerActions.clearSelectedFavorite} actions on ${EstimateActions.selectEstimate}`, () => {
       actions$ = hot('a', { a: EstimateActions.selectEstimate({ id: 'some-id' }) });
 
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.selectOrCreateEstimate$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: ItemManagerActions.clearSelectedFavorite()
         })
       );
     });
 
-    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} 
+        and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
+        and ${ItemManagerActions.clearSelectedFavorite}
+    actions on ${EstimateActions.createEstimateSuccess}`, () => {
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.selectOrCreateEstimate$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: ItemManagerActions.clearSelectedFavorite()
         })
       );
     });

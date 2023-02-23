@@ -28,7 +28,7 @@ import { WbsSettingsLevelComponent } from '../../components/wbs-settings/wbs-set
 import { WbsItemsContainerComponent } from '../../components/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from '../../components/wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
-//import { EstimateService, MEPEstimateDto } from '@twineworkspace/twineui/estimates/data-access';
+//import { EstimateService, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UiCommonModule, TextInputComponent, SidePanelComponent, BsComponentModalComponent, ImportOptions } from '@hcworkspace/ecui/ui-common';
 import { ActivatedRoute } from '@angular/router';
 import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";

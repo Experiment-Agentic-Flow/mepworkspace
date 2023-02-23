@@ -174,6 +174,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ]).pipe(
     map(([selectedDrawing, loadedDrawingUrl]) => {
       const disabled =
+        !loadedDrawingUrl ||
         !selectedDrawing?.isDigitalDrawing ||
         ![selectedDrawing.imagePath, selectedDrawing.pngPath, selectedDrawing.pdfPath].includes(loadedDrawingUrl);
       return disabled;
@@ -532,16 +533,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.isAnnotationPanelEnabled$ = combineLatest([
-      this.stateService.featureAnnotationProperties$,
-      this.stateService.featureLayers$,
-      this.stateService.featureStyles$,
-    ]).pipe(
+    this.isAnnotationPanelEnabled$ = combineLatest([this.stateService.featureAnnotationProperties$]).pipe(
       takeWhile(() => this.alive),
-      map(
-        ([featureAnnotationProperties, featureLayer, featureStyles]) =>
-          featureAnnotationProperties || featureLayer || featureStyles
-      )
+      map(([featureAnnotationProperties]) => featureAnnotationProperties)
     );
 
     this.stateService.featureSaveOverlays$
@@ -1151,10 +1145,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           groupId = event.data.group[0].groupId;
           groupType = event.data.group[0].groupType;
         }
-        const selectedAnnotationIds = [
-          ...(event.data?.targetObject?._objects?.map((x) => x.id) || []),
-          event.data?.targetObject?.id,
-        ].filter((x) => x !== undefined);
+        const selectedGroupObjects = event.data?.targetObject?.group?._objects;
+        const selectedAnnotationIds = (
+          selectedGroupObjects ? selectedGroupObjects.map((x) => x.id) : [event.data?.targetObject?.id]
+        ).filter((x) => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
         break;
@@ -1450,7 +1444,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   activateMultiPageRun(runInfo: MultiPageRunInfo): void {
     this.activeCanvasService.setMultiPageRunInfo(runInfo);
-    this.drawingTab.openDrawingSelector();
+    if (!this.showDrawingsPanel) {
+      this.drawingTab.openDrawingSelector();
+    }
   }
 
   onMultiPageRunCancelled(): void {

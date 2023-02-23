@@ -221,7 +221,7 @@ export class LabEqDbsFacade {
     this.store.dispatch(LabEqActions.CreateRateTableMember({ payload: LabEqRateTableMember }));
   }
 
-  updateRateTableMember(rateTableMember: LabEqRateTableMemberDto) {
+  updateRateTableMember(rateTableMember: LabEqRateTableMemberDto[]) {
     this.store.dispatch(LabEqActions.RateTableMemberUpdate({ payload: rateTableMember }));
   }
 

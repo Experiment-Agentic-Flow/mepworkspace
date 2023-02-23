@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, CanActivateChild, Router, UrlTree } from '@angular/router';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { environment } from '../../../environments/environment';
@@ -45,7 +45,6 @@ export class DistributorsGuard implements CanActivate, CanActivateChild {
       this.licenseFacade.featureDistributorManagement$,
       this.licenseFacade.featureDistributorManagementUK$,
       this.customerFacade.sku$,
-      this.licenseFacade.featureImproveIndustrySelection$,
     ]).pipe(
       take(1),
       switchMap(
@@ -54,9 +53,8 @@ export class DistributorsGuard implements CanActivate, CanActivateChild {
           featureDistributorManagement,
           featureDistributorManagementUK,
           selectedCustomerSku,
-          featureImproveIndustrySelection,
         ]) => {
-          const viewTypeIndustry = this.getViewTypeIndustry(companySettings, featureImproveIndustrySelection);
+          const viewTypeIndustry = this.getViewTypeIndustry(companySettings);
           switch (viewTypeIndustry) {
             case ContentViewType.NAElectrical:
               return featureDistributorManagement && !this.isTrialCustomer(selectedCustomerSku)
@@ -76,14 +74,14 @@ export class DistributorsGuard implements CanActivate, CanActivateChild {
     );
   }
 
-  private getViewTypeIndustry(companySettings: CompanySettings, featureImproveIndustrySelection): ContentViewType {
+  private getViewTypeIndustry(companySettings: CompanySettings): ContentViewType {
     switch (companySettings.region) {
       case 'UK':
         return ContentViewType.UK;
 
       case 'US':
       case 'CA':
-        if (featureImproveIndustrySelection && companySettings.selectedIndustries?.length > 0) {
+        if (companySettings.selectedIndustries?.length > 0) {
           return companySettings.selectedIndustries.includes(DiscriminatorIndustry.Electrical)
             ? ContentViewType.NAElectrical
             : ContentViewType.NAMechanical;

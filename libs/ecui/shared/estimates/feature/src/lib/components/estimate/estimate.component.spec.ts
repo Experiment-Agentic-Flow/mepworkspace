@@ -111,7 +111,7 @@ import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/
 import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
-import { FormulaEngineServiceStub } from 'libs/ecui/twineui/formula-engine/data-access/src/lib/services/formula-engine.service.spec';
+import { FormulaEngineServiceStub } from 'libs/ecui/shared/formula-engine/data-access/src/lib/services/formula-engine.service.spec';
 import { FormulaServiceStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula.service.spec';
 import { FormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula-repository.spec';
 import { SystemWbsesFacadeStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/systemwbses/systemwbses.facade.spec';
@@ -186,6 +186,9 @@ export async function estCompBeforeEachAsync() {
     getUnits: () => {
       return of([]);
     },
+    doUnitConversion: () => {
+      return 0;
+    }
   };
   const navigationFacadeStub = {
     setIsSidebarExpanded() {},
@@ -654,7 +657,11 @@ describe('EstimateComponent', () => {
     component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
 
     const resultValue = 11;
+    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(resultValue);
+
     component.onAddOrSubtract(resultValue, false);
+
+    expect(doUnitConversionSpy).toHaveBeenCalledWith(resultValue, component.takeoffCalculator.takeoffCalculatorState.result.unit, item.takeoffUnit);
     expect(component.takeoffCalculator.takeoffCalculatorState.result.value).toBe(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
   });
@@ -729,6 +736,27 @@ describe('EstimateComponent', () => {
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
     fixture.detectChanges();
+  });
+
+  it('change view while selected wbs got deleted', () => {
+    let estimate = new Estimate('21', 'test 1');
+    const wbsType = new WbsType('1', '1', 'test', 'code');
+    const wbsHierarchy = new WbsHierarchy('1', '1', 'test', 'wbs_name');
+
+    wbsType.wbsHierarchyId = wbsHierarchy.id;
+    wbsType.wbsHierarchy = wbsHierarchy;
+    wbsHierarchy.wbsTypes = [wbsType];
+    estimate.wbsTypes.add(wbsType);
+
+    component.selectedEstimateViewId = 'wbs_name';
+    fixture.detectChanges();
+
+    const stub = TestBed.inject(SystemwbsesFacade);
+    component.estimate = estimate;
+    const spy = spyOnProperty(stub, 'deletedWbsType$', 'get').and.returnValue(of('1') as any);
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+    expect(component.selectedEstimateViewId).toBe(ViewInfoKeys.Takeoff);
   });
 
   /*it('ngOnInit', () => {
@@ -1098,7 +1126,7 @@ describe('EstimateComponent', () => {
     // Dbl click 1st WBS cell
     component.gridCellDblClicked({ event: undefined, rowIndex: 0, columnIndex: 0 });
     component.openChooseBox(0, 99, undefined);
-    component.doUnitConversion(1, 'm', 'ft');
+    component.unitRepository.doUnitConversion(1, 'm', 'ft');
     component.chooserClose();
   });
 
@@ -1126,6 +1154,7 @@ describe('EstimateComponent', () => {
 
     it('add/remove item', () => {
       component.changeView(ViewInfoKeys.TotalsPage);
+      expect(component.panelToolbarItemTakeoffCalc.disabled).toBeTruthy();
 
       // TODO: Right logic
       const totalsPageItem = new TotalsPageItem('', '1', 'item1', TotalsPageItemType.Markup, MarkupCalcType.Percent);
@@ -1265,7 +1294,36 @@ describe('EstimateComponent', () => {
     component.viewState.selectionChangedSubject.next();
     component.viewState.selectedItemChangedSubject.next();
 
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+
     component.itemFieldChanged('id2', 'takeoffUnit', ChangeMethod.CellEdit);
+
+    expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(component.takeoffCalculatorEstimateItem);
+    expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', component.takeoffCalculatorEstimateItem);
+  });
+
+  it('should not emit estimate item to redux and multi window service if costItems field is changed', () => {
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+
+    component.itemFieldChanged('id-1', 'costItemsByCode', ChangeMethod.CellEdit);
+
+    expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
+    expect(component.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('should not emit estimate item to redux and multi window service if wbsItems field is changed', () => {
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+
+    component.itemFieldChanged('id-1', 'wbsItemsByCode', ChangeMethod.CellEdit);
+
+    expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
+    expect(component.sendMessage).not.toHaveBeenCalled();
   });
 
   describe('setupTakeoffCalculatorOnEstmateItem', () => {
@@ -1593,8 +1651,8 @@ describe('EstimateComponent', () => {
     expect(component.panelToolbarHelper).toBeDefined();
 
     component.panelToolbarHelper.updateItemTexts('prefix.', <any>{ translate: (key: string) => key });
-    component.panelToolbarChangeView(false, false);
-    component.panelToolbarChangeView(true, true);
+    component.panelToolbarChangeView(false, false, false);
+    component.panelToolbarChangeView(true, true, false);
 
     component.panelToolbarHelper.selectItem(PtbItemNames.estimateWbs);
     component.panelToolbarHelper.selectItem(PtbItemNames.takeoffCalculator);

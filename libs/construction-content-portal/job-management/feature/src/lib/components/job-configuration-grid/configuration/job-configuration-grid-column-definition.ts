@@ -22,6 +22,7 @@ export class JobConfigurationGridColumnDefinition {
       caption: "Imported file header" + " " + "(" +this.importedHeadersCount+ ")",
       dataField: 'importedFileHeader',
       name: 'importedFileHeader',
+      minWidth: 200,
       customCellTemplate : {
         templateName: 'importedHeaderTemplate',
         component: ImportedHeaderCellTemplateComponent
@@ -36,7 +37,7 @@ export class JobConfigurationGridColumnDefinition {
       caption: "Mapped To",
       dataField: 'mappedTo',
       name: 'mappedTo',
-      minWidth: 180,
+      minWidth: 200,
       customCellTemplate : {
         templateName: 'mappedToTemplate',
         component: MappedToCellTemplateComponent
@@ -51,7 +52,7 @@ export class JobConfigurationGridColumnDefinition {
       caption: "Business Rule",
       dataField: 'businessRule',
       name: 'businessRule',
-      minWidth: 90,
+      minWidth: 200,
       customCellTemplate : {
         templateName: 'businessRulesTemplate',
         component: BusinessRulesCellTemplateComponent
@@ -94,6 +95,7 @@ export class JobConfigurationGridColumnDefinition {
       caption: "Approval Status",
       dataField: 'approvalStatus',
       name: 'approvalStatus',
+      allowSorting: false,
       customCellTemplate : {
         templateName: 'approvalStatusTemplate',
         component: ApprovalStatusCellTemplateComponent

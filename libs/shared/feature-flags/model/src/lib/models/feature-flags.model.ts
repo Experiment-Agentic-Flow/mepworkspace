@@ -26,7 +26,6 @@ export interface IFeatureToggle {
   TruEst_LC_LengthAnnotation: boolean;
   TruEst_LC_AnnotationProperties: boolean;
   TruEst_LC_DrawingExport: boolean;
-  TruEst_LC_Layers: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
@@ -45,7 +44,6 @@ export interface IFeatureToggle {
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
-  TruEst_ImproveIndustrySelection: boolean;
   TruEst_HVAC: boolean;
   LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
@@ -109,9 +107,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_LengthAnnotation: boolean;
   TruEst_LC_AnnotationProperties: boolean;
   TruEst_LC_DrawingExport: boolean;
-  TruEst_LC_Layers: boolean;
   CX_Distributor_Management: boolean;
-  TruEst_LC_Styles: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
   TruEst_TopazDiscovery: boolean;
@@ -133,7 +129,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
-  TruEst_ImproveIndustrySelection: boolean;
   TruEst_HVAC: boolean;
   LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
@@ -199,9 +194,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_LengthAnnotation: false,
   TruEst_LC_AnnotationProperties: false,
   TruEst_LC_DrawingExport: false,
-  TruEst_LC_Layers: false,
   CX_Distributor_Management: false,
-  TruEst_LC_Styles: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_AreaAnnotation: false,
   TruEst_TopazDiscovery: false,
@@ -223,7 +216,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CraftTableAssemblyTakeoff: false,
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
-  TruEst_ImproveIndustrySelection: false,
   TruEst_HVAC: false,
   LC_BetaTesting: false,
   Twine_Estimate: false,

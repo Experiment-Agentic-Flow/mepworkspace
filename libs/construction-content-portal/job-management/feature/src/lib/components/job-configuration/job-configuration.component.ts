@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { ImportedFileHeader } from '@hcworkspace/construction-content-portal/job-management/model';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
+import mockData from './../../assets/json/jobConfigurationMock1.json';
 @Component({
   selector: 'mep-job-configuration',
   templateUrl: './job-configuration.component.html',
@@ -12,11 +14,46 @@ export class JobConfigurationComponent implements OnInit {
   readonly translationBaseSelector = 'jobManagement.jobConfiguration';
   public importedFileHeaders: ImportedFileHeader[];
   public primaryKey: string;
+  public userInputCount: number = 0;
+  public suggestedMapCount: number = 0;
+  public tabDisabled: boolean = true;
 
-  constructor() { }
+  constructor(private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
     this.importedFileHeaders = importedFileHeaders;
+    mockData.forEach(el=> {
+      switch(el.mapStatus) {
+        case 'User Input':
+          this.userInputCount++;
+          break;
+        case 'Suggested Map':
+          this.suggestedMapCount++;
+          break;
+      }
+    })
   }
 
+  public onJobConfigDialogClose(): void {
+    const onJobConfigDialogOpen = {
+      name: "",
+      flag: false
+    }
+    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+  }
+
+  // Downloading some sample file until backend is ready
+  public downloadSourceFile(){
+    const link = document.createElement('a');
+    link.setAttribute('target', '_blank');
+    link.setAttribute('href', '');
+    link.setAttribute('download', `sample.csv`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  public onAddNewHeaderDialogOpen() {
+    this.jobManagamentFacade.handleAddNewHeaderDialog(true);
+  }
 }

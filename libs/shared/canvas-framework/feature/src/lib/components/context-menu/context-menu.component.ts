@@ -114,6 +114,23 @@ export class ContextMenuComponent implements OnDestroy {
       }
     }
 
+    if (this.contextProcessor.canToggleIncludeInCount(contextInfo)) {
+      this.items.push({
+        id: 'includeInCountMenuItem',
+        text: contextInfo.selectedObject.counted
+          ? this.translocoService.translate('canvas.contextMenu.excludeFromCount')
+          : this.translocoService.translate('canvas.contextMenu.includeInCount'),
+        callback: () => {
+          const objectProperties = {
+            groupId: contextInfo.selectedObject.groupId,
+            id: contextInfo.selectedObject.id,
+            counted: !contextInfo.selectedObject.counted,
+          };
+          this.canvasManager.updateObjectCountById(objectProperties);
+        },
+      });
+    }
+
     if (this.contextProcessor.canAddPointToLine(contextInfo)) {
       this.items.push({
         id: 'addPointMenuItem',

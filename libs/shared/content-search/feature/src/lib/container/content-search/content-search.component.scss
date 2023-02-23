@@ -3,62 +3,51 @@
 .content-search-container {
   height: 100%;
   position: relative;
+  overflow: hidden;
 }
 
-#content-search-view {
+.content-search-view {
   height: 100%;
   display: flex;
-  flex-direction: column;
-  overflow: auto;
+
   .mep-spinner-background {
     position: absolute;
   }
-}
 
-#header-container {
-  display: flex;
-  max-height: 54px;
-  flex: 1;
-
-  #search-panel {
-    flex: 2;
-  }
-
-  #action-panel {
-    flex: 1;
-  }
-}
-
-#breadcrumb-container {
-  max-height: 40px;
-  flex: 1;
-  margin-bottom: -1px;
-}
-
-#main-container {
-  display: flex;
-  flex-direction: row;
-  flex: 1;
-  overflow-y: hidden; // Required for max-height calc to work
-
-  #search-filter-panel {
-    flex: 0 0 250px;
-    max-height: 100%;
-    margin-right: -1px; // Prevent double border from filter and adjacent results component.
-  }
-
-  #results-filter-panel {
-    flex: 0 0 250px;
-    margin-right: -1px;
-    z-index: 1000;
+  .result-filter-panel {
+    flex: 0 0 285px;
     position: relative;
+    z-index: 1000;
   }
 
-  #search-results-container {
+  .side-panel {
+    display: flex;
+    flex: 0 0 285px;
+    flex-direction: column;
+    background-color: $col_gray_neutral_light;
+
+    .search-panel {
+      border-bottom: 1px solid $col_gray_3;
+      padding: 8px;
+    }
+
+    .search-filter-panel {
+      flex: 1;
+      overflow-y: auto;
+    }
+  }
+
+  .main-panel {
     display: flex;
     flex: 1;
     flex-direction: column;
     overflow: hidden;
+
+    .action-panel,
+    .applied-result-filter-panel {
+      border-left: 1px solid $col_gray_2;
+      border-right: 1px solid $col_gray_2;
+    }
 
     .applied-result-filter-panel {
       max-height: 250px;
@@ -67,9 +56,16 @@
     }
 
     .search-results-panel {
-      align-self: stretch;
       flex: 1;
       overflow: hidden;
+    }
+  }
+}
+
+:host ::ng-deep .content-search-container .content-search-view .side-panel .search-filter-panel {
+  #filter-panel-view {
+    .panel-content {
+      padding: 8px;
     }
   }
 }

@@ -6,6 +6,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { hot } from 'jasmine-marbles/es6';
 
 describe('Service: OrdersFeatureStateService', () => {
   beforeEach(() => {
@@ -98,6 +99,18 @@ describe('Service: OrdersFeatureStateService', () => {
       licenseFacadeStub.featureFlagData$ = of(<any>{ SX_DEV_SendERP: true });
       ordersFeatureStateService.isSendToERPEnabled$.subscribe((data) => {
         expect(data).toBeTruthy();
+      });
+    });
+  });
+
+  describe('isDigitalOrdersEnabled$', () => {
+    [true, false].forEach((value) => {
+      it(`should provide value (${value}) base on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DEV_Digital_Orders: value } });
+
+        const subject = TestBed.inject(OrdersFeatureStateService);
+        expect(subject.isDigitalOrdersEnabled$).toBeObservable(hot('a', { a: value }));
       });
     });
   });

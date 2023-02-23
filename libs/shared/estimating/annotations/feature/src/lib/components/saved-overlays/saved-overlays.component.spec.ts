@@ -105,6 +105,18 @@ describe('SavedOverlaysComponent', () => {
     });
   })
   
+  describe('onDeleteClicked', () => {
+    it('should emit deleteClicked with the item to delete', () => {  
+      component.selectedKeys = [{name: "Test 2", useAsBackground: false}];  
+      spyOn(component.deleteClicked, 'emit');
+      
+      component.onDeleteClicked();
+
+      expect(component.deleteClicked.emit).toHaveBeenCalledWith({name: "Test 2", useAsBackground: false});
+    });
+  });
+
+
   describe('onToggleClick', () => {
     it('should set toggleInProgress to true and the lastItemClicked to the item id passed in', () => {
       component.toggleInProgress = false;
@@ -210,7 +222,7 @@ describe('SavedOverlaysComponent', () => {
     });
   });
 
-  describe('useAsBackgroundClicked', () => {
+  describe('onCompareDrawingsButtonClicked', () => {
     it('should emit compareDrawingClicked when compare drawings is clicked', () => {      
       spyOn(component.compareDrawingClicked, 'emit');
       component.onCompareDrawingsButtonClicked();

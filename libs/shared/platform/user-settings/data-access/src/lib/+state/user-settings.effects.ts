@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
-import { catchError, withLatestFrom } from 'node_modules/rxjs/operators';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { catchError } from 'node_modules/rxjs/operators';
 import { of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { TranslocoService } from '@ngneat/transloco';
-import * as UserSettingsActions from './user-settings.actions';
-import { UserSettingsService } from '../services/user-settings.service';
 import { UserSettingsConfig } from '../config/user-settings.config';
+import { UserSettingsService } from '../services/user-settings.service';
+import * as UserSettingsActions from './user-settings.actions';
 
 @Injectable()
 export class SharedSettingsEffects {
@@ -27,6 +27,7 @@ export class SharedSettingsEffects {
       })
     )
   );
+
   saveUserSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UserSettingsActions.SaveUserSettings),
@@ -84,6 +85,6 @@ export class SharedSettingsEffects {
     private userSettingsService: UserSettingsService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private userSettingsConfig: UserSettingsConfig,
-  ) { }
+    private userSettingsConfig: UserSettingsConfig
+  ) {}
 }

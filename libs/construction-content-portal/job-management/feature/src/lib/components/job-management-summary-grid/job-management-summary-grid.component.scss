@@ -47,17 +47,22 @@
       flex-direction: row-reverse;
     }
   }
-  @media screen and (min-width: 900px) {
+  @media screen and (min-width: 1200px) {
     .form-group{
       margin-left: -30%;
     }
   }
-  @media screen and (max-width: 900px) {
+  @media screen and (max-width: 1200px) {
     .job-management-header-btns{
       display: flex;
       flex-direction: unset;
       margin-left: -30px;
     }
+  }
+
+  .scroll-view {
+    height: 100%;
+    width: 100%;
   }
 }
 

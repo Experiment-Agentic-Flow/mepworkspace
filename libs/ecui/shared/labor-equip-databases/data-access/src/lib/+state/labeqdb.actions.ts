@@ -334,8 +334,8 @@ export const RateTableMemberCreated = createAction(LabEqDbsActionTypes.RateTable
 export const RateTableMemberCreateError  = createAction(LabEqDbsActionTypes.RateTableMemberCreateError , props<{ payload: LabEqRateTableMemberDto, error: any }>());
 
 /** Update RateTableMember */
-export const RateTableMemberUpdate  = createAction(LabEqDbsActionTypes.RateTableMemberUpdate , props<{ payload: LabEqRateTableMemberDto }>());
-export const RateTableMemberUpdated  = createAction(LabEqDbsActionTypes.RateTableMemberUpdated , props<{ payload: LabEqRateTableMemberDto }>());
+export const RateTableMemberUpdate  = createAction(LabEqDbsActionTypes.RateTableMemberUpdate , props<{ payload: LabEqRateTableMemberDto[] }>());
+export const RateTableMemberUpdated  = createAction(LabEqDbsActionTypes.RateTableMemberUpdated , props<{ payload: LabEqRateTableMemberDto[] }>());
 export const RateTableMemberUpdateError  = createAction(LabEqDbsActionTypes.RateTableMemberUpdateError , props<{ payload: LabEqRateTableMemberDto, error: any }>());
 
 /** Delete RateTableMembers */

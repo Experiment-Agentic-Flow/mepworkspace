@@ -1,4 +1,7 @@
 .theme-info-text {
-    font-size: $font-size-14;
-    font-weight: 600;
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+}
+.theme-form-group {
+  margin: 8px 16px 0px 16px;
 }

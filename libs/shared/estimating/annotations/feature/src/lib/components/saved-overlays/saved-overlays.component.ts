@@ -9,10 +9,12 @@ export class SavedOverlaysComponent {
   @Input() savedOverlays: any[]
 
   @Output() compareDrawingClicked = new EventEmitter();
+  @Output() deleteClicked = new EventEmitter();
   @Output() showOverlayClicked = new EventEmitter<{
     show: boolean,
     overlayId: string
   }>();
+  
   selectedItem;
   selectedKeys = [];
   toggleInProgress = false;
@@ -71,7 +73,7 @@ export class SavedOverlaysComponent {
   }
 
   onDeleteClicked(){
-
+    this.deleteClicked.emit(this.selectedKeys[0])
   }
 
   onExportOverlayClicked(){

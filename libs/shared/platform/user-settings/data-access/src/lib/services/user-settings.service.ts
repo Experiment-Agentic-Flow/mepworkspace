@@ -1,10 +1,10 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { UserSettingsConfig } from '../config/user-settings.config';
-import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
 
 @Injectable({
   providedIn: 'root',

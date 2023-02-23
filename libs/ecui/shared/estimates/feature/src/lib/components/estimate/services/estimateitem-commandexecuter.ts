@@ -206,6 +206,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         const viewInfo = this.viewState.getViewInfo();
         if (viewInfo.key === ViewInfoKeys.TotalsPage) {
           state.isHidden = canReprice;
+          canReprice = false;
         }
 
       return canReprice;

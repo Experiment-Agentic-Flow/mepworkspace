@@ -5,7 +5,7 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';

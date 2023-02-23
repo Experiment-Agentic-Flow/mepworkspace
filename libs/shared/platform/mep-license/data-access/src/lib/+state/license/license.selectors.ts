@@ -29,6 +29,10 @@ const getFlagsData = createSelector(
     flagsLoaded || flagsByGroupLoaded ? state.featureFlagsData : FeatureFlagsData.initialFeatureData
 );
 
+const getEmsV4Flag = createSelector(
+  getLicenseState, (state: LicenseState) => state.flagEMS4
+);
+
 export const licenseQuery = {
   getLicenseLoaded,
   getLicenseError,
@@ -37,4 +41,5 @@ export const licenseQuery = {
   getFlagsByGroupLoaded,
   getFlagsData,
   licenseCheckedOut,
+  getEmsV4Flag
 };

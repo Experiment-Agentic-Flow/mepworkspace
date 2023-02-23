@@ -17,12 +17,14 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   featureRateTablesAndCrews = false;
 
   public crew: LabEqCrewDto;
+  public allCrews: LabEqCrewDto[] = [];
   public allTrades: LabEqTradeDto[] = [];
   public trades: LabEqTradeDto[] = [];
   public labEqType = LabEqType.Labor;
   database: LabEqDbDto;
   public allRateTable: LabEqRateTableDto[] = [];
   public allRateTableMembers: LabEqRateTableMemberDto[] = [];
+  public selectedRateTableMembers: LabEqRateTableMemberDto[] = [];
 
   crewNameLogic: TextInputLogic = new TextInputLogic();
   crewCodeLogic: TextInputLogic = new TextInputLogic();
@@ -79,6 +81,10 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
         this.setBreadcrumbs();
       }
     });
+
+    this.labEqDbsFacade.allCrews$.subscribe(dtos => {
+      this.allCrews = dtos;
+    });
   }
   
   setBreadcrumbs() {
@@ -93,9 +99,11 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     this.breadcrumbItems.push(
       BreadcrumbItem.createRouteItem(this.translation.translate(this.database?.name), routeToTables+'/'+ this.crew?.databaseId)
     );
-    this.breadcrumbItems.push(
-      BreadcrumbItem.createLabelItem(this.translation.translate(this.crew?.name))
-    );
+    if(this.crew?.name) {
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createLabelItem(this.translation.translate(this.crew.name))
+      );
+    }
     this.breadcrumbItems = [...this.breadcrumbItems];
   }
   
@@ -138,10 +146,9 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     this.labEqDbsFacade.updateCrew(crew);
   }
 
-  rateTableSelected(rateTable) {    
-    //TODO:    
-    if(this.allRateTableMembers) {
-      this.allRateTableMembers.find(rateTableMember => rateTableMember.databaseId === rateTable)
+  rateTableSelected(selectedRateTableId) {    
+    if(this.allRateTableMembers && selectedRateTableId) {
+      this.selectedRateTableMembers =  this.allRateTableMembers.filter(rt => rt.rateTableId === selectedRateTableId);
     }
   }
 
@@ -152,7 +159,8 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
 
   onUpdateCrewName(name: string) {
     this.crew.name = name;
-    this.onUpdateCrew(this.crew);
+    this.onUpdateCrew(this.crew);    
+    this.setBreadcrumbs();
   }
   
 }

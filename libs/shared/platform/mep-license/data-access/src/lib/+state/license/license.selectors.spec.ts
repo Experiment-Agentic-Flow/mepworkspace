@@ -130,4 +130,15 @@ describe('License Selectors', () => {
       expect(result).toEqual(false);
     });
   });
+
+  [true, false].forEach((value) => {
+    it('getEmsV4Flag() should get the flagEMS4 value', () => {
+      storeState[LICENSE_FEATURE_KEY].flagEMS4 = value;
+      const expectedFlagEMS4 = value;
+
+      const result = licenseQuery.getEmsV4Flag(storeState);
+
+      expect(result).toEqual(expectedFlagEMS4);
+    });
+  });
 });

@@ -1,0 +1,32 @@
+{
+  "name": "shared-estimating-content-provider-topaz-component-model",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/content-provider/topaz-component/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/content-provider/topaz-component/model/**/*.ts",
+          "libs/shared/estimating/content-provider/topaz-component/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/content-provider/topaz-component/model/src/test.ts",
+        "tsConfig": "libs/shared/estimating/content-provider/topaz-component/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/content-provider/topaz-component/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-content-provider-topaz-component-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

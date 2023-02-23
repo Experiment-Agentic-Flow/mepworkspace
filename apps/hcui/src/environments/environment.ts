@@ -1,7 +1,9 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
+import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+
 import { IEnvironment } from './ienvironment';
 
 // Note: Kept applicationId as 'mep' for compatibility as this is how it used in APIs for honeycomb
@@ -67,10 +69,8 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    styles: false,
     annotationProperties: false,
     drawingExport: false,
-    layers: false,
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
@@ -88,6 +88,7 @@ export const environment: IEnvironment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -98,7 +99,7 @@ export const environment: IEnvironment = {
       { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
     ],
   },
-
+  licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
   },
@@ -235,12 +236,16 @@ export const environment: IEnvironment = {
     //return "http://localhost:5025/inventories/part";
   },
   get licenseURI() {
-    return 'https://dev-services.trimbleplatform.ninja/licenses';
-    //return "http://localhost:5000/licenses";
+    return 'https://dev-services.trimbleplatform.ninja/licenses/v3';
+    //return "http://localhost:5000/licenses/v3";
   },
   get licenseURIv2() {
     return 'https://dev-services.trimbleplatform.ninja/licenses/v2';
     //return "http://localhost:5000/licenses/v2";
+  },
+  get licenseURIv4() {
+    return 'https://dev-services.trimbleplatform.ninja/licenses/v4';
+    //return "http://localhost:5000/licenses/v4";
   },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';
@@ -325,7 +330,7 @@ export const environment: IEnvironment = {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
   },
   get topazDiscoveryURI() {
-    return 'https://stg-topaz.mepdevelopment.net/discovery/v3';
+    return 'https://cloud.stage.api.trimblecloud.com/topaz';
   },
   get topazURI() {
     return 'https://stg-topaz.mepdevelopment.net/consumer/v3';

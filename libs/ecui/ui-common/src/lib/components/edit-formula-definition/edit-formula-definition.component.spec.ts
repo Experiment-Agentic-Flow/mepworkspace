@@ -11,7 +11,7 @@ import { UnitBase, UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { CompiledFormulaResult } from '@hcworkspace/ecui/formula-engine/data-access';
+import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { of } from 'rxjs';
 import { SuggestionSelection, UnitSearchType } from '../autoComplete/search-providers';
 

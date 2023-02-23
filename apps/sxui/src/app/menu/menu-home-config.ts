@@ -17,8 +17,10 @@ export class MenuHomeConfig implements OnDestroy {
     this.getMenuItems();
     this.stateService.isDistributorPortalEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
       const contractorManagement = this.menuDefinition.contractorManagement();
+      const jobAnalysis = this.menuDefinition.jobAnalysis();
       if (enabled && this.menuDuplicateChecker(contractorManagement)) {
         this.menuTopItems.push(contractorManagement);
+        this.menuTopItems.push(jobAnalysis);
       }
     });
   }

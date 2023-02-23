@@ -5,7 +5,7 @@ import {
   HoverPanelComponent,
   StateService as CanvasStateService,
   ToolsProvider,
-  ToolsService
+  ToolsService,
 } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -17,14 +17,14 @@ import {
   COMMAND,
   LinkType,
   MultiPageRunInfo,
-  TOOL_CATEGORY
+  TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActiveCanvasService,
   CanvasManager,
   NextTakeoff,
   SaveWorkspaceCallbackData,
-  TOOLS
+  TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -49,7 +49,7 @@ import {
   QuantityPopupComponent,
   RenameDrawingComponent,
   ScaleChangeNotificationPopUpComponent,
-  ScalesService
+  ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   Annotation,
@@ -58,18 +58,18 @@ import {
   AnnotationGroupSaveObject,
   defaultKnownLength,
   DetachedMessage,
-  MeasurementReportRequest
+  MeasurementReportRequest,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
-  AnnotationSerializer
+  AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutocountRepeatSearchComponent,
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
-  AutoCountSidePanelComponent
+  AutoCountSidePanelComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   Count,
@@ -77,7 +77,7 @@ import {
   PatternSearchArea,
   ResultsToDraw,
   SearchResult,
-  SecondarySearchArea
+  SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -91,7 +91,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
-  DxTemplateTestDoubleDirective
+  DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -234,8 +234,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing') as any,
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale') as any,
       featureAnnotationProperties$: of(false),
-      featureLayers$: of(false),
-      featureStyles$: of(false),
       featureSaveOverlays$: of(false),
       selectedOrDefaultStyle$: of({} as CanvasStyle),
       canvasSettings$: of({
@@ -596,6 +594,36 @@ describe('MainGraphicalTakeoffComponent', () => {
         pngPath: 'test-png-path',
       } as Drawing);
       (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('something-else');
+
+      component.navigationToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit true if no drawing url was loaded and all of the drawing paths are defined', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        isDigitalDrawing: true,
+        imagePath: 'test-svg-path',
+        pngPath: 'test-png-path',
+        pdfPath: 'test-pdf-path',
+      } as Drawing);
+      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next(null);
+
+      component.navigationToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit true if no drawing url was loaded and one of the drawing paths is null', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        isDigitalDrawing: true,
+        imagePath: 'test-svg-path',
+        pngPath: 'test-png-path',
+        pdfPath: null,
+      } as Drawing);
+      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next(null);
 
       component.navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -2519,7 +2547,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
           data: {
-            targetObject: { groupId: 'id-123', id: 'id_5678', _objects: [{ id: '1245' }] },
+            targetObject: {
+              groupId: 'id-123',
+              id: 'id_5678',
+              group: { _objects: [{ id: '1245' }, { id: 'id_5678' }] },
+            },
             takeoffId: '123456',
             group: [
               {
@@ -2587,7 +2619,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: { targetObject: { _objects: [{ id: '1' }] } },
+          data: { targetObject: { group: { _objects: [{ id: '1' }] } } },
         } as CanvasCallback;
         component.onNotifyUser(event);
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith(['1'] as string[]);
@@ -4997,21 +5029,32 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.isMultiPageRunInProgress$ = of(false);
     });
 
-    it(`should set isMultiPageRunInProgress as true when activateMultiPageRunTool() is invoked`, (done) => {
-      const operationSpy = spyOn(component.drawingTab, 'openDrawingSelector');
-      activeCanvasService.multiPageRunInprogress$ = of(true);
-      component.isMultiPageRunInProgress$ = of(true);
+    describe('activateMultiPageRunTool()', () => {
+      it('should set multi page run info', () => {
+        component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
-      component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
-
-      component.isMultiPageRunInProgress$.subscribe((runInProgress) => {
-        expect(runInProgress).toBeTruthy();
-        done();
+        expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({
+          revisionId: 'drawing-id-1',
+        } as MultiPageRunInfo);
       });
-      expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({
-        revisionId: 'drawing-id-1',
-      } as MultiPageRunInfo);
-      expect(operationSpy).toHaveBeenCalled();
+
+      it('should open drawing selector if drawings panel is NOT shown', () => {
+        spyOn(component.drawingTab, 'openDrawingSelector');
+        component.showDrawingsPanel = false;
+
+        component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
+
+        expect(component.drawingTab.openDrawingSelector).toHaveBeenCalled();
+      });
+
+      it('should NOT open drawing selector if drawings panel is shown', () => {
+        spyOn(component.drawingTab, 'openDrawingSelector');
+        component.showDrawingsPanel = true;
+
+        component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
+
+        expect(component.drawingTab.openDrawingSelector).not.toHaveBeenCalled();
+      });
     });
 
     it(`should display multiPageRun select snackbar when drawing has not changed`, () => {

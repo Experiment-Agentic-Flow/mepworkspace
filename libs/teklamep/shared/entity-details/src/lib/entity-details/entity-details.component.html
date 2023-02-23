@@ -49,6 +49,7 @@
                     id="web3d-viewer"
                     class="component-view"
                     [ngClass]="{ hide3d: hideWeb3DViewer }"
+                    (auxclick)="focusCamera()"
                     #viewerParent
                   ></div>
                 </div>

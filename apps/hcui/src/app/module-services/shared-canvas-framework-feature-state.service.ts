@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasStyle, linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
@@ -34,8 +33,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
   enableAreaTool$: Observable<boolean>;
-  enableStyles$: Observable<boolean>;
-  enableLayers$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
   enablePolarModeTool$: Observable<boolean>;
@@ -101,8 +98,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
-    this.enableStyles$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles));
-    this.enableLayers$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
@@ -126,26 +121,14 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
 
     this.selectedOrDefaultStyle$ = combineLatest([
-      this.enableStyles$,
-      this.enableLayers$,
       this.stylesFacade.activeStyle$,
       this.layersFacade.activeLayerId$,
     ]).pipe(
-      map(([stylesEnabled, layersEnabled, style, layerId]) => {
-        if (stylesEnabled) {
-          const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
-          return {
-            ...canvasStyle,
-            layerId: layersEnabled ? layerId : 'default',
-          };
-        }
+      map(([style, layerId]) => {
+        const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
         return {
-          baseStroke: '#084a91',
-          strokeWidth: 3,
-          baseVertexStroke: '#084a91',
-          baseFill: '#084a91',
-          linePattern: linePatternMap[LinePatternType.Solid],
-          styleId: 'default',
+          ...canvasStyle,
+          layerId: layerId,
         };
       })
     );

@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { hot } from 'jasmine-marbles/es6';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { of } from 'rxjs';
 import { SharedLayerStateService } from './shared-layer-state.service';
 
@@ -34,17 +33,6 @@ describe('SharedLayerStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(SharedLayerStateService);
     expect(subject).toBeTruthy();
-  });
-
-  describe('featureLayers$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Layers: value } });
-        const subject = TestBed.inject(SharedLayerStateService);
-        expect(subject.featureLayers$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   it('selectedAnnotationLayerId$ should provide selected annotation layer id', () => {

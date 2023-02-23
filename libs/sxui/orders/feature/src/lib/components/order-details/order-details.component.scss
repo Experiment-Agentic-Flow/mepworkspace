@@ -2,14 +2,14 @@
 
 .details-container {
   background-color: white;
-  padding: 16px 16px 13px 16px;
+  padding: 2px 16px 9px 16px;
 }
 
 .order-status-select {
   width: 150px;
 }
 
-:host ::ng-deep #details-container {
+:host ::ng-deep #detailsContainer {
   .order-status-select.ng-select .ng-select-container .ng-value-container {
     justify-content: center;
   }
@@ -42,15 +42,15 @@
   margin-top: 16px;
 }
 
-#order-details-header, #delivery-details-header {
-  margin-bottom: 0;
+#orderDetailsHeader, #deliveryDetailsHeader {
+  margin-bottom: 5px;
 }
 
-#email-order-to-supplier-checkbox {
+#emailOrderToSupplierCheckbox {
   padding-bottom: 0;
 }
 
-#email-order-to-supplier-text {
+#emailOrderToSupplierText {
   font-size: $font-size-14;
 }
 
@@ -65,11 +65,11 @@
 }
 
 .delivery-details {
-  margin-top: 18px;
+  margin-top: 13px;
 }
 
-#internal-notes {
-  height: 90px;
+#internalNotes {
+  height: 70px;
 }
 
 .margin-bottom-8 {
@@ -144,7 +144,7 @@
 
 .smooth-scroll {
   overflow-y: scroll;
-  height: 621px;
+  height: 662px;
   padding-right: 10px;
 }
 
@@ -191,4 +191,8 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #555;
+}
+
+#customInternalNotes {
+  height: 160px;
 }

@@ -1,10 +1,10 @@
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
+import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
   KeyboardShortcuts,
   PolarSettings,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -23,10 +23,6 @@ export abstract class StateService {
   abstract enableAutoCountTool$: Observable<boolean>;
 
   abstract enableAreaTool$: Observable<boolean>;
-
-  abstract enableStyles$: Observable<boolean>;
-
-  abstract enableLayers$: Observable<boolean>;
 
   abstract polarSettings$: Observable<PolarSettings>;
 

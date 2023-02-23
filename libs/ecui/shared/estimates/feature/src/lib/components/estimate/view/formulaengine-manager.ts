@@ -8,12 +8,12 @@ import {
   EvaluatedFormulaResult,
   CompiledFormulaResult,
   FormulaEngineErrorReturn
-} from '@hcworkspace/ecui/formula-engine/data-access';
+} from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { Variable, VariableValue, Formula, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Injectable } from '@angular/core';
-import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
+import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 

@@ -1,0 +1,12 @@
+{
+  "columns": {
+    "catalogueNumber": "Référence catalogue",
+    "installType": "Type d'installation",
+    "longDescription": "Description de l'article",
+    "manufacturerName": "Fabricant",
+    "materialName": "Matériel",
+    "product": "Type d'article",
+    "productLine": "Gamme de produits"
+  },
+  "providerName": "Trade Service"
+}

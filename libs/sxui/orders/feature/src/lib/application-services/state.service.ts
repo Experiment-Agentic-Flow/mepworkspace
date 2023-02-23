@@ -8,4 +8,5 @@ export abstract class StateService {
   abstract selectedCustomer$: Observable<Customer>;
   abstract sessionToken$: Observable<SessionToken>;
   abstract isSendToERPEnabled$: Observable<boolean>;
+  abstract isDigitalOrdersEnabled$: Observable<boolean>;
 }

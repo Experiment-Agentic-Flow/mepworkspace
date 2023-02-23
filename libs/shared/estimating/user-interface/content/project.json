@@ -1,4 +1,5 @@
 {
+  "name": "shared-estimating-user-interface-content",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/user-interface/content/src",
   "prefix": "mep",
@@ -22,6 +23,10 @@
       "outputs": ["testreports/shared-estimating-user-interface-content"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:estimating", "type:ui"]
 }

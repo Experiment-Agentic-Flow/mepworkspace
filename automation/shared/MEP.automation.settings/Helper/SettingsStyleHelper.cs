@@ -48,7 +48,14 @@ namespace MEP.automation.settings.Helper
 
     public void CreateNewStyleWithParameters()
     {
+     
       _settingsStylePage.ClickSettingsStyleTab();
+
+      var styleCreationDialog = _settingsStylePage.IsStyleCreationDialogVisible();
+      if (styleCreationDialog == true)
+      {
+        _settingsStylePage.ClickCloseButtonCreateStyle();
+      }
       DeleteCustomStyleIfOneExists();
       _settingsStylePage.ClickCreateNewStyleButton();
       _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);

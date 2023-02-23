@@ -1,14 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
-  updateApplicationSettingsLoading,
   applicationSettingsFailure,
+  updateApplicationSettingsLoading,
 } from '@hcworkspace/shared/application-settings/data-access';
+import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -93,7 +95,13 @@ export class LoginEffects {
   sessionAcquired$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      mergeMap(() => [LicenseActions.loadInitialFeatureFlags(), new RequestLoadUserSettings(), loadScales()])
+      mergeMap(() => [
+        LicenseActions.loadInitialFeatureFlags(),
+        new RequestLoadUserSettings(),
+        loadScales(),
+        LayersAction.initializeLayersForest(),
+        loadStyles(),
+      ])
     )
   );
 

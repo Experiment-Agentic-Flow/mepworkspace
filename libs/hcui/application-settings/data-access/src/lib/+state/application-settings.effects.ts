@@ -34,9 +34,8 @@ export class HcuiApplicationSettingsEffects extends ApplicationSettingsEffects {
     protected translocoService: TranslocoService,
     protected applicationSettingsFacade: ApplicationSettingsFacade,
     protected regionalSettingsService: RegionalSettingsService,
-    protected logsFacade: LogsFacade,
-    protected appSettingsStateService: StateService
+    protected logsFacade: LogsFacade
   ) {
-    super(actions$, applicationSettingsService, toastService, translocoService, applicationSettingsFacade, regionalSettingsService, logsFacade, appSettingsStateService)
+    super(actions$, applicationSettingsService, toastService, translocoService, applicationSettingsFacade, regionalSettingsService, logsFacade)
   }
 }

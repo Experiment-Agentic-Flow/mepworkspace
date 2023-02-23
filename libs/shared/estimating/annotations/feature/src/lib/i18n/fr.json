@@ -143,6 +143,7 @@
     "manualAlignButton": "Alignement manuel",
     "manualAlignAgainButton": "Réaligner manuellement",
     "saveOverlay": "Enregistrer une superposition",
+    "saveOverlayUniqueName": "Veuillez entrer un nom unique",
     "copyAllAnnotationsButton": "Copier toutes les annotations",
     "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné ne doit pas contenir d'annotations.",
     "name": "Nom",
@@ -204,6 +205,7 @@
     "scale": "Échelle",
     "status": "Statut",
     "noScale": "Aucune échelle",
+    "drawingHasAnnotations": "Ce dessin contient des annotations",
     "detachedWindowTooltip": "Ouvrir dans un nouvel onglet"
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, EventEmitter, Input, OnInit } from "@angular/core";
 import { FormBuilder, FormGroup } from "@angular/forms";
 
 @Component({
@@ -8,7 +8,10 @@ import { FormBuilder, FormGroup } from "@angular/forms";
 })
 export class OrderDeliveryDetailsComponent implements OnInit {
 
+  @Input() sameAddressIsCheck: EventEmitter<boolean>;
+
   orderDeliveryForm: FormGroup;
+  isShippingForm = false;
 
   get countryControl() {
     return this.orderDeliveryForm?.get('country');
@@ -38,6 +41,7 @@ export class OrderDeliveryDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.setuporderDeliveryForm();
+    this.setupFormStatus();
   }
 
   setuporderDeliveryForm() {
@@ -49,5 +53,20 @@ export class OrderDeliveryDetailsComponent implements OnInit {
       state: null,
       postalCode: null
     });
+  }
+
+  setupFormStatus() {
+    if(this.sameAddressIsCheck) {
+      this.isShippingForm = true;
+
+      this.sameAddressIsCheck.subscribe((event) => {
+        if(event === true) {
+          this.orderDeliveryForm.disable();
+          this.orderDeliveryForm.reset();
+        } else {
+          this.orderDeliveryForm.enable();
+        }
+      });
+    }
   }
 }

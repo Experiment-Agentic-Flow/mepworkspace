@@ -1,8 +1,9 @@
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Component, OnInit } from '@angular/core';
-import { ManufacturerModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { CountryModel, ManufacturerModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import manufacturersList from './../../assets/json/manufacturersList.json';
+import countriesList from './../../assets/json/countriesList.json';
 @Component({
   selector: 'mep-add-new-manufacturer',
   templateUrl: './add-new-manufacturer.component.html',
@@ -12,13 +13,14 @@ export class AddNewManufacturerComponent implements OnInit {
 
   public addNewMfrForm: FormGroup;
   public manufacturersList: ManufacturerModel[];
-  public states = ["USA", "INDIA"];
+  public countries: CountryModel[];
   readonly translationBaseSelector = 'jobManagement.addNewManufacturer';
 
   constructor(private fb: FormBuilder, private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
     this.manufacturersList = manufacturersList;
+    this.countries = countriesList;
     this.initForm();
   }
 
@@ -26,11 +28,13 @@ export class AddNewManufacturerComponent implements OnInit {
     this.addNewMfrForm = this.fb.group({
       mfrName: ['', Validators.required],
       url: ['', Validators.required],
+      ucc: [''],
       address: [''],
-      zip: [''],
+      postal: [''],
       city: [''],
       state: [''],
-      parentMfr: ['', Validators.required]
+      country: [''],
+      parentMfr: ['']
     })
   }
 

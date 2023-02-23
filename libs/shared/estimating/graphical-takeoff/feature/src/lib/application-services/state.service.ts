@@ -20,9 +20,7 @@ export abstract class StateService {
   abstract drawingsListFilterText$: Observable<string>;
   abstract enableAddersElevation$: Observable<boolean>;
   abstract featureAnnotationProperties$: Observable<boolean>;
-  abstract featureLayers$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
-  abstract featureStyles$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract loadAllScales();
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);

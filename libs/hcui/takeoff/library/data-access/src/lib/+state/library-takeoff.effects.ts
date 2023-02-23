@@ -1,0 +1,40 @@
+import { Injectable } from '@angular/core';
+import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { concatMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';
+import * as LibraryTakeoffAction from './library-takeoff.actions';
+
+@Injectable()
+export class LibraryTakeoffEffects {
+  loadDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SharedTakeoffActions.contentSelected),
+      withLatestFrom(this.stateService.contentProviders$),
+      switchMap(([action, providers]) => {
+        return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId);
+      }),
+      concatMap((details) => {
+        return [
+          LibraryTakeoffAction.availableSizesLoaded({
+            sizes: details.availableSizes ? details.availableSizes.map((s) => s.size) : [details.size],
+          }),
+          SharedTakeoffActions.takeoffDetailsLoaded({
+            takeoff: <ActiveTakeoff>{
+              catalog: details.catalog,
+              catalogNumber: details.catalogNumber,
+              description: details.itemDescription,
+              itemId: details.itemId,
+              itemType: details.itemType,
+              measureType: details.measureType,
+              manufacturer: details.manufacturerName,
+            },
+          }),
+        ];
+      })
+    )
+  );
+
+  constructor(private actions$: Actions, private stateService: LibraryTakeoffDataAccessStateService) {}
+}

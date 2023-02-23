@@ -28,10 +28,12 @@ describe('ContractorActionsWrapperComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-      openAssignPopUp: () => { },
-      closeAssignPopUp: () => { },
-      openUploadPopUp: () => { },
-      closeUploadPopUp: () => { },
+      openAssignPopUp: () => {},
+      closeAssignPopUp: () => {},
+      openUploadPopUp: () => {},
+      closeUploadPopUp: () => {},
+      openEditPopUp: () => {},
+      closeEditPopUp: () => {},
     });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule, DxTooltipModule],
@@ -64,7 +66,35 @@ describe('ContractorActionsWrapperComponent', () => {
   }));
 });
 
-describe('ContractorActionsTemplateComponent', () => {
+describe('ContractorActionsTemplateComponent', () => {  
+  const mockData = {
+    branch: 'Branch Name',
+    address: 'Address',
+    contractorName: 'Trade Service Contract',
+    user: 'Peter Smith',
+    companyAddress: 'Rancho Bernard',
+    status: 'Rejected',
+    statusDate: '2012-04-30T02:15:12.356Z',
+    priceColumn: 'Test YE',
+    requestedDate: '2012-04-30T02:15:12.356Z',
+    companyCode: 5535,
+    accountNumber: 83473873334,
+    contractorEmail: 'hwagnertsc@mail.com',
+    contractorPhone: '9843843344',
+    phone: '(608) 698-9077',
+    companyName: 'Trade Service',
+    contactPerson: 'Hunter Wagner',
+    supplierCompanyName: 'Innominds Distributor 1',
+    users: [
+      {
+        userName: 'User Name 1',
+        notificationFlag: true,
+        attachmentFlag: true,
+        id: 1,
+        imageSrc: '/assets/images/profile.svg',
+      },
+    ],
+  };
   const translocoLocaleServiceStub = <any>{
     localizeNumber() { },
   };
@@ -72,10 +102,12 @@ describe('ContractorActionsTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-        openAssignPopUp: () => { },
-        closeAssignPopUp: () => { },
-        openUploadPopUp: () => { },
-        closeUploadPopUp: () => { },
+        openAssignPopUp: () => {},
+        closeAssignPopUp: () => {},
+        openUploadPopUp: () => {},
+        closeUploadPopUp: () => {},
+        openEditPopUp: () => {},
+        closeEditPopUp: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -92,38 +124,10 @@ describe('ContractorActionsTemplateComponent', () => {
 
   describe('onAssignClick', () => {
     it(`should open assign popup`, () => {
-      const data = {
-        branch: 'Branch Name',
-        address: 'Address',
-        contractorName: 'Trade Service Contract',
-        user: 'Peter Smith',
-        companyAddress: 'Rancho Bernard',
-        status: 'Rejected',
-        statusDate: '2012-04-30T02:15:12.356Z',
-        priceColumn: 'Test YE',
-        requestedDate: '2012-04-30T02:15:12.356Z',
-        companyCode: 5535,
-        accountNumber: 83473873334,
-        contractorEmail: 'hwagnertsc@mail.com',
-        contractorPhone: '9843843344',
-        phone: '(608) 698-9077',
-        companyName: 'Trade Service',
-        contactPerson: 'Hunter Wagner',
-        supplierCompanyName: 'Innominds Distributor 1',
-        users: [
-          {
-            userName: 'User Name 1',
-            notificationFlag: true,
-            attachmentFlag: true,
-            id: 1,
-            imageSrc: '/assets/images/profile.svg',
-          },
-        ],
-      };
       const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
       const component = fixture.componentInstance;
 
-      component.onAssignClick(data);
+      component.onAssignClick(mockData);
     });
   });
 
@@ -132,7 +136,16 @@ describe('ContractorActionsTemplateComponent', () => {
       const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
       const component = fixture.componentInstance;
 
-      component.onUploadClick();
+      component.onUploadClick(mockData);
+    });
+  });
+
+  describe('onEditClick', () => {
+    it(`should open edit popup`, () => {
+      const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      component.onEditClick(mockData);
     });
   });
 

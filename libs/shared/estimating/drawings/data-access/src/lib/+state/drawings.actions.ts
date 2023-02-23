@@ -116,6 +116,9 @@ export enum DrawingsActionTypes {
   GetDrawingsWithAnnotationsSuccess = '[Drawings] Get Drawings With Annotations Success',
   GetDrawingsWithAnnotationsError = '[Drawings] Get Drawings With Annotations Error',
 
+  SetDrawingHasAnnotations = '[Drawings] Set Drawing Has Annotations',
+  SetDrawingHasNoAnnotations = '[Drawings] Set Drawing Has No Annotations',
+
   DownloadDrawings = '[Drawings] Download Drawings',
   DownloadDrawingsSuccess = '[Drawings] Download Drawings Success',
   DownloadDrawingsError = '[Drawings] Download Drawings Error',
@@ -134,6 +137,10 @@ export enum DrawingsActionTypes {
   GetDrawingOverlays = '[Drawings] Get Drawing Overlays',
   GetDrawingOverlaysSuccess = '[Drawings] Get Drawing Overlays Success',
   GetDrawingOverlaysError = '[Drawings] Get Drawing Overlays Error',
+
+  DeleteDrawingOverlay = '[Drawings] Delete Drawing Overlay',
+  DeleteDrawingOverlaySuccess = '[Drawings] Delete Drawing Overlay Success',
+  DeleteDrawingOverlayError = '[Drawings] Delete Drawing Overlay Error',
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -202,7 +209,17 @@ export class GetDrawingsWithAnnotations implements Action {
 }
 export class GetDrawingsWithAnnotationsSuccess implements Action {
   readonly type = DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess;
-  constructor(public payload: string[]) {}
+  constructor(public drawingIds: string[]) {}
+}
+
+export class SetDrawingHasAnnotations implements Action {
+  readonly type = DrawingsActionTypes.SetDrawingHasAnnotations;
+  constructor(public drawingId: string) {}
+}
+
+export class SetDrawingHasNoAnnotations implements Action {
+  readonly type = DrawingsActionTypes.SetDrawingHasNoAnnotations;
+  constructor(public drawingId: string) {}
 }
 
 export class GetDrawingsWithAnnotationsError implements Action {
@@ -609,6 +626,20 @@ export class GetDrawingOverlaysError implements Action {
   constructor(public error) {}
 }
 
+export class DeleteDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingOverlay;
+  constructor(public drawingOverlayId: string) {}
+}
+export class DeleteDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingOverlaySuccess;
+  constructor(public drawingOverlayId: string) {}
+}
+
+export class DeleteDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingOverlayError;
+  constructor(public error) {}
+}
+
 export type DrawingsAction =
   | EffectsInit
   | LoadDrawings
@@ -670,6 +701,8 @@ export type DrawingsAction =
   | GetDrawingsWithAnnotations
   | GetDrawingsWithAnnotationsSuccess
   | GetDrawingsWithAnnotationsError
+  | SetDrawingHasAnnotations
+  | SetDrawingHasNoAnnotations
   | QueryUploadedDrawings
   | QueryUploadedDrawingsError
   | QueryUploadedDrawingsSuccess
@@ -704,7 +737,10 @@ export type DrawingsAction =
   | SaveDrawingOverlayError
   | GetDrawingOverlays
   | GetDrawingOverlaysSuccess
-  | GetDrawingOverlaysError;
+  | GetDrawingOverlaysError
+  | DeleteDrawingOverlay
+  | DeleteDrawingOverlaySuccess
+  | DeleteDrawingOverlayError
 
 export const fromDrawingsActions = {
   LoadDrawings,

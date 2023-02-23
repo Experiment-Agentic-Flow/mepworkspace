@@ -22,6 +22,10 @@ export interface AssembliesState {
   isSpinnerVisible: boolean;
   isAssemblyMoved: boolean;
   isCreatorInitialized: boolean;
+  isRootFoldersLoaded: boolean;
+  expandedFoldersKeys: string[];
+  assemblies: Assembly[];
+  assembliesLoaded: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -39,6 +43,10 @@ export const initialState: AssembliesState = {
   isSpinnerVisible: false,
   isAssemblyMoved: false,
   isCreatorInitialized: false,
+  isRootFoldersLoaded: false,
+  expandedFoldersKeys: [],
+  assemblies: [],
+  assembliesLoaded: false,
 };
 
 function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
@@ -59,15 +67,35 @@ function updateFolderPathChildren(movedFolder: AssemblyFolder, folders: Assembly
   });
 }
 
+function updateExpandedFoldersKeys(folderId: string, folders: AssemblyFolder[], oldExpandedFoldersKeys: string[]) {
+  const childrenFolders = getChildren(folderId, folders);
+
+  childrenFolders.forEach((childFolder) => {
+    let updatedChildFolder = { ...childFolder };
+    let index = oldExpandedFoldersKeys.findIndex((item) => item === childFolder.id);
+    if (index > -1) {
+      oldExpandedFoldersKeys.splice(index, 1);
+    }
+    return updateExpandedFoldersKeys(updatedChildFolder.id, folders, oldExpandedFoldersKeys);
+  });
+}
+
 const assembliesReducer = createReducer(
   initialState,
   on(AssembliesActions.createFolderStructureSuccess, (state, action) => {
     return {
       ...state,
+      isRootFoldersLoaded: true,
       folders: action.folders,
     };
   }),
-
+  on(AssembliesActions.getRootFoldersSuccess, (state, action) => {
+    return {
+      ...state,
+      isRootFoldersLoaded: true,
+      folders: action.folders,
+    };
+  }),
   on(AssembliesActions.loadFoldersSuccess, (state, action) => {
     //Take latest folders information from the service
     //Concat new data to existing state data
@@ -278,7 +306,40 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.clearInMemoryDatabase, (state) => ({
     ...state,
     isCreatorInitialized: false,
-  }))
+  })),
+
+  on(AssembliesActions.addExpandedFolderKey, (state, action) => {
+    return {
+      ...state,
+      expandedFoldersKeys: [action.folderKey, ...state.expandedFoldersKeys],
+    };
+  }),
+
+  on(AssembliesActions.removeExpandedFolderKey, (state, action) => {
+    const index = state.expandedFoldersKeys.findIndex((key) => key === action.folderKey);
+    const oldExpandedFoldersKeys = [...state.expandedFoldersKeys];
+    oldExpandedFoldersKeys.splice(index, 1);
+    updateExpandedFoldersKeys(action.folderKey, state.folders, oldExpandedFoldersKeys);
+
+    return {
+      ...state,
+      expandedFoldersKeys: oldExpandedFoldersKeys,
+    };
+  }),
+  on(AssembliesActions.loadAssemblies, (state, action) => ({
+    ...state,
+    assembliesLoaded: false,
+  })),
+  on(AssembliesActions.loadAssembliesSuccess, (state, action) => ({
+    ...state,
+    assemblies: action.assemblies,
+    assembliesLoaded: true,
+  })),
+  on(AssembliesActions.loadAssembliesFailure, (state, action) => ({
+    ...state,
+    assemblies: [],
+    error: action.error,
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

@@ -21,6 +21,7 @@ export class FabricExtensionsStickyNote {
         options.fill = options.stroke;
 
         options.padding = 5;
+        options.cursorColor = 'black';
 
         return this.callSuper('initialize', options.text, options);
       },

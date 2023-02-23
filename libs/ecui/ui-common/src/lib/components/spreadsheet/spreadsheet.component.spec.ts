@@ -446,6 +446,19 @@ describe(SpreadsheetComponent.name, () => {
       })
     })
 
+    it("ArrowRight/Left", () => {
+      setupViewColumns();
+      setupRows(3);
+
+      const row = component.flexGrid.rows[0] as ViewRow;
+      [1, 4].forEach(col => {
+        component.viewState.setSelectionToCell(0, col);
+        component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[col]});
+        [KeyboardEventKey.ArrowRight, KeyboardEventKey.ArrowLeft]
+        .forEach(key => expect(component.onKeyDownGrid(createKeyboardEvent(key))).toBeUndefined());
+      })
+    })
+
     it('Escape/Delete/Tab/Enter', () => {
       setupViewColumns();
       setupRows(3);

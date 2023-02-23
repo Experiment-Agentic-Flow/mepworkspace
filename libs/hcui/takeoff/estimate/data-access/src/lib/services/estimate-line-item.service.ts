@@ -305,7 +305,7 @@ export class EstimateLineItemService {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
       itemDescription: contentItem.itemDescription,
-      catalog: contentItem.catalog,
+      catalog: contentItem.catalog as Catalog,
       discountMultiplier: 1,
       drawingId: drawingId,
       drawingName: drawingName,

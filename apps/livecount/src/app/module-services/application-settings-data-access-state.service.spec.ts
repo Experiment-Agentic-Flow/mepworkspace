@@ -50,18 +50,6 @@ describe('ApplicationSettingsDataAccessStateService', () => {
     expect(subject.customerName$).toBeObservable(cold('a', { a: 'test' }));
   });
 
-  describe('improveIndustrySelectionEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_ImproveIndustrySelection: value } });
-        const subject = TestBed.inject(ApplicationSettingsDataAccessStateService);
-
-        expect(subject.improveIndustrySelectionEnabled$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('hvacIndustryEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

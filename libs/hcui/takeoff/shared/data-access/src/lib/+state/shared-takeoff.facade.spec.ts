@@ -14,6 +14,7 @@ describe('SharedTakeoffFacade', () => {
     activeTakeoff: undefined,
     isTakeoffQuantityReadOnly: false,
     isTakeoffPanelOpen: false,
+    isLoaded: false,
   };
 
   beforeEach(() => {
@@ -28,17 +29,16 @@ describe('SharedTakeoffFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  it('takeoffContentSelected() should dispatch start takeoff action', () => {
+  it('takeoffContentSelected() should dispatch takeoff content selected action', () => {
     const storeMock = TestBed.inject(MockStore);
     const dispatchSpy = spyOn(storeMock, 'dispatch');
 
     const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.takeoffContentSelected(Catalog.Topaz, '', '');
+    sharedTakeoffFacade.takeoffContentSelected(Catalog.Topaz, '');
 
     expect(dispatchSpy).toHaveBeenCalledWith(
       TakeoffActions.contentSelected({
         catalog: Catalog.Topaz,
-        description: '',
         itemId: '',
       })
     );
@@ -62,7 +62,7 @@ describe('SharedTakeoffFacade', () => {
       expect(emits[0]).toEqual(activeTakeoff);
     });
 
-    it('should not emit when there is no currently active takeoff', () => {
+    it('should emit when there is no currently active takeoff', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, null);
 
@@ -70,12 +70,12 @@ describe('SharedTakeoffFacade', () => {
       const emits = [];
       subject.activeTakeoff$.subscribe((takeoff) => emits.push(takeoff));
 
-      expect(emits.length).toEqual(0);
+      expect(emits[0]).toEqual(null);
     });
   });
 
   describe('takeoffStarted$', () => {
-    it('should emit when takeoff is started', () => {
+    it('should emit when takeoff details have been loaded', () => {
       const activeTakeoff = <any>{ count: 1, length: 2 };
 
       const storeMock = TestBed.inject(MockStore);
@@ -86,13 +86,33 @@ describe('SharedTakeoffFacade', () => {
       subject.takeoffStarted$.subscribe((success) => emits.push(success));
 
       actions$.next(
-        TakeoffActions.contentSelected(<any>{
+        TakeoffActions.takeoffDetailsLoaded(<any>{
           catalog: Catalog.AssemblyLibrary,
-          description: 'New takeoff',
+          itemId: '',
         })
       );
 
       expect(emits[0]).toEqual(activeTakeoff);
+    });
+  });
+
+  describe('isTakeoffLoaded$', () => {
+    it('should emit whether or not an active takeoff has been loaded', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(TakeoffSelectors.getIsTakeoffLoaded, true);
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      const emits = [];
+
+      subject.isTakeoffLoaded$.subscribe((success) => emits.push(success));
+
+      actions$.next(
+        TakeoffActions.takeoffDetailsLoaded(<any>{
+          catalog: Catalog.AssemblyLibrary,
+          itemId: '',
+        })
+      );
+
+      expect(emits[0]).toEqual(true);
     });
   });
 

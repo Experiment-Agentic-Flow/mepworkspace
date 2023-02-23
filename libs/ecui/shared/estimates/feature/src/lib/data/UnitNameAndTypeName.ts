@@ -1,5 +1,5 @@
 /*
-import { UnitTypeDto, UnitDto } from '@twineworkspace/twineui/units/data-access';
+import { UnitTypeDto, UnitDto } from '@twineworkspace/ecui/shared/units/data-access';
 
 export class UnitNameAndTypeName {
     constructor(

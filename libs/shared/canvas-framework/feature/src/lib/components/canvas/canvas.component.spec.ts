@@ -241,7 +241,7 @@ describe('CanvasComponent', () => {
     });
 
     it('should handle activeDrawing changes', () => {
-      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+      (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
 
@@ -251,6 +251,15 @@ describe('CanvasComponent', () => {
 
       fixture.detectChanges();
       expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, false);
+    });
+
+    it('should not load drawings if viewport was not set', () => {
+      component.ngOnChanges({
+        activeDrawing: new SimpleChange(null, component.activeDrawing, true),
+      });
+
+      fixture.detectChanges();
+      expect(canvasManager.loadDrawing).not.toHaveBeenCalledWith(component.activeDrawing, false);
     });
 
     describe('activeAnnotations', () => {

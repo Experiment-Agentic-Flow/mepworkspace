@@ -45,6 +45,7 @@
   flex-direction: column;
   align-items: center;
   padding-bottom: 15px;
+  width: inherit;
 
   .user-photo {
     font-size: 54px;
@@ -55,10 +56,14 @@
   .user-details {
     padding-top: 5px;
     text-align: center;
+    width: inherit;
 
     .user-name {
       font-size: $font-size-16;
       font-weight: $font-weight-semi-bold;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 10px;
     }
 
     .company-name {
