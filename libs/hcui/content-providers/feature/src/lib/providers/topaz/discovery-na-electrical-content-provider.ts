@@ -8,7 +8,6 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider, TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { map } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })

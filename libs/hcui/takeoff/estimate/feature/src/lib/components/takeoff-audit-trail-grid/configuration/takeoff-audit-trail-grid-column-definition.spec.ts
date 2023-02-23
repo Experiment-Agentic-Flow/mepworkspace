@@ -3,10 +3,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import {
-  DiscountMultiplierCellTemplateComponent,
-  SourceCellTemplateComponent,
-} from '@hcworkspace/takeoff/estimate/ui';
+import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,
@@ -16,6 +13,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
+import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 
@@ -276,7 +274,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(result).toEqual([['Catalog', '=', 'Custom'], 'and', ['IsAssembly', '=', true]]);
     });
 
-    it('should apply catalog with same as selected value when not equal to Custom Assembly or Custom Items', () => {
+    it('should apply with Catalog=Luckins or Catalog=TopazComponent on Luckins Items filtering', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.catalogFilterExpression(Catalog.Luckins);
+
+      expect(result).toEqual([['Catalog', '=', 'Luckins'], 'or', ['Catalog', '=', 'TopazComponent']]);
+    });
+
+    it('should apply catalog with same as selected value when not equal to Custom Assembly, Custom Items or Luckins', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.catalogFilterExpression(Catalog.Assemblies);
 
