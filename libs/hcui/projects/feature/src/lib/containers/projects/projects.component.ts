@@ -99,7 +99,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultLinkToolbarItem,
-        text: this.translocoService.translate('projects.estimatesWithoutProject'),
+        text: this.translocoService.translate('hcuiProjects.estimatesWithoutProject'),
         id: 'estimatesWithoutProjectsLink',
         url: '/noproject/estimates',
         location: 'after',
