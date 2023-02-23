@@ -24,7 +24,7 @@ export interface AssembliesState {
   isCreatorInitialized: boolean;
   isRootFoldersLoaded: boolean;
   assemblies: Assembly[];
-  assembliesLoaded: boolean;  
+  assembliesLoaded: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -258,11 +258,23 @@ const assembliesReducer = createReducer(
       assemblyItems: action.assemblyItems,
     };
   }),
-  on(AssembliesActions.saveAssemblySuccess, (state, action) => ({
-    ...state,
-    selectedAssembly: action.assembly,
-    isSpinnerVisible: false,
-  })),
+  on(AssembliesActions.saveAssemblySuccess, (state, action) => {
+    let oldAssemblies = [...state.assemblies];
+    const index = state.assemblies.findIndex((assembly) => assembly.id === action.assembly.id);
+    
+    if (index > -1) {
+      oldAssemblies.splice(index, 1);
+    }
+    
+    oldAssemblies = [action.assembly, ...oldAssemblies];
+    
+    return {
+      ...state,
+      selectedAssembly: action.assembly,
+      assemblies: oldAssemblies,
+      isSpinnerVisible: false,
+    };
+  }),
   on(AssembliesActions.saveAssembly, (state, action) => ({
     ...state,
     isSpinnerVisible: true,
@@ -305,7 +317,7 @@ const assembliesReducer = createReducer(
     ...state,
     assemblies: [],
     error: action.error,
-  })),
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {
