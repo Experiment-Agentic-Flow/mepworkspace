@@ -6,7 +6,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Observable } from 'rxjs';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 export abstract class StateService {
   abstract activeDrawingScale$: Observable<Scale>;
@@ -23,7 +22,6 @@ export abstract class StateService {
   abstract enableDetachedWindows$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract featureAnnotationProperties$: Observable<boolean>;
-  abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract loadAllScales();
@@ -35,10 +33,10 @@ export abstract class StateService {
   abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
   abstract selectedSearchId$: Observable<string>;
   abstract selectedSubJob$: Observable<SubJob>;
+  abstract setDrawingsListFilterText(filteredText: string);
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract setSelectedSearchId(searchId: string);
   abstract updateCounts(drawingUrl: string, counts: Count[]);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
-  abstract setDrawingsListFilterText(filteredText: string);
 }

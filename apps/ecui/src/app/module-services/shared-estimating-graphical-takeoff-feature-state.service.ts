@@ -42,7 +42,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AnnotationProperties || environment.features.annotationProperties)
   );
-  featureFlagData$ = this.licenseFacade.featureFlagData$;
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   loadAllScales = () => this.drawingsFacade.loadAllScales();

@@ -419,4 +419,16 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       done();
     });
   });
+
+  describe('setDrawingsListFilterText', () => {
+    it('should call setDrawingsListFilterText from DrawingsFacade', () => {
+      const searchText = 'searchText';
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.setDrawingsListFilterText(searchText);
+
+      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledOnceWith(searchText);
+    });
+  });
 });
