@@ -12,6 +12,7 @@ describe('Discovery Item Mapper', () => {
       product: {
         class: 'class-1',
         description: 'description-1',
+        name: 'name-1',
         manufacturerName: 'manufacturer-name-1',
       },
       attributes: {
@@ -42,7 +43,7 @@ describe('Discovery Item Mapper', () => {
       jasmine.objectContaining({
         catalogNumber: 'catalog-number-1',
         id: 'component-id-1',
-        itemDescription: 'description-1',
+        itemDescription: 'name-1',
         itemType: 'class-1',
         laborHours: 100,
         laborQuantity: 10,
@@ -65,6 +66,7 @@ describe('Discovery Item Mapper', () => {
       product: {
         class: 'class-1',
         description: 'description-1',
+        name: 'name-1',
         manufacturerName: 'manufacturer-name-1',
       },
       attributes: {
@@ -77,7 +79,7 @@ describe('Discovery Item Mapper', () => {
       jasmine.objectContaining({
         catalogNumber: 'catalog-number-1',
         id: 'component-id-1',
-        itemDescription: 'description-1',
+        itemDescription: 'name-1',
         itemType: 'class-1',
         laborHours: undefined,
         laborQuantity: undefined,
@@ -111,6 +113,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -141,7 +144,7 @@ describe('Discovery Item Mapper', () => {
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
-          itemDescription: 'description-1',
+          itemDescription: 'name-1',
           itemType: 'class-1',
           laborHours: 100,
           laborQuantity: 10,
@@ -204,6 +207,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -232,7 +236,7 @@ describe('Discovery Item Mapper', () => {
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
-          itemDescription: 'description-1',
+          itemDescription: 'name-1',
           itemType: 'class-1',
           laborHours: 100,
           laborQuantity: 10,
@@ -255,6 +259,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -285,7 +290,7 @@ describe('Discovery Item Mapper', () => {
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
-          itemDescription: 'description-1',
+          itemDescription: 'name-1',
           itemType: 'class-1',
           laborHours: 1000,
           laborQuantity: 10,
@@ -308,6 +313,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -338,7 +344,7 @@ describe('Discovery Item Mapper', () => {
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
-          itemDescription: 'description-1',
+          itemDescription: 'name-1',
           itemType: 'class-1',
           laborHours: 1000,
           laborQuantity: 1,
@@ -361,6 +367,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -383,7 +390,7 @@ describe('Discovery Item Mapper', () => {
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
-          itemDescription: 'description-1',
+          itemDescription: 'name-1',
           itemType: 'class-1',
           laborHours: undefined,
           laborQuantity: 100,
@@ -406,6 +413,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -427,7 +435,7 @@ describe('Discovery Item Mapper', () => {
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
-          itemDescription: 'description-1',
+          itemDescription: 'name-1',
           itemType: 'class-1',
           laborHours: 100,
           laborQuantity: 10,
@@ -453,6 +461,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
@@ -484,6 +493,7 @@ describe('Discovery Item Mapper', () => {
         product: {
           class: 'class-1',
           description: 'description-1',
+          name: 'name-1',
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {

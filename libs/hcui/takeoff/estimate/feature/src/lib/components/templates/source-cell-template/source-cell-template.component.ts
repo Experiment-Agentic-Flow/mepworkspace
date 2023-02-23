@@ -2,6 +2,8 @@ import { Component, Input } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { StateService } from '../../../application-services/state.service';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   template: `
@@ -19,8 +21,20 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
+  private contentViewType: ContentViewType;
+
+  constructor(private stateService: StateService) {
+    super();
+    this.stateService.contentViewType$.subscribe((contentViewType) => (this.contentViewType = contentViewType));
+  }
 
   getCatalog(lineItem: EstimateLineItem) {
-    return lineItem.isAssembly && lineItem.catalog === Catalog.Custom ? 'CustomAssembly' : lineItem.catalog;
+    if (lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
+      return Catalog.CustomAssembly;
+    } else if (lineItem.catalog === Catalog.TopazComponent && this.contentViewType === ContentViewType.UK) {
+      return Catalog.Luckins;
+    } else {
+      return lineItem.catalog;
+    }
   }
 }
