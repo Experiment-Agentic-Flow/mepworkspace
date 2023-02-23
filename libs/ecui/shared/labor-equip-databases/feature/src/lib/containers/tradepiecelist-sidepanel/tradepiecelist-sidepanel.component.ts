@@ -44,6 +44,7 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
     @Input() includeAllCheck: boolean = true;
     @Input() includeSearchFilter: boolean = false; // TODO: this needs to be implemented
     @Input() allChecked: boolean = false;
+    @Input() isRateTable = false;
     @Output() checkBoxChanged = new EventEmitter<TradePieceListCheckBoxChange>();
     @Output() searchTextChanged = new EventEmitter<string>();
 

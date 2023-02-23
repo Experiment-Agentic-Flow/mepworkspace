@@ -61,6 +61,7 @@ import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
 import { DrawingViewerStore } from './containers/drawing-viewer/store/drawing-viewer.component.store';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 
 @NgModule({
   imports: [
@@ -93,6 +94,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedUserInterfaceMepInfographicModule,
     AngularSvgIconModule,
     SharedLegacyUiModule,
+    SharedUserInterfaceToggleButtonModule
   ],
   declarations: [
     CanvasAlertComponent,

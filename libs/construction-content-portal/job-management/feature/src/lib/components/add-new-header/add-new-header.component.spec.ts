@@ -17,6 +17,7 @@ describe('AddNewHeaderComponent', () => {
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleAddNewHeader: () => {},
+      handleAddNewPropertyDialog: () => {}
     });
 
     TestBed.configureTestingModule({

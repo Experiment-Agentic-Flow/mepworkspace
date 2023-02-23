@@ -17,13 +17,13 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
 import {
   SliderPanelComponent,
   SliderPanelTestDoubleComponent
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
