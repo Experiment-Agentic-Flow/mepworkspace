@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 import * as JobManagementSelectors from './job-management.selectors';
-import { ImportedFileHeader, JobConfigDialog } from '@hcworkspace/construction-content-portal/job-management/model'
+import { ImportedFileHeader, JobConfigDialog, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model'
 
 @Injectable()
 export class JobManagementFacade {
@@ -29,5 +29,5 @@ export class JobManagementFacade {
   handleJobConfigDialog = (JobConfigDialog : JobConfigDialog) => this.store.dispatch(JobManagementActions.handleJobConfigDialog({JobConfigDialog}));
   handleAddNewHeaderDialog = (flag : boolean) => this.store.dispatch(JobManagementActions.handleAddNewHeaderDialog({flag}));
   handleAddNewHeader = (AddNewHeader: ImportedFileHeader) => this.store.dispatch(JobManagementActions.addNewHeader({AddNewHeader}));
-  handleAddNewPropertyDialog = (flag : boolean) => this.store.dispatch(JobManagementActions.handleAddNewPropertyDialog({flag}));
+  handleAddNewPropertyDialog = (NewPropertyDialog : NewPropertyDialog) => this.store.dispatch(JobManagementActions.handleAddNewPropertyDialog({NewPropertyDialog}));
 }
