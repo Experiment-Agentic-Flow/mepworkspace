@@ -71,6 +71,7 @@ namespace liveCount_e2e.Helper
 
     public void DeleteAllJobs()
     {
+      _waitHelper.PowerNap("medium");
       var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
 
       if (firstJobDisplayed == true)
