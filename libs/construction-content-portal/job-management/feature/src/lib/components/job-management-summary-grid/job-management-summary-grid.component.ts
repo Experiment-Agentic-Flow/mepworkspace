@@ -20,6 +20,7 @@ export class JobManagementSummaryGridComponent implements OnInit {
   public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
   public isAddNewHeaderDialogVisible$: Observable<boolean>;
   public isAddNewPropertyDialogVisible$: Observable<boolean>;
+  public isToastVisibleFlag = false;
 
   constructor( private jobManagamentFacade: JobManagementFacade) {}
 
@@ -72,5 +73,10 @@ export class JobManagementSummaryGridComponent implements OnInit {
 
   public onAddNewPropertyDialogClose() {
     this.jobManagamentFacade.handleAddNewPropertyDialog(false);
+  }
+
+  // Using static toaster until API's are ready
+  public isToastVisible(eve: boolean) {
+    this.isToastVisibleFlag = eve;
   }
 }
