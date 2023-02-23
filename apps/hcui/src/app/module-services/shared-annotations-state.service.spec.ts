@@ -36,7 +36,6 @@ describe('SharedAnnotationStateService', () => {
     selectedEstimateId$: of('id'),
     selectedEstimateMeasurementSystem$: of(),
     isMetric$: of(),
-    selectedSubJob$: of(),
     selectedEstimate$: of(),
   };
 
@@ -361,17 +360,6 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AnnotationProperties: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.featureAnnotationProperties$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableDetachedWindows$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -747,19 +735,6 @@ describe('SharedAnnotationStateService', () => {
     subject.checkDrawingNameExistance('drawingId', 'drawing1');
 
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
-  });
-
-  describe('setDrawingsListFilterText', () => {
-    it('should call setDrawingsListFilterText from DrawingsFacade', () => {
-      const searchText = 'searchText';
-      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
-      const spy = spyOn(drawingsFacadeStub, 'setDrawingsListFilterText');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.setDrawingsListFilterText(searchText);
-
-      expect(spy).toHaveBeenCalledOnceWith(searchText);
-    });
   });
 
   it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {

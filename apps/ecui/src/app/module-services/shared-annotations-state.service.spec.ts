@@ -35,7 +35,6 @@ describe('SharedAnnotationStateService', () => {
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id'),
     isMetric$: of(),
-    selectedSubJob$: of(),
   };
 
   const drawingFacadeStub = {

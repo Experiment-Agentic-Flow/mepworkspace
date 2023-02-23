@@ -11,7 +11,7 @@ import { MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
-import { DrawingViewerStore } from '../../containers/drawing-viewer/store/drawing-viewer.component.store';
+import { DetachedGraphicalTakeoffStore } from '../../../containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 
 import { DrawingsListPanelComponent } from './drawings-list-panel.component';
 
@@ -19,7 +19,7 @@ describe('DrawingsListPanelComponent', () => {
   let component: DrawingsListPanelComponent;
   let fixture: ComponentFixture<DrawingsListPanelComponent>;
 
-  let drawingViewerStore: DrawingViewerStore;
+  let detachedGraphicalTakeOffStore: DetachedGraphicalTakeoffStore;
   let stateService: StateService;
   let router: Router;
   let allDrawings: Drawing[];
@@ -58,14 +58,13 @@ describe('DrawingsListPanelComponent', () => {
       } as Drawing,
     ];
 
-    drawingViewerStore = MockService(DrawingViewerStore, {
+    detachedGraphicalTakeOffStore = MockService(DetachedGraphicalTakeoffStore, {
       selectedDrawingId$: EMPTY,
       selectedDrawing$: EMPTY,
       updateSelectedDrawing: jasmine.createSpy('componentStore.updateSelectedDrawing'),
     });
 
     stateService = MockService(StateService, {
-      featureFlagData$: of({} as FeatureToggleData),
       enableDetachedWindowSelect$: of(true),
       drawingsListFilterText$: of(''),
       selectDrawing: () => {},
@@ -88,7 +87,7 @@ describe('DrawingsListPanelComponent', () => {
       declarations: [DrawingsListPanelComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: DrawingViewerStore, useValue: drawingViewerStore },
+        { provide: DetachedGraphicalTakeoffStore, useValue: detachedGraphicalTakeOffStore },
         { provide: StateService, useValue: stateService },
         { provide: Router, useValue: router },
       ],
@@ -202,7 +201,7 @@ describe('DrawingsListPanelComponent', () => {
 
       component.setActiveDrawing('drawing-Id');
 
-      expect(drawingViewerStore.updateSelectedDrawing).not.toHaveBeenCalled();
+      expect(detachedGraphicalTakeOffStore.updateSelectedDrawing).not.toHaveBeenCalled();
       expect(stateService.selectDrawing).not.toHaveBeenCalled();
     });
 
@@ -216,7 +215,7 @@ describe('DrawingsListPanelComponent', () => {
       const drawingId = 'drawing-Id';
       component.setActiveDrawing(drawingId);
 
-      expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith(drawingId);
+      expect(detachedGraphicalTakeOffStore.updateSelectedDrawing).toHaveBeenCalledWith(drawingId);
       expect(stateService.selectDrawing).not.toHaveBeenCalled();
     });
 
@@ -228,7 +227,7 @@ describe('DrawingsListPanelComponent', () => {
       component.setActiveDrawing('drawing-Id');
 
       expect(stateService.selectDrawing).toHaveBeenCalledOnceWith('drawing-Id');
-      expect(drawingViewerStore.updateSelectedDrawing).not.toHaveBeenCalled();
+      expect(detachedGraphicalTakeOffStore.updateSelectedDrawing).not.toHaveBeenCalled();
     });
   });
 });
