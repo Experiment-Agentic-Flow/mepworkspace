@@ -1,26 +1,26 @@
 <div *transloco="let t; read: translationBaseSelector">
   <ul class="nav nav-tabs" >
     <li class="nav-item">
-      <a 
-        class="nav-link active" 
-        id="exampleFirstTab" 
+      <a
+        class="nav-link active"
+        id="exampleFirstTab"
         href="#exampleFirst"
-        data-toggle="tab" 
-        role="tab" 
-        aria-controls="exampleFirst" 
+        data-toggle="tab"
+        role="tab"
+        aria-controls="exampleFirst"
         aria-selected="true"
         >
         {{ t('jobConfiguration') }}
       </a>
     </li>
     <li class="nav-item">
-      <a #preview
-        [ngClass]="tabDisabled ? 'nav-link' : 'nav-link disabled'" 
-        id="exampleSecondTab" 
-        href="#exampleSecond" 
-        data-toggle="tab" 
+      <a
+        [ngClass]="tabDisabled ? 'nav-link' : 'nav-link disabled'"
+        id="exampleSecondTab"
+        href="#exampleSecond"
+        data-toggle="tab"
         role="tab"
-        aria-controls="exampleSecond" 
+        aria-controls="exampleSecond"
         aria-selected="false"
       >
         {{ t('jobConfigurationPreview') }}
