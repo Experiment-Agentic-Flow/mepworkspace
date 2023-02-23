@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { IndustryType, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StylesOverviewGridColumnDefinition } from './styles-overview-grid-column-definition';
 
@@ -20,6 +20,16 @@ describe('StylesOverviewGridColumnDefinition', () => {
         propertyName: 'name',
         expected: {
           dataField: 'name',
+          alignment: 'left',
+          allowSorting: true,
+          cssClass: 'read-only-cell',
+          width: '10%',
+        },
+      },
+      {
+        propertyName: 'industries',
+        expected: {
+          dataField: 'industries',
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
@@ -86,6 +96,22 @@ describe('StylesOverviewGridColumnDefinition', () => {
 
         expect(definitions['linePattern'].calculateCellValue({ linePattern: linePattern })).toEqual(`${translation}`);
       });
+    });
+
+    it(`should set translated and joined with commas industries`, () => {
+      const definitions = TestBed.inject(StylesOverviewGridColumnDefinition);
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'translate')
+        .withArgs('stylesFeature.style.electrical')
+        .and.returnValue('Electrical')
+        .withArgs('stylesFeature.style.mechanical')
+        .and.returnValue('Mechanical');
+
+      const translatedJoinedIndustries = definitions['industries'].calculateCellValue({
+        industries: [IndustryType.Electrical, IndustryType.Mechanical],
+      });
+
+      expect(translatedJoinedIndustries).toEqual('Electrical, Mechanical');
     });
   });
 });

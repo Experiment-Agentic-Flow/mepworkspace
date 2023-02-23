@@ -2,11 +2,14 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Output, EventEmitter, Input } from '@angular/core';
-
-@Component({ selector: 'dx-tag-box', template: '' })
+import { Component, Input } from '@angular/core';
+import { DefaultValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+@Component({
+  selector: 'dx-tag-box',
+  template: '',
+  providers: [{ provide: NG_VALUE_ACCESSOR, useClass: DefaultValueAccessor, multi: true }],
+})
 export class DxTagBoxTestDoubleComponent {
-  //   @Output() onClosed = new EventEmitter<any>();
   @Input() dataSource;
   @Input() placeholder;
   @Input() searchEnabled;

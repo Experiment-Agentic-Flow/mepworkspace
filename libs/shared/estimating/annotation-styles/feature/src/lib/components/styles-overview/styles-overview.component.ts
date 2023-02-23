@@ -63,7 +63,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
       width: 240,
       placeholder: this.translocoService.translate('stylesFeature.stylesList.search'),
     };
-    this.gridOptions.columns = this.removeIndustriesGridColumn();
+    this.removeIndustriesGridColumn();
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
@@ -141,14 +141,13 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   }
 
   private removeIndustriesGridColumn() {
-    let columns = this.gridOptions.columns;
-    this.stateService.isIndustrySelectionEnabled$.subscribe((isIndustrySelectionEnabled) => {
-      if (!isIndustrySelectionEnabled) {
-        columns = this.gridOptions.columns.filter((column) => column.dataField !== 'industries');
-      }
-    });
-
-    return columns;
+    this.stateService.isIndustrySelectionEnabled$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((isIndustrySelectionEnabled) => {
+        if (!isIndustrySelectionEnabled) {
+          this.gridOptions.columns = this.gridOptions.columns.filter((column) => column.dataField !== 'industries');
+        }
+      });
   }
 
   ngOnDestroy() {

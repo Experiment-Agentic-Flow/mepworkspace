@@ -3,14 +3,20 @@
  */
 
 import { Component, Input } from '@angular/core';
+import { DefaultValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
-@Component({ selector: 'dx-select-box', template: '' })
+@Component({
+  selector: 'dx-select-box',
+  template: '',
+  providers: [{ provide: NG_VALUE_ACCESSOR, useClass: DefaultValueAccessor, multi: true }],
+})
 export class DxSelectBoxTestDoubleComponent {
   @Input() value;
   @Input() width;
   @Input() grouped;
   @Input() dataSource;
   @Input() items;
+  @Input() dropDownOptions;
   @Input() valueExpr;
   @Input() disabled;
   @Input() searchEnabled;
@@ -30,6 +36,6 @@ export class DxSelectBoxTestDoubleComponent {
     close() {},
     element() {
       return undefined;
-    }
+    },
   };
 }
