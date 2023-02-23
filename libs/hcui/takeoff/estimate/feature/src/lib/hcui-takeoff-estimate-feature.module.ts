@@ -52,9 +52,11 @@ import { TakeoffSelectedReplacementItemGridComponent } from './components/takeof
 import { CountLengthCellTemplateComponent } from './components/templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from './components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { ReplaceSizeCellTemplateComponent } from './components/templates/replace-size-cell-template/replace-size-cell-template.component';
+import { SourceCellTemplateComponent } from './components/templates/source-cell-template/source-cell-template.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -204,6 +206,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     HcuiSharedFeatureModule,
     SharedUserInterfaceMepDialogModule,
     DxSelectBoxModule,
+    SharedUserInterfaceToggleButtonModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -227,6 +230,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     CountLengthCellTemplateComponent,
     AssemblyLengthCountDetailsComponent,
     CountLengthEditCellTemplateComponent,
+    SourceCellTemplateComponent,
     AssembliesTakeoffComponent,
   ],
   providers: [

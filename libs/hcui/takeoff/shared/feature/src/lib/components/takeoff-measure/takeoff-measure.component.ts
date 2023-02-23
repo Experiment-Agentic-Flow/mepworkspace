@@ -17,6 +17,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
 
   @ViewChild('countInput') countInput: DxNumberBoxComponent;
   @ViewChild('lengthInput') lengthInput: DxNumberBoxComponent;
+  @Input() isValidationEnabled = false;
 
   private unsubscribe$ = new Subject();
   readonly formControlName = 'takeoffMeasure';

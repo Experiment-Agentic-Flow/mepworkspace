@@ -32,7 +32,7 @@
 
         <div class="actions">
           <div *ngIf="drawing.hasAnnotations">
-            <img src="assets/images/has_annotations.svg" />
+            <img src="assets/images/has_annotations.svg" title="{{ t('drawingHasAnnotations') }}" />
           </div>
 
           <div class="open-newTab" *ngIf="!detachedMode && drawing.isDigitalDrawing && enableDetachedWindows$ | async">
