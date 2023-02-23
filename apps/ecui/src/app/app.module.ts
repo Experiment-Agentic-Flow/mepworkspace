@@ -45,8 +45,6 @@ import { projectConfig } from './module-configs/project.config';
 import { unitConfig } from './module-configs/unit.config';
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 //import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.config';
-import { SharedFormulaEngineDataAccessModule } from '@hcworkspace/ecui/shared/formula-engine/data-access';
-import { SharedFormulaEngineFeatureModule } from '@hcworkspace/ecui/shared/formula-engine/feature';
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   SharedCostLibraryFeatureModule,
@@ -59,6 +57,8 @@ import {
   SharedEstimatesFeatureModule,
   StateService as EcuiSharedEstimatesStateServiceInterface,
 } from '@hcworkspace/ecui/shared/estimates/feature';
+import { SharedFormulaEngineDataAccessModule } from '@hcworkspace/ecui/shared/formula-engine/data-access';
+import { SharedFormulaEngineFeatureModule } from '@hcworkspace/ecui/shared/formula-engine/feature';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
@@ -207,7 +207,6 @@ import { SharedGraphicalTakeoffSettingsStateService } from './module-services/sh
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -319,7 +318,6 @@ const env = browserWindow['__environment'] || {};
     SharedAnnotationsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     SharedEstimatesDataAccessModule.forRoot(estimatesConfig),
-    SharedEstimatingGraphicalTakeoffDataAccessModule,
     // LicenseModule.forRoot(licenseConfig),
     SharedUnitsFeatureModule,
     SharedUnitsDataAccessModule.forRoot(unitConfig),

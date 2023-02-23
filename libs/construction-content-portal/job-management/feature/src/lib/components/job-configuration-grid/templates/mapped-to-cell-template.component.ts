@@ -1,4 +1,4 @@
-import { Component, HostListener } from '@angular/core';
+import { Component } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MappedToModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import mappedToMock from './../../../assets/json/mappedToHeaders.json'
@@ -25,7 +25,7 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
             (mousewheel)="mousewheel($event)"
             >
             <ng-template ng-footer-tmp>
-              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen()">
+              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen(cell.rowIndex)">
                 <i class="ticons ticons-add small-icon"></i>
                 <span>{{t('addNewHeaderMap')}}</span>
               </button>
@@ -49,8 +49,12 @@ export class MappedToCellTemplateComponent {
     event.stopPropagation();
   }
 
-  public onAddNewPropertyDialogOpen() {
-    this.jobManagamentFacade.handleAddNewPropertyDialog(true);
+  public onAddNewPropertyDialogOpen(idx: number) {
+    let newPropertyDialog = {
+      selectedIndex: idx,
+      flag: true
+    }
+    this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
     // Manually closing ng-select dropdown on button click inside dropdown
     this.closeDropdown = false;
     setTimeout(() => {
