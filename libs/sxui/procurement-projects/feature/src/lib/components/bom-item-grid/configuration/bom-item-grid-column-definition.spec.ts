@@ -187,33 +187,34 @@ describe('BomGridColumnDefinition', () => {
 
   describe('Calculate Display Value', () => {
     [
-      { supplierName: 'valid-supplier-name', expectedDisplayValue: 'valid-supplier-name' },
-      { supplierName: '', expectedDisplayValue: null },
-      { supplierName: ' ', expectedDisplayValue: null },
-      { supplierName: null, expectedDisplayValue: null },
-      { supplierName: undefined, expectedDisplayValue: null },
+      { supplierId: '9b30a0d8-ec4c-46c0-85e1-15c3d82b9397' , supplierName: 'valid-supplier-name', expectedDisplayValue: 'valid-supplier-name' },
+      { supplierId: '9b30a0d8-ec4c-46c0-85e1-15c3d82b9397' ,supplierName: '', expectedDisplayValue: null },
+      { supplierId: '9b30a0d8-ec4c-46c0-85e1-15c3d82b9397' ,supplierName: ' ', expectedDisplayValue: null },
+      { supplierId: '9b30a0d8-ec4c-46c0-85e1-15c3d82b9397' ,supplierName: null, expectedDisplayValue: null },
+      { supplierId: '9b30a0d8-ec4c-46c0-85e1-15c3d82b9397' ,supplierName: undefined, expectedDisplayValue: null },
+      { supplierId: null ,supplierName: "valid-name", expectedDisplayValue: null },
     ].forEach((testData) => {
       it('should calculate supplier column display value', () => {
         const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
 
-        expect(bomGridColumnDefinition.calculateSupplierNameValue({ supplierId: '1234', supplierName: testData.supplierName })).toEqual(
+        expect(bomGridColumnDefinition.calculateSupplierNameValue({ supplierId: testData.supplierId, supplierName: testData.supplierName })).toEqual(
           testData.expectedDisplayValue
         );
       });
+    });
+  });
 
-      it('should set the supplier display name to null if the supplierId is null', () => {
+  describe('Calculate Supplier Cell Value', () => {
+    [
+      { supplierId: '9b30a0d8-ec4c-46c0-85e1-15c3d82b9397' ,supplierName: "name", expectedDisplayValue: "name" },
+      { supplierId: null ,supplierName: "name", expectedDisplayValue: null },
+    ].forEach((testData) => {
+
+      it('should calculate supplier cell value', () => {
         const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
 
-        expect(bomGridColumnDefinition.calculateSupplierNameValue({ supplierId: null, supplierName: testData.supplierName })).toEqual(
-          null
-        );
-      });
-
-      it('should set the supplier name cell value to null if the supplierId is null', () => {
-        const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
-
-        expect(bomGridColumnDefinition.calculateSupplierNameCellValue({ supplierId: null, supplierName: testData.supplierName })).toEqual(
-          null
+        expect(bomGridColumnDefinition.calculateSupplierNameCellValue({ supplierId: testData.supplierId, supplierName: testData.supplierName })).toEqual(
+          testData.expectedDisplayValue
         );
       });
     });
