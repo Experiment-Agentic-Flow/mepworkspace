@@ -1,7 +1,7 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { Inject, Injectable, Type } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { Customer, Feature, License, LicenseV4Using, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { Customer, Feature, License, LicenseV4Using, TrimbleLicense, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, retry } from 'rxjs/operators';
 import { MepLicenseConfig } from '../config/mep-license.config';
@@ -33,10 +33,11 @@ export class LicenseService {
 
   checkoutLicense(license: License, isLicenseV4Enabled: boolean): Observable<TrimbleLicense> {
     const licenseUrl = (this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI) + '/license';
+    const licenseType = license.licenseType;
 
     return this.httpClient.post<TrimbleLicense>(licenseUrl, license).pipe(
-      map((license) => {
-        const newLicense = this.mapLicenseToTrimbleLicense(license);
+      map((licenseResponse) => {
+        const newLicense = this.mapLicenseToTrimbleLicense(licenseResponse, license.licenseType);
         return newLicense;
       })
     );
@@ -84,7 +85,7 @@ export class LicenseService {
     };
   }
 
-  mapLicenseToTrimbleLicense(license): TrimbleLicense {
+  mapLicenseToTrimbleLicense(license, licenseType): TrimbleLicense {
     return {
       id: license.id,
       productSku: license.sku ?? '',
@@ -93,6 +94,7 @@ export class LicenseService {
       uuid: license.Uuid,
       expires: license.mepLicenseExpiry,
       accountName: license.accountName,
+      licenseType: licenseType,
     };
   }
 

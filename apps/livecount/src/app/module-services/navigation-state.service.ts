@@ -10,6 +10,7 @@ import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
+import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -31,7 +32,8 @@ export class NavigationStateService implements StateService {
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private menuConfigFactory: MenuConfigFactory,
     private navigationFacade: NavigationFacade,
-    private estimateFacade: EstimatesFacade
+    private estimateFacade: EstimatesFacade,
+    private mepFeatureService: MepFeatureService
   ) {
     const featureFlagData$ = licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
@@ -45,9 +47,20 @@ export class NavigationStateService implements StateService {
       this.applicationSettingsFacade.applicationSettings$,
     ]).pipe(map(([featureLMP, companySettings]) => !(featureLMP && companySettings.region === 'UK')));
 
-    this.myTrimbleAccountURI$ = this.licenseFacade.featureLMP$.pipe(
+    this.myTrimbleAccountURI$ =
+     this.licenseFacade.isEmsV4$.pipe(
       map((featureLMP) => (featureLMP ? environment.lmpURI : environment.ampURI))
     );
+
+    this.myTrimbleAccountURI$ = combineLatest([
+      this.licenseFacade.isEmsV4$,
+      this.licenseFacade.license$,
+    ]).pipe(map(([isEmsV4, license]) => {
+      if (isEmsV4 && license.licenseType == '1') {//if (isEmsV4 && license.productSku == 'SOF-LCC-PRO-D') {
+        return environment.lmpURI;
+      }
+      return environment.ampURI;
+    }));
 
     this.menuOptions$ = combineLatest([
       this.navigationFacade.menuType$,
