@@ -190,11 +190,11 @@ namespace MEP.automation.core.Helpers
     }
 
     // TODO: implement alternative without IWebElement
-    public bool IsElementEnabled(IWebElement elementName, double maxWaitMs = Times.MINUTE)
+    public bool IsElementEnabled(By locator, double maxWaitMs = Times.MINUTE)
     {
       try
       {
-        _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
+        _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
         return true;
       }
       catch (Exception)
