@@ -1,16 +1,26 @@
-import { createAction, union } from '@ngrx/store';
+import { createAction, props } from '@ngrx/store';
 import { Shop } from '@hcworkspace/shared/hvac/specifications/model'; //TODO -remove when not used
 
-export const shopsError = createAction('[HvacSpecifications] Shops Error', (payload: { message: string; error: any }) => ({ payload }));
-export const shopSelectedSuccess = createAction('[HvacSpecifications] Shop Selected Success', (selectedShopId: string, shops: Shop[]) => ({ selectedShopId, shops }));
-export const createShop = createAction('[HvacSpecifications] Create Shop', (companyName: string) => ({ companyName }));
-export const initializeShops = createAction('[HvacSpecifications] Initialize Shops', (companyName: string) => ({ companyName }));
+export enum HvacSpecificationsActionTypes {
+  initializeShop = '[HvacSpecifications] Initialize Shop',
+  createShop = '[HvacSpecifications] Create Shop',
+  shopSelectedSuccess = '[HvacSpecifications] Shop Selected Success',
+  shopsError = '[HvacSpecifications] Shops Error',
+}
 
-const hvacSpecificationsActions = union({
-  initializeShops,
-  createShop,
-  shopSelectedSuccess,
-  shopsError, // TODO - improve behavior (e.g. we may want to handle errors differently for get/create)
-});
-
-export type HvacSpecificationsActionsUnion = typeof hvacSpecificationsActions;
+export const initializeShop = createAction(
+  HvacSpecificationsActionTypes.initializeShop,
+  props<{ companyName: string }>()
+);
+export const createShop = createAction(
+  HvacSpecificationsActionTypes.createShop,
+  props<{ companyName: string }>()
+);
+export const shopSelectedSuccess = createAction(
+  HvacSpecificationsActionTypes.shopSelectedSuccess,
+  props<{ selectedShopId: string; shops: Shop[] }>()
+);
+export const shopsError = createAction( // TODO - improve behavior (e.g. we may want to handle errors differently for get/create)
+HvacSpecificationsActionTypes.shopsError,
+  props<{ message: string; error: any }>()
+);

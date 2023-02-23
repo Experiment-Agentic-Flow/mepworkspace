@@ -11,7 +11,7 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',
   consumerKey: '4fcfde90-3d97-4ed6-8025-de3449236c45',
-  hvacShopURI: '',
+  hvacShopDataURI: '',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
