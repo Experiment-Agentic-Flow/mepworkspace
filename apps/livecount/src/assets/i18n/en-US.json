@@ -249,5 +249,8 @@
     "title": "Uh-oh. No license was found.",
     "message": "No LiveCount license associated with this email was found. Don’t let your time with LiveCount end! Contact your system administrator today to renew your license.",
     "logOut": "Log Out"
+  },
+  "calendar": {
+    "today": "Today"
   }
 }

@@ -136,7 +136,7 @@ describe('ContractorActionsTemplateComponent', () => {
       const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
       const component = fixture.componentInstance;
 
-      component.onUploadClick();
+      component.onUploadClick(mockData);
     });
   });
 

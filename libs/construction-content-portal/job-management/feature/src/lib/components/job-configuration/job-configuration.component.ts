@@ -51,4 +51,8 @@ export class JobConfigurationComponent implements OnInit {
     link.click();
     link.remove();
   }
+
+  public onAddNewHeaderDialogOpen() {
+    this.jobManagamentFacade.handleAddNewHeaderDialog(true);
+  }
 }

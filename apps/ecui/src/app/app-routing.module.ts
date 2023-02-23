@@ -6,7 +6,7 @@ import { estimatingRoutes } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 // For development experimentation.
 import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
-import { UnitComponent } from '@hcworkspace/ecui/shared/units/feature';
+import { UnitComponent, UnitsResolver } from '@hcworkspace/ecui/shared/units/feature';
 import { FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
 import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
@@ -115,7 +115,7 @@ const appRoutes: Routes = [
     path: ROUTE_PATHS.DRAWINGS,
     children: [...drawingRoutes],
     canActivate: [...authGuards],
-    resolve: [DrawingsResolver],
+    resolve: [DrawingsResolver, UnitsResolver],
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   {

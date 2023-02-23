@@ -31,7 +31,6 @@ export class OrderDetailsComponent implements OnInit {
   orderForm: FormGroup;
   order = <OrderViewModel>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
-  selectedProjectAddress: string;
   isOrderReadonly = false;
   isOrderDraft = false;
   enableERPValidation = false;
@@ -114,10 +113,6 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-      this.selectedProjectAddress = project.address?.text;
-    });
-
     this.setupOrderForm();
 
     this.orderContacts$ = this.ordersFacade.order$.pipe(
@@ -145,7 +140,7 @@ export class OrderDetailsComponent implements OnInit {
             contactEmails: this.order.contactEmails,
             requiredByDate: this.order.requiredByDate,
             shippingAddress: this.order.shippingAddress,
-            billingAddress: this.order.billingAddress ? this.order.billingAddress : this.selectedProjectAddress,
+            billingAddress: this.order.billingAddress,
             internalNotes: this.order.internalNotes,
             glCode: this.order.glCode,
             vendorCode: this.order.vendorCode,

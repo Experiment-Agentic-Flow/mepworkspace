@@ -13,7 +13,6 @@ import { CustomDialogComponent } from './components/custom-dialog/custom-dialog.
 import { DialogModule } from '@ngneat/dialog';
 import { UniqueItemNameDirective } from './components/directives/unique-item-name.directive';
 import { EmailInputComponent } from './components/email-input/email-input.component';
-import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
 
 @NgModule({
   imports: [
@@ -37,8 +36,6 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     CustomDialogComponent,
     UniqueItemNameDirective,
     EmailInputComponent,
-
-    ToggleButtonComponent,
   ],
   declarations: [
     SpinnerDirective,
@@ -48,8 +45,6 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     CustomDialogComponent,
     UniqueItemNameDirective,
     EmailInputComponent,
-
-    ToggleButtonComponent,
   ],
 })
 export class SharedLegacyUiModule {}

@@ -46,7 +46,6 @@ describe('OrderDetailsComponent', () => {
     });
 
     const stateServiceStub = MockService(StateService, {
-      selectedProject$: of({} as ProjectResponse),
       isSendToERPEnabled$: EMPTY,
       isDigitalOrdersEnabled$: EMPTY
     });
