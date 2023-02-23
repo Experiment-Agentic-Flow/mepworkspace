@@ -41,6 +41,7 @@ import {
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
   DrawingCompareSidePanelComponent,
+  DrawingViewToolbarComponent,
   LinkTakeoffComponent,
   QuantityPopupComponent,
   RenameDrawingComponent,
@@ -102,7 +103,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DrawingViewToolbarComponent } from '../../../../../../annotations/feature/src/lib/components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { CanvasCallbackHandler, DataHandlerOptions, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
