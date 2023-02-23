@@ -87,7 +87,6 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.instance.on('editingStart', this.onEditingStart);
     this.dataGrid.instance.on('optionChanged', this.onOptionChanged);
     this.dataGrid.instance.on('rowPrepared', this.onRowPrepared);
-    this.dataGrid.customizeExportData = this.customizeExportData;
 
     this.dataGrid.editing.selectTextOnEditStart = true;
     this.dataGrid.scrolling.mode = 'virtual';
@@ -261,19 +260,6 @@ export class GridRowManagerService<T extends { id: string }> {
       this.editingRowId = null;
       if (this.newRowModel.key && e.data && e.data.id === this.newRowModel.key.id) {
         this.newRowEditing.next({ id: e.data.id, isEditing: false });
-      }
-    }
-  };
-
-  /**
-   * Prevent the auto inserted row being exported.
-   */
-  private customizeExportData = (columns, rows) => {
-    if (this.config.autoAddNewRow) {
-      if (this.config.newRowPosition === 'top') {
-        rows.shift();
-      } else {
-        rows.pop();
       }
     }
   };

@@ -13,7 +13,7 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   discoveryItem.catalogNumber = response.references.catalogNumber;
   discoveryItem.id = response.componentId;
   discoveryItem.itemType = response.product.class;
-  discoveryItem.itemDescription = response.product.description;
+  discoveryItem.itemDescription = response.product.name;
   discoveryItem.manufacturerName = response.product.manufacturerName;
   discoveryItem.measureType = response.attributes.measureType;
   discoveryItem.size = componentSize(response);
@@ -31,6 +31,10 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
 
 const componentSize = (response: DiscoveryItemResponse): string => {
   return response.componentName && response.componentName !== 'NULL' ? response.componentName : 'No Size';
+};
+
+const revertComponentSize = (size: string): string => {
+  return size === 'No Size' ? 'NULL' : size;
 };
 
 const determinePriceLaborDetail = (
@@ -118,4 +122,5 @@ export const discoveryItemMapper = {
   determinePriceLaborDetail,
   componentSize,
   determineModelSources,
+  revertComponentSize
 };

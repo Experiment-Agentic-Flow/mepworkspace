@@ -847,15 +847,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       fieldName == FieldPath.nameof<EstimateItem>("formulaId") ||
       fieldName == FieldPath.nameof<EstimateItem>("formulaName")
     ) {
-      this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
       this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
     } else if (fieldName == FieldPath.nameof<EstimateItem>("takeoffUnit") && this.takeoffCalculatorEstimateItem) {
       if (this.takeoffCalculatorEstimateItem.id === id) {
-        this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
         if (this.takeoffCalculator.isAutoFormulaLoaded()) {
           this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
         }
       }
+    }
+    
+    if (!fieldName.startsWith(FieldPath.nameof<EstimateItem>("costItemsByCode")) && !fieldName.startsWith(FieldPath.nameof<EstimateItem>("wbsItemsByCode"))) {
+      this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
+      this.sendMessage('estimateItemSelected', this.takeoffCalculatorEstimateItem);
     }
   }
 
@@ -1045,12 +1048,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.loadItemTotalsByWbsViews();
 
     // Double check defaultViewId
-    this.selectedEstimateViewId = this.viewInfoLoader.getDefaultViewId();
-    const found = this.views.firstOrDefault((vi) => vi.id === this.selectedEstimateViewId);
-    if (!found) {
-      this.selectedEstimateViewId = ViewInfoKeys.Takeoff;
-      this.viewInfoLoader.setDefaultViewId(this.selectedEstimateViewId);
-    }
+    this.checkDefaultViewId();    
 
     //console.log("------------------------------- this.selectedEstimateView:",   this.selectedEstimateViewId);
 
@@ -1058,6 +1056,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change
     // if (this.selectedEstimateView)
     //   this.changeView(this.selectedEstimateView);
+  }
+
+  checkDefaultViewId() {
+    this.selectedEstimateViewId = this.viewInfoLoader.getDefaultViewId();
+    const found = this.views.firstOrDefault((vi) => vi.id === this.selectedEstimateViewId);
+    if (!found) {
+      this.selectedEstimateViewId = ViewInfoKeys.Takeoff;
+      this.viewInfoLoader.setDefaultViewId(this.selectedEstimateViewId);
+    }
   }
 
   ngOnInit() {
@@ -1072,6 +1079,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.estimate.wbsTypes.forEach((wt) => {
           if (wt && wt.wbsHierarchyId === wbsTypeId) {
             this.estimate.wbsTypes.removeById(wt.id);
+            if(wt.wbsHierarchy?.code === this.selectedEstimateViewId) {
+              this.checkDefaultViewId(); 
+              this.changeView(this.selectedEstimateViewId);
+            }
           }
         });
         this.systemWbsesFacade.clearDeletedWbsType();

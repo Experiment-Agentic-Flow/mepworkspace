@@ -91,6 +91,7 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { PdfLoader } from './utils/pdf-loader';
+import { PdfManager } from './utils/pdf-manager';
 
 @Injectable({
   providedIn: 'root',
@@ -133,7 +134,8 @@ export class CanvasManager {
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
     private patternUtils: PatternUtils,
-    private pdfLoader: PdfLoader
+    private pdfLoader: PdfLoader,
+    private pdfManager: PdfManager
   ) {
     fabricExtensionsService.initialize();
 
@@ -594,7 +596,7 @@ export class CanvasManager {
 
     let drawingUrl: string;
 
-    if (this.renderPdf && drawing.pdfPath) {
+    if (this.renderPdf && drawing.pdfPath && this.pdfManager.canLoadPdfFileOnCanvas()) {
       drawingUrl = drawing.pdfPath;
       this.setDrawingDPI(Config.PNG_IMAGE_DPI);
       await this.loadPdfOnCanvas(drawingUrl, timeLabel, drawing.transformMatrix, drawing.rotation);
@@ -743,7 +745,9 @@ export class CanvasManager {
 
       ActiveCanvas.processEvent.select = false;
       const oldObjects = ActiveCanvas.canvas.getObjects();
-      const editingStickyId = (oldObjects as any[]).find((obj: any) => obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote && obj.isEditing === true)?.id;
+      const editingStickyId = (oldObjects as any[]).find(
+        (obj: any) => obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote && obj.isEditing === true
+      )?.id;
       ActiveCanvas.canvas.remove(...oldObjects);
       const enlivenedObjects = this.enlivenObjects(annotations);
       ActiveCanvas.canvas.add(...enlivenedObjects);
@@ -758,7 +762,7 @@ export class CanvasManager {
       this.selectObjectsByIds(defaultSelectedIds);
 
       if (editingStickyId) {
-        const editingSticky = enlivenedObjects.find(obj => obj.id === editingStickyId);
+        const editingSticky = enlivenedObjects.find((obj) => obj.id === editingStickyId);
         if (editingSticky) {
           editingSticky.enterEditing();
           editingSticky.selectAll();
@@ -1484,7 +1488,7 @@ export class CanvasManager {
             saveCallback: () => {
               this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
             },
-            cancelCallback: () => { },
+            cancelCallback: () => {},
           };
           CallbackInvoker.invokeCalibrateWorkspaceCallback(workspace);
         } else {

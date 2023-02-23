@@ -1,6 +1,6 @@
 <div *ngIf="showFlyout$ | async">
   <div *transloco="let t; read: 'sharedAnnotations.canvas.flyout'">
-    <div id="annotation-flyout" *ngIf="canDisplay()">
+    <div id="annotation-flyout" *ngIf="canDisplayFlyoutForCurrentRunGroupType">
       <div *ngIf="totalCount">
         <label> {{ t('totalCount') }}: {{ countedCount }} {{ t('of') }} {{ totalCount }} </label>
       </div>
