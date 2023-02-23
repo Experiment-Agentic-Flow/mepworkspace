@@ -48,14 +48,6 @@ export class AssetManagerService {
     return of(true);
   }
 
-  getItems(): Observable<Item[]> {
-    return of(this.assetManager.getItems());
-  }
-
-  getAssembly(name: string) {
-    return of(this.assetManager.getCurrentAssemblyFromInMemoryDB(name, 'userName'));
-  }
-
   saveAssembly(
     name: string,
     folderId: string,

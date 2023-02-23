@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import {
   DiscoverySearchService
