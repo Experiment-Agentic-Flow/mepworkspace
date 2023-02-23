@@ -8,6 +8,7 @@ const getRootFolders = createSelector(getAssembliesState, (state) => {
   return state.folders.filter((item) => !Boolean(item.parentId));
 });
 const getRootFoldersLoaded = createSelector(getAssembliesState, (state) => state.isRootFoldersLoaded);
+const getSelectedRootFolder = createSelector(getAssembliesState, (state) => state.selectedRootFolderId);
 
 const getAssemblyItems = createSelector(getAssembliesState, (state) => state.assemblyItems);
 const getSelectedFolder = createSelector(getAssembliesState, (state) => state.selectedFolder);
@@ -25,6 +26,7 @@ const getAssembliesLoadedStatus = createSelector(getAssembliesState, (state) => 
 export const assembliesQuery = {
   getAllFolders,
   getRootFolders,
+  getSelectedRootFolder,
   getAssemblyItems,
   getSelectedFolder,
   getSelectedAssembly,

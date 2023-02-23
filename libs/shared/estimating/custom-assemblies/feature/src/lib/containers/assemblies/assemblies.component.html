@@ -1,6 +1,7 @@
 <div class="assemblies-container grid-container">
   <mep-assemblies-industry-toolbar
     [showElectricalAssemblies]="shouldShowTab(discriminatorIndustries.Electrical)"
+    (industryTabClicked)="onIndustryChanged($event)"
   ></mep-assemblies-industry-toolbar>
 
   <as-split direction="horizontal" class="horizontal-splitter-container">

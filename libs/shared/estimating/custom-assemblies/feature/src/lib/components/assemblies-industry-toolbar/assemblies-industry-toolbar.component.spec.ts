@@ -25,6 +25,28 @@ describe('AssembliesIndustryToolbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('ngOnInit', () => {
+    it('should call onToolbarItemClick if showElectricalAssemblies is true ', () => {
+      initComponent();
+      const onToolbarItemClickSpy = spyOn(component, 'onToolbarItemClick');
+      component.showElectricalAssemblies = true;
+
+      component.ngOnInit();
+
+      expect(onToolbarItemClickSpy).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
+    });
+
+    it('should not call onToolbarItemClick if showElectricalAssemblies is false ', () => {
+      initComponent();
+      const onToolbarItemClickSpy = spyOn(component, 'onToolbarItemClick');
+      component.showElectricalAssemblies = false;
+
+      component.ngOnInit();
+
+      expect(onToolbarItemClickSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('discriminatorIndustries', () => {
     it('should return a list with DiscriminatorIndustry items ', () => {
       initComponent();

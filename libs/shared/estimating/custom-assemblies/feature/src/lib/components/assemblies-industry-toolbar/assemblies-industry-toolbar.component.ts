@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 @Component({
@@ -9,11 +9,17 @@ import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/
 export class AssembliesIndustryToolbarComponent implements OnInit {
   @Input() showElectricalAssemblies;
 
-  activeAssemblyTab: DiscriminatorIndustry = DiscriminatorIndustry.Electrical;
+  @Output() industryTabClicked: EventEmitter<DiscriminatorIndustry> = new EventEmitter<DiscriminatorIndustry>();
+
+  activeAssemblyTab: DiscriminatorIndustry;
 
   constructor() {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    if (this.showElectricalAssemblies) {
+      this.onToolbarItemClick(DiscriminatorIndustry.Electrical);
+    }
+  }
 
   onToolbarItemClick(toolbarSelection: DiscriminatorIndustry) {
     switch (toolbarSelection) {
@@ -29,6 +35,8 @@ export class AssembliesIndustryToolbarComponent implements OnInit {
         console.error('HVAC tab NOT SUPPORTED yet!');
         break;
     }
+
+    this.industryTabClicked.emit(this.activeAssemblyTab);
   }
 
   get discriminatorIndustries() {
