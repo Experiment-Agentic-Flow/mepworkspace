@@ -103,6 +103,7 @@ namespace MEP.automation.drawingUpload.Helper
 
     public void ClickScaleDropdownSelectScale(int index, string drawingScale)
     {
+      _waitHelper.PowerNap();
       _drawingsPage.ClickNonActivatedScalesComboBox();
       _waitHelper.PowerNap();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
