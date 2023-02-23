@@ -1,4 +1,5 @@
 {
+  "name": "hcui-content-provider-luckins-data-access",
   "projectType": "library",
   "sourceRoot": "libs/hcui/content-provider/luckins/data-access/src",
   "prefix": "mep",

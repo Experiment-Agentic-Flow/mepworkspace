@@ -30,6 +30,7 @@ import { PolarSettingsComponent } from './components/polar-settings/polar-settin
 import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 
 export const graphicalTakeoffSettingsRoute: Route[] = [
   {
@@ -63,6 +64,7 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
     SharedCanvasFrameworkFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
+    SharedUserInterfaceToggleButtonModule
   ],
   declarations: [
     SettingsManagementComponent,
