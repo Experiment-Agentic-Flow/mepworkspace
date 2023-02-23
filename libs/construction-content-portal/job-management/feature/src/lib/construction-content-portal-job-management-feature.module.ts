@@ -19,6 +19,7 @@ import {
   DxTextBoxModule,
   DxDateBoxModule,
   DxTextAreaModule,
+  DxDataGridModule,
 } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
@@ -65,7 +66,8 @@ export const jobManagementFeatureRoutes: Route[] = [
     SharedUserInterfaceMepGridModule,
     DxDateBoxModule,
     DxTextAreaModule,
-    DxToastModule
+    DxToastModule,
+    DxDataGridModule
   ],
   declarations: [
     JobManagementSummaryGridComponent,

@@ -16,6 +16,7 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
             [items]="mappedTo"
             [multiple]="false"
             bindLabel="name"
+            bindValue="name"
             [clearable]="false"
             [searchable]="true"
             [appendTo]="'body'"
