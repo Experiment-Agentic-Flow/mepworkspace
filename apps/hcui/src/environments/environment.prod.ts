@@ -1,8 +1,9 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
+import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -152,7 +153,7 @@ export const environment: IEnvironment = {
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
-  topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz/discovery/v3',
+  topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',

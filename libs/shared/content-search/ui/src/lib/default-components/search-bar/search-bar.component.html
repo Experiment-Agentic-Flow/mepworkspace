@@ -41,7 +41,6 @@
           [ngModel]="searchText"
           (ngModelChange)="onSearchTextChange($event)"
           autocomplete="off"
-          required
           placeholder="{{ t('searchTextPlaceHolder') }}"
           aria-describedby="contentSearchIcon"
           (keyup.enter)="onSearch()"

@@ -43,6 +43,14 @@
         "select":"Select",
         "enterAccountNumber":"Enter Account Number",
         "submit":"Submit",
-        "cancel":"Cancel"
+        "cancel":"Cancel",
+        "addNewPriceColumn":"Add New Price Column",
+        "drag": "Drag file here or",
+        "browse": "Browse",
+        "toUpload": "to upload.",
+        "fileUploadNote":"*File will be scheduled for processing. Processing will start within next 24 hours.",
+        "priceColumnName":"Price Column Name",
+        "upload":"Upload"
+
     }
 }

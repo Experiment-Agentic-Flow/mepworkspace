@@ -1,7 +1,7 @@
 import { Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { LuckinsConfig } from '../config/luckins.config';
-import { LuckinsHttpClientService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsHttpClientService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { Region, RegionLanguage } from '../models/region';
 
 @Injectable({

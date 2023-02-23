@@ -37,14 +37,9 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
 
     filters = this.cleanupResultFilters(pagedSearchParams.resultFilters);
 
-    pagedSearchParams.filters?.forEach((category) => {
-      if (category.filterValue) {
-        filters.push({
-          property: category.filterKey,
-          values: category.filterValue,
-        });
-      }
-    });
+    if (pagedSearchParams.filters?.length > 0) {
+      filters.push(...this.mapDiscoveryPropertyFilter(pagedSearchParams.filters));
+    }
 
     const searchOptions = this.getSearchOptions(pagedSearchParams.searchTerm, filters);
 
@@ -71,8 +66,17 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
       );
   }
 
-  loadResultFilters(searchText: string): Observable<Array<ResultFilterCategory>> {
-    const searchOptions = this.getSearchOptions(searchText);
+  loadResultFilters(
+    searchText: string,
+    categoryFilters?: SearchFilterCategory[]
+  ): Observable<Array<ResultFilterCategory>> {
+    let searchOptions: DiscoverySearchFilter;
+
+    if (categoryFilters?.length > 0) {
+      searchOptions = this.getSearchOptions(searchText, this.mapDiscoveryPropertyFilter(categoryFilters));
+    } else {
+      searchOptions = this.getSearchOptions(searchText);
+    }
 
     if (!(this.resultFilters?.length > 0)) {
       return throwError('Result filter fields are required.');
@@ -115,14 +119,13 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
         id: Guid.create().toString(),
         hasChildren: true,
       },
-      //Disabled until Topaz supports >5 filters
-      // {
-      //   filterKey: ProductClassification.manufacturerName,
-      //   filterHeading: 'Manufacturer',
-      //   filterValue: undefined,
-      //   id: Guid.create().toString(),
-      //   hasChildren: true,
-      // },
+      {
+        filterKey: ProductClassification.manufacturerName,
+        filterHeading: 'Manufacturer',
+        filterValue: undefined,
+        id: Guid.create().toString(),
+        hasChildren: true,
+      },
     ];
     return of(drilldownFilters);
   }
@@ -189,7 +192,9 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     return resultFilters.map((filter) => ({
       property: filter.filterKey,
       values: filter.filterItems.map((filterItem) => {
-        let escapedDescription = JSON.stringify(filterItem);
+        let escapedDescription = JSON.stringify(
+          filter.filterKey === 'componentName' ? discoveryItemMapper.revertComponentSize(filterItem) : filterItem
+        );
         escapedDescription = escapedDescription.substring(1, escapedDescription.length - 1);
 
         return escapedDescription;
@@ -205,5 +210,14 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
         text: searchText,
       },
     } as DiscoverySearchFilter;
+  }
+
+  private mapDiscoveryPropertyFilter(filterCategories: Array<SearchFilterCategory>) {
+    return filterCategories
+      .filter((categoryFilter) => !!categoryFilter.filterValue)
+      .map((categoryFilter) => ({
+        property: categoryFilter.filterKey,
+        values: categoryFilter.filterValue,
+      }));
   }
 }

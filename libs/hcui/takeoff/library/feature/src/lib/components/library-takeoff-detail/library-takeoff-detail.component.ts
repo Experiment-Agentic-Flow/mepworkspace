@@ -14,7 +14,7 @@ import { takeUntil } from 'rxjs/operators';
 export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
 
-  isDestroyed$ = new Subject();
+  isDestroyed$ = new Subject<void>();
   takeoffDetail: ActiveTakeoff;
   availableSizes$: Observable<string[]>;
 

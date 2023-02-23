@@ -9,6 +9,7 @@ import {
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
 import { StateService as JobsFeatureStateServiceInterface } from '@hcworkspace/livecount/jobs/feature';
+import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
 import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
@@ -78,6 +79,8 @@ import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/s
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
@@ -119,6 +122,7 @@ import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
+import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
@@ -148,6 +152,7 @@ import { SharedEstimatesDataAccessStateService } from './module-services/shared-
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
+import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
@@ -209,6 +214,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
     NgxResizeObserverModule,
+    LivecountProjectsFeatureModule,
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,
@@ -280,6 +286,10 @@ import { SetJobComponent } from './set-job/set-job.component';
       useValue: estimatesConfig,
     },
     {
+      provide: ProjectsConfig,
+      useValue: projectsConfig,
+    },
+    {
       provide: HcuiEstimatesConfig,
       useValue: estimatesConfig as HcuiEstimatesConfig,
     },
@@ -298,6 +308,10 @@ import { SetJobComponent } from './set-job/set-job.component';
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
+    },
+    {
+      provide: ProjectSharedFeatureStateServiceInterface,
+      useExisting: ProjectsSharedFeatureStateService,
     },
   ],
   bootstrap: [AppComponent],

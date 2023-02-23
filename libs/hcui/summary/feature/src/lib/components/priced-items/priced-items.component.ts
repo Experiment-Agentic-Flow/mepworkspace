@@ -26,6 +26,9 @@ import {
   TakeoffSummaryModel,
   Vendor,
 } from '@hcworkspace/hcui/summary/data-access';
+import { exportDataGrid } from 'devextreme/excel_exporter';
+import { Workbook } from 'exceljs';
+import saveAs from 'file-saver';
 
 interface GroupRowInfo {
   key: string[];
@@ -64,6 +67,9 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   //attachedFiles: []
 };
 
+type fileSaverType = { saveAs: Function };
+type excelExporterType = { exportDataGrid };
+
 @Component({
   selector: 'mep-priced-items',
   templateUrl: './priced-items.component.html',
@@ -75,6 +81,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   currentSelectBox: SelectBox;
   selectedPricedItemIds: string[] = [];
   previousGroupInfo: GroupRowInfo;
+  fileSaver: fileSaverType = { saveAs };
+  excelExporter: excelExporterType = { exportDataGrid };
 
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
@@ -467,7 +475,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     return formatNumber(parseFloat(e.value), this.countryCode, '1.3-3');
   };
 
-
   isPriceChanged$(cell): Observable<boolean> {
     const res =
       cell.column.dataField === 'price' && cell.data.isPriceChanged
@@ -559,14 +566,14 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       switch (options.gridCell.column.dataField) {
         case 'discountMultiplier':
           if (options.gridCell.data.price === 0) {
-            options.value = undefined;
+            options.excelCell.value = undefined;
           }
-          options.numberFormat = '0.000';
+          options.excelCell.numFmt = '0.000';
           break;
 
         case 'laborHours':
         case 'totalLabor':
-          options.numberFormat = '#,##0.000';
+          options.excelCell.numFmt = '#,##0.000';
           break;
 
         case 'quantity':
@@ -574,7 +581,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         case 'netPrice':
         case 'totalPrice':
         case 'pricePerUnit':
-          options.numberFormat = '#,##0.00';
+          options.excelCell.numFmt = '#,##0.00';
           break;
       }
     }
@@ -595,7 +602,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive),
         take(1)
       )
-      .subscribe((selected) => this.dataGrid.instance.exportToExcel(selected.length > 0));
+      .subscribe((selected) => this.exportDataGrid(selected.length > 0));
   }
 
   applyMissingInformationFilter() {
@@ -744,6 +751,36 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   onCanDeactivateChanged(event) {
     this.canDeactivateChanged.emit(event);
+  }
+
+  exportDataGrid(areSelectedRows: boolean) {
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet();
+    // outlineLevelRow = 1 -> groups are collapsed
+    // outlineLevelRow = 2 -> groups are expanded
+    worksheet.properties.outlineLevelRow = 2;
+
+    this.excelExporter
+      .exportDataGrid({
+        component: this.dataGrid.instance,
+        worksheet,
+        customizeCell: (options) => {
+          this.customizeExcelCell(options);
+        },
+        selectedRowsOnly: areSelectedRows,
+      })
+      .then(() => {
+        workbook.xlsx.writeBuffer().then((buffer) => {
+          this.fileSaver.saveAs(
+            new Blob([buffer], { type: 'application/octet-stream' }),
+            `${this.translocoService.translateObject('summary.grid.pricedItems')} ${formatDate(
+              new Date(),
+              'yyyy-MM-dd-HH-mm',
+              'en'
+            )}.xlsx`
+          );
+        });
+      });
   }
 
   ngOnDestroy() {

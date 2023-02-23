@@ -19,4 +19,22 @@ describe('Job Management Actions', () => {
     );
   });
 
+  it('should handle add new header dialog action', () => {
+    expect(JobManagementActions.handleAddNewHeaderDialog.type).toEqual(
+      '[JobManagement Page] HandleAddNewHeaderDialog'
+    );
+  });
+
+  it('should handle add new header obj', () => {
+    expect(JobManagementActions.addNewHeader.type).toEqual(
+      '[JobManagement Page] AddNewHeader'
+    );
+  });
+
+  it('should handle add new property dialog action', () => {
+    expect(JobManagementActions.handleAddNewPropertyDialog.type).toEqual(
+      '[JobManagement Page] HandleAddNewPropertyDialog'
+    );
+  });
+
 });
