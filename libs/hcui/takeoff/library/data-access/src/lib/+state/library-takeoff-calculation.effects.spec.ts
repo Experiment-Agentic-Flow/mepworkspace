@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   broadcastEvents,
   SharedTakeoffFacade,
+  takeoffLaborCalculated,
   takeoffPriceCalculated,
 } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -138,6 +139,116 @@ describe('LibraryTakeoffCalculationEffects', () => {
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
 
         expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 0 })]);
+      });
+    });
+  });
+
+  describe('recalculateLabor$', () => {
+    describe('On takeoffCountChanged action', () => {
+      it('should take the updated quantity, calulate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          labor: {
+            labor: 10.32,
+            laborUnit: 5,
+          },
+        });
+        actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
+      });
+    });
+
+    describe('On takeoffLengthChanged action', () => {
+      it('should take the updated quantity, calulate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          labor: {
+            labor: 10.32,
+            laborUnit: 5,
+          },
+        });
+        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
+      });
+    });
+
+    describe('calculateTotalLabor', () => {
+      it('should return the calulated labor to three decimal places if labor, quantity and laborUnit are greater than 0', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          labor: {
+            labor: 10.325786,
+            laborUnit: 5,
+          },
+        });
+        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.281 })]);
+      });
+
+      it('should return 0 if labor is 0', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          labor: {
+            labor: 0,
+            laborUnit: 5,
+          },
+        });
+        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 0 })]);
+      });
+
+      it('should return 0 if laborUnit is 0', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          labor: {
+            labor: 10.325786,
+            laborUnit: 0,
+          },
+        });
+        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 0 })]);
+      });
+
+      it('should return 0 if laborUnit is 0', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          labor: {
+            labor: 10.325786,
+            laborUnit: 5,
+          },
+        });
+        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 0 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 0 })]);
       });
     });
   });

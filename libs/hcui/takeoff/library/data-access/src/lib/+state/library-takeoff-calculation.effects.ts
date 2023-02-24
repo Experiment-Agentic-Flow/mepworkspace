@@ -35,15 +35,15 @@ export class LibraryTakeoffCalculationEffects {
     
     //possibly will be calculated server side on a later iteration
     return validCalculationTerms ? this.roundToDecimals((price * quantity) / priceQuantity, 2) : 0;
-  };
+  }
 
-  private calculateTotalLabor = (labor: number, quantity: number,laborUnit: number): number => {
+  private calculateTotalLabor(labor: number, quantity: number,laborUnit: number): number {
     
       const validCalculationTerms = labor && laborUnit && quantity;
 
       //possibly will be calculated server side on a later iteration
       return validCalculationTerms ? this.roundToDecimals((labor * quantity) / laborUnit, 3) : 0;
-  };
+  }
 
   private roundToDecimals(value: number, decimals: number): number {
     const p = Math.pow(10, decimals);
