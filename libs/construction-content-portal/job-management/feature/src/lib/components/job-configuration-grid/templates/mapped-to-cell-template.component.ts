@@ -23,7 +23,6 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
             [isOpen]="closeDropdown"
             [(ngModel)]="cell.data.mappedTo"
             placeholder="{{t('select')}}"
-            (mousewheel)="mousewheel($event)"
             >
             <ng-template ng-footer-tmp>
               <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen(cell.rowIndex)">
@@ -44,10 +43,6 @@ export class MappedToCellTemplateComponent {
 
   constructor(private jobManagamentFacade: JobManagementFacade) {
     this.mappedTo = mappedToMock;
-  }
-
-  public mousewheel(event: any) {
-    event.stopPropagation();
   }
 
   public onAddNewPropertyDialogOpen(idx) {
