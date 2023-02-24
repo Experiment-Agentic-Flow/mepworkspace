@@ -12,4 +12,10 @@
       <mep-takeoff-auto-fittings></mep-takeoff-auto-fittings>
     </div>
   </div>
+
+  <div *mepFormTemplate="let form of 'priceLaborDetails'">
+    <mep-takeoff-pricing
+      [currency]="currency$ | async"
+    ></mep-takeoff-pricing>
+  </div>
 </mep-takeoff-panel>
