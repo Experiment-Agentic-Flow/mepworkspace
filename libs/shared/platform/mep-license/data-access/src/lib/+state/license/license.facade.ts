@@ -47,6 +47,7 @@ export class LicenseFacade {
   featureMeasurementSummary$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_MeasurementSummary));
   featureDevBreadcrumbs$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Breadcrumbs));
   featureDevRefactorTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RefactorTakeoff));
+  featureDevRefactorAssemblyTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RefactorAssemblyTakeoff));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

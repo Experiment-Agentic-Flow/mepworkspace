@@ -67,7 +67,7 @@ describe('BomComponent', () => {
   });
 
   ['/orders/myorders', '/orders/orderlist', '/ORDERS/MYORDERS', '/ORDERS/ORDERLIST'].forEach((route) => {
-    it(`should set displayBreadcrumb to false when route is ${route}`, () => {
+    it(`should set displayBreadCrumbs to false when route is ${route}`, () => {
       router = TestBed.inject(Router);
         spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
           previousNavigation: <NavigationExtras>{
@@ -77,9 +77,22 @@ describe('BomComponent', () => {
 
         initComponent();
 
-        expect(component.displayBreadcrumb).toEqual(false);
+        expect(component.displayBreadCrumbs).toEqual(false);
     });
   })
+
+  it(`should set displayBreadCrumbs to true when route is bomlist`, () => {
+    router = TestBed.inject(Router);
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/bomlist',
+        },
+      });
+
+      initComponent();
+
+      expect(component.displayBreadCrumbs).toEqual(true);
+  });
 
   describe('Create Orders Success', () => {
     it('should navigate to the orders page when create orders got success', () => {
