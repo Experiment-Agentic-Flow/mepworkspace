@@ -3,8 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { Shop, ShopCreateRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
-import { from } from 'rxjs';
-import { delay, skip } from 'rxjs/internal/operators';
+import { delay } from 'rxjs/internal/operators';
 import { concatMap } from 'rxjs/internal/operators';
 //import { LogsFacade } from '@hcworkspace/shared/legacy/logger'; // TODO - add later, see feature flags
 
@@ -17,39 +16,32 @@ export class HvacShopDataService {
 
   getAllShops(): Observable<Shop[]> {
     //return this.httpClient.get<Shop[]>(this.config.hvacShopDataURI + '/shops'); //TODO
-    console.log('HvacShopDataService: ', 'getAllShops start');
-    
+    console.log(new Date().toLocaleTimeString(), ' HvacShopDataService: ', 'getAllShops start');
+
     let availableShops: Shop[] = [
       { 'shopId': 'shop1Id', 'name': 'Shop 1' },
       { 'shopId': 'shop2Id', 'name': 'Shop 2' },
     ];
 
-    const myArray : Shop[][] = [
-      availableShops, availableShops
-    ];
-    // TODO - how should this should actually be implemented?
-    return from(myArray).pipe(
-      skip(1),
+    return of(availableShops).pipe(
+      delay(5000),
       concatMap( item => {
-        console.log("Getting shops; before delay");
-        return of(item).pipe(delay(5000))
+        console.log(new Date().toLocaleTimeString(), ' HvacShopDataService: ', " Shops retrieved: ", availableShops);
+        return of(item);
       })
     );
   }
 
   createShop(shopCreateRequest: ShopCreateRequest): Observable<string> {
     //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest); //TODO
-    console.log('HvacShopDataService: ', 'createShop start');
+    console.log(new Date().toLocaleTimeString(), ' HvacShopDataService: ', 'createShop start');
     
-    const myArray : string[] = [
-      'shop3Id', 'shop4Id'
-    ];
-    // TODO - how should this should actually be implemented?
-    return from(myArray).pipe(
-      skip(1),
+    let shopId: string = 'shop3Id';
+    return of(shopId).pipe(
+      delay(5000),
       concatMap( item => {
-        console.log("Creating shop; before delay");
-        return of(item).pipe(delay(5000))
+        console.log(new Date().toLocaleTimeString(), ' HvacShopDataService: ', " Shop created with id: ", shopId);
+        return of(item);
       })
     );
   }
