@@ -108,6 +108,8 @@ import {
 } from '@hcworkspace/hcui/summary/data-access';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
 import { StateService as TakeoffHvacStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
+import { TakeoffAssembliesStateService as TakeoffAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { TakeoffAssembliesStateService } from './module-services/assembly-takeoff-state.service';
 import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
 import {
@@ -362,6 +364,7 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -380,6 +383,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: TakeoffHvacStateServiceInterface, useExisting: TakeoffHvacStateService },
+    { provide: TakeoffAssembliesStateServiceInterface, useExisting: TakeoffAssembliesStateService },
     { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
     { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
@@ -628,6 +632,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedAssembliesFeatureModule.forRoot(assembliesFeatureConfig),
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     CtuiContentProvidersFeatureModule,
+    SharedEstimatingContentProviderTopazAssembliesFeatureModule,
   ],
   bootstrap: [AppComponent],
 })
