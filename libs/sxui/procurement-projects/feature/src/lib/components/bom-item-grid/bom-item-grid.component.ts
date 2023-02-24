@@ -301,8 +301,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private createOrder(items: CreateOrderLineViewModel[]) {
     this.isBusy = true;
     this.stateService.createOrders({
-      projectId: this.projectInfo.id ?? this.selectedProject.id,
-      projectName: this.projectInfo.name ?? this.selectedProject.name,
+      projectId: this.selectedProject.id ?? this.projectInfo.id,
+      projectName: this.selectedProject.name ?? this.projectInfo.name,
       bomId: this.selectedBom.id,
       bomName: this.selectedBom.name,
       items: items,
