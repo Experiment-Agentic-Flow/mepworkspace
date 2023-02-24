@@ -303,6 +303,7 @@ describe('NewStyleComponent', () => {
       initComponent();
 
       component.isDuplicateStyle = true;
+      component.style = style;
       component.createStyleForm.patchValue(style);
 
       spyOnProperty(component.createStyleForm, 'invalid').and.returnValue(false);
