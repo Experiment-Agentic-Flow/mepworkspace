@@ -5,8 +5,8 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../../application-services/state.service';
-import { DetachedGraphicalTakeoffStore } from '../../../containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
+import { StateService } from '../../application-services/state.service';
+import { DetachedGraphicalTakeoffStore } from '../../containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 
 @Component({
   selector: 'mep-drawings-list-panel',

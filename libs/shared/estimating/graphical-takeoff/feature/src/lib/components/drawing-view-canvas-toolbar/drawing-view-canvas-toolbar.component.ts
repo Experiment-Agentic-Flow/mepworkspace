@@ -4,7 +4,7 @@ import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { Observable } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { StateService } from '../../../application-services/state.service';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-drawing-view-canvas-toolbar',
