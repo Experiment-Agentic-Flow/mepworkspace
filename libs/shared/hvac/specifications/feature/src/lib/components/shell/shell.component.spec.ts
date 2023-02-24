@@ -21,27 +21,27 @@ class MepSpinnerDirectiveStub {
 describe('ShellComponent', () => {
   let component: ShellComponent;
   let fixture: ComponentFixture<ShellComponent>;
-
-  const hvacSpecificationsFacadeStub = {
-    selectedShopId$: of('DummyShopId'),
-    shops$: undefined,
-    store: undefined,
-    initializeShop: function (companyName: string): void {}
-  };
-
-  const hvacSpecificationsStateServiceStub : StateService = {
-    customer$: of(<Customer>{
-      accountName: 'DummyAccountName'
-    }),
-    applicationSettings$: null
-  };
+  let mockStateService: StateService;
+  let mockHvacSpecificationsFacade: HvacSpecificationsFacade;
 
   beforeEach(async(() => {
+    mockStateService = MockService(StateService, {
+      customer$: of(<Customer>{
+        accountName: 'DummyAccountNameInit'
+      }),
+      applicationSettings$: null
+    });
+
+    mockHvacSpecificationsFacade = MockService(HvacSpecificationsFacade);
+    spyOnAllFunctions(mockHvacSpecificationsFacade);
+    mockHvacSpecificationsFacade.selectedShopId$ = of('DummyShopIdInit'),
+    mockHvacSpecificationsFacade.shops$ = of([]);    
+
     TestBed.configureTestingModule({
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: HvacSpecificationsFacade, useFactory: () => MockService(HvacSpecificationsFacade, hvacSpecificationsFacadeStub) },
-        { provide: StateService, useFactory: () => hvacSpecificationsStateServiceStub },
+        { provide: HvacSpecificationsFacade, useValue: mockHvacSpecificationsFacade },
+        { provide: StateService, useFactory: () => mockStateService },
       ],
       imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule ],
       declarations: [ ShellComponent, MepSpinnerDirectiveStub ]
@@ -49,13 +49,46 @@ describe('ShellComponent', () => {
     .compileComponents();
   }));
 
-  beforeEach(() => {
+  function initComponent() {
     fixture = TestBed.createComponent(ShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }
 
   it('should create', () => {
+    initComponent();
     expect(component).toBeTruthy();
+  });
+
+  describe('constructor', () => {
+    it('should get the currentCustomerName from customer$ subscription', () => {
+      mockStateService.customer$ = of(<Customer>{
+          accountName: 'DummyCompanyName'
+      }),
+      initComponent();
+
+      expect(component.currentCustomerName).toBe('DummyCompanyName');
+      expect(component.isSpinnerVisible).toBe(false);
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should stop the spinner if a valid shopId is returned', () => {
+      mockHvacSpecificationsFacade.selectedShopId$ = of('DummyShopId'),
+
+      initComponent();
+
+      expect(component.isSpinnerVisible).toBe(false);
+      expect(mockHvacSpecificationsFacade.initializeShop).toHaveBeenCalledWith('DummyAccountNameInit');
+    });
+
+    it('should keep the spinner running if the shop id is not valid', () => {
+      mockHvacSpecificationsFacade.selectedShopId$ = of(null),    
+      initComponent();
+
+      expect(component.isSpinnerVisible).toBe(true);
+      expect(mockHvacSpecificationsFacade.initializeShop).toHaveBeenCalledWith('DummyAccountNameInit');
+
+    });
   });
 });

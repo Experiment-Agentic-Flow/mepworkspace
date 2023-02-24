@@ -16,7 +16,7 @@ export class HvacShopDataService {
 
   getAllShops(): Observable<Shop[]> {
     //return this.httpClient.get<Shop[]>(this.config.hvacShopDataURI + '/shops'); //TODO
-    console.log(new Date().toLocaleTimeString(), ' HvacShopDataService: ', 'getAllShops start');
+    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getAllShops start'); //TODO remove
 
     let availableShops: Shop[] = [
       { 'shopId': 'shop1Id', 'name': 'Shop 1' },
@@ -26,7 +26,7 @@ export class HvacShopDataService {
     return of(availableShops).pipe(
       delay(5000),
       concatMap( item => {
-        console.log(new Date().toLocaleTimeString(), ' HvacShopDataService: ', " Shops retrieved: ", availableShops);
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shops retrieved:', availableShops); //TODO remove
         return of(item);
       })
     );
@@ -34,13 +34,13 @@ export class HvacShopDataService {
 
   createShop(shopCreateRequest: ShopCreateRequest): Observable<string> {
     //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest); //TODO
-    console.log(new Date().toLocaleTimeString(), ' HvacShopDataService: ', 'createShop start');
+    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'createShop start');
     
     let shopId: string = 'shop3Id';
     return of(shopId).pipe(
       delay(5000),
       concatMap( item => {
-        console.log(new Date().toLocaleTimeString(), ' HvacShopDataService: ', " Shop created with id: ", shopId);
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shop created with id: ', shopId); //TODO remove
         return of(item);
       })
     );
