@@ -1,0 +1,29 @@
+import { Injectable } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+import { map } from 'rxjs/operators';
+import { broadcastEvents } from './broadcast.actions';
+import { takeoffCountUpdated, takeoffLengthUpdated } from '../takeoff-measure/takeoff-measure.actions';
+
+/**
+ * Publishes feature level events that are important to consumers of takeoff
+ * @remarks Responsibile for consolidating multiple commands / events into single feature events
+ * */
+@Injectable()
+export class BroadcastEffects {
+  takeoffCountChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(takeoffCountUpdated),
+      map((action) => broadcastEvents.takeoffCountChanged({ updatedValue: action.count }))
+    )
+  );
+
+  takeoffLengthChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(takeoffLengthUpdated),
+      map((action) => broadcastEvents.takeoffLengthChanged({ updatedValue: action.length }))
+    )
+  );
+  
+  constructor(private actions$: Actions) {}
+}
