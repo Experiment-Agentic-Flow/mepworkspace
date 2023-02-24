@@ -1,4 +1,4 @@
-import { OrderLineViewModel, OrderStatusEnum, OrderSummary, OrderViewModel, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderSummary, OrderViewModel, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { OrdersState } from './orders.reducer';
 import * as OrdersSelectors from './orders.selectors';
 
@@ -83,6 +83,11 @@ describe('Orders Selectors', () => {
     },
   ] as OrderLineViewModel[];
 
+  const mockProjectInfo = {
+    id: 'test-id',
+    name: 'test-name'
+  } as ProjectInfo;
+
   beforeEach(() => {
     storeState = {
       orders: {
@@ -90,7 +95,8 @@ describe('Orders Selectors', () => {
         order: undefined,
         orderSummaries: undefined,
         orderLines: [],
-        ordersBreadcrumbs: []
+        ordersBreadcrumbs: [],
+        projectInfo: undefined
       },
     };
   });
@@ -211,6 +217,20 @@ describe('Orders Selectors', () => {
       const result = OrdersSelectors.getOrdersBreadcrumbs(storeState);
 
       expect(result).toEqual([{ name: 'orders', path: '/orders' }]);
+    });
+  });
+
+  describe('getProjectInfo', () => {
+    it('should return the projectInfo object', () => {
+      storeState = {
+        orders: {
+          ...storeState.orders,
+          projectInfo: mockProjectInfo
+        }
+      }
+      const result = OrdersSelectors.getProjectInfo(storeState);
+
+      expect(result).toEqual(mockProjectInfo);
     });
   });
 });
