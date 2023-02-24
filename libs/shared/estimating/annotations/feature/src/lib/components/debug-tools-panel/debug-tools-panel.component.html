@@ -7,7 +7,7 @@
     [isHeaderHidden]="false"
     [isOpen]="isDebugToolsPanelOpen"
     [panelHeight]="'calc(100%)'"
-    [panelTopPosition]="'0'"
+    [panelTopPosition]="'0px'"
     [panelWidth]="225"
     [showCloseBtn]="false"
   >
@@ -46,6 +46,7 @@
       <button (click)="unlinkTakeoff()">unlinkTakeoff</button>
       <button (click)="cancelTakeoff()">cancelTakeoff</button>
       <button (click)="softDeleteTakeoffsOnDrawings()">softDeleteTakeoffsOnDrawings</button>
+      <button (click)="restoreTakeoffsOnDrawings()">restoreTakeoffsOnDrawings</button>
       <button (click)="setDrawingActive()">setDrawingActive</button>
       <button (click)="selectObjectsByTakeoffIds()">selectTakeoffs</button>
       <button (click)="enableTakeoffEditing()">enableTakeoffEditing</button>

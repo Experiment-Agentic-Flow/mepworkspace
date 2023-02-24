@@ -1,29 +1,24 @@
 import { Inject, Injectable, OnDestroy } from '@angular/core';
+import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '@hcworkspace/hcui/estimates/feature';
+import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { Tier, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
-import {
-  CompanySettings,
-  DiscriminatorIndustry,
-  MeasurementUnits,
-  Region,
-} from '@hcworkspace/data-models/estimate-models';
-import { Tier, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
-import { StateService } from '@hcworkspace/hcui/estimates/feature';
-import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { combineLatest, Observable, of } from 'rxjs';
-import { pluck, switchMap, takeWhile } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { combineLatest, Observable, of } from 'rxjs';
+import { switchMap, takeWhile } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
@@ -45,7 +40,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   selectedProjectId$: Observable<string>;
   allUserProjects$: Observable<any>;
-  defaultMeasurementUnits$: Observable<MeasurementUnits>;
   featureCreateJobs$: Observable<boolean> = of(false);
   selectedProject$: Observable<ProjectResponse>;
 
@@ -98,9 +92,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
 
         return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter);
       })
-    );
-    this.defaultMeasurementUnits$ = applicationSettingsFacade.applicationSettings$.pipe(
-      pluck('estimationSettings', 'defaultMeasurementUnits')
     );
     this.applicationId$ = of(environment.applicationId);
   }

@@ -59,4 +59,23 @@ describe('AssemblyFavoritesSearchAdaper', () => {
     expect(emits[0].data.length).toEqual(1);
     expect(emits[0].data[0].id).toEqual('1');
   });
+
+  it('should return search results which are not assembly library source', () => {
+    const favoritesSearchService = TestBed.inject(FavoritesSearchService);
+    spyOn(favoritesSearchService, 'loadFavoriteItems')
+      .withArgs('filter-key-1')
+      .and.returnValue(
+        of(<any>[
+          { id: '1', source: Catalog.BuildingData },
+          { id: '2', source: Catalog.AssemblyLibrary },
+        ])
+      );
+    const subject = TestBed.inject(AssemblyFavoritesSearchAdaper);
+
+    const emits = [];
+    subject.runSearchQuery(<any>{ filters: [{ filterKey: 'filter-key-1' }] }).subscribe((result) => emits.push(result));
+
+    expect(emits[0].data.length).toEqual(1);
+    expect(emits[0].data[0].id).toEqual('1');
+  });
 });
