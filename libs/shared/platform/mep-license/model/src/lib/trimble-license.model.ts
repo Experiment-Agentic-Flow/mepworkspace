@@ -7,5 +7,5 @@ export interface TrimbleLicense {
   uuid: string;
   expires: Date;
   accountName?: string;
-  licenseType?: string;
+  licenseType?: LicenseType;
 }

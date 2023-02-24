@@ -54,7 +54,7 @@ export interface IEnvironment {
   readonly measurementReportURI: string;
   readonly termsCommonTag: string;
   readonly lmpURI: string;
-  readonly ampURI: string;
+  readonly myTrimbleURI: string;
   readonly viewsURI: string;
 }
 
@@ -144,6 +144,6 @@ export class IEnvironmentTest implements IEnvironment {
   licenseFeatures = null;
   termsCommonTag = null;
   lmpURI = null;
-  ampURI = null;
+  myTrimbleURI = null;
   viewsURI = null;
 }

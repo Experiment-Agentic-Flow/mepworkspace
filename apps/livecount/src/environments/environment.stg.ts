@@ -50,7 +50,7 @@ export const environment: IEnvironment = {
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
     <Feature>{ coreFeature: 'FEA-MEP-ANYW-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
-  ampURI: 'https://ecom-stg.trimblepaas.com/account',
+  myTrimbleURI: 'https://sit.my.trimblecloud.com',
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   features: {
     copyPasteAnnotations: false,
