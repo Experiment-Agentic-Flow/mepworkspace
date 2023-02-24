@@ -37,7 +37,7 @@ export const environment: IEnvironment = {
   tpassUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_ctui_prod_eu&response_type=code&redirect_uri=',
   type: 'prod',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
-  topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz/discovery/v3',
+  topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
   features: {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On

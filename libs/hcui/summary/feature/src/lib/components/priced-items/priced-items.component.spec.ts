@@ -1,5 +1,5 @@
 import { of, BehaviorSubject } from 'rxjs';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { PricedItemsComponent } from './priced-items.component';
 import {
   DevextremeTestDoublesModule,
@@ -501,16 +501,16 @@ describe('Priced items component', () => {
           column: { dataField: 'discountMultiplier' },
           data: { price: 0 },
         },
-        value: 10,
+        excelCell: {value: 10},
       };
 
       exportArgs.gridCell.data.price = 1;
       subject.customizeExcelCell(exportArgs);
-      expect(exportArgs.value).toBe(10);
+      expect(exportArgs.excelCell.value).toBe(10);
 
       exportArgs.gridCell.data.price = 0;
       subject.customizeExcelCell(exportArgs);
-      expect(exportArgs.value).toBeUndefined();
+      expect(exportArgs.excelCell.value).toBeUndefined();
     });
 
     const fieldNumFormats = [
@@ -531,11 +531,11 @@ describe('Priced items component', () => {
             column: { dataField: data.field },
             data: { price: 0 },
           },
-          numberFormat: '0',
+          excelCell: {numFmt: '0'},
         };
 
         subject.customizeExcelCell(exportArgs);
-        expect(exportArgs.numberFormat).toBe(data.numberFormat);
+        expect(exportArgs.excelCell.numFmt).toBe(data.numberFormat);
       });
     }
   });
@@ -1767,24 +1767,50 @@ describe('Priced items component', () => {
     });
 
     describe('exportToExcel', () => {
-      it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
+      it('should call exportDataGrid with true if there are selected items.', () => {
         const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-        subject.dataGrid = <any>{ instance: { exportToExcel: jasmine.createSpy('exportToExcel') } };
-        spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of(['item-1']));
+        const selectedPricedItems = ['item-1'];
+        spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of(selectedPricedItems));
+        const exportDataGridSpy = spyOn(subject, 'exportDataGrid');
 
         subject.exportToExcel();
 
-        expect(subject.dataGrid.instance.exportToExcel).toHaveBeenCalledWith(true);
+        expect(exportDataGridSpy).toHaveBeenCalledWith(true);
       });
 
-      it('should call exportToExcel on the data grid with the selection only flag set to false if there are NO selected items.', () => {
+      it('should call exportToExcel with false if there are NO selected items.', () => {
         const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-        subject.dataGrid = <any>{ instance: { exportToExcel: jasmine.createSpy('exportToExcel') } };
         spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of([]));
+        const exportDataGridSpy = spyOn(subject, 'exportDataGrid');
 
         subject.exportToExcel();
 
-        expect(subject.dataGrid.instance.exportToExcel).toHaveBeenCalledWith(false);
+        expect(exportDataGridSpy).toHaveBeenCalledWith(false);
+      });
+    });
+
+    describe('exportDataGrid', () => {
+      [true, false].forEach((areSelectedRows) => {
+        it('should download the priced items report', fakeAsync(() => {
+          const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+          subject.dataGrid = <any>{ instance: {} };
+
+          const saveAsSpy = spyOn(subject.fileSaver, 'saveAs');
+          const exportDataGridSpy = spyOn(subject.excelExporter, 'exportDataGrid').and.returnValue(
+            Promise.resolve(true)
+          );
+          subject.exportDataGrid(areSelectedRows);
+          flush();
+
+          expect(exportDataGridSpy).toHaveBeenCalledTimes(1);
+          expect(exportDataGridSpy).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              component: subject.dataGrid.instance,
+              selectedRowsOnly: areSelectedRows,
+            })
+          );
+          expect(saveAsSpy).toHaveBeenCalledTimes(1);
+        }));
       });
     });
   });

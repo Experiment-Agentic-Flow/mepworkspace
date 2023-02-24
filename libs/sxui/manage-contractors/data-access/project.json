@@ -1,4 +1,5 @@
 {
+  "name": "sxui-manage-contractors-data-access",
   "projectType": "library",
   "sourceRoot": "libs/sxui/manage-contractors/data-access/src",
   "prefix": "hcworkspace",

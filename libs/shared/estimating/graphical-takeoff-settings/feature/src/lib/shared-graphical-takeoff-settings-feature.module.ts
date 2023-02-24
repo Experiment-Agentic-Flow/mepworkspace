@@ -23,7 +23,6 @@ import {
 } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { CanvasSettingsComponent } from './components/canvas-settings/canvas-settings.component';
-import { DefaultMeasurementUnitsComponent } from './components/default-measurement-units/default-measurement-units.component';
 import { KeyboardShortcutsManagementComponent } from './components/keyboard-shortcuts-management/keyboard-shortcuts-management.component';
 import { PerformanceSettingsComponent } from './components/performance-settings/performance-settings.component';
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
@@ -31,6 +30,7 @@ import { SymbolPointsManagementComponent } from './components/symbol-points-mana
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { SettingsToolbarComponent } from './containers/settings-toolbar/settings-toolbar.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 
 export const graphicalTakeoffSettingsRoute: Route[] = [
   {
@@ -64,6 +64,7 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
     SharedCanvasFrameworkFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
+    SharedUserInterfaceToggleButtonModule
   ],
   declarations: [
     SettingsManagementComponent,
@@ -71,7 +72,6 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
     SettingsToolbarComponent,
     PolarSettingsComponent,
     SymbolPointsManagementComponent,
-    DefaultMeasurementUnitsComponent,
     PerformanceSettingsComponent,
     KeyboardShortcutsManagementComponent,
   ],

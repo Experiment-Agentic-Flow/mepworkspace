@@ -17,7 +17,7 @@
             </tr>
             <tr *ngIf="!isHorizontal">
                 <td style="text-align: center; padding-bottom: 16px;">
-                    <div class="empty-state-title">{{title}}</div>
+                    <div class="empty-state-title" [style.width]="titleWidth">{{title}}</div>
                     <div class="empty-state-text" *ngIf="innerText" [style.max-width]="maxTextWidth">{{innerText}}</div>
                     <div class="empty-state-text" *ngIf="innerHtml" [style.max-width]="maxTextWidth" [innerHtml]="innerHtml"></div>
                 </td>

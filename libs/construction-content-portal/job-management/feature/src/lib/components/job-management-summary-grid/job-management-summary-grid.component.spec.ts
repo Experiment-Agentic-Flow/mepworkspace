@@ -16,7 +16,10 @@ describe('JobManagementSummaryGridComponent', () => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {}
+      handleJobConfigDialog: () => {},
+      handleAddNewHeaderDialog: () => {},
+      handleAddNewHeader: () => {},
+      handleAddNewPropertyDialog: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -40,36 +43,54 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.getJobs).toHaveBeenCalled();
   });
 
-  it('open job import dailog', () => {
+  it('open job import dialog', () => {
     spyOn(component, 'onJobImportDialogOpen').and.callThrough();
     component.onJobImportDialogOpen();
     expect(component.onJobImportDialogOpen).toHaveBeenCalled();
   });
 
-  it('close job import dailog', () => {
+  it('close job import dialog', () => {
     spyOn(component, 'onJobImportDialogClose').and.callThrough();
     component.onJobImportDialogClose();
     expect(component.onJobImportDialogClose).toHaveBeenCalled();
   });
 
-  it('close add new mfr dailog', () => {
+  it('close add new mfr dialog', () => {
     spyOn(component, 'onAddNewMfrDialogClose').and.callThrough();
     component.onAddNewMfrDialogClose();
     expect(component.onAddNewMfrDialogClose).toHaveBeenCalled();
   });
 
-  it('open job config dailog', () => {
+  it('open job config dialog', () => {
     const mfrName = "Signify";
     spyOn(component, 'onJobConfigDialogOpen').and.callThrough();
     component.onJobConfigDialogOpen(mfrName);
     expect(component.onJobConfigDialogOpen).toHaveBeenCalled();
   });
 
-  
-  it('Close job config dailog', () => {
+  it('close job config dialog', () => {
     spyOn(component, 'onJobConfigDialogClose').and.callThrough();
     component.onJobConfigDialogClose();
     expect(component.onJobConfigDialogClose).toHaveBeenCalled();
+  });
+
+  it('close add new header dialog', () => {
+    spyOn(component, 'onAddNewHeaderDialogClose').and.callThrough();
+    component.onAddNewHeaderDialogClose();
+    expect(component.onAddNewHeaderDialogClose).toHaveBeenCalled();
+  });
+
+  it('close add new property dialog', () => {
+    spyOn(component, 'onAddNewPropertyDialogClose').and.callThrough();
+    component.onAddNewPropertyDialogClose();
+    expect(component.onAddNewPropertyDialogClose).toHaveBeenCalled();
+  });
+
+  it('should display toster message', () => {
+    let data = true;
+    spyOn(component, 'isToastVisible').and.callThrough();
+    component.isToastVisible(data);
+    expect(component.isToastVisible).toHaveBeenCalled();
   });
 });
 

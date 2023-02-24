@@ -1,4 +1,4 @@
-import { JobConfigDialog } from './../../../../model/src/lib/models/job-config-dialog.model';
+import { JobConfigDialog, ImportedFileHeader, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 
@@ -9,10 +9,12 @@ export interface JobManagementState {
   loaded: boolean; // has the JobManagement list been loaded
   error?: string | null; // last known error (if any)
   jobImportDialogFlag: boolean;
-  adddNewMfrDialogFlag: boolean;
   jobConfigDialog: JobConfigDialog;
+  addNewMfrDialogFlag: boolean;
+  addNewHeaderDialogFlag: boolean;
+  addNewPropertyDialog: NewPropertyDialog;
+  addNewHeader: ImportedFileHeader;
 }
-
 export interface JobManagementPartialState {
   readonly [JOB_MANAGEMENT_FEATURE_KEY]: JobManagementState;
 }
@@ -20,18 +22,36 @@ export interface JobManagementPartialState {
 export const initialJobManagementState: JobManagementState = {
   loaded: false,
   jobImportDialogFlag: false,
-  adddNewMfrDialogFlag: false,
-  jobConfigDialog: {
-    name: "",
+  addNewMfrDialogFlag: false,
+  addNewHeaderDialogFlag: false,
+  addNewPropertyDialog: {
+    selectedIndex: null,
     flag: false
+  },
+  jobConfigDialog: {
+    name: null,
+    flag: false
+  },
+  addNewHeader: {
+    id: null,
+    importedFileHeader: null,
+    sampleValue: null,
+    mappedTo: null,
+    businessRule: null,
+    notes: null,
+    mapStatus: null,
+    approvalStatus: false
   }
 };
 
 const reducer = createReducer(
   initialJobManagementState,
   on(JobManagementActions.handleJobImportDialog, (state, action) => ({ ...state, jobImportDialogFlag: action.flag })),
-  on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, adddNewMfrDialogFlag: action.flag })),
-  on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog }))
+  on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, addNewMfrDialogFlag: action.flag })),
+  on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog })),
+  on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialogFlag: action.flag})),
+  on(JobManagementActions.addNewHeader, (state, action) => ({...state, addNewHeader: action.AddNewHeader})),
+  on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({ ...state, addNewPropertyDialog: action.NewPropertyDialog })),
 );
 
 export function jobManagementReducer(state: JobManagementState | undefined, action: Action) {

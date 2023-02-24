@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CONTENTDATA_FEATURE_KEY, ContentDataState } from './content-data.reducer';
 import { SearchResultsViewModel } from '../models/search-view.model';
-import { LuckinsSearchResultsViewModel } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsSearchResultsViewModel } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 
 function isSearchViewModel(data: any[]): data is SearchResultsViewModel[] {
   return data[0].fittingEntryID !== undefined;
