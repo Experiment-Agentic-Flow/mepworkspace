@@ -31,7 +31,7 @@ describe('FolderTreeComponent', () => {
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.folders$ = new Subject<AssemblyFolder[]>();
     assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
-    assembliesFacade.selectedRootFolder$ = new Subject<string>();
+    assembliesFacade.selectedRootFolderId$ = new Subject<string>();
     assembliesFacade.selectedFolder$ = new Subject<AssemblyFolder>();
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     assembliesFacade.expandedFoldersKeys$ = new Subject<string[]>();
@@ -704,7 +704,7 @@ describe('FolderTreeComponent', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
 
-      (assembliesFacade.selectedRootFolder$ as Subject<string>).next('2');
+      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
 
       expect(component.rootValue).toEqual('2');
       expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');

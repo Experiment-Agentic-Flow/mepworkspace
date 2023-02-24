@@ -37,6 +37,6 @@ export class AssembliesComponent {
     const industryFolderId = this.rootFolders.find(
       (folder) => folder.folderName.toLowerCase() === selectedIndustry.toLowerCase()
     )?.id;
-    this.assambliesFacade.selectedRootFolderChanged(industryFolderId);
+    this.assambliesFacade.setRootFolderId(industryFolderId);
   }
 }

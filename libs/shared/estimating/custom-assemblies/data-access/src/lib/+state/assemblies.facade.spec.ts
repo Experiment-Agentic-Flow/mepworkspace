@@ -520,14 +520,14 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expectedFolders);
   });
 
-  it('selectedRootFolderChanged should dispatch selectRootFolder action', () => {
+  it('setRootFolderId should dispatch setRootFolderId action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(AssembliesFacade);
     const selectedFolderId = '123';
 
-    subject.selectedRootFolderChanged(selectedFolderId);
+    subject.setRootFolderId(selectedFolderId);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.selectRootFolder({ folderId: selectedFolderId }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.setRootFolderId({ folderId: selectedFolderId }));
   });
 });

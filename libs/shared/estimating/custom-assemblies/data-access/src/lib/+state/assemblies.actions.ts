@@ -3,7 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   MeasureType,
-  TopazItem
+  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -168,4 +168,4 @@ export const loadAssembliesSuccess = createAction(
 );
 export const loadAssembliesFailure = createAction('[Assemblies] Load Assemblies Failure', props<{ error: any }>());
 
-export const selectRootFolder = createAction('[Assemblies] Select Root Folder', props<{ folderId: string }>());
+export const setRootFolderId = createAction('[Assemblies] Select Root Folder', props<{ folderId: string }>());
