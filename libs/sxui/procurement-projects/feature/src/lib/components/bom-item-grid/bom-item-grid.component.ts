@@ -227,7 +227,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
             )
           ),
         disableItem$: this.selectedRows$.pipe(
-          map((rows) => rows.filter((row) => !!row.supplierName?.trim()).length === 0)
+          map((rows) => rows.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).length === 0)
         ),
       },
     ];
@@ -326,7 +326,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     let items: CreateOrderLineViewModel[] = [];
     let isOnCache = true;
 
-    this.selectedRows$.value.filter((row) => !!row.supplierName?.trim()).map((row) => {
+    this.selectedRows$.value.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).map((row) => {
       let erpRegistration = JSON.parse(sessionStorage.getItem('erpRegistration'));
 
       if(erpRegistration?.supplierId === row.supplierId) {
