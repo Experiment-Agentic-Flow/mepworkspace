@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { cold } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
+import { StateService } from '../../application-services/state.service';
 import { DrawingViewCanvasToolbarComponent } from './drawing-view-canvas-toolbar.component';
 
 describe('DrawingViewCanvasToolbarComponent', () => {

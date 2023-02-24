@@ -9,8 +9,8 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
-import { DetachedGraphicalTakeoffStore } from '../../../containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
+import { StateService } from '../../application-services/state.service';
+import { DetachedGraphicalTakeoffStore } from '../../containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 
 import { DrawingsListPanelComponent } from './drawings-list-panel.component';
 

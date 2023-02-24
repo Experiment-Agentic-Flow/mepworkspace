@@ -15,9 +15,9 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
-import { DrawingViewCanvasToolbarComponent } from './components/detached-graphical-takeoff/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
-import { FiltersAndViewsPanelComponent } from './components/detached-graphical-takeoff/filters-and-views-panel/filters-and-views-panel.component';
-import { DrawingsListPanelComponent } from './components/detached-graphical-takeoff/drawings-list-panel/drawings-list-panel.component';
+import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
+import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
+import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 @NgModule({
   imports: [
     CommonModule,
