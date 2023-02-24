@@ -10,7 +10,7 @@ import { OrderSummary, ProjectInfo } from '@hcworkspace/sxui/orders/model';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField">
 
-    <a href="javascript:;" (click)="getProjectInfo(cell.data)" routerLink="/bom/{{ cell.data.bomId }}">{{ cell.data.bomName }} </a>
+    <a (click)="getProjectInfo(cell.data)" routerLink="/bom/{{ cell.data.bomId }}">{{ cell.data.bomName }} </a>
     </div>
   `
 })

@@ -1049,6 +1049,85 @@ describe('BomGridComponent', () => {
       });
     });
 
+    it('should create order with item and projectInfo stored on sessionStorage', () => {
+      let fixture: ComponentFixture<BomItemGridComponent>;
+      let stateService: StateService;
+      let orderButtonToolbarItem: MEPToolbarItem;
+
+      const selectedRowsData: any[] = [
+        {
+          id: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+          requiredQuantity: 10,
+          size: 'size-1',
+          supplierId: '1',
+          supplierName: 'supplier-name-1',
+          sourcePrice: 100,
+          unitPrice: 10,
+          priceQuantity: 1,
+          costCode: 'cost-code-1'
+        }
+      ];
+
+      stateService = TestBed.inject(StateService);
+      stateService.projectInfo$ = of(mockProjectInfo);
+
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      projectsFacade.selectedBom$ = of(<BomModel>{ id: 'bom-id-1', name: 'bom-name-1' });
+      projectsFacade.selectedProject$ = of(<ProjectResponse>{ });
+
+      const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
+      spyOn(bomOrderCalculationService, 'calculateOutstandingQuantity')
+        .withArgs(selectedRowsData[0])
+        .and.returnValue(5)
+
+      fixture = TestBed.createComponent(BomItemGridComponent);
+      fixture.detectChanges();
+
+      orderButtonToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'bom-open-order-page'
+      );
+
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData,
+      } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1', applicationName: 'application-name-1' } as BomModel;
+
+      orderButtonToolbarItem.itemClicked({});
+
+      expect(stateService.createOrders).toHaveBeenCalledWith({
+        bomId: 'bom-id-1',
+        bomName: 'bom-name-1',
+        projectId: 'test-id',
+        projectName: 'test-name',
+        applicationName: 'application-name-1',
+        erpSync: new ErpSync(),
+        items: [
+          {
+            bomLineId: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            currency: 'USD',
+            description: 'description-1',
+            manufacturer: 'manufacturer-name-1',
+            quantity: 5,
+            size: 'size-1',
+            supplierId: '1',
+            supplierName: 'supplier-name-1',
+            unitPrice: 10,
+            uomQuantity: 1,
+            isDigital: true,
+            costCode: 'cost-code-1'
+          }
+        ],
+      });
+    });
+
     it('should create orders when click the order button', () => {
       const selectedRowsData: any[] = [
         {
