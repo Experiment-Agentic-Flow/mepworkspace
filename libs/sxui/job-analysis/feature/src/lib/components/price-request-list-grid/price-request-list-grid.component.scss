@@ -5,12 +5,12 @@
     background-color: $col-white;
     font-family: $sans-serif;
   }
-  
+
   .header-row {
     align-items: center;
     background: $col-white;
   }
-  
+
   .dx-button.import-btn {
     margin: 0px 5px;
     .dx-icon {
@@ -28,8 +28,8 @@
       margin-right: 0px;
     }
   }
-  
-  
+
+
   .margin-right-24 {
     margin-right: 24px;
   }
@@ -39,7 +39,7 @@
   }
 }
 
-:host ::ng-deep #priceRequestListGrid {
+:host ::ng-deep #jobAnalysisListGrid {
   .dx-datagrid .dx-datagrid-rowsview {
     .dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
