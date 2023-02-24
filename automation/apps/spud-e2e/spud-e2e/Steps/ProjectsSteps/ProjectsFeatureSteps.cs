@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
+using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Newtonsoft.Json;
@@ -26,18 +27,20 @@ namespace spud_e2e.Steps.ProjectsSteps
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
-    private WebDriverManager _webDriverManager;    
+    private Spinners _spinner;
+    private WebDriverManager _webDriverManager;
     private string _originalProjectName;
     private string _updatedProjectName;    
 
     public ProjectsFeatureSteps(EditProjectPopUpPage editProjectPopUpPage, ProjectFields projectFields, ProjectHelper projectHelper,
-                                ProjectsPage projectsPage, ScenarioContext scenarioContext, WebDriverManager webDriverManager)
+                                ProjectsPage projectsPage, ScenarioContext scenarioContext, Spinners spinner, WebDriverManager webDriverManager)
     {      
       _editProjectPopUpPage = editProjectPopUpPage;      
       _projectFieldsClass = projectFields;
       _projectHelper = projectHelper;
       _projectsPage = projectsPage;
       _scenarioContext = scenarioContext;
+      _spinner = spinner;
       _webDriverManager = webDriverManager;
       InitializeProjectClass(0);
     }
@@ -206,7 +209,7 @@ namespace spud_e2e.Steps.ProjectsSteps
     private void ProjectSetup(ProjectFields projectFields)
     {
       _projectHelper.CreateProject(_originalProjectName, projectFields);
-      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();     
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }    
   }
 }

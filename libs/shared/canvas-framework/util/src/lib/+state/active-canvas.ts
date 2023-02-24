@@ -134,6 +134,18 @@ export default class ActiveCanvas {
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     this.fitImageToViewport(overlayImage);
   }
+
+  static resetTransform(image: fabric.Image){
+    const transformMatrixArray = [ 1, 0, 0, 1, 0, 0 ];
+    let options =  fabric.util.qrDecompose(transformMatrixArray);
+
+    image.top = Config.DEFAULT_CENTER_TOP;
+    image.left = Config.DEFAULT_CENTER_LEFT;
+    delete options.translateX;
+    delete options.translateY;
+
+    image.setOptions(options);
+  }
   
   static applyTransform(image: fabric.Image, transformMatrix: TransformMatrix, setTranslations = true) {
     const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);

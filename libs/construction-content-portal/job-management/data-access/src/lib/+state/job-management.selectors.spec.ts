@@ -96,15 +96,20 @@ describe('JobManagement Selectors', () => {
   });
 
   describe('isAddNewPropertyDialogVisible', () => {
-    it('should return popup visibleflag', () => {
+    it('should return popup visibleflag and selected index', () => {
+      const data = {
+        selectedIndex: 1,
+        flag: true,
+      };
       state = {
         jobManagement: {
           ...initialJobManagementState,
-          addNewPropertyDialogFlag: true,
+          addNewPropertyDialog: data,
         },
       };
       const result = JobManagementSelectors.isAddNewPropertyDialogVisible(state);
-      expect(result).toEqual(true);
+      expect(result).toEqual(data);
     });
   });
+  
 });

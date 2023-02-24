@@ -1,0 +1,10 @@
+import { featureTranslationImporter } from './transloco.scope';
+
+describe('Translation Loader', async () => {
+  ['de', 'en-GB', 'en-US', 'fr'].forEach((lang) => {
+    it(`should resolve the feature translation for language ${lang}`, async () => {
+      const translations = await featureTranslationImporter(lang, 'i18n');
+      expect(translations).toBeDefined();
+    });
+  });
+});

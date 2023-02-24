@@ -59,7 +59,7 @@ export class SliderPanelComponent implements AfterViewInit, OnChanges {
   @Input('direction') public slideDirection: string = 'right';
   @Input('panelWidth') public panelWidth: string = '300';
   @Input('panelHeight') public panelHeight: string = null;
-  @Input('panelTopPosition') public panelTopPosition = '39px';
+  @Input('panelTopPosition') public panelTopPosition: string = null;
   @Input('showCloseBtn') public showCloseBtn = true;
   @Input('closePanelTitle') public closePanelTitle: string = null;
 

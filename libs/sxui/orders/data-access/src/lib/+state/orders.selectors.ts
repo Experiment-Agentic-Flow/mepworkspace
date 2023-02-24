@@ -14,3 +14,5 @@ export const getOrderLines = createSelector(getOrdersState, (state: OrdersState)
 export const getActiveOrderLines = createSelector(getOrdersState, (state: OrdersState) => state.orderLines.filter(line => !line.isDeleted));
 
 export const getOrdersBreadcrumbs = createSelector(getOrdersState, (state: OrdersState) => state.ordersBreadcrumbs);
+
+export const getProjectInfo = createSelector(getOrdersState, (state: OrdersState) => state.projectInfo);

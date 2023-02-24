@@ -12,12 +12,12 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -52,7 +52,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   @Input() annotationGroupId: string;
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
-  @Input() panelTopPosition = '39px';
+  @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;
@@ -372,8 +372,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
       measureType,
       netPrice: price * discountMultiplier,
       origin: Origin.Manual,
-      priceQuantity: priceUnit,
-      laborQuantity: laborUnit,
+      priceQuantity:  priceUnit,
+      laborQuantity:  laborUnit,
       priceTotal,
       sizeString: sizesDisplayValue,
       sizes: [sizeOne, sizeTwo, sizeThree],

@@ -205,6 +205,7 @@
     "scale": "Échelle",
     "status": "Statut",
     "noScale": "Aucune échelle",
+    "drawingHasAnnotations": "Ce dessin contient des annotations",
     "detachedWindowTooltip": "Ouvrir dans un nouvel onglet"
   }
 }
