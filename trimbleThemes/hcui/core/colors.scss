@@ -1,106 +1,48 @@
-// Primary
-$col_trimble_blue_dark: #002D5B;
-$col_trimble_blue: #00437B;
-$col_trimble_blue_mid: #005F9E;
-$col_trimble_blue_light: #009AD9;
-$col_trimble_yellow: #FFBE00;
-$col_trimble_gray_light: #F3F3F7;
-$col_trimble_gray: #363545;
-$col_trimble_green: #4D6F33;
-$col_trimble_red: #A51D25;
+@import './colors-legacy.scss';
 
-// Neutral
-$col_gray_neutral_light: #F1F1F6;
-$col_gray_light: #F3F3F7;
-$col_gray_light_2: #FCFCFD;
-$col_gray_half: #F9F9FB;
-$col_gray_0: #EAEAEF;
-$col_gray_1: #E2E2E7;
-$col_gray_2: #D0D0D7;
-$col_gray_3: #BFBFC6;
-$col_gray_4: #AEAEB6;
-$col_gray_5: #9D9DA6;
-$col_gray_6: #8C8B96;
-$col_gray_7: #7B7A86;
-$col_gray_8: #6A6976;
-$col_gray_9: #595868;
-$col_gray_10: #474655;
-$col_gray_11: #cbcdd6;
-$col_gray_12: #f5f5f5;
-$col_gray_13: #252a2e;
-$col_gray_14: #464b52;
-$col_gray_15: #B7B9C3;
-$col_gray_16: #6A6E79;
-$col_gray_17: #F1F1F6;
-$col_gray_dark_1: #262533;
-$col_gray_dark_2: #1B1A26;
-$col_gray_dark_3: #0B0A12;
-$col_black: #000000;
-$col_white: #FFFFFF;
+// Brand Colors
+$col_trimble_brand_blue_dark: #004F83;
+$col_trimble_brand_blue: #0063A3;
+$col_trimble_brand_yellow: #FBAD26;
+$col_trimble_brand_neutral_gray: #252A2E;
+$col_trimble_brand_neutral_green: #349C44;
+$col_trimble_brand_neutral_red: #B44E2A;
 
-//Core neutral translations
-$col_gray: $col_trimble_gray;
-$col_gray_dark: $col_gray_dark_1;
-$col_vanilla: #E0E1E9;
+// Neutral Progression
+$col_neutral_gray_11: #171C1E;
+$col_neutral_gray_9: #353A40;
+$col_neutral_gray_8: #464B52;
+$col_neutral_gray_7: #585C65;
+$col_neutral_gray_6: #6A6E79;
+$col_neutral_gray_5: #7D808D;
+$col_neutral_gray_4: #90939F;  
+$col_neutral_gray_3: #A3A6B1;
+$col_neutral_gray_2: #B7B9C3;
+$col_neutral_gray_1: #CBCDD6;
+$col_neutral_gray_0: #E0E1E9;
+$col_neutral_gray_light: #F1F1F6;
+$col_neutral_white: #FFFFFF;
 
-// Red
-$col_red: #C81922;
-$col_red_1: #ab1f26;
-$col_red_dark: #A51D25;
-$col_red_dark_2: #890008;
-$col_red_light: #EF7077;
+// Red Progression
+$col_red_dark: #AB1F26;
+$col_red: #DA212C; 
+$col_red_light: #E86363;
 $col_red_pale: #FBD4D7;
-$col_red_pale_2: #F5E9EA;//never used
-$col_red_pale_3: #E0898F;// exist on buttons
-$col_red_light_legacy: #D52A33;
-$col_red_dark_legacy: #FF6E00;
 
-// Green
-$col_green: #8DB938;
-$col_green_1: #006638;
-$col_green_dark: #76A030;
-$col_green_light: #B8CE74;
+// Green Progression
+$col_green_dark: #006638;
+$col_green: #1E8A44;
+$col_green_light: #4EA646;
 $col_green_pale: #E0ECCF;
-$col_green_pale_2: #F4F7E7;
-$col_green_2: #1E8A44;
 
-// Blue
-$col_blue: #0D6AA8;
-$col_blue_dark: #07599B;
-$col_blue_dark_2: #BCCCDF;
-$col_blue_dark_3: #A9B9CA;
-$col_blue_light: #197CB6;
-$col_blue_light_1: #0063A3;
-$col_blue_light_2: #CFE1EE;
+// Blue Progression
+$col_blue_dark: #0E416C;
+$col_blue: #0063A3;
+$col_blue_light: #217CBB;
 $col_blue_pale: #DCEDF9;
-$col_blue_palest: #EEF3F6;
-$col_blue_pale_2: $col_blue_palest;
 
-//Orange only $col_orange_light are used
-$col_orange: #E27120;
-$col_orange_light: #F39F66;
-$col_orange_dark: #C55B13;
-$col_orange_pale: #F9C9A9;
-$col_orange_pale_2: #FFF1E3;
-
-//Purple never used
-$col_purple: #C81922;
-$col_purple_light: #EF7077;
-$col_purple_dark: #A51D25;
-$col_purple_pale: #F2BFC2;
-$col_purple_pale_2: #F5E9EA;
-
-//Markup never used
-$col_markup: #ff00ff;
-
-// Yellow
-$col_yellow: $col_trimble_yellow;
-$col_yellow_1: #e49325;
-$col_yellow_dark: #FFA500;
-$col_yellow_dark_2: #F3A56F;
-$col_yellow_light: #FFD200;
+// Yellow Progression
+$col_yellow_dark: #E49325;
+$col_yellow: #FBAD26;
+$col_yellow_light: #FEC157;
 $col_yellow_pale: #FFF5E4;
-$col_yellow_pale_2: #FFFAEB;
-$col_yellow_pale_darkened: #FAF5DF;
-// Modus Yellow https://modus.trimble.com/foundations/color-palette/?q=color#yellow-progression
-$col_modus_yellow_dark: #E49325;

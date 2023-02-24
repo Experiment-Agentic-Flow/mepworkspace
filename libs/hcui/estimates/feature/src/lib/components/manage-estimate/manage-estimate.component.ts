@@ -5,16 +5,15 @@ import {
   ContentLanguage,
   Discriminator,
   DiscriminatorIndustry,
-  MeasurementUnits,
   Region,
 } from '@hcworkspace/data-models/estimate-models';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DRAFT, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { ProjectModel, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import cloneDeep from 'lodash/cloneDeep';
@@ -63,7 +62,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   currentContentLanguageName: string;
   isMCAAValid: boolean;
   isAlive: boolean;
-  defaultMeasurementUnits: MeasurementUnits;
   projects: ProjectResponse[];
   isProjectRequired: boolean;
   selectedProject: any;
@@ -235,10 +233,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   setDefaultValues() {
-    this.estimateStateService.defaultMeasurementUnits$
-      .pipe(take(1))
-      .subscribe((defaultMeasurementUnits) => (this.defaultMeasurementUnits = defaultMeasurementUnits));
-
     this.setAvailableIndustries();
     this.loadPreviousIndustry();
 
@@ -246,7 +240,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
       this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
     } else {
-      this.currentMeasuringUnit = this.defaultMeasurementUnits;
       if (!this.currentMeasuringUnit && this.region === Discriminator.US) {
         this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.UsScale);
       }
