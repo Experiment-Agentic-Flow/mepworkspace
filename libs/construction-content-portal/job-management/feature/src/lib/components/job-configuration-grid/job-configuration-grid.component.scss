@@ -155,3 +155,42 @@
     border-radius: 4px !important;
   }
 }
+
+::ng-deep #job-config {
+  .dx-datagrid-table .dx-sort-down::before {
+    content: '\f053';
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+
+  .dx-datagrid-table .dx-sort-up::before {
+    content: '\f054';
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+
+  .dx-sort-none::before {
+    content: '\f053';
+    font-family: DXIcons, sans-serif;
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+
+  .dx-sort-none {
+    display: inline-block !important;
+    color: $col_gray_14;
+  }
+
+  .dx-column-indicators {
+    padding: 16px 0px 0px 0px !important;
+    float: right;
+  }
+
+  .dx-datagrid-text-content {
+    float: left;
+  }
+
+  .dx-datagrid-action {
+    background-color: $col_white !important;
+  }
+}

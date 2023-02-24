@@ -125,7 +125,7 @@ describe('DiscoverySearchService', () => {
       subject.search(1, 60, searchOptions).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/componentSearches?pageNumber=1&pageSize=60`;
+      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/componentSearches?pageNumber=1&pageSize=60`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = <SearchResponse<DiscoveryItemResponse>>{};
       testRequest.flush(expectedResult);
@@ -160,7 +160,7 @@ describe('DiscoverySearchService', () => {
       subject.search(1, 105, searchOptions).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/componentSearches?pageNumber=1&pageSize=100`;
+      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/componentSearches?pageNumber=1&pageSize=100`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = <SearchResponse<DiscoveryItemResponse>>{};
       testRequest.flush(expectedResult);
@@ -185,7 +185,7 @@ describe('DiscoverySearchService', () => {
       subject.getResultFilters(['itemType'], searchOptions).subscribe((details) => emits.push(details));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/componentFilters?fields=${['itemType']}`;
+      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/componentFilters?fields=${['itemType']}`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = {} as DiscoveryResultFilterResponse;
       testRequest.flush(expectedResult);
@@ -206,7 +206,7 @@ describe('DiscoverySearchService', () => {
       subject.getItemDetails('1').subscribe((details) => emits.push(details));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/Components/1`;
+      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/Components/1`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = <DiscoveryItemResponse>{};
       testRequest.flush(expectedResult);
@@ -220,7 +220,7 @@ describe('DiscoverySearchService', () => {
   describe('getMultipleItemsDetails()', () => {
     it('should send a POST request to the component endpoint and return a list of DiscoveryItemResponse items', () => {
       const config = TestBed.inject(DiscoveryDataAccessConfig);
-      config.topazDiscoveryURI = 'https://topazdomain/consumer/v3';
+      config.topazDiscoveryURI = 'https://discoveryUri';
       const subject = TestBed.inject(DiscoverySearchService);
 
       const itemIds = ['abc', '123'];
@@ -228,7 +228,7 @@ describe('DiscoverySearchService', () => {
       subject.getMultipleItemsDetails(itemIds).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/Components`;
+      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/Components`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = [];
       testRequest.flush({ items: expectedResult });
@@ -275,7 +275,7 @@ describe('DiscoverySearchService', () => {
 
     it('should return the value if the input value is not "NULL"', () => {
       const subject = TestBed.inject(DiscoverySearchService);
-      
+
       const expectedSize = 'specific size';
       const result = subject.determineSize(expectedSize);
       expect(result).toEqual(expectedSize);
@@ -357,7 +357,7 @@ describe('DiscoverySearchService', () => {
       subject.componentClassifications('classification', searchOptions).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/productClassifications?classifyBy=classification`;
+      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/productClassifications?classifyBy=classification`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = <ClassificationsResponse>{};
       testRequest.flush(expectedResult);

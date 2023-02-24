@@ -39,11 +39,6 @@
     "symbolPointsUpdated": "Symbol points updated",
     "symbolPointsCouldNotBeUpdated": "Symbol points could not be updated"
   },
-  "measurementUnits": {
-    "defaultMeasurementUnits": "Default Measurement Units",
-    "metricMeasurementUnits": "Metric (centimeters, meters)",
-    "imperialMeasurementUnits": "Imperial (feet, inches)"
-  },
   "performanceSettings": {
     "performance": "Performance",
     "default": "Default",

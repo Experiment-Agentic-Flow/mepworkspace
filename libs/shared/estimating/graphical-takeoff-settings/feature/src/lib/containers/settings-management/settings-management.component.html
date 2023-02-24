@@ -6,14 +6,10 @@
     </div>
   </div>
   <div class="settings-content-container">
-    <mep-settings-toolbar
-      [toolbarData]="toolbarData"
-      (itemSelected)="onSelectSetting($event)"
-    >
-    </mep-settings-toolbar>
+    <mep-settings-toolbar [toolbarData]="toolbarData" (itemSelected)="onSelectSetting($event)"> </mep-settings-toolbar>
     <div class="settings-content-panel">
       <div class="row p-4" *ngIf="selectedLink === settingsLink.takeoff">
-        <div class="col-md-3 col-lg-2" >
+        <div class="col-md-3 col-lg-2">
           <mep-canvas-settings
             [canvasSettingsViewModel]="canvasSettingsData"
             (canvasSettingsChanged)="onCanvasSettingsChanged($event)"
@@ -26,20 +22,22 @@
           >
           </mep-polar-settings>
         </div>
-      </div>
-      <div class="col-md-6 col-lg-3" *ngIf="selectedLink === settingsLink.scales">
-        <mep-default-measurement-units></mep-default-measurement-units>
+
+        <div class="col-md-6 col-lg-3" *ngIf="selectedLink === settingsLink.scales">
+          <mep-default-measurement-units></mep-default-measurement-units>
+        </div>
       </div>
 
       <div id="scale-settings" *ngIf="selectedLink === settingsLink.scales">
         <mep-scales-settings></mep-scales-settings>
       </div>
 
-      <div id="styles-settings" *ngIf="(selectedLink === settingsLink.styles)">
+      <div id="styles-settings" *ngIf="selectedLink === settingsLink.styles">
         <mep-styles-overview></mep-styles-overview>
       </div>
 
-      <div class="p-2"
+      <div
+        class="p-2"
         id="symbol-points-settings"
         *ngIf="(enableSymbolPointsFeature$ | async) && selectedLink === settingsLink.symbolPoints"
       >

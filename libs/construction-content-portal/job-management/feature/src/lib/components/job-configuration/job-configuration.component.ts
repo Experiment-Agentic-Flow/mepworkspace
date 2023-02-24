@@ -16,6 +16,7 @@ export class JobConfigurationComponent implements OnInit {
   public primaryKey: string;
   public userInputCount: number = 0;
   public suggestedMapCount: number = 0;
+  public tabDisabled: boolean = true;
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 
@@ -39,5 +40,20 @@ export class JobConfigurationComponent implements OnInit {
       flag: false
     }
     this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+  }
+
+  // Downloading some sample file until backend is ready
+  public downloadSourceFile(){
+    const link = document.createElement('a');
+    link.setAttribute('target', '_blank');
+    link.setAttribute('href', '');
+    link.setAttribute('download', `sample.csv`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  public onAddNewHeaderDialogOpen() {
+    this.jobManagamentFacade.handleAddNewHeaderDialog(true);
   }
 }

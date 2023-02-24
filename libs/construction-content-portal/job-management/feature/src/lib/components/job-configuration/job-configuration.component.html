@@ -1,14 +1,35 @@
 <div *transloco="let t; read: translationBaseSelector">
   <ul class="nav nav-tabs" >
     <li class="nav-item">
-      <a class="nav-link active">{{ t('jobConfiguration') }}</a>
+      <a
+        class="nav-link active"
+        id="exampleFirstTab"
+        href="#exampleFirst"
+        data-toggle="tab"
+        role="tab"
+        aria-controls="exampleFirst"
+        aria-selected="true"
+        >
+        {{ t('jobConfiguration') }}
+      </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link" href="#">{{ t('jobConfigurationPreview') }}</a>
+      <a
+        [ngClass]="tabDisabled ? 'nav-link' : 'nav-link disabled'"
+        id="exampleSecondTab"
+        href="#exampleSecond"
+        data-toggle="tab"
+        role="tab"
+        aria-controls="exampleSecond"
+        aria-selected="false"
+      >
+        {{ t('jobConfigurationPreview') }}
+      </a>
     </li>
   </ul>
 
   <div class="tab-content" id="exampleTabContent">
+    <!-- First Tab -->
     <div class="tab-pane fade show active" id="exampleFirst" role="tabpanel" aria-labelledby="exampleFirstTab">
       <div class="row job-config-header">
         <div class="col-xl-2">
@@ -42,20 +63,18 @@
             stylingMode="outlined"
             type="default"
             text="{{ t('newHeader') }}"
-            height="35px"
-            width="160px"
+            (click)="onAddNewHeaderDialogOpen()"
           >
           </dx-button>
         </div>
         <div class="col-xl-6 source-file">
           <dx-button
-            class="download-btn"
+            class="source-btn"
             stylingMode="outlined"
             type="default"
             text="{{ t('sourceFile') }}"
             icon="/assets/images/download.svg"
-            height="35px"
-            width="160px"
+            (click)="downloadSourceFile()"
           >
           </dx-button>
           <div class="d-flex status-count">
@@ -108,6 +127,44 @@
         </div>
       </div>
     </div>
+
+    <!-- Second Tab -->
+    <div class="tab-pane fade" id="exampleSecond" role="tabpanel" aria-labelledby="exampleSecondTab">
+      <div class="job-config-grid">
+        <mep-job-configuration-grid></mep-job-configuration-grid>
+      </div>
+      <div class="job-config-footer d-flex">
+        <div>
+          <dx-button
+            class="cancel-btn"
+            stylingMode="outlined"
+            type="default"
+            text="{{t('cancel')}}"
+            (click)="onJobConfigDialogClose()"
+          >
+          </dx-button>
+        </div>
+        <div>
+          <dx-button
+            class="save-btn"
+            stylingMode="contained"
+            type="default"
+            text="{{t('save')}}"
+          >
+          </dx-button>
+        </div>
+        <div>
+          <dx-button
+            class="submit-btn"
+            stylingMode="contained"
+            type="default"
+            text="{{t('submit')}}"
+          >
+          </dx-button>
+        </div>
+      </div>
+    </div>
   </div>
+
 </div>
 

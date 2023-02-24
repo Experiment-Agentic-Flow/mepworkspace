@@ -17,6 +17,7 @@ export class ManageContractorsFacade {
   isUploadPopupVisible$ = this.store.select(ManageContractorsSelectors.isUploadPopupVisible);
   isEditPopupVisible$ = this.store.select(ManageContractorsSelectors.isEditPopupVisible);
   editRelationShipData$ = this.store.select(ManageContractorsSelectors.getRelationShipData);
+  uploadPriceData$ = this.store.select(ManageContractorsSelectors.getUploadPriceData);
 
   constructor(private readonly store: Store) { }
 

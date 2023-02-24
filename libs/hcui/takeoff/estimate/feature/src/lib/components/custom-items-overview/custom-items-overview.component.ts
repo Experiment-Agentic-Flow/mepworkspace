@@ -1,18 +1,17 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import {
-  EstimateLineItemService,
-  EstimateTakeoffFacade,
-  FilterOptions,
-  RequestOptions,
-} from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import DataSource from 'devextreme/data/data_source';
-import { Guid } from 'guid-typescript';
-import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject } from 'rxjs';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewChild } from '@angular/core';
+import {
+  RequestOptions,
+  EstimateLineItemService,
+  FilterOptions,
+  EstimateTakeoffFacade,
+} from '@hcworkspace/takeoff/estimate/data-access';
+import DataSource from 'devextreme/data/data_source';
 import { filter, take, takeWhile } from 'rxjs/operators';
+import cloneDeep from 'lodash/cloneDeep';
 import { StateService } from '../../application-services/state.service';
+import { Guid } from 'guid-typescript';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
@@ -20,6 +19,7 @@ import {
   TakeoffCommittedEventArgs,
 } from '../../components/takeoff-add-item/takeoff-add-item-event-args.model';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-custom-items-overview',
@@ -31,7 +31,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   @Input() annotationGroupId: string;
   @Input() gridStoreKey = 'custom-item-grid';
   @Input() panelHeight;
-  @Input() panelTopPosition = '39px';
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;
   @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
