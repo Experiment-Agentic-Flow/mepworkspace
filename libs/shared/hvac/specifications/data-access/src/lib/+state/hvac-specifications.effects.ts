@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { HvacSpecificationsActionTypes, createShop, shopSelectedSuccess, shopsError } from './hvac-specifications.actions';
+import { initializeShop, createShop, shopSelectedSuccess, shopsError } from './hvac-specifications.actions';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import { map, switchMap, catchError, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -23,20 +23,20 @@ export class HvacSpecificationsEffects {
     console.log('HvacSpecificationsEffects: ', 'initializeShop$ Before pipe'); //TODO remove
 
     return this.actions$.pipe(
-      ofType(HvacSpecificationsActionTypes.initializeShop),
-      switchMap((companyName : string) => {
-        console.log('HvacSpecificationsEffects: ', 'initializeShop$', 'before getAllShops service call', 'Company name: ', companyName); //TODO remove
+      ofType(initializeShop),
+      switchMap((action) => {
+        console.log('HvacSpecificationsEffects: ', 'initializeShop$', 'before getAllShops service call', 'Company name: ', action.companyName); //TODO remove
         return this.hvacShopDataService.getAllShops().pipe(
           tap(() => console.log('tap getAllShops')), //TODO remove
           map(allShopsResult => {
             console.log('HvacSpecificationsEffects: ', 'initializeShop$', 'getAllShops service call success. Result: ', allShopsResult); //TODO remove 
-            let selectedShop = allShopsResult.find(shop => shop.name === companyName);
+            let selectedShop = allShopsResult.find(shop => shop.name === action.companyName);
             if (selectedShop) {
-              console.log('HvacSpecificationsEffects: ', 'Shop with name ', companyName, 'found. Calling hvacSpecificationsActions.shopSelectedSuccess with value: ', selectedShop.shopId); //TODO remove
+              console.log('HvacSpecificationsEffects: ', 'Shop with name: ', action.companyName, ' found. Calling hvacSpecificationsActions.shopSelectedSuccess with value: ', selectedShop.shopId); //TODO remove
               return shopSelectedSuccess({selectedShopId: selectedShop.shopId, shops: allShopsResult}); //TODO - remove shops after debugging is not needed
             } else {
-              console.log('HvacSpecificationsEffects: ', 'Shop with name ', companyName, 'not found. Creating new shop'); //TODO remove
-              return createShop({companyName});            
+              console.log('HvacSpecificationsEffects: ', 'Shop with name: ', action.companyName, ' not found. Creating new shop'); //TODO remove
+              return createShop({companyName: action.companyName});            
             }
           }),
           catchError(error => {
@@ -52,11 +52,11 @@ export class HvacSpecificationsEffects {
     console.log('HvacSpecificationsEffects: ', 'createShop$ Before pipe'); //TODO remove
 
     return this.actions$.pipe(
-      ofType(HvacSpecificationsActionTypes.createShop),
-      switchMap((companyName : string) => {
-        console.log('HvacSpecificationsEffects: ', 'createShop$', 'before createShop service call', 'company name: ', companyName); //TODO remove
+      ofType(createShop),
+      switchMap((action) => {
+        console.log('HvacSpecificationsEffects: ', 'createShop$', 'before createShop service call', 'company name: ', action.companyName); //TODO remove
         let request : ShopCreateRequest = {
-          name : companyName,
+          name : action.companyName,
         };
         return this.hvacShopDataService.createShop(request).pipe(
           tap(() => console.log('tap createShop')), //TODO remove
@@ -80,10 +80,11 @@ export class HvacSpecificationsEffects {
       console.log('HvacSpecificationsEffects: ', 'shopsError$ Before pipe'); //TODO remove
       
       return this.actions$.pipe(
-        ofType(HvacSpecificationsActionTypes.shopsError),
-        tap((error : any) => {
-          console.error(error);
-          this.toastService.error(`${error.payload.message}`);
+        ofType(shopsError),
+        tap((action) => {
+          console.error(action.error);
+          //TODO what is the correct approach? + translation
+          this.toastService.error("Error encountered while initializing the shop. Please Try Again Later. Error message: " + action.message);
           this.router.navigate(['apiError']);})
         )},
     { dispatch: false }
