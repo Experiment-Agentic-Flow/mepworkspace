@@ -22,7 +22,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ErpSync } from '@hcworkspace/sxui/orders/model';
+import { ErpSync, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 
 describe('BomGridComponent', () => {
   let actions$: Subject<any>;
@@ -44,6 +44,11 @@ describe('BomGridComponent', () => {
     unitPrice: 10,
     priceQuantity: 1,
   };
+
+  const mockProjectInfo = {
+    id: 'test-id',
+    name: 'test-name'
+  } as ProjectInfo
 
   beforeEach(waitForAsync(() => {
     actions$ = new Subject();
@@ -71,6 +76,7 @@ describe('BomGridComponent', () => {
       sessionToken$: EMPTY,
       userId$: EMPTY,
       isDigitalOrdersEnabled$: of(false),
+      projectInfo$: EMPTY,
       createOrders: () => {},
       publishItemsForDistributorPricing: () => {},
     });
@@ -1412,6 +1418,22 @@ describe('BomGridComponent', () => {
       const isDigital = emits[0];
 
       expect(isDigital).toBeFalsy();
+    });
+  });
+
+  describe('getProjectInfo', () => {
+    it('should set the projectInfo from state', () => {
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const stateService = TestBed.inject(StateService);
+      const component = fixture.componentInstance;
+
+      fixture.componentInstance.selectedRows$.next([orderMock]);
+
+      stateService.projectInfo$ = of(mockProjectInfo);
+
+      fixture.detectChanges();
+
+      expect(component.projectInfo).toEqual(mockProjectInfo);
     });
   });
 });
