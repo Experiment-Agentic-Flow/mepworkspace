@@ -2547,7 +2547,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
           data: {
-            targetObject: { groupId: 'id-123', id: 'id_5678', _objects: [{ id: '1245' }] },
+            targetObject: {
+              groupId: 'id-123',
+              id: 'id_5678',
+              group: { _objects: [{ id: '1245' }, { id: 'id_5678' }] },
+            },
             takeoffId: '123456',
             group: [
               {
@@ -2615,7 +2619,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: { targetObject: { _objects: [{ id: '1' }] } },
+          data: { targetObject: { group: { _objects: [{ id: '1' }] } } },
         } as CanvasCallback;
         component.onNotifyUser(event);
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith(['1'] as string[]);
@@ -5025,21 +5029,32 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.isMultiPageRunInProgress$ = of(false);
     });
 
-    it(`should set isMultiPageRunInProgress as true when activateMultiPageRunTool() is invoked`, (done) => {
-      const operationSpy = spyOn(component.drawingTab, 'openDrawingSelector');
-      activeCanvasService.multiPageRunInprogress$ = of(true);
-      component.isMultiPageRunInProgress$ = of(true);
+    describe('activateMultiPageRunTool()', () => {
+      it('should set multi page run info', () => {
+        component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
-      component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
-
-      component.isMultiPageRunInProgress$.subscribe((runInProgress) => {
-        expect(runInProgress).toBeTruthy();
-        done();
+        expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({
+          revisionId: 'drawing-id-1',
+        } as MultiPageRunInfo);
       });
-      expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({
-        revisionId: 'drawing-id-1',
-      } as MultiPageRunInfo);
-      expect(operationSpy).toHaveBeenCalled();
+
+      it('should open drawing selector if drawings panel is NOT shown', () => {
+        spyOn(component.drawingTab, 'openDrawingSelector');
+        component.showDrawingsPanel = false;
+
+        component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
+
+        expect(component.drawingTab.openDrawingSelector).toHaveBeenCalled();
+      });
+
+      it('should NOT open drawing selector if drawings panel is shown', () => {
+        spyOn(component.drawingTab, 'openDrawingSelector');
+        component.showDrawingsPanel = true;
+
+        component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
+
+        expect(component.drawingTab.openDrawingSelector).not.toHaveBeenCalled();
+      });
     });
 
     it(`should display multiPageRun select snackbar when drawing has not changed`, () => {

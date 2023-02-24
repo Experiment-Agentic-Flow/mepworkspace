@@ -9,7 +9,7 @@ import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { SpinnerDirective, ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -21,6 +21,7 @@ import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.ser
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 
 @Component({
   selector: 'mep-item-quantity',

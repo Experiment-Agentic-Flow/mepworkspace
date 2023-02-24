@@ -5,7 +5,7 @@ import { of, throwError } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { StateService } from '../application-services/state.service';
 import { take } from 'rxjs/operators';
-import { LuckinsSearchService, LuckinsDataFilter } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsSearchService, LuckinsDataFilter } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import {
   TopazSearchService,

@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { JobConfigurationGridColumnDefinition } from './configuration/job-configuration-grid-column-definition';
 import { JobConfigurationGridConfig } from './configuration/job-configuration-grid-config';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import mockData from './../../assets/json/jobConfigurationMock1.json';
 @Component({
   selector: 'mep-job-configuration-grid',
@@ -14,7 +15,7 @@ export class JobConfigurationGridComponent implements OnInit {
 
   public gridOptions: MEPGridOptions = defaultMEPGridOptions;
 
-  constructor( private gridConfig: JobConfigurationGridConfig ) {}
+  constructor( private gridConfig: JobConfigurationGridConfig, private jobManagamentFacade: JobManagementFacade ) {}
 
   ngOnInit(): void {
     this.setupGridOptions();

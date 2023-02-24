@@ -1,5 +1,6 @@
 export const ROUTE_PATHS = {
   CUSTOMERS: 'customers',
+  PROJECTS: 'projects',
   JOBS: 'jobs',
   SET_JOB: 'job',
   DRAWINGS: 'drawings',
@@ -13,5 +14,5 @@ export const ROUTE_PATHS = {
   DRAWING_VIEWER: 'drawing-viewer',
   LOGOUT: 'logout',
   EXTERNAL_REDIRECT: 'externalRedirect',
-  INVALID_LICENSE: 'invalidLicense'
+  INVALID_LICENSE: 'invalidLicense',
 };
