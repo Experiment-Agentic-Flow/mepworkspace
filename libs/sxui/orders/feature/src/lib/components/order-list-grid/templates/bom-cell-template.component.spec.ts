@@ -7,6 +7,7 @@ import { DxDataGridModule } from "devextreme-angular/ui/data-grid";
 import { MockService } from "ng-mocks";
 import { EMPTY } from "rxjs";
 import { BomCellTemplateComponent } from "./bom-cell-template.component";
+import { StateService } from '../../../application-services/state.service';
 
 @Component({
     template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -33,13 +34,20 @@ const ordersFacadeStub = MockService(OrdersFacade, {
   loadProjectInfo: () => {}
 });
 
+const stateServiceStub = MockService(StateService, {
+  selectProject: () => {}
+})
+
 describe('BomNameTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule],
         declarations: [BomCellTemplateComponent, WrapperComponent],
-        providers: [ { provide: OrdersFacade, useFactory: () => ordersFacadeStub } ]
+        providers: [
+          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+          { provide: StateService , useFactory: () => stateServiceStub }
+        ]
       }).compileComponents();
     })
   );

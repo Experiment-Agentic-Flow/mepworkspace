@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderSummary, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { StateService } from '../../../application-services/state.service';
 
 @Component({
   selector: 'mep-bom-cell-template',
@@ -17,7 +18,7 @@ import { OrderSummary, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 
 export class BomCellTemplateComponent {
 
-  constructor(private ordersFacade: OrdersFacade) {}
+  constructor(private ordersFacade: OrdersFacade, private stateService: StateService) {}
 
   public getProjectInfo(orderSummary: OrderSummary)
   {
@@ -27,5 +28,6 @@ export class BomCellTemplateComponent {
     }
 
     this.ordersFacade.loadProjectInfo(projectInfo);
+    this.stateService.selectProject(null);
   }
 }
