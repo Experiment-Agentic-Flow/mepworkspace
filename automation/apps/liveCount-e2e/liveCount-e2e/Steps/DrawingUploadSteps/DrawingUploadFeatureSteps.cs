@@ -38,6 +38,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     [Given(@"the estimator creates a new (.*) job")]
     public void GivenTheUserCreatesANewJob(string unitOfMeasure)
     {
+      _waitHelper.PowerNap("medium");
       _jobsHelper.DeleteAllJobs();
       _waitHelper.PowerNap("medium");
       _jobsHelper.CreateJob(unitOfMeasure);

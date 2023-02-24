@@ -38,11 +38,6 @@
     "symbolPointsUpdated": "Symbol Punkte aktualisiert",
     "symbolPointsCouldNotBeUpdated": "Symbol Punkte konnten nicht aktualisiert werden"
   },
-  "measurementUnits": {
-    "defaultMeasurementUnits": "Standardmengeneinheiten",
-    "metricMeasurementUnits": "Metrisch (Zentimeter, Meter)",
-    "imperialMeasurementUnits": "Imperial (Fuss, Zoll)"
-  },
   "performanceSettings": {
     "performance": "Leistung",
     "default": "Standard",
