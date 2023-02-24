@@ -24,7 +24,7 @@ import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-de
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { CreateOrderLineViewModel, ErpSync } from '@hcworkspace/sxui/orders/model';
+import { CreateOrderLineViewModel, ErpSync, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 import { Actions } from '@ngrx/effects';
@@ -62,6 +62,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   isGridLoadPanelDisabled = true;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
   isDigitalOrdersEnabled: boolean;
+  projectInfo: ProjectInfo;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -90,6 +91,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupGridOptions();
     this.setupToolbarOptions();
+
+    this.stateService.projectInfo$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+      this.projectInfo = response;
+    });
 
     this.stateService.sessionToken$
       .pipe(
@@ -296,8 +301,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private createOrder(items: CreateOrderLineViewModel[]) {
     this.isBusy = true;
     this.stateService.createOrders({
-      projectId: this.selectedProject.id,
-      projectName: this.selectedProject.name,
+      projectId: this.selectedProject.id ?? this.projectInfo.id,
+      projectName: this.selectedProject.name ?? this.projectInfo.name,
       bomId: this.selectedBom.id,
       bomName: this.selectedBom.name,
       items: items,
