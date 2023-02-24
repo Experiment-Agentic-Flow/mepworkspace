@@ -3,8 +3,6 @@ import { CommonModule } from '@angular/common';
 import { MEPGridOptionsDirective } from './components/mep-grid/configuration/mep-grid-options.directive';
 import { ContentHostDirective } from './components/mep-grid/templates/content-host.directive';
 import { MEPGridComponent } from './components/mep-grid/mep-grid.component';
-import { CommonCellTemplatesComponent } from './components/mep-grid/templates/common/common-cell-templates.component';
-import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -16,6 +14,9 @@ import {
   DxListModule,
   DxScrollViewModule,
   DxSelectBoxModule,
+  DxPopupModule,
+  DxToolbarModule,
+  DxTooltipModule
 } from 'devextreme-angular';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -23,6 +24,7 @@ import { MEPColumnPickerComponent } from './components/column-picker/column-pick
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { GroupingSelectionComponent } from './components/grouping-selection/grouping-selection.component';
 import { GroupItemSelectorComponent } from './components/grouping-selection/group-item-selector/group-item-selector.component';
+import { RouterModule } from '@angular/router'
 
 @NgModule({
   imports: [
@@ -37,13 +39,15 @@ import { GroupItemSelectorComponent } from './components/grouping-selection/grou
     DxCheckBoxModule,
     DxScrollViewModule,
     SharedUserInterfaceMepInfographicModule,
+    DxToolbarModule,
+    DxTooltipModule,
+    DxPopupModule,
+    RouterModule
   ],
   declarations: [
     MEPGridComponent,
     MEPGridOptionsDirective,
     MEPTemplateDirective,
-    CommonHeaderCellTemplatesComponent,
-    CommonCellTemplatesComponent,
     ContentHostDirective,
     MEPCellNotificationDirective,
     MEPColumnPickerComponent,
