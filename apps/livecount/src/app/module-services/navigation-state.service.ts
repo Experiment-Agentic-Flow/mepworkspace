@@ -1,3 +1,4 @@
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -37,29 +38,27 @@ export class NavigationStateService implements StateService {
   ) {
     const featureFlagData$ = licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
+
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = this.mepAuthenticationFacade.hasIdToken$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
 
-    this.showMyTrimbleAccountMenuLink$ = combineLatest([
-      this.licenseFacade.featureLMP$,
-      this.applicationSettingsFacade.applicationSettings$,
-    ]).pipe(map(([featureLMP, companySettings]) => !(featureLMP && companySettings.region === 'UK')));
-
-    this.myTrimbleAccountURI$ =
-     this.licenseFacade.isEmsV4$.pipe(
-      map((featureLMP) => (featureLMP ? environment.lmpURI : environment.ampURI))
-    );
+    this.showMyTrimbleAccountMenuLink$ = of(Boolean(environment.lmpURI));
 
     this.myTrimbleAccountURI$ = combineLatest([
       this.licenseFacade.isEmsV4$,
       this.licenseFacade.license$,
     ]).pipe(map(([isEmsV4, license]) => {
-      if (isEmsV4 && license.licenseType == '1') {//if (isEmsV4 && license.productSku == 'SOF-LCC-PRO-D') {
-        return environment.lmpURI;
+      let myTrimbleURI = environment.lmpURI;
+      if (license.licenseType == LicenseType.EmsPooled) {
+        return myTrimbleURI;
       }
-      return environment.ampURI;
+
+      if(isEmsV4){
+        myTrimbleURI = environment.myTrimbleURI;
+      }
+      return myTrimbleURI;
     }));
 
     this.menuOptions$ = combineLatest([
