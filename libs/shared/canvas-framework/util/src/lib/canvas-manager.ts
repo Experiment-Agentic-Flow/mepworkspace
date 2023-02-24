@@ -587,27 +587,38 @@ export class CanvasManager {
       : 'loadImage' + this.loadDrawingTimeLabel++;
     console.time(timeLabel);
 
-    drawing.rotation ||= 0;
+    const currentDrawing = { ...drawing };
+    currentDrawing.rotation ||= 0;
 
     let drawingUrl: string;
 
     if (renderOnPdfCanvas && drawing.pdfPath && this.pdfManager.canLoadPdfFileOnCanvas()) {
       drawingUrl = drawing.pdfPath;
       this.setDrawingDPI(Config.PNG_IMAGE_DPI);
-      await this.loadPdfOnCanvas(drawingUrl, timeLabel, drawing.transformMatrix, drawing.rotation);
-    } else if (drawing.imagePath) {
-      drawingUrl = drawing.imagePath;
+      await this.loadPdfOnCanvas(drawingUrl, timeLabel, currentDrawing.transformMatrix, currentDrawing.rotation);
+    } else if (currentDrawing.imagePath) {
+      drawingUrl = currentDrawing.imagePath;
       this.setDrawingDPI(Config.SVG_IMAGE_DPI);
-      await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
+      await this.setBackgroundImageByUrl(
+        drawingUrl,
+        currentDrawing.rotation,
+        currentDrawing.transformMatrix,
+        timeLabel
+      );
     } else {
-      drawingUrl = drawing.pngPath;
+      drawingUrl = currentDrawing.pngPath;
       this.setDrawingDPI(Config.PNG_IMAGE_DPI);
-      await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
+      await this.setBackgroundImageByUrl(
+        drawingUrl,
+        currentDrawing.rotation,
+        currentDrawing.transformMatrix,
+        timeLabel
+      );
     }
 
-    this.setActiveRevisionId(drawing.id);
-    this.setActiveRevisionName(drawing.name);
-    this.setDrawingScale(drawing.scale);
+    this.setActiveRevisionId(currentDrawing.id);
+    this.setActiveRevisionName(currentDrawing.name);
+    this.setDrawingScale(currentDrawing.scale);
 
     if (this.nextView) {
       this.setView(this.nextView);
