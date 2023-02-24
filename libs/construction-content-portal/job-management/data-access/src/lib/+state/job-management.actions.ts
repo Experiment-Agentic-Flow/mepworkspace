@@ -1,4 +1,4 @@
-import { JobConfigDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { ImportedFileHeader, JobConfigDialog, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createAction, props } from '@ngrx/store';
 
 export const handleJobImportDialog = createAction('[JobManagement Page] HandleJobImportDialog', props<{ flag: boolean }>());
@@ -9,3 +9,6 @@ export const handleJobConfigDialog = createAction('[JobManagement Page] HandleJo
 
 export const handleAddNewHeaderDialog = createAction('[JobManagement Page] HandleAddNewHeaderDialog', props<{ flag: boolean }>());
 
+export const handleAddNewPropertyDialog = createAction('[JobManagement Page] HandleAddNewPropertyDialog', props<{ NewPropertyDialog: NewPropertyDialog }>());
+
+export const addNewHeader = createAction('[JobManagement Page] AddNewHeader', props<{ AddNewHeader: ImportedFileHeader}>());

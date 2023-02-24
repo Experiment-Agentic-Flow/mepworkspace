@@ -10,6 +10,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { LibraryTakeoffDetailComponent } from './components/library-takeoff-detail/library-takeoff-detail.component';
 import { LibraryTakeoffPanelComponent } from './components/library-takeoff-panel/library-takeoff-panel.component';
 import { LibraryTakeoffComponent } from './components/library-takeoff/library-takeoff.component';
+import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 
 export const takeoffLibraryFeatureRoutes: Route[] = [
   {
@@ -20,15 +21,16 @@ export const takeoffLibraryFeatureRoutes: Route[] = [
 
 @NgModule({
   imports: [
-    FormsModule,
-    ReactiveFormsModule,
     CommonModule,
-    TranslocoModule,
-    SharedContentSearchFeatureModule,
-    HcuiTakeoffSharedFeatureModule,
-    SharedEstimatingUserInterfaceContentModule,
-    RouterModule.forChild(takeoffLibraryFeatureRoutes),
+    FormsModule,
+    HcuiTakeoffAutomaticFittingsFeatureModule,
     HcuiTakeoffLibraryDataAccessModule,
+    HcuiTakeoffSharedFeatureModule,
+    ReactiveFormsModule,
+    RouterModule.forChild(takeoffLibraryFeatureRoutes),
+    SharedContentSearchFeatureModule,
+    SharedEstimatingUserInterfaceContentModule,
+    TranslocoModule,
   ],
   declarations: [LibraryTakeoffComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],
   exports: [LibraryTakeoffComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],

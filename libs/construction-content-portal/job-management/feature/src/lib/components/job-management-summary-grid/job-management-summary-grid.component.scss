@@ -59,6 +59,11 @@
       margin-left: -30px;
     }
   }
+
+  .scroll-view {
+    height: 100%;
+    width: 100%;
+  }
 }
 
 :host ::ng-deep #jobs {

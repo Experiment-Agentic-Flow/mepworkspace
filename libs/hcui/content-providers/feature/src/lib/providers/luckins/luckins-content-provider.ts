@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { take, filter, map, switchMap } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
-import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
 
@@ -17,7 +17,7 @@ export class LuckinsContentProvider implements ContentProvider {
   constructor(
     luckinsSearchAdapter: LuckinsSearchAdapter,
     private translocoService: TranslocoService,
-    private luckinsSearchService: LuckinsSearchService,
+    private luckinsSearchService: LuckinsSearchService
   ) {
     this.translocoService.events$;
     combineLatest([
@@ -95,9 +95,7 @@ export class LuckinsContentProvider implements ContentProvider {
       },
       {
         dataField: 'per',
-        caption: this.translocoService.translate(
-          `${scopeName}.luckins.priceUnit`
-        ),
+        caption: this.translocoService.translate(`${scopeName}.luckins.priceUnit`),
       },
     ];
   }

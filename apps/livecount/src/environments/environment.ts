@@ -62,6 +62,16 @@ export const environment: IEnvironment = {
     // return 'http://localhost:57009/signalr';
     return 'https://dev-services.trimbleplatform.ninja/signalr';
   },
+  get connectURI() {
+    return 'https://app.stage.connect.trimble.com/tc/api/2.0';
+  },
+  get connectLicensesURI() {
+    return 'https://app.stage.connect.trimble.com/tc/api/2.0';
+  },
+  get extendedProjectsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
+    //return "http://localhost:35663/extendedprojects/project";
+  },
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   notificationsSettings: {
     notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
