@@ -232,6 +232,7 @@
     "shared-user-interface-mep-snackbar": "libs/shared/user-interface/mep-snackbar",
     "shared-user-interface-mep-toast-util": "libs/shared/user-interface/mep-toast/util",
     "shared-user-interface-mep-toolbar": "libs/shared/user-interface/mep-toolbar",
+    "shared-user-interface-mep-tree": "libs/shared/user-interface/mep-tree",
     "shared-user-interface-xng-breadcrumb": "libs/shared/user-interface/xng-breadcrumb",
     "shared-utilities-routing": "libs/shared/utilities/routing",
     "shared-utilities-web-storage": "libs/shared/utilities/web-storage",
