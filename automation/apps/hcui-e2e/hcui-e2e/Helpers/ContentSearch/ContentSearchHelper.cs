@@ -1,6 +1,7 @@
 using hcui_e2e.Pages.ContentSearch;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -14,13 +15,15 @@ namespace hcui_e2e.Helpers.Content
     private WaitHelper _waitHelper;
     private ContentSearchPage _contentSearchPage;
     private ScenarioContext _scenarioContext;
+    private Spinners _spinner;
 
-    public ContentSearchHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, ScenarioContext scenarioContext)
+    public ContentSearchHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, ScenarioContext scenarioContext, Spinners spinner)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = waitHelper;
       _contentSearchPage = new ContentSearchPage(_webDriverManager);
       _scenarioContext = scenarioContext;
+      _spinner = spinner;
     }
 
     public void SearchForContent(string contentSource, string catalogNumber)
@@ -32,7 +35,7 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.SelectContentSource(contentSource);
       _contentSearchPage.EnterDataInContentSourceSearchTextbox(catalogNumber);
       _contentSearchPage.ClickSearchButton();
-      _contentSearchPage.WaitForSpinnerIconToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void SearchContent(string scenarioRegionIndustry, string contentSearchData, bool searchAssembly = false)
@@ -81,7 +84,7 @@ namespace hcui_e2e.Helpers.Content
           break;
       }
       _contentSearchPage.ClickSearchButton();
-      _contentSearchPage.WaitForSpinnerIconToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void TakeoffContent(string quantity, bool takeoffAssembly = false)
@@ -92,27 +95,27 @@ namespace hcui_e2e.Helpers.Content
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickColumnPicker();
       _contentSearchPage.ClickColumnPicker();
-      _contentSearchPage.WaitForSpinnerIconToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }   
 
     public void CancelTakeoffContent(string quantity, bool takeoffAssembly = false)
     {
       CommonStepsForTakeoffContent(quantity, takeoffAssembly);
       _contentSearchPage.ClickCancelButton();
-      _contentSearchPage.WaitForSpinnerIconToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
       _waitHelper.WaitUntilUrlContains("audit-trail");
-      _contentSearchPage.WaitForSpinnerIconToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     private void CommonStepsForTakeoffContent(string quantity, bool takeoffAssembly = false)
     {
       Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
 
-      _contentSearchPage.WaitForSpinnerIconToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickFirstDataRow();
-      _contentSearchPage.ClickTakeoffButton();
-      _contentSearchPage.WaitForSpinnerIconToBeInvisible();
+      _contentSearchPage.ClickTakeoffButton();      
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
 
       if (takeoffAssembly == false)
       {
