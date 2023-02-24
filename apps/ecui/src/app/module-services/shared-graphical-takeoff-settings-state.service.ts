@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { defaultData, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -7,7 +6,7 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { combineLatest, Observable, of } from 'rxjs';
-import { filter, map, pluck } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 
@@ -23,7 +22,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   enableSymbolPointsFeature$: Observable<boolean>;
   enablePerformanceFeature$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
-  defaultMeasurementUnits$: Observable<MeasurementUnits>;
   enableKeyboardShortcutsFeature$: Observable<boolean>;
   defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
   enableSelectionOutlineFeature$: Observable<boolean>;
@@ -99,8 +97,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
       map((data) => data.TruEst_LC_CanvasRendering || environmentFeatures.canvasRendering)
     );
     this.isEUContent$ = of(true);
-
-    this.defaultMeasurementUnits$ = of('UsScale');
     this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_KeyboardShortcuts || environmentFeatures.keyboardShortcuts)
     );
@@ -119,10 +115,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
 
   public updateSelectedSymbolPointIds(selectedSymbolPointIDs: string[]) {
     this.symbolPointsFacade.saveSelectedSymbolPointIds(selectedSymbolPointIDs);
-  }
-
-  public setDefaultMeasurementUnits(measurementUnits: MeasurementUnits) {
-    this.applicationSettingsFacade.setDefaultMeasurementUnits(measurementUnits);
   }
 
   public saveUserSettings(settings) {
