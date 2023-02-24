@@ -31,6 +31,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   constructor(formBuilder: FormBuilder, private takeoffPanelFacade: TakeoffPanelFacade) {
     this.takeoffPanelForm = formBuilder.group({});
+    this.takeoffPanelForm.addControl('workBreakdowns', new FormGroup({}));
   }
 
   ngOnInit(): void {

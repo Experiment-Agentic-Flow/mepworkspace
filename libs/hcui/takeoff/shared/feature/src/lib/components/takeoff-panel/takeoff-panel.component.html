@@ -23,6 +23,11 @@
         <div id="detailsSection" class="template-container" *ngIf="detailsTemplate">
           <ng-container *ngTemplateOutlet="detailsTemplate.tRef; context: { $implicit: takeoffPanelForm }"></ng-container>
         </div>
+
+        <div id="wbsSection">
+          <mep-wbs-extended-selection [form]="takeoffPanelForm"></mep-wbs-extended-selection>
+        </div>
+
         <div class="panel-bottom-spacing"></div>
       </form>
     </ng-template>

@@ -4,7 +4,7 @@ import {
   LuckinsFittingViewModel,
   LuckinsItemPriceViewModel,
   LuckinsSearchResultsViewModel,
-} from '@hcworkspace/hcui/content-providers/luckins/data-access';
+} from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { LuckinsItemPriceUpdate } from '@hcworkspace/hcui/legacy/luckinsmodule';
 
 describe('ContentData Selectors', () => {

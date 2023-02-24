@@ -16,7 +16,7 @@ namespace MEP.automation.core.Helpers
     private WebDriverWait _wait;
     private readonly WaitHelper _waitHelper;
     private readonly Actions _actions;
-
+    
     public ActionsHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
@@ -186,15 +186,15 @@ namespace MEP.automation.core.Helpers
       catch (Exception)
       {
         return false;
-      }      
+      }
     }
 
     // TODO: implement alternative without IWebElement
-    public bool IsElementEnabled(IWebElement elementName, double maxWaitMs = Times.MINUTE)
+    public bool IsElementEnabled(By locator, double maxWaitMs = Times.MINUTE)
     {
       try
       {
-        _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
+        _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
         return true;
       }
       catch (Exception)
@@ -307,7 +307,7 @@ namespace MEP.automation.core.Helpers
       catch (Exception)
       {
         return 0;
-      }            
+      }
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
@@ -406,6 +406,11 @@ namespace MEP.automation.core.Helpers
     {
       Click(elementName, maxWaitMs);
       elementName.SendKeys(Text);
+    }
+
+    public void SendKeys(string text)
+    {
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(text);
     }
 
     // todo - use by locator

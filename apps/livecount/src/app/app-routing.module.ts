@@ -24,6 +24,8 @@ import { AccessGuard } from './services/guards/access.guard';
 import { CustomerSelectionGuard } from './services/guards/customer-selection.guard';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { SetJobComponent } from './set-job/set-job.component';
+import { projectRoutes } from '@hcworkspace/livecount/projects/feature';
+import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
@@ -69,6 +71,16 @@ const routes: Routes = [
         isUserSettingsHidden: true,
       },
       isSidebarShown: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.PROJECTS,
+    children: [...projectRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    resolve: { ProjectsResolverService },
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuProjects'],
     },
   },
   {

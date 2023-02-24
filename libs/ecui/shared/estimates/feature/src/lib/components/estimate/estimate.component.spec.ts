@@ -1294,7 +1294,36 @@ describe('EstimateComponent', () => {
     component.viewState.selectionChangedSubject.next();
     component.viewState.selectedItemChangedSubject.next();
 
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+
     component.itemFieldChanged('id2', 'takeoffUnit', ChangeMethod.CellEdit);
+
+    expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(component.takeoffCalculatorEstimateItem);
+    expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', component.takeoffCalculatorEstimateItem);
+  });
+
+  it('should not emit estimate item to redux and multi window service if costItems field is changed', () => {
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+
+    component.itemFieldChanged('id-1', 'costItemsByCode', ChangeMethod.CellEdit);
+
+    expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
+    expect(component.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('should not emit estimate item to redux and multi window service if wbsItems field is changed', () => {
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+
+    component.itemFieldChanged('id-1', 'wbsItemsByCode', ChangeMethod.CellEdit);
+
+    expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
+    expect(component.sendMessage).not.toHaveBeenCalled();
   });
 
   describe('setupTakeoffCalculatorOnEstmateItem', () => {
