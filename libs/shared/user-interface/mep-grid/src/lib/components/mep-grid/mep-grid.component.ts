@@ -50,6 +50,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
   @Output() selectedRowEvent = new EventEmitter();
 
+  selectAll = false;
+  contextMenuItems? = [];
+
   isGroupingApplied = false;
   private isDataGridEmpty$ = new BehaviorSubject(false);
   isInfoGraphicVisible$: Observable<boolean>;
@@ -59,7 +62,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
-
+  activeItemId: string;
+  activeActionPopupTarget: any;
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
   private renderedGridHeight;
@@ -84,17 +88,19 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     this.performFilterRowTranslations();
+    this.selectAll = this.gridOptions?.selection?.selectAll;
+    this.contextMenuItems = this.gridOptions?.selection?.contextMenuItems;
   }
 
   ngAfterViewInit() {
     this.dxGrid.instance.on('cellClick', this.onCellClick);
 
-    if(this.gridOptions.noDataInfoGraphic)
-    this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
-      if (e.fullName === 'dataSource') {
-        this.setupDataGridEmptyStream(e.value);
-      }
-    });
+    if (this.gridOptions.noDataInfoGraphic)
+      this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
+        if (e.fullName === 'dataSource') {
+          this.setupDataGridEmptyStream(e.value);
+        }
+      });
 
     this.loadColumnGroupingState();
   }
@@ -431,6 +437,58 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       }
       event.newData[key] = value;
     }
+  }
+
+  isCellManuallyChanged(cell: { data?: any; component?: dxDataGrid; column?: Column }) {
+    return (
+      !this.isGroupingApplied &&
+      this.gridOptions.extensionMethods?.isCellManuallyChanged &&
+      this.gridOptions.extensionMethods.isCellManuallyChanged(cell)
+    );
+  }
+
+  showCellNotification(cell: { data?: any; component?: dxDataGrid; column?: Column }) {
+    return this.gridOptions.extensionMethods?.showCellNotification
+      ? this.gridOptions.extensionMethods.showCellNotification(cell)
+      : undefined;
+  }
+
+  loadCellLookupData(cell: { data?: any; component?: dxDataGrid; column?: Column }) {
+    return this.gridOptions.extensionMethods?.loadCellLookupData
+      ? this.gridOptions.extensionMethods.loadCellLookupData(cell)
+      : undefined;
+  }
+
+  onItemClicked = (key, action: MEPToolbarItem, actionElement?: any) => {
+    if (this.activeItemId !== action.id) {
+      this.activeItemId = action.id;
+
+      if (action.showPopupOnClick) {
+        this.activeActionPopupTarget = actionElement;
+      }
+    }
+
+    if (action.itemClicked) {
+      action.itemClicked(action);
+    }
+
+    this.gridOptions.toolbarOptions.toolbarItemClicked?.call(key);
+  };
+
+  onActionPopupHidden() {
+    this.activeItemId = undefined;
+    this.activeActionPopupTarget = undefined;
+  }
+
+  onActionPopupShowing(e) {
+    // Workaround to remove all padding on the dxpopup that is declared locally but
+    // rendered higher up in the DOM. Unable to sucessfully target the popup using elementAttr
+    // and defining a theme. Needs further investigation for a better approach.
+    e.component['_$content'][0].style.padding = e.component.content().style.padding = '0';
+  }
+
+  onShowing(e) {
+    //Do not remove, added so the tooltip text appears first time its hovered over
   }
 
   ngOnDestroy(): void {
