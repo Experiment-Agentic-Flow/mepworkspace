@@ -342,7 +342,7 @@ const assembliesReducer = createReducer(
     assemblies: [],
     error: action.error,
   })),
-  on(AssembliesActions.selectRootFolder, (state, action) => ({
+  on(AssembliesActions.setRootFolderId, (state, action) => ({
     ...state,
     selectedRootFolderId: action.folderId,
   }))

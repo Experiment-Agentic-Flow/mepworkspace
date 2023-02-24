@@ -117,7 +117,7 @@ describe('AssembliesComponent', () => {
         component.rootFolders = mockFolders;
         component.onIndustryChanged(testData.industry);
 
-        expect(assembliesFacade.selectedRootFolderChanged).toHaveBeenCalledWith(testData.id);
+        expect(assembliesFacade.setRootFolderId).toHaveBeenCalledWith(testData.id);
       });
     });
   });

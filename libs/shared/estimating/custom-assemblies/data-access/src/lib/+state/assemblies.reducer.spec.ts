@@ -1168,11 +1168,11 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('selectRootFolder', () => {
+  describe('setRootFolderId', () => {
     it('should set selectedRootFolderId with received value from action', () => {
       initialState.selectedRootFolderId = '123';
 
-      const newState = reducer(initialState, AssembliesActions.selectRootFolder({ folderId: '123456' }));
+      const newState = reducer(initialState, AssembliesActions.setRootFolderId({ folderId: '123456' }));
       expect(newState).toEqual({ ...initialState, selectedRootFolderId: '123456' });
     });
   });

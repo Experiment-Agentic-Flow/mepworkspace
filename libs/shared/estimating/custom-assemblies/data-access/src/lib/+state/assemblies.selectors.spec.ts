@@ -230,11 +230,11 @@ describe('Assemblies Selectors', () => {
     });
   });
 
-  it("getSelectedRootFolder should return the 'selectedRootFolderId'", () => {
+  it("getSelectedRootFolderId should return the 'selectedRootFolderId'", () => {
     const expectedItem = '123456';
     storeState.assemblies.selectedRootFolderId = expectedItem;
 
-    const result = assembliesQuery.getSelectedRootFolder(storeState);
+    const result = assembliesQuery.getSelectedRootFolderId(storeState);
 
     expect(result).toEqual(expectedItem);
   });

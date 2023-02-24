@@ -56,7 +56,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isSpinnerVisible = true;
     this.noDataText = this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
 
-    this.assembliesFacade.selectedRootFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((rootFolderId) => {
+    this.assembliesFacade.selectedRootFolderId$.pipe(takeUntil(this.unsubscribe$)).subscribe((rootFolderId) => {
       this.rootValue = rootFolderId;
       this.assembliesFacade.loadFolders(this.rootValue);
     });
