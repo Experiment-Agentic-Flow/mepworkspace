@@ -16,11 +16,11 @@ import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 export class BomComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   private previousRoute: string;
-  private routesWithoutBreadCrumbs: string [] = ['/orders/myorders', '/orders/orderlist'];
+  private routeWithBreadCrumbs = "/bomlist";
 
   breadCrumbs$: Observable<Breadcrumb[]>;
   selectedBom$: Observable<BomModel>;
-  displayBreadcrumb = true;
+  displayBreadCrumbs: boolean;
 
   constructor(
     private translocoService: TranslocoService,
@@ -69,8 +69,12 @@ export class BomComponent implements OnInit, OnDestroy {
 
     let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
 
-    if(this.routesWithoutBreadCrumbs.some(route => route.localeCompare(previousRoute.route, 'en', { sensitivity: 'base' }) === 0)) {
-      this.displayBreadcrumb = false;
+    if(this.routeWithBreadCrumbs === previousRoute.route) {
+      this.displayBreadCrumbs = true;
+    } else {
+      this.displayBreadCrumbs = false;
     }
+
+    sessionStorage.setItem('displayBreadCrumbs', JSON.stringify(this.displayBreadCrumbs));
   }
 }

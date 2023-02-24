@@ -7,6 +7,7 @@ import {
   OrderViewModel,
   Paginated,
   ResolutionEnum,
+  ProjectInfo,
 } from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -83,6 +84,8 @@ export const loadOrderSummariesByProjectIdSuccess = createAction(
 );
 
 export const loadOrderSummariesByProjectIdFailure = createAction('[Orders] Load Order Summaries By ProjectId Failure');
+
+export const loadProjectInfo = createAction('[Orders] Load Project Info', (projectInfo: ProjectInfo) => ({ projectInfo }));
 
 export const sendOrderSuccess = createAction('[Orders] Send Order Success');
 
