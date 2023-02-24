@@ -7,7 +7,7 @@ import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/
 import { TranslocoModule } from '@ngneat/transloco';
 import { AssemblyTakeoffComponent } from './container/assembly-takeoff-search/assembly-takeoff.component';
 
-export const takeoffHvacFeatureRoutes: Route[] = [
+export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
   {
     path: 'takeoff',
     component: AssemblyTakeoffComponent,
@@ -21,7 +21,7 @@ export const takeoffHvacFeatureRoutes: Route[] = [
     SharedContentSearchFeatureModule,
     HcuiTakeoffSharedFeatureModule,
     SharedEstimatingUserInterfaceContentModule,
-    RouterModule.forChild(takeoffHvacFeatureRoutes),
+    RouterModule.forChild(takeoffAssemblyTakeoffFeatureRoutes),
   ],
   declarations: [AssemblyTakeoffComponent],
   exports: [AssemblyTakeoffComponent],
