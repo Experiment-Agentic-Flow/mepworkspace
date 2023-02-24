@@ -9,4 +9,6 @@ export abstract class StateService {
   abstract sessionToken$: Observable<SessionToken>;
   abstract isSendToERPEnabled$: Observable<boolean>;
   abstract isDigitalOrdersEnabled$: Observable<boolean>;
+
+  abstract selectProject(projectId: string);
 }

@@ -74,6 +74,7 @@ export class BomGridColumnDefinition {
     allowEditing: false,
     allowGrouping: true,
     calculateDisplayValue: this.calculateSupplierNameValue.bind(this),
+    calculateCellValue: this.calculateSupplierNameCellValue.bind(this),
     customGroupCellTemplate: {
       templateName: 'customBomGroupCellTemplate',
       component: BomSupplierGroupingTemplateComponent,
@@ -151,6 +152,10 @@ export class BomGridColumnDefinition {
     });
 
   calculateSupplierNameValue(bomLineModel: any) {
-    return bomLineModel.supplierName && bomLineModel.supplierName.trim() !== '' ? bomLineModel.supplierName : null;
+    return bomLineModel.supplierId && bomLineModel.supplierName && bomLineModel.supplierName.trim() !== '' ? bomLineModel.supplierName : null;
+  }
+
+  calculateSupplierNameCellValue(bomLineModel: any) {
+    return bomLineModel.supplierId ? bomLineModel.supplierName : null;
   }
 }
