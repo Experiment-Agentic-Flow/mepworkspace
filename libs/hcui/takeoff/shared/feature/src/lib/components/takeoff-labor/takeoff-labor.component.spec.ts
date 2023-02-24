@@ -1,6 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { FormsModule, NG_VALIDATORS, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
-import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -12,22 +12,22 @@ import { TakeoffLaborComponent } from './takeoff-labor.component';
 
 describe('TakeoffLaborComponent', () => {
   const columnDefinitionsStub = {
-    price: {},
-    priceQuantity: {
+    labor: {},
+    laborUnit: {
       caption: '',
     },
-    priceTotal: {},
+    laborTotal: {},
   };
 
-  const takeoffPricingSubject = new BehaviorSubject({
-    price: 38.79,
-    priceQuantity: 9,
-    priceTotal: 78.45,
+  const takeoffLaborSubject = new BehaviorSubject({
+    labor: 38.79,
+    laborUnit: 9,
+    laborTotal: 78.45,
   });
 
   beforeEach(waitForAsync(() => {
-    const takeoffPricingFacade = MockService(TakeoffPricingFacade, {
-      takeoffPricing$: takeoffPricingSubject.asObservable(),
+    const takeoffLaborFacade = MockService(TakeoffLaborFacade, {
+      takeoffLabor$: takeoffLaborSubject.asObservable(),
     });
     const translocoService = MockService(TranslocoService);
 
@@ -36,7 +36,7 @@ describe('TakeoffLaborComponent', () => {
       declarations: [TakeoffLaborComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TakeoffPricingFacade, useFactory: () => takeoffPricingFacade },
+        { provide: TakeoffLaborFacade, useFactory: () => takeoffLaborFacade },
         { provide: TakeoffLaborGridColumnDefinition, useFactory: () => columnDefinitionsStub },
       ],
     }).compileComponents();
@@ -54,13 +54,12 @@ describe('TakeoffLaborComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set the column definition data depending on the currency string', (done) => {
+    it('should set the column definition data', (done) => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.currency = 'USD';
 
-      takeoffPricingSubject.next({ price: 38.79, priceQuantity: 9, priceTotal: 78.45 });
+      takeoffLaborSubject.next({ labor: 38.79, laborUnit: 9, laborTotal: 78.45 });
 
       component.ngOnInit();
 
@@ -78,49 +77,48 @@ describe('TakeoffLaborComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.sharedTakeoffFeature.takeoffPricing.price  ($)',
+          caption: 'en.sharedTakeoffFeature.takeoffLabor.labor (en.sharedTakeoffFeature.takeoffLabor.hrs)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.sharedTakeoffFeature.takeoffPricing.priceUnit',
+          caption: 'en.sharedTakeoffFeature.takeoffLabor.laborUnit',
         })
       );
       expect(component.gridOptions.columns[2]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.sharedTakeoffFeature.takeoffPricing.totalPrice  ($)',
+          caption: 'en.sharedTakeoffFeature.takeoffLabor.totalLabor (en.sharedTakeoffFeature.takeoffLabor.hrs)',
         })
       );
 
       (component.gridOptions.dataSource as DataSource).load().then(() => {
         expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
-          { price: 38.79, priceQuantity: 9, priceTotal: 78.45 },
+          { labor: 38.79, laborUnit: 9, laborTotal: 78.45 },
         ]);
         done();
       });
     });
 
-    it('should reload the datasource when pricing is updated', (done) => {
+    it('should reload the datasource when labor is updated', (done) => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.currency = 'USD';
 
       component.ngOnInit();
 
       const reloadSpy = spyOn(component.gridOptions.dataSource as DataSource, 'reload');
 
-      takeoffPricingSubject.next({
-        price: 10,
-        priceQuantity: 5,
-        priceTotal: 20,
+      takeoffLaborSubject.next({
+        labor: 10,
+        laborUnit: 5,
+        laborTotal: 20,
       });
 
       (component.gridOptions.dataSource as DataSource).load().then(() => {
         expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
-          { price: 10, priceQuantity: 5, priceTotal: 20 },
+          { labor: 10, laborUnit: 5, laborTotal: 20 },
         ]);
         done();
       });

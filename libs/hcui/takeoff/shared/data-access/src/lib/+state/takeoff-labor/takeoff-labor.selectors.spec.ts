@@ -1,7 +1,7 @@
 import { initialState, SharedTakeoffPartialState, SHARED_TAKEOFF_FEATURE_KEY } from '../shared-takeoff.reducer';
-import { getTakeoffPricing } from './takeoff-pricing.selectors';
+import { getTakeoffLabor } from './takeoff-labor.selectors';
 
-describe('Takeoff Pricing Selectors', () => {
+describe('Takeoff Labor Selectors', () => {
   let state: SharedTakeoffPartialState;
 
   beforeEach(() => {
@@ -10,24 +10,24 @@ describe('Takeoff Pricing Selectors', () => {
     };
   });
 
-  describe('getTakeoffPricing', () => {
-    it('should return the activeTakeoffs pricing', () => {
+  describe('getTakeoffLabor', () => {
+    it('should return the activeTakeoffs labor', () => {
       const activeTakeoff = <any>{ 
         count: 123,  
-        pricing: {
-          price: 24.77,
-          priceQuantity: 1,
-          priceTotal: 247.7,
+        labor: {
+          labor: 24.77,
+          laborUnit: 1,
+          laborTotal: 247.7,
         }
       };
       state[SHARED_TAKEOFF_FEATURE_KEY].activeTakeoff = activeTakeoff;
 
-      const result = getTakeoffPricing(state);
+      const result = getTakeoffLabor(state);
 
       expect(result).toEqual({
-        price: 24.77,
-        priceQuantity: 1,
-        priceTotal: 247.7,
+        labor: 24.77,
+        laborUnit: 1,
+        laborTotal: 247.7,
       });
     });
   });
