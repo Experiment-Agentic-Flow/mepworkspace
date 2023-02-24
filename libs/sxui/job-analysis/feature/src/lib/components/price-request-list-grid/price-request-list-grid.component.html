@@ -26,7 +26,128 @@
     </div>
   </div>
 
-  <div id="priceRequestListContainer" class="mep-grid mep-grid-list">
-    <mep-grid id="priceRequestListGrid" [gridOptions]="gridOptions"></mep-grid>
+    <div id="jobAnalysisListGrid">
+      <dx-data-grid
+        id="jobAnalysisTableGrid"
+        [dataSource]="priceRequestList"
+        [remoteOperations]="false"
+        [allowColumnReordering]="false"
+        [allowColumnResizing]="true"
+        [rowAlternationEnabled]="false"
+        [showBorders]="true"
+         [columnMinWidth]="100"
+        [columnAutoWidth]="true"
+        [showColumnLines]="true"
+        (onCellClick)="onCellClick($event)"
+      >
+        <dxo-sorting mode="multiple"></dxo-sorting>
+        <dxo-header-filter [visible]="true" [texts]="{ ok: 'Apply' }"></dxo-header-filter>
+        <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
+        <dxo-toolbar>
+          <dxi-item
+            location="before"
+            name="columnChooserButton"
+            [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
+          ></dxi-item>
+          <dxi-item location="before">
+            {{ priceRequestList.length }} {{ t(getTranslation(priceRequestList.length)) }}
+          </dxi-item>
+        </dxo-toolbar>
+        <dxi-column caption="{{ t('job') }}">
+          <dxi-column
+            dataField="id"
+            caption="{{ t('id') }}"
+            sortOrder="asc"
+            [allowHeaderFiltering]="false"
+            filterType="exclude"
+          ></dxi-column>
+          <dxi-column
+            dataField="branch"
+            filterType="exclude"
+            [allowHeaderFiltering]="true"
+            caption="{{ t('branch') }}"
+            sortOrder="asc"
+          ></dxi-column>
+          <dxi-column
+            dataField="requestType"
+            caption="{{ t('requestType') }}"
+            sortOrder="asc"
+            filterType="exclude"
+          ></dxi-column>
+          <dxi-column
+            dataField="requested"
+            caption="{{ t('requested') }}"
+            sortOrder="asc"
+            filterType="exclude"
+            [allowHeaderFiltering]="false"
+          ></dxi-column>
+          <dxi-column
+            dataField="contractor"
+            caption="{{ t('contractor') }}"
+            sortOrder="asc"
+            filterType="exclude"
+          ></dxi-column>
+          <dxi-column
+            dataField="requestedBy"
+            caption="{{ t('requestedBy') }}"
+            sortOrder="asc"
+            filterType="exclude"
+          ></dxi-column>
+          <dxi-column
+            dataField="priceColumn"
+            caption="{{ t('priceColumn') }}"
+            sortOrder="asc"
+            filterType="exclude"
+          ></dxi-column>
+          <dxi-column
+            dataField="items"
+            caption="{{ t('items') }}"
+            sortOrder="asc"
+            filterType="exclude"
+            [allowHeaderFiltering]="false"
+          ></dxi-column>
+        </dxi-column>
+        <dxi-column caption="{{ t('distributorPrice') }}">
+          <dxi-column
+            dataField="mainItem"
+            caption="{{ t('mainItem') }}"
+            filterType="exclude"
+            [allowHeaderFiltering]="false"
+            cellTemplate="distributorPriceItemTemplate"
+          ></dxi-column>
+          <dxi-column
+            dataField="altOnly"
+            caption="{{ t('altOnly') }}"
+            filterType="exclude"
+            [allowHeaderFiltering]="false"
+            cellTemplate="distributorPriceItemTemplate"
+          ></dxi-column>
+          <dxi-column
+            dataField="noPrice"
+            caption="{{ t('noPrice') }}"
+            filterType="exclude"
+            [allowHeaderFiltering]="false"
+            cellTemplate="distributorPriceItemTemplate"
+          ></dxi-column>
+          <dxi-column
+            dataField="noMatch"
+            caption="{{ t('noMatch') }}"
+            filterType="exclude"
+            [allowHeaderFiltering]="false"
+            cellTemplate="distributorPriceItemTemplate"
+          ></dxi-column>
+          <dxi-column dataField="alt" caption="{{ t('alt') }}" cellTemplate="distributorPriceAltTemplate"></dxi-column>
+        </dxi-column>
+        <dxo-summary>
+          <dxi-total-item column="items" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right"> </dxi-total-item>
+          <dxi-total-item column="mainItem" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right"> </dxi-total-item>
+          <dxi-total-item column="altOnly" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right"> </dxi-total-item>
+          <dxi-total-item column="noPrice" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right"> </dxi-total-item>
+          <dxi-total-item column="noMatch" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right"> </dxi-total-item>
+        </dxo-summary>
+        <mep-distributor-price-item-cell-template></mep-distributor-price-item-cell-template>
+        <mep-distributor-price-alt-cell-template></mep-distributor-price-alt-cell-template>
+        <dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
+      </dx-data-grid>
+    </div>
   </div>
-</div>
