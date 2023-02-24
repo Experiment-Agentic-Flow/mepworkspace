@@ -324,7 +324,9 @@
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
       "@hcworkspace/shared/gainsight/model": ["libs/shared/gainsight/model/src/index.ts"],
-      "@hcworkspace/shared/hvac/specifications/data-access": ["libs/shared/hvac/specifications/data-access/src/index.ts"],
+      "@hcworkspace/shared/hvac/specifications/data-access": [
+        "libs/shared/hvac/specifications/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared/hvac/specifications/feature": ["libs/shared/hvac/specifications/feature/src/index.ts"],
       "@hcworkspace/shared/hvac/specifications/model": ["libs/shared/hvac/specifications/model/src/index.ts"],
       "@hcworkspace/shared/legacy/ipaddress": ["libs/shared/legacy/ipaddress/src/index.ts"],
