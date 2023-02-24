@@ -29,6 +29,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   selectionChangedRaised = false;
   style: Style;
   styleTitle = '';
+  isDuplicateStyle = false;
 
   constructor(
     private stylesFacade: StylesFacade,
@@ -127,12 +128,14 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
 
   createStyle() {
     this.style = null;
+    this.isDuplicateStyle = false;
     this.styleTitle = this.translocoService.translate(`${scopeName}.style.createStyle`);
     this.stylesFacade.toggleCreateStyleDialog(true);
   }
 
   editStyle() {
     this.style = { ...this.mepGrid.dxGrid.selectedRowKeys[0] };
+    this.isDuplicateStyle = false;
     this.styleTitle = this.translocoService.translate(`${scopeName}.style.editStyle`);
     this.stylesFacade.toggleCreateStyleDialog(true);
   }
@@ -141,6 +144,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.style = { ...this.mepGrid.dxGrid.selectedRowKeys[0] };
     this.style.name = '';
     this.style.id = null;
+    this.isDuplicateStyle = true;
     this.styleTitle = this.translocoService.translate(`${scopeName}.style.duplicateStyle`);
     this.stylesFacade.toggleCreateStyleDialog(true);
   }

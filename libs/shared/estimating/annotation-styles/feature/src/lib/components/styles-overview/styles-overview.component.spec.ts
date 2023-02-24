@@ -336,6 +336,7 @@ describe('StylesOverviewComponent', () => {
       fixture.detectChanges();
 
       expect(expectedSpy).toHaveBeenCalled();
+      expect(component.isDuplicateStyle).toBeFalse();
       expect(component.styleTitle).toEqual('en.stylesFeature.style.createStyle');
     });
   });
@@ -358,6 +359,7 @@ describe('StylesOverviewComponent', () => {
       fixture.detectChanges();
 
       expect(expectedSpy).toHaveBeenCalled();
+      expect(component.isDuplicateStyle).toBeFalse();
       expect(component.styleTitle).toEqual('en.stylesFeature.style.editStyle');
     });
   });
@@ -459,6 +461,7 @@ describe('StylesOverviewComponent', () => {
       expect(component.style.id).toEqual(null);
       expect(component.style.name).toEqual('');
       expect(component.style.fillColor).toEqual('fill-color');
+      expect(component.isDuplicateStyle).toBeTrue();
       expect(component.styleTitle).toEqual('en.stylesFeature.style.duplicateStyle');
       expect(toggleCreateStyleDialogSpy).toHaveBeenCalledOnceWith(true);
     });
