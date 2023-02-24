@@ -16,6 +16,7 @@ import {
   measureTypeSelected
 } from './takeoff-measure/takeoff-measure.actions';
 import { takeoffPriceCalculated, takeoffPriceLoaded } from './takeoff-pricing/takeoff-pricing.actions';
+import { takeoffLaborCalculated, takeoffLaborLoaded } from './takeoff-labor/takeoff-labor.actions';
 
 export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
 
@@ -68,7 +69,13 @@ export const sharedTakeoffReducer = createReducer(
         price: 0,
         priceQuantity: 1,
         priceTotal: 0
+      },
+      labor: {
+        labor: 0,
+        laborUnit: 1,
+        laborTotal: 0
       }
+
     },
     isTakeoffPanelOpen: true,
     isLoaded: false,
@@ -81,6 +88,10 @@ export const sharedTakeoffReducer = createReducer(
       pricing: {
         ...state.activeTakeoff.pricing,
         priceTotal: 0
+      },
+      labor: {
+        ...state.activeTakeoff.labor,
+        laborTotal: 0
       }
     },
     isTakeoffQuantityReadOnly: false,
@@ -94,6 +105,10 @@ export const sharedTakeoffReducer = createReducer(
       pricing: {
         ...state.activeTakeoff.pricing,
         priceTotal: 0
+      },
+      labor:{
+        ...state.activeTakeoff.labor,
+        laborTotal: 0
       } 
     },
     isTakeoffQuantityReadOnly: false,
@@ -123,6 +138,10 @@ export const sharedTakeoffReducer = createReducer(
         pricing: {
           ...state.activeTakeoff.pricing,
           priceTotal: 0
+        },
+        labor: {
+          ...state.activeTakeoff.labor,
+          laborTotal: 0
         }
       },
       isTakeoffQuantityReadOnly: false,
@@ -151,7 +170,31 @@ export const sharedTakeoffReducer = createReducer(
           }
         }
       };
-    })
+    }),
+    on(takeoffLaborCalculated, (state, action) => ({
+      ...state,
+      activeTakeoff: {
+        ...state.activeTakeoff,
+        labor: {
+          ...state.activeTakeoff.labor,
+          priceTotal: action.laborTotal,
+        }
+      }
+    })),
+    on(takeoffLaborLoaded, (state, action) => {
+      return {
+          ...state,
+          activeTakeoff: {
+            ...state.activeTakeoff,
+            labor: {
+              ...state.activeTakeoff.labor,
+              labor: action.labor,
+              laborUnit: action.laborUnit,
+              laborTotal: 0 
+            }
+          }
+        };
+      })
 );
 
 const clearStateActions = [takeoffPanelDestroyed.type] as string[];
