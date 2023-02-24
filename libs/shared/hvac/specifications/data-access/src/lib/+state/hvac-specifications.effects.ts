@@ -41,7 +41,7 @@ export class HvacSpecificationsEffects {
           }),
           catchError(error => {
             console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'initializeShop$', 'getAllShops failed, triggering error:', error); //TODO remove 
-            return of(shopsError({message: 'Failed to initialize shops', error}))
+            return of(shopsError({message: 'Failed to retrieve list of shops.', error})); // TODO translation
           })
         )
       })
@@ -67,7 +67,7 @@ export class HvacSpecificationsEffects {
           }),
           catchError(error => {
             console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'createShop$', 'createShop failed, triggering error:', error); //TODO remove 
-            return of(shopsError({message: 'Failed to initialize shops', error}))
+            return of(shopsError({message: 'Failed to create shop.', error})); // TODO translation
           })
         )
       })
@@ -84,7 +84,7 @@ export class HvacSpecificationsEffects {
         tap((action) => {
           console.error(action.error);
           //TODO what is the correct approach? + translation
-          this.toastService.error('Error encountered while initializing the shop. Please Try Again Later. Error message: ' + action.message);
+          this.toastService.error(action.message);
           this.router.navigate(['apiError']);})
         )},
     { dispatch: false }

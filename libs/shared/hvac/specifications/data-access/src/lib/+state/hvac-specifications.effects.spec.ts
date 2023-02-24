@@ -93,7 +93,7 @@ describe('HvacSpecificationsEffects', () => {
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
 
-      const error = { message: 'Failed to initialize shops', error: 'error!' };
+      const error = { message: 'Failed to retrieve list of shops.', error: 'error!' };
 
       expect(hvacSpecificationsEffects.initializeShop$).toBeObservable(
         hot('(a)', {
@@ -127,7 +127,7 @@ describe('HvacSpecificationsEffects', () => {
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
 
-      const error = { message: 'Failed to initialize shops', error: 'error!' };
+      const error = { message: 'Failed to create shop.', error: 'error!' };
 
       expect(hvacSpecificationsEffects.createShop$).toBeObservable(
         hot('(a)', {
@@ -151,7 +151,7 @@ describe('HvacSpecificationsEffects', () => {
       const subject = TestBed.inject(HvacSpecificationsEffects);
       expect(subject.shopsError$).toBeObservable(actions$);
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-      expect(toastSpy).toHaveBeenCalledWith("Error encountered while initializing the shop. Please Try Again Later. Error message: " + payloadError.message);
+      expect(toastSpy).toHaveBeenCalledWith(payloadError.message);
     });
   });
 });
