@@ -30,11 +30,11 @@ export class AddNewPropertyMapComponent implements OnInit {
   }
 
   public onAddNewPropertyDialogClose() {
-    let obj = {
+    let newPropertyDialog = {
       selectedIndex: null,
       flag: false
     }
-    this.jobManagamentFacade.handleAddNewPropertyDialog(obj);
+    this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
   }
 
   public disabledSubmitButton() {
@@ -47,13 +47,11 @@ export class AddNewPropertyMapComponent implements OnInit {
 
   public onSubmitNewProperty() {
     this.isAddNewPropertyDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=> {
-      mockData[res.selectedIndex].mappedTo = this.headerName;
+      if(res.selectedIndex !== null) {
+        mockData[res.selectedIndex].mappedTo = this.headerName;
+        res.flag = false;
+      }
     });
-    let obj = {
-      selectedIndex: null,
-      flag: false
-    }
-    this.jobManagamentFacade.handleAddNewPropertyDialog(obj);
 
     //Using static toast until API's are ready
     this.isToastVisible.emit(true);
