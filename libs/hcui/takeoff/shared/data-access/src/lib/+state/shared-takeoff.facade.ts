@@ -23,7 +23,7 @@ export class SharedTakeoffFacade {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getActiveTakeoff);
 
     this.takeoffStarted$ = this.actions$
-      .pipe(ofType(TakeoffActions.contentSelected))
+      .pipe(ofType(TakeoffActions.takeoffDetailsLoaded))
       .pipe(switchMap(() => this.store.select(TakeoffQuery.getActiveTakeoff).pipe(take(1))));
 
     this.isTakeoffLoaded$ = this.store.select(TakeoffQuery.getIsTakeoffLoaded);

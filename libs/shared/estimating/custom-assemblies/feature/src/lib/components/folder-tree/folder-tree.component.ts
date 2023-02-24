@@ -43,6 +43,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   rootValue = '';
   selectedAssemblyId: string;
 
+
   constructor(
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
@@ -91,6 +92,14 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         filter((selectedAssembly) => Boolean(selectedAssembly))
       )
       .subscribe((selectedAssembly) => (this.selectedAssemblyId = selectedAssembly.id));
+
+      this.assembliesFacade.expandedFoldersKeys$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+      )
+      .subscribe((expandedFoldersKeys) =>  {
+        this.folderIdsToExpand = expandedFoldersKeys;
+      });
   }
 
   ngAfterViewInit() {
@@ -133,6 +142,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowCollapsed(e) {
+    this.assembliesFacade.removeExpandedFolderKey(e.key);
     const selectedRowData = this.treeList.instance.getSelectedRowsData();
     if (selectedRowData[0]) {
       if (selectedRowData[0].id === e.key) {
@@ -144,6 +154,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.treeList.instance.deselectRows(selectedRowData[0].id);
       }
     }
+
   }
 
   isParentForNode(collapsedId, parentId) {
@@ -209,6 +220,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onRowExpanding(treeFolder) {
     this.assembliesFacade.loadFolders(treeFolder.key);
+    this.assembliesFacade.addExpandedFolderKey(treeFolder.key);
   }
 
   onFolderAdded(newFolderData) {

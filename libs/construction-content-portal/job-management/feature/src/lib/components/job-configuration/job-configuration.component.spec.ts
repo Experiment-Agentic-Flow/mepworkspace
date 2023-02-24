@@ -11,20 +11,19 @@ describe('JobConfigurationComponent', () => {
   let fixture: ComponentFixture<JobConfigurationComponent>;
 
   beforeEach(waitForAsync(() => {
-
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
-      handleAddNewHeaderDialog: () => {}
+      handleAddNewHeaderDialog: () => {},
+      handleAddNewHeader: () => {},
     });
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
-      declarations: [ JobConfigurationComponent ],
-      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
-    })
-    .compileComponents();
+      declarations: [JobConfigurationComponent],
+      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(JobConfigurationComponent);
     component = fixture.componentInstance;
@@ -38,104 +37,104 @@ describe('JobConfigurationComponent', () => {
   describe('should count number of User Inputs and Suggested Maps', () => {
     let mockData1 = [
       {
-        "ID": 1,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "User Input",
-        "approvalStatus": true
+        id: 1,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
       },
       {
-        "ID": 2,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "Suggested Map",
-        "approvalStatus": true
+        id: 2,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'Suggested Map',
+        approvalStatus: true,
       },
       {
-        "ID": 3,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "User Input",
-        "approvalStatus": true
+        id: 3,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
       },
       {
-        "ID": 4,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "User Input",
-        "approvalStatus": true
-      }
+        id: 4,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
+      },
     ];
     let mockData2 = [
       {
-        "ID": 1,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "User Input",
-        "approvalStatus": true
+        id: 1,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
       },
       {
-        "ID": 2,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "Suggested Map",
-        "approvalStatus": true
+        id: 2,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'Suggested Map',
+        approvalStatus: true,
       },
       {
-        "ID": 3,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "User Input",
-        "approvalStatus": true
+        id: 3,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
       },
       {
-        "ID": 4,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "Suggested Map",
-        "approvalStatus": true
-      }
+        id: 4,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'Suggested Map',
+        approvalStatus: true,
+      },
     ];
     it('Should count no.of User Inputs', () => {
       let count = 0;
-      mockData1.forEach(el=> {
-        if(el.mapStatus === "User Input") {
+      mockData1.forEach((el) => {
+        if (el.mapStatus === 'User Input') {
           count++;
         }
-      })
+      });
       expect(count).toEqual(3);
     });
     it('Should count no.of Suggested Maps', () => {
       let count = 0;
-      mockData2.forEach(el=> {
-        if(el.mapStatus === "Suggested Map") {
+      mockData2.forEach((el) => {
+        if (el.mapStatus === 'Suggested Map') {
           count++;
         }
-      })
+      });
       expect(count).toEqual(2);
     });
   });
@@ -147,7 +146,7 @@ describe('JobConfigurationComponent', () => {
   });
 
   it('should download the sample file', () => {
-    spyOn(component, 'downloadSourceFile'). and.callThrough();
+    spyOn(component, 'downloadSourceFile').and.callThrough();
     component.downloadSourceFile();
     expect(component.downloadSourceFile).toHaveBeenCalled();
   });
@@ -157,5 +156,4 @@ describe('JobConfigurationComponent', () => {
     component.onAddNewHeaderDialogOpen();
     expect(component.onAddNewHeaderDialogOpen).toHaveBeenCalled();
   });
-
 });

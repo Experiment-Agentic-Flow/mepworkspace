@@ -24,6 +24,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   database: LabEqDbDto;
   public allRateTable: LabEqRateTableDto[] = [];
   public allRateTableMembers: LabEqRateTableMemberDto[] = [];
+  public selectedRateTableMembers: LabEqRateTableMemberDto[] = [];
 
   crewNameLogic: TextInputLogic = new TextInputLogic();
   crewCodeLogic: TextInputLogic = new TextInputLogic();
@@ -145,10 +146,9 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     this.labEqDbsFacade.updateCrew(crew);
   }
 
-  rateTableSelected(rateTable) {    
-    //TODO:    
-    if(this.allRateTableMembers) {
-      this.allRateTableMembers.find(rateTableMember => rateTableMember.databaseId === rateTable)
+  rateTableSelected(selectedRateTableId) {    
+    if(this.allRateTableMembers && selectedRateTableId) {
+      this.selectedRateTableMembers =  this.allRateTableMembers.filter(rt => rt.rateTableId === selectedRateTableId);
     }
   }
 

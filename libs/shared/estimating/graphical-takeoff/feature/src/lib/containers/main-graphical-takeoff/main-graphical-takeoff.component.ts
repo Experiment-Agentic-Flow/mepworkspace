@@ -1145,10 +1145,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           groupId = event.data.group[0].groupId;
           groupType = event.data.group[0].groupType;
         }
-        const selectedAnnotationIds = [
-          ...(event.data?.targetObject?._objects?.map((x) => x.id) || []),
-          event.data?.targetObject?.id,
-        ].filter((x) => x !== undefined);
+        const selectedGroupObjects = event.data?.targetObject?.group?._objects;
+        const selectedAnnotationIds = (
+          selectedGroupObjects ? selectedGroupObjects.map((x) => x.id) : [event.data?.targetObject?.id]
+        ).filter((x) => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
         break;
@@ -1444,7 +1444,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   activateMultiPageRun(runInfo: MultiPageRunInfo): void {
     this.activeCanvasService.setMultiPageRunInfo(runInfo);
-    this.drawingTab.openDrawingSelector();
+    if (!this.showDrawingsPanel) {
+      this.drawingTab.openDrawingSelector();
+    }
   }
 
   onMultiPageRunCancelled(): void {

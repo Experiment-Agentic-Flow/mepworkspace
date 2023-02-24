@@ -98,4 +98,7 @@ export const environment: IEnvironment = {
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://euservices.trimbleplatform.com/drawings/view',
+  connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
+  connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
+  extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
 };
