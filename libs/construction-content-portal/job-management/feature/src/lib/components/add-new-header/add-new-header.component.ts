@@ -36,10 +36,6 @@ export class AddNewHeaderComponent implements OnInit, OnDestroy {
     this.columns.splice(idx, 1);
   }
 
-  public mousewheel(event: any) {
-    event.stopPropagation();
-  }
-
   public onAddNewHeaderDialogClose() {
     this.jobManagamentFacade.handleAddNewHeaderDialog(false);
   }
