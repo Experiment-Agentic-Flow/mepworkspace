@@ -8,9 +8,8 @@ import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-inter
 import { MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { Directive, Input } from '@angular/core';
-import { State } from '@ngrx/store';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {

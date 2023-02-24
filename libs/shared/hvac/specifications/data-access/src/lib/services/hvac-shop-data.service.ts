@@ -15,8 +15,8 @@ export class HvacShopDataService {
   ) {}
 
   getAllShops(): Observable<Shop[]> {
-    //return this.httpClient.get<Shop[]>(this.config.hvacShopDataURI + '/shops'); //TODO
     console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getAllShops start'); //TODO remove
+    //return this.httpClient.get<Shop[]>(this.config.hvacShopDataURI + '/shops'); //TODO enable when the service is running
 
     let availableShops: Shop[] = [
       { 'shopId': 'shop1Id', 'name': 'Shop 1' },
@@ -33,8 +33,8 @@ export class HvacShopDataService {
   }
 
   createShop(shopCreateRequest: ShopCreateRequest): Observable<string> {
-    //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest); //TODO
     console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'createShop start');
+    //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest); //TODO enable when the service is running
     
     let shopId: string = 'shop3Id';
     return of(shopId).pipe(
