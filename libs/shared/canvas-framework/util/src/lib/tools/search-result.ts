@@ -1,5 +1,5 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import last from 'lodash/last';
 import sortBy from 'lodash/sortBy';
 import ActiveMode from '../+state/active-mode';
@@ -98,7 +98,7 @@ export default class SearchResultsTool extends AnnotationTool {
     CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
-      data: { currentRun: ActiveRun.run },
+      data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });
 
     this.canvas.requestRenderAll();
