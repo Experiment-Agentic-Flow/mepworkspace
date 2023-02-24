@@ -7,6 +7,7 @@ using hcui_e2e.Pages.Summary;
 using hcui_e2e.Pages.Takeoff;
 using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData.CustomItems;
+using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System;
@@ -37,12 +38,15 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private ProjectHelper _projectHelper;
     private CustomItemHelper _customItemHelper;
     private AuditTrailHelper _auditTrailHelper;
+    private Spinners _spinner;
 
     CustomItemsData _customCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     CustomItemsData _editCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[2];
     CustomItemsData _reTakeoffCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[3];
 
-    public CustomItemExtendedSteps(ScenarioContext scenarioContext, CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, TakeoffOptionsPage takeoffOptionsPage, TakeoffPage takeoffPage, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage, ProjectHelper projectHelper, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper)
+    public CustomItemExtendedSteps(ScenarioContext scenarioContext, CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
+      TakeoffOptionsPage takeoffOptionsPage, TakeoffPage takeoffPage, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
+      ProjectHelper projectHelper, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, Spinners spinner)
     {
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
@@ -55,6 +59,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _projectHelper = projectHelper;
       _customItemHelper = customItemHelper;
       _auditTrailHelper = auditTrailHelper;
+      _spinner = spinner;
     }
 
     [Given(@"the estimator creates a custom item")]
@@ -108,7 +113,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     public void ThenTheCustomItemIsDeletedInCustomItemsPage()
     {
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemPage.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _customItemPage.WaitForCatalogNumberHeaderToBeVisible();
        Assert.Equal(0, _customItemPage.ReturnNoOfRowsInGrid());
       _projectHelper.DeleteAllProjects();
