@@ -46,7 +46,7 @@ export class MappedToCellTemplateComponent {
   }
 
   public onAddNewPropertyDialogOpen(idx) {
-    let obj = {
+    let newPropertyDialog = {
       selectedIndex: idx,
       flag: true
     }
