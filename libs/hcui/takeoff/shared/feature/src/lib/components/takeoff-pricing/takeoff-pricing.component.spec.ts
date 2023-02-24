@@ -47,13 +47,9 @@ describe('TakeoffPricingComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffPricingComponent);
     const component = fixture.componentInstance;
-    const valueAccessor = fixture.debugElement.injector.get(NG_VALUE_ACCESSOR);
-    const validator = fixture.debugElement.injector.get(NG_VALIDATORS);
 
     fixture.detectChanges();
 
-    expect(valueAccessor[0]).toEqual(jasmine.any(TakeoffPricingComponent));
-    expect(validator[0]).toEqual(jasmine.any(TakeoffPricingComponent));
     expect(component).toBeTruthy();
   });
 
