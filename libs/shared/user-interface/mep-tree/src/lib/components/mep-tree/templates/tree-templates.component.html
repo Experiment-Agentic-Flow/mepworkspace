@@ -1,0 +1,9 @@
+<!--
+  THIS VIEW CONTAINS A SET OF COMMON GENERIC DXTREELIST TEMPLATES THAT WILL ALWAYS BE AVAILABLE TO THE MEP-TREE.
+  THE PURPOSE HERE IS TO PROVIDE FORMATTING FOR COMMON TREE TEMPLATES.
+  IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
+-->
+
+<div *dxTemplate="let row of 'selectedRowCheckMarkCellTemplate'">
+  <i *ngIf="isRowSelected(row.key, row.component)" class="ticons ticons-check"></i>
+</div>
