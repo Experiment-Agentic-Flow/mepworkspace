@@ -16,16 +16,6 @@ import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pric
   styleUrls: ['./takeoff-pricing.component.scss'],
   providers: [
     TakeoffPricingGridColumnDefinition,
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => TakeoffPricingComponent),
-      multi: true,
-    },
-    {
-      provide: NG_VALIDATORS,
-      useExisting: TakeoffPricingComponent,
-      multi: true,
-    },
   ],
 })
 export class TakeoffPricingComponent implements OnInit, OnDestroy {

@@ -12,6 +12,13 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { TakeoffMeasureComponent } from './takeoff-measure.component';
+import { Component, Input } from '@angular/core';
+
+//To stop warnings in the console when running tests
+@Component({ selector: 'ng-option', template: '' })
+class NgOptionStub {
+  @Input() value;
+}
 
 describe('TakeoffMeasureComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -29,6 +36,7 @@ describe('TakeoffMeasureComponent', () => {
         MockComponent(DxNumberBoxComponent),
         MockDirective(ClearButtonDirective),
         MockComponent(NgSelectComponent),
+        NgOptionStub
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -337,7 +345,5 @@ describe('TakeoffMeasureComponent', () => {
     Object.defineProperty(object, 'touched', { value: true });
   }
 });
-function Component(arg0: { template: string; }) {
-  throw new Error('Function not implemented.');
-}
+
 
