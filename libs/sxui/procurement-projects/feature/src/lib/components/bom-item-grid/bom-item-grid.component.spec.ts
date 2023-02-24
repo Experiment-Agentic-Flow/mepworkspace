@@ -947,10 +947,20 @@ describe('BomGridComponent', () => {
       let disabled: boolean;
       orderButtonToolbarItem.disableItem$.subscribe((result) => (disabled = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1, supplierName: 'supplier-name-1' }],
+        selectedRowsData: [{ id: 1, supplierId: '1234' , supplierName: 'supplier-name-1' }],
       } as any);
 
       expect(disabled).toEqual(false);
+    });
+
+    it('should not enable order button if selected row has null supplierId', () => {
+      let disabled: boolean;
+      orderButtonToolbarItem.disableItem$.subscribe((result) => (disabled = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, supplierId: null , supplierName: 'supplier-name-1' }],
+      } as any);
+
+      expect(disabled).toEqual(true);
     });
 
     it('should show disable tooltip text from translocoService if no row selected', () => {
