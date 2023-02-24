@@ -177,7 +177,7 @@ export const sharedTakeoffReducer = createReducer(
         ...state.activeTakeoff,
         labor: {
           ...state.activeTakeoff.labor,
-          priceTotal: action.laborTotal,
+          laborTotal: action.laborTotal,
         }
       }
     })),

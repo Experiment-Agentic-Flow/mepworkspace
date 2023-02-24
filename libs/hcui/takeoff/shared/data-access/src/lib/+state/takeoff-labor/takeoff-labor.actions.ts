@@ -6,6 +6,6 @@ export const takeoffLaborLoaded = createAction(
 );
 
 export const takeoffLaborCalculated = createAction(
-  '[Shared Takeoff] Takeoff Price Calculated',
+  '[Shared Takeoff] Takeoff Labor Calculated',
   props<{ laborTotal: number }>()
 );

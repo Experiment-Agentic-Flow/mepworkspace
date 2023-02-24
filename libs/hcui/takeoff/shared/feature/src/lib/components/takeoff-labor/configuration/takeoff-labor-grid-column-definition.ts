@@ -11,7 +11,7 @@ export class TakeoffLaborGridColumnDefinition {
     alignment: 'right',
     allowResizing: false,
     allowSorting: false,
-    dataField: 'price',
+    dataField: 'labor',
     caption: `${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.labor')} (${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.hrs')})`,
     cellTemplate: 'precisionTwoCell',
     minWidth: 100,
@@ -22,20 +22,20 @@ export class TakeoffLaborGridColumnDefinition {
     alignment: 'right',
     allowResizing: false,
     allowSorting: false,
-    dataField: 'priceQuantity',
+    dataField: 'laborUnit',
     cellTemplate: 'defaultCell',
     caption: this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.laborUnit'),
     minWidth: 100,
     width: '33%'
   });
 
-  totalLabor = createColumnOptions({
+  laborTotal = createColumnOptions({
     alignment: 'right',
     allowResizing: false,
     allowSorting: false,
     caption: `${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.totalLabor')} (${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.hrs')})`,
     cellTemplate: 'precisionTwoCell',
-    dataField: 'priceTotal',
+    dataField: 'laborTotal',
     minWidth: 100,
     width: '33%'
   });

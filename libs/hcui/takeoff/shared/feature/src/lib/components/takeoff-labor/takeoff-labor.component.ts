@@ -26,7 +26,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.gridOptions = createGridOptions({
-      columns: [this.columnDefinitions.labor, this.columnDefinitions.laborUnit, this.columnDefinitions.totalLabor],
+      columns: [this.columnDefinitions.labor, this.columnDefinitions.laborUnit, this.columnDefinitions.laborTotal],
       dataSource: new DataSource({
         load: (options) => {
           return this.takeoffLaborFacade.takeoffLabor$.pipe(
