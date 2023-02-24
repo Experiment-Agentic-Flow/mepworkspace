@@ -1444,7 +1444,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   activateMultiPageRun(runInfo: MultiPageRunInfo): void {
     this.activeCanvasService.setMultiPageRunInfo(runInfo);
-    this.drawingTab.openDrawingSelector();
+    if (!this.showDrawingsPanel) {
+      this.drawingTab.openDrawingSelector();
+    }
   }
 
   onMultiPageRunCancelled(): void {

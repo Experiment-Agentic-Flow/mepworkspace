@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { AddNewHeaderComponent } from './add-new-header.component';
 
 describe('AddNewHeaderComponent', () => {
@@ -17,6 +18,16 @@ describe('AddNewHeaderComponent', () => {
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleAddNewHeader: () => {},
+      addNewHeader$: of({
+        id: 123,
+        importedFileHeader: 'UPC',
+        sampleValue: '1223',
+        mappedTo: 'UPC',
+        businessRule: 'Rule 1',
+        notes: null,
+        mapStatus: 'User Created',
+        approvalStatus: false,
+      }),
     });
 
     TestBed.configureTestingModule({
@@ -82,4 +93,48 @@ describe('AddNewHeaderComponent', () => {
     component.onClearColumn(data);
     expect(component.onClearColumn).toHaveBeenCalled();
   });
+
+  describe('submit button behaviour', () => {
+    const cases: any = [
+      {
+        selectedMappedTo: "abc",
+        columns: [
+          {
+            name: "data",
+            separator: "Comma"
+          },
+          {
+            name: "data",
+            separator: "Comma"
+          }
+        ],
+        expected: false
+      },
+      {
+        selectedMappedTo: "abc",
+        columns: [
+          {
+            name: "",
+            separator: ""
+          },
+          {
+            name: "",
+            separator: ""
+          }
+        ],
+        expected: true
+      }
+    ]
+
+    cases.forEach(data => {
+      it('should disable/enable submit button', () => {
+        component.selectedMappedTo = data.selectedMappedTo;
+        component.columns = data.columns;
+        spyOn(component, 'disabledAddButton').and.callThrough();
+        const result = component.disabledAddButton();
+        expect(result).toEqual(data.expected);  
+      });
+    });
+  });
+  
 });

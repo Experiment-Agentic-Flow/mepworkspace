@@ -6,6 +6,7 @@ import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/a
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
@@ -21,11 +22,12 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
     SharedAutocountFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     SharedDrawingsFeatureModule,
+    SharedEstimatingGraphicalTakeoffDataAccessModule,
     SharedLegacyUiModule,
+    SharedStylesFeatureModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepSnackbarModule,
     SharedViewsFeatureModule,
-    SharedStylesFeatureModule,
     TranslocoModule,
   ],
   declarations: [MainGraphicalTakeoffComponent],

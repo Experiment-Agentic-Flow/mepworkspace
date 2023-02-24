@@ -19,14 +19,15 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
             [clearable]="false"
             [searchable]="true"
             [appendTo]="'body'"
+            [isOpen]="closeDropdown"
             [(ngModel)]="cell.data.mappedTo"
             placeholder="{{t('select')}}"
             (mousewheel)="mousewheel($event)"
             >
             <ng-template ng-footer-tmp>
-              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen()">
+              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen(cell.rowIndex)">
                 <i class="ticons ticons-add small-icon"></i>
-                <span>{{t('addNewProperty')}}</span>
+                <span>{{t('addNewHeaderMap')}}</span>
               </button>
             </ng-template>
           </ng-select>
@@ -38,6 +39,7 @@ export class MappedToCellTemplateComponent {
 
   readonly translationBaseSelector = 'jobManagement.jobConfiguration';
   public mappedTo: MappedToModel[];
+  public closeDropdown = null;
 
   constructor(private jobManagamentFacade: JobManagementFacade) {
     this.mappedTo = mappedToMock;
@@ -47,7 +49,17 @@ export class MappedToCellTemplateComponent {
     event.stopPropagation();
   }
 
-  public onAddNewPropertyDialogOpen() {
-    this.jobManagamentFacade.handleAddNewPropertyDialog(true);
+  public onAddNewPropertyDialogOpen(idx: number) {
+    let newPropertyDialog = {
+      selectedIndex: idx,
+      flag: true
+    }
+    this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
+    // Manually closing ng-select dropdown on button click inside dropdown
+    this.closeDropdown = false;
+    setTimeout(() => {
+    // Resetting the 'isOpen' dropdown value 
+      this.closeDropdown = null;
+    }, 500);
   }
 }
