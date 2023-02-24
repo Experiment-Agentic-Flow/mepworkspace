@@ -8,7 +8,7 @@ import { DistributorPriceAltCellTemplateComponent } from './components/price-req
 import { DistributorPriceItemCellTemplateComponent } from './components/price-request-list-grid/templates/distributor-price-item-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxButtonModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 export const JobAnalysisFeatureRoute: Route[] = [
@@ -26,7 +26,8 @@ export const JobAnalysisFeatureRoute: Route[] = [
     TranslocoLocaleModule,
     SharedUserInterfaceMepGridModule,
     DxButtonModule,
-    SharedUserInterfaceMepChipsModule
+    SharedUserInterfaceMepChipsModule,
+    DxDataGridModule
   ],
   declarations:[
     PriceRequestListGridComponent,
