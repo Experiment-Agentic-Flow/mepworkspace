@@ -175,12 +175,14 @@ describe('OrdersComponent', () => {
         },
       });
 
+      sessionStorage.setItem('displayBreadCrumbs', JSON.stringify(false));
+
       initComponent();
 
       const returnToOrders = component.ordersToolbarItems[0];
 
       expect(returnToOrders.location).toEqual('before');
-      expect(component.displayBreadcrumb).toEqual(false);
+      expect(component.displayBreadCrumbs).toEqual(false);
     });
 
     it('should navigate back from current location when clicked', () => {
@@ -1535,6 +1537,8 @@ describe('OrdersComponent', () => {
           name: 'orders',
         },
       ]);
+
+      sessionStorage.setItem('displayBreadCrumbs', JSON.stringify(true));
 
       initComponent();
 
