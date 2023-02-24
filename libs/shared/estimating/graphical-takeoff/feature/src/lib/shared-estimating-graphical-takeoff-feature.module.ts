@@ -18,6 +18,8 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
 import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
+import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -41,8 +43,11 @@ import { DrawingsListPanelComponent } from './components/drawings-list-panel/dra
     DetachedGraphicalTakeoffComponent,
     DrawingViewCanvasToolbarComponent,
     FiltersAndViewsPanelComponent,
-    DrawingsListPanelComponent
+    DrawingsListPanelComponent,
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent],
+  providers: [
+    DetachedGraphicalTakeoffStore,
+  ],
 })
 export class SharedEstimatingGraphicalTakeoffFeatureModule {}
