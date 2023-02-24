@@ -45,7 +45,7 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   get myTrimbleURI() {
-    return 'https://ecom-stg.trimblepaas.com/account';
+    return 'https://sit.my.trimblecloud.com';
   },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';
