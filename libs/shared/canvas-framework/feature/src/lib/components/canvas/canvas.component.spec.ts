@@ -58,7 +58,7 @@ describe('CanvasComponent', () => {
     showVerticalLength$: of(),
     showPointText$: of(),
     enableDetachedWindowSelect$: of(false),
-    enableRenderPDFOnCanvas$: of(true),
+    enableRenderPDFOnCanvas$: of(false)
   } as StateService;
 
   let spyResult: any;
@@ -77,6 +77,7 @@ describe('CanvasComponent', () => {
       StateService: {
         enableCopyPasteAnnotations$: of(true),
         polarSettings$: of(polarSettings),
+        enableRenderPDFOnCanvas$: of(true)
       },
     };
 
@@ -248,6 +249,15 @@ describe('CanvasComponent', () => {
       });
       stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
 
+      const fixture = TestBed.createComponent(CanvasComponent);
+      const component = fixture.componentInstance;
+      component.activeDrawing = {
+        id: '1',
+        name: 'MockSVGDrawing',
+        imagePath: '../assets/testDrawings/testPlan.svg',
+      } as Drawing;
+      spyOn(component,'calculateCanvasSize');
+
       component.ngOnChanges({
         activeDrawing: new SimpleChange(null, component.activeDrawing, true),
       });
@@ -258,10 +268,20 @@ describe('CanvasComponent', () => {
 
     [true, false].forEach(renderPdfFeatureFlag =>
     it('should not load drawings if viewport was not set', () => {
+      stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
+
+      const fixture = TestBed.createComponent(CanvasComponent);
+      const component = fixture.componentInstance;
+      component.activeDrawing = {
+        id: '1',
+        name: 'MockSVGDrawing',
+        imagePath: '../assets/testDrawings/testPlan.svg',
+      } as Drawing;
+      spyOn(component,'calculateCanvasSize');
+
       component.ngOnChanges({
         activeDrawing: new SimpleChange(null, component.activeDrawing, true),
       });
-      stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
 
       fixture.detectChanges();
       expect(canvasManager.loadDrawing).not.toHaveBeenCalledWith(component.activeDrawing, renderPdfFeatureFlag);
