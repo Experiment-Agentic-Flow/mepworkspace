@@ -142,18 +142,23 @@
   </dx-popup>
 
   <!-- Add New Property Dialog -->
-  <dx-popup
+  <dx-popup *ngIf="isAddNewPropertyDialogVisible$ | async as newProperty"
     [position]="'top'"
     [width]="360"
     [height]="'auto'"
     [dragEnabled]="false"
     [showTitle]="true"
-    [title]="t('addNewProperty')"
-    [visible]="isAddNewPropertyDialogVisible$ | async"
+    [title]="t('addNewHeaderMap')"
+    [visible]="newProperty.flag"
     (onHiding)="onAddNewPropertyDialogClose()"
   >
   <dx-scroll-view class="scroll-view">
+    <mep-add-new-property-map (isToastVisible)="isToastVisible($event)" *ngIf="newProperty.flag"></mep-add-new-property-map>
   </dx-scroll-view>
   </dx-popup>
 
 </div>
+
+<!-- Using static toaster until API's are ready -->
+<dx-toast [(visible)]="isToastVisibleFlag" [type]="'success'" [message]="'Request Submitted'">
+</dx-toast>

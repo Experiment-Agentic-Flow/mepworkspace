@@ -2,7 +2,7 @@ import { Router } from '@angular/router';
 import { TestBed, inject } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
+import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import {
   BuildingDataSearchService,
@@ -46,6 +46,7 @@ import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
+import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -757,27 +758,34 @@ describe('Orchestration effects', () => {
   });
 
   describe('selectOrCreateEstimate$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.selectEstimate}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} 
+          and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
+          and ${ItemManagerActions.clearSelectedFavorite} actions on ${EstimateActions.selectEstimate}`, () => {
       actions$ = hot('a', { a: EstimateActions.selectEstimate({ id: 'some-id' }) });
 
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.selectOrCreateEstimate$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: ItemManagerActions.clearSelectedFavorite()
         })
       );
     });
 
-    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} 
+        and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
+        and ${ItemManagerActions.clearSelectedFavorite}
+    actions on ${EstimateActions.createEstimateSuccess}`, () => {
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.selectOrCreateEstimate$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: ItemManagerActions.clearSelectedFavorite()
         })
       );
     });
