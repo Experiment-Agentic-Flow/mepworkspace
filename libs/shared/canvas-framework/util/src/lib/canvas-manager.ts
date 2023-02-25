@@ -592,8 +592,8 @@ export class CanvasManager {
 
     let drawingUrl: string;
 
-    if (renderOnPdfCanvas && drawing.pdfPath && this.pdfManager.canLoadPdfFileOnCanvas()) {
-      drawingUrl = drawing.pdfPath;
+    if (renderOnPdfCanvas && currentDrawing.pdfPath && this.pdfManager.canLoadPdfFileOnCanvas()) {
+      drawingUrl = currentDrawing.pdfPath;
       this.setDrawingDPI(Config.PNG_IMAGE_DPI);
       await this.loadPdfOnCanvas(drawingUrl, timeLabel, currentDrawing.transformMatrix, currentDrawing.rotation);
     } else if (currentDrawing.imagePath) {
