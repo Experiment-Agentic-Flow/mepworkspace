@@ -14,7 +14,13 @@ const getShops = createSelector(
   (state: HvacSpecificationsState) => state.shops
 );
 
+const getMetals = createSelector(
+  getHvacSpecificationsState,
+  (state: HvacSpecificationsState) => state.metals
+);
+
 export const hvacSpecificationsQuery = {
   getSelectedShopId,
   getShops,
+  getMetals
 };

@@ -1,56 +1,27 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-.show-borders {
-  &.mep-tree .non-body {
-    border-width: 1px 0px;
-    border-color: $col_gray_0;
-    border-style: solid;
-    height: 47px;
+.mep-tree-container {
+  height: 100%;
+  background-color: #F3F3F7;
+}
+
+::ng-deep .mep-tree-container .tree-toolbar>dx-toolbar {
+  background-color: #F3F3F7;
+  border-bottom: 1px solid $col_neutral_gray_3;
+}
+
+::ng-deep .mep-tree-container .dx-item  {
+
+  padding-left: 12px;
+
+  & .dx-item-content {
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 0.0025em;
+    color: $col_gray_13;
   }
 }
 
-.nav-on-click {
-  &:hover {
-    cursor: pointer;
-  }
-}
-
-.mep-tree {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 0px;
-
-  width: 223px;
-  height: 220px;
-
-  box-shadow: 0px 0px 4px rgba(54, 53, 69, 0.3);
-  border-radius: 2px;
-
-  flex: none;
-  order: 0;
-  align-self: stretch;
-  flex-grow: 0;
-
-  & .header {
-    order: 0;
-  }
-
-  & .body {
-    flex: none;
-    order: 1;
-    align-self: stretch;
-    flex-grow: 1;
-  }
-
-  & .footer {
-    order: 2;
-  }
-
-  & .non-body {
-    flex: none;
-    align-self: stretch;
-    flex-grow: 0;
-    height: 48px;
-  }
+::ng-deep .mep-tree-container .dx-treeview-node-container .dx-treeview-node {
+  padding-left: 0px;
 }

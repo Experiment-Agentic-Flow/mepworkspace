@@ -10,14 +10,14 @@ import { TopBarElements } from '@hcworkspace/shared/application/navigation/model
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { ShellComponent } from '@hcworkspace/shared/hvac/specifications/feature';
+import { MaterialsComponent, ShellComponent } from '@hcworkspace/shared/hvac/specifications/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { 
-    path: '', 
+  {
+    path: '',
     component: ShellComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
@@ -28,7 +28,21 @@ const routes: Routes = [
         isUserSettingsHidden: true,
       } as TopBarElements,
       isSidebarShown: false,
-    }, 
+    },
+  },
+  {
+    path: 'materials',
+    component: MaterialsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
   },
   {
     path: 'logout',

@@ -10,8 +10,10 @@ export class HvacSpecificationsFacade {
 
   selectedShopId$ = this.store.select(hvacSpecificationsQuery.getSelectedShopId);
   shops$ = this.store.select(hvacSpecificationsQuery.getShops);
+  metals$ = this.store.select(hvacSpecificationsQuery.getMetals);
 
   initializeShops(companyName: string) {
     this.store.dispatch(HvacSpecificationsActions.initializeShops(companyName));
   }
+  loadMetals = (shopId: string) => this.store.dispatch(HvacSpecificationsActions.loadMetals({ shopId }));
 }

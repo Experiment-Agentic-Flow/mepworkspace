@@ -1,3 +1,4 @@
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as hvacSpecificationsActions from './hvac-specifications.actions';
@@ -42,5 +43,22 @@ export class HvacSpecificationsEffects {
           this.router.navigate(['apiError']);})
       ),
     { dispatch: false }
+  );
+
+  loadMetals$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacSpecificationsActions.loadMetals),
+      switchMap((action) => {
+        return this.hvacShopDataService.getAllMetals(action.shopId).pipe(
+          map((metals) => {
+            return hvacSpecificationsActions.loadMetalsSuccess({ metals });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.payload.message);
+            return of(hvacSpecificationsActions.loadMetalsFailure());
+          })
+        );
+      })
+    )
   );
 }
