@@ -1,7 +1,8 @@
-<div class="mep-tree">
+<div class="mep-tree-container">
 
-  <ng-container *ngIf="!!toolbarItems">
+  <ng-container *ngIf="toolbarItems?.length">
     <mep-toolbar
+      class="tree-toolbar"
       [id]="idPrefix ? idPrefix + 'TreeToolbar' : 'treeToolbar'"
       [toolbarItems]="toolbarItems"
       [toolbarHeight]="toolbarHeight"
@@ -9,11 +10,13 @@
   </ng-container>
 
   <dx-tree-view
+    class="tree-view"
     #treeView
-    [id]="idPrefix ? idPrefix + 'Tree' : 'treeView'"
+    [id]="idPrefix ? idPrefix + 'TreeView' : 'treeView'"
     [dataSource]="dataSource"
     [noDataText]="noDataText"
     [keyExpr]="keyExpr"
+    [displayExpr]="displayExpr"
     [parentIdExpr]="parentIdExpr"
     [hasItemsExpr]="hasItemsExpr"
     (onSelectionChanged)="onSelectionChanged($event)"

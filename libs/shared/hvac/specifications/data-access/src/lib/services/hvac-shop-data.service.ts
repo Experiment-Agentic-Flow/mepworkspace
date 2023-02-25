@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Shop, ShopCreateRequest } from '@hcworkspace/shared/hvac/specifications/model';
+import { Metal, Shop, ShopCreateRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
 //import { LogsFacade } from '@hcworkspace/shared/legacy/logger'; // TODO - add later, see feature flags
 
@@ -13,6 +13,16 @@ export class HvacShopDataService {
     @Inject(HvacSpecificationsConfig) private readonly config: HvacSpecificationsConfig,
     private readonly httpClient: HttpClient
   ) {}
+
+  getMetals(): Metal[] {
+    const metals: Metal[] = [
+      { "metalId": "0", "name": "Aluminum (Mock)"},
+      { "metalId": "1", "name": "Galvanized Steel (Mock)"},
+      { "metalId": "2", "name": "Stainless Steel (Mock)"},
+      { "metalId": "3", "name": "Titanium (Mock)"},
+    ];
+    return metals;
+  }
 
   getAllShops(): Observable<Shop[]> {
     //return this.httpClient.get<Shop[]>(this.config.hvacShopDataURI + '/shops'); //TODO
@@ -32,5 +42,12 @@ export class HvacShopDataService {
     sleep(500);
     console.log("After sleep createShop");
     return of("shop3Id");
+  }
+
+  getAllMetals(shopId: string): Observable<Metal[]> {
+    //return this.httpClient.get<Metal[]>(`${this.config.hvacShopDataURI}/metals/${shopId}`); //TODO
+
+    sleep(500);
+    return of(this.getMetals());
   }
 }

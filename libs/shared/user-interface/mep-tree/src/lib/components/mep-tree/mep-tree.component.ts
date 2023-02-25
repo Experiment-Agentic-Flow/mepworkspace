@@ -17,9 +17,10 @@ export class MepTreeComponent{
   @Input() toolbarHeight = 36;
 
   // dx-tree-view
-  @Input() dataSource: DataSource;
+  @Input() dataSource: DataSource | any;
   @Input() noDataText: string;
   @Input() keyExpr: string | Function;
+  @Input() displayExpr: string | Function;
   @Input() parentIdExpr: string | Function;
   @Input() hasItemsExpr: string | Function;
   @Input() rootValue: any;
