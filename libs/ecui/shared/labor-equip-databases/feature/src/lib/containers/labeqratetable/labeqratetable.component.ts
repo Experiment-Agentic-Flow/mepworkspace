@@ -1002,6 +1002,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.labEqRateTable.memberRows.push(member);
     });
 
+    this.labEqRateTable.memberRows.forEach(member=> {
+      this.tradeCheckboxes.forEach(trade=> {
+        if(trade.id === member.tradeId) {
+          trade.isChecked = !member.hidden;
+        } 
+      })
+    })
+
     this.viewRecManager.viewRecParent = this.labEqRateTable;
 
     this.gotLaborRateTableData();
@@ -1378,10 +1386,16 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   onTradeChecked(change: TradePieceListCheckBoxChange) {
     if (change.id === TradePieceListCheckBoxChange.allCheckBoxId) {
       if (change.isChecked) this.labEqRateTable.memberRows.firstOrDefault((member) => (member.hidden = false));
+      this.labEqDbsFacade.updateRateTableMember(this.allRateTableMemberDtos);
     } else {
       const member = this.labEqRateTable.memberRows.firstOrDefault((member) => member.tradeId == change.id);
       if (member) {
+        const rateTableMemberDto = this.allRateTableMemberDtos.find(item => item.id === member.id);
         member.hidden = !change.isChecked;
+        if (rateTableMemberDto) {
+          rateTableMemberDto.hidden = !change.isChecked;
+          this.labEqDbsFacade.updateRateTableMember([rateTableMemberDto]);
+        }
       }
     }
 
