@@ -71,6 +71,7 @@ export class LabEqRateTableMemberRow {
   public memberDto: LabEqRateTableMemberDto;
   public tradeDto: LabEqTradeDto;
   public isNewItem = false;
+  public labEqRateTable: LabEqRateTable;
 
 
   get id(): string { return this.memberDto.id;}
@@ -98,7 +99,7 @@ export class LabEqRateTableMemberRow {
   get memberBaseRates(): MemberBaseRate[] { return this.memberDto.memberBaseRates; }
   get memberUserRates(): MemberUserRate[] { return this.memberDto.memberUserRates; }
 
-  constructor(memberDto: LabEqRateTableMemberDto, tradeDto: LabEqTradeDto, isNewItem = false) {
+  constructor(memberDto: LabEqRateTableMemberDto, tradeDto: LabEqTradeDto, isNewItem = false, labEqRateTable?: LabEqRateTable) {
     this.isNewItem = isNewItem;
     if (this.isNewItem && ! memberDto.id)
       memberDto.id = FieldUtils.createGuidString(); // we allow multiple new items, so we don't rely on blank id to find the newly created item
@@ -117,6 +118,7 @@ export class LabEqRateTableMemberRow {
     }
 
     this.tradeDto = tradeDto;
+    this.labEqRateTable = labEqRateTable;
   }
 
   static isUserRateColumnFieldName(fieldName: string): boolean {
@@ -190,6 +192,74 @@ export class LabEqRateTableMemberRow {
     return undefined;
   } 
 
+  public doCalculationForRateTableMembers(memberRows: LabEqRateTableMemberRow[], index?: number) {
+    memberRows.forEach(memberRow => {
+      if (!memberRow.isNewItem) {
+        memberRow.labEqRateTable.userRateColumns.forEach(mur => {
+          if (mur && mur.valueType == "Percent") {
+            let isApplyToIsBaseRateOrUserRate: UserRateColumn | BaseRateColumn;
+            let applyToColumnValue: number;
+            if (mur.applyTo) {
+              const baseAndUser = [...memberRow.labEqRateTable.baseRateColumns, ...memberRow.labEqRateTable.userRateColumns];
+              isApplyToIsBaseRateOrUserRate = baseAndUser.find(i => i.id == mur.applyTo);
+              const appliedUserRate = memberRow.memberUserRates.find(mbr => mbr.userRateColumnId == isApplyToIsBaseRateOrUserRate.id);
+              const appliedBaseRate = memberRow.memberBaseRates.find(mbr => mbr.baseRateColumnId == isApplyToIsBaseRateOrUserRate.id);
+              const userRate = memberRow.memberUserRates.find(mbr => mbr.userRateColumnId == mur.id);
+              if (appliedUserRate && userRate) {
+                applyToColumnValue = appliedUserRate.amount * (userRate.value / 100);
+                userRate.amount = applyToColumnValue;
+              } else if (appliedBaseRate && userRate) {
+                applyToColumnValue = appliedBaseRate.baseRate * (userRate.value / 100);
+                userRate.amount = applyToColumnValue;
+              }
+            }
+            if (mur.sumTo.length) {
+              const usedMemberBaseRates = memberRow.memberBaseRates.filter(mbr => mur.sumTo.find(sumTo => sumTo == mbr.baseRateColumnId));
+              if (usedMemberBaseRates) {
+                usedMemberBaseRates.forEach(memberBaseRate => {
+                  if (memberBaseRate) {
+                    const userRate = memberRow.memberUserRates.find(mbr => mbr.userRateColumnId == mur.id)
+
+                    memberBaseRate.totalRate = userRate.amount + memberBaseRate.baseRate;
+                  }
+                })
+              }
+            }
+          } else {
+            if (mur && mur.valueType == "amount") {
+              if (mur.sumTo) {
+                const mbr = memberRow.memberBaseRates.filter(mbr => mur.sumTo.find(sumTo => sumTo == mbr.baseRateColumnId));
+                mbr.forEach(memberBaseRate => {
+                  if (memberBaseRate) {
+                    const userRate = memberRow.memberUserRates.find(mbr => mbr.userRateColumnId == mur.id)
+
+                    memberBaseRate.totalRate = userRate.amount + memberBaseRate.baseRate;
+                  }
+                })
+              }
+            }
+          }
+        })
+        //If multiple baseRate columns used in URC
+        memberRow.memberBaseRates.forEach(memberBaseRate => {
+          if (memberBaseRate) {
+            let valueTypeAsSumTo = memberRow.labEqRateTable.userRateColumns.filter(i => i.valueType == "Amount");
+            let memberBaseRateInSumTo = memberRow.labEqRateTable.userRateColumns.filter(i => i.sumTo.find(sumto => sumto == memberBaseRate.baseRateColumnId));
+            memberBaseRateInSumTo.forEach(userRateColumn => {
+              if (userRateColumn) {
+                let value: number = 0;
+                let memberUserRates = memberRow.memberUserRates.filter(i => memberBaseRateInSumTo.find(userRateColumn => userRateColumn.id == i.userRateColumnId));
+                for (let i = 0; i < memberUserRates.length; i++) {
+                  value = value + memberUserRates[i].amount;
+                }
+                memberBaseRate.totalRate = value + memberBaseRate.baseRate;
+              }
+            })
+          }
+        })
+      }
+    })
+  }
   public getUserRate(fieldNameChanged: string): MemberUserRate  {
     let parts = fieldNameChanged.split("[");
     if (parts.length > 1 && parts[0] == FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates")) {
@@ -203,46 +273,52 @@ export class LabEqRateTableMemberRow {
     return undefined;
   } 
 
-  public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): TrackableChangeUpdate {
-    return LabEqRateTableMemberRow.recalcOnFieldChange(this, fieldNameChanged, oldValue, newValue);
-  }
+  public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any, isSettingsChanged: boolean): TrackableChangeUpdate {
+    return LabEqRateTableMemberRow.recalcOnFieldChange(this, fieldNameChanged, oldValue, newValue, isSettingsChanged);
+  }  
 
   // The change to the value of the field named by fieldNameChanged has already been applied to the record.
   // TODO: implement details
   public static recalcOnFieldChange(
-      memberRow: LabEqRateTableMemberRow,
-      fieldNameChanged: string,
-      oldValue: any,
-      newValue: any
+    memberRow: LabEqRateTableMemberRow,
+    fieldNameChanged: string,
+    oldValue: any,
+    newValue: any,
+    isSettingsChanged?: boolean
   ): TrackableChangeUpdate {
-      // tslint:disable-next-line: no-use-before-declare
-      let recalcGrandTotal = true;
-      const trackableChangeUpdate = new TrackableChangeUpdate(memberRow.id, memberRow.id, memberRow.typeId, fieldNameChanged);
-      trackableChangeUpdate.addFieldChange(fieldNameChanged, oldValue, newValue);
-
-      try {
-          // TODO: implement details properly, this is incomplete
-          const baseRate = memberRow.getBaseRate(fieldNameChanged);
-          if (baseRate) {
-            let index = memberRow.memberBaseRates.indexOf(baseRate);
-            baseRate.totalRate = baseRate.baseRate; 
-            if (memberRow.memberBaseRates[index].rates == undefined)
+    // tslint:disable-next-line: no-use-before-declare
+    let recalcGrandTotal = true;
+    const trackableChangeUpdate = new TrackableChangeUpdate(memberRow.id, memberRow.id, memberRow.typeId, fieldNameChanged);
+    trackableChangeUpdate.addFieldChange(fieldNameChanged, oldValue, newValue);
+    try {
+      if (isSettingsChanged) {
+        memberRow.doCalculationForRateTableMembers(memberRow.labEqRateTable.memberRows);
+      } else {
+        // TODO: implement details properly, this is incomplete
+        const baseRate = memberRow.getBaseRate(fieldNameChanged);
+        if (baseRate) {
+          let index = memberRow.memberBaseRates.indexOf(baseRate);
+          baseRate.totalRate = baseRate.baseRate;
+          memberRow.doCalculationForRateTableMembers([memberRow], index);
+          if (memberRow.memberBaseRates[index].rates == undefined)
+            memberRow.memberBaseRates[index].rates = [];
+        } else {
+          const userRate = memberRow.getUserRate(fieldNameChanged);
+          if (userRate) {
+            let index = memberRow.memberUserRates.indexOf(userRate);
+            memberRow.doCalculationForRateTableMembers([memberRow], index);
+            // memberRow.memberBaseRates[index].totalRate = memberRow.memberBaseRates[index].baseRate * (userRate.amount /100); 
+            if (!memberRow.memberBaseRates[index].rates)
               memberRow.memberBaseRates[index].rates = [];
-          } else {
-            const userRate = memberRow.getUserRate(fieldNameChanged);
-            if (userRate) {
-              let index = memberRow.memberUserRates.indexOf(userRate);
-              memberRow.memberBaseRates[index].totalRate = memberRow.memberBaseRates[index].baseRate * (1 +  (userRate.value /100)); 
-              if (memberRow.memberBaseRates[index].rates == undefined)
-                  memberRow.memberBaseRates[index].rates = [];
-            }
           }
-      } catch (error) {
-          console.log("recalcOnFieldChange", error);
+        }
       }
-
-      return trackableChangeUpdate;
+    } catch (error) {
+      console.log("recalcOnFieldChange", error);
     }
+
+    return trackableChangeUpdate;
+  }
 }
 
 export class LabEqRateTableViewRecManager implements ViewRecManager {
@@ -429,22 +505,23 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     entity: LabEqRateTableMemberRow,
     fieldName: string,
     newValue: any,
-    changeMethod: ChangeMethod
+    changeMethod: ChangeMethod,
+    isSettingsChanged?: boolean
   ): boolean {
     let trackableChangeUpdate: TrackableChangeUpdate;
     let saveChanges = true;
-    
+
     const changedFieldNames: string[] = [];
-      
+
     const oldValue = entity.getFieldValue(fieldName);
     entity.setFieldValue(fieldName, newValue);
 
-    trackableChangeUpdate = entity.recalcOnFieldChange(fieldName, oldValue, newValue);
+    trackableChangeUpdate = entity.recalcOnFieldChange(fieldName, oldValue, newValue, isSettingsChanged);
 
-    if (saveChanges && this.updateRateTableMember) {    
+    if (saveChanges && this.updateRateTableMember) {
       this.updateRateTableMember(entity);
     }
-    
+
     if (trackableChangeUpdate) {
       this.trackableChangeHappened(trackableChangeUpdate);
       if (!(changeMethod == ChangeMethod.Undo || changeMethod == ChangeMethod.Redo)) {

@@ -1196,7 +1196,8 @@
     "labEqRateTable": {
       "totalRate": "Totals - [[baseRateColumnName]]",
       "baseRate": "Base Rate [[index]]",
-      "userRate": "Custom Rate [[index]]"
+      "userRate": "Custom Rate [[index]]",
+      "fieldName": "memberUserRates[[[index]]].value"
     },
     "displayCategory": {
       "wbsHeader": "Work Breakdown Structures"

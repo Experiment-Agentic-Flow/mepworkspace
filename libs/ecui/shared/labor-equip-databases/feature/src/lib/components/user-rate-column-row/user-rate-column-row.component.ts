@@ -31,6 +31,9 @@ export class LabEqUserRateColumnRowComponent {
       this.userRateColumnRow = value;
       this.selectedType = value.userRateColumn.valueType === this.customRateColumnValueType[1].name ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
       this.selectedRateColumn = this.allColumns.find(i=> i.id === value.userRateColumn.applyTo);
+      let allBaseRateAndCustomRateColumns = this.allColumns;
+      allBaseRateAndCustomRateColumns.remove(value);
+      this.allBaseRateAndCustomRateColumns = allBaseRateAndCustomRateColumns;
       this.updateSumToColumnName(value.userRateColumn.sumTo);
     }
   }
@@ -48,6 +51,7 @@ export class LabEqUserRateColumnRowComponent {
   rowlabelTemplate: string;
   customRateColumnValueType = [{ id: LabEqUserRateColumnType.Amount, name: 'Amount' }, { id: LabEqUserRateColumnType.Percent, name: 'Percent' }];
   allColumns: any[] = [];
+  allBaseRateAndCustomRateColumns: any[] = [];
   selectedType: Object;
   selectedRateColumn: string;
   valueTypeIsPercent = LabEqUserRateColumnType.Percent;
@@ -166,7 +170,7 @@ export class LabEqUserRateColumnRowComponent {
       if (this.allBaseRateColumns) {
         sumTo.forEach(id => {
           const column = this.allBaseRateColumns.firstOrDefault(ct => ct.id === id);
-          this.checkedBaseRateColumnIds.push(column.id);
+          if(column) this.checkedBaseRateColumnIds.push(column.id);
         });
         if (this.allBaseRateColumns.length === this.checkedBaseRateColumnIds.length) {
           this.checkedBaseRateColumnIds.push(this.includeSelectAllOption.id);
