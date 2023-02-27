@@ -1,21 +1,29 @@
-import { map, filter } from 'rxjs/operators';
+import { map, filter, take } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { Injectable } from '@angular/core';
 import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { TopazSearchService } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../application-services/state.service';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CreateCustomItemService {
+
+  contentViewType: ContentViewType;
+
   constructor(
     public picklistFacade: PicklistsFacade,
     private luckinsSearchService: LuckinsSearchService,
     private topazSearchService: TopazSearchService,
-    private itemLibrarySearchService: ItemLibrarySearchService
-  ) {}
+    private itemLibrarySearchService: ItemLibrarySearchService,
+    private stateService: StateService
+  ) {
+    stateService.contentViewType$.pipe(take(1)).subscribe(res => this.contentViewType = res);
+  }
 
   createNewCustomItem(item: CreateJobItemModel) {
     item.pricePerUnit = item.pricePerUnit || '1';
@@ -23,6 +31,18 @@ export class CreateCustomItemService {
   }
 
   createCustomItemFromCatalog(itemId: string, catalogKey: string) {
+    if(this.contentViewType === ContentViewType.UK) {
+      catalogKey = 'luckins-uk';
+    }
+
+    if(this.contentViewType === ContentViewType.Swiss) {
+      catalogKey = 'luckins-igh'
+    }
+
+    if(this.contentViewType === ContentViewType.NAElectrical) {
+      catalogKey = 'topaz-electrical-us'
+    }
+
     switch (catalogKey) {
       case 'building-data':
         this.createBuildingDataItem(itemId);
