@@ -11,11 +11,10 @@ export class HvacSpecificationsFacade {
   }
 
   selectedShopId$ = this.store.select(hvacSpecificationsQuery.getSelectedShopId);
-  shops$ = this.store.select(hvacSpecificationsQuery.getShops);
 
-  initializeShop(companyName: string) {
-    console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsFacade:', 'initializeShop Before dispatch', companyName); //TODO remove
+  initializeShop(shopName: string) {
+    console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsFacade:', 'initializeShop Before dispatch', shopName); //TODO remove
 
-    this.store.dispatch(initializeShop({companyName}));
+    this.store.dispatch(initializeShop({shopName}));
   }
 }

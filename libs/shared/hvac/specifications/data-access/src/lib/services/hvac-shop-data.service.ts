@@ -14,17 +14,23 @@ export class HvacShopDataService {
     private readonly httpClient: HttpClient
   ) {}
 
-  getAllShops(): Observable<Shop[]> {
-    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getAllShops start'); //TODO remove
+  // extracted logic for mocking purposes
+  getMockShops(): Shop[] {
     //return this.httpClient.get<Shop[]>(this.config.hvacShopDataURI + '/shops'); //TODO enable when the service is running
 
-    let availableShops: Shop[] = [
+    return [
       { 'shopId': 'shop1Id', 'name': 'Shop 1' },
       { 'shopId': 'shop2Id', 'name': 'Shop 2' },
     ];
+  }
+
+  getShops(): Observable<Shop[]> {
+    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getShops start'); //TODO remove
+
+    const availableShops : Shop[] = this.getMockShops();
 
     return of(availableShops).pipe(
-      delay(5000),
+      delay(1500),
       concatMap( item => {
         console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shops retrieved:', availableShops); //TODO remove
         return of(item);
@@ -32,13 +38,19 @@ export class HvacShopDataService {
     );
   }
 
+  getMockShopId(): string {
+    //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest); //TODO enable when the service is running
+
+    return 'shop3Id';
+  }
+
   createShop(shopCreateRequest: ShopCreateRequest): Observable<string> {
     console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'createShop start');
-    //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest); //TODO enable when the service is running
-    
-    let shopId: string = 'shop3Id';
+
+    const shopId = this.getMockShopId();
+
     return of(shopId).pipe(
-      delay(5000),
+      delay(1500),
       concatMap( item => {
         console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shop created with id: ', shopId); //TODO remove
         return of(item);
