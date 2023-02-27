@@ -19,8 +19,8 @@ describe('HvacShopDataService', () => {
     const emissions = [];
     service.getAllShops().subscribe((e) => emissions.push(e));
 
-    // TODO - reenable when the service is in use 
-    // config.hvacShopDataURI = 'https://HvacShopDataTest'; 
+    // TODO - reenable when the service is in use
+    // config.hvacShopDataURI = 'https://HvacShopDataTest';
 
     // const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
     // const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
@@ -46,7 +46,7 @@ describe('HvacShopDataService', () => {
     const emissions = [];
     service.createShop({name: 'DummyCompanyName'}).subscribe((e) => emissions.push(e));
 
-    // TODO - reenable when the service is in use 
+    // TODO - reenable when the service is in use
     // config.hvacShopDataURI = 'https://HvacShopDataTest';
 
     // const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -58,7 +58,7 @@ describe('HvacShopDataService', () => {
     // };
 
     // service.createShop(shopCreateRequest).subscribe((e) => emissions.push(e));
-    
+
     // const req = httpTestController.expectOne({
     //   url: config.hvacShopDataURI + '/shops',
     //   method: 'POST',
@@ -67,5 +67,18 @@ describe('HvacShopDataService', () => {
     // req.flush(shopCreateRequest);
 
     // expect(emissions[0]).toEqual(shopCreateRequest);
+  });
+
+  it('should get all metals', () => {
+    const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+    const emissions = [];
+    service.getAllMetals('shopId').subscribe((e) => emissions.push(e));
+  });
+
+  it('should get metals', () => {
+    const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+    const metals = service.getMetals();
+    expect(metals[0].metalId).toBe("0");
+    expect(metals[0].name).toBe("Aluminum (Mock)");
   });
 });

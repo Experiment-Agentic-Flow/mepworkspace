@@ -1,6 +1,6 @@
 import { using } from 'jasmine-test-cases';
 import { hvacSpecificationsQuery } from './hvac-specifications.selectors';
-import { Shop } from '@hcworkspace/shared/hvac/specifications/model';
+import { Metal, Shop } from '@hcworkspace/shared/hvac/specifications/model';
 
 describe('Hvac specifications Selectors', () => {
   describe('getSelectedShopId', () => {
@@ -30,6 +30,22 @@ describe('Hvac specifications Selectors', () => {
       };
       const result = hvacSpecificationsQuery.getShops(storeState);
       expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('getMetals', () => {
+    it('should return the metals', () => {
+      const metals: Metal[] = [
+        { metalId: 'metalId1', name: 'Metal 1'},
+        { metalId: 'metalId2', name: 'Metal 2'},
+      ];
+      const storeState = {
+        "hvac-specifications": {
+          metals: metals
+        }
+      };
+      const result = hvacSpecificationsQuery.getMetals(storeState);
+      expect(result).toEqual(metals);
     });
   });
 });

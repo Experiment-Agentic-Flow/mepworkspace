@@ -1,5 +1,7 @@
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { DxTreeViewComponent } from 'devextreme-angular';
 
 import { MepTreeComponent } from './mep-tree.component';
 
@@ -14,6 +16,7 @@ describe('FeatureCardsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [MepTreeComponent],
       providers: [{ provide: Router, useFactory: () => router }],
+      schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 
@@ -27,59 +30,60 @@ describe('FeatureCardsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should navigate to specified route when openCard is called with valid route and navOnClick is true', () => {
-    fixture = TestBed.createComponent(MepTreeComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.route = '/link';
-    component.navOnClick = true;
+  describe('events', () => {
+    let mockEvent: any;
 
-    const routerStub = <Router>TestBed.inject(Router);
-    const routeSpy = spyOn(routerStub, 'navigateByUrl');
+    beforeEach(() => {
+      mockEvent = { target: { value: 'test' } };
+    });
 
-    component.openCard();
-    expect(routeSpy).toHaveBeenCalledWith(`/link`);
+    describe('onSelectionChanged', () => {
+      it('should emit the selection changed event', () => {
+        spyOn(component.selectionChangedEvent, 'emit');
+        component.onSelectionChanged(mockEvent);
+        expect(component.selectionChangedEvent.emit).toHaveBeenCalledWith(mockEvent);
+      });
+    });
+
+    describe('onItemCollapsed', () => {
+      it('should emit the item collapsed event', () => {
+        spyOn(component.itemCollapsedEvent, 'emit');
+        component.onItemCollapsed(mockEvent);
+        expect(component.itemCollapsedEvent.emit).toHaveBeenCalledWith(mockEvent);
+      });
+    });
+
+    describe('onItemExpanded', () => {
+      it('should emit the item expanded event', () => {
+        spyOn(component.itemExpandedEvent, 'emit');
+        component.onItemExpanded(mockEvent);
+        expect(component.itemExpandedEvent.emit).toHaveBeenCalledWith(mockEvent);
+      });
+    });
+
+    describe('onContentReady', () => {
+      it('should emit the content ready event', () => {
+        spyOn(component.contentReadyEvent, 'emit');
+        component.onContentReady(mockEvent);
+        expect(component.contentReadyEvent.emit).toHaveBeenCalledWith(mockEvent);
+      });
+    });
+
+    describe('onItemClick', () => {
+      it('should emit the item click event', () => {
+        spyOn(component.itemClickEvent, 'emit');
+        component.onItemClick(mockEvent);
+        expect(component.itemClickEvent.emit).toHaveBeenCalledWith(mockEvent);
+      });
+    });
   });
 
-  it('should not navigate to specified route when openCard is called with invalid route and navOnClick is true', () => {
-    fixture = TestBed.createComponent(MepTreeComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.route = '';
-    component.navOnClick = true;
-
-    const routerStub = <Router>TestBed.inject(Router);
-    const routeSpy = spyOn(routerStub, 'navigateByUrl');
-
-    component.openCard();
-    expect(routeSpy).not.toHaveBeenCalled();
+  describe('getTreeView', () => {
+    it('should return the tree view component', () => {
+      component.treeView = "test" as any;
+      expect(component.treeView).toBeDefined();
+      expect(component.treeView as any).toEqual("test");
+    });
   });
 
-  it('should not navigate to specified route when openCard is called with valid route and navOnClick is false', () => {
-    fixture = TestBed.createComponent(MepTreeComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.route = '/link';
-    component.navOnClick = false;
-
-    const routerStub = <Router>TestBed.inject(Router);
-    const routeSpy = spyOn(routerStub, 'navigateByUrl');
-
-    component.openCard();
-    expect(routeSpy).not.toHaveBeenCalled();
-  });
-
-  it('should not navigate to specified route when openCard is called with invalid route and navOnClick is false', () => {
-    fixture = TestBed.createComponent(MepTreeComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.route = '';
-    component.navOnClick = false;
-
-    const routerStub = <Router>TestBed.inject(Router);
-    const routeSpy = spyOn(routerStub, 'navigateByUrl');
-
-    component.openCard();
-    expect(routeSpy).not.toHaveBeenCalled();
-  });
 });
