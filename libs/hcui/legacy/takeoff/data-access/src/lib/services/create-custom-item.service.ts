@@ -31,16 +31,18 @@ export class CreateCustomItemService {
   }
 
   createCustomItemFromCatalog(itemId: string, catalogKey: string) {
-    if(this.contentViewType === ContentViewType.UK) {
-      catalogKey = 'luckins-uk';
-    }
-
-    if(this.contentViewType === ContentViewType.Swiss) {
-      catalogKey = 'luckins-igh'
-    }
-
-    if(this.contentViewType === ContentViewType.NAElectrical) {
-      catalogKey = 'topaz-electrical-us'
+    if(catalogKey !== 'building-data' && catalogKey !== 'item-library') {
+      if(this.contentViewType === ContentViewType.UK) {
+        catalogKey = 'luckins-uk';
+      }
+  
+      if(this.contentViewType === ContentViewType.Swiss) {
+        catalogKey = 'luckins-igh'
+      }
+  
+      if(this.contentViewType === ContentViewType.NAElectrical) {
+        catalogKey = 'topaz-electrical-us'
+      }
     }
 
     switch (catalogKey) {
