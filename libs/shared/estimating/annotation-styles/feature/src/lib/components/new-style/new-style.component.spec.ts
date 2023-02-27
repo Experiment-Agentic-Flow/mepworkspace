@@ -299,6 +299,53 @@ describe('NewStyleComponent', () => {
         'layer-name'
       );
     });
+
+    it('should create a duplicate style if "isDuplicateStyle" = true and style is set', () => {
+      const style: Style = {
+        name: 'test',
+        pointStyle: '1',
+        strokeWidth: 2,
+        highlighterWidth: 20,
+        linePattern: LinePatternType.Solid,
+        pointSize: 3,
+        pointText: 'test',
+        transparency: 0,
+        lineColor: '#002D5B',
+        fillColor: 'fill-color',
+        highlighterColor: 'highlighter-color',
+        pointColor: 'point-color',
+        id: null,
+      };
+
+      initComponent();
+
+      component.isDuplicateStyle = true;
+      component.style = style;
+      component.styleForm.patchValue(style);
+
+      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      spyOn(stylesFacade, 'createStyle');
+      component.onCreateOrEditStyle();
+
+      expect(component.styleForm.invalid).toEqual(false);
+      expect(stylesFacade.createStyle).toHaveBeenCalledWith({
+        name: 'test',
+        pointStyle: undefined,
+        symbolPointId: undefined,
+        linePattern: LinePatternType.Solid,
+        pointSize: 3,
+        strokeWidth: 2,
+        pointText: 'test',
+        highlighterWidth: 20,
+        transparency: 0,
+        lineColor: '#002D5B',
+        highlighterColor: 'highlighter-color',
+        pointColor: 'point-color',
+        fillColor: 'fill-color',
+        id: null,
+      });
+    });
   });
 
   describe('editStyle', () => {
