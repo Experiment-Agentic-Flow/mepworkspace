@@ -95,6 +95,7 @@
     "propertyGroup": "Property Group",
     "headerName": "Header Name",
     "definition": "Property Definition",
-    "submitRequest": "Submit Request"
+    "submitRequest": "Submit Request",
+    "apply": "Apply"
   }
 }
