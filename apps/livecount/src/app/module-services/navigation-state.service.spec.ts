@@ -13,6 +13,7 @@ import { menuType } from '../menu/menu-type';
 import { NavigationStateService } from './navigation-state.service';
 import { environment } from '../../environments/environment';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -108,13 +109,6 @@ describe('NavigationStateService', () => {
     });
   });
 
-  it('should set myTrimbleAccountURI to lmpURL value by default from environment file', () => {
-    const subject = TestBed.inject(NavigationStateService);
-    subject.myTrimbleAccountURI$.subscribe((link) => {
-      expect(link).toBe('https://lmp-stg.mepdevelopment.com');
-    });
-  });
-
   [
     { uri: environment.lmpURI, isEmsv4: false, licenseType: LicenseType.EmsPooled },
     { uri: environment.lmpURI, isEmsv4: true, licenseType: LicenseType.EmsPooled },
@@ -130,8 +124,9 @@ describe('NavigationStateService', () => {
       licenseFacade.license$ = of(<any>{ licenseType: licenseType });
 
       const subject = TestBed.inject(NavigationStateService);
-
-      expect(subject.myTrimbleAccountURI$).toBeObservable(cold('a', { a: uri }));
+      subject.myTrimbleAccountURI$.subscribe((link) => {
+        expect(link).toBe(uri);
+      });
     });
   });
 

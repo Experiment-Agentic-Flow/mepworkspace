@@ -11,7 +11,6 @@ import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
-import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -33,8 +32,7 @@ export class NavigationStateService implements StateService {
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private menuConfigFactory: MenuConfigFactory,
     private navigationFacade: NavigationFacade,
-    private estimateFacade: EstimatesFacade,
-    private mepFeatureService: MepFeatureService
+    private estimateFacade: EstimatesFacade
   ) {
     const featureFlagData$ = licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
