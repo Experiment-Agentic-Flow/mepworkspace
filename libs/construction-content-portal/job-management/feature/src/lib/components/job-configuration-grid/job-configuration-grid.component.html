@@ -1,6 +1,6 @@
 <div *transloco="let t; read: translationBaseSelector">
   <dx-data-grid
-    id="job-config"
+    id="jobConfig"
     [dataSource]="jobConfigData"
     [remoteOperations]="false"
     [allowColumnReordering]="false"
@@ -11,7 +11,7 @@
     [hoverStateEnabled]="true"
     [columnMinWidth]="100"
   >
-    <dxo-header-filter [visible]="true" [texts]="{ ok: 'Apply' }" [allowSearch]="true"></dxo-header-filter>
+    <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
     <dxo-scrolling mode="standard"></dxo-scrolling>
 
     <dxi-column

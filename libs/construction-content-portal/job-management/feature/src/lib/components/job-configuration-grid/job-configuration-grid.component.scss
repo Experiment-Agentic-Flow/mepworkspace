@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-:host ::ng-deep #job-config {
+:host ::ng-deep #jobConfig {
 
   .dx-template-wrapper {
     line-height: 24px !important;
@@ -157,7 +157,7 @@
   }
 }
 
-::ng-deep #job-config {
+::ng-deep #jobConfig {
   .dx-datagrid-table .dx-sort-down::before {
     content: '\f053';
     margin-right: 10px;
