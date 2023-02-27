@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-.assemblies-industry-toolbar-container {
+#assembliesIndustryToolbar {
   height: 40px;
   background: $col_gray_half;
   border: 1px solid $col_gray_2;
@@ -38,6 +38,7 @@
 
   .toolbar-button {
     cursor: pointer;
+    margin-bottom: -1px;
     background-color: inherit;
     border-bottom: transparent 2px solid;
     border-radius: 0;
