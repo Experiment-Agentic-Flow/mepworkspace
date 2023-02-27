@@ -30,7 +30,6 @@ namespace hcui_e2e.Pages.CustomItem
     private By _byLaborHrs = By.CssSelector("[data-test-field=\"labor\"]");
     private By _byPriceUnit = By.CssSelector("[data-test-field=\"priceQuantity\"]");
     private By _byLaborUnit = By.CssSelector("[data-test-field=\"laborQuantity\"]");
-    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byCatalogNumberHeader = By.CssSelector("[data-test-header=\"catalogNumber\"]");
     private By _byCustomItemDataTable = By.CssSelector("#mepGrid > div > div.dx-datagrid-rowsview.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated > div > div > div.dx-scrollable-content > div > table > tbody");
     private By _byAllRowsInCustomItemGrid = By.TagName("tr");
@@ -71,7 +70,6 @@ namespace hcui_e2e.Pages.CustomItem
     public bool IsCreateItemButtonDisplayed() => ActionsHelper.IsElementDisplayed(_byCreateItemButton);
     public void WaitForTakeoffButtonToBeClickableAndVisible() => _waitHelper.WaitUntilElementIsClickable(_bytakeoffButton);
     public void WaitForCatalogNumberHeaderToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
-    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
     public void WaitForCreateItemButtonToBeVisibleAndClickable() => WaitHelper.WaitUntilElementIsClickable(_byCreateItemButton);
     public int ReturnNoOfRowsInGrid() => _allRowsInCustomItemGrid.Count - 1;
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_allRowSelectors.ElementAt(index));

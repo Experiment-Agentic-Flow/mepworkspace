@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
 using sxui_e2e.Pages;
 using TechTalk.SpecFlow;
@@ -19,13 +20,13 @@ namespace sxui_e2e.Steps
     private PricingResultsPage _pricingResultsPage;
     private ProjectDetailPage _projectDetailPage;
     private ProjectsPage _projectsPage;
-    private WebDriverManager _webDriverManager;
+    private Spinners _spinner;
     
     public string expectedOrder;
 
     public OrderSteps(BOMDetailPage bOMDetailPage, BOMListPage bOMListPage, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage,
                       PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage, ProjectDetailPage projectDetailPage,
-                      ProjectsPage projectsPage, WaitHelper waitHelper, WebDriverManager webDriverManager)
+                      ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
     {
       _bOMDetailPage = bOMDetailPage;
       _bOMListPage = bOMListPage;
@@ -35,7 +36,7 @@ namespace sxui_e2e.Steps
       _pricingResultsPage = pricingResultsPage;
       _projectDetailPage = projectDetailPage;     
       _projectsPage = projectsPage;
-      _webDriverManager = webDriverManager;      
+      _spinner = spinner;     
       _waitHelper = waitHelper;
     }
 
@@ -44,10 +45,10 @@ namespace sxui_e2e.Steps
     public void WhenTheUserCreatesAnOrder()
     {
       _projectsPage.DoubleClickFirstProject();
-      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();      
-      _projectDetailPage.ClickBOMCard();      
-      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();     
+      _projectDetailPage.ClickBOMCard();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _waitHelper.PowerNap("large");
       _bOMListPage.ClickCreateNewBOMButton();
       _bOMListPage.WaitUntilCreateBOMPopUpVisible();
@@ -57,10 +58,10 @@ namespace sxui_e2e.Steps
       _bOMListPage.ClickAssignToProjectText("test2");
       _bOMListPage.ClickBOMCancelButton();
       _bOMListPage.DoubleClickFirstBOM();
-      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickGetPricesButton();
-      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       var supplierCount = _pickSuppliersPage.ReturnNumberOfSuppliers();
 
       for (int i = 0; i < supplierCount; i++)
@@ -76,7 +77,7 @@ namespace sxui_e2e.Steps
       }
 
       _pickSuppliersPage.ClickGetPrices();
-      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _waitHelper.PowerNap("large");
       _pricingResultsPage.ClickSelectLowestPriceButton();
       _waitHelper.PowerNap("large");
@@ -84,7 +85,7 @@ namespace sxui_e2e.Steps
       _waitHelper.PowerNap("large");
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickOrderButton();      
-      _bOMDetailPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();     
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderDetailPage.ClickSaveButton();
       _orderDetailPage.ClickMyOrdersButton();

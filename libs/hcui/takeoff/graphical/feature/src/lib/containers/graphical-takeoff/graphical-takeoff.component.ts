@@ -73,6 +73,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   userId: string;
   featureDevBreadcrumbs: boolean;
   featureDevRefactorTakeoff = false;
+  featureDevRefactorAssemblyTakeoff = false;
   isNewTakeoffPanel = false;
   unsubscribe$ = new Subject();
 
@@ -94,6 +95,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       if (featureDevRefactorTakeoff) {
         this.setupTakeoffCancelledStream();
       }
+    });
+
+    stateService.featureDevRefactorAssemblyTakeoff$.pipe(take(1)).subscribe((featureDevRefactorAssemblyTakeoff) => {
+      this.featureDevRefactorAssemblyTakeoff = featureDevRefactorAssemblyTakeoff;
     });
   }
 
