@@ -5,7 +5,6 @@ import {
   FolderStatusMode,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
 
@@ -17,6 +16,7 @@ describe('Assemblies Reducer', () => {
       folders: [],
       assemblyItems: [],
       selectedFolder: {} as AssemblyFolder,
+      selectedRootFolderId: undefined,
       selectedAssembly: {} as Assembly,
       error: {},
       saveFolderStatus: FolderStatusMode.None,
@@ -1209,6 +1209,16 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(state, AssembliesActions.removeExpandedFolderKey({ folderKey: '1' }));
       expect(newState).toEqual({ ...state, expandedFoldersKeys: expectedExpandedFoldersKeys });
+    });
+  });
+
+  describe('setRootFolderId', () => {
+    it('should set selectedRootFolderId with received value from action', () => {
+      initialState.selectedRootFolderId = '123';
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, AssembliesActions.setRootFolderId({ folderId: '123456' }));
+      expect(newState).toEqual({ ...state, selectedRootFolderId: '123456' });
     });
   });
 });
