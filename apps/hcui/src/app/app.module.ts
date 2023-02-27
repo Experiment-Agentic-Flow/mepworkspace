@@ -65,10 +65,6 @@ import {
   StateService as LuckinsDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import {
-  HcuiContentProvidersTopazComponentDataAccessModule,
-  StateService as TopazDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
-import {
   HcuiItemManagerDataAccessModule,
   StateService as ItemManagerDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/item-manager/data-access';
@@ -294,7 +290,6 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { takeoffOrchestratorConfig } from './module-configs/takeoff-orchestrator.config';
 import { takeoffConfig } from './module-configs/takeoff.config';
 import { termsConfig } from './module-configs/terms.config';
-import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { wbsConfig } from './module-configs/wbs.config';
@@ -353,7 +348,6 @@ import { TakeoffHvacStateService } from './module-services/takeoff-hvac-state.se
 import { TakeoffLibraryStateService } from './module-services/takeoff-library-state.service';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
-import { TopazDataAccessStateService } from './module-services/topaz-data-access-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
@@ -416,10 +410,6 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
     {
       provide: LuckinsDataAccessStateServiceInterface,
       useExisting: LuckinsDataAccessStateService,
-    },
-    {
-      provide: TopazDataAccessStateServiceInterface,
-      useExisting: TopazDataAccessStateService,
     },
     {
       provide: PicklistNavigationService,
@@ -512,8 +502,7 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
     { provide: SharedAssemblyLibrarySearchStateServiceInterface, useExisting: AssemblyLibrarySearchStateService },
     {
       provide: AssetManagerConfig,
-      useFactory: () =>
-        new AssetManager(env.environment.assetsURI, env.environment.topazDiscoveryURI),
+      useFactory: () => new AssetManager(env.environment.assetsURI, env.environment.topazDiscoveryURI),
     },
     { provide: HcuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: HcuiDiscoveryNAStateService },
     {
@@ -541,7 +530,6 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
     HcuiItemManagerFeatureModule.forRoot(itemManagerFeatureConfig),
     HcuiLegacyLuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
-    HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     HcuiContentProviderItemLibraryDataAccessModule.forRoot(myContentDataAccessConfig),
     HcuiContentProviderBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),

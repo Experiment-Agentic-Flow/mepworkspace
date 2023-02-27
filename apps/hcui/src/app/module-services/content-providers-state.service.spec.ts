@@ -24,16 +24,4 @@ describe('ContentProvidersStateService', () => {
     const subject = TestBed.inject(ContentProvidersStateService);
     expect(subject).toBeTruthy();
   });
-
-  describe('isDiscoveryDrillDownEnabled$', () => {
-    [{ TruEst_TopazDiscoveryDrilldowns: false },{ TruEst_TopazDiscoveryDrilldowns: true}].forEach((flagData) =>
-      it(`should be mapped from the state of the TruEst_TopazDiscoveryDrilldowns feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: flagData });
-        const subject = TestBed.inject(ContentProvidersStateService);
-
-        expect(subject.isDiscoveryDrillDownEnabled$).toBeObservable(hot('a', { a: flagData.TruEst_TopazDiscoveryDrilldowns}));
-      })
-    );
-  });
 });
