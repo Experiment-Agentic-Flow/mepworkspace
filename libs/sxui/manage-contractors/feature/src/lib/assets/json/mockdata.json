@@ -1,14 +1,15 @@
 {
     "contractorsMockData": [
         {
+            "id" : 1,
             "branch": "TSC",
             "address": "San Diego CA9",
-            "contractorName": "TSC IAN JOSLIN",
+            "contractorName": "TSC JOSLIN",
             "user": "Kelly Test",
             "companyAddress": "San Diego CA",
             "status": "Approved",
-            "statusDate": "2012-04-30T02:15:12.356Z",
-            "priceColumn": "Price",
+            "statusDate": "2013-04-30T02:15:12.356Z",
+            "priceColumn": "Price 2",
             "requestedDate": "2012-04-30T02:15:12.356Z",
             "companyCode": 5535,
             "accountNumber": 83473873334,
@@ -29,14 +30,15 @@
             ]
         },
         {
+            "id" : 2,
             "branch": "Branch Name",
             "address": "Address 1",
-            "contractorName": "Trade Service Contract",
+            "contractorName": "Service Contract",
             "user": "Peter Smith",
             "companyAddress": "Rancho Bernard",
             "status": "Rejected",
-            "statusDate": "2012-04-30T02:15:12.356Z",
-            "priceColumn": "Test YE",
+            "statusDate": "2015-04-30T02:15:12.356Z",
+            "priceColumn": "Test YE 3",
             "requestedDate": "2012-04-30T02:15:12.356Z",
             "companyCode": 5535,
             "accountNumber": 83473873334,
@@ -57,14 +59,15 @@
             ]
         },
         {
+            "id" : 3,
             "branch": "TSC",
             "address": "San Diego CA9",
             "contractorName": "TSC IAN JOSLIN",
             "user": "Kelly Test",
             "companyAddress": "San Diego CA",
             "status": "Need Price File",
-            "statusDate": "2012-04-30T02:15:12.356Z",
-            "priceColumn": "Price",
+            "statusDate": "2018-04-30T02:15:12.356Z",
+            "priceColumn": "Price 3",
             "requestedDate": "2012-04-30T02:15:12.356Z",
             "companyCode": 5535,
             "accountNumber": 83473873334,
@@ -85,14 +88,138 @@
             ]
         },
         {
+            "id" : 4,
             "branch": "Branch Name",
             "address": "Address 2",
-            "contractorName": "Trade Service Contract",
+            "contractorName": "Trade Service 1",
             "user": "Peter Smith",
             "companyAddress": "Rancho Bernard",
             "status": "Pending",
+            "statusDate": "2022-04-30T02:15:12.356Z",
+            "priceColumn": "Test YE 6",
+            "requestedDate": "2012-04-30T02:15:12.356Z",
+            "companyCode": 5535,
+            "accountNumber": 83473873334,
+            "contractorEmail": "hwagnertsc@mail.com",
+            "contractorPhone": "9843843344",
+            "phone": "(608) 698-9077",
+            "companyName": "Trade Service",
+            "contactPerson": "Hunter Wagner",
+            "supplierCompanyName": "Innominds Distributor 1",
+            "users": [
+                {
+                    "userName": "User Name 1",
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
+                    "id": 1,
+                    "imageSrc": "/assets/images/profile.svg"
+                },
+                {
+                    "userName": "User Name 2",
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
+                    "id": 2,
+                    "imageSrc": "/assets/images/profile.svg"
+                }
+            ]
+        },
+        {
+            "id" : 5,
+            "branch": "TSC 1",
+            "address": "San Diego CA9",
+            "contractorName": "TSC JOSLIN",
+            "user": "Kelly Test",
+            "companyAddress": "San Diego CA",
+            "status": "Pending",
             "statusDate": "2012-04-30T02:15:12.356Z",
-            "priceColumn": "Test YE",
+            "priceColumn": "Price 1",
+            "requestedDate": "2012-04-30T02:15:12.356Z",
+            "companyCode": 5535,
+            "accountNumber": 83473873334,
+            "contractorEmail": "hwagnertsc@mail.com",
+            "contractorPhone": "9843843344",
+            "phone": "(608) 698-9077",
+            "companyName": "Trade Service",
+            "contactPerson": "Hunter Wagner",
+            "supplierCompanyName": "Innominds Distributor 1",
+            "users": [
+                {
+                    "userName": "User Name",
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
+                    "id": 1,
+                    "imageSrc": "/assets/images/profile.svg"
+                }
+            ]
+        },
+        {
+            "id" : 6,
+            "branch": "Branch Name",
+            "address": "Address 1",
+            "contractorName": "Trade Service",
+            "user": "Peter Smith",
+            "companyAddress": "Rancho Bernard",
+            "status": "Approved",
+            "statusDate": "2016-04-30T02:15:12.356Z",
+            "priceColumn": "Test YE 9",
+            "requestedDate": "2012-04-30T02:15:12.356Z",
+            "companyCode": 5535,
+            "accountNumber": 83473873334,
+            "contractorEmail": "hwagnertsc@mail.com",
+            "contractorPhone": "9843843344",
+            "phone": "(608) 698-9077",
+            "companyName": "Trade Service",
+            "contactPerson": "Hunter Wagner",
+            "supplierCompanyName": "Innominds Distributor 1",
+            "users": [
+                {
+                    "userName": "User Name",
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
+                    "id": 1,
+                    "imageSrc": "/assets/images/profile.svg"
+                }
+            ]
+        },
+        {
+            "id" : 7,
+            "branch": "TSC",
+            "address": "San Diego CA9",
+            "contractorName": "IAN JOSLIN",
+            "user": "Kelly Test",
+            "companyAddress": "San Diego CA",
+            "status": "Rejected",
+            "statusDate": "2019-04-30T02:15:12.356Z",
+            "priceColumn": "Price 8",
+            "requestedDate": "2012-04-30T02:15:12.356Z",
+            "companyCode": 5535,
+            "accountNumber": 83473873334,
+            "contractorEmail": "hwagnertsc@mail.com",
+            "contractorPhone": "9843843344",
+            "phone": "(608) 698-9077",
+            "companyName": "Trade Service",
+            "contactPerson": "Hunter Wagner",
+            "supplierCompanyName": "Innominds Distributor 1",
+            "users": [
+                {
+                    "userName": "User Name",
+                    "notificationFlag": false,
+                    "attachmentFlag": false,
+                    "id": 1,
+                    "imageSrc": "/assets/images/profile.svg"
+                }
+            ]
+        },
+        {
+            "id" : 8,
+            "branch": "Branch Name 1",
+            "address": "Address 2",
+            "contractorName": "Trade Contract",
+            "user": "Peter Smith",
+            "companyAddress": "Rancho Bernard",
+            "status": "Need Price File",
+            "statusDate": "2020-04-30T02:15:12.356Z",
+            "priceColumn": "Test YE 1",
             "requestedDate": "2012-04-30T02:15:12.356Z",
             "companyCode": 5535,
             "accountNumber": 83473873334,
