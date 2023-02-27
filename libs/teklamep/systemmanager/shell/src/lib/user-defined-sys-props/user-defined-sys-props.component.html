@@ -1,8 +1,8 @@
 <ng-container *transloco="let t">
   <p class="input-title">{{ titleText }}</p>
 
-  <form class="input-form" #userForm="ngForm">
-    <div class="form-group">
+  <form id="sm-user-defined-form" class="input-form" #userForm="ngForm">
+    <div id="sm-systemname-group" class="form-group" >
       <label class="input-label" for="system-name-input">{{ t('systemName') }}</label>
       <input
         #systemNameInput
@@ -17,9 +17,10 @@
         [maxlength]="inputsMaxLength"
       />
     </div>
-    <div class="form-group">
+    <div id="sm-systemcode-group" class="form-group">
       <label class="input-label" for="system-code-input">{{ t('systemCode') }}</label>
       <input
+        id="sm-systmcode-input" 
         class="input-textbox form-control"
         name="systemCode"
         [ngModel]="systemCode"
@@ -32,6 +33,7 @@
     </div>
     <div *ngIf="buttonsRemoved" class="buttons-bar">
       <hcworkspace-button
+        id="sm-save-button"
         [label]="t('save')"
         [isPrimary]="true"
         class="save-button"
@@ -39,6 +41,7 @@
         (click)="userDefinedSystemNameCode()"
       ></hcworkspace-button>
       <hcworkspace-button
+        id="sm-cancel-button"
         class="cancel-button"
         [label]="t('cancel')"
         [isPrimary]="false"

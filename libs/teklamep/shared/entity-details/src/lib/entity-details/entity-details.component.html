@@ -16,7 +16,7 @@
       <span>{{ t(tab.name) }}</span>
     </div>
 
-    <div *dxTemplate="let tab of 'item'">
+    <div *dxTemplate="let tab of 'item'; let i=index" id="tab-item {{i}}">
       <div class="prod-container">
         <div class="border-b-1 no-margin">
           <div *ngIf="!entity" class="no-selection-container">

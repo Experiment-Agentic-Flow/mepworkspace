@@ -18,7 +18,7 @@ export class EntityListComponent implements OnInit {
   @Input() customPipe: PipeTransform;
   @Input() pageSize = 15;
   constructor() {}
-  @ViewChild('gridContainer') dataGrid: DxDataGridComponent;
+  @ViewChild('grid-container') dataGrid: DxDataGridComponent;
   @Input() propertiesVerticalView = true;
   @Input() propertiesMap: DetailProperty[] = [];
   @Input() noDataText: string;

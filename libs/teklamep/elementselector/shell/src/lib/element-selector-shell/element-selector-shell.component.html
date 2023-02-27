@@ -1,13 +1,14 @@
 <div class="body-class">
   <hcworkspace-element-selector-filters class="filter-list"></hcworkspace-element-selector-filters>
   <div
-    class="selectable-properties"
+    id="selectable-properties"
     [ngClass]="{
       'height-fitting': !this.isFlowpathSelector,
       'height-flowpath': this.isFlowpathSelector
     }"
   >
     <hcworkspace-tree-view
+      id="tree-view"
       class="minw-250 tree-view no-padding-left no-padding-right"
       [ngClass]="{
         'col-3': this.numberOfColumns > this.totalColumnsNumberRef,
@@ -16,6 +17,7 @@
       }"
     ></hcworkspace-tree-view>
     <hcworkspace-properties-table
+      id="properties-table"
       class="properties-table no-padding-left no-padding-right"
       [ngClass]="{
         'col-9': this.numberOfColumns > this.totalColumnsNumberRef,
@@ -25,6 +27,7 @@
     ></hcworkspace-properties-table>
   </div>
   <hcworkspace-ok-cancel-buttons
+    id="selector-buttons"
     class="selector-buttons"
     [primaryButtonTextName]="primaryButtonTextName | transloco"
     [secondaryButtonTextName]="secondaryButtonTextName | transloco"
@@ -37,5 +40,5 @@
     (secondaryMethod)="secondaryButtonMethod()"
   >
   </hcworkspace-ok-cancel-buttons>
-  <mep-insights-reconsider [consent]="consent"></mep-insights-reconsider>
+  <mep-insights-reconsider id="user-consent" [consent]="consent" ></mep-insights-reconsider>
 </div>

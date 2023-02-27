@@ -1,15 +1,14 @@
-<ng-container *transloco="let t">
-  <div class="dx-field margin-bt-4">
-    <div class="dx-field-label" [ngClass]="{ 'text-disabled': disciplines.length === 1 }">
+<ng-container id="filers-container" *transloco="let t">
+  <div  id="discipline" class="dx-field margin-bt-4">
+    <div  id="discipline-label" class="dx-field-label" [ngClass]="{ 'text-disabled': disciplines.length === 1 }">
       {{ t('filters.discipline') }}
     </div>
     <div class="dx-field-value">
       <dx-select-box
+        id="discipline-select"
         [disabled]="disciplines.length === 1 || disabledFilters"
-        #discipline
         class="input"
         [ngClass]="{ 'red-margins': displayRedBorder(discipline) }"
-        id="discipline"
         placeholder="{{ t('search/select') }}"
         [dataSource]="disciplines"
         displayExpr="name"
@@ -30,17 +29,17 @@
       ></dx-select-box>
     </div>
   </div>
-  <div class="dx-field margin-bt-4">
-    <div class="dx-field-label" [ngClass]="{ 'text-disabled': shapes && shapes.length === 1 }">
+  <div id="shape" class="dx-field margin-bt-4">
+    <div id="shape-label" class="dx-field-label" [ngClass]="{ 'text-disabled': shapes && shapes.length === 1 }">
       {{ t('filters.shape') }}
     </div>
     <div class="dx-field-value">
       <dx-select-box
+        id="shape-select"
         class="input"
         [ngClass]="{ 'red-margins': displayRedBorder(shape) }"
         #shape
         placeholder="{{ t('search/select') }}"
-        id="shape"
         [disabled]="shapes && shapes.length === 1"     
         [dataSource]="shapes"
         displayExpr="name"
@@ -62,18 +61,18 @@
       </dx-select-box>
     </div>
   </div>
-  <div class="dx-field" *ngIf="isFitting && currentFitting">
-    <div class="dx-field-label" [ngClass]="{ 'text-disabled': categories && categories.length === 1 }">
+  <div id="fitting" class="dx-field" *ngIf="isFitting && currentFitting">
+    <div id="fitting-label" class="dx-field-label" [ngClass]="{ 'text-disabled': categories && categories.length === 1 }">
       {{ t('filters.fittings') }}
     </div>
     <div class="dx-field-value">
       <dx-select-box
+         id="fitting-select"
         [disabled]="disabledFilters"
         class="input"
         [ngClass]="{ 'red-margins': displayRedBorder(fitting) }"
         #fitting
         placeholder="{{ t('search/select') }}"
-        id="fitting"
         [disabled]="categories && categories.length === 1"
         [dataSource]="categories"
         displayExpr="name"

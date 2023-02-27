@@ -1,8 +1,9 @@
-<div class="details-container" *transloco="let t">
-  <div class="filters-elements">
-    <button class="filters-button" (click)="toggleFilters()"><i class="fa fa-filter"></i> Filter</button>
-    <div class="filters-area" [hidden]="hideFilters()">
+<div id="app-details-container" class="details-container" *transloco="let t">
+  <div id="details-filters" class="filters-elements">
+    <button id="details-filters-button" class="filters-button" (click)="toggleFilters()"><i class="fa fa-filter"></i> Filter</button>
+    <div d="details-filters-are"class="filters-area" [hidden]="hideFilters()">
       <mep-filters
+        id="filters"
         [filters]="filterData"
         [disabledFilters]="disabledFilters"
         (selectionChanged)="updateFilters($event)"
@@ -12,6 +13,7 @@
   </div>
   <div class="products-area">
     <mep-entity-list
+      id="entity-list"
       [customPipe]="contentbrowserPropertiesPipe"
       [loadEntitiesCallback]="loadCallback"
       [resetListSubject]="resetEntityListSubject"
@@ -25,8 +27,9 @@
       [entitiesUniqueIdentifierPropertyName]="'componentId'"
     ></mep-entity-list>
   </div>
-  <div class="details-area">
+  <div id="entity-details-area" class="details-area">
     <mep-entity-details
+      id="entity-details-area"
       class="details-area"
       [customPipe]="contentbrowserPropertiesPipe"
       [label]="t('productDetailLabel')"

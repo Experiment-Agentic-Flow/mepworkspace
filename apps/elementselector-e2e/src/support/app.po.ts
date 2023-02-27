@@ -7,9 +7,9 @@ import { Locator, Page } from '@playwright/test';
 
 export class AppPage {
   readonly stringEmpty = '';
-  readonly fittingId ="#fitting";
-  readonly shapeId="#shape";
-  readonly disciplineId="#discipline"
+  readonly fittingId ="#fitting-select";
+  readonly shapeId="#shape-select";
+  readonly disciplineId="#discipline-select"
   readonly url: string;
   readonly username: string;
   readonly password: string;
@@ -129,11 +129,11 @@ export class AppPage {
   }
 
   async getFittingsSelectBox() {
-    return await this.waitForLocator('dx-select-box#fitting');
+    return await this.waitForLocator('dx-select-box#fitting-select');
   }
 
   async clickFittingsClearButton() {
-    const clearButton = await this.waitForLocator('#fitting .dx-clear-button-area');
+    const clearButton = await this.waitForLocator('#fitting-select .dx-clear-button-area');
     await clearButton.click();
   }
 
@@ -156,11 +156,11 @@ export class AppPage {
   }
 
   async getPlaceButton() {
-    return (await this.waitForLocator('.container-selector-buttons dx-button')).first();
+    return (await this.waitForLocator('#container-selector-buttons #primary-button'));
   }
 
   async getCloseButton() {
-    return (await this.waitForLocator('.container-selector-buttons dx-button')).nth(1);
+    return (await this.waitForLocator('#container-selector-buttons #second-button'));
   }
 
   // product lines and properties
