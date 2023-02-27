@@ -47,7 +47,7 @@ export class AddNewPropertyMapComponent implements OnInit {
 
   public onSubmitNewProperty() {
     this.isAddNewPropertyDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=> {
-      if(res.selectedIndex !== null) {
+      if(res.selectedIndex || res.selectedIndex === 0) {
         mockData[res.selectedIndex].mappedTo = this.headerName;
         res.flag = false;
       }
