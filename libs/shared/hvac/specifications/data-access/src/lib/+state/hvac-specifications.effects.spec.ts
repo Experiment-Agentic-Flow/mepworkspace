@@ -22,7 +22,7 @@ describe('HvacSpecificationsEffects', () => {
 
   beforeEach(() => {
     const hvacShopDataService: HvacShopDataService = <any>{
-      getAllShops() {},
+      getShops() {},
       createShop() {},
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
@@ -47,49 +47,49 @@ describe('HvacSpecificationsEffects', () => {
   }));
 
   describe('initializeShop$', () => {
-    it('should call shopSelectedSuccess action when getAllShops returns a shop that matches the company name', () => {
+    it('should call shopSelectedSuccess action when getShops returns a shop that matches the company name', () => {
       const shops: Shop[] = [
         { 'shopId': 'shop1Id', 'name': 'Shop 1' },
         { 'shopId': 'shop2Id', 'name': 'Shop 2' },
       ];
-      actions$ = hot('a', { a: initializeShop({companyName : 'Shop 1'})});
+      actions$ = hot('a', { a: initializeShop({shopName : 'Shop 1'})});
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const serviceSpy = spyOn(hvacShopDataService, 'getAllShops').and.returnValue(of(shops));
+      const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(of(shops));
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
 
       expect(hvacSpecificationsEffects.initializeShop$).toBeObservable(
         hot('a', { 
-          a: shopSelectedSuccess({selectedShopId: 'shop1Id', shops})
+          a: shopSelectedSuccess({selectedShopId: 'shop1Id'})
         }));
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should call createShop action when getAllShops does not return a  shop that matches the company name', () => {
+    it('should call createShop action when getShops does not return a  shop that matches the company name', () => {
       const shops: Shop[] = [
         { 'shopId': 'shop1Id', 'name': 'Shop 1' },
         { 'shopId': 'shop2Id', 'name': 'Shop 2' },
       ];
-      actions$ = hot('a', { a: initializeShop({companyName : 'MissingShop'})});
+      actions$ = hot('a', { a: initializeShop({shopName : 'MissingShop'})});
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const serviceSpy = spyOn(hvacShopDataService, 'getAllShops').and.returnValue(of(shops));
+      const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(of(shops));
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
 
       expect(hvacSpecificationsEffects.initializeShop$).toBeObservable(
         hot('a', { 
-          a: createShop({companyName: 'MissingShop'})
+          a: createShop({shopName: 'MissingShop'})
         }));
       expect(serviceSpy).toHaveBeenCalled();
     });
 
     it('should call shopsError action when an error occurs', () => {
-      actions$ = hot('a', { a: initializeShop({companyName : 'DummyCustomerName'}) });
+      actions$ = hot('a', { a: initializeShop({shopName : 'DummyShopName'}) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const serviceSpy = spyOn(hvacShopDataService, 'getAllShops').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(cold('#', {}, 'error!'));
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
 
@@ -105,7 +105,7 @@ describe('HvacSpecificationsEffects', () => {
 
   describe('createShop$', () => {
     it('should call shopSelectedSuccess action when createShop is successful and returns a shop id', () => {
-      actions$ = hot('a', { a: createShop({companyName : 'DummyShopName'})});
+      actions$ = hot('a', { a: createShop({shopName : 'DummyShopName'})});
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(of("dummyShopId"));
@@ -114,13 +114,13 @@ describe('HvacSpecificationsEffects', () => {
 
       expect(hvacSpecificationsEffects.createShop$).toBeObservable(
         hot('a', { 
-          a: shopSelectedSuccess({selectedShopId: 'dummyShopId', shops: null}) // TODO delete shops when not needed anymore for debugging
+          a: shopSelectedSuccess({selectedShopId: 'dummyShopId'})
         }));
       expect(serviceSpy).toHaveBeenCalled();
     });
 
     it('should call shopsError action when an error occurs', () => {
-      actions$ = hot('a', { a: createShop({companyName : 'DummyShopName'}) });
+      actions$ = hot('a', { a: createShop({shopName : 'DummyShopName'}) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(cold('#', {}, 'error!'));

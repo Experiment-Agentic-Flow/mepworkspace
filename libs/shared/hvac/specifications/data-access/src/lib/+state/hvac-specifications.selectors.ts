@@ -13,12 +13,6 @@ const getSelectedShopId = createSelector(
   }
 );
 
-const getShops = createSelector( //TODO to be removed when shops are not needed for debugging
-  getHvacSpecificationsState,
-  (state: HvacSpecificationsState) => state.shops
-);
-
 export const hvacSpecificationsQuery = {
   getSelectedShopId,
-  getShops,
 };

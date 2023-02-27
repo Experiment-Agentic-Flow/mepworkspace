@@ -25,22 +25,24 @@ export class HvacSpecificationsEffects {
     return this.actions$.pipe(
       ofType(initializeShop),
       switchMap((action) => {
-        console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'initializeShop$', 'before getAllShops service call', 'Company name: ', action.companyName); //TODO remove
-        return this.hvacShopDataService.getAllShops().pipe(
-          tap(() => console.log(new Date().toLocaleTimeString(), 'tap getAllShops')), //TODO remove
+        console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'initializeShop$', 'before getShops service call', 'Company name: ', action.shopName); //TODO remove
+        return this.hvacShopDataService.getShops().pipe(
+          tap(() => console.log(new Date().toLocaleTimeString(), 'tap getShops')), //TODO remove
           map(allShopsResult => {
-            console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'initializeShop$', 'getAllShops service call success. Result:', allShopsResult); //TODO remove 
-            let selectedShop = allShopsResult.find(shop => shop.name === action.companyName);
+            console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'initializeShop$', 'getShops service call success. Result:', allShopsResult); //TODO remove 
+            let selectedShop = allShopsResult.find(shop => shop.name === action.shopName);
             if (selectedShop) {
-              console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'Shop with name:', action.companyName, 'found. Calling hvacSpecificationsActions.shopSelectedSuccess with value:', selectedShop.shopId); //TODO remove
-              return shopSelectedSuccess({selectedShopId: selectedShop.shopId, shops: allShopsResult}); //TODO - remove shops after debugging is not needed
+              console.log('HvacSpecificationsEffects:', 'initializeShop$', 'Existing shop found:', action.shopName);
+              console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'Shop with name:', action.shopName, 'found. Calling hvacSpecificationsActions.shopSelectedSuccess with value:', selectedShop.shopId); //TODO remove
+              return shopSelectedSuccess({selectedShopId: selectedShop.shopId});
             } else {
-              console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'Shop with name:', action.companyName, 'not found. Creating new shop'); //TODO remove
-              return createShop({companyName: action.companyName});            
+              console.log('HvacSpecificationsEffects:', 'initializeShop$', 'No existing shop found with name:', action.shopName, 'creating new shop...');
+              console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'Shop with name:', action.shopName, 'not found. Creating new shop'); //TODO remove
+              return createShop({shopName: action.shopName});            
             }
           }),
           catchError(error => {
-            console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'initializeShop$', 'getAllShops failed, triggering error:', error); //TODO remove 
+            console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'initializeShop$', 'getShops failed, triggering error:', error); //TODO remove 
             return of(shopsError({message: 'Failed to retrieve list of shops.', error})); // TODO translation
           })
         )
@@ -54,16 +56,16 @@ export class HvacSpecificationsEffects {
     return this.actions$.pipe(
       ofType(createShop),
       switchMap((action) => {
-        console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'createShop$', 'before createShop service call', 'company name:', action.companyName); //TODO remove
+        console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'createShop$', 'before createShop service call', 'company name:', action.shopName); //TODO remove
         let request : ShopCreateRequest = {
-          name : action.companyName,
+          name : action.shopName,
         };
         return this.hvacShopDataService.createShop(request).pipe(
           tap(() => console.log(new Date().toLocaleTimeString(), 'tap createShop')), //TODO remove
           map(createShopResult => {
             console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'createShop$', 'CreateShop servicell call Success, result id:', createShopResult); //TODO remove 
             console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'createShop$', 'Calling hvacSpecificationsActions.shopSelectedSuccess with value:', createShopResult); //TODO remove
-            return shopSelectedSuccess({selectedShopId : createShopResult, shops : null}); //TODO - remove shops after debugging is not needed
+            return shopSelectedSuccess({selectedShopId : createShopResult});
           }),
           catchError(error => {
             console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'createShop$', 'createShop failed, triggering error:', error); //TODO remove 

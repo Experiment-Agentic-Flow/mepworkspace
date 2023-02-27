@@ -1,6 +1,5 @@
 import { HvacSpecificationsState, hvacSpecificationsReducer, reducer, initialState } from './hvac-specifications.reducer';
 import { shopSelectedSuccess } from './hvac-specifications.actions';
-import { Shop } from '@hcworkspace/shared/hvac/specifications/model';
 
 describe('HvacSpecifications Reducer', () => {
   it('should set selectedShopId on shopSelectedSuccess', () => {
@@ -8,16 +7,10 @@ describe('HvacSpecifications Reducer', () => {
       termsOfService: null
     };
 
-    const shops: Shop[] = [
-      { 'shopId': 'shop1Id', 'name': 'Shop 1' },
-      { 'shopId': 'shop2Id', 'name': 'Shop 2' },
-    ];
-
-    const action = shopSelectedSuccess({selectedShopId : 'Shop 1', shops});
+    const action = shopSelectedSuccess({selectedShopId : 'Shop 1'});
     const result: HvacSpecificationsState = hvacSpecificationsReducer(previousState, action);
 
     expect(result.selectedShopId).toEqual('Shop 1');
-    expect(result.shops).toEqual(shops); //TODO remove shops
   });
 
   it('should return the previous state', () => {

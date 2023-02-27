@@ -1,5 +1,4 @@
-/* tslint:disable:no-unused-variable */
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
 import { ShellComponent } from './shell.component';
@@ -23,10 +22,10 @@ describe('ShellComponent', () => {
   let mockStateService: StateService;
   let mockHvacSpecificationsFacade: HvacSpecificationsFacade;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     mockStateService = MockService(StateService, {
       customer$: of(<Customer>{
-        accountName: 'DummyAccountNameInit'
+        accountName: 'DummyCustomerAccountNameInit'
       }),
       applicationSettings$: null
     });
@@ -34,7 +33,6 @@ describe('ShellComponent', () => {
     mockHvacSpecificationsFacade = MockService(HvacSpecificationsFacade);
     spyOnAllFunctions(mockHvacSpecificationsFacade);
     mockHvacSpecificationsFacade.selectedShopId$ = of('DummyShopIdInit'),
-    mockHvacSpecificationsFacade.shops$ = of([]);    
 
     TestBed.configureTestingModule({
       providers: [
@@ -60,13 +58,13 @@ describe('ShellComponent', () => {
   });
 
   describe('constructor', () => {
-    it('should get the currentCustomerName from customer$ subscription', () => {
+    it('should get the customerAccountName from customer$ subscription', () => {
       mockStateService.customer$ = of(<Customer>{
-          accountName: 'DummyCompanyName'
+          accountName: 'DummyAccountName'
       }),
       initComponent();
 
-      expect(component.currentCustomerName).toBe('DummyCompanyName');
+      expect(component.customerAccountName).toBe('DummyAccountName');
       expect(component.isSpinnerVisible).toBe(false);
     });
   });
@@ -78,7 +76,7 @@ describe('ShellComponent', () => {
       initComponent();
 
       expect(component.isSpinnerVisible).toBe(false);
-      expect(mockHvacSpecificationsFacade.initializeShop).toHaveBeenCalledWith('DummyAccountNameInit');
+      expect(mockHvacSpecificationsFacade.initializeShop).toHaveBeenCalledWith('DummyCustomerAccountNameInit');
     });
 
     it('should keep the spinner running if the shop id is not valid', () => {
@@ -86,8 +84,18 @@ describe('ShellComponent', () => {
       initComponent();
 
       expect(component.isSpinnerVisible).toBe(true);
-      expect(mockHvacSpecificationsFacade.initializeShop).toHaveBeenCalledWith('DummyAccountNameInit');
+      expect(mockHvacSpecificationsFacade.initializeShop).toHaveBeenCalledWith('DummyCustomerAccountNameInit');
 
+    });
+
+    it('should limit the shop name if it exceeds the max length not valid', () => {
+      const customerAccountNameLimited = 'a'.repeat(128);
+      mockStateService.customer$ = of(<Customer>{
+        accountName: customerAccountNameLimited + 'b'
+      }),
+      initComponent();
+
+      expect(mockHvacSpecificationsFacade.initializeShop).toHaveBeenCalledWith(customerAccountNameLimited);
     });
   });
 });
