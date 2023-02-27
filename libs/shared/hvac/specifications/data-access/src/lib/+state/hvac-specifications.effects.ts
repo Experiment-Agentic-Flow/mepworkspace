@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { initializeShop, createShop, shopSelectedSuccess, shopsError } from './hvac-specifications.actions';
+import { initializeShop, createShop, shopSelectedSuccess } from './hvac-specifications.actions';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import { map, switchMap, catchError, tap } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ShopCreateRequest } from '@hcworkspace/shared/hvac/specifications/model';
@@ -41,10 +41,7 @@ export class HvacSpecificationsEffects {
               return createShop({shopName: action.shopName});            
             }
           }),
-          catchError(error => {
-            console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'initializeShop$', 'getShops failed, triggering error:', error); //TODO remove 
-            return of(shopsError({message: 'Failed to retrieve list of shops.', error})); // TODO translation
-          })
+          catchError( (error) => this.showApiError({message: 'Failed to retrieve list of shops.', error})) //TODO translation
         )
       })
     )}
@@ -67,28 +64,16 @@ export class HvacSpecificationsEffects {
             console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'createShop$', 'Calling hvacSpecificationsActions.shopSelectedSuccess with value:', createShopResult); //TODO remove
             return shopSelectedSuccess({selectedShopId : createShopResult});
           }),
-          catchError(error => {
-            console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'createShop$', 'createShop failed, triggering error:', error); //TODO remove 
-            return of(shopsError({message: 'Failed to create shop.', error})); // TODO translation
-          })
+          catchError( (error) => this.showApiError({message: 'Failed to create shop.', error})) //TODO translation
         )
       })
     )}
   );
 
-  //TODO - simply navigate away without calling this chained effect
-  shopsError$ = createEffect(
-    () => {
-      console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsEffects:', 'shopsError$ Before pipe'); //TODO remove
-      
-      return this.actions$.pipe(
-        ofType(shopsError),
-        tap((action) => {
-          console.error(action.error);
-          //TODO what is the correct approach? + translation
-          this.toastService.error(action.message);
-          this.router.navigate(['apiError']);})
-        )},
-    { dispatch: false }
-  );
+  private showApiError(error : any) : Observable<any> {
+    console.error(error);
+    this.toastService.error(error.message);
+    this.router.navigate(['apiError']);
+    return of(null);
+  }
 }
