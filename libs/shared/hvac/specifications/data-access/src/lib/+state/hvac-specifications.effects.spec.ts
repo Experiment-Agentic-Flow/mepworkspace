@@ -113,7 +113,7 @@ describe('HvacSpecificationsEffects', () => {
       actions$ = hot('a', { a: createShop({shopName : 'DummyShopName'})});
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(of("dummyShopId"));
+      const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(of('dummyShopId'));
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
 
