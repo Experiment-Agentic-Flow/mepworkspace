@@ -17,7 +17,6 @@ export class SettingsToolbarComponent implements OnInit {
   }
 
   selectLink(selectedLink: string) {
-    console.log(selectedLink)
     this.selectedLink = selectedLink;
     this.settingSelected.emit(selectedLink);
   }
