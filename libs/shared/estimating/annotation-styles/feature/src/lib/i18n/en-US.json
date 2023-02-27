@@ -14,6 +14,8 @@
     "company":"Company",
     "createStyle": "Create Style",
     "editStyle": "Edit Style",
+    "duplicate": "Duplicate",
+    "duplicateStyle": "Duplicate Style",
     "edit": "Edit",
     "name": "Name",
     "enterName": "Enter Name",

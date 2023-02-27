@@ -1,17 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
-import { StylesOverviewComponent } from './styles-overview.component';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
-import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import DataSource from 'devextreme/data/data_source';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
+import { StylesOverviewComponent } from './styles-overview.component';
 
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
@@ -79,10 +80,14 @@ describe('StylesOverviewComponent', () => {
   });
 
   beforeEach(() => {
+    createComponent();
+  });
+
+  function createComponent() {
     fixture = TestBed.createComponent(StylesOverviewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -178,7 +183,7 @@ describe('StylesOverviewComponent', () => {
 
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
-      expect(args.toolbarOptions.items[3]).toEqual({ location: 'before', name: 'searchPanel' });
+      expect(args.toolbarOptions.items[4]).toEqual({ location: 'before', name: 'searchPanel' });
     });
 
     it('should call createStyle when create button is clicked', () => {
@@ -230,6 +235,28 @@ describe('StylesOverviewComponent', () => {
 
       expect(createSpy).toHaveBeenCalled();
     });
+
+    it('should call duplicateStyle when duplicate button is clicked', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const duplicateStyleSpy = spyOn(component, 'duplicateStyle');
+
+      const args = <any>{
+        toolbarOptions: {
+          items: [{ location: 'before', name: 'searchPanel' }],
+        },
+      };
+      component.onToolbarPreparing(args);
+      fixture.detectChanges();
+
+      const item = args.toolbarOptions.items.find((x) => x.template === 'customAction');
+      item.itemClicked();
+      fixture.detectChanges();
+
+      expect(duplicateStyleSpy).toHaveBeenCalled();
+    });
   });
 
   it('should call toggleCreateStyleDialog() on style facade when onCreateStyleCanceled emits', () => {
@@ -242,20 +269,6 @@ describe('StylesOverviewComponent', () => {
     fixture.detectChanges();
 
     expect(expectedSpy).toHaveBeenCalled();
-  });
-
-  describe('createStyle', () => {
-    it('should call toggleCreateStyleDialog on the styles facade', () => {
-      const fixture = TestBed.createComponent(StylesOverviewComponent);
-      const component = fixture.componentInstance;
-      const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
-
-      component.createStyle();
-      fixture.detectChanges();
-
-      expect(expectedSpy).toHaveBeenCalled();
-    });
   });
 
   describe('onRowClick', () => {
@@ -317,6 +330,22 @@ describe('StylesOverviewComponent', () => {
     });
   });
 
+  describe('createStyle', () => {
+    it('should call toggleCreateStyleDialog on the styles facade', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
+
+      component.createStyle();
+      fixture.detectChanges();
+
+      expect(expectedSpy).toHaveBeenCalled();
+      expect(component.isDuplicateStyle).toBeFalse();
+      expect(component.styleTitle).toEqual('en.stylesFeature.style.createStyle');
+    });
+  });
+
   describe('editStyle', () => {
     it('should call toggleCreateStyleDialog on the styles facade', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
@@ -335,6 +364,8 @@ describe('StylesOverviewComponent', () => {
       fixture.detectChanges();
 
       expect(expectedSpy).toHaveBeenCalled();
+      expect(component.isDuplicateStyle).toBeFalse();
+      expect(component.styleTitle).toEqual('en.stylesFeature.style.editStyle');
     });
   });
 
@@ -409,6 +440,35 @@ describe('StylesOverviewComponent', () => {
       fixture.detectChanges();
 
       expect(deleteStyleSpy).toHaveBeenCalled();
+      expect(component.styleTitle).toEqual('');
+    });
+  });
+
+  describe('duplicateStyle()', () => {
+    it('should call toggleCreateStyleDialog on the styles facade', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const toggleCreateStyleDialogSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
+
+      const style: Style = {
+        id: 'style-id',
+        name: 'style-name',
+        fillColor: 'fill-color',
+      } as Style;
+
+      component.mepGrid = {
+        dxGrid: {
+          selectedRowKeys: [style],
+        } as DxDataGridComponent,
+      } as MEPGridComponent;
+
+      component.duplicateStyle();
+
+      expect(component.style.id).toEqual(null);
+      expect(component.style.name).toEqual('');
+      expect(component.style.fillColor).toEqual('fill-color');
+      expect(component.isDuplicateStyle).toBeTrue();
+      expect(component.styleTitle).toEqual('en.stylesFeature.style.duplicateStyle');
+      expect(toggleCreateStyleDialogSpy).toHaveBeenCalledOnceWith(true);
     });
   });
 
