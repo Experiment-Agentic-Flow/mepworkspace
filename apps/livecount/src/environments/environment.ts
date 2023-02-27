@@ -88,7 +88,7 @@ export const environment: IEnvironment = {
     <Feature>{ coreFeature: 'FEA-MEP-ANYW-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
   get myTrimbleURI() {
-    return 'https://ecom-stg.trimblepaas.com/account';
+    return 'https://sit.my.trimblecloud.com';
   },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';
