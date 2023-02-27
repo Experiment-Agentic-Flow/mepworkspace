@@ -51,6 +51,29 @@ describe('TakeoffPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('priceLaborDetailsTemplate', () => {
+    it('should return the priceLaborDetails template', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.mepTemplateDirectives = <any>[<any>{templateName: "priceLaborDetails"}]
+
+      const template = component.priceLaborDetailsTemplate
+
+      expect(template).toEqual(<any>{templateName: "priceLaborDetails"});
+    });
+  });
+
+  describe('detailsTemplate', () => {
+    it('should return the details template', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.mepTemplateDirectives = <any>[<any>{templateName: "details"}]
+
+      const template = component.detailsTemplate
+
+      expect(template).toEqual(<any>{templateName: "details"});
+    });
+  });
   describe('WBS', () => {
     let fixture;
     const setupFixture = () => {

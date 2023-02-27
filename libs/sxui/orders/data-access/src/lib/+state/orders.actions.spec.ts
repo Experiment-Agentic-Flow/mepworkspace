@@ -89,6 +89,10 @@ describe('Orders Actions', () => {
     expect(OrdersActions.loadOrderSummariesByProjectIdFailure.type).toEqual('[Orders] Load Order Summaries By ProjectId Failure');
   });
 
+  it('should return load project info action', () => {
+    expect(OrdersActions.loadProjectInfo.type).toEqual('[Orders] Load Project Info');
+  });
+
   it('should return order selected action', () => {
     expect(OrdersActions.orderSelected.type).toEqual('[Orders] Order Selected');
   });

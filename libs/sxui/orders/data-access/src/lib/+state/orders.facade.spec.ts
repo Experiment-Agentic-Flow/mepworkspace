@@ -15,6 +15,7 @@ import {
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
+  ProjectInfo,
   ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 
@@ -78,6 +79,11 @@ describe('OrdersFacade', () => {
       uom: 1,
     },
   ] as OrderLineViewModel[];
+
+  const mockProjectInfo = {
+    id: 'test-id',
+    name: 'test-name'
+  } as ProjectInfo;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -622,6 +628,37 @@ describe('OrdersFacade', () => {
       subject.orderDetailsChanged(mockOrder1);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.orderDetailsChanged({ order: mockOrder1 }));
+    });
+  });
+
+  describe('projectInfo$', () => {
+    it('should return projectInfo', () => {
+      const store = TestBed.inject(Store);
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === OrdersSelectors.getProjectInfo) {
+          return of(mockProjectInfo);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.projectInfo$.subscribe((projectInfo) => emits.push(projectInfo));
+
+      expect(emits[0]).toEqual(mockProjectInfo);
+    });
+  });
+
+  describe('loadProjectInfo', () => {
+    it('should dispatch an action to load project info', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.loadProjectInfo(mockProjectInfo);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadProjectInfo(mockProjectInfo));
     });
   });
 });
