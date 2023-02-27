@@ -32,6 +32,7 @@ export class LibraryTakeoffEffects {
             },
           }),
           SharedTakeoffActions.takeoffPriceLoaded({ price: details.unitPrice, priceQuantity: details.priceQuantity }),
+          SharedTakeoffActions.takeoffLaborLoaded({ labor: details.laborHours, laborUnit: details.laborQuantity }),
         ];
       })
     )
