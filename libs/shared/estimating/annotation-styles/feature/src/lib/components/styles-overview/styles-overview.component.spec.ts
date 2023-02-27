@@ -1,16 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StylesOverviewComponent } from './styles-overview.component';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
+import { StateService } from '../../application-services/state.service';
 
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
@@ -56,6 +57,10 @@ describe('StylesOverviewComponent', () => {
     deleteConfirmation() {},
   };
 
+  const stateServiceStub = MockService(StateService, {
+    isIndustrySelectionEnabled$: EMPTY,
+  });
+
   beforeEach(async () => {
     fabricExtensionsService = MockService(FabricExtensionsService);
 
@@ -66,7 +71,7 @@ describe('StylesOverviewComponent', () => {
         { provide: FabricExtensionsService, useFactory: () => fabricExtensionsService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
-        { provide: TranslocoService },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ConfirmationDialog, useValue: confirmationDialogStub },
       ],
@@ -405,5 +410,27 @@ describe('StylesOverviewComponent', () => {
 
       expect(deleteStyleSpy).toHaveBeenCalled();
     });
+  });
+
+  it('should show the company styles grid when industry selection feature is enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isIndustrySelectionEnabled$ = of(true);
+
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    fixture.detectChanges();
+
+    const grid = fixture.debugElement.query(By.css(`#companyStylesGrid`)).injector.get(MEPGridComponent);
+    expect(grid).toBeTruthy();
+  });
+
+  it('should NOT show the company grid when industry selection feature is disabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isIndustrySelectionEnabled$ = of(false);
+
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    fixture.detectChanges();
+
+    const grid = fixture.debugElement.query(By.css(`#companyStylesGrid`))?.injector.get(MEPGridComponent);
+    expect(grid).toBeFalsy();
   });
 });

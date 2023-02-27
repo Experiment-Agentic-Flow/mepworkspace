@@ -11,6 +11,7 @@
     "search": "Search"
   },
   "style": {
+    "company":"Company",
     "createStyle": "Create Style",
     "editStyle": "Edit Style",
     "edit": "Edit",
