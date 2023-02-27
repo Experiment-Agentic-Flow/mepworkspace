@@ -240,7 +240,7 @@ describe(LabEqCrewContainerComponent.name, () => {
         rateTableMember_2.rateTableId = 'rateTable_2';
         rateTableMember_2.tradeId = 'trade_1';
 
-        let rateTablesMembers = [rateTableMember, rateTableMember_1, rateTableMember_2];
+        let rateTablesMembers = [rateTableMember, rateTableMember_1];
         const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
         const spy = spyOnProperty(labEqDbsFacade, 'allRateTableMembers$').and.returnValue(of(rateTablesMembers));
         component.rateTableSelected('rateTable_1');
