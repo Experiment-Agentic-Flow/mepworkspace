@@ -101,8 +101,8 @@ describe('RepriceCostLibraryItem', () => {
     costItem.costCenterId = 'CostCenterId';
 
     const estimateItem = new EstimateItem(new Estimate('', ''), '1');
-    estimateItem.costLibraryItemId = 'CLItemId';
-    estimateItem.costLibraryId = 'LibraryID';
+    estimateItem.costLibraryItemId = 'CLItemId1';
+    estimateItem.costLibraryId = 'LibraryID1';
     estimateItem.costItemsByCode = {'labor': costItem}
     
     const estimateItems: EstimateItem[] = [];
@@ -124,7 +124,7 @@ describe('RepriceCostLibraryItem', () => {
 
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
-    const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
+    const adapter = new ModalAdapter('tableModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
     subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translation);
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
     subject.repriceCostLibraryItem(data);
