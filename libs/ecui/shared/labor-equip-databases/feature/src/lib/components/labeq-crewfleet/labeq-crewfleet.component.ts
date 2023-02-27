@@ -82,7 +82,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   baseRateSearchProvider = new NameSearchProvider();
   rateTableEscapeKeyReverts = true;
   baseRateEscapeKeyReverts = true;
-  selectedBaseRate: string;
+  selectedBaseRate = '';
 
   crewCodeMaxLength = LabEqCrewDto.constraints.code.maxLength;
   crewNameMaxLength = LabEqCrewDto.constraints.name.maxLength;
