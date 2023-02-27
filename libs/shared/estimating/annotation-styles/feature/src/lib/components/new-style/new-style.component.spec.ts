@@ -343,6 +343,7 @@ describe('NewStyleComponent', () => {
         highlighterColor: 'highlighter-color',
         pointColor: 'point-color',
         fillColor: 'fill-color',
+        industries: null,
         id: null,
       });
     });
