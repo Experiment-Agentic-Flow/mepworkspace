@@ -41,7 +41,7 @@ export class HvacShopDataService {
   getMockShopId(): string {
     //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest); //TODO enable when the service is running
 
-    return 'shop3Id';
+    return 'dummyShopId';
   }
 
   createShop(shopCreateRequest: ShopCreateRequest): Observable<string> {

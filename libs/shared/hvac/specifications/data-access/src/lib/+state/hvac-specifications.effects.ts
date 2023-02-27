@@ -25,10 +25,8 @@ export class HvacSpecificationsEffects {
           map(allShopsResult => {
             let selectedShop = allShopsResult.find(shop => shop.name === action.shopName);
             if (selectedShop) {
-              console.log('HvacSpecificationsEffects:', 'initializeShop$', 'Existing shop found:', action.shopName); // TODO remove after successful API integration
               return shopSelectedSuccess({selectedShopId: selectedShop.shopId});
             } else {
-              console.log('HvacSpecificationsEffects:', 'initializeShop$', 'No existing shop found with name:', action.shopName, 'creating new shop...'); // TODO remove after successful API integration
               return createShop({shopName: action.shopName});            
             }
           }),
