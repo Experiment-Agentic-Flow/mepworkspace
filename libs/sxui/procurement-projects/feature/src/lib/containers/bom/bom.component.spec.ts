@@ -95,7 +95,7 @@ describe('BomComponent', () => {
   });
 
   describe('Create Orders Success', () => {
-    it('should navigate to the orders page when create orders got success', () => {
+    it('should navigate to the orders page when create orders got success and displayBreadCrumbs is true', () => {
       router = TestBed.inject(Router);
       spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
         previousNavigation: <NavigationExtras>{
@@ -109,7 +109,11 @@ describe('BomComponent', () => {
       const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
       bomBreadcrumbsService.breadcrumbs$ = of([{ name: 'selected-bom', path: '/bom' }]);
       fixture = TestBed.createComponent(BomComponent);
+
+      component = fixture.componentInstance;
       fixture.detectChanges();
+      component.displayBreadCrumbs = true;
+
       const bomItemGridComponent = fixture.debugElement
         .query(By.directive(BomItemGridComponent))
         .injector.get(BomItemGridComponent);
@@ -126,6 +130,34 @@ describe('BomComponent', () => {
             },
           ],
         },
+      });
+    });
+
+    it('should navigate to the orders page when create orders got success and displayBreadCrumbs is false', () => {
+      router = TestBed.inject(Router);
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/testRoute',
+        },
+      });
+      spyOn(router, 'navigate');
+
+      initComponent();
+
+      fixture = TestBed.createComponent(BomComponent);
+
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.displayBreadCrumbs = false;
+
+      const bomItemGridComponent = fixture.debugElement
+        .query(By.directive(BomItemGridComponent))
+        .injector.get(BomItemGridComponent);
+
+      bomItemGridComponent.createOrdersSuccess.emit(['1']);
+
+      expect(router.navigate).toHaveBeenCalledWith(['/orders'], {
+        queryParams: Object({ orderIds: ['1'] })
       });
     });
   });
