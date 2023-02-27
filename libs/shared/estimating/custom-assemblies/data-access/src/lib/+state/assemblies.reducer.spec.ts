@@ -1215,9 +1215,10 @@ describe('Assemblies Reducer', () => {
   describe('setRootFolderId', () => {
     it('should set selectedRootFolderId with received value from action', () => {
       initialState.selectedRootFolderId = '123';
+      const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(initialState, AssembliesActions.setRootFolderId({ folderId: '123456' }));
-      expect(newState).toEqual({ ...initialState, selectedRootFolderId: '123456' });
+      const newState = reducer(state, AssembliesActions.setRootFolderId({ folderId: '123456' }));
+      expect(newState).toEqual({ ...state, selectedRootFolderId: '123456' });
     });
   });
 });
