@@ -7,8 +7,6 @@ const getHvacSpecificationsState = createFeatureSelector<HvacSpecificationsState
 const getSelectedShopId = createSelector(
   getHvacSpecificationsState,
   (state: HvacSpecificationsState) => {
-    console.log(new Date().toLocaleTimeString(), 'getSelectedShopId selector: ', 'getSelectedShopId'); //TODO remove
-
     return state.selectedShopId;
   }
 );
