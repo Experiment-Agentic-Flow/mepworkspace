@@ -25,12 +25,12 @@ describe('HvacShopDataService', () => {
   });
 
   describe('getShopId', () => {
-    it('should return shop3Id', () => {
+    it('should return dummyShopId', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
 
       const shopId = service.getMockShopId();
 
-      expect(shopId).toEqual('shop3Id');
+      expect(shopId).toEqual('dummyShopId');
     });
   });
 
