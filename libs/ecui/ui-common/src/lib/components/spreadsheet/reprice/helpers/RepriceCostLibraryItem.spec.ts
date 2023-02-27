@@ -89,6 +89,16 @@ describe('RepriceCostLibraryItem', () => {
   });
 
   it('repriceCostLibraryItem', () => {
+    const costLibraries = [
+      {
+        id: 'LibraryID1@3',
+        isOnline: true,
+        name: 'CL 2',
+        isDefault: true,
+        workBreakdownTypeIds: ['1', '2']
+      } as CostLibraryDto,
+      { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
+    ];
     const ctMat = new CostTypeDto();
     ctMat.name = 'Labor';
     ctMat.code = 'Labor';
@@ -120,12 +130,15 @@ describe('RepriceCostLibraryItem', () => {
     ];
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
+    spyOnProperty(costLibraryFacade, 'allCostlibraries$').and.returnValue(of([costLibraries]) as any);
     const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
 
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
     const adapter = new ModalAdapter('tableModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
-    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translation);
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+
+    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translocoService);
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
     subject.repriceCostLibraryItem(data);
     subject.getRepricedCLItemsObservable$.subscribe((result) => {
@@ -135,6 +148,7 @@ describe('RepriceCostLibraryItem', () => {
       expect(subject.itemsToUpdate).toBeDefined();
     });
     expect(subject.itemRepriced).toBeFalsy();
+    expect(subject.deletedItemColumnHeadersLogic.rows[0].costLibrary).toBe(translocoService.translate<string>("estimates.estimate.deletedItemPopup.deletedLibraryMessage"));
   });
 
   it('repriceCostLibraryItem with CL Item Cost', () => {
