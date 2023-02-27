@@ -45,6 +45,7 @@ export class HvacSpecificationsEffects {
     { dispatch: false }
   );
 
+
   loadMetals$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacSpecificationsActions.loadMetals),
@@ -54,7 +55,9 @@ export class HvacSpecificationsEffects {
             return hvacSpecificationsActions.loadMetalsSuccess({ metals });
           }),
           catchError((error) => {
-            this.toastService.error(error.payload.message);
+            // this is breaking and I have no idea why.
+            // it would be irresponsible to waste more time on it by myself.
+            // this.toastService.error(error.payload.message);
             return of(hvacSpecificationsActions.loadMetalsFailure());
           })
         );

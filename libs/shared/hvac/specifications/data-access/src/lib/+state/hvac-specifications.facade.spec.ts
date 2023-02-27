@@ -5,7 +5,7 @@ import { HvacSpecificationsFacade } from '../..';
 import * as HvacSpecificationsActions from './hvac-specifications.actions';
 import { hvacSpecificationsQuery } from './hvac-specifications.selectors';
 import { of, EMPTY } from 'rxjs';
-import { Shop } from '@hcworkspace/shared/hvac/specifications/model';
+import { Metal, Shop } from '@hcworkspace/shared/hvac/specifications/model';
 
 describe('HvacSpecificationsFacade', () => {
   beforeEach(() => {
@@ -68,5 +68,37 @@ describe('HvacSpecificationsFacade', () => {
     const emits = [];
     subject.shops$.subscribe(result => emits.push(result));
     expect(emits[0]).toEqual(shops);
+  });
+
+  it('should dispatch an action to load the metals', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacSpecificationsFacade = TestBed.inject(HvacSpecificationsFacade);
+    const shopId = 'shopId';
+
+    subject.loadMetals(shopId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(HvacSpecificationsActions.loadMetals({shopId}));
+  });
+
+  it('should return the metals', () => {
+    const mockStore = TestBed.inject(Store);
+    const metals: Metal[] = [
+      { metalId: 'metalId1', name: 'Metal 1'},
+      { metalId: 'metalId2', name: 'Metal 2'},
+    ];
+
+    spyOn(mockStore, 'select').and.callFake(selector => {
+      if (selector === hvacSpecificationsQuery.getMetals) {
+        return of(metals);
+      }
+      return EMPTY;
+    });
+
+    const subject: HvacSpecificationsFacade = TestBed.inject(HvacSpecificationsFacade);
+
+    const emits = [];
+    subject.metals$.subscribe(result => emits.push(result));
+    expect(emits[0]).toEqual(metals);
   });
 });

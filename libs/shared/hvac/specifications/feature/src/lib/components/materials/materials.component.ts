@@ -23,8 +23,6 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       this.hvacSpecificationsFacade.loadMetals(shopId);
     });
 
-    // this.dataSource = this.getMetals();
-
     this.hvacSpecificationsFacade.metals$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((metals) => {
@@ -39,11 +37,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       createToolbarItem({
         ...defaultEditToolbarItem,
         disableItem$: of(true),
-        // tooltipText$: of('text'),
-        location: 'after',
-        itemClicked: (action: MEPToolbarItem) => {
-          console.log('edit clicked');
-        },
+        location: 'after'
       }),
       createToolbarItem({
         ...defaultCustomHtmlToolbarItem,
