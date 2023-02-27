@@ -1,6 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
 
 namespace MEP.automation.project.Helper
@@ -12,17 +13,19 @@ namespace MEP.automation.project.Helper
     private EditProjectPopUpPage _editProjectPopUpPage;
     private ProjectFields _projectFields;
     private ProjectsPage _projectsPage;
+    private Spinners _spinner;
     private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
 
     public ProjectHelper(CreateProjectPopUpPage createProjectPopUpPage, DeleteProjectPopUpPage deleteProjectPopUpPage, EditProjectPopUpPage editProjectPopUpPage,
-      ProjectFields projectFields, ProjectsPage projectsPage, WaitHelper waitHelper, WebDriverManager webDriverManager) : base(webDriverManager)
+      ProjectFields projectFields, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper, WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _createProjectPopUpPage = createProjectPopUpPage;
       _deleteProjectPopUpPage = deleteProjectPopUpPage;
       _editProjectPopUpPage = editProjectPopUpPage;
       _projectFields = projectFields;
       _projectsPage = projectsPage;
+      _spinner = spinner;
       _webDriverManager = webDriverManager;
       _waitHelper = waitHelper;
     }
@@ -30,8 +33,8 @@ namespace MEP.automation.project.Helper
     public string GetUrl() => _webDriverManager.WebDriver.Url;
 
     public void CreateProject(string projectName, ProjectFields projectFields = null)
-    {      
-      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+    {
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
 
@@ -52,14 +55,14 @@ namespace MEP.automation.project.Helper
       _createProjectPopUpPage.WaitUntilCreateButtonIsVisible();
       _createProjectPopUpPage.ClickCreateButton();
       _waitHelper.PowerNap();
-      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
-      _createProjectPopUpPage.IsCreateProjectPopUpNotDisplayed();      
-      _projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _createProjectPopUpPage.IsCreateProjectPopUpNotDisplayed();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
     }
 
     public void CancelCreateProject(string projectName)
     {
-      _projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _createProjectPopUpPage.EnterProjectName(projectName);
@@ -98,7 +101,7 @@ namespace MEP.automation.project.Helper
       if (_projectFields.AccountId != null) _editProjectPopUpPage.EditAccountId(projectFields.AccountId);
      
       _editProjectPopUpPage.ClickSaveButton();
-      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _editProjectPopUpPage.WaitUntilPopUpInvisible();
       _waitHelper.PowerNap("medium");
     }
@@ -114,7 +117,7 @@ namespace MEP.automation.project.Helper
     public void DeleteAllProjects()
     {  
       _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
-      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.WaitUntilCreateButtonVisible();
 
       var count = _projectsPage.ReturnNumberOfProjects();
@@ -126,8 +129,8 @@ namespace MEP.automation.project.Helper
         _projectsPage.ClickFirstProjectNameDisplayed();
         _projectsPage.ClickDeleteIcon();
         _deleteProjectPopUpPage.ClickYesDeleteButtonInPrompt();
-        _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
-        _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
+        _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       }
     }
 
@@ -150,6 +153,7 @@ namespace MEP.automation.project.Helper
     {      
       _waitHelper.PowerNap("medium");
       _projectsPage.ClickProjectsLink();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.IsProjectsPageVisible();
     }
 

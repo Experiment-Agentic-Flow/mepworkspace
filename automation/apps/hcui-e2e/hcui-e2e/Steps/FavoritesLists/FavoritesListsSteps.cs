@@ -20,13 +20,13 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public string favoritesListName = "TestFirstListName";
     public string favoritesListNameEdited = "TestFirstListNameEdited";
 
-    public FavoritesListsSteps(WebDriverManager webDriverManager, FavoritesListsHelper favoritesListsHelper, FavoritesListsPage favoritesListsPage, ScenarioContext scenarioContext)
+    public FavoritesListsSteps(WebDriverManager webDriverManager, FavoritesListsHelper favoritesListsHelper, FavoritesListsPage favoritesListsPage,
+      ScenarioContext scenarioContext)
     {
       _webDriverManager = webDriverManager;
       _favoritesListsHelper = favoritesListsHelper;
       _favoritesListsPage = favoritesListsPage;
-      _favoritesListsSetup = new FavoritesListsHelper(webDriverManager, scenarioContext);
-
+      _favoritesListsSetup = favoritesListsHelper;
     }
 
     [When(@"the estimator creates a favorites list")]
@@ -76,6 +76,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [Then(@"the favorites list is found")]
     public void ThenTheFavoritesListIsFound()
     {
+      // TODO - need a valid Assert statement
       Equals(1, 1);
     }
 
@@ -141,6 +142,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [Then(@"the items are deleted from the Favorites List")]
     public void ThenTheItemsAreDeletedFromTheFavoritesList()
     {
+      // TODO - need an Assert statement
       _favoritesListsHelper.CheckNoItemsMessage();     
     }
   }

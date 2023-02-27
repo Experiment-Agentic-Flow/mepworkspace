@@ -1,29 +1,28 @@
 using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.Pages.CustomItem;
-using MEP.automation.core.Helpers;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using static hcui_e2e.Hooks.RegionHooks;
-using Xunit;
 using hcui_e2e.TestData.CustomItems;
+using MEP.automation.core.Pages;
+using Xunit;
+using static hcui_e2e.Hooks.RegionHooks;
 
 namespace hcui_e2e.Helpers.AuditTrail
 {
   public class AuditTrailHelper
   {
     private AuditTrailPage _auditTrailPage;
+    private Spinners _spinner;
   
-    public AuditTrailHelper(AuditTrailPage auditTrailPage)
+    public AuditTrailHelper(AuditTrailPage auditTrailPage, Spinners spinner)
     {
       _auditTrailPage = auditTrailPage;
+      _spinner = spinner;
     }
+
     public void DeleteItemFromAuditTrail(int index)
     {
       _auditTrailPage.ClickOnLineItem(index);
       _auditTrailPage.WaitForDeleteIconToBeClickableAndVisible();
       _auditTrailPage.ClickOnDeleteIcon();
-      _auditTrailPage.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _auditTrailPage.WaitForNotDataTextToBeVisible();
     }

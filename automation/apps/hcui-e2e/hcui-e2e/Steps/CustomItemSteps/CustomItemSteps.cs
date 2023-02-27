@@ -22,6 +22,8 @@ using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Helpers.Contacts;
 using hcui_e2e.Pages.Contacts;
+using MEP.automation.core.Pages;
+using System.Runtime.CompilerServices;
 
 namespace hcui_e2e.Steps.TakeoffSteps
 {
@@ -39,11 +41,14 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private ProjectHelper _projectHelper;
     private CustomItemHelper _customItemHelper;
     private AuditTrailHelper _auditTrailHelper;
+    private Spinners _spinner;
 
     CustomItemsData _customLengthItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
     CustomItemsData _customCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     
-    public CustomItemSteps(ScenarioContext scenarioContext, CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,TakeoffOptionsPage takeoffOptionsPage, TakeoffPage takeoffPage, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,ProjectHelper projectHelper, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper)
+    public CustomItemSteps(ScenarioContext scenarioContext, CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
+      TakeoffOptionsPage takeoffOptionsPage, TakeoffPage takeoffPage, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
+      ProjectHelper projectHelper, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, Spinners spinner)
     {
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
@@ -56,6 +61,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _projectHelper = projectHelper;
       _customItemHelper = customItemHelper;
       _auditTrailHelper = auditTrailHelper;
+      _spinner = spinner;
     }
 
     [Given(@"the estimator has selected to continue without drawing")]
@@ -63,7 +69,9 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _takeoffOptionsPage.WaitForPageLoad();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
-      _takeoffPage.WaitForSpinnerLoad();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _takeoffPage.WaitForURLToContainEstimateTakeoff();
     }
 
     [When(@"the estimator creates and commits a count custom item")]
