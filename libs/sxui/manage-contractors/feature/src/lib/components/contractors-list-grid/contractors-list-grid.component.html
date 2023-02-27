@@ -21,7 +21,6 @@
     revealMode="slide"
     template="template"
     [(opened)]="isDrawerOpen"
-    height="calc(100vh - 124px)"
     [closeOnOutsideClick]="true"
     [shading]="true"
     id="relationship-side-drawer"
@@ -60,12 +59,7 @@
           <dxo-sorting mode="multiple"></dxo-sorting>
           <dxo-scrolling mode="Standard"></dxo-scrolling>
           <dxo-paging [enabled]="false"> </dxo-paging>
-          <dxo-header-filter
-            [visible]="true"
-            [texts]="{
-              ok: t('apply')
-            }"
-          ></dxo-header-filter>
+          <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
           <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
           <dxo-toolbar>
             <dxi-item

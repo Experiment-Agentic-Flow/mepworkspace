@@ -197,24 +197,27 @@
   }
 }
 
-:host ::ng-deep #relationship-side-drawer .side-drawer-template.dx-template-wrapper {
-  width: 360px;
-  background: $col-white;
-  box-shadow: 0px 0px 8px rgba(54, 53, 69, 0.3);
+:host ::ng-deep #relationship-side-drawer {
+  height: calc(100vh - 124px);
+  .side-drawer-template.dx-template-wrapper {
+    width: 360px;
+    background: $col-white;
+    box-shadow: 0px 0px 8px rgba(54, 53, 69, 0.3);
 
-  .header {
-    font-size: $font-size-18;
-    font-weight: $font-weight-semi-bold;
-    color: $col_gray_13;
-    font-family: $sans-serif;
-  }
+    .header {
+      font-size: $font-size-18;
+      font-weight: $font-weight-semi-bold;
+      color: $col_gray_13;
+      font-family: $sans-serif;
+    }
 
-  .close-icon {
-    cursor: pointer;
-  }
+    .close-icon {
+      cursor: pointer;
+    }
 
-  .side-drawer-header {
-    padding: 12px 16px;
+    .side-drawer-header {
+      padding: 12px 16px;
+    }
   }
 }
 
@@ -289,4 +292,3 @@
 ::ng-deep .list-count {
   padding: 0px 16px !important;
 }
-
