@@ -42,7 +42,7 @@ import { ToolsService } from '../../services/tools.service';
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   private useCopyPasteAnnotationsFeature = false;
   private detachedWindowSelect = false;
-  private renderPdfOnCanvas = true;
+  private renderPdfOnCanvas = false;
   private unsubscribe$ = new Subject();
 
   foregroundCanvasVisible: boolean;
