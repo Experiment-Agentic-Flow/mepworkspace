@@ -13,9 +13,8 @@
         <span class="span-message">{{ t(errorName + '.message') }}</span>
         <a [attr.href]="toRedirectUrl" class="alert-link">{{ t(errorName + '.linkMessage') }}</a>
       </div>
-      <!--change id camel case-->
       <button
-        id="alertErrorButton"
+        id="alert-error-button"
         *ngIf="errorType == 'warning'"
         type="button"
         class="close"

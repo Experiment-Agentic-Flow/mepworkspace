@@ -17,7 +17,7 @@
       (click)="onSelect(i)"
       [ngClass]="{ selected: isSelected(i), preselected: isPreselected(i), disabled: allItemsDisabled }"
     >
-      <div class="item-property" *ngFor="let property of properties; let ind = index"    id = "item-property {{i}} {{ind}}" >
+      <div class="item-property" *ngFor="let property of properties; let ind = index"    id = "item-property{{ ind }}" >
         <span [ngClass]="{ 'disabled': !object[property] }">
           {{ object[property] ? object[property] : emptyItemPlaceholder }}
         </span>

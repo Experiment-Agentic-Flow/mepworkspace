@@ -224,11 +224,11 @@ export class AppPage {
   }
 
   async getSaveButtonInputArea() {
-    return await this.waitForLocator('.buttons-bar .save-button');
+    return await this.waitForLocator('.buttons-bar #save-button');
   }
 
   async getCancelButtonInputArea() {
-    return await this.waitForLocator('.buttons-bar .cancel-button');
+    return await this.waitForLocator('.buttons-bar #cancel-button');
   }
 
   //message box

@@ -38,7 +38,6 @@
         id="shape-select"
         class="input"
         [ngClass]="{ 'red-margins': displayRedBorder(shape) }"
-        #shape
         placeholder="{{ t('search/select') }}"
         [disabled]="shapes && shapes.length === 1"     
         [dataSource]="shapes"
@@ -67,11 +66,10 @@
     </div>
     <div class="dx-field-value">
       <dx-select-box
-         id="fitting-select"
+        id="fitting-select"
         [disabled]="disabledFilters"
         class="input"
         [ngClass]="{ 'red-margins': displayRedBorder(fitting) }"
-        #fitting
         placeholder="{{ t('search/select') }}"
         [disabled]="categories && categories.length === 1"
         [dataSource]="categories"
