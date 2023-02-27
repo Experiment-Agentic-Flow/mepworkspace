@@ -16,6 +16,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { scopeName } from '../../transloco.scope';
 import { StateService } from '../../application-services/state.service';
 import DataSource from 'devextreme/data/data_source';
+import { baseZIndex } from 'devextreme/ui/overlay';
 
 @Component({
   selector: 'mep-new-style',
@@ -155,6 +156,8 @@ export class NewStyleComponent implements OnInit {
   }
 
   setupStyleForm() {
+    baseZIndex(1600);
+
     this.setupIndustriesDataSource();
     const pointStyle = this.allPointStyles.find(
       (ps) => ps.pointStyle === this.style?.pointStyle && ps.symbolPointId === (this.style?.symbolPointId || null)
