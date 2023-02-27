@@ -31,7 +31,7 @@ namespace hcui_e2e.Steps.FavoritesStageTestingSteps
       _webDriverManager = webDriverManager;
       _favoritesListsHelper = favoritesListsHelper;
       _favoritesListsPage = favoritesListsPage;
-      _favoritesListsSetup = new FavoritesListsHelper(webDriverManager, scenarioContext);
+      _favoritesListsSetup = favoritesListsHelper;
       _itemLibraryHelper = itemLibraryHelper;
       _itemLibraryPage = itemLibraryPage;
     }
