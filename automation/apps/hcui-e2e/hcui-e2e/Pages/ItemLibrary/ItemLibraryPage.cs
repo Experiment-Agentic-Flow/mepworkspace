@@ -20,8 +20,6 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byAddNewItemList = By.Id("addNewItemListOption");
     private By _byAllFolderNames = By.CssSelector("[class=\"folder list-item\"]");
     private By _byAllItemListNames = By.CssSelector("[class=\"list list-item\"]");
-    private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
-    private By _byBigOrangerSpinner = By.CssSelector("[style=\"max-height: 96px; max-width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byDeleteButton = By.Id("deleteButton");
     private By _byEditNameButton = By.Id("editNameButton");
     private By _byFirstFolder = By.CssSelector("[class=\"folder-text sort-order-1\"]");
@@ -30,7 +28,6 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byMenuMyContent = By.Id("menuMycontent");
     private By _byMenuProjects = By.Id("menuProjects");
     private By _byNoItemsMessage = By.Id("noItemsMessage");
-    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byYesDeleteButton = By.CssSelector("[aria-label='Delete']");
 
     #endregion
@@ -83,9 +80,6 @@ namespace hcui_e2e.Pages.ItemLibrary
     public string FolderDisplayedValue() => ActionsHelper.ReturnText(_byFirstFolder);
     public string ItemListDisplayedValue() => ActionsHelper.ReturnText(_byItemListNameDisplayed);
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
-    public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
-    public void WaitForBigOrangerSpinnerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner);
-    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
     public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
     public void WaitForFolderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFirstFolder, Times.TWO_HUNDRED_MS);
     public void WaitForItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemListNameDisplayed);

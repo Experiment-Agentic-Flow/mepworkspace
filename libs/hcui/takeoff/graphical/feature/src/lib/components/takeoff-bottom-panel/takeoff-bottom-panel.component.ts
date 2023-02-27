@@ -9,7 +9,7 @@ import {
   TakeoffCommittedEventArgs,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { combineLatest, Observable } from 'rxjs';
-import { filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { map, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
@@ -23,6 +23,13 @@ export class TakeoffBottomPanelComponent {
     stateService.featureDevRefactorTakeoff$
       .pipe(take(1))
       .subscribe((featureDevRefactorTakeoff) => (this.featureDevRefactorTakeoff = featureDevRefactorTakeoff));
+
+    stateService.featureDevRefactorAssemblyTakeoff$
+      .pipe(take(1))
+      .subscribe(
+        (featureDevRefactorAssemblyTakeoff) =>
+          (this.featureDevRefactorAssemblyTakeoff = featureDevRefactorAssemblyTakeoff)
+      );
 
     const isDrawingSelected$ = stateService.selectedDrawing$.pipe(
       withLatestFrom(stateService.selectedEstimateId$),
@@ -67,6 +74,7 @@ export class TakeoffBottomPanelComponent {
   customItemGridStoreKey = 'graphical-custom-item-grid';
 
   featureDevRefactorTakeoff = false;
+  featureDevRefactorAssemblyTakeoff = false;
 
   isAutoFittingsEnabled$: Observable<boolean>;
 
@@ -83,8 +91,7 @@ export class TakeoffBottomPanelComponent {
     this.selectItemIdFromAuditTrail.emit(id);
   }
 
-
-  onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean){
+  onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean) {
     this.duplicateItemPanelOpenChangeFromAuditTrail.emit(isOpen);
   }
 
