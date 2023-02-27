@@ -2,6 +2,7 @@
   <div class="container">
     <div class="discipline-list-area">
       <hcworkspace-single-option-list
+        id="sm-discipline-list"
         [label]="t('filters.discipline')"
         [objects]="disciplineList"
         [sortingProperty]="sortListsProperty"
@@ -15,6 +16,7 @@
     </div>
     <div class="system-type-list-area">
       <hcworkspace-single-option-list
+        id="sm-system-type-list"
         [label]="t('systemType')"
         [objects]="systemTypeList"
         [sortingProperty]="sortListsProperty"
@@ -28,6 +30,7 @@
     </div>
     <div class="system-name-code-list-area">
       <hcworkspace-single-option-list
+        id="sm-system-name-list"
         [allItemsDisabled]="systemNameCodeListDisabled"
         [label]="t('systemNameCode')"
         [objects]="systemNameAndCodeList"
@@ -42,6 +45,7 @@
     </div>
     <div class="input-area">
       <hcworkspace-user-defined-sys-props
+        id="sm-user-defined-properties"
         [buttonsRemoved]="userInputButtonsVisible"
         [inputFieldsDisabled]="userInputFieldsDisabled"
         [inputsBorderEnabled]="userInputBorderEnabled"
@@ -56,6 +60,7 @@
     </div>
     <div class="action-buttons-area">
       <hcworkspace-button
+        id="sm-new-button"
         [label]="t('new')"
         [isPrimary]="false"
         class="new-button"
@@ -63,16 +68,17 @@
         [isDisabled]="newButtonDisabled"
       ></hcworkspace-button>
       <hcworkspace-button
+        id="sm-delete-button"
         [label]="t('delete')"
         [isPrimary]="false"
         [isDisabled]="deleteButtonDisabled || deleteButtonOnEditDisabled"
         (click)="deleteButtonClicked()"
       ></hcworkspace-button>
     </div>
-    <div class="app-buttons-area">
-      <hcworkspace-button [label]="t('close')" [isPrimary]="false" (click)="closeWindow()"></hcworkspace-button>
+    <div id="sm-buttons-area" class="app-buttons-area">
+      <hcworkspace-button id="sm-close-button" [label]="t('close')" [isPrimary]="false" (click)="closeWindow()"></hcworkspace-button>
     </div>
-    <mep-insights-reconsider [consent]="consent"></mep-insights-reconsider>
+    <mep-insights-reconsider id="sm-consent" [consent]="consent"></mep-insights-reconsider>
   </div>
 
   <hcworkspace-warning-message-box

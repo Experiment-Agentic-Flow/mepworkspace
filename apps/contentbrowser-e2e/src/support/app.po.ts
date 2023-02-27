@@ -95,18 +95,18 @@ export class AppPage {
   }
 
   async getAllButtons() {
-    return await this.waitForLocator('.container-selector-buttons .dx-widget');
+    return await this.waitForLocator('#container-selector-buttons .dx-widget');
   }
   async getFilterButton() {
-    return await this.waitForLocator('.filters-button');
+    return await this.waitForLocator('#details-filters-button');
   }
 
   async getPlaceButton() {
-    return await this.waitForLocator('.container-selector-buttons .ok_button');
+    return await this.waitForLocator('#container-selector-buttons #primary-button');
   }
 
   async getCloseButton() {
-    return await this.waitForLocator('.container-selector-buttons .cancel_button');
+    return await this.waitForLocator('#container-selector-buttons #second-button');
   }
 
   async getDetailsList() {

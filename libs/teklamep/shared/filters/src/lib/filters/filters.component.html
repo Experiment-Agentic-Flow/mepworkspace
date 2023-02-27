@@ -5,9 +5,10 @@
       Reset filters
     </button>
   </div>
-  <div *ngFor="let filter of filters.dataSource">
+  <div *ngFor="let filter of filters.dataSource; let i = index">
     <div *ngIf="filter.filterType === filterType.CheckboxDropdown || filter.filterType === filterType.SearchDropdown">
       <mep-dropdown
+        id="mep-dropdown {{i}}"
         [data]="filter.data"
         [filterData]="filter"
         [resetFiltersSubject]="resetFiltersSubject"
@@ -17,6 +18,7 @@
     </div>
     <div *ngIf="filter.filterType === filterType.Slider">
       <mep-slider
+        id="mep-slider {{i}}"
         [data]="filter.data"
         [filterData]="filter"
         [resetFiltersSubject]="resetFiltersSubject"

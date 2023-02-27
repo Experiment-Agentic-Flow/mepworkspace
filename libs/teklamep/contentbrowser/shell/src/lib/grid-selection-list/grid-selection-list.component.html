@@ -1,4 +1,6 @@
-<div class="grid-selection-container">
+<div id="app-grid-selection" class="grid-selection-container" 
+
+>
   <button
     *ngFor="let filter of filterCategories; let i = index"
     class="selection-button"
@@ -17,6 +19,6 @@
     <span>{{ filter.filterHeading }}</span>
   </button>
   <div class="loading-container">
-    <hcworkspace-list-loading-screen *ngIf="showLoadingScreen"> </hcworkspace-list-loading-screen>
+    <hcworkspace-list-loading-screen id="loading-screen" *ngIf="showLoadingScreen"> </hcworkspace-list-loading-screen>
   </div>
 </div>

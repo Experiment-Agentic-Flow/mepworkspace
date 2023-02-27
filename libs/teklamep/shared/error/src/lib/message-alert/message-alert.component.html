@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   <div class="alert-container">
-    <div *ngIf="keyError" class="alert alert-dismissible" [ngClass]="errorType" role="alert">
+    <div  id="error-image" *ngIf="keyError" class="alert alert-dismissible" [ngClass]="errorType" role="alert">
       <i
         [ngClass]="{
           'fas fa-exclamation-circle': errorType === 'error',
@@ -9,10 +9,11 @@
         aria-hidden="true"
       ></i>
 
-      <div class="text-message">
+      <div id="error-message" class="text-message">
         <span class="span-message">{{ t(errorName + '.message') }}</span>
         <a [attr.href]="toRedirectUrl" class="alert-link">{{ t(errorName + '.linkMessage') }}</a>
       </div>
+      <!--change id camel case-->
       <button
         id="alertErrorButton"
         *ngIf="errorType == 'warning'"
