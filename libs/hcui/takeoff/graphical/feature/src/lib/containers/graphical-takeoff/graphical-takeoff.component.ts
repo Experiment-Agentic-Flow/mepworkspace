@@ -6,7 +6,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, skipWhile, take, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skipWhile, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 
@@ -170,6 +170,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.setupSaveAnnotations();
 
+    this.createRunOnTakeoffStarted();
+    this.cancelRunOnTakeoffCancelled();
+
+    this.resetRunOnTakeoffMeasureChanged();
+    this.resetRunOnTakeoffQuantityCleared();
+
+    this.updateTakeoffCountLengthValues();
+
     this.stateService.isAutoFittingsToggled$.pipe(takeUntil(this.unsubscribe$)).subscribe((isAutoFittingsToggled) => {
       this.isAutoFittingsToggled = isAutoFittingsToggled;
     });
@@ -203,9 +211,24 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
   }
 
+  isInvokingAnnotationCommand = false;
+
+  private setupSaveAnnotations() {
+    // Success emission from state
+    this.graphicalTakeoffFacade.saveAnnotationsSuccess$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((success) => !!success) // Only listen to when emits true
+      )
+      .subscribe((_) => {
+        this.stateService.cancelCurrentTakeoff();
+        this.openBottomPanel();
+      });
+  }
+
   private createRunOnTakeoffStarted() {
     this.sharedTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
-      //Temporary flag while operating 2 takeoff pannels, can be removed when takeoff refactor is complete
+      //Temporary flag while operating 2 takeoff panels, can be removed when takeoff refactor is complete
       this.isNewTakeoffPanel = true;
       this.closeBottomPanel();
       this.stateService.resetCurrentTakeoff();
@@ -213,6 +236,57 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.createAnnotationGroup(takeoff.id, takeoff.measureType);
       });
     });
+  }
+
+  private cancelRunOnTakeoffCancelled() {
+    this.sharedTakeoffFacade.takeoffCancelled$.subscribe(() => {
+      this.openBottomPanel();
+      this.isInvokingAnnotationCommand = true;
+      this.stateService.cancelCurrentTakeoff();
+    });
+  }
+
+  private resetRunOnTakeoffMeasureChanged() {
+    this.sharedTakeoffFacade.measureTypeChanged$
+      .pipe(withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$))
+      .subscribe(([action, takeoff]) => {
+        this.isInvokingAnnotationCommand = true;
+        this.stateService.resetCurrentTakeoff();
+        setTimeout(() => {
+          this.createAnnotationGroup(takeoff.id, action.measureType);
+        });
+      });
+  }
+
+  private resetRunOnTakeoffQuantityCleared() {
+    // Reset the current run when takeoff quantity is cleared
+    this.sharedTakeoffFacade.takeoffQuantityCleared$
+      .pipe(withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$))
+      .subscribe(([_, takeoff]) => {
+        this.isInvokingAnnotationCommand = true;
+        this.stateService.resetCurrentTakeoff();
+        setTimeout(() => {
+          this.createAnnotationGroup(takeoff.id, takeoff.measureType);
+        });
+      });
+  }
+
+  private updateTakeoffCountLengthValues() {
+    // Update takeoff counts/lengths as annotation are being drawn
+    this.stateService.currentAnnotationQuantities$
+      .pipe(
+        filter((quantity: any) => !!quantity && (quantity.countedCount || quantity.countedLength) > 0),
+        withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$)
+      )
+      .subscribe(([quantity, takeoff]) => {
+        if (takeoff) {
+          if (takeoff.measureType === ItemMeasureType.Count) {
+            this.sharedTakeoffFacade.updateTakeoffCount(quantity.countedCount);
+          } else {
+            this.sharedTakeoffFacade.updateTakeoffLength(quantity.countedLength);
+          }
+        }
+      });
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
@@ -352,19 +426,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
     }
-  }
-
-  setupSaveAnnotations() {
-    // Success emission from state
-    this.graphicalTakeoffFacade.saveAnnotationsSuccess$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((success) => !!success) // Only listen to when emits true
-      )
-      .subscribe((_) => {
-        this.stateService.cancelCurrentTakeoff();
-        this.openBottomPanel();
-      });
   }
 
   get isNoDrawing() {
