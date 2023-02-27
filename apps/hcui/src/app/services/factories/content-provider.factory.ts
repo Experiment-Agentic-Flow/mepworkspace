@@ -90,7 +90,6 @@ export class ContentProviderFactory {
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(([isCraftTableAssembliesEnabled, license]) => {
-
         return isCraftTableAssembliesEnabled && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1
           ? [this.assembliesProvider, this.assemblyLibraryProvider]
           : [this.assembliesProvider];

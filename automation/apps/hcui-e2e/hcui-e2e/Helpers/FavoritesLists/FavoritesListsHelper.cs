@@ -3,6 +3,7 @@ using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.Takeoff;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -22,15 +23,17 @@ namespace hcui_e2e.Helpers.FavoritesLists
     FavoritesListsPage favoritesListsPage;
     AddItemsPage addItemsPage;
     public string ScenarioRegionIndustry;
+    private Spinners _spinner;
 
-    public FavoritesListsHelper(WebDriverManager webDriverManager, ScenarioContext scenarioContext)
+    public FavoritesListsHelper(WebDriverManager webDriverManager, ScenarioContext scenarioContext, Spinners spinner)
     {
       _webDriverManager = webDriverManager;
       waitHelper = new WaitHelper(_webDriverManager);
       _scenarioContext = scenarioContext;
       ScenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      favoritesListsPage = new FavoritesListsPage(_webDriverManager);
+      favoritesListsPage = new FavoritesListsPage(_webDriverManager, spinner);
       addItemsPage = new AddItemsPage(_webDriverManager);
+      _spinner = spinner;
     }
 
     public void CreateFavoritesList(string regionIndustry, string FavoritesListName, string industry = "notspecified")
@@ -436,7 +439,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
       addItemsPage.ClickContentSourcesDropdownArrow();
       WaitForAllThreeSpinnersToBeInvisible();
       addItemsPage.SelectContentSource(searchItem.ItemSource);
-      addItemsPage.WaitForSpinnerIconToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       addItemsPage.EnterItemSearchText(searchItem.SearchKey);
       addItemsPage.ClickSearchButton();
       WaitForAllThreeSpinnersToBeInvisible();
@@ -487,10 +490,10 @@ namespace hcui_e2e.Helpers.FavoritesLists
       WaitForAllThreeSpinnersToBeInvisible();
       addItemsPage.SelectContentSource(searchItem.ItemSource);
       WaitForAllThreeSpinnersToBeInvisible();
-      addItemsPage.WaitForSpinnerIconToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       addItemsPage.EnterItemSearchText(searchItem.SearchKey);
       addItemsPage.ClickSearchButton();
-      addItemsPage.WaitForSpinnerIconToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       WaitForAllThreeSpinnersToBeInvisible();
       addItemsPage.WaitForAssemblyDescriptionToBeVisible();
       WaitForAllThreeSpinnersToBeInvisible();
@@ -566,9 +569,9 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
     public void WaitForAllThreeSpinnersToBeInvisible()
     {
-      favoritesListsPage.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
-      favoritesListsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
-      favoritesListsPage.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
   }
 }

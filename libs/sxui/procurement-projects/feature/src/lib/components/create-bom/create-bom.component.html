@@ -37,6 +37,9 @@
           [searchEnabled]="true"
           [searchMode]="searchModeOption"
         >
+          <div *dxTemplate="let data of 'item'">
+            <div [attr.data-test-assign-project-select-item]="data">{{ data }}</div>
+          </div>
         </dx-select-box>
       </div>
 
@@ -58,6 +61,9 @@
           [(ngModel)]="bomFormat"
           placeholder=""
         >
+          <div *dxTemplate="let data of 'item'">
+            <div [attr.data-test-bom-format-select-item]="data">{{ data }}</div>
+          </div>
         </dx-select-box>
       </div>
 
@@ -76,7 +82,10 @@
           [(ngModel)]="costCode"
           placeholder=""
         >
-        </dx-select-box>
+          <div *dxTemplate="let data of 'item'">
+            <div [attr.data-test-cost-code-select-item]="data">{{ data }}</div>
+          </div>
+         </dx-select-box>
       </div>
     </div>
 

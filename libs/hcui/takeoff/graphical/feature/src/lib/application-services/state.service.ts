@@ -22,6 +22,7 @@ export abstract class StateService {
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract featureDevBreadcrumbs$: Observable<boolean>;
   abstract featureDevRefactorTakeoff$: Observable<boolean>;
+  abstract featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
 
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);
