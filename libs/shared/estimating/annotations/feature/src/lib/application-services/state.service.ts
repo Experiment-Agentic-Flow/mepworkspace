@@ -37,8 +37,6 @@ export abstract class StateService {
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
-  abstract selectedSubJob$: Observable<SubJob>;
-  abstract enableDetachedWindows$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
   abstract currentAdderOrElevationValue$: Observable<number>;
@@ -65,6 +63,5 @@ export abstract class StateService {
   abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
   abstract renameDrawing(drawingId: string, newName: string, oldName: string);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
-  abstract setDrawingsListFilterText(filteredText: string);
   abstract deleteDrawingOverlay(drawingOverlayId: string);
 }
