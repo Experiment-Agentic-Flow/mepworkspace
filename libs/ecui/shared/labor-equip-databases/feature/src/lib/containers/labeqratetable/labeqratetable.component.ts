@@ -825,7 +825,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
     }
 
-    this.labeqService.isCreateRateTableClicked$.pipe(takeUntil(this.unsubscribe)).subscribe((isCreate) => {
+    this.labeqService.isCreateRateTableClicked$.pipe(filter((isCreate) => !!isCreate), takeUntil(this.unsubscribe)).subscribe((isCreate) => {
         this.selectPanelTooblarItem(PtbItemNames.Info);
         this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
     });
