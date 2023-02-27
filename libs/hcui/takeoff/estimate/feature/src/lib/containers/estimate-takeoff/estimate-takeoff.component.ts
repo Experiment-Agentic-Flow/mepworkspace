@@ -73,6 +73,12 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
   }
 
   onTakeoffToolbarAssembliesTakeoff() {
-    this.router.navigateByUrl(`${this.URL_ROOT}/assemblies`);
+    this.stateService.featureDevRefactorAssemblyTakeoff$.pipe(take(1)).subscribe((featureDevRefactorAssemblyTakeoff) => {
+      if (featureDevRefactorAssemblyTakeoff) {
+        this.router.navigateByUrl(`${this.URL_ROOT}/assembly/takeoff`);
+      } else {
+        this.router.navigateByUrl(`${this.URL_ROOT}/assemblies`);
+      }
+    });
   }
 }
