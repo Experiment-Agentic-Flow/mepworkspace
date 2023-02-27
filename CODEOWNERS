@@ -108,6 +108,7 @@ libs/shared/content-providers/                                      @@Willow
 libs/shared/content-search/	                                        @@Willow
 libs/shared/feature-flags/                             	            @@Beethoven
 libs/shared/gainsight/                                              @@EstimationGroup
+libs/shared/hvac/specifications/                                    @@Atom
 libs/shared/platform/mep-authenticate/	                            @@EstimationGroup
 libs/shared/platform/mep-sites/	                                    @@EstimationGroup
 libs/shared/platform/terms-of-service/	                            @@Quantum
