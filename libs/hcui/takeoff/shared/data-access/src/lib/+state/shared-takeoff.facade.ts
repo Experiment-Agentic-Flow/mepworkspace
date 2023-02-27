@@ -6,6 +6,7 @@ import { ActiveTakeoff } from 'libs/hcui/takeoff/shared/model/src';
 import { Observable } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 import * as TakeoffActions from './shared-takeoff.actions';
+import * as TakeoffMeasureActions from './takeoff-measure/takeoff-measure.actions';
 import * as TakeoffQuery from './shared-takeoff.selectors';
 
 @Injectable({ providedIn: 'root' })
@@ -31,10 +32,10 @@ export class SharedTakeoffFacade {
 
     this.isTakeoffLoaded$ = this.store.select(TakeoffQuery.getIsTakeoffLoaded);
 
-    this.measureTypeChanged$ = this.actions$.pipe(ofType(TakeoffActions.measureTypeSelected));
+    this.measureTypeChanged$ = this.actions$.pipe(ofType(TakeoffMeasureActions.measureTypeSelected));
 
     this.takeoffQuantityCleared$ = this.actions$.pipe(
-      ofType(TakeoffActions.takeoffCountCleared, TakeoffActions.takeoffLengthCleared)
+      ofType(TakeoffMeasureActions.takeoffCountCleared, TakeoffMeasureActions.takeoffLengthCleared)
     );
 
     this.takeoffCancelled$ = this.actions$.pipe(ofType(TakeoffActions.takeoffPanelCancelled));

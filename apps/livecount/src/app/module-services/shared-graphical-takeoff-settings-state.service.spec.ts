@@ -28,7 +28,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     licenseFacadeStub = <any>{
       featureFlagData$: of(),
       isEUContent$: of(),
-      defaultMeasurementUnits$: of(),
     };
     symbolpointsFacadeStub = {
       allSymbolPoints$: of(),
@@ -40,7 +39,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
     applicationSettingsFacadeStub = {
       applicationSettings$: of(),
-      setDefaultMeasurementUnits() {},
     };
 
     sharedUserSettingsFacadeStub = {
@@ -380,17 +378,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         expect(subject.enablePerformanceFeature$).toBeObservable(hot('a', { a: value }));
       })
     );
-  });
-
-  it('should call setDefaultMeasurementUnits', () => {
-    const applicationSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
-    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
-      SharedGraphicalTakeoffSettingsStateService
-    );
-    spyOn(applicationSettingsFacadeStub, 'setDefaultMeasurementUnits').and.callThrough();
-    service.setDefaultMeasurementUnits('UsScale');
-
-    expect(applicationSettingsFacadeStub.setDefaultMeasurementUnits).toHaveBeenCalled();
   });
 
   describe('enableKeyboardShortcutsFeature$', () => {

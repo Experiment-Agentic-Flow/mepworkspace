@@ -33,7 +33,7 @@ namespace MEP.automation.settings.Pages
 
     public void SelectDeselectPolarModeCountCheckbox(string actionCheckbox)
     {
-      bool statusCheckbox = ActionsHelper.ReturnIsElementSelectedByLocator(_byPolarModeCountCheckbox);
+      bool statusCheckbox = ActionsHelper.ReturnIsElementSelected(_byPolarModeCountCheckbox);
 
       switch (actionCheckbox)
       {

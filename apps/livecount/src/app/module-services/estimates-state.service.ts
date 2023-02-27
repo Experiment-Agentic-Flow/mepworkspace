@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, of } from 'rxjs';
+import { CompanySettings, Region } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
-import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { environment } from '../../environments/environment';
-import { map, pluck } from 'rxjs/operators';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
@@ -32,7 +32,6 @@ export class EstimatesStateService extends StateService {
   estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   selectedProjectId$ = of(null);
   allUserProjects$: Observable<any>;
-  defaultMeasurementUnits$: Observable<MeasurementUnits>;
   featureCreateJobs$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
 
@@ -53,9 +52,6 @@ export class EstimatesStateService extends StateService {
     this.userName$ = mepAuthenticateFacade.userName$;
     this.companySettings$ = appSettingsFacade.applicationSettings$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
-    this.defaultMeasurementUnits$ = appSettingsFacade.applicationSettings$.pipe(
-      pluck('estimationSettings', 'defaultMeasurementUnits')
-    );
     this.featureCreateJobs$ = licenseFacade.featureFlagData$.pipe(
       map((data) => data.LC_CreateJobs || environmentFeatures.createJobs)
     );

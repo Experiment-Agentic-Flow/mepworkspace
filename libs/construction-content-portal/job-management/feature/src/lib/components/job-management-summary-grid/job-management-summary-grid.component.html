@@ -25,7 +25,7 @@
     [hoverStateEnabled]="true"
     [columnHidingEnabled]="true"
   >
-    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+    <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
     <dxo-scrolling mode="standard"></dxo-scrolling>
     <dxo-paging [enabled]="true" [pageSize]="10"> </dxo-paging>
     <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]" [showInfo]="true"> </dxo-pager>
@@ -50,6 +50,7 @@
         id="assignee"
         [appendTo]="'body'"
         bindLabel="name"
+        bindValue="name"
         [items]="assigneeList"
         [(ngModel)]="cell.data.assignee"
         [multiple]="false"
@@ -130,6 +131,7 @@
     [position]="'top'"
     [width]="360"
     [height]="'auto'"
+    [maxHeight]="600"
     [dragEnabled]="false"
     [showTitle]="true"
     [title]="t('addNewHeader')"
