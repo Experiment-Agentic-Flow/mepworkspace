@@ -64,6 +64,10 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
       this.allRateTable = allRateTables;
       this.filterRateTable();
     });   
+
+    this.labEqDbsFacade.allRateTableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe((rateTableMembers) => {
+      this.selectedRateTableMembers =  rateTableMembers;
+    });
     
     this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
         const crewId = params["crewId"];
@@ -142,12 +146,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   }
 
   rateTableSelected(selectedRateTableId) {  
-    this.labEqDbsFacade.loadAllRateTableMembers(selectedRateTableId);   
-    this.labEqDbsFacade.allRateTableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe((rateTableMembers) => {
-      if(rateTableMembers) {
-        this.selectedRateTableMembers =  rateTableMembers;
-      }
-    });
+    this.labEqDbsFacade.loadAllRateTableMembers(selectedRateTableId);     
   }
 
   onUpdateCrewCode(code: string) {
