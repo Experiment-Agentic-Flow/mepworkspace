@@ -12,8 +12,9 @@ import { StateService } from '../../application-services/state.service';
 })
 export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
-  selectedIndustries: DiscriminatorIndustry[] = [];
-  rootFolders: AssemblyFolder[] = [];
+
+  private selectedIndustries: DiscriminatorIndustry[] = [];
+  private rootFolders: AssemblyFolder[] = [];
 
   constructor(private stateService: StateService, private assambliesFacade: AssembliesFacade) {
     this.stateService.applicationSettings$.pipe(take(1)).subscribe((settings) => {
@@ -36,7 +37,7 @@ export class AssembliesComponent {
   onIndustryChanged(selectedIndustry: DiscriminatorIndustry) {
     const industryFolderId = this.rootFolders.find(
       (folder) => folder.folderName.toLowerCase() === selectedIndustry.toLowerCase()
-    )?.id;
+    ).id;
     this.assambliesFacade.setRootFolderId(industryFolderId);
   }
 }

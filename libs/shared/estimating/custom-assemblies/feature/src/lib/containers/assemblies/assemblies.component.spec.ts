@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockService } from 'ng-mocks';
@@ -56,24 +56,11 @@ describe('AssembliesComponent', () => {
     expect(component.assembliesDragAndDropGroup).toEqual('AssembliesDragAndDropGroup');
   });
 
-  it('should set component rootFolders values when rootFolders$ emit', () => {
-    const mockFolders = [
-      { id: '1', folderName: 'electrical', path: 'customer/assemblies' },
-      { id: '2', folderName: 'mechanical', path: 'customer/assemblies' },
-      { id: '3', folderName: 'hvac', path: 'customer/assemblies' },
-    ] as AssemblyFolder[];
-    initComponent();
-    component.rootFolders = [];
-    (assembliesFacade.rootFolders$ as Subject<AssemblyFolder[]>).next(mockFolders);
-
-    expect(component.rootFolders).toEqual(mockFolders);
-  });
-
   describe('shouldShowTab', () => {
     it('should return true for Electrical when applicationSettings$.selectedIndustries contains it', () => {
       stateService.applicationSettings$ = of({
         selectedIndustries: [DiscriminatorIndustry.Electrical],
-      } as any);
+      } as ApplicationSettings);
 
       initComponent();
 
@@ -81,10 +68,10 @@ describe('AssembliesComponent', () => {
       expect(result).toBeTrue();
     });
 
-    it('should return false for Electrical when applicationSettings$.selectedIndustries does not contai it', () => {
+    it('should return false for Electrical when applicationSettings$.selectedIndustries does not contain it', () => {
       stateService.applicationSettings$ = of({
         selectedIndustries: [DiscriminatorIndustry.Mechanical],
-      } as any);
+      } as ApplicationSettings);
 
       initComponent();
 
@@ -113,8 +100,8 @@ describe('AssembliesComponent', () => {
           { id: '2', folderName: 'Mechanical', path: 'customer/assemblies' },
           { id: '3', folderName: 'HVAC', path: 'customer/assemblies' },
         ] as AssemblyFolder[];
+        assembliesFacade.rootFolders$ = of(mockFolders);
         initComponent();
-        component.rootFolders = mockFolders;
         component.onIndustryChanged(testData.industry);
 
         expect(assembliesFacade.setRootFolderId).toHaveBeenCalledWith(testData.id);

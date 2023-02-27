@@ -139,6 +139,6 @@ export class AssembliesFacade {
   }
 
   setRootFolderId(folderId: string) {
-    this.store.dispatch(AssembliesActions.setRootFolderId({ folderId: folderId }));
+    this.store.dispatch(AssembliesActions.setRootFolderId({ folderId }));
   }
 }
