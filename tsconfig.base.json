@@ -125,6 +125,7 @@
       "@hcworkspace/hcui/shared/ui": ["libs/hcui/shared/ui/src/index.ts"],
       "@hcworkspace/hcui/summary/data-access": ["libs/hcui/summary/data-access/src/index.ts"],
       "@hcworkspace/hcui/summary/feature": ["libs/hcui/summary/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/assemblies/feature": ["libs/hcui/takeoff/assemblies/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/automatic-fittings/data-access": [
         "libs/hcui/takeoff/automatic-fittings/data-access/src/index.ts"
       ],
@@ -252,6 +253,12 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature": [
+        "libs/shared/estimating/content-provider/topaz-assemblies/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model": [
+        "libs/shared/estimating/content-provider/topaz-assemblies/model/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/content-provider/topaz-component/feature": [
         "libs/shared/estimating/content-provider/topaz-component/feature/src/index.ts"
       ],
@@ -317,7 +324,9 @@
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
       "@hcworkspace/shared/gainsight/model": ["libs/shared/gainsight/model/src/index.ts"],
-      "@hcworkspace/shared/hvac/specifications/data-access": ["libs/shared/hvac/specifications/data-access/src/index.ts"],
+      "@hcworkspace/shared/hvac/specifications/data-access": [
+        "libs/shared/hvac/specifications/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared/hvac/specifications/feature": ["libs/shared/hvac/specifications/feature/src/index.ts"],
       "@hcworkspace/shared/hvac/specifications/model": ["libs/shared/hvac/specifications/model/src/index.ts"],
       "@hcworkspace/shared/legacy/ipaddress": ["libs/shared/legacy/ipaddress/src/index.ts"],
