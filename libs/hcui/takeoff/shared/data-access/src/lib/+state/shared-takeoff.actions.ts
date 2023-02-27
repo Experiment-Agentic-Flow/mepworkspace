@@ -11,6 +11,9 @@ export const contentSelected = createAction(
   }>()
 );
 
+export const updateTakeoffCount = createAction('[Shared Takeoff] Update Takeoff Count', props<{ quantity: number }>());
+export const updateTakeoffLength = createAction('[Shared Takeoff] Update Takeoff Length', props<{ quantity: number }>());
+
 export const commitTakeoff = createAction('[Shared Takeoff] Commit Takeoff');
 export const cancelTakeoff = createAction('[Shared Takeoff] Cancel Takeoff');
 

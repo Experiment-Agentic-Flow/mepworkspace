@@ -1,9 +1,11 @@
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
-import { Action, ActionReducer, createReducer, INIT, MetaReducer, on } from '@ngrx/store';
+import { Action, ActionReducer, createReducer, INIT, on } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import {
   contentSelected,
   measureTypeSelected,
+  updateTakeoffCount,
+  updateTakeoffLength,
   takeoffCountCleared,
   takeoffCountUpdated,
   takeoffDetailsLoaded,
@@ -18,14 +20,14 @@ export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
 
 export interface SharedTakeoffState {
   activeTakeoff: ActiveTakeoff | undefined;
-  isTakeoffQuantityReadOnly: boolean;
+  isTakeoffMeasureTypeReadOnly: boolean;
   isTakeoffPanelOpen: boolean;
   isLoaded: boolean;
 }
 
 export const initialState: SharedTakeoffState = {
   activeTakeoff: undefined,
-  isTakeoffQuantityReadOnly: false,
+  isTakeoffMeasureTypeReadOnly: false,
   isTakeoffPanelOpen: false,
   isLoaded: false,
 };
@@ -39,12 +41,13 @@ export const sharedTakeoffReducer = createReducer(
   on(takeoffDetailsLoaded, (state, action) => ({
     ...state,
     activeTakeoff: { ...state.activeTakeoff, ...action.takeoff },
+    isTakeoffMeasureTypeReadOnly: false,
     isLoaded: true,
   })),
   on(takeoffPanelCancelled, takeoffPanelClosed, (state) => ({
     ...state,
     activeTakeoff: undefined,
-    isTakeoffQuantityReadOnly: false,
+    isTakeoffMeasureTypeReadOnly: false,
     isTakeoffPanelOpen: false,
     isLoaded: false,
   })),
@@ -68,12 +71,12 @@ export const sharedTakeoffReducer = createReducer(
   on(takeoffCountCleared, (state) => ({
     ...state,
     activeTakeoff: { ...state.activeTakeoff, count: null },
-    isTakeoffQuantityReadOnly: false,
+    isTakeoffMeasureTypeReadOnly: false,
   })),
   on(takeoffLengthCleared, (state) => ({
     ...state,
     activeTakeoff: { ...state.activeTakeoff, length: null },
-    isTakeoffQuantityReadOnly: false,
+    isTakeoffMeasureTypeReadOnly: false,
   })),
   on(takeoffCountUpdated, (state, action) => ({
     ...state,
@@ -83,6 +86,7 @@ export const sharedTakeoffReducer = createReducer(
     ...state,
     activeTakeoff: { ...state.activeTakeoff, length: action.length },
   })),
+
   on(measureTypeSelected, (state, action) => {
     return {
       ...state,
@@ -92,9 +96,18 @@ export const sharedTakeoffReducer = createReducer(
         count: null,
         length: null,
       },
-      isTakeoffQuantityReadOnly: false,
     };
-  })
+  }),
+
+  // Count/length updated by graphical takeoff
+  on(updateTakeoffCount, (state) => ({
+    ...state,
+    isTakeoffMeasureTypeReadOnly: true,
+  })),
+  on(updateTakeoffLength, (state) => ({
+    ...state,
+    isTakeoffMeasureTypeReadOnly: true,
+  }))
 );
 
 const clearStateActions = [takeoffPanelDestroyed.type] as string[];
