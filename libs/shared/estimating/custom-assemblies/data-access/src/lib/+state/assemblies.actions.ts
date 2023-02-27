@@ -168,4 +168,4 @@ export const loadAssembliesSuccess = createAction(
 );
 export const loadAssembliesFailure = createAction('[Assemblies] Load Assemblies Failure', props<{ error: any }>());
 
-export const setRootFolderId = createAction('[Assemblies] Select Root Folder', props<{ folderId: string }>());
+export const setRootFolderId = createAction('[Assemblies] Set Root Folder', props<{ folderId: string }>());
