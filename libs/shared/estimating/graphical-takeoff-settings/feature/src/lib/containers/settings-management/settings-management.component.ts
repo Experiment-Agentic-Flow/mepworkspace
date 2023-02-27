@@ -5,7 +5,6 @@ import {
   KeyboardShortcuts,
   PerformanceSettings,
   PolarSettings,
-  SettingsLinks,
   SettingsSection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { combineLatest, Observable } from 'rxjs';
@@ -28,8 +27,8 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   enablePerformanceFeature$: Observable<boolean>;
   enableKeyboardShortcutsFeature$: Observable<boolean>;
   keyboardShortcuts: KeyboardShortcuts;
-  toolbarData: SettingsSection[] = [];
-  selectedLink: string;
+  settingsToolbarSections: SettingsSection[] = [];
+  selectedSettingLink: string;
   userSettings$: Observable<any>;
 
   popupVisible: boolean;
@@ -70,52 +69,52 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe(([enableAddersElevationFeature, enablePolarModeSettingsfeature, enableShowOnDrawingFeature]) => {
         if (enableAddersElevationFeature || enablePolarModeSettingsfeature || enableShowOnDrawingFeature) {
-          userSettingsSection.links.push({ template: 'canvasSettings', name: SettingsLinks.takeoff });
+          userSettingsSection.links.push({ template: 'canvasSettings', name: "takeoff" });
         }
       });
 
-    companySettingsSection.links.push({ template: 'scalesList', name: SettingsLinks.scales });
+    companySettingsSection.links.push({ template: 'scalesList', name: "scales" });
 
-    companySettingsSection.links.push({ template: 'stylesList', name: SettingsLinks.styles });
+    companySettingsSection.links.push({ template: 'stylesList', name: "canvasSettings.stylesSettings" });
 
     this.enableSymbolPointsFeature$.pipe(takeWhile(() => this.alive)).subscribe((enableSymbolPointsFeature) => {
       if (enableSymbolPointsFeature) {
-        userSettingsSection.links.push({ template: 'symbolPoints', name: SettingsLinks.symbolPoints });
+        userSettingsSection.links.push({ template: 'symbolPoints', name: "canvasSettings.symbolPointsSettings" });
       }
     });
 
     this.enableKeyboardShortcutsFeature$.pipe(takeWhile(() => this.alive)).subscribe((keyboardShortcutsFeature) => {
       if (keyboardShortcutsFeature) {
-        userSettingsSection.links.push({ template: 'keyboardShortcuts', name: SettingsLinks.keyboardShortcuts });
+        userSettingsSection.links.push({ template: 'keyboardShortcuts', name: "keyboardShortcutsSettings.keyboardShortcuts" });
       }
     });
 
     this.enablePerformanceFeature$.pipe(takeWhile(() => this.alive)).subscribe((enablePerformanceFeature) => {
       if (enablePerformanceFeature) {
-        userSettingsSection.links.push({ template: 'performance', name: SettingsLinks.performance });
+        userSettingsSection.links.push({ template: 'performance', name: "performanceSettings.performance" });
       }
     });
 
-    this.toolbarData.push(userSettingsSection);
-    this.toolbarData.push(companySettingsSection);
+    this.settingsToolbarSections.push(userSettingsSection);
+    this.settingsToolbarSections.push(companySettingsSection);
 
-    this.setLink();
+    this.setSelectedSettingLink();
   }
 
   goBack() {
     this.location.back();
   }
 
-  setLink() {
+  setSelectedSettingLink() {
     let foundLink;
-    if (history.state && this.toolbarData.length > 0) {
-      this.toolbarData.forEach((x) => {
+    if (history.state && this.settingsToolbarSections.length > 0) {
+      this.settingsToolbarSections.forEach((x) => {
         const link = x.links.find((link) => link.template === history.state.tabName);
         if (!!link) {
           foundLink = link.name;
         }
       });
-      this.selectedLink = !!foundLink ? foundLink : SettingsLinks.takeoff;
+      this.selectedSettingLink = !!foundLink ? foundLink : "takeoff";
     }
   }
 
@@ -136,11 +135,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   }
 
   onSelectSetting(event: any) {
-    this.selectedLink = event;
-  }
-
-  get settingsLink(): typeof SettingsLinks {
-    return SettingsLinks;
+    this.selectedSettingLink = event;
   }
 
   ngOnDestroy(): void {

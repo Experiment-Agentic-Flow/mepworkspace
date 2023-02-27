@@ -1,14 +1,9 @@
 <div class="navigation-bar" *transloco="let t; read: 'settings'">
-  <div *ngFor="let section of toolbarData">
+  <div *ngFor="let section of sections">
     <p class="nav-submenu">{{ t(section.name) }}</p>
     <ul class="nav-list">
-      <li class="nav-link" *ngFor="let link of section.links">
-        <a
-          [routerLinkActiveOptions]="{ exact: true }"
-          routerLinkActive="active"
-          (click)="selectLink(link.name)"
-          id="{{ link.name }}"
-        >
+      <li *ngFor="let link of section.links" [ngClass]="link.name === selectedLink ? 'navigation-link-selected' : 'navigation-link'">
+        <a (click)="selectLink(link.name)" id="{{ link.name }}">
           {{ t(link.name) }}
         </a>
       </li>
