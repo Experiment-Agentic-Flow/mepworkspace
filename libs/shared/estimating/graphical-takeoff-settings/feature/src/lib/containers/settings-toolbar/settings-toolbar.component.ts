@@ -1,5 +1,5 @@
 import { Component, OnInit, Output, Input, EventEmitter } from '@angular/core';
-import { SettingsLinks, SettingsSection } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SettingsSection } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 @Component({
   selector: 'mep-settings-toolbar',
@@ -7,15 +7,18 @@ import { SettingsLinks, SettingsSection } from '@hcworkspace/shared/estimating/g
   styleUrls: ['./settings-toolbar.component.scss'],
 })
 export class SettingsToolbarComponent implements OnInit {
-  @Input() toolbarData: SettingsSection[];
-  @Output() itemSelected = new EventEmitter<string>();
+  @Input() sections: SettingsSection[];
+  @Output() settingSelected = new EventEmitter<string>();
 
+  selectedLink:string = "";
   constructor() { }
 
   ngOnInit() {
   }
 
-  selectLink(selectedLink: SettingsLinks) {
-    this.itemSelected.emit(selectedLink);
+  selectLink(selectedLink: string) {
+    console.log(selectedLink)
+    this.selectedLink = selectedLink;
+    this.settingSelected.emit(selectedLink);
   }
 }

@@ -4,9 +4,11 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SettingsToolbarComponent } from './settings-toolbar.component';
-import { SettingsLinks, SettingsSection } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SettingsSection } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { DebugElement } from '@angular/core';
+import { By } from '@angular/platform-browser';
 
-describe('SettingsManagementComponent', () => {
+describe('SettingsToolbarComponent', () => {
   let component: SettingsToolbarComponent;
   let fixture: ComponentFixture<SettingsToolbarComponent>;
 
@@ -28,15 +30,16 @@ describe('SettingsManagementComponent', () => {
     {
       name: 'canvasSettings.userSettings',
       links: [
-        { template: 'takeoff', name: SettingsLinks.takeoff },
-        { template: 'scales', name: SettingsLinks.scales },
+        { template: 'takeoff', name: 'takeoff' },
+        { template: 'scales', name: 'scales' },
       ],
     },
     {
       name: 'canvasSettings.companySettings',
       links: [
-        { template: 'takeoff', name: SettingsLinks.takeoff },
-        { template: 'scales', name: SettingsLinks.scales },
+        { template: 'takeoff', name: 'takeoff' },
+        { template: 'scales', name: 'scales' },
+        { template: 'styles', name: 'styles' },
       ],
     },
   ];
@@ -52,8 +55,8 @@ describe('SettingsManagementComponent', () => {
   });
 
   it('should emit selectedArea on selectActiveArea', () => {
-    const emitSpy = spyOn(component.itemSelected, 'emit');
-    let selectedLink = SettingsLinks.performance;
+    const emitSpy = spyOn(component.settingSelected, 'emit');
+    let selectedLink = 'performance';
 
     component.selectLink(selectedLink);
 
@@ -61,7 +64,7 @@ describe('SettingsManagementComponent', () => {
   });
 
   it('should populate the menu with all the sections', () => {
-    component.toolbarData = toolbarData;
+    component.sections = toolbarData;
 
     fixture.detectChanges();
     const sections = fixture.nativeElement.querySelectorAll('.nav-submenu');
@@ -72,23 +75,37 @@ describe('SettingsManagementComponent', () => {
   });
 
   it('should populate the menu with all the links', () => {
-    component.toolbarData = toolbarData;
+    component.sections = toolbarData;
 
     fixture.detectChanges();
-    const links = fixture.nativeElement.querySelectorAll('.nav-link');
+    const links = fixture.nativeElement.querySelectorAll('.navigation-link');
 
-    expect(links.length).toBe(4);
-    expect(links[0].innerText).toEqual('en.settings.' + SettingsLinks.takeoff);
-    expect(links[1].innerText).toEqual('en.settings.' + SettingsLinks.scales);
-    expect(links[2].innerText).toEqual('en.settings.' + SettingsLinks.takeoff);
-    expect(links[3].innerText).toEqual('en.settings.' + SettingsLinks.scales);
+    expect(links.length).toBe(5);
+    expect(links[0].innerText).toEqual('en.settings.' + 'takeoff');
+    expect(links[1].innerText).toEqual('en.settings.' + 'scales');
+    expect(links[2].innerText).toEqual('en.settings.' + 'takeoff');
+    expect(links[3].innerText).toEqual('en.settings.' + 'scales');
+    expect(links[4].innerText).toEqual('en.settings.' + 'styles');
   });
 
-  it('the menu should be empty', () => {
+  it('the menu should be empty when there is no data', () => {
     const sections = fixture.nativeElement.querySelectorAll('.nav-submenu');
-    const links = fixture.nativeElement.querySelectorAll('.nav-link');
+    const links = fixture.nativeElement.querySelectorAll('.navigation-link');
 
     expect(links.length).toBe(0);
     expect(sections.length).toBe(0);
+  });
+
+  it('the selected link from the menu should have a different style', () => {
+    component.sections = toolbarData;
+    component.selectedLink = 'styles';
+    
+    fixture.detectChanges();
+    const selectedLinks = fixture.debugElement.queryAll(By.css('.navigation-link-selected'));
+    const links = fixture.debugElement.queryAll(By.css('.navigation-link'));
+
+    expect(selectedLinks.length).toBe(1);
+    expect(links.length).toBe(4);
+
   });
 });

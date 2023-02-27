@@ -1,15 +1,19 @@
 <div class="settings-container" *transloco="let t; read: 'settings'">
-  <div class="user-settings-container">
+  <div>
     <div class="settings-header">
       {{ t('settings') }}
       <div id="goBack" (click)="goBack()"><i class="ticons ticons-chevron_left"></i>{{ t('goBack') }}</div>
     </div>
   </div>
   <div class="settings-content-container">
-    <mep-settings-toolbar [toolbarData]="toolbarData" (itemSelected)="onSelectSetting($event)"> </mep-settings-toolbar>
+    <mep-settings-toolbar
+      [sections]="settingsToolbarSections"
+      (settingSelected)="onSelectSetting($event)"
+    >
+    </mep-settings-toolbar>
     <div class="settings-content-panel">
-      <div class="row p-4" *ngIf="selectedLink === settingsLink.takeoff">
-        <div class="col-md-3 col-lg-2">
+      <div class="row p-4" *ngIf="selectedSettingLink === 'takeoff'">
+        <div class="col-md-3 col-lg-2" >
           <mep-canvas-settings
             [canvasSettingsViewModel]="canvasSettingsData"
             (canvasSettingsChanged)="onCanvasSettingsChanged($event)"
@@ -22,31 +26,26 @@
           >
           </mep-polar-settings>
         </div>
-
-        <div class="col-md-6 col-lg-3" *ngIf="selectedLink === settingsLink.scales">
-          <mep-default-measurement-units></mep-default-measurement-units>
-        </div>
       </div>
 
-      <div id="scale-settings" *ngIf="selectedLink === settingsLink.scales">
+      <div id="scale-settings" *ngIf="selectedSettingLink === 'scales'">
         <mep-scales-settings></mep-scales-settings>
       </div>
 
-      <div id="styles-settings" *ngIf="selectedLink === settingsLink.styles">
+      <div id="styles-settings" *ngIf="(selectedSettingLink === 'canvasSettings.stylesSettings')">
         <mep-styles-overview></mep-styles-overview>
       </div>
 
-      <div
-        class="p-2"
+      <div class="p-2"
         id="symbol-points-settings"
-        *ngIf="(enableSymbolPointsFeature$ | async) && selectedLink === settingsLink.symbolPoints"
+        *ngIf="(enableSymbolPointsFeature$ | async) && selectedSettingLink === 'canvasSettings.symbolPointsSettings'"
       >
         <mep-symbol-points-management></mep-symbol-points-management>
       </div>
 
       <div
         id="keyboardShortcuts-settings"
-        *ngIf="(enableKeyboardShortcutsFeature$ | async) && selectedLink === settingsLink.keyboardShortcuts"
+        *ngIf="(enableKeyboardShortcutsFeature$ | async) && selectedSettingLink === 'keyboardShortcutsSettings.keyboardShortcuts'"
       >
         <mep-keyboard-shortcuts-management
           (saveKeyboardShortcuts)="onSaveKeyboardShortcuts($event)"
@@ -55,7 +54,7 @@
 
       <div
         id="performance-settings"
-        *ngIf="(enablePerformanceFeature$ | async) && selectedLink === settingsLink.performance"
+        *ngIf="(enablePerformanceFeature$ | async) && selectedSettingLink === 'performanceSettings.performance'"
       >
         <mep-performance-settings
           [performanceSettingsViewModel]="performanceSettingsData"

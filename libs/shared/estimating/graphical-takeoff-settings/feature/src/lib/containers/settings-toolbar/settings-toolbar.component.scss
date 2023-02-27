@@ -1,8 +1,8 @@
 @import 'trimbleThemes/hcui/core/colors.scss';
-@import 'trimbleThemes/hcui/core/font.scss';
+
 
 .navigation-bar {
-  border-right: 1px solid $col_gray_4;
+  border-right: 1px solid $col_gray_1;
   width: 200px;
   height: 100%;
   background-color: $col_white;
@@ -18,19 +18,19 @@
   font-weight: bold;
   padding: 17px;
   font-size: 15px;
-  border-bottom: 1px solid $col_gray_4;
+  border-bottom: 1px solid $col_gray_1;
 }
 
-.nav-link {
+.navigation-link {
+  padding: 12px;
   height: 50px;
   color: $col_white;
-  font-family: $primary-font;
   font-size: 15px;
   line-height: 21px;
   width: 100%;
 
   & a {
-    display:flex;
+    display: flex;
     height: 100%;
     align-items: center;
     color: $col_trimble_gray;
@@ -38,15 +38,33 @@
   }
 }
 
-.nav-link:hover {
-  background-color: $col_blue_pale_2;
-  color: $col_blue_dark;
+.navigation-link:hover {
+  color: $col_trimble_blue_light;
   font-weight: bold;
   cursor: pointer;
 
   & a {
     text-decoration: none;
     font-weight: bold;
-    color: $col_blue_dark;
+    color: $col_trimble_blue_light;
+  }
+}
+
+.navigation-link-selected {
+  padding: 12px;
+  height: 50px;
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: bold;
+  cursor: pointer;
+
+  & a {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    width: 100vh;
+    text-decoration: none;
+    font-weight: bold;
+    color: $col_trimble_blue_light;
   }
 }
