@@ -8,6 +8,8 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 import { TranslocoService } from '@ngneat/transloco';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { StateService } from '../../application-services/state.service';
+import { scopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-styles-overview',
@@ -17,11 +19,18 @@ import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 export class StylesOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
+  tabs = [
+    {
+      label: this.translocoService.translate(`${scopeName}.style.company`),
+      active: true,
+    },
+  ];
   alive = true;
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
   isPopupVisible$: Observable<boolean>;
   isStyleSaving$: Observable<boolean>;
+  isIndustrySelectionEnabled$: Observable<boolean>;
 
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
@@ -32,11 +41,12 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private stylesGridConfig: StylesOverviewGridConfig,
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
-    fabricExtensionsService: FabricExtensionsService
+    private fabricExtensionsService: FabricExtensionsService,
+    private stateService: StateService,
   ) {
     this.stylesFacade.clearSelectedStyle();
     this.configureGridOptions();
-    fabricExtensionsService.initialize();
+    this.fabricExtensionsService.initialize();
   }
 
   ngOnInit(): void {
@@ -44,6 +54,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
+    this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe((allStyles) => {
       this.gridOptions.dataSource = allStyles;
     });
