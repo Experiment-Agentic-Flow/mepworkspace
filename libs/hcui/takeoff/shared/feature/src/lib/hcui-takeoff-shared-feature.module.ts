@@ -16,6 +16,7 @@ import { MEPFormTemplateDirective } from './directives/mep-form-template.directi
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffPricingComponent } from './components/takeoff-pricing/takeoff-pricing.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffLaborComponent } from './components/takeoff-labor/takeoff-labor.component';
 
 @NgModule({
   imports: [
@@ -37,7 +38,8 @@ import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
     TakeoffPanelComponent, 
     TakeoffMeasureComponent, 
     MEPFormTemplateDirective,
-    TakeoffPricingComponent
+    TakeoffPricingComponent,
+    TakeoffLaborComponent
   ],
   providers: [
     {
@@ -53,7 +55,8 @@ import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
     TakeoffPanelComponent, 
     TakeoffMeasureComponent, 
     MEPFormTemplateDirective, 
-    TakeoffPricingComponent
+    TakeoffPricingComponent,
+    TakeoffLaborComponent
   ],
 })
 export class HcuiTakeoffSharedFeatureModule {}

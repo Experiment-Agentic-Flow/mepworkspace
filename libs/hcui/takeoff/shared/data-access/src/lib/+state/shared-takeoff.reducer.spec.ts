@@ -2,6 +2,7 @@ import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-mode
 import * as SharedTakeoffAction from './shared-takeoff.actions';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 import * as TakeoffPricingAction from './takeoff-pricing/takeoff-pricing.actions';
+import * as TakeoffLaborAction from './takeoff-labor/takeoff-labor.actions';
 import { initialState, clearFeatureState, sharedTakeoffReducer, SharedTakeoffState } from './shared-takeoff.reducer';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -46,6 +47,16 @@ describe('SharedTakeoffReducer', () => {
           length: null,
           catalog: Catalog.Topaz,
           itemId: 'ID_5678',
+          pricing: {
+            price: 0,
+            priceQuantity: 1,
+            priceTotal: 0
+          },
+          labor: {
+            labor: 0,
+            laborUnit: 1,
+            laborTotal: 0
+          }
         })
       );
       expect(result.activeTakeoff.id).toBeTruthy();
@@ -100,6 +111,26 @@ describe('SharedTakeoffReducer', () => {
         priceTotal: 0,
       });
     });
+
+    it('should clear the takeoff count and reset the labor total to 0', () => {
+      state.activeTakeoff = <any>{
+        count: 234,
+        labor: {
+          labor: 32.56,
+          laborUnit: 1,
+          laborTotal: 78.98,
+        },
+      };
+
+      const result = sharedTakeoffReducer(state, TakeoffMeasureAction.takeoffCountCleared());
+
+      expect(result.activeTakeoff.count).toEqual(null);
+      expect(result.activeTakeoff.labor).toEqual({
+        labor: 32.56,
+        laborUnit: 1,
+        laborTotal: 0,
+      });
+    });
   });
 
   describe('takeoffLengthCleared', () => {
@@ -120,6 +151,26 @@ describe('SharedTakeoffReducer', () => {
         price: 32.56,
         priceQuantity: 1,
         priceTotal: 0,
+      });
+    });
+
+    it('should clear the takeoff length and reset the labor total to 0', () => {
+      state.activeTakeoff = <any>{
+        length: 234,
+        labor: {
+          labor: 32.56,
+          laborUnit: 1,
+          laborTotal: 78.98,
+        },
+      };
+
+      const result = sharedTakeoffReducer(state, TakeoffMeasureAction.takeoffLengthCleared());
+
+      expect(result.activeTakeoff.length).toEqual(null);
+      expect(result.activeTakeoff.labor).toEqual({
+        labor: 32.56,
+        laborUnit: 1,
+        laborTotal: 0,
       });
     });
   });
@@ -170,6 +221,30 @@ describe('SharedTakeoffReducer', () => {
         priceTotal: 0,
       });
     });
+
+    it('should update the takeoff length and reset the labor total to 0', () => {
+      state.activeTakeoff = <any>{
+        length: undefined,
+        labor: {
+          labor: 32.56,
+          laborUnit: 1,
+          laborTotal: 78.98,
+        },
+      };
+
+      const result = sharedTakeoffReducer(
+        state,
+        TakeoffMeasureAction.measureTypeSelected({ measureType: ItemMeasureType.Length })
+      );
+
+      expect(result.activeTakeoff.measureType).toEqual(ItemMeasureType.Length);
+      expect(result.isTakeoffQuantityReadOnly).toEqual(false);
+      expect(result.activeTakeoff.labor).toEqual({
+        labor: 32.56,
+        laborUnit: 1,
+        laborTotal: 0,
+      });
+    });
   });
 
   describe('takeoffPriceCalculated', () => {
@@ -212,6 +287,48 @@ describe('SharedTakeoffReducer', () => {
       });
     });
   });
+
+  describe('takeoffLaborCalculated', () => {
+    it('should update the labor total', () => {
+      state.activeTakeoff = <any>{
+        count: 5,
+        labor: {
+          labor: 15.32,
+          laborUnit: 1,
+          laborTotal: 61.28,
+        },
+      };
+
+      const result = sharedTakeoffReducer(state, TakeoffLaborAction.takeoffLaborCalculated({ laborTotal: 76.6 }));
+
+      expect(result.activeTakeoff.labor.laborTotal).toEqual(76.6);
+    });
+  });
+
+  describe('takeoffLaborLoaded', () => {
+    it('should update the labor and laborUnit and set the labor total to 0', () => {
+      state.activeTakeoff = <any>{
+        count: 5,
+        labor: {
+          labor: 15.32,
+          laborUnit: 1,
+          laborTotal: 61.28,
+        },
+      };
+
+      const result = sharedTakeoffReducer(
+        state,
+        TakeoffLaborAction.takeoffLaborLoaded({ labor: 24.63, laborUnit: 7 })
+      );
+
+      expect(result.activeTakeoff.labor).toEqual({
+        labor: 24.63,
+        laborUnit: 7,
+        laborTotal: 0,
+      });
+    });
+  });
+
 
   describe('Metareducer clearFeatureState', () => {
     [SharedTakeoffAction.takeoffPanelDestroyed].forEach((clearAction) => {
