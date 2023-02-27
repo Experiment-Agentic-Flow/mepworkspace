@@ -12,7 +12,3 @@ export const shopSelectedSuccess = createAction(
   '[HvacSpecifications] Shop Selected Success',
   props<{ selectedShopId: string }>()
 );
-export const shopsError = createAction(
-'[HvacSpecifications] Shops Error',
-  props<{ message: string; error: any }>()
-);

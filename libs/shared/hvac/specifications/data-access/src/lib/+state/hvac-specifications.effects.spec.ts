@@ -2,7 +2,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { of } from 'rxjs';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
-import { initializeShop, createShop, shopSelectedSuccess, shopsError } from './hvac-specifications.actions';
+import { initializeShop, createShop, shopSelectedSuccess } from './hvac-specifications.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HvacSpecificationsEffects } from './hvac-specifications.effects';
 import { Shop } from '@hcworkspace/shared/hvac/specifications/model';
@@ -85,21 +85,26 @@ describe('HvacSpecificationsEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should call shopsError action when an error occurs', () => {
+    it('should redirect to /apiError when an error occurs on getShops', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
       actions$ = hot('a', { a: initializeShop({shopName : 'DummyShopName'}) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(cold('#', {}, 'error!'));
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
-
-      const error = { message: 'Failed to retrieve list of shops.', error: 'error!' };
-
       expect(hvacSpecificationsEffects.initializeShop$).toBeObservable(
         hot('(a)', {
-          a: shopsError(error),
+          a: null,
         }));
+
       expect(serviceSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      expect(toastSpy).toHaveBeenCalledWith('Failed to retrieve list of shops.');
     });
   });
 
@@ -119,39 +124,26 @@ describe('HvacSpecificationsEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should call shopsError action when an error occurs', () => {
+    it('should redirect to /apiError when an error occurs on createShop', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
       actions$ = hot('a', { a: createShop({shopName : 'DummyShopName'}) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(cold('#', {}, 'error!'));
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
-
-      const error = { message: 'Failed to create shop.', error: 'error!' };
-
       expect(hvacSpecificationsEffects.createShop$).toBeObservable(
         hot('(a)', {
-          a: shopsError(error),
+          a: null,
         }));
+
       expect(serviceSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('shopsError$', () => {
-    it('should redirect to /apiError and show toast error when shopsError action is dispatched', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
-
-      const payloadError = { message: 'error message', error: { message: 'error-stack' } };
-      actions$ = hot('a', { a: shopsError(payloadError) });
-
-      const subject = TestBed.inject(HvacSpecificationsEffects);
-      expect(subject.shopsError$).toBeObservable(actions$);
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-      expect(toastSpy).toHaveBeenCalledWith(payloadError.message);
+      expect(toastSpy).toHaveBeenCalledWith('Failed to create shop.');
     });
   });
 });
