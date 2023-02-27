@@ -6,6 +6,8 @@ import { EMPTY, of } from 'rxjs';
 import { HideSystemsService } from '../services/hide-systems.service';
 import { ContentProviderFactory } from './../services/factories/content-provider.factory';
 import { TakeoffStateService } from './takeoff-state.service';
+import { ContentViewTypeService } from '../services/content-view-type.service';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 describe('TakeoffStateService', () => {
   beforeEach(() => {
@@ -27,6 +29,10 @@ describe('TakeoffStateService', () => {
       contentProvider$: of(),
     };
 
+    const contentViewTypeServiceStub: ContentViewTypeService = <any> {
+      contentViewType$: of()
+    }
+
     const hideSystemsServiceStub = <any>{
       checkHideSystems() {
         return of(false);
@@ -39,6 +45,7 @@ describe('TakeoffStateService', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub },
+        { provide: ContentViewTypeService, useFactory: () => contentViewTypeServiceStub },
         { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub },
         { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
       ],
@@ -135,5 +142,16 @@ describe('TakeoffStateService', () => {
     subject.hideSystems$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
+  });
+
+  it('should set "contentViewType$" to value of "viewType$" from ContentViewTypeService', () => {
+    const contentViewTypeService = TestBed.inject(ContentViewTypeService);
+    contentViewTypeService.viewType$ = of(<any>{});
+
+    const emits = [];
+    const subject = TestBed.inject(TakeoffStateService);
+    subject.contentViewType$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual({});
   });
 });
