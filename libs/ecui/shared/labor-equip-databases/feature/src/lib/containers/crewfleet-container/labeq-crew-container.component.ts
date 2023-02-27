@@ -143,9 +143,9 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
 
   rateTableSelected(selectedRateTableId) {  
     this.labEqDbsFacade.loadAllRateTableMembers(selectedRateTableId);   
-    this.labEqDbsFacade.allRateTableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe((allRateTableMembers) => {
-      if(allRateTableMembers) {
-        this.selectedRateTableMembers =  allRateTableMembers.filter(rt => rt.rateTableId === selectedRateTableId);
+    this.labEqDbsFacade.allRateTableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe((rateTableMembers) => {
+      if(rateTableMembers) {
+        this.selectedRateTableMembers =  rateTableMembers;
       }
     });
   }
