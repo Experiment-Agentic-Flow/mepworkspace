@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 import { AddNewPropertyMapComponent } from './add-new-property-map.component';
 
@@ -18,7 +19,11 @@ describe('AddNewPropertyMapComponent', () => {
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleAddNewHeader: () => {},
-      handleAddNewPropertyDialog: () => {}
+      handleAddNewPropertyDialog: () => {},
+      isAddNewPropertyDialogVisible$: of({
+        selectedIndex: 1,
+        flag: true
+      })
     });
 
     TestBed.configureTestingModule({
@@ -83,4 +88,5 @@ describe('AddNewPropertyMapComponent', () => {
     component.onSubmitNewProperty();
     expect(component.onSubmitNewProperty).toHaveBeenCalled();
   });
+
 });

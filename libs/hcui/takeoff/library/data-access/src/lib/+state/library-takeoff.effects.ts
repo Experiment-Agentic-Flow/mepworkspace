@@ -31,6 +31,7 @@ export class LibraryTakeoffEffects {
               manufacturer: details.manufacturerName,
             },
           }),
+          SharedTakeoffActions.takeoffPriceLoaded({ price: details.unitPrice, priceQuantity: details.priceQuantity }),
         ];
       })
     )
