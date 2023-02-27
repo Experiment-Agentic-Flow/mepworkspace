@@ -36,16 +36,12 @@ export class AddNewHeaderComponent implements OnInit, OnDestroy {
     this.columns.splice(idx, 1);
   }
 
-  public mousewheel(event: any) {
-    event.stopPropagation();
-  }
-
   public onAddNewHeaderDialogClose() {
     this.jobManagamentFacade.handleAddNewHeaderDialog(false);
   }
 
   public addNewHeader() {
-    let obj = {
+    let newHeader = {
       id: 123,
       importedFileHeader: this.columns[0].name.importedFileHeader,
       sampleValue: this.columns[0].name.sampleValue,
@@ -56,7 +52,7 @@ export class AddNewHeaderComponent implements OnInit, OnDestroy {
       approvalStatus: false,
     };
     this.jobManagamentFacade.handleAddNewHeaderDialog(false);
-    this.jobManagamentFacade.handleAddNewHeader(obj);
+    this.jobManagamentFacade.handleAddNewHeader(newHeader);
     this.jobManagamentFacade.addNewHeader$.pipe(takeUntil(this.unsubscribe)).subscribe((res) => {
       if (res.importedFileHeader) {
         let importedHeader = res.importedFileHeader;
