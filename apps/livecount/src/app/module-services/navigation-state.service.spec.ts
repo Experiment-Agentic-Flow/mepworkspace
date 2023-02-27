@@ -11,6 +11,8 @@ import { EMPTY, of } from 'rxjs';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { menuType } from '../menu/menu-type';
 import { NavigationStateService } from './navigation-state.service';
+import { environment } from '../../environments/environment';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -33,6 +35,9 @@ describe('NavigationStateService', () => {
           useFactory: () =>
             MockService(LicenseFacade, {
               featureFlagData$: EMPTY,
+              featureLMP$: EMPTY,
+              isEmsV4$: of(false),
+              license$: EMPTY
             }),
         },
         {
@@ -107,6 +112,26 @@ describe('NavigationStateService', () => {
     const subject = TestBed.inject(NavigationStateService);
     subject.myTrimbleAccountURI$.subscribe((link) => {
       expect(link).toBe('https://lmp-stg.mepdevelopment.com');
+    });
+  });
+
+  [
+    { uri: environment.lmpURI, isEmsv4: false, licenseType: LicenseType.EmsPooled },
+    { uri: environment.lmpURI, isEmsv4: true, licenseType: LicenseType.EmsPooled },
+    { uri: environment.lmpURI, isEmsv4: false, licenseType: LicenseType.EmsNamed },
+    { uri: environment.lmpURI, isEmsv4: false, licenseType: LicenseType.Unknown },
+    { uri: environment.myTrimbleURI, isEmsv4: true, licenseType: LicenseType.EmsNamed },
+    { uri: environment.myTrimbleURI, isEmsv4: true, licenseType: LicenseType.Unknown },
+  ].forEach(({ uri, isEmsv4, licenseType }) => {
+    it(`should set myTrimbleAccountURI to ${uri} when licenseType is ${licenseType} and isEmsv4 is ${isEmsv4}`, () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureLMP$ = cold('a', { a: true });
+      licenseFacade.isEmsV4$ = of(isEmsv4);
+      licenseFacade.license$ = of(<any>{ licenseType: licenseType });
+
+      const subject = TestBed.inject(NavigationStateService);
+
+      expect(subject.myTrimbleAccountURI$).toBeObservable(cold('a', { a: uri }));
     });
   });
 
