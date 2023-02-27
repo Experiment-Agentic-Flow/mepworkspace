@@ -24,6 +24,7 @@ import DataSource from 'devextreme/data/data_source';
 })
 export class NewStyleComponent implements OnInit {
   @Input() style: Style;
+  @Input() isDuplicateStyle = false;
 
   styleForm: FormGroup;
   submitted = false;
@@ -245,7 +246,12 @@ export class NewStyleComponent implements OnInit {
       }
     } else {
       const editStyle: Style = this.parseFormData(this.style.id, this.styleForm);
-      this.stylesFacade.editStyle(editStyle);
+
+      if (this.isDuplicateStyle) {
+        this.stylesFacade.createStyle(editStyle);
+      } else {
+        this.stylesFacade.editStyle(editStyle);
+      }
     }
   }
 

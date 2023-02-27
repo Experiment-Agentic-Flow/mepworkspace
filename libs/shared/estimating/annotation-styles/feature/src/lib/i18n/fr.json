@@ -13,6 +13,8 @@
   "style": {
     "createStyle": "Créer un style",
     "editStyle": "Editer le style",
+    "duplicate": "Dupliquer",
+    "duplicateStyle": "Dupliquer le style",
     "edit": "Modifier",
     "name": "Nom",
     "enterName": "Entrer le nom",

@@ -22,7 +22,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
     trace: 'off',
   },
   webServer: {
-    command: 'npm start contentbrowser',
+    command: `nx run contentbrowser:serve:${process.env.npm_lifecycle_script.match('project=([A-Za-z]*)')[1]}`,
     port: 4200,
     timeout: 240 * 1000,
   },
