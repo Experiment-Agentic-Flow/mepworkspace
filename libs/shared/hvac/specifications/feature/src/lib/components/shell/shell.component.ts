@@ -19,23 +19,14 @@ export class ShellComponent implements OnInit, OnDestroy {
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
     private readonly stateService: StateService) {
 
-    console.log(new Date().toLocaleTimeString(), 'ShellComponent:', 'constructor start'); //TODO remove
-
     this.stateService.customer$
       .pipe(take(1))
-      .subscribe((customer) => {
-        this.customerAccountName = customer.accountName;
-        console.log(new Date().toLocaleTimeString(), 'ShellComponent:', 'Assign account name:', this.customerAccountName); //TODO remove
-      });
-
-    console.log(new Date().toLocaleTimeString(), 'ShellComponent:', 'constructor end'); //TODO remove
+      .subscribe((customer) =>
+        this.customerAccountName = customer.accountName
+      );
   }
 
   ngOnInit(): void {
-    console.log(new Date().toLocaleTimeString(), 'ShellComponent:', 'ngOnInit start'); //TODO remove
-
-    console.log(new Date().toLocaleTimeString(), 'ShellComponent:', 'ngOnInit execute initializeShop'); //TODO remove
-
     this.isSpinnerVisible = true;
     let shopName = this.customerAccountName;
     const maxLength = 128; // Imposed by the API
@@ -45,9 +36,7 @@ export class ShellComponent implements OnInit, OnDestroy {
     }
     this.hvacSpecificationsFacade.initializeShop(shopName);
     this.hvacSpecificationsFacade.selectedShopId$.pipe(
-      tap(() => console.log(new Date().toLocaleTimeString(), 'ShellComponent:', 'Tap shop received:')), // TODO remove
       takeUntil(this.unsubscribe$)).subscribe((shopId) => {
-        console.log(new Date().toLocaleTimeString(), 'ShellComponent:', 'receiving notification on selectedShopId:', shopId); //TODO remove
         if (shopId) {
           this.isSpinnerVisible = false;
         } else {
@@ -55,8 +44,6 @@ export class ShellComponent implements OnInit, OnDestroy {
         }
       }
     );
-
-    console.log(new Date().toLocaleTimeString(), 'ShellComponent:', 'ngOnInit end'); //TODO remove
   }
 
   ngOnDestroy(): void {

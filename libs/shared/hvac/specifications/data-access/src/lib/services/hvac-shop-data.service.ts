@@ -25,14 +25,14 @@ export class HvacShopDataService {
   }
 
   getShops(): Observable<Shop[]> {
-    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getShops start'); //TODO remove
+    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getShops start');
 
     const availableShops : Shop[] = this.getMockShops();
 
     return of(availableShops).pipe(
       delay(1500),
       concatMap( item => {
-        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shops retrieved:', availableShops); //TODO remove
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shops retrieved:', availableShops);
         return of(item);
       })
     );
@@ -52,7 +52,7 @@ export class HvacShopDataService {
     return of(shopId).pipe(
       delay(1500),
       concatMap( item => {
-        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shop created with id: ', shopId); //TODO remove
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shop created with id: ', shopId);
         return of(item);
       })
     );

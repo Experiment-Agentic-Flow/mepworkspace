@@ -6,15 +6,11 @@ import { hvacSpecificationsQuery } from './hvac-specifications.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class HvacSpecificationsFacade {
-  constructor(private store: Store<HvacSpecificationsPartialState>) {
-    console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsFacade:', 'constructor'); //TODO remove
-  }
+  constructor(private store: Store<HvacSpecificationsPartialState>) {}
 
   selectedShopId$ = this.store.select(hvacSpecificationsQuery.getSelectedShopId);
 
   initializeShop(shopName: string) {
-    console.log(new Date().toLocaleTimeString(), 'HvacSpecificationsFacade:', 'initializeShop Before dispatch', shopName); //TODO remove
-
     this.store.dispatch(initializeShop({shopName}));
   }
 }
