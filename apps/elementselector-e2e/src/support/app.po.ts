@@ -203,7 +203,7 @@ export class AppPage {
 
   getProductLineInput() {
     return this.page
-      .locator('.tree-view', { has: this.page.locator('label', { hasText: 'Product line' }) })
+      .locator('#tree-view-form', { has: this.page.locator('label', { hasText: 'Product line' }) })
       .locator('input');
   }
 
@@ -217,7 +217,7 @@ export class AppPage {
   }
 
   async getNoOfProperties() {
-    const properties = await this.waitForLocator('.property-container');
+    const properties = await this.waitForLocator('#property-content');
     return await properties.count();
   }
 
@@ -303,6 +303,6 @@ export class AppPage {
 
   // placeholder text
   async getPlaceholderText(index:number) {
-    return (await this.waitForLocator('.properties-table .dx-empty-message')).nth(index);
+    return (await this.waitForLocator('#shell-properties-table .dx-empty-message')).nth(index);
   }
 }

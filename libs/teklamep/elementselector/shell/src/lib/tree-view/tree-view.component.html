@@ -27,11 +27,9 @@
     (onValueChanged)="onRemove($event)"
     (onKeyDown)="keyDownEvent($event)"
   ></dx-text-box>
-  <!--remove the id -->
   <dx-tree-view
-    id="tree-view-list"
+    id="tree-view-component"
     class="tree"
-    #treeView
     [items]="showLoadingScreenOnTreeView ?[]:manufacturers"
     [animationEnabled]="false"
     [searchValue]="searchValue"

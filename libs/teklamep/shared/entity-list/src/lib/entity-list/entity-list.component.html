@@ -9,10 +9,10 @@
     [numberOfOccurences]="availableElementsDisplayedNumber"
   >
   </hcworkspace-data-grid-loading-screen>
-<!--. change id camel case  -->
   <dx-data-grid
-    [className]="propertiesVerticalView ? 'vertical' : 'horizontal'"  
+    #gridContainer  
     id="grid-container"
+    [className]="propertiesVerticalView ? 'vertical' : 'horizontal'" 
     [dataSource]="isContentAvailable ? customStore : []"
     [showBorders]="false"
     rowTemplate="rowTemplateName"

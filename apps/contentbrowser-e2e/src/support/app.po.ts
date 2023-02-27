@@ -109,6 +109,7 @@ export class AppPage {
     return await this.waitForLocator('#container-selector-buttons #second-button');
   }
 
+  // replace with ids
   async getDetailsList() {
     return await this.waitForLocator('.grouped-properties .property-row-container');
   }
@@ -153,6 +154,7 @@ export class AppPage {
     return await this.waitForLocator('.error');
   }
 
+  //here 
   async getDetailListProperties() {
     return await this.waitForLocator('.grouped-properties .property-row-container');
   }

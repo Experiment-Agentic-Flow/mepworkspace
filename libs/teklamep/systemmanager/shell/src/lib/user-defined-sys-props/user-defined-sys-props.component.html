@@ -1,26 +1,26 @@
-<ng-container *transloco="let t">
+<ng-container id="user-defined-props-container" *transloco="let t">
   <p class="input-title">{{ titleText }}</p>
 
-  <form id="sm-user-defined-form" class="input-form" #userForm="ngForm">
-    <div id="sm-systemname-group" class="form-group" >
+  <form id="user-defined-form" class="input-form" #userForm="ngForm">
+    <div id="system-name-group" class="form-group" >
       <label class="input-label" for="system-name-input">{{ t('systemName') }}</label>
       <input
         #systemNameInput
+        id="system-name-input"
         class="input-textbox form-control"
         name="systemName"
         [ngModel]="systemName"
         [ngClass]="{ 'empty-input': !currentSystemName && !inputFieldsDisabled && inputsBorderEnabled }"
         type="text"
-        id="system-name-input"
         [disabled]="inputFieldsDisabled"
         (ngModelChange)="inputChanged($event, currentSystemCode)"
         [maxlength]="inputsMaxLength"
       />
     </div>
-    <div id="sm-systemcode-group" class="form-group">
-      <label class="input-label" for="system-code-input">{{ t('systemCode') }}</label>
+    <div id="systemcode-group" class="form-group">
+      <label id="system-code-label" class="input-label" for="system-code-input">{{ t('systemCode') }}</label>
       <input
-        id="sm-systmcode-input" 
+        id="system-code-input" 
         class="input-textbox form-control"
         name="systemCode"
         [ngModel]="systemCode"
@@ -33,16 +33,14 @@
     </div>
     <div *ngIf="buttonsRemoved" class="buttons-bar">
       <hcworkspace-button
-        id="sm-save-button"
+        id="save-button"
         [label]="t('save')"
         [isPrimary]="true"
-        class="save-button"
         [isDisabled]="!userForm.form.valid || !areValuesChanged"
         (click)="userDefinedSystemNameCode()"
       ></hcworkspace-button>
       <hcworkspace-button
-        id="sm-cancel-button"
-        class="cancel-button"
+        id="cancel-button"
         [label]="t('cancel')"
         [isPrimary]="false"
         [isDisabled]="!userForm.form.valid || !areValuesChanged"
