@@ -20,6 +20,7 @@
     [visible]="isPopupVisible$ | async"
     [mepSpinner]="isStyleSaving$ | async"
     mepSpinnerSize="large"
+    [wrapperAttr]="{ class: 'style-dialog' }"
   >
     <mep-new-style [style]="style"></mep-new-style>
   </dx-popup>
