@@ -33,11 +33,13 @@ export class LicenseService {
 
   checkoutLicense(license: License, isLicenseV4Enabled: boolean): Observable<TrimbleLicense> {
     const licenseUrl = (this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI) + '/license';
-    const licenseType = license.licenseType;
-
+  
     return this.httpClient.post<TrimbleLicense>(licenseUrl, license).pipe(
       map((licenseResponse) => {
-        const newLicense = this.mapLicenseToTrimbleLicense(licenseResponse, license.licenseType);
+        let newLicense = this.mapLicenseToTrimbleLicense(licenseResponse);
+        if (license?.licenseType && newLicense) {
+          newLicense.licenseType = license.licenseType;
+        }        
         return newLicense;
       })
     );
@@ -85,7 +87,7 @@ export class LicenseService {
     };
   }
 
-  mapLicenseToTrimbleLicense(license, licenseType): TrimbleLicense {
+  mapLicenseToTrimbleLicense(license): TrimbleLicense {
     return {
       id: license.id,
       productSku: license.sku ?? '',
@@ -94,7 +96,6 @@ export class LicenseService {
       uuid: license.Uuid,
       expires: license.mepLicenseExpiry,
       accountName: license.accountName,
-      licenseType: licenseType,
     };
   }
 
