@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
@@ -8,15 +9,16 @@ namespace hcui_e2e.Pages.FavoritesLists
 {
   public class FavoritesListsPage : BasePageModel
   {
-    public FavoritesListsPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    private Spinners _spinner;
+
+    public FavoritesListsPage(WebDriverManager webDriverManager, Spinners spinner) : base(webDriverManager)
     {
+      _spinner = spinner;
     }
 
     #region By locators
 
     private By _byAddItemsButton = By.Id("createFavoriteItem");
-    private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
-    private By _byBigOrangerSpinner = By.CssSelector("[style=\"max-height: 96px; max-width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
     private By _byClosePanel = By.Id("closePanel");
     private By _byContentLanguage = By.CssSelector("div[class^='ng-option']");
@@ -43,7 +45,6 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byNoItemsMessage = By.Id("noItemsMessage");
     private By _bySize = By.CssSelector("[data-test-field=\"size\"]");
     private By _bySource = By.CssSelector("[data-test-field=\"source\"]");
-    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byUniqueWarningMessage = By.CssSelector("[class=\"text-danger\"]");
 
     #endregion
@@ -64,13 +65,13 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void ClickFavoriteItemAt(int index) => ActionsHelper.DoubleClick(_byCatalogNumber, index: index);
     public void ClickFavoritesListsLink() 
     {
-      WaitForBigBlueSpinnerSpinnerToBeInvisible();
-      WaitForBigOrangerSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
       WaitHelper.WaitUntilElementExists(_byFavoritesLists);
       ActionsHelper.MoveToElement(_byFavoritesLists);
       NavigationHelper.ClickOnNavigationLink(_byFavoritesLists);
-      WaitForBigBlueSpinnerSpinnerToBeInvisible();
-      WaitForBigOrangerSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
       WaitHelper.WaitUntilUrlContains("favorites");
     }
     public void ClickFirstInFavoritesList() => ActionsHelper.Click(_byCatalogNumber, index: 0);
@@ -116,15 +117,12 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void WaitForClosePanelToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byClosePanel);    
     public void WaitForContentSourcesToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byContentSources);
     public void WaitForEditedTitleNameToBeVisible(string title) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[title=\"" + title + "\"]"));
-    public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);    
-    public void WaitForBigOrangerSpinnerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner);   
     public void WaitForFavoritesListsToBeDisplayed() => WaitHelper.WaitUntilElementIsClickable(_byFavoritesLists);        
     public void WaitForFavoritesListsToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFavoritesLists);    
     public void WaitForFavoritesNameInputToBeVisible() => WaitHelper.WaitUntilElementIsVisible((_byFavouriteNameInput));    
     public void WaitForHeaderNameToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byHeaderName);       
     public void WaitForMyContentToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byMenuMyContent);
     public void WaitForNameToExist() => WaitHelper.WaitUntilElementExists(_byName);    
-    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
     public void WaitForTitleNameToBeVisible(string title)=>WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[title=\"" + title + "\"]"));
     public void WaitCatalogNumberExists() => WaitHelper.WaitUntilElementExists(_byCatalogNumber);    
     public void WaitUntilNoItemsMessageIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoItemsMessage);

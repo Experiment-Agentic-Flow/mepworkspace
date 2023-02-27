@@ -22,7 +22,6 @@ namespace hcui_e2e.Pages.Estimates
     private By _byFilterEstimatesTextbox = By.CssSelector(".dx-texteditor-input");
     private By _byNoEstimatesTextDisplayed = By.Id("noItemsMessage");
     private By _byPopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
-    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byYesDeleteButton = By.Id("modalSubmit");
 
     #endregion
@@ -58,8 +57,6 @@ namespace hcui_e2e.Pages.Estimates
     public void IsEstimatesPageVisible() => WaitHelper.WaitUntilElementIsClickable(_byCreateEstimateButton);    
 
     public bool IsNoEstimatesTextDisplayed()=> ActionsHelper.IsElementDisplayed(_byNoEstimatesTextDisplayed);
-
-    public void WaitForSmallBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
 
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);    
     

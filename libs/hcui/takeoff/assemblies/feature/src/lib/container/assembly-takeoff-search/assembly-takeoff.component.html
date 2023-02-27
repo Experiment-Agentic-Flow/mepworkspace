@@ -1,0 +1,8 @@
+<div class="px-0" id="assemblySearchAndTakeoffContainer" [style.height]="panelHeight">
+  <mep-content-search
+    id="assemblyTakeoffSearch"
+    data-test="assembly-search"
+    [options]="contentSearchOptions"
+    (searchReady)="onContentSearchReady($event)"
+  ></mep-content-search>
+</div>
