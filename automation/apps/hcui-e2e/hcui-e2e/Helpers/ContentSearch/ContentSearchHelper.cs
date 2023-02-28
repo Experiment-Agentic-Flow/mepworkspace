@@ -1,26 +1,21 @@
 using hcui_e2e.Pages.ContentSearch;
-using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Helpers.Content
 {
   public class ContentSearchHelper
   {
-    private WebDriverManager _webDriverManager;
-    private WaitHelper _waitHelper;
     private ContentSearchPage _contentSearchPage;
-    private ScenarioContext _scenarioContext;
+    private WaitHelper _waitHelper;
 
-    public ContentSearchHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, ScenarioContext scenarioContext)
+
+    public ContentSearchHelper(ContentSearchPage contentSearchPage, WaitHelper waitHelper)
     {
-      _webDriverManager = webDriverManager;
+      _contentSearchPage = contentSearchPage;
       _waitHelper = waitHelper;
-      _contentSearchPage = new ContentSearchPage(_webDriverManager);
-      _scenarioContext = scenarioContext;
     }
 
     public void SearchForContent(string contentSource, string catalogNumber)
@@ -93,7 +88,7 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.ClickColumnPicker();
       _contentSearchPage.ClickColumnPicker();
       _contentSearchPage.WaitForSpinnerIconToBeInvisible();
-    }   
+    }
 
     public void CancelTakeoffContent(string quantity, bool takeoffAssembly = false)
     {

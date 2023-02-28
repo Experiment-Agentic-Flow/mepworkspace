@@ -22,7 +22,6 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row=\"0\"]");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
-    private By _byMeasureTypeSelect = By.Id("measureTypeSelect");
     private By _byPriceField = By.CssSelector("[data-test-field=\"price\"]");
     private By _byQuantityTextbox = By.CssSelector("#quantityInput > div > div.dx-texteditor-input-container > input");
     private By _bySearchButton = By.Id("btnSearch");
@@ -42,7 +41,6 @@ namespace hcui_e2e.Pages.ContentSearch
     public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_byContentSources);
     public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
-    public void ClickMeasureTypeSelect() => ActionsHelper.Click(_byMeasureTypeSelect);
     public void ClickSearchButton() => ActionsHelper.Click(_bySearchButton);
     public void ClickTakeoffButton()
     {
