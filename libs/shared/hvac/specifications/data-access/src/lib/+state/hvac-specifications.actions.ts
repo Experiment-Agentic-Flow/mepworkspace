@@ -1,20 +1,26 @@
-import { createAction, props, union } from '@ngrx/store';
-import { Metal, Shop } from '@hcworkspace/shared/hvac/specifications/model'; //TODO -remove when not used
+import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
+import { createAction, props } from '@ngrx/store';
 
-export const shopsError = createAction('[HvacSpecifications] Shops Error', (payload: { message: string; error: any }) => ({ payload }));
-export const shopSelectedSuccess = createAction('[HvacSpecifications] Accepted Terms Success', (selectedShopId: string, shops: Shop[]) => ({ selectedShopId, shops }));
-export const initializeShops = createAction('[HvacSpecifications] Initialize Shops', (companyName: string) => ({ companyName }));
-export const loadMetals = createAction('[HvacSpecifications] Load Metals', props<{ shopId: string }>())
-export const loadMetalsSuccess = createAction('[HvacSpecifications] Load Metals Success', props<{ metals: Metal[] }>())
-export const loadMetalsFailure = createAction('[HvacSpecifications] Load Metals Failure')
-
-const hvacSpecificationsActions = union({
-  shopsError,
-  shopSelectedSuccess,
-  initializeShops,
-  loadMetals,
-  loadMetalsSuccess,
-  loadMetalsFailure,
-});
-
-export type HvacSpecificationsActionsUnion = typeof hvacSpecificationsActions;
+export const initializeShop = createAction(
+  '[HvacSpecifications] Initialize Shop',
+  props<{ shopName: string }>()
+);
+export const createShop = createAction(
+  '[HvacSpecifications] Create Shop',
+  props<{ shopName: string }>()
+);
+export const shopSelectedSuccess = createAction(
+  '[HvacSpecifications] Shop Selected Success',
+  props<{ selectedShopId: string }>()
+);
+export const loadMetals = createAction(
+  '[HvacSpecifications] Load Metals',
+  props<{ shopId: string }>()
+);
+export const loadMetalsSuccess = createAction(
+  '[HvacSpecifications] Load Metals Success',
+  props<{ metals: Metal[] }>()
+);
+export const loadMetalsFailure = createAction(
+  '[HvacSpecifications] Load Metals Failure'
+);
