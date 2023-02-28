@@ -14,16 +14,16 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
 import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
-import { DrawingViewerStore } from './store/drawing-viewer.component.store';
+import { DrawingViewToolbarComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 
 @Component({
   selector: 'mep-drawing-viewer',
-  templateUrl: './drawing-viewer.component.html',
-  styleUrls: ['./drawing-viewer.component.scss'],
+  templateUrl: './detached-graphical-takeoff.component.html',
+  styleUrls: ['./detached-graphical-takeoff.component.scss'],
 })
-export class DrawingViewerComponent implements OnInit, OnDestroy {
+export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
@@ -59,7 +59,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private annotationSerializer: AnnotationSerializer,
     private canvasCallbackHandler: CanvasCallbackHandler,
-    private drawingViewerStore: DrawingViewerStore,
+    private drawingViewerStore: DetachedGraphicalTakeoffStore,
     private multiWindowService: MultiWindowService,
     private annotationsFacade: AnnotationsFacade,
     private stateService: StateService,
