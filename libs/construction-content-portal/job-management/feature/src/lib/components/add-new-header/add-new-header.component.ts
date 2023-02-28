@@ -1,8 +1,9 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { ImportedFileHeader, MappedToModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigurationModel, MappedToModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+
 import mappedToMock from '../../assets/json/mappedToHeaders.json';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
 import mockData from './../../assets/json/jobConfigurationMock1.json';
@@ -15,7 +16,7 @@ export class AddNewHeaderComponent implements OnInit, OnDestroy {
   public columns = [{ id: 1, name: null, separator: null }];
   public selectedMappedTo: string;
   public mappedTo: MappedToModel[];
-  public importedFileHeaders: ImportedFileHeader[];
+  public importedFileHeaders: JobConfigurationModel[];
   public seperators = ['Comma(,)', 'Pipe(|)', 'Space', 'Dash(-)', 'Semi-colon(;)'];
   private unsubscribe = new Subject<void>();
   readonly translationBaseSelector = 'jobManagement.jobConfiguration';
