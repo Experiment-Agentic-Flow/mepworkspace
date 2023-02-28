@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Route } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { SupplyComponent, ElectricaldomainSupplyUiModule } from '@hcworkspace/electricaldomain/supply/ui';
+import { SupplyComponent } from './components/supply/supply.component';
 
 export const supplyRoutes: Route[] = [
   {
@@ -17,8 +17,13 @@ export const supplyRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,  
-    RouterModule.forChild(supplyRoutes),
-    ElectricaldomainSupplyUiModule,
+    RouterModule.forChild(supplyRoutes),    
   ],
+  declarations: [
+    SupplyComponent
+  ],
+  exports: [
+    SupplyComponent
+  ]
 })
 export class ElectricaldomainSupplyFeatureModule {}
