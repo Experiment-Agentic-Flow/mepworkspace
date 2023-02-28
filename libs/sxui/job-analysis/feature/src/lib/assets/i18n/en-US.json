@@ -18,6 +18,8 @@
         "noData": "No data",
         "jobs" :"Jobs",
         "export": "Export",
-        "import": "Import"
+        "import": "Import",
+        "jobAnalysis": "Job Analysis",
+        "apply":"Apply"
     }
 }
