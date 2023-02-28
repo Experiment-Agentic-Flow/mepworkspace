@@ -1,8 +1,17 @@
 <div class="navigation-bar" *transloco="let t; read: 'settings'">
   <div *ngFor="let section of sections">
-    <p class="nav-submenu">{{ t(section.name) }}</p>
+    <p #sectionName class="nav-submenu text-truncate">{{ t(section.name) }}</p>
+    <dx-tooltip [target]="sectionName" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <div *dxTemplate="let data of 'content'">
+        <p>{{ t(section.name) }}</p>
+      </div>
+    </dx-tooltip>
+
     <ul class="nav-list">
-      <li *ngFor="let link of section.links" [ngClass]="link.name === selectedLink ? 'navigation-link-selected' : 'navigation-link'">
+      <li
+        *ngFor="let link of section.links"
+        [ngClass]="link.name === selectedLink ? 'navigation-link-selected' : 'navigation-link'"
+      >
         <a (click)="selectLink(link.name)" id="{{ link.name }}">
           {{ t(link.name) }}
         </a>
