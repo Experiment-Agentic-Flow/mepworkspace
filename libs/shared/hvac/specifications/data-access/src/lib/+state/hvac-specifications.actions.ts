@@ -13,6 +13,10 @@ export const shopSelectedSuccess = createAction(
   '[HvacSpecifications] Shop Selected Success',
   props<{ selectedShopId: string }>()
 );
+export const shopSelectedFailure = createAction(
+  '[HvacSpecifications] Shops Selected Failure',
+  props<{ message: string; error: any }>()
+);
 export const loadMetals = createAction(
   '[HvacSpecifications] Load Metals',
   props<{ shopId: string }>()

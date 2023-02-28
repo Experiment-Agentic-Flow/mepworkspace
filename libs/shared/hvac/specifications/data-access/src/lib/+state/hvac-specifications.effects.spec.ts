@@ -2,7 +2,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { of } from 'rxjs';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
-import { initializeShop, createShop, shopSelectedSuccess, loadMetals, loadMetalsSuccess, loadMetalsFailure } from './hvac-specifications.actions';
+import { initializeShop, createShop, shopSelectedSuccess, shopSelectedFailure, loadMetals, loadMetalsSuccess, loadMetalsFailure } from './hvac-specifications.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HvacSpecificationsEffects } from './hvac-specifications.effects';
 import { Metal, Shop } from '@hcworkspace/shared/hvac/specifications/model';
@@ -100,15 +100,17 @@ describe('HvacSpecificationsEffects', () => {
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(cold('#', {}, 'error!'));
 
+      const expectedError = { message: 'Failed to retrieve list of shops.', error: 'error!' }
+
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
       expect(hvacSpecificationsEffects.initializeShop$).toBeObservable(
         hot('(a)', {
-          a: null,
+          a: shopSelectedFailure(expectedError),
         }));
 
       expect(serviceSpy).toHaveBeenCalled();
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-      expect(toastSpy).toHaveBeenCalledWith('Failed to retrieve list of shops.');
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
     });
   });
 
@@ -139,15 +141,17 @@ describe('HvacSpecificationsEffects', () => {
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(cold('#', {}, 'error!'));
 
+      const expectedError = { message: 'Failed to create shop.', error: 'error!' }
+
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
       expect(hvacSpecificationsEffects.createShop$).toBeObservable(
         hot('(a)', {
-          a: null,
+          a: shopSelectedFailure(expectedError),
         }));
 
       expect(serviceSpy).toHaveBeenCalled();
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-      expect(toastSpy).toHaveBeenCalledWith('Failed to create shop.');
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
     });
   });
 
