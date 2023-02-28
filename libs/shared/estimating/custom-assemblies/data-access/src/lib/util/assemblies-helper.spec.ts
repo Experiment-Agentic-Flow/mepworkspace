@@ -74,4 +74,67 @@ describe('Service: AssembliesHelper', () => {
       expect(result).toEqual(testCase.expected);
     })
   );
+
+  [
+    {
+      expected: true,
+      regionsIndustries: [
+        { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+        { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+        { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+      ],
+      region: Discriminator.US,
+      estimateIndustry: DiscriminatorIndustry.Electrical,
+    },
+    {
+      expected: false,
+      regionsIndustries: [
+        { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+        { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+        { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+      ],
+      region: Discriminator.US,
+      estimateIndustry: DiscriminatorIndustry.Mechanical,
+    },
+    {
+      expected: true,
+      regionsIndustries: [
+        { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+        { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+        { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+      ],
+      region: Discriminator.CA,
+      estimateIndustry: DiscriminatorIndustry.Electrical,
+    },
+    {
+      expected: true,
+      regionsIndustries: [
+        { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+        { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+        { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+      ],
+      region: Discriminator.UK,
+      estimateIndustry: DiscriminatorIndustry.Mechanical,
+    },
+    {
+      expected: true,
+      regionsIndustries: [
+        { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+        { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+        { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+      ],
+      region: Discriminator.UK,
+      estimateIndustry: DiscriminatorIndustry.Mechanical,
+    },
+  ].forEach((testCase) =>
+    it(`should return ${testCase.expected} based on region ${testCase.region}, estimate industry ${testCase.estimateIndustry} and ${testCase.regionsIndustries}`, () => {
+      const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+      const result = assembliesHelper.checkRegionWithEstimate(
+        testCase.regionsIndustries,
+        testCase.region,
+        testCase.estimateIndustry
+      );
+      expect(result).toEqual(testCase.expected);
+    })
+  );
 });
