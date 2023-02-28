@@ -35,14 +35,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
 
   constructor(private takeoffMeasureFacade: TakeoffMeasureFacade, private formBuilder: FormBuilder) {
     this.measureTypes = Object.entries(ItemMeasureType).map(([key, value]) => ({ displayName: key, value }));
-
-    takeoffMeasureFacade.updateTakeoffCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
-      this.countInput.value = count.quantity;
-    });
-
-    takeoffMeasureFacade.updateTakeoffLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
-      this.lengthInput.value = length.quantity;
-    });
   }
 
   private validateCount(control: FormControl) {
@@ -68,6 +60,14 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     this.takeoffForm.addControl(this.formControlName, this.measureForm, { emitEvent: false });
 
     this.focusQuantityInput();
+
+    this.takeoffMeasureFacade.updateTakeoffCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
+      this.countInput.value = count.quantity;
+    });
+
+    this.takeoffMeasureFacade.updateTakeoffLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
+      this.lengthInput.value = length.quantity;
+    });
   }
 
   ngOnDestroy(): void {

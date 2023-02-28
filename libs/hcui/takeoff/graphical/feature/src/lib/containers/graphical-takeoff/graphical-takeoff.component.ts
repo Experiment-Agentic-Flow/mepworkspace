@@ -222,8 +222,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     // Success emission from state
     this.graphicalTakeoffFacade.saveAnnotationsSuccess$
       .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((success) => !!success) // Only listen to when emits true
+        filter((success) => !!success), // Only listen to when emits true
+        takeUntil(this.unsubscribe$)
       )
       .subscribe((_) => {
         this.stateService.cancelCurrentTakeoff();
@@ -244,7 +244,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private cancelRunOnTakeoffCancelled() {
-    this.sharedTakeoffFacade.takeoffCancelled$.subscribe(() => {
+    this.sharedTakeoffFacade.takeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.openBottomPanel();
       this.isInvokingAnnotationCommand = true;
       this.stateService.cancelCurrentTakeoff();
@@ -253,7 +253,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private resetRunOnTakeoffMeasureChanged() {
     this.sharedTakeoffFacade.measureTypeChanged$
-      .pipe(withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$))
+      .pipe(withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
       .subscribe(([action, takeoff]) => {
         this.isInvokingAnnotationCommand = true;
         this.stateService.resetCurrentTakeoff();
@@ -266,7 +266,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private resetRunOnTakeoffQuantityCleared() {
     // Reset the current run when takeoff quantity is cleared
     this.sharedTakeoffFacade.takeoffQuantityCleared$
-      .pipe(withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$))
+      .pipe(withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
       .subscribe(([_, takeoff]) => {
         this.isInvokingAnnotationCommand = true;
         this.stateService.resetCurrentTakeoff();
@@ -281,7 +281,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.currentAnnotationQuantities$
       .pipe(
         filter((quantity: any) => !!quantity && (quantity.countedCount || quantity.countedLength) > 0),
-        withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$)
+        withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$),
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(([quantity, takeoff]) => {
         if (takeoff) {
@@ -520,7 +521,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.currentAnnotationQuantities$
         .pipe(
           takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
-          filter((quantity) => quantity != null)
+          filter((quantity) => quantity != null),
+          takeUntil(this.unsubscribe$)
         )
         .subscribe((quantity) => {
           if (quantity.countedLength > 0 || quantity.countedCount > 0) {
@@ -572,7 +574,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isQuantityReadOnly = state;
   }
 
-  private openBottomPanel() {
+  openBottomPanel() {
     this.isBottomPanelOpen = true;
     this.expandBottomPanel();
 
@@ -680,6 +682,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     this.unsubscribe$.next();
+
     /*
         -- When you on mid of canvas changes and refresh page
         -- Current canvas change persist in the state because rehydrate
