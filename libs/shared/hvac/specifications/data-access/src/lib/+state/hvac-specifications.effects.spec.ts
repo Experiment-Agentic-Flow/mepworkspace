@@ -175,30 +175,28 @@ describe('HvacSpecificationsEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    // toast service is breaking the test and has wasted many hours of my life.
-    // needs to be investigated.
-    it('should call toastService.error and return loadMetalsFailure when it fails', () => {
-      // Arrange
-      const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
+    it('should redirect to /apiError when an error occurs on getAllMetals', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: loadMetals({shopId : 'shopId'}) });
+
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const shopId = 'shopId';
-      // const toastServiceStub = TestBed.inject(ToastService);
-      // const toastSpy = spyOn(toastServiceStub, 'error');
-      spyOn(hvacShopDataService, 'getAllMetals').and.returnValue(cold('#', {}, 'error'));
+      const serviceSpy = spyOn(hvacShopDataService, 'getAllMetals').and.returnValue(cold('#', {}, 'error!'));
 
-      // Act
-      actions$ = hot('a', { a: loadMetals({shopId}) });
+      const expectedError = { message: 'Failed to load metals.', error: 'error!' }
 
-      // Assert
+      const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
       expect(hvacSpecificationsEffects.loadMetals$).toBeObservable(
-        hot('a', {
-          // a: null
+        hot('(a)', {
           a: loadMetalsFailure(),
-        })
-      );
+        }));
 
-      // expect(toastSpy).toHaveBeenCalled();
-      // expect(toastSpy).toHaveBeenCalledWith('error');
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
     });
   });
 });

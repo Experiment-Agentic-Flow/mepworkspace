@@ -38,7 +38,7 @@ export class HvacSpecificationsEffects {
   createShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(createShop),
-      switchMap(action => 
+      switchMap(action =>
         this.hvacShopDataService.createShop({name : action.shopName}).pipe(
           map(createShopResult => {
             return shopSelectedSuccess({selectedShopId : createShopResult});
@@ -58,9 +58,7 @@ export class HvacSpecificationsEffects {
             return loadMetalsSuccess({ metals });
           }),
           catchError((error) => {
-            // this is breaking and I have no idea why.
-            // it would be irresponsible to waste more time on it by myself.
-            // this.toastService.error(error.payload.message);
+            this.showApiError({message: 'Failed to load metals.', error});
             return of(loadMetalsFailure());
           })
         );
