@@ -14,6 +14,19 @@
     [enabled]="!isLoadPanelDisabled"
   ></dxo-load-panel>
 
+  <mep-common-header-cell-templates
+    [currencySymbol]="gridOptions.currencySymbol"
+    [selectAll]="gridOptions?.selection?.selectAll"
+    [menuItems]="gridOptions?.selection?.contextMenuItems"
+    (menuItemClick)="gridOptions.selection.menuItemClick($event)"
+    (selectionValueChanged)="gridOptions.selection.selectionValueChanged($event)"
+  ></mep-common-header-cell-templates>
+
+  <mep-common-cell-templates
+    [extensionMethods]="gridOptions.extensionMethods"
+    [isGroupingApplied]="isGroupingApplied"
+  ></mep-common-cell-templates>
+
   <!-- Transform mepTemplates specified declaritively into dxTemplates -->
   <ng-container *ngFor="let template of mepTemplateDirectives">
     <div *dxTemplate="let data of template.templateName" data-test="test">
@@ -24,212 +37,7 @@
   <!-- Inject dxTemplates that have been specified as part of the grid column options by providing a viewContainerRef -->
   <ng-template mepContentHost></ng-template>
 
-  <!--
-    BELOW ARE THE DXTOOLBAR TEMPLATES USED BY THE MEP-GRID TO PROVIDE FORMATTING FOR COMMON ACTION DATA TYPES i.e DELETE, EDIT, CREATE.
-    IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
-  -->
-  <!--
-    These templates were moved because when we updated DevExtreme to version 22.2.4,
-    both the templates and the styles were not recognized because they were in a
-    different file and they were not direct decendants to dx-data-grid
-  -->
-  <!-- Toolbar templates -->
-  <div *dxTemplate="let action of 'deleteAction'" id="deleteContainer" #deleteContainer>
-    <button *ngIf="!(action.hideItem$ | async)" id="{{ action.id ? action.id : 'deleteButton' }}" type="button"
-      [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-      class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon icon-small"
-      (click)="onItemClicked('delete', action)"></button>
-    <ng-container *ngTemplateOutlet="tooltipContent; context: { action: action, target: deleteContainer }"></ng-container>
-  </div>
-
-  <div *dxTemplate="let action of 'editAction'" id="editContainer" #editContainer>
-    <button *ngIf="!(action.hideItem$ | async)" id="editButton" type="button"
-      [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-      class="t-input-icon t-input-icon-new ticons ticons-edit action-icon"
-      (click)="onItemClicked('edit', action)"></button>
-    <ng-container *ngTemplateOutlet="tooltipContent; context: { action: action, target: editContainer }"></ng-container>
-  </div>
-
-  <div *dxTemplate="let action of 'addAction'" id="addContainer" #addContainer>
-    <button *ngIf="!(action.hideItem$ | async)" id="addButton" type="button"
-      [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-      class="t-input-icon ticons ticons-add action-icon icon-large" (click)="onItemClicked('add', action)"></button>
-    <ng-container *ngTemplateOutlet="tooltipContent; context: { action: action, target: addContainer }"></ng-container>
-  </div>
-
-  <div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
-    <button *ngIf="!(action.hideItem$ | async)" id="{{ action.id ? action.id : 'createButton' }}"
-      [disabled]="action.disableItem$ | async" class="btn btn-primary action-button" type="button" data-dismiss="selected"
-      lang="{{ browserLang }}" (click)="onItemClicked('create', action)">
-      {{ action.text }}
-    </button>
-    <ng-container *ngTemplateOutlet="tooltipContent; context: { action: action, target: createContainer }"></ng-container>
-  </div>
-
-  <div *dxTemplate="let action of 'selectAction'" id="selectContainer" #selectContainer>
-    <button *ngIf="!(action.hideItem$ | async)" id="{{ action.id ? action.id : 'selectButton' }}"
-      [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }" class="btn button-outline-secondary action-button"
-      type="button" data-dismiss="selected" lang="{{ browserLang }}" (click)="onItemClicked('select', action)">
-      {{ action.text }}
-    </button>
-    <ng-container *ngTemplateOutlet="tooltipContent; context: { action: action, target: selectContainer }"></ng-container>
-  </div>
-
-  <div *dxTemplate="let action of 'secondaryButtonAction'" id="secondaryButtonContainer">
-    <button *ngIf="!(action.hideItem$ | async)" id="{{ action.id }}" class="btn btn-secondary action-button" type="button"
-      data-dismiss="selected" lang="{{ browserLang }}" (click)="onItemClicked(action.id, action)">
-      {{ action.text }}
-    </button>
-  </div>
-
-  <div *dxTemplate="let action of 'customAction'" id="{{ action.id + 'Container' }}" #customButtonActionContainer
-    data-test="customAction">
-    <button #customButtonActionElement *ngIf="!(action.hideItem$ | async)" id="{{ action.id }}"
-      class="{{ action.templateCssClass }}" [ngClass]="{
-            'btn-disabled': (action.disableItem$ | async),
-            'btn image-button': action.imageSrc || action.iconOnly,
-            active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick
-          }" type="button" [disabled]="action.disableItem$ | async"
-      (click)="onItemClicked('custom', action, customButtonActionElement)">
-      <ng-container *ngTemplateOutlet="action.imageSrc ? btnImageContent : btnTextContent"></ng-container>
-      <ng-container
-        *ngTemplateOutlet="tooltipContent; context: { action: action, target: customButtonActionContainer }"></ng-container>
-    </button>
-
-    <ng-template #btnTextContent>
-      {{ action.text }}
-    </ng-template>
-    <ng-template #btnImageContent>
-      <img src="{{ action.imageSrc }}" />
-    </ng-template>
-
-    <dx-popup id="actionPopup_{{ action.id }}" *ngIf="action.showPopupOnClick && activeItemId === action.id"
-      [wrapperAttr]="{ id: 'mep-toolbar-popup' }" class="toolbar-popup" [width]="'auto'" [height]="'auto'"
-      [showTitle]="false" [dragEnabled]="false" [shading]="false" [showCloseButton]="false" [hideOnOutsideClick]="true"
-      [visible]="activeActionPopupTarget && action?.popupTemplateRef" (onHidden)="onActionPopupHidden($event)"
-      (onShowing)="onActionPopupShowing($event)">
-      <dxo-position my="top left" at="left bottom" [of]="activeActionPopupTarget"></dxo-position>
-
-      <div *dxTemplate="let data of 'content'">
-        <ng-container [ngTemplateOutlet]="action.popupTemplateRef"></ng-container>
-      </div>
-    </dx-popup>
-  </div>
-
-  <div *dxTemplate="let action of 'customHtmlAction'">
-    <div *ngIf="!(action.hideItem$ | async)" id="{{ action.id }}" data-test="customHtmlAction">
-      <ng-container [ngTemplateOutlet]="action.htmlTemplateRef"></ng-container>
-    </div>
-  </div>
-
-  <div *dxTemplate="let action of 'dropDownButtonAction'" id="dropDownButtonContainer">
-    <button *ngIf="!(action.hideItem$ | async)" [disabled]="action.disableItem$ | async"
-      class="btn btn-primary dropdown-button" id="{{ action.id }}" type="button" data-toggle="dropdown"
-      data-dismiss="selected" lang="{{ browserLang }}">
-      {{ action.text }}
-      <i class="menu-toggle-arrow center ticons ticons-arrow_drop_down"></i>
-    </button>
-
-    <div id="DropDownMenu" class="dropdown-menu" lang="{{ browserLang }}">
-      <a *ngFor="let item of action.items" id="{{ item.id }}" class="dropdown-item"
-        (click)="onItemClicked(item.text, item)">{{ item.text }}</a>
-    </div>
-  </div>
-
-  <div *dxTemplate="let action of 'linkAction'">
-    <div class="linkContainer" *ngIf="!(action.hideItem$ | async)">
-      <a class="link" id="{{ action.id }}" routerLink="{{ action.url }}"> {{ action.text }}</a>
-    </div>
-  </div>
-
-  <!-- HON-12952: Update all actions to use template -->
-  <ng-template #tooltipContent let-tooltipTarget="target" let-action="action">
-    <dx-tooltip id="tooltip_{{ action.id }}" *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-      [target]="tooltipTarget" showEvent="dxhoverstart" hideEvent="dxhoverend" (onShowing)="onShowing($event)">
-      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
-      <div *dxTemplate="let data of 'content'">
-        <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
-      </div>
-    </dx-tooltip>
-  </ng-template>
-
-  <!--
-    BELOW ARE THE DX HEADER CELL TEMPLATES USED BY THE MEP-GRID TO PROVIDE FORMATTING FOR COMMON CELL HEADERS i.e TEXT, CURRENCY.
-    IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
-  -->
-  <!--
-    These templates were moved because when we updated DevExtreme to version 22.2.4,
-    both the templates and the styles were not recognized because they were in a
-    different file and they were not direct decendants to dx-data-grid
-  -->
-  <!-- Common header cell templates -->
-  <div *dxTemplate="let cell of 'defaultHeaderCell'" id="defaultHeaderCellTemplate" #defaultHeaderCellTemplate class="grid-column-header"
-    [attr.data-test-header]="cell.column.dataField" [style.textAlign]="cell.column.alignment">
-    {{ cell.column.caption }}
-  </div>
-
-  <div *dxTemplate="let cell of 'currencyHeaderCell'" id="currencyHeaderCellTemplate" #currencyHeaderCellTemplate class="grid-column-header"
-    [attr.data-test-header]="cell.column.dataField" [style.textAlign]="cell.column.alignment">
-    {{ cell.column.caption }} ({{ gridOptions.currencySymbol }})
-  </div>
-
-  <div *dxTemplate="let cell of 'multiSelection'" id="multiSelectionHeaderCellTemplate" #multiSelectionHeaderCellTemplate class="grid-column-header custom-selection-header"
-    [attr.data-test-header]="cell.column.dataField">
-    <dx-check-box [(value)]="selectAll"
-      (onValueChanged)="gridOptions.selection.selectionValueChanged($event)"></dx-check-box>
-    <i #spindownIcon class="dx-icon-spindown"></i>
-    <dx-context-menu [dataSource]="contextMenuItems" width="auto" [target]="spindownIcon" showEvent="click"
-      (onItemClick)="gridOptions.selection.menuItemClick($event)">
-    </dx-context-menu>
-  </div>
-
-  <!-- Grouping -->
-  <div *dxTemplate="let cell of 'groupedHeaderCell'" id="groupedHeaderCellTemplate" #groupedHeaderCellTemplate [attr.data-test-group-header]="cell.column.dataField"
-    [attr.data-test-group-value]="cell.key">
-    &nbsp; {{ cell.text }}
-  </div>
-
-  <!--
-    BELOW ARE THE DX CELL TEMPLATES USED BY THE MEP-GRID TO PROVIDE FORMATTING FOR COMMON CELL DATA TYPES i.e TEXT, CURRENCY, LOOKUPS.
-    IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
-  -->
-  <!--
-    These templates were moved because when we updated DevExtreme to version 22.2.4,
-    both the templates and the styles were not recognized because they were in a
-    different file and they were not direct decendants to dx-data-grid
-  -->
-  <!-- Common cell templates -->
-  <div *dxTemplate="let cell of 'defaultCell'" id="defaultCellTemplate" #defaultCellTemplate [attr.data-test-row]="cell.rowIndex"
-    [attr.data-test-field]="cell.column.dataField" class="text-truncate" [title]="cell.text" [ngClass]="{
-      'cell-value-manually-changed': isCellManuallyChanged(cell)
-    }">
-    {{ cell.text }}
-  </div>
-
-  <div *dxTemplate="let cell of 'precisionOneCell'" id="precisionOneCellTemplate" #precisionOneCellTemplate [attr.data-test-row]="cell.rowIndex"
-    [attr.data-test-field]="cell.column.dataField"
-    [title]="cell.text | translocoDecimal: { minimumFractionDigits: 1, maximumFractionDigits: 1 }" [ngClass]="{
-      'cell-value-manually-changed': isCellManuallyChanged(cell)
-    }">
-    {{ cell.text | translocoDecimal: { minimumFractionDigits: 1, maximumFractionDigits: 1 } }}
-  </div>
-
-  <!-- Currency -->
-  <div *dxTemplate="let cell of 'precisionTwoCell'" id="precisionTwoCellTemplate" #precisionTwoCellTemplate [attr.data-test-row]="cell.rowIndex"
-    [attr.data-test-field]="cell.column.dataField"
-    [title]="cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }" [ngClass]="{
-      'cell-value-manually-changed': isCellManuallyChanged(cell)
-    }">
-    {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
-  </div>
-
-  <div *dxTemplate="let cell of 'precisionThreeCell'" id="precisionThreeCellTemplate" #precisionThreeCellTemplate [attr.data-test-row]="cell.rowIndex"
-    [attr.data-test-field]="cell.column.dataField"
-    [title]="cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }" [ngClass]="{
-      'cell-value-manually-changed': isCellManuallyChanged(cell)
-    }">
-    {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
-  </div>
+  <mep-toolbar-templates (toolbarItemClicked)="onToolbarItemClicked($event)"></mep-toolbar-templates>
 </dx-data-grid>
 
 <mep-infographic

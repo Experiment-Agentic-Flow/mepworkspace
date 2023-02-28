@@ -1,4 +1,6 @@
 import { Type } from '@angular/core';
+import { MEPCellTemplate } from '../templates/common/common-cell-templates.component';
+import { MEPHeaderCellTemplate } from '../templates/common/common-header-cell-templates.component';
 import { Column } from 'devextreme/ui/data_grid';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -9,14 +11,14 @@ export interface MEPColumnOptions extends Omit<Column, 'cellTemplate' | 'headerC
    * For custom templates use the customCellTemplate property or declare a template
    * inline using the *mepTemplate directive.
    **/
-  cellTemplate?;
+  cellTemplate?: MEPCellTemplate;
   /**
    * Specify a known MEPHeaderCellTemplate type.
    *
    * For custom templates use the customHeaderCellTemplate property or declare a template
    * inline using the *mepTemplate directive.
    **/
-  headerCellTemplate?;
+  headerCellTemplate?: MEPHeaderCellTemplate;
   customCellTemplate?: { templateName: string; component: Type<any> };
   customGroupCellTemplate?: { templateName: string; component: Type<any> };
   customEditCellTemplate?: { templateName: string; component: Type<any> };
