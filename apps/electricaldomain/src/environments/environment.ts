@@ -4,6 +4,7 @@
 
 export const environment = {
   production: false,
+  supplyLogic_URI: 'http://localhost:123456',
 };
 
 /*
