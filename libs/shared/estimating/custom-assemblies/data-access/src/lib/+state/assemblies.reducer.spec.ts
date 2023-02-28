@@ -5,7 +5,6 @@ import {
   FolderStatusMode,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
 
@@ -17,6 +16,7 @@ describe('Assemblies Reducer', () => {
       folders: [],
       assemblyItems: [],
       selectedFolder: {} as AssemblyFolder,
+      selectedRootFolderId: undefined,
       selectedAssembly: {} as Assembly,
       error: {},
       saveFolderStatus: FolderStatusMode.None,
@@ -546,12 +546,56 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('saveAssemblySuccess', () => {
-    it('should set selectAssembly', () => {
+    it('should set selectAssembly and update assemblies list on update action', () => {
       const expectedItem = { id: '1', path: 'path' } as Assembly;
+      const assemblies = [
+        { id: '1', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '2', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      initialState.assemblies = assemblies;
+      const state = Object.freeze({ ...initialState });
+      const expectedAssemblies = [
+        { id: '1', path: 'path' },
+        { id: '2', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
       const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
 
-      const newState = reducer(initialState, selectAssemblyAction);
-      expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem, isSpinnerVisible: false });
+      const newState = reducer(state, selectAssemblyAction);
+      expect(newState).toEqual({
+        ...state,
+        selectedAssembly: expectedItem,
+        isSpinnerVisible: false,
+        assemblies: expectedAssemblies,
+      });
+    });
+
+    it('should set selectAssembly and add new assembly in assemblies list on create action', () => {
+      const expectedItem = { id: '1', path: 'path' } as Assembly;
+      const assemblies = [
+        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      initialState.assemblies = assemblies;
+      const state = Object.freeze({ ...initialState });
+
+      const expectedAssemblies = [
+        expectedItem,
+        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
+
+      const newState = reducer(state, selectAssemblyAction);
+      expect(newState).toEqual({
+        ...state,
+        selectedAssembly: expectedItem,
+        isSpinnerVisible: false,
+        assemblies: expectedAssemblies,
+      });
     });
   });
 
@@ -1223,6 +1267,16 @@ describe('Assemblies Reducer', () => {
         selectedAssembly: null,
         assemblies: expectedAssemblies,
         isSpinnerVisible: false,
+      });
+    });
+
+    describe('setRootFolderId', () => {
+      it('should set selectedRootFolderId with received value from action', () => {
+        initialState.selectedRootFolderId = '123';
+        const state = Object.freeze({ ...initialState });
+
+        const newState = reducer(state, AssembliesActions.setRootFolderId({ folderId: '123456' }));
+        expect(newState).toEqual({ ...state, selectedRootFolderId: '123456' });
       });
     });
   });

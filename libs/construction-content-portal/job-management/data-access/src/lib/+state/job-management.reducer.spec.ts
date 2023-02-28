@@ -3,7 +3,7 @@ import { JobManagementState, jobManagementReducer } from './job-management.reduc
 
 describe('JobManagement Reducer', () => {
   describe('open job import dialog', () => {
-    it('should open job import popup', () => {
+    it('should open job import dialog', () => {
       const action = JobManagementActions.handleJobImportDialog({ flag: true });
 
       const result = jobManagementReducer({ jobImportDialogFlag: true } as JobManagementState, action);
@@ -13,7 +13,7 @@ describe('JobManagement Reducer', () => {
   });
 
   describe('open add new mfr dialog', () => {
-    it('should open add new mfr popup', () => {
+    it('should open add new mfr dialog', () => {
       const action = JobManagementActions.handleAddNewMfrDialog({ flag: true });
 
       const result = jobManagementReducer({ addNewMfrDialogFlag: true } as JobManagementState, action);
@@ -23,10 +23,20 @@ describe('JobManagement Reducer', () => {
   });
 
   describe('open job config dialog', () => {
-    it('should open add new mfr popup', () => {
+    it('should open job config dialog', () => {
       const data = {
         name: 'Signify',
         flag: true,
+        jobConfigData: [{
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: true
+        }]
       };
       const action = JobManagementActions.handleJobConfigDialog({ JobConfigDialog: data });
 
@@ -68,11 +78,16 @@ describe('JobManagement Reducer', () => {
 
   describe('open add new property dialog', () => {
     it('should open add new property popup', () => {
-      const action = JobManagementActions.handleAddNewPropertyDialog({ flag: true });
+      const data = {
+        selectedIndex: 1,
+        flag: true,
+      };
+      const action = JobManagementActions.handleAddNewPropertyDialog({ NewPropertyDialog: data });
 
-      const result = jobManagementReducer({ addNewPropertyDialogFlag: true } as JobManagementState, action);
+      const result = jobManagementReducer({ addNewPropertyDialog: data } as JobManagementState, action);
 
       expect(result).toBeTruthy();
     });
   });
+
 });

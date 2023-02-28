@@ -1,10 +1,10 @@
 @import '../../../../styles/colors.scss';
 
-::ng-deep.container-selector-buttons {
+::ng-deep#container-selector-buttons {
   display: flex;
   font-family: 'Segoe UI', 'Open Sans', sans-serif;
 
-  .ok_button {
+  #primary-button {
     height: 24px;
     width: 72px;
     left: 14%;
@@ -34,7 +34,7 @@
     }
   }
 
-  .cancel_button {
+  #second-button {
     height: 24px;
     width: 72px;
     left: 17%;

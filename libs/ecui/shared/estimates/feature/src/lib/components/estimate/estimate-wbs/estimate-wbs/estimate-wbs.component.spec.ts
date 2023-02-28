@@ -18,6 +18,7 @@ import { WbsTypeClients, WbsTypeDto } from 'libs/ecui/shared/work-breakdown-stru
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
 import { WbsType } from '../../../../data/WbsType';
 import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
+import { ChangeType } from '@hcworkspace/ecui/utils-common';
 
 describe('EstimateWbsComponent', () => {
   let component: EstimateWbsComponent;
@@ -28,6 +29,9 @@ describe('EstimateWbsComponent', () => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
+      },
+      get getUpdated$() {
+        return of({});
       },
       clearSelectedWbsTypes() {},
       get deletedWbsType$() {
@@ -244,5 +248,67 @@ describe('EstimateWbsComponent', () => {
     component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "3", "")]);
     const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
     component.wbsHierarchyWasDeleted(estimate, component.wbsHierarchyToDelete, estimateDataAccess);
+  });
+
+  describe('getUpdated$', () => {
+    it('should assign updated wbstype name to wbs hierarchy name and emit updated wbstype code', () => {
+      estimate = new Estimate('est-1', 'est name 1');
+      EstimateDataSource.buildMockEstimate(estimate, 1);
+      const wbsHierarchy = new WbsHierarchy(estimate.id, 'wt-1', 'wt name 1');
+      estimate.wbsHierarchies.add(wbsHierarchy);
+
+      let wbsTypeDto = new WbsTypeDto();
+      wbsTypeDto.id = 'wt-1';
+      wbsTypeDto.name = 'wt name 1 updated';
+      wbsTypeDto.code = 'wt-code';
+      let wbsTypeNotifierEmitSpy = spyOn(component['wbsTypeNotifier']['itemsUpdated'], 'emit');
+
+      const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
+      spyOnProperty(systemWbsesFacade, 'getUpdated$', 'get').and.returnValue(of(wbsTypeDto));
+
+      fixture = TestBed.createComponent(EstimateWbsComponent);
+      component = fixture.componentInstance;
+      component.estimate = estimate;
+      fixture.detectChanges();
+
+      const wbsHierarchyName = component.estimate.wbsHierarchies.getById(wbsHierarchy.id).name;
+      expect(wbsHierarchyName).toBe(wbsTypeDto.name);
+      expect(wbsTypeNotifierEmitSpy).toHaveBeenCalledWith({
+        wbsTypeId: wbsTypeDto.code,
+        changeType: ChangeType.Update,
+      });
+    });
+
+    it('should assign updated wbstype name to wbs hierarchy wbs types name and emit wbs hierarchy code', () => {
+      estimate = new Estimate('est-1', 'est name 1');
+      EstimateDataSource.buildMockEstimate(estimate, 1);
+      const wbsTypes = estimate.wbsTypes.getAll();
+
+      const wbsHierarchy = new WbsHierarchy(estimate.id, wbsTypes[0].id, wbsTypes[0].name, wbsTypes[0].code);
+      const wbsType = new WbsType(estimate.id, 'wt-1', wbsTypes[0].name, wbsTypes[0].code);
+      wbsHierarchy.wbsTypes = [wbsType];
+
+      estimate.wbsHierarchies.add(wbsHierarchy);
+
+      let wbsTypeDto = new WbsTypeDto();
+      wbsTypeDto.id = 'wt-1';
+      wbsTypeDto.name = 'wt-name-updated';
+      wbsTypeDto.code = wbsTypes[0].code;
+      wbsTypeDto.parentWorkBreakDownTypeId = 'parent-id';
+      wbsTypeDto.rootWorkBreakDownTypeId = wbsHierarchy.id;
+      let wbsTypeNotifierEmitSpy = spyOn(component['wbsTypeNotifier']['itemsUpdated'], 'emit');
+
+      const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
+      spyOnProperty(systemWbsesFacade, 'getUpdated$', 'get').and.returnValue(of(wbsTypeDto));
+
+      fixture = TestBed.createComponent(EstimateWbsComponent);
+      component = fixture.componentInstance;
+      component.estimate = estimate;
+      fixture.detectChanges();
+
+      const hierarchy = component.estimate.wbsHierarchies.getById(wbsHierarchy.id);
+      expect(hierarchy.wbsTypes[0].name).toBe(wbsType.name);
+      expect(wbsTypeNotifierEmitSpy).toHaveBeenCalledWith({ wbsTypeId: hierarchy.code, changeType: ChangeType.Update });
+    });
   });
 });

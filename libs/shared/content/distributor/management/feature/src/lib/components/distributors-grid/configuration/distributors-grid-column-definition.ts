@@ -32,8 +32,7 @@ export class DistributorsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'statusUtc',
       dataType: 'datetime',
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate'),
-      format: this.translocoService.translate('dateTimeFormat'),
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate')    
     });
   }
 

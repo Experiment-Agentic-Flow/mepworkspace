@@ -98,7 +98,10 @@ export class RepriceCostLibraryItem {
            let deletedItem = new DeletedRepricingItem();
            deletedItem.code = deletedClItem.code;
            deletedItem.description= deletedClItem.description;
-           deletedItem.costLibrary = this.costLibraries.firstOrDefault((lib)=>lib.id === deletedClItem.costLibraryId).name;
+           deletedItem.costLibrary = this.costLibraries.firstOrDefault((lib)=>lib.id === deletedClItem?.costLibraryId)?.name;
+           if(!deletedItem.costLibrary) {
+            deletedItem.costLibrary = this.translation.translate<string>("estimates.estimate.deletedItemPopup.deletedLibraryMessage");
+           }
            deletedItems.push( deletedItem);
         });
         const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'tableModal');

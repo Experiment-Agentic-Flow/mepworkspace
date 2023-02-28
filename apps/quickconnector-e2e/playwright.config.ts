@@ -18,7 +18,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
     trace: 'off',
   },
   webServer: {
-    command: 'npm start quickconnector',
+    command: `nx run quickconnector:serve:${process.env.npm_lifecycle_script!.match('project=([A-Za-z]*)')![1]}`,
     port: 4200,
     timeout: 240 * 1000,
   },
@@ -48,7 +48,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
       },
     },
     {
-      name: 'prod',
+      name: 'production',
       use: {
         username: 'taftester2+MEP2@trimbleautomation.com',
         password: '1gx6XBKD1j4AMXIce9r7ULaEqNaDyIP0',
