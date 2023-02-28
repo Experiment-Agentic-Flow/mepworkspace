@@ -29,6 +29,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
 
       private CanvasLayerHelper _canvasLayerHelper;
       private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+      private CanvasSetupHelper _canvasSetupHelper;
       private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
       private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
       private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
@@ -41,6 +42,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
        (
        CanvasLayerHelper canvasLayerHelper,
        CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+       CanvasSetupHelper canvasSetupHelper,
        GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
        GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
        DebugToolsSidePanelHelper debugToolsSidePanelHelper,
@@ -52,6 +54,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       {
         _canvasLayerHelper = canvasLayerHelper;
         _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+        _canvasSetupHelper = canvasSetupHelper;
         _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
         _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
         _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
@@ -76,9 +79,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         xy250CanvasCoordinates.yCoord,
       };
 
-        _leftHandNavigationPanelPage.ClickTakeoffLink();
-        _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+        _canvasSetupHelper.LaunchCanvasSetActualSize();
         _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyCoords);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }
