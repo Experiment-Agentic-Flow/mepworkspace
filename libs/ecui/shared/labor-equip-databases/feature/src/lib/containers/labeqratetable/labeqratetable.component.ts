@@ -55,6 +55,7 @@ import {
   TitleBarService,
   TitleBarMode,
   TextInputLogicMode,
+  NameSearchProvider,
 } from '@hcworkspace/ecui/ui-common';
 import {
   ChangeMethod,
@@ -223,6 +224,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   private deactivating = false;
 
   rateTableNameLogic = new TextInputLogic();
+  multiplierLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+  currencyLogic = new TextInputLogic();
+  notesMaxLength = LabEqRateTableDto.constraints.notes.maxLength;
+  currencyList = [{id:"1", name: "USD"}];
+  public currencySearchProvider = new NameSearchProvider<any>();
   valueAmountLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
   readonly maxLengthRateTableName = LabEqRateTableDto.constraints.name.maxLength;
   readonly rateTableNameInputId = "rate-table-name-id";
@@ -859,6 +865,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     // Clear undo/redo stack
     // TODO: Revisit for navitation between EC and its WBS edit/create
     this.undoRedoStack.clear();
+    this.currencySearchProvider.setItems(this.currencyList);
+    this.currencySearchProvider.suggestions = this.currencyList;
+    this.currencyLogic.value = this.currencyList[0].name;
+    this.labEqRateTable.currency = this.currencyLogic.value;
   }
 
   acquireAllData(labEqRateTableId: string) {
@@ -1892,14 +1902,28 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     if (this.rateTableNameLogic.hasValue && !this.rateTableNameLogic.errorCode) {
       this.labEqRateTable.name = newName;
+      this.updateRateTableModel();      
+    }
+  }
 
-      this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+  updateRateTableModel(){
+    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+  }
+
+  onRateTableMultiplierChange(){
+    const multiplier = +this.multiplierLogic.value.trim();
+    if (this.multiplierLogic.hasValue && !this.multiplierLogic.errorCode) {
+      this.labEqRateTable.multiplier = multiplier;
+      this.updateRateTableModel(); 
     }
   }
 
   beginEditRateTableName() {
     this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
   }
+
+  onCurrencySelected(){}
+  onCurrencyEntered(){}  
 }
 
 // this is a view  model for rows in the labeq tables
