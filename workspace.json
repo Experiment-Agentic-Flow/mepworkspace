@@ -250,6 +250,7 @@
     "sxui": "apps/sxui",
     "sxui-e2e": "apps/sxui-e2e",
     "sxui-job-analysis-feature": "libs/sxui/job-analysis/feature",
+    "sxui-job-analysis-model": "libs/sxui/job-analysis/model",
     "sxui-manage-contractors-data-access": "libs/sxui/manage-contractors/data-access",
     "sxui-manage-contractors-feature": "libs/sxui/manage-contractors/feature",
     "sxui-manage-contractors-model": "libs/sxui/manage-contractors/model",
