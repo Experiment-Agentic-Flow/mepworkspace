@@ -5,30 +5,48 @@ describe('PriceRequestListGridComponent', () => {
   let component: DistributorPriceItemCellTemplateComponent;
   let fixture: ComponentFixture<DistributorPriceItemCellTemplateComponent>;
 
-  const statusMockData = [
+  const columnMockData = [
     {
       dataField: 'mainItem',
-      expectedValue: 'mainItem',
+      expectedKey: 'mainItem',
+      expectedValue: 11,
     },
     {
       dataField: 'altOnly',
-      expectedValue: 'altOnly',
+      expectedKey: 'altOnly',
+      expectedValue: 12,
     },
     {
       dataField: 'noPrice',
-      expectedValue: 'noPrice',
+      expectedKey: 'noPrice',
+      expectedValue: 13,
     },
     {
       dataField: 'noMatch',
-      expectedValue: 'noMatch',
-    }
+      expectedKey: 'noMatch',
+      expectedValue: 14,
+    },
   ];
+
+  const cellData = {
+    id: '4232132322',
+    branch: 'Trade Service Dispatch1',
+    requestType: 'Quotes',
+    requested: '14/07/2022',
+    contractor: 'Contractor Name',
+    requestedBy: 'user1',
+    priceColumn: 'Price1',
+    items: 10,
+    mainItem: 11,
+    altOnly: 12,
+    noPrice: 13,
+    noMatch: 14,
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DistributorPriceItemCellTemplateComponent]
-    })
-      .compileComponents();
+      declarations: [DistributorPriceItemCellTemplateComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DistributorPriceItemCellTemplateComponent);
     component = fixture.componentInstance;
@@ -39,14 +57,26 @@ describe('PriceRequestListGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('getStatusColorClass', () => {
-    statusMockData.forEach((testData) => {
+  describe('calling methods to get value and class', () => {
+    columnMockData.forEach((testData) => {
       it(`should get the class for dataField : item-chip-${testData.dataField}`, () => {
         const fixture = TestBed.createComponent(DistributorPriceItemCellTemplateComponent);
         const component = fixture.componentInstance;
         spyOn(component, 'getStatusColorClass').and.callThrough();
         const result = component.getStatusColorClass(testData.dataField);
-        expect(result).toEqual('item-chip-' + testData.expectedValue.replace(/\s/g, '').toLocaleLowerCase());
+        const expectedData = 'item-chip-' + testData.expectedKey.replace(/\s/g, '').toLocaleLowerCase();
+        expect(result).toEqual(expectedData);
+      });
+
+      [true, false].forEach((flag: boolean) => {
+        it(`should return value for the data field-${testData.dataField}`, () => {
+          const fixture = TestBed.createComponent(DistributorPriceItemCellTemplateComponent);
+          const component = fixture.componentInstance;
+          spyOn(component, 'getValue').and.callThrough();
+          const result = component.getValue(cellData, testData.dataField, flag);
+          const expectedData = flag ? testData.expectedValue : `${testData.expectedValue} %`;
+          expect(result).toEqual(expectedData);
+        });
       });
     });
   });
