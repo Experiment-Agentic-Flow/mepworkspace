@@ -12,7 +12,11 @@
             "mainItem":11,
             "altOnly": 12,
             "noPrice": 13,
-            "noMatch": 14
+            "noMatch": 14,
+            "mainItemPercentage":0,
+            "altOnlyPercentage":0,
+            "noPricePercentage":0,
+            "noMatchPercentage":0
         },
         {
             "id": "4232132322",
@@ -26,7 +30,11 @@
             "mainItem":11,
             "altOnly": 12,
             "noPrice": 13,
-            "noMatch": 14
+            "noMatch": 14,
+            "mainItemPercentage":0,
+            "altOnlyPercentage":0,
+            "noPricePercentage":0,
+            "noMatchPercentage":0
         },
         {
             "id": "4232132322",
@@ -40,7 +48,11 @@
             "mainItem":11,
             "altOnly": 12,
             "noPrice": 13,
-            "noMatch": 14
+            "noMatch": 14,
+            "mainItemPercentage":0,
+            "altOnlyPercentage":0,
+            "noPricePercentage":0,
+            "noMatchPercentage":0
         },
         {
             "id": "4232132322",
@@ -54,7 +66,11 @@
             "mainItem":11,
             "altOnly": 12,
             "noPrice": 13,
-            "noMatch": 14
+            "noMatch": 14,
+            "mainItemPercentage":0,
+            "altOnlyPercentage":0,
+            "noPricePercentage":0,
+            "noMatchPercentage":0
         },
         {
             "id": "4232132322",
@@ -68,7 +84,11 @@
             "mainItem":11,
             "altOnly": 12,
             "noPrice": 13,
-            "noMatch": 14
+            "noMatch": 14,
+            "mainItemPercentage":0,
+            "altOnlyPercentage":0,
+            "noPricePercentage":0,
+            "noMatchPercentage":0
         },
         {
             "id": "4232132322",
@@ -82,7 +102,11 @@
             "mainItem":11,
             "altOnly": 12,
             "noPrice": 13,
-            "noMatch": 14
+            "noMatch": 14,
+            "mainItemPercentage":0,
+            "altOnlyPercentage":0,
+            "noPricePercentage":0,
+            "noMatchPercentage":0
         },
         {
             "id": "4232132322",
@@ -96,7 +120,11 @@
             "mainItem":11,
             "altOnly": 12,
             "noPrice": 13,
-            "noMatch": 14
+            "noMatch": 14,
+            "mainItemPercentage":0,
+            "altOnlyPercentage":0,
+            "noPricePercentage":0,
+            "noMatchPercentage":0
         },
         {
             "id": "4232132322",
@@ -110,7 +138,11 @@
             "mainItem":11,
             "altOnly": 12,
             "noPrice": 13,
-            "noMatch": 14
+            "noMatch": 14,
+            "mainItemPercentage":0,
+            "altOnlyPercentage":0,
+            "noPricePercentage":0,
+            "noMatchPercentage":0
         },
         {
             "id": "4232132322",
@@ -121,10 +153,14 @@
             "requestedBy": "user9",
             "priceColumn": "Price9",
             "items": 2,
-            "mainItem":11,
-            "altOnly": 12,
-            "noPrice": 13,
-            "noMatch": 14
+            "mainItem":6,
+            "altOnly": 7,
+            "noPrice": 8,
+            "noMatch": 9,
+            "mainItemPercentage":0,
+            "altOnlyPercentage":0,
+            "noPricePercentage":0,
+            "noMatchPercentage":0
         },
         {
             "id": "4232132322",
@@ -135,10 +171,14 @@
             "requestedBy": "user",
             "priceColumn": "Price",
             "items": 1,
-            "mainItem":11,
-            "altOnly": 12,
-            "noPrice": 13,
-            "noMatch": 14
+            "mainItem": 9,
+            "altOnly": 10,
+            "noPrice":  8,
+            "noMatch": 11,
+            "mainItemPercentage":0,
+            "altOnlyPercentage":0,
+            "noPricePercentage":0,
+            "noMatchPercentage":0
         }
     ]
 }
