@@ -54,7 +54,7 @@ describe('SettingsToolbarComponent', () => {
   });
 
   it('should emit selectedArea on selectActiveArea', () => {
-    const emitSpy = spyOn(component.settingSelected, 'emit');
+    const emitSpy = spyOn(component.selectedSettingEmitter, 'emit');
     let selectedLink = 'performance';
 
     component.selectLink(selectedLink);
@@ -97,7 +97,7 @@ describe('SettingsToolbarComponent', () => {
 
   it('the selected link from the menu should have a different style', () => {
     component.sections = toolbarData;
-    component.selectedLink = 'styles';
+    component.selectedSetting = 'styles';
 
     fixture.detectChanges();
     const selectedLinks = fixture.debugElement.queryAll(By.css('.navigation-link-selected'));

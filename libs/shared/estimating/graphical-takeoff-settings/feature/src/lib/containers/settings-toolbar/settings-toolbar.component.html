@@ -10,7 +10,7 @@
     <ul class="nav-list">
       <li
         *ngFor="let link of section.links"
-        [ngClass]="link.name === selectedLink ? 'navigation-link-selected' : 'navigation-link'"
+        [ngClass]="link.name === selectedSetting ? 'navigation-link-selected' : 'navigation-link'"
       >
         <a (click)="selectLink(link.name)" id="{{ link.name }}">
           {{ t(link.name) }}
