@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
-import { of, ReplaySubject } from 'rxjs';
-import { MockService } from 'ng-mocks';
-import { BroadcastEffects } from './broadcast.effects';
+import { ReplaySubject } from 'rxjs';
 import { takeoffCountUpdated, takeoffLengthUpdated } from '../takeoff-measure/takeoff-measure.actions';
 import { broadcastEvents } from './broadcast.actions';
+import { BroadcastEffects } from './broadcast.effects';
 
 describe('BroadcastEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -14,10 +13,7 @@ describe('BroadcastEffects', () => {
     actions$ = new ReplaySubject(1);
 
     TestBed.configureTestingModule({
-      providers: [
-        BroadcastEffects,
-        provideMockActions(() => actions$),
-      ],
+      providers: [BroadcastEffects, provideMockActions(() => actions$)],
     });
   });
 
@@ -25,6 +21,7 @@ describe('BroadcastEffects', () => {
     const subject = TestBed.inject(BroadcastEffects);
     expect(subject).toBeTruthy();
   });
+
   describe('takeoffCountChanged$', () => {
     it('should dispatch a takeoffCountChanged action with the updated count from a takeoffCountUpdated action', () => {
       actions$.next(takeoffCountUpdated({ count: 35 }));
@@ -48,5 +45,4 @@ describe('BroadcastEffects', () => {
       expect(emits).toEqual([broadcastEvents.takeoffLengthChanged({ updatedValue: 35.23 })]);
     });
   });
-
 });
