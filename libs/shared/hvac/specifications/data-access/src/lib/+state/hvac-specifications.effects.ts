@@ -29,7 +29,11 @@ export class HvacSpecificationsEffects {
               return createShop({shopName: action.shopName});
             }
           }),
-          catchError((error) => this.showApiError({message: 'Failed to retrieve list of shops.', error})) //TODO translation
+          catchError(error => {
+            let innerError = {message: 'Failed to retrieve list of shops.', error}; //TODO translation
+            this.showApiError(innerError);
+            return of(shopSelectedFailure(innerError));
+          })
         )
       )
     )
@@ -43,7 +47,11 @@ export class HvacSpecificationsEffects {
           map(createShopResult => {
             return shopSelectedSuccess({selectedShopId : createShopResult});
           }),
-          catchError((error) => this.showApiError({message: 'Failed to create shop.', error})) //TODO translation
+          catchError(error => {
+            let innerError = {message: 'Failed to create shop.', error}; //TODO translation
+            this.showApiError(innerError);
+            return of(shopSelectedFailure(innerError));
+          })
         )
       )
     )
@@ -66,10 +74,9 @@ export class HvacSpecificationsEffects {
     )
   );
 
-  private showApiError(error : any) : Observable<any> {
+  private showApiError(error : any) : void {
     console.error(error);
     this.toastService.error(error.message);
     this.router.navigate(['apiError']);
-    return of(shopSelectedFailure(error));
   }
 }
