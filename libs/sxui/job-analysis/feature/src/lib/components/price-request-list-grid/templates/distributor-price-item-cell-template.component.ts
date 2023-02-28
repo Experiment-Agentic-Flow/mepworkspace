@@ -29,13 +29,13 @@ export class DistributorPriceItemCellTemplateComponent {
   getValue(cellData: JobDetails, dataField: string, showValueFlag: boolean) {
     switch (dataField) {
       case 'mainItem':
-        return showValueFlag ? cellData.mainItem : `${cellData.mainItem} %`;
+        return showValueFlag ? cellData.mainItem : `${cellData.mainItemPercentage} %`;
       case 'altOnly':
-        return showValueFlag ? cellData.altOnly : `${cellData.altOnly} %`;
+        return showValueFlag ? cellData.altOnly : `${cellData.altOnlyPercentage} %`;
       case 'noPrice':
-        return showValueFlag ? cellData.noPrice : `${cellData.noPrice} %`;
+        return showValueFlag ? cellData.noPrice : `${cellData.noPricePercentage} %`;
       case 'noMatch':
-        return showValueFlag ? cellData.noMatch : `${cellData.noMatch} %`;
+        return showValueFlag ? cellData.noMatch : `${cellData.noMatchPercentage} %`;
     }
   }
 

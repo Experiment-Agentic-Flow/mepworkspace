@@ -11,4 +11,8 @@ export class JobDetails {
   altOnly!: number;
   noPrice!: number;
   noMatch!: number;
+  mainItemPercentage?: number;
+  altOnlyPercentage?: number;
+  noPricePercentage?: number;
+  noMatchPercentage?: number;
 }
