@@ -518,4 +518,13 @@ describe('AssembliesFacade', () => {
     subject.expandedFoldersKeys$.subscribe((foldersKeys) => emits.push(foldersKeys));
     expect(emits[0]).toEqual(expectedFolders);
   });
+
+  it('deleteAssembly should dispatch deleteAssembly action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedId = '123456';
+
+    subject.deleteAssembly(expectedId);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456' }));
+  });
 });

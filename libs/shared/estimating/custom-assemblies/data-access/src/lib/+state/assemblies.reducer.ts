@@ -71,12 +71,11 @@ function updateExpandedFoldersKeys(folderId: string, folders: AssemblyFolder[], 
   const childrenFolders = getChildren(folderId, folders);
 
   childrenFolders.forEach((childFolder) => {
-    let updatedChildFolder = { ...childFolder };
     let index = oldExpandedFoldersKeys.findIndex((item) => item === childFolder.id);
     if (index > -1) {
       oldExpandedFoldersKeys.splice(index, 1);
     }
-    return updateExpandedFoldersKeys(updatedChildFolder.id, folders, oldExpandedFoldersKeys);
+    return updateExpandedFoldersKeys(childFolder.id, folders, oldExpandedFoldersKeys);
   });
 }
 
@@ -328,17 +327,42 @@ const assembliesReducer = createReducer(
   }),
   on(AssembliesActions.loadAssemblies, (state, action) => ({
     ...state,
+    isSpinnerVisible: true,
     assembliesLoaded: false,
   })),
   on(AssembliesActions.loadAssembliesSuccess, (state, action) => ({
     ...state,
     assemblies: action.assemblies,
+    isSpinnerVisible: false,
     assembliesLoaded: true,
   })),
   on(AssembliesActions.loadAssembliesFailure, (state, action) => ({
     ...state,
     assemblies: [],
+    isSpinnerVisible: false,
     error: action.error,
+  })),
+  on(AssembliesActions.deleteAssembly, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.deleteAssemblySuccess, (state, action) => {
+    let currentAssemblies = [...state.assemblies];
+    const index = state.assemblies.findIndex((assembly) => assembly.id === action.assemblyId);
+
+    if (index > -1) {
+      currentAssemblies.splice(index, 1);
+    }
+    return {
+      ...state,
+      selectedAssembly: null,
+      isSpinnerVisible: false,
+      assemblies: currentAssemblies,
+    };
+  }),
+  on(AssembliesActions.deleteAssemblyFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
   })),
 );
 
