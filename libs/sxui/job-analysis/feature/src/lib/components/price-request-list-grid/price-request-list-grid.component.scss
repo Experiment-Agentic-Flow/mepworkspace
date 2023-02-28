@@ -74,6 +74,7 @@
   .dx-button.import-btn {
     margin: 0px 5px;
     height: 32px;
+
     .dx-icon {
       float: right;
       margin-left: 10px;
@@ -84,6 +85,7 @@
   .dx-button.export-btn {
     margin: 0px 5px;
     height: 32px;
+
     .dx-icon {
       float: right;
       margin-left: 10px;
@@ -102,7 +104,7 @@
 
 :host ::ng-deep #jobAnalysisListGrid {
   .dx-datagrid .dx-datagrid-rowsview {
-    .dx-column-lines > td {
+    .dx-column-lines>td {
       border-right: 1px solid $col_gray_11;
 
       .dx-template-wrapper {
@@ -134,7 +136,7 @@
   }
 
   .dx-datagrid .dx-datagrid-headers {
-    tr:nth-child(1).dx-column-lines > td {
+    tr:nth-child(1).dx-column-lines>td {
       border-right: 1px solid $col_gray_11;
     }
 
@@ -142,7 +144,7 @@
       border-top: 1px solid $col_gray_11;
     }
 
-    tr:nth-child(2).dx-column-lines > td {
+    tr:nth-child(2).dx-column-lines>td {
       border-right: 1px solid $col_gray_11;
     }
 
@@ -152,8 +154,21 @@
   }
 
   .dx-datagrid .dx-datagrid-total-footer {
-    td > .dx-datagrid-summary-item {
+    .dx-datagrid-content {
+      padding: 0px;
+    }
+
+    td {
+      border-right: 1px solid $col_gray_11;
+      padding: 7px 10px;
+    }
+
+    td>.dx-datagrid-summary-item {
       background: $col-white;
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 700;
+      font-size: 14px;
     }
   }
 
@@ -202,6 +217,10 @@
   .dx-datagrid .dx-header-filter.dx-header-filter-empty {
     color: rgb(148 148 148 / 50%) !important;
   }
+
+  .distributor-price-item-wrapper {
+    justify-content: space-around;
+  }
 }
 
 .fx-flex-50 {
@@ -216,9 +235,11 @@
   .dx-overlay-content {
     padding-bottom: 16px;
   }
+
   .dx-popup-content {
     padding: 20px 20px 16px 20px;
   }
+
   .dx-popup-bottom {
     padding-top: 0px !important;
   }
