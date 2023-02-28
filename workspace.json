@@ -42,6 +42,8 @@
     "ecui-shared-work-breakdown-structures-feature": "libs/ecui/shared/work-breakdown-structures/feature",
     "ecui-ui-common": "libs/ecui/ui-common",
     "ecui-utils-common": "libs/ecui/utils-common",
+    "electricaldomain": "apps/electricaldomain",
+    "electricaldomain-e2e": "apps/electricaldomain-e2e",
     "elementselector": "apps/elementselector",
     "elementselector-e2e": "apps/elementselector-e2e",
     "estimate-models": "libs/data-models/estimate-models",
