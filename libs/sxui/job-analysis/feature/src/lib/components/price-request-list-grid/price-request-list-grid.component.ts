@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { JobDetails } from '@hcworkspace/sxui/job-analysis/model';
 import mockData from './../../assets/json/mockdata.json';
 
 @Component({
@@ -7,7 +8,7 @@ import mockData from './../../assets/json/mockdata.json';
   styleUrls: ['./price-request-list-grid.component.scss'],
 })
 export class PriceRequestListGridComponent implements OnInit {
-  priceRequestList = mockData.jobAnalysisMockData;
+  priceRequestList: JobDetails[] = mockData.jobAnalysisMockData;
 
   constructor() {}
 
