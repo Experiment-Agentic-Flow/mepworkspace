@@ -106,7 +106,7 @@
   .dx-datagrid .dx-datagrid-rowsview {
     .dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
-
+      font-family: $sans-serif !important;
       .dx-template-wrapper {
         mep-chip.item-chip-mainitem .colored-chip {
           color: #349c44 !important;
@@ -149,7 +149,7 @@
     }
 
     td {
-      font-family: $sans-serif;
+      font-family: $sans-serif !important;
     }
   }
 
@@ -159,6 +159,7 @@
     }
 
     td {
+      font-family: $sans-serif !important;
       .jobs-count {
         padding: 7px 10px;
       }
