@@ -126,7 +126,7 @@ describe('EstimateTakeoffStateService', () => {
   };
 
   const assembliesHelperMock = {
-    checkRegionWithEstimate() {
+    checkRegionWithIndustries() {
       return false;
     },
   };
@@ -546,7 +546,7 @@ describe('EstimateTakeoffStateService', () => {
         licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings)
         spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(testCase.isNaLicenseFlag));
-        spyOn(assembliesHelper, 'checkRegionWithEstimate').and.returnValue(testCase.assemblyHelperResult);
+        spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(testCase.assemblyHelperResult);
 
         const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
         const result = [];

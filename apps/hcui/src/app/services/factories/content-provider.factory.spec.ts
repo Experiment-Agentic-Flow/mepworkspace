@@ -31,6 +31,8 @@ import { of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
 import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { MockService } from 'ng-mocks';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
@@ -70,7 +72,7 @@ describe('ContentProviderFactory ', () => {
     const assemblyFavoritesContentProvider = {};
 
     const assembliesHelperMock = {
-      checkRegionWithEstimate() {
+      checkRegionWithIndustries() {
         return false;
       },
     };
@@ -156,11 +158,11 @@ describe('ContentProviderFactory ', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
 
-      applicationSettings.applicationSettings$ = of(<any>{ region: Discriminator.US });
+      applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(true);
       licenseFacade.license$ = of(trimbleLicense);
-      estimatesFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
-      spyOn(assembliesHelper, 'checkRegionWithEstimate').and.returnValue(true);
+      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -185,11 +187,11 @@ describe('ContentProviderFactory ', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
 
-      applicationSettings.applicationSettings$ = of(<any>{ region: Discriminator.US });
+      applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(true);
       licenseFacade.license$ = of(trimbleLicense);
-      estimatesFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
-      spyOn(assembliesHelper, 'checkRegionWithEstimate').and.returnValue(false);
+      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
+      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(false);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -214,11 +216,11 @@ describe('ContentProviderFactory ', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
 
-      applicationSettings.applicationSettings$ = of(<any>{ region: Discriminator.US });
+      applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(false);
       licenseFacade.license$ = of(trimbleLicense);
-      estimatesFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
-      spyOn(assembliesHelper, 'checkRegionWithEstimate').and.returnValue(true);
+      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -247,11 +249,11 @@ describe('ContentProviderFactory ', () => {
         const estimatesFacade = TestBed.inject(EstimatesFacade);
         const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
 
-        applicationSettings.applicationSettings$ = of(<any>{ region: Discriminator.UK });
+        applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(true);
         licenseFacade.license$ = of(trimbleLicense);
-        estimatesFacade.selectedEstimate$ = of(<any>{ industry: testCase.estimateIndustry });
-        spyOn(assembliesHelper, 'checkRegionWithEstimate').and.returnValue(true);
+        estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
+        spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(true);
 
         const subject = TestBed.inject(ContentProviderFactory);
 
@@ -281,11 +283,11 @@ describe('ContentProviderFactory ', () => {
         const estimatesFacade = TestBed.inject(EstimatesFacade);
         const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
 
-        applicationSettings.applicationSettings$ = of(<any>{ region: Discriminator.UK });
+        applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(false);
         licenseFacade.license$ = of(trimbleLicense);
-        estimatesFacade.selectedEstimate$ = of(<any>{ industry: testCase.estimateIndustry });
-        spyOn(assembliesHelper, 'checkRegionWithEstimate').and.returnValue(true);
+        estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
+        spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(true);
 
         const subject = TestBed.inject(ContentProviderFactory);
 

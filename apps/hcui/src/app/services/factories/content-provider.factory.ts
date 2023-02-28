@@ -252,15 +252,12 @@ export class ContentProviderFactory {
     estimateIndustry: DiscriminatorIndustry
   ) {
     const contentProviders: ContentProvider[] = [];
-    if (estimateIndustry === DiscriminatorIndustry.Electrical && (customerRegion === Discriminator.US || customerRegion === Discriminator.CA))
-    {
+    const regionsIndustriesConfig = env.environment.workbenchRegionsIndustriesConfig.regionsIndustries;
+    if (estimateIndustry === DiscriminatorIndustry.Electrical && (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)) {
       contentProviders.push(this.assembliesProvider);
     }
-    if (isCraftTableAssembliesEnabled && licenseFeatures.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
-      const regionsIndustriesConfig = env.environment.workbenchRegionsIndustriesConfig.regionsIndustries;
-      if (this.assembliesHelper.checkRegionWithEstimate(regionsIndustriesConfig, customerRegion, estimateIndustry)) {
-        contentProviders.push(this.assemblyLibraryProvider);
-      }
+    if (isCraftTableAssembliesEnabled && licenseFeatures.indexOf(FEA_MEP_CRAFTTABLE) > -1 && this.assembliesHelper.checkRegionWithIndustries(regionsIndustriesConfig, customerRegion, [estimateIndustry])) {
+      contentProviders.push(this.assemblyLibraryProvider);
     }
     return contentProviders;
   }
