@@ -159,8 +159,6 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
           }
         }
       }
-
-      this.systemWbsesFacade.clearUpdatedWbsType();
     });
 
     this.wbsItemsFacade.getUpdated$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe((updatedWbs) => {

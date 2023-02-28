@@ -4,8 +4,10 @@ import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { AssemblyTakeoffPanelComponent } from './components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { AssemblyTakeoffComponent } from './container/assembly-takeoff-search/assembly-takeoff.component';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
   {
@@ -23,7 +25,20 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
     SharedEstimatingUserInterfaceContentModule,
     RouterModule.forChild(takeoffAssemblyTakeoffFeatureRoutes),
   ],
-  declarations: [AssemblyTakeoffComponent],
+  declarations: [
+    AssemblyTakeoffComponent, 
+    AssemblyTakeoffPanelComponent
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader,
+      },
+      multi: true,
+    },
+  ],
   exports: [AssemblyTakeoffComponent],
 })
 export class HcuiTakeoffAssembliesFeatureModule {}

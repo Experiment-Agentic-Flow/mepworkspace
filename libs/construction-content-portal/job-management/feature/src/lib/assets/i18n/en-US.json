@@ -17,7 +17,11 @@
     "jobConfiguration": "Job Configuration",
     "createMfr": "Create New Manufacturer",
     "addNewHeader": "Add New Header",
-    "addNewHeaderMap": "Add New Header Map"
+    "addNewHeaderMap": "Add New Header Map",
+    "configExists": "Configuration Exists",
+    "yes": "Yes",
+    "no": "No",
+    "configExistsText": "Matching configuration exists, Would you like to review the job configuration?"
   },
   "jobImport": {
     "manufacturerName": "Manufacturer Name",
