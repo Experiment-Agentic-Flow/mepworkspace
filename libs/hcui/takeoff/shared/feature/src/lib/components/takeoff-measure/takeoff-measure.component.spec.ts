@@ -1,3 +1,4 @@
+
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -5,13 +6,19 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import { NgSelectComponent} from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { TakeoffMeasureComponent } from './takeoff-measure.component';
+import { Component, Input } from '@angular/core';
 
+//To stop warnings in the console when running tests
+@Component({ selector: 'ng-option', template: '' })
+class NgOptionStub {
+  @Input() value;
+}
 
 describe('TakeoffMeasureComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -20,7 +27,7 @@ describe('TakeoffMeasureComponent', () => {
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
       measureTypeSelected: (x) => {},
-    });
+    }); 
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
@@ -29,6 +36,7 @@ describe('TakeoffMeasureComponent', () => {
         MockComponent(DxNumberBoxComponent),
         MockDirective(ClearButtonDirective),
         MockComponent(NgSelectComponent),
+        NgOptionStub
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -337,7 +345,5 @@ describe('TakeoffMeasureComponent', () => {
     Object.defineProperty(object, 'touched', { value: true });
   }
 });
-function Component(arg0: { template: string; }) {
-  throw new Error('Function not implemented.');
-}
+
 

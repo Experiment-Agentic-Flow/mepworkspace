@@ -1,4 +1,4 @@
-import { JobConfigDialog, ImportedFileHeader } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigDialog, JobConfigurationModel, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 
@@ -12,8 +12,8 @@ export interface JobManagementState {
   jobConfigDialog: JobConfigDialog;
   addNewMfrDialogFlag: boolean;
   addNewHeaderDialogFlag: boolean;
-  addNewPropertyDialogFlag: boolean;
-  addNewHeader: ImportedFileHeader;
+  addNewPropertyDialog: NewPropertyDialog;
+  addNewHeader: JobConfigurationModel;
 }
 export interface JobManagementPartialState {
   readonly [JOB_MANAGEMENT_FEATURE_KEY]: JobManagementState;
@@ -24,10 +24,23 @@ export const initialJobManagementState: JobManagementState = {
   jobImportDialogFlag: false,
   addNewMfrDialogFlag: false,
   addNewHeaderDialogFlag: false,
-  addNewPropertyDialogFlag: false,
+  addNewPropertyDialog: {
+    selectedIndex: null,
+    flag: false
+  },
   jobConfigDialog: {
     name: null,
-    flag: false
+    flag: false,
+    jobConfigData: [{
+      id: null,
+      importedFileHeader: null,
+      sampleValue: null,
+      mappedTo: null,
+      businessRule: null,
+      notes: null,
+      mapStatus: null,
+      approvalStatus: false
+    }]
   },
   addNewHeader: {
     id: null,
@@ -48,7 +61,7 @@ const reducer = createReducer(
   on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog })),
   on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialogFlag: action.flag})),
   on(JobManagementActions.addNewHeader, (state, action) => ({...state, addNewHeader: action.AddNewHeader})),
-  on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({ ...state, addNewPropertyDialogFlag: action.flag })),
+  on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({ ...state, addNewPropertyDialog: action.NewPropertyDialog })),
 );
 
 export function jobManagementReducer(state: JobManagementState | undefined, action: Action) {

@@ -61,6 +61,7 @@ describe('GraphicalTakeoffComponent', () => {
       hvacIndustryEnabled$: of(false),
       featureDevBreadcrumbs$: of(false),
       featureDevRefactorTakeoff$: of(false),
+      featureDevRefactorAssemblyTakeoff$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},

@@ -6,7 +6,6 @@ import {
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesPartialState, initialState } from './assemblies.reducer';
-
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
@@ -184,16 +183,14 @@ describe('Assemblies Selectors', () => {
   });
 
   describe('getExpandedFoldersKeys ', () => {
+    it('should get expanded folders keys', () => {
+      const expandedFoldersKeys = ['1', '2', '3'];
+      storeState.assemblies.expandedFoldersKeys = expandedFoldersKeys;
 
-      it('should get expanded folders keys', () => {
-        const expandedFoldersKeys = ['1','2','3'];
-        storeState.assemblies.expandedFoldersKeys = expandedFoldersKeys;
-
-        const result = assembliesQuery.getExpandedFoldersKeys (storeState);
-        expect(result).toEqual(expandedFoldersKeys);
-      });
+      const result = assembliesQuery.getExpandedFoldersKeys(storeState);
+      expect(result).toEqual(expandedFoldersKeys);
     });
-
+  });
 
   describe('getAllAssemblies()', () => {
     it("should return the initial 'assemblies' array", () => {
@@ -230,6 +227,15 @@ describe('Assemblies Selectors', () => {
 
         expect(result).toEqual(value);
       });
-    })
+    });
+  });
+
+  it("getSelectedRootFolderId should return the 'selectedRootFolderId'", () => {
+    const expectedItem = '123456';
+    storeState.assemblies.selectedRootFolderId = expectedItem;
+
+    const result = assembliesQuery.getSelectedRootFolderId(storeState);
+
+    expect(result).toEqual(expectedItem);
   });
 });

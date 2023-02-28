@@ -140,6 +140,48 @@ describe('LibraryTakeoffEffects', () => {
           jasmine.arrayContaining([LibraryTakeoffAction.availableSizesLoaded({ sizes: ['size-a'] })])
         );
       });
+
+      it('should dispatch the price loaded action containing the unit price and price quantity', () => {
+        const itemDetails = {        
+          unitPrice: 12.45,
+          priceQuantity: 7          
+        };
+        spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
+
+        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
+        mockStateService.contentProviders$ = of([provider] as any);
+
+        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
+        const effect = TestBed.inject(LibraryTakeoffEffects);
+
+        const emits = [];
+        effect.loadDetails$.subscribe((action) => emits.push(action));
+
+        expect(emits[2]).toEqual(
+          jasmine.objectContaining(SharedTakeoffAction.takeoffPriceLoaded(<any>{ price: 12.45, priceQuantity: 7 }))
+        );
+      });
+
+      it('should dispatch the labor loaded action containing the labor and labor unit ', () => {
+        const itemDetails = {        
+          laborHours: 12.45,
+          laborQuantity: 7          
+        };
+        spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
+
+        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
+        mockStateService.contentProviders$ = of([provider] as any);
+
+        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
+        const effect = TestBed.inject(LibraryTakeoffEffects);
+
+        const emits = [];
+        effect.loadDetails$.subscribe((action) => emits.push(action));
+
+        expect(emits[3]).toEqual(
+          jasmine.objectContaining(SharedTakeoffAction.takeoffLaborLoaded(<any>{ labor: 12.45, laborUnit: 7 }))
+        );
+      });
     });
   });
 });

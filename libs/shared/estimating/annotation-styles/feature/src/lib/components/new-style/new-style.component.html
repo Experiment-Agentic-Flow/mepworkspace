@@ -1,5 +1,5 @@
 <!--suppress ALL -->
-<form [formGroup]="createStyleForm">
+<form [formGroup]="styleForm">
   <div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
     <div class="custom-style-content">
       <div class="row">
@@ -10,7 +10,7 @@
             class="theme-input"
             placeholder="{{ t('enterName') }}"
             formControlName="name"
-            [mepUniqueItemName]="createStyleForm?.get('name').value"
+            [mepUniqueItemName]="styleForm?.get('name').value"
             [sourceListToCompare]="styles$"
             trim="blur"
           />
@@ -22,6 +22,27 @@
             *ngIf="this.submitted && this.formControls.name.errors?.duplicateName"
           >
             {{ t('duplicateName') }}
+          </label>
+        </div>
+      </div>
+
+      <div class="row" *ngIf="isIndustrySelectionEnabled$ | async">
+        <div class="form-group col">
+          <label class="theme-input-label theme-input-required-asterisk">{{ t('industry') }}</label>
+          <dx-tag-box
+            id="industry-selector"
+            formControlName="industries"
+            [showDropDownButton]="true"
+            [dataSource]="industriesDataSource"
+            displayExpr="value"
+            valueExpr="key"
+          >
+          </dx-tag-box>
+          <label
+            class="theme-input-error-message"
+            *ngIf="this.submitted && this.formControls.industries.errors?.required"
+          >
+            {{ t('industryRequired') }}
           </label>
         </div>
       </div>
@@ -279,11 +300,11 @@
         class="colorPicker color-picker-box"
         [formControlName]="item"
         readonly
-        [colorPicker]="createStyleForm.get(item).value"
+        [colorPicker]="styleForm.get(item).value"
         [cpPresetColors]="presetColors"
-        [value]="createStyleForm.get(item).value"
-        (colorPickerChange)="createStyleForm.get(item).setValue($event)"
-        [style.background]="createStyleForm.get(item).value"
+        [value]="styleForm.get(item).value"
+        (colorPickerChange)="styleForm.get(item).setValue($event)"
+        [style.background]="styleForm.get(item).value"
         [cpPosition]="position"
       />
     </ng-template>
