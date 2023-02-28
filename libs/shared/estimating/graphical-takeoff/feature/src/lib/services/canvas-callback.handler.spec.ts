@@ -9,8 +9,6 @@ import { CanvasCallback, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas
 import { DeletePreventedCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
 import { CanvasCallbackHandler, DataHandlerOptions } from './canvas-callback.handler';
-import { AnnotationFiltersService } from './annotation-filters.service';
-import { StateService } from '../application-services/state.service';
 import {
   ActionType,
   Annotation,
@@ -20,6 +18,8 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Subject } from 'rxjs';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { StateService } from '../application-services/state.service';
 
 describe('CanvasCallbackHandler', () => {
   let canvasCallbackHandler: CanvasCallbackHandler;
