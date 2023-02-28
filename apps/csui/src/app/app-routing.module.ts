@@ -22,10 +22,10 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       topBarElements: {
-        isToggleAndTitleHidden: true,
+        isToggleAndTitleHidden: false,
         isApplicationIconInteractive: true,
         isGainsightHidden: true,
-        isUserSettingsHidden: true,
+        isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
     },

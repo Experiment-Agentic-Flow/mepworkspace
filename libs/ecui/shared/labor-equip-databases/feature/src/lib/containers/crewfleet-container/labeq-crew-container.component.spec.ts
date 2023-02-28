@@ -46,6 +46,7 @@ describe(LabEqCrewContainerComponent.name, () => {
             return of([]);
         },
         updateCrew: () => { },
+        loadAllRateTableMembers: () => { }
     };
 
     const snackBarServiceStub = <any>{
@@ -146,6 +147,17 @@ describe(LabEqCrewContainerComponent.name, () => {
     it("should crewsLoaded", () => {
       component.crew = undefined;
 
+      let rateTableMember = new LabEqRateTableMemberDto();
+      rateTableMember.id = '1';
+      rateTableMember.rateTableId = 'rateTable_1';
+      rateTableMember.tradeId = 'trade_1';
+
+      let rateTableMember_1 = new LabEqRateTableMemberDto();
+      rateTableMember_1.id = '1';
+      rateTableMember_1.rateTableId = 'rateTable_1';
+      rateTableMember_1.tradeId = 'trade_2';
+      let rateTablesMembers = [rateTableMember, rateTableMember_1];
+
       component.crewsLoaded("123", []);
       expect(component.crew).toBeUndefined();
 
@@ -155,6 +167,8 @@ describe(LabEqCrewContainerComponent.name, () => {
       component.crewsLoaded("123", []);
       expect(component.crew).toBeFalsy();
 
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const spy = spyOnProperty(labEqDbsFacade, 'allRateTableMembers$').and.returnValue(of(rateTablesMembers));
       component.ngOnInit();
       component.ngOnDestroy();
 
@@ -172,8 +186,9 @@ describe(LabEqCrewContainerComponent.name, () => {
       component.allRateTable = [rateTable];
       component.crewsLoaded("123", [crew]);
       expect(component.crew).toBe(crew);
-      expect(component.rateTables).toEqual([rateTable]);
-
+      expect(component.rateTables).toEqual([rateTable]);         
+      expect(spy).toHaveBeenCalled();
+      expect(component.selectedRateTableMembers.length).toBe(2);      
     });
 
     it('should load breadcrumb', () => {
@@ -223,26 +238,10 @@ describe(LabEqCrewContainerComponent.name, () => {
         expect(spy).toHaveBeenCalled();
     });
 
-    it('acquire rate table members and filter based on the chosen rate table', () => {
-        let rateTableMember = new LabEqRateTableMemberDto();
-        rateTableMember.id = '1';
-        rateTableMember.rateTableId = 'rateTable_1';
-        rateTableMember.tradeId = 'trade_1';
-
-        let rateTableMember_1 = new LabEqRateTableMemberDto();
-        rateTableMember_1.id = '1';
-        rateTableMember_1.rateTableId = 'rateTable_1';
-        rateTableMember_1.tradeId = 'trade_2';
-
-        let rateTableMember_2 = new LabEqRateTableMemberDto();
-        rateTableMember_2.id = '1';
-        rateTableMember_2.rateTableId = 'rateTable_2';
-        rateTableMember_2.tradeId = 'trade_1';
-
-        component.allRateTableMembers = [rateTableMember, rateTableMember_1, rateTableMember_2];
+    it('on chosen the rate table', () => {
+        const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+        const spy = spyOn(labEqDbsFacade, 'loadAllRateTableMembers');
         component.rateTableSelected('rateTable_1');
-        expect(component.selectedRateTableMembers.length).toBe(2);
-        expect(component.selectedRateTableMembers[0].tradeId).toBe('trade_1');
-        expect(component.selectedRateTableMembers[1].tradeId).toBe('trade_2');
+        expect(spy).toHaveBeenCalled();
     });
 });
