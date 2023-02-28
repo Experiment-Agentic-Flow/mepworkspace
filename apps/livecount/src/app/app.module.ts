@@ -173,7 +173,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     StoreModule.forRoot(notificationReducer, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
+        strictStateImmutability: env.environment.envType === 'dev',
         strictActionImmutability: false,
         strictStateSerializability: false,
         strictActionSerializability: false,
