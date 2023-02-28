@@ -30,13 +30,11 @@
     "Drawing": "No drawing",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "LaborHrs": "0.500",
-    //"LaborHrs": "50.000", => Action item : Code change or test data 
     "Measure": "C",
     "NetPrice": "2,804.82",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
     "Price": "2,804.82",
-    //"PriceLaborUnit": "100",
     "LaborUnit": "1",
     "PriceUnit": "100",
     "Quantity": "10.00",
