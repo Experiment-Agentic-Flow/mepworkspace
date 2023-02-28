@@ -1,0 +1,157 @@
+import { Injectable } from '@angular/core';
+import { Observable, EMPTY } from 'rxjs';
+import { map, take, expand, toArray } from 'rxjs/operators';
+import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
+import { TopazDataFilter } from '../models/topaz-data-filter.model';
+import { TopazItemViewModel } from '../models/topaz-item-view.model';
+import { HttpClient, HttpResponse } from '@angular/common/http';
+import { TopazItemResponse, TopazSearchResponse } from '../models/topaz-responses.model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class TopazSearchService {
+  constructor(private config: TopazDataAccessConfig, private httpClient: HttpClient) {}
+
+  getItemDetails(itemId: string): Observable<TopazItemViewModel> {
+    return this.httpClient
+      .get<TopazItemResponse>(`${this.config.topazURI}/Components/${itemId}`)
+      .pipe(map((topazItem) => this.mapTopazResponseToViewModel(topazItem)));
+  }
+
+  search(searchConfig: TopazDataFilter): Observable<TopazItemViewModel[]> {
+    return this.doSearchRequests(searchConfig).pipe(
+      take(1),
+      map((searchResults) => searchResults.map((item) => this.mapTopazResponseToViewModel(item)))
+    );
+  }
+
+  doSearchRequests(searchConfig: TopazDataFilter): Observable<TopazItemResponse[]> {
+    return this.doRequest<TopazSearchResponse>(searchConfig).pipe(
+      expand((httpResponse) => {
+        // Guard for a 204 response which happens if:
+        // 1. we request a page that doesn't exist (edge case comment below)
+        // 2. this is the initial search request and search matched no results
+        // ** NOTE ** this httpResponse will still be added to the accumulated responses, with body set to null -- this is handled in the map below
+        if (httpResponse.status === 204) {
+          return EMPTY;
+        }
+
+        // Topaz removed totalPages and totalItems in response, so we need to compare number of items in response with the page size
+        // If itemCount less than pageSize, we're done, but if itemCount == pageSize, do another request
+        // Edge case: if total results is exactly divisible by page size, we might request a non-existent page (but we will get a 204, see above)
+        if (httpResponse.body.itemCount < httpResponse.body.pageSize) {
+          return EMPTY;
+        }
+
+        if (httpResponse.body.itemCount === httpResponse.body.pageSize) {
+          searchConfig.pageNumber++;
+          return this.doRequest<TopazSearchResponse>(searchConfig);
+        }
+
+        // Else: complete the expand()
+        return EMPTY;
+
+        // This is how our requests worked when topaz had the totalPages in the response
+        // Leaving this here if/when totalPages is re-implemented ; this will replace two of the if-clauses above
+        // if (httpResponse.body.pageNumber < httpResponse.body.totalPages) {
+        //   searchConfig.pageNumber++;
+        //   return this.doRequest<TopazSearchResponse>(searchConfig);
+        // }
+      }),
+      toArray(),
+      map((httpResponses: HttpResponse<TopazSearchResponse>[]) => {
+        // If there was a 204 response we'll have a response object with a null body, need to exclude it
+        const filtered = httpResponses.filter((r) => !!r.body);
+        return [].concat(...filtered.map((r) => r.body.items));
+      })
+    );
+  }
+
+  doRequest<T>({ searchWords, pageNumber, pageSize }): Observable<HttpResponse<TopazSearchResponse>> {
+    const url = `${this.config.topazURI}/Components?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWords}&searchMode=AND`;
+    return this.httpClient.get<TopazSearchResponse>(url, { observe: 'response' });
+  }
+
+  mapTopazResponseToViewModel(topazItem: TopazItemResponse): TopazItemViewModel {
+    const mappedData = <TopazItemViewModel>{};
+
+    if (topazItem) {
+      mappedData.id = topazItem.componentId;
+      mappedData.fittingEntryID = topazItem.componentId;
+      mappedData.manufacturerName = this.getValueAsTranslatedString(topazItem.manufacturerName);
+      mappedData.longDescription = this.getValueAsTranslatedString(topazItem.description);
+      mappedData.size = this.determineSize(topazItem.componentName);
+      mappedData.itemType = this.getValueAsTranslatedString(topazItem.productClass);
+      mappedData.product = this.getValueAsTranslatedString(topazItem.productClass);
+      mappedData.measureType = this.getValueAsTranslatedString(topazItem.measureType);
+
+      // Topaz V3: usaArticleNumber and canArticleNumber were consolidated into catalogNumber
+      // TODO: consolidate these in the view model and content data providers
+      mappedData.usCatalogueNumber = topazItem.catalogNumber;
+      mappedData.canCatalogueNumber = topazItem.catalogNumber;
+      if ('accubid' in topazItem) {
+        // Note: occasionally accubid data is missing labor, eg, LT350 Connector - Liquidtight Malleable
+        mappedData.trimbleLabor = topazItem.accubid.accubidLabor;
+        mappedData.laborUnit = topazItem.accubid.uom?.trim();
+        mappedData.laborQuantity = topazItem.accubid.uomQuantity;
+      }
+
+      if ('traser' in topazItem) {
+        // Topaz V3: usaColumn3Price and canColumn3Price were consolidated into column3Price
+        // TODO: consolidate these in the view model and content data providers
+        mappedData.usPrice = topazItem.traser.column3Price;
+        mappedData.canPrice = topazItem.traser.column3Price;
+        mappedData.netPrice = topazItem.traser.column3Price; // FYI in Topaz V2 netPrice was mappepd from usaColumn3Price
+        mappedData.pricePerUnit = topazItem.traser.uom?.trim();
+        mappedData.priceQuantity = topazItem.traser.uomQuantity;
+      }
+
+      // HON-5341 if we did not get a unitOfMeasurequantity try to fall-back on accubid uomQuantity
+      // This may or may not be valuable -- if there is no unitOfMeasurequantity there may not be any pricing either
+      const uoms = { E: 1, C: 100, M: 1000 };
+      if (!mappedData.pricePerUnit && !!mappedData.laborUnit) {
+        if (mappedData.laborUnit in uoms) {
+          mappedData.priceQuantity = uoms[mappedData.laborUnit];
+          mappedData.pricePerUnit = uoms[mappedData.laborUnit].toString();
+        }
+      } else if (!mappedData.laborUnit && !!mappedData.pricePerUnit) {
+        mappedData.laborQuantity = uoms[mappedData.pricePerUnit];
+      }
+
+      if (mappedData.pricePerUnit in uoms) {
+        mappedData.pricePerUnit = uoms[mappedData.pricePerUnit].toString();
+      }
+
+      // Remove duplicated manufacturers (in some cases they appear like "John Deere - John Deere")
+      if (!!mappedData.manufacturerName) {
+        const splitManufacturer = mappedData.manufacturerName.split(' - ');
+        if (splitManufacturer[0] === splitManufacturer[1]) {
+          mappedData.manufacturerName = splitManufacturer[0];
+        }
+      }
+    }
+
+    return mappedData;
+  }
+
+  // HON-5341/HON-5949 Convert pricePerUnit value like "1.0000" to "1" but don't modify value like "1.2"
+  formatPricePerUnit(pricePerUnit: string): string {
+    const converted = Number(pricePerUnit);
+    return Number.isNaN(converted) ? pricePerUnit : converted.toString();
+  }
+
+  // We have seen some items returned from Topaz with componentName all caps string "NULL"
+  determineSize(componentName: string): string {
+    return componentName && componentName !== 'NULL' ? componentName : 'No Size';
+  }
+
+  // TODO: Seems to be relic from Topaz V1/V2, can likely go away but need to confirm
+  getValueAsTranslatedString(value: any): string {
+    if (!value || typeof value === 'string') {
+      return value;
+    } else {
+      return value.master || value.en || '';
+    }
+  }
+}

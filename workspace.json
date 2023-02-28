@@ -65,6 +65,7 @@
     "hcui-content-provider-luckins-model": "libs/hcui/content-provider/luckins/model",
     "hcui-content-providers-feature": "libs/hcui/content-providers/feature",
     "hcui-content-providers-model": "libs/hcui/content-providers/model",
+    "hcui-content-providers-topaz-component-data-access": "libs/hcui/content-providers/topaz-component/data-access",
     "hcui-e2e": "apps/hcui-e2e",
     "hcui-estimate-export-data-access": "libs/hcui/estimate-export/data-access",
     "hcui-estimates-data-access": "libs/hcui/estimates/data-access",
