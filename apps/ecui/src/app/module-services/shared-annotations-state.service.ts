@@ -51,8 +51,6 @@ export class SharedAnnotationStateService extends StateService {
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   isDrawingsLoaded$: Observable<boolean>;
-  selectedSubJob$: Observable<SubJob>;
-  enableDetachedWindows$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
   selectedSearchId$: Observable<string>;
   activeDrawingSearches$: Observable<SearchResult[]>;
@@ -164,9 +162,7 @@ export class SharedAnnotationStateService extends StateService {
       map((scale) => scale?.scaleType === ScaleType.NoScale)
     );
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
-    this.selectedSubJob$ = of(<any>{});
 
-    this.enableDetachedWindows$ = of(false);
     //end of constructor
   }
 

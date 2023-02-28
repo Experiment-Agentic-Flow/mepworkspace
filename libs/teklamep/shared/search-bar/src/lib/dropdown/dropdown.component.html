@@ -14,8 +14,8 @@
     ></div>
   </div>
   <div class="dropdown-list" *ngIf="toggleShow">
-    <div *ngFor="let option of searchFilter.items">
-      <div class="option" (click)="onSelect(option)">{{ option }}</div>
+    <div *ngFor="let option of searchFilter.items; let i = index">
+      <div id="option {{i}}" class="option" (click)="onSelect(option)">{{ option }}</div>
     </div>
   </div>
 </div>

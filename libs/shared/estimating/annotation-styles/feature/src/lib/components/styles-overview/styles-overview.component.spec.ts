@@ -1,17 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { EMPTY, of } from 'rxjs';
+import { StylesOverviewComponent } from './styles-overview.component';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
+import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
 import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { StateService } from '../../application-services/state.service';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
-import { StylesOverviewComponent } from './styles-overview.component';
 
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
@@ -48,14 +49,20 @@ describe('StylesOverviewComponent', () => {
         dataSource: {
           data: [{ id: 'test' }],
         },
+        columns: [{ dataField: 'name' }, { dataField: 'industries' }],
         wordWrapEnabled: false,
         hoverStateEnabled: false,
       };
     },
   };
+
   const confirmationDialogStub: ConfirmationDialog = <any>{
     deleteConfirmation() {},
   };
+
+  const stateServiceStub = MockService(StateService, {
+    isIndustrySelectionEnabled$: EMPTY,
+  });
 
   beforeEach(async () => {
     fabricExtensionsService = MockService(FabricExtensionsService);
@@ -67,7 +74,7 @@ describe('StylesOverviewComponent', () => {
         { provide: FabricExtensionsService, useFactory: () => fabricExtensionsService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
-        { provide: TranslocoService },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ConfirmationDialog, useValue: confirmationDialogStub },
       ],
@@ -110,12 +117,36 @@ describe('StylesOverviewComponent', () => {
     });
   });
 
-  it('should assign observables from the stylesFacade on ngOnInit()', () => {
+  it('should remove industry column from grid options when industry selection feature is not enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isIndustrySelectionEnabled$ = of(false);
+
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.gridOptions.columns).toEqual([{ dataField: 'name' }]);
+  });
+
+  it('should not remove industry column from grid options when industry selection feature is enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isIndustrySelectionEnabled$ = of(true);
+
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.gridOptions.columns).toEqual([{ dataField: 'name' }, { dataField: 'industries' }]);
+  });
+
+  it('should setup observables streams on ngOnInit()', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.isStylesLoaded$ = of(false);
     stylesFacade.isStyleSaving$ = of(false);
+
     component.ngOnInit();
     fixture.detectChanges();
+
     expect(component.isStylesLoaded$).toEqual(stylesFacade.isStylesLoaded$);
     expect(component.isStyleSaving$).toEqual(stylesFacade.isStyleSaving$);
   });

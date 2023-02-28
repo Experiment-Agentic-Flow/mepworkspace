@@ -54,6 +54,28 @@ describe('LibraryTakeoffEffects', () => {
 
         expect(getContentDetailsSpy).toHaveBeenCalledTimes(1);
       });
+
+      it('should not load details if the Catalog is Assemblies', () => {
+        const selectedContent = { catalog: 'Assemblies', itemId: 'item-id-1' };
+
+        const expectedProvider = {
+          providerKey: 'Assemblies',
+          getContentDetails: (): any => {},
+        };
+
+        const getContentDetailsSpy = spyOn(expectedProvider, 'getContentDetails').and.returnValue(of({}));
+        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
+        mockStateService.contentProviders$ = of([
+          expectedProvider,
+          { providerKey: 'other-provider', getContentDetails: () => undefined },
+        ] as any);
+
+        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
+        const effect = TestBed.inject(LibraryTakeoffEffects);
+        effect.loadDetails$.subscribe();
+
+        expect(getContentDetailsSpy).not.toHaveBeenCalled();
+      });
     });
 
     describe('Dispatched Actions', () => {
@@ -159,6 +181,27 @@ describe('LibraryTakeoffEffects', () => {
 
         expect(emits[2]).toEqual(
           jasmine.objectContaining(SharedTakeoffAction.takeoffPriceLoaded(<any>{ price: 12.45, priceQuantity: 7 }))
+        );
+      });
+
+      it('should dispatch the labor loaded action containing the labor and labor unit ', () => {
+        const itemDetails = {        
+          laborHours: 12.45,
+          laborQuantity: 7          
+        };
+        spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
+
+        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
+        mockStateService.contentProviders$ = of([provider] as any);
+
+        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
+        const effect = TestBed.inject(LibraryTakeoffEffects);
+
+        const emits = [];
+        effect.loadDetails$.subscribe((action) => emits.push(action));
+
+        expect(emits[3]).toEqual(
+          jasmine.objectContaining(SharedTakeoffAction.takeoffLaborLoaded(<any>{ labor: 12.45, laborUnit: 7 }))
         );
       });
     });

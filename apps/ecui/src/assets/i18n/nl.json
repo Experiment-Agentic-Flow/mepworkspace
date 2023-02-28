@@ -1082,7 +1082,8 @@
         "close":"nl - Close"
       },
       "deletedItemPopup":{
-       "deletedItemMessage":"nl - The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
+       "deletedItemMessage":"nl - The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update.",
+       "deletedLibraryMessage":"nl - Original Cost Library unavailable or deleted."
       },
       "Takeoff2DPopup":{
         "title": "nl - 2D Takeoff Variable & Tool",

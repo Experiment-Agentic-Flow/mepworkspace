@@ -18,7 +18,6 @@ import { Component } from '@angular/core';
             [appendTo]="'body'"
             [(ngModel)]="cell.data.businessRule"
             placeholder="{{t('select')}}"
-            (mousewheel)="mousewheel($event)"
             >
           </ng-select>
       </div>
@@ -31,9 +30,5 @@ export class BusinessRulesCellTemplateComponent {
   public businessRules = ["Rule 1", "Rule 2", "Rule 3"];
 
   constructor() {}
-
-  public mousewheel(event: any) {
-    event.stopPropagation();
-  }
 
 }

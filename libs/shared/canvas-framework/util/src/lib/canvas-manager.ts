@@ -103,7 +103,6 @@ export class CanvasManager {
   private pasteInProgress = false;
   private copyInProgress = false;
   private nextView;
-  private renderPdf = false;
   private loadDrawingTimeLabel = 0;
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
@@ -578,16 +577,12 @@ export class CanvasManager {
     this.applyBackgroundImage(transformMatrix, angle, timeLabel);
   }
 
-  async loadDrawing(drawing: Drawing, switchRender: boolean) {
+  async loadDrawing(drawing: Drawing, renderOnPdfCanvas: boolean) {
     if (!drawing) {
       return;
     }
 
-    if (switchRender) {
-      this.renderPdf = !this.renderPdf;
-    }
-
-    const timeLabel = this.renderPdf
+    const timeLabel = renderOnPdfCanvas
       ? 'loadPdf' + this.loadDrawingTimeLabel++
       : 'loadImage' + this.loadDrawingTimeLabel++;
     console.time(timeLabel);
@@ -597,7 +592,7 @@ export class CanvasManager {
 
     let drawingUrl: string;
 
-    if (this.renderPdf && currentDrawing.pdfPath && this.pdfManager.canLoadPdfFileOnCanvas()) {
+    if (renderOnPdfCanvas && currentDrawing.pdfPath && this.pdfManager.canLoadPdfFileOnCanvas()) {
       drawingUrl = currentDrawing.pdfPath;
       this.setDrawingDPI(Config.PNG_IMAGE_DPI);
       await this.loadPdfOnCanvas(drawingUrl, timeLabel, currentDrawing.transformMatrix, currentDrawing.rotation);
