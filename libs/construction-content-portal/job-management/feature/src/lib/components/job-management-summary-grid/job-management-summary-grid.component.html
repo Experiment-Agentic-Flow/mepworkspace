@@ -163,6 +163,7 @@
     [showTitle]="true"
     [title]="t('configExists')"
     [visible]="isConfigExistsFlag"
+    (onHiding)="onConfigExistsDialogClose()"
   >
   <dx-scroll-view class="scroll-view">
     <div class="config-exist-dialog">
