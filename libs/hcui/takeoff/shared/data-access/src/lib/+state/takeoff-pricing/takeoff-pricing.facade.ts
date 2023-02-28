@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
+import { TakeoffPricing } from "@hcworkspace/hcui/takeoff/shared/model";
 import { Actions } from "@ngrx/effects";
 import { Store } from "@ngrx/store";
-import { TakeoffPricing } from "libs/hcui/takeoff/shared/model/src/lib/takeoff-pricing.model";
 import { Observable } from "rxjs";
 import * as TakeoffPricingQuery from './takeoff-pricing.selectors';
 

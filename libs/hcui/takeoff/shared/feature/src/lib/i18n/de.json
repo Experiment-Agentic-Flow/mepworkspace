@@ -23,5 +23,11 @@
     "price": "Preis",
     "priceUnit": "Preis Einheit",
     "totalPrice": "Gesamtpreis"
+  },
+  "takeoffLabor": {
+    "labor": "Arbeit",
+    "laborUnit": "Arbeit Einheit",
+    "totalLabor": "Gesamtarbeit",
+    "hrs": "Std"
   }
 }

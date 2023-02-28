@@ -1,4 +1,4 @@
-import { JobConfigDialog, ImportedFileHeader, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigDialog, JobConfigurationModel, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 
@@ -13,7 +13,7 @@ export interface JobManagementState {
   addNewMfrDialogFlag: boolean;
   addNewHeaderDialogFlag: boolean;
   addNewPropertyDialog: NewPropertyDialog;
-  addNewHeader: ImportedFileHeader;
+  addNewHeader: JobConfigurationModel;
 }
 export interface JobManagementPartialState {
   readonly [JOB_MANAGEMENT_FEATURE_KEY]: JobManagementState;
@@ -30,7 +30,17 @@ export const initialJobManagementState: JobManagementState = {
   },
   jobConfigDialog: {
     name: null,
-    flag: false
+    flag: false,
+    jobConfigData: [{
+      id: null,
+      importedFileHeader: null,
+      sampleValue: null,
+      mappedTo: null,
+      businessRule: null,
+      notes: null,
+      mapStatus: null,
+      approvalStatus: false
+    }]
   },
   addNewHeader: {
     id: null,

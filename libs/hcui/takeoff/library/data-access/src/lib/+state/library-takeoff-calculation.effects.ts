@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { broadcastEvents, SharedTakeoffFacade, takeoffPriceCalculated } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { broadcastEvents, SharedTakeoffFacade, takeoffPriceCalculated, takeoffLaborCalculated } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { filter, switchMap, withLatestFrom } from 'rxjs/operators';
@@ -17,6 +17,17 @@ export class LibraryTakeoffCalculationEffects {
     )
   );
 
+  recalculateLabor$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
+      filter((action) => action.updatedValue >= 0),
+      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$),
+      switchMap(([action, takeoff]) => {
+        return of(takeoffLaborCalculated({ laborTotal: this.calculateTotalLabor(takeoff.labor.labor, action.updatedValue, takeoff.labor.laborUnit) }));
+      })
+    )
+  );
+
   constructor(private actions$: Actions, private sharedTakeoffFacade: SharedTakeoffFacade) {}
 
   private calculateTotalPrice(price: number, quantity: number,priceQuantity: number): number {
@@ -24,7 +35,15 @@ export class LibraryTakeoffCalculationEffects {
     
     //possibly will be calculated server side on a later iteration
     return validCalculationTerms ? this.roundToDecimals((price * quantity) / priceQuantity, 2) : 0;
-  };
+  }
+
+  private calculateTotalLabor(labor: number, quantity: number,laborUnit: number): number {
+    
+      const validCalculationTerms = labor && laborUnit && quantity;
+
+      //possibly will be calculated server side on a later iteration
+      return validCalculationTerms ? this.roundToDecimals((labor * quantity) / laborUnit, 3) : 0;
+  }
 
   private roundToDecimals(value: number, decimals: number): number {
     const p = Math.pow(10, decimals);
