@@ -104,7 +104,7 @@
 
 :host ::ng-deep #jobAnalysisListGrid {
   .dx-datagrid .dx-datagrid-rowsview {
-    .dx-column-lines>td {
+    .dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
 
       .dx-template-wrapper {
@@ -136,7 +136,7 @@
   }
 
   .dx-datagrid .dx-datagrid-headers {
-    tr:nth-child(1).dx-column-lines>td {
+    tr:nth-child(1).dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
     }
 
@@ -144,7 +144,7 @@
       border-top: 1px solid $col_gray_11;
     }
 
-    tr:nth-child(2).dx-column-lines>td {
+    tr:nth-child(2).dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
     }
 
@@ -159,11 +159,17 @@
     }
 
     td {
-      border-right: 1px solid $col_gray_11;
-      padding: 7px 10px;
+      .jobs-count {
+        padding: 7px 10px;
+      }
+      .column-total-items {
+        box-sizing: border-box;
+        border-right: 1px solid $col_gray_11;
+        padding: 7px 10px;
+      }
     }
 
-    td>.dx-datagrid-summary-item {
+    td > .dx-datagrid-summary-item {
       background: $col-white;
       font-family: 'Open Sans';
       font-style: normal;

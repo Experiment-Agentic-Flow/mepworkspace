@@ -157,9 +157,10 @@
           displayFormat="{0} Jobs"
           [alignByColumn]="true"
           alignment="left"
+          cssClass="jobs-count"
         >
         </dxi-total-item>
-        <dxi-total-item column="items" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right">
+        <dxi-total-item column="items" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right" cssClass="column-total-items">
         </dxi-total-item>
         <dxi-total-item
           column="mainItem"
@@ -167,13 +168,14 @@
           displayFormat="{0}"
           [alignByColumn]="true"
           alignment="right"
+          cssClass="column-total-items"
         >
         </dxi-total-item>
-        <dxi-total-item column="altOnly" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right">
+        <dxi-total-item column="altOnly" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right" cssClass="column-total-items">
         </dxi-total-item>
-        <dxi-total-item column="noPrice" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right">
+        <dxi-total-item column="noPrice" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right" cssClass="column-total-items">
         </dxi-total-item>
-        <dxi-total-item column="noMatch" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right">
+        <dxi-total-item column="noMatch" summaryType="sum" displayFormat="{0}" [alignByColumn]="true" alignment="right" cssClass="column-total-items">
         </dxi-total-item>
       </dxo-summary>
       <mep-distributor-price-item-cell-template></mep-distributor-price-item-cell-template>
