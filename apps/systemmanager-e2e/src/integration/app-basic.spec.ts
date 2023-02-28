@@ -33,15 +33,15 @@ test.describe('System Manager basic tests', () => {
 
   test('Test should check if a message is displayed in the columns when no discipline is selected', async () => {
     const systemTypePlaceholder = await pageObject.getPlaceholderSystemTypeArea();
-     const systemTypeArea = await pageObject.getSystemTypeArea();
+    const systemTypeArea = await pageObject.getSystemTypeArea();
 
-     const systemNamePlaceholder = await pageObject.getPlaceholderSystemNameArea();
-   // const systemNameArea = await pageObject.getSystemNameCodeArea();
+    const systemNamePlaceholder = await pageObject.getPlaceholderSystemNameArea();
+    const systemNameArea = await pageObject.getSystemNameCodeArea();
 
-    // expect(await systemTypePlaceholder.innerText()).toBe('No discipline selected');
-    // expect(await systemNamePlaceholder.innerText()).toBe('No system type selected');
-    // await expect(systemTypeArea).toHaveClass(/disabled/);
-    // await expect(systemNameArea).toHaveClass(/disabled/);
+    expect(await systemTypePlaceholder.innerText()).toBe('No discipline selected');
+    expect(await systemNamePlaceholder.innerText()).toBe('No system type selected');
+    await expect(systemTypeArea).toHaveClass(/disabled/);
+    await expect(systemNameArea).toHaveClass(/disabled/);
   });
   
   test('Test should check if when nothing is selected the input area is disabled', async () => {
