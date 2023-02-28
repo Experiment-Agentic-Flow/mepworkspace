@@ -81,8 +81,9 @@ describe('FeatureCardsComponent', () => {
   describe('getTreeView', () => {
     it('should return the tree view component', () => {
       component.treeView = "test" as any;
-      expect(component.treeView).toBeDefined();
-      expect(component.treeView as any).toEqual("test");
+      const tree = component.getTreeView();
+      expect(tree).toBeDefined();
+      expect(tree as any).toEqual("test");
     });
   });
 
