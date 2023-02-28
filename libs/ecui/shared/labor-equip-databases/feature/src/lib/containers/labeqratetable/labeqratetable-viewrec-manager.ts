@@ -226,7 +226,7 @@ export class LabEqRateTableMemberRow {
               }
             }
           } else {
-            if (mur && mur.valueType == "amount") {
+            if (mur && mur.valueType == "Amount") {
               if (mur.sumTo) {
                 const mbr = memberRow.memberBaseRates.filter(mbr => mur.sumTo.find(sumTo => sumTo == mbr.baseRateColumnId));
                 mbr.forEach(memberBaseRate => {
@@ -273,7 +273,7 @@ export class LabEqRateTableMemberRow {
     return undefined;
   } 
 
-  public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any, isSettingsChanged: boolean): TrackableChangeUpdate {
+  public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any, isSettingsChanged?: boolean): TrackableChangeUpdate {
     return LabEqRateTableMemberRow.recalcOnFieldChange(this, fieldNameChanged, oldValue, newValue, isSettingsChanged);
   }  
 

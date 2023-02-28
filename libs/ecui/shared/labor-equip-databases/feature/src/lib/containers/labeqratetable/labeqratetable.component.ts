@@ -1836,9 +1836,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     if (this.valueAmountLogic.hasChanges) {
       const memberItem = this.selectedMemberRow.dataItem as LabEqRateTableMemberRow;
       const selectedCellIsUserRateColumn = this.userRateColumnRows.find(i => i.name === this.selectedRateColumn.fieldDisplayName);
-      let memberUserRate = memberItem.memberUserRates.find(i=> i.userRateColumnId === selectedCellIsUserRateColumn?.id);
+      let memberUserRate = memberItem.memberUserRates.find(i => i.userRateColumnId === selectedCellIsUserRateColumn?.id);
       let index = memberItem.memberDto.memberUserRates.indexOf(memberUserRate);
-      if (!this.valueAmountLogic.hasError) {
+      if (!this.valueAmountLogic.hasError && selectedCellIsUserRateColumn.userRateColumn.valueType == "Percent") {
         if (memberUserRate) {
           memberItem.memberDto.memberUserRates[index].value = newValue;
           let indexOfSelectedUserRateColumn = this.userRateColumnRows.indexOf(selectedCellIsUserRateColumn);
@@ -1854,8 +1854,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           this.viewRecManager.updateRateTableMember(memberItem);
           this.viewState.updateColumns(this.viewState.columns);
         }
+      } else {
+        return;
       }
-    // }
     }
   }
 
