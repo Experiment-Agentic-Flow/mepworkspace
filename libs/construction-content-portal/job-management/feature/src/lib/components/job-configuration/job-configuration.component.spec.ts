@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { JobConfigurationComponent } from './job-configuration.component';
 
 describe('JobConfigurationComponent', () => {
@@ -17,6 +18,32 @@ describe('JobConfigurationComponent', () => {
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleAddNewHeader: () => {},
+      isJobConfigDialogVisible$: of({
+        name: "Signify",
+        flag: true,
+        jobConfigData: [
+          {
+          id: 1,
+          importedFileHeader: 'UPC',
+          sampleValue: '1223',
+          mappedTo: 'UPC',
+          businessRule: 'Rule 1',
+          notes: null,
+          mapStatus: 'User Input',
+          approvalStatus: false,
+        },
+        {
+          id: 2,
+          importedFileHeader: 'UPC',
+          sampleValue: '1223',
+          mappedTo: 'UPC',
+          businessRule: 'Rule 1',
+          notes: null,
+          mapStatus: 'Suggested Map',
+          approvalStatus: false,
+        }
+      ]
+      }),
     });
 
     TestBed.configureTestingModule({

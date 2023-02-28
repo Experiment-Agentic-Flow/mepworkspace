@@ -1,4 +1,4 @@
-export interface ImportedFileHeader {
+export interface JobConfigurationModel {
   id: number;
   importedFileHeader: string;
   sampleValue: string;
