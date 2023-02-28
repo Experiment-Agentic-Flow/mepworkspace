@@ -1,20 +1,20 @@
 import { Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Actions, ofType } from '@ngrx/effects';
-import { Action, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { ActiveTakeoff } from 'libs/hcui/takeoff/shared/model/src';
 import { Observable } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 import * as TakeoffActions from './shared-takeoff.actions';
-import * as TakeoffMeasureActions from './takeoff-measure/takeoff-measure.actions';
 import * as TakeoffQuery from './shared-takeoff.selectors';
+import * as TakeoffMeasureActions from './takeoff-measure/takeoff-measure.actions';
 
 @Injectable({ providedIn: 'root' })
 export class SharedTakeoffFacade {
   activeTakeoff$: Observable<ActiveTakeoff>;
   takeoffStarted$: Observable<ActiveTakeoff>;
   isTakeoffLoaded$: Observable<boolean>;
-  measureTypeChanged$: Observable<{ measureType: ItemMeasureType } & Action>;
+  measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
   takeoffQuantityCleared$: Observable<void>;
   takeoffCancelled$: Observable<void>;
 
