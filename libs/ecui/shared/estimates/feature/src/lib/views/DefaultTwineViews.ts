@@ -973,8 +973,8 @@ export class DefaultTwineViews {
         // Keep fieldInfo in sync with wbsHierarchy and wbsType names.
         let splittedFieldDisplayName = fieldInfo.fieldDisplayName.split(': ');
 
-        let wbsHierarchyNameInSync = splittedFieldDisplayName[0].includes(wbsType.wbsHierarchy.name);
-        let wbsTypeNameInSync = splittedFieldDisplayName[1].includes(wbsType.name);
+        let wbsHierarchyNameInSync = splittedFieldDisplayName[0] === wbsType.wbsHierarchy.name;
+        let wbsTypeNameInSync = splittedFieldDisplayName[1] === wbsType.name;
 
         if (!wbsHierarchyNameInSync || !wbsTypeNameInSync) {
           fieldInfo.fieldDisplayName = wbsType.wbsHierarchy.name + ": " + wbsType.name + " Code";
