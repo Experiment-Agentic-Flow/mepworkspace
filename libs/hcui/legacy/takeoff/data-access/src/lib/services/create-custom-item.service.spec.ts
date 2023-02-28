@@ -14,6 +14,7 @@ import {
   ItemLibrarySearchService,
 } from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('CreateCustomItemService', () => {
   beforeEach(() => {
@@ -37,23 +38,27 @@ describe('CreateCustomItemService', () => {
   it('should be created', () => {
     const stateService = TestBed.inject(StateService);
     stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+    stateService.region$ = of('US');
     
     const subject = TestBed.inject(CreateCustomItemService);
     expect(subject).toBeTruthy();
   });
 
   describe('createCustomItemFromCatalog', () => {
-    it('should create a custom item for the specified item id when content type is NA mechanical', () => {
-      const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
-      picklistFacade.createNewBDItem = jasmine.createSpy('createNewBDItem');
+    [{ region: 'US' }, { region: 'CA' }].forEach((testCase) => {
+      it(`should create a custom item for the specified item id when content type is NA mechanical and region is "${testCase.region}"`, () => {
+        const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
+        picklistFacade.createNewBDItem = jasmine.createSpy('createNewBDItem');
 
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.NAMechanical);
+        const stateService = TestBed.inject(StateService);
+        stateService.contentViewType$ = of(ContentViewType.NAMechanical);
+        stateService.region$ = of(testCase.region as Region);
 
-      const subject = TestBed.inject(CreateCustomItemService);
-      subject.createCustomItemFromCatalog('1', 'building-data');
+        const subject = TestBed.inject(CreateCustomItemService);
+        subject.createCustomItemFromCatalog('1', 'building-data');
 
-      expect(picklistFacade.createNewBDItem).toHaveBeenCalledWith('1');
+        expect(picklistFacade.createNewBDItem).toHaveBeenCalledWith('1');
+      });
     });
 
     it('should create a custom item with details from item library when the item orignates from "item-library" catalog', () => {
@@ -62,6 +67,7 @@ describe('CreateCustomItemService', () => {
 
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.region$ = of('US');
 
       const itemLibrarySearchService = TestBed.inject(ItemLibrarySearchService);
       itemLibrarySearchService.getItemDetails = () =>
@@ -103,12 +109,13 @@ describe('CreateCustomItemService', () => {
       } as CreateJobItemModel);
     });
 
-    it('should create a custom item with details from Luckins including additional product information when ContentType is UK', () => {
+    it('should create a custom item with details from Luckins including additional product information when ContentType is UK and region is UK', () => {
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
       
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
+      stateService.region$ = of('UK');
 
       const luckinsSearchService = TestBed.inject(LuckinsSearchService);
       luckinsSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
@@ -141,12 +148,13 @@ describe('CreateCustomItemService', () => {
       } as CreateJobItemModel);
     });
 
-    it('should create a custom item with details from Luckins when ContentType is UK', () => {
+    it('should create a custom item with details from Luckins when ContentType is UK and region is UK', () => {
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
 
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
+      stateService.region$ = of('UK');
 
       const luckinsSearchService = TestBed.inject(LuckinsSearchService);
       luckinsSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
@@ -175,12 +183,13 @@ describe('CreateCustomItemService', () => {
       } as CreateJobItemModel);
     });
 
-    it('should create a custom item with details from Luckins when ContentType is UK', () => {
+    it('should create a custom item with details from Luckins when ContentType is Swiss and region is CH', () => {
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
 
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.Swiss);
+      stateService.region$ = of('CH');
 
       const luckinsSearchService = TestBed.inject(LuckinsSearchService);
       luckinsSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
@@ -209,12 +218,13 @@ describe('CreateCustomItemService', () => {
     });
 
     
-    it(`should create a custom item with details from Topaz when ContentType is NA Electrical`, () => {
+    it(`should create a custom item with details from Topaz when ContentType is NA Electrical and region is US`, () => {
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
 
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.region$ = of('US');
 
       const topazSearchService = TestBed.inject(TopazSearchService);
       topazSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
@@ -260,6 +270,7 @@ describe('CreateCustomItemService', () => {
 
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.region$ = of('US');
 
       const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 
@@ -287,6 +298,7 @@ describe('CreateCustomItemService', () => {
 
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.region$ = of('US');
 
       const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 

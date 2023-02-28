@@ -9,11 +9,14 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { HideSystemsService } from './../services/hide-systems.service';
 import { ContentViewTypeService } from '../services/content-view-type.service';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffStateService extends StateService {
   contentProviders$: Observable<ContentProvider[]>;
   contentViewType$: Observable<ContentViewType>;
+  region$: Observable<Region>;
   customItem$: Observable<TakeoffPartView>;
   featureFlagData$: Observable<FeatureToggleData>;
   hideSystems$: Observable<boolean>;
@@ -24,6 +27,7 @@ export class TakeoffStateService extends StateService {
   constructor(
     private licenseFacade: LicenseFacade,
     private contentViewTypeService: ContentViewTypeService,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
     private contentProviderFactory: ContentProviderFactory,
     private picklistFacade: PicklistsFacade,
     private hideSystemsService: HideSystemsService
@@ -35,6 +39,7 @@ export class TakeoffStateService extends StateService {
     this.isCHLicense$ = this.licenseFacade.isCHLicenseFlag$;
     this.contentViewType$ = this.contentViewTypeService.viewType$;
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+    this.region$ = this.applicationSettingsFacade.region$;
     this.customItem$ = this.picklistFacade.customItem$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.customItem$ = this.picklistFacade.customItem$;
