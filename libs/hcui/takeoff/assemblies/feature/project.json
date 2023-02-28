@@ -1,0 +1,28 @@
+{
+  "name": "hcui-takeoff-assemblies-feature",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/assemblies/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/takeoff/assemblies/feature/**/*.ts",
+          "libs/hcui/takeoff/assemblies/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/assemblies/feature/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/assemblies/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/assemblies/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-takeoff-assemblies-feature"]
+    }
+  },
+  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "tags": ["scope:hcui", "type:feature"]
+}

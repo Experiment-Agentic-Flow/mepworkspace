@@ -11,11 +11,10 @@ import {
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
 
@@ -32,6 +31,7 @@ describe('FolderTreeComponent', () => {
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.folders$ = new Subject<AssemblyFolder[]>();
     assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
+    assembliesFacade.selectedRootFolderId$ = new Subject<string>();
     assembliesFacade.selectedFolder$ = new Subject<AssemblyFolder>();
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     assembliesFacade.expandedFoldersKeys$ = new Subject<string[]>();
@@ -700,21 +700,14 @@ describe('FolderTreeComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.noData');
     });
 
-    [null, undefined, ''].forEach((value) => {
-      it(`should call loadFolders when rootValue is ${JSON.stringify(value)}`, () => {
-        const mockFolders = [
-          { id: '1', folderName: 'electrical', path: 'customer/assemblies' },
-          { id: '2', folderName: 'mechanical', path: 'customer/assemblies' },
-          { id: '3', folderName: 'hvac', path: 'customer/assemblies' },
-        ] as AssemblyFolder[];
+    it(`should call loadFolders when selectedRootFolder$ emits`, () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
 
-        const assembliesFacade = TestBed.inject(AssembliesFacade);
-        initializeComponent();
-        component.rootValue = value;
-        (assembliesFacade.rootFolders$ as Subject<AssemblyFolder[]>).next(mockFolders);
+      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
 
-        expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('1');
-      });
+      expect(component.rootValue).toEqual('2');
+      expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
     });
 
     it(`should NOT call loadFolders when rootValue is set`, () => {
@@ -1371,7 +1364,6 @@ describe('FolderTreeComponent', () => {
 
   describe('onFolderEdited', () => {
     it('should call editFolder with selected folder and new folder name', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
       const folderDataMock = {
         folderName: 'name',
