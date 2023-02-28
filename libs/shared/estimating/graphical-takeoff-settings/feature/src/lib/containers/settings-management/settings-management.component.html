@@ -8,7 +8,8 @@
   <div class="settings-content-container">
     <mep-settings-toolbar
       [sections]="settingsToolbarSections"
-      (settingSelected)="onSelectSetting($event)"
+      [selectedSetting]="selectedSettingLink"
+      (selectedSettingEmitter)="onSelectSetting($event)"
     >
     </mep-settings-toolbar>
     <div class="settings-content-panel">

@@ -8,16 +8,15 @@ import { SettingsSection } from '@hcworkspace/shared/estimating/graphical-takeof
 })
 export class SettingsToolbarComponent implements OnInit {
   @Input() sections: SettingsSection[];
-  @Output() settingSelected = new EventEmitter<string>();
+  @Input() selectedSetting: string;
+  @Output() selectedSettingEmitter = new EventEmitter<string>();
 
-  selectedLink:string = "";
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   selectLink(selectedLink: string) {
-    this.selectedLink = selectedLink;
-    this.settingSelected.emit(selectedLink);
+    this.selectedSetting = selectedLink;
+    this.selectedSettingEmitter.emit(selectedLink);
   }
 }
