@@ -40,7 +40,8 @@ import {
   CommandInfo,
   UiCommonModule,
   TextInputLogic,
-  SnackbarEntryMessageType
+  SnackbarEntryMessageType,
+  TitleBarService
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -390,8 +391,32 @@ describe(LabEqRateTableComponent.name, () => {
     component.rateTableNameLogic.value = "1st";
     component.changeRateTableName();
     component.beginEditRateTableName();
+    expect(component.rateTableNameLogic.errorCode).toEqual("nameAlreadyExists2");
+
+    component.rateTableNameLogic.value = "name 1";
+    component.rateTableNameLogic.errorCode = "nameAlreadyExists2";
+    component.changeRateTableName();
+    expect(component.labEqRateTable.name).toBe("name 1");
+    expect(component.rateTableNameLogic.errorCode).toEqual("");
 
   });
+
+  it("should validate empty name",()=>{
+    component.rateTableNameLogic.value = "";
+    component.changeRateTableName();
+    expect(component.rateTableNameLogic.errorCode).toEqual("fieldIsRequired");
+  });
+
+  it("should update last modified on changing name",()=>{
+    component.rateTableNameLogic.value = "  new name";
+    let titleBarService = TestBed.inject(TitleBarService);
+    let spy = spyOn(titleBarService, "updateTitleBarItemName");
+    component.changeRateTableName();
+    
+    expect(component.labEqRateTable.name).toBe("new name");
+    expect(component.labEqRateTable.labEqRateTableDto.lastModified).toEqual(new Date());
+    expect(spy).toHaveBeenCalled();
+  })
 
   it("should onTradeChecked", () => {
     const check = new TradePieceListCheckBoxChange("2", true);

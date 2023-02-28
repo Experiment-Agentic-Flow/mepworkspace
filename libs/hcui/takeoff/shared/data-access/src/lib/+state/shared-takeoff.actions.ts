@@ -1,4 +1,3 @@
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Takeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -9,6 +8,12 @@ export const contentSelected = createAction(
     catalog: string;
     itemId: string;
   }>()
+);
+
+export const updateTakeoffCount = createAction('[Shared Takeoff] Update Takeoff Count', props<{ quantity: number }>());
+export const updateTakeoffLength = createAction(
+  '[Shared Takeoff] Update Takeoff Length',
+  props<{ quantity: number }>()
 );
 
 export const commitTakeoff = createAction('[Shared Takeoff] Commit Takeoff');

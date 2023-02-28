@@ -15,7 +15,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
-    private By _byAnnotationCanvas = By.ClassName("upper-canvas");
+    private By _byAnnotationCanvas = By.CssSelector("#annotation-canvas-container .upper-canvas");
     private By _byAreaAnnotationButton = By.Id("canvasToolArea");
     private By _byArrowAnnotationButton = By.Id("canvasToolArrow");
     private By _byAutoCountAnnotationButton = By.Id("canvasToolAutoCount");

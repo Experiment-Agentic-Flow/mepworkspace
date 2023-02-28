@@ -212,23 +212,23 @@ export class AppPage {
 
   //buttons
   async getCloseButton() {
-    return (await this.waitForLocator('.app-buttons-area .btn.btn-gray')).nth(0);
+    return (await this.waitForLocator('#buttons-area .btn.btn-gray')).nth(0);
   }
 
   async getNewButton() {
-    return (await this.waitForLocator('.action-buttons-area .btn.btn-gray')).nth(0);
+    return (await this.waitForLocator('#action-buttons-area .btn.btn-gray')).nth(0);
   }
 
   async getDeleteButton() {
-    return (await this.waitForLocator('.action-buttons-area .btn.btn-gray')).nth(1);
+    return (await this.waitForLocator('#action-buttons-area .btn.btn-gray')).nth(1);
   }
 
   async getSaveButtonInputArea() {
-    return await this.waitForLocator('.buttons-bar .save-button');
+    return await this.waitForLocator('#buttons-bar #save-button');
   }
 
   async getCancelButtonInputArea() {
-    return await this.waitForLocator('.buttons-bar .cancel-button');
+    return await this.waitForLocator('#buttons-bar #cancel-button');
   }
 
   //message box

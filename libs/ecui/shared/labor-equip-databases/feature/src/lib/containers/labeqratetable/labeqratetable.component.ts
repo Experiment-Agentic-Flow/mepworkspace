@@ -831,7 +831,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
     }
 
-    this.labeqService.isCreateRateTableClicked$.pipe(takeUntil(this.unsubscribe)).subscribe((isCreate) => {
+    this.labeqService.isCreateRateTableClicked$.pipe(filter((isCreate) => !!isCreate), takeUntil(this.unsubscribe)).subscribe((isCreate) => {
         this.selectPanelTooblarItem(PtbItemNames.Info);
         this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
     });
@@ -1893,8 +1893,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   changeRateTableName() {
     const existsErrorCode = "nameAlreadyExists2";
     const newName = this.rateTableNameLogic.value.trim();
+
     const duplicateName = this.allLabEqRateTableDtos.any((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
-    if (duplicateName) {
+    if(newName.length <= 0){
+      this.rateTableNameLogic.errorCode = "fieldIsRequired";
+    }
+    else if (duplicateName) {
       this.rateTableNameLogic.errorCode = existsErrorCode;
     } else if (this.rateTableNameLogic.errorCode == existsErrorCode) {
       this.rateTableNameLogic.errorCode = "";
@@ -1902,6 +1906,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     if (this.rateTableNameLogic.hasValue && !this.rateTableNameLogic.errorCode) {
       this.labEqRateTable.name = newName;
+      this.titleBarService.updateTitleBarItemName(this.labEqRateTable.labEqRateTableDto.id, this.labEqRateTable.labEqRateTableDto.name);
+      this.labEqRateTable.labEqRateTableDto.lastModified = new Date();
       this.updateRateTableModel();      
     }
   }

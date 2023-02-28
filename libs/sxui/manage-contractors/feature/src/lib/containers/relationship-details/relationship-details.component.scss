@@ -41,6 +41,7 @@
 
 :host ::ng-deep .scroll-view-wrapper {
   border-top: 1px solid #cbcdd6;
+  height: calc(100vh - 174px);
 }
 
 :host ::ng-deep .relationship-details-approved .colored-chip {
