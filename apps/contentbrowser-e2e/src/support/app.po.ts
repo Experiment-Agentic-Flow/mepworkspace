@@ -79,7 +79,7 @@ export class AppPage {
 
   // getters
   async getBreadcrumbs() {
-    return await this.waitForLocator('.navigation-breadcrumbs .breadcrumb');
+    return await this.waitForLocator('#selector-breadcrumb .breadcrumb');
   }
 
   async getNavbar() {
@@ -87,7 +87,7 @@ export class AppPage {
   }
 
   async getGridSelectionButtons() {
-    return await this.waitForLocator('.grid-selection-container .selection-button');
+    return await this.waitForLocator('#app-grid-selection .selection-button');
   }
 
   async getAllCategories() {
@@ -109,8 +109,8 @@ export class AppPage {
     return await this.waitForLocator('#container-selector-buttons #second-button');
   }
 
-  // replace with ids
   async getDetailsList() {
+    // we use class for getting all
     return await this.waitForLocator('.grouped-properties .property-row-container');
   }
 
@@ -152,11 +152,6 @@ export class AppPage {
 
   async getError() {
     return await this.waitForLocator('.error');
-  }
-
-  //here 
-  async getDetailListProperties() {
-    return await this.waitForLocator('.grouped-properties .property-row-container');
   }
 
   async getEntityListPropertyByName(entityListEntry: Locator, name: string) {
@@ -201,7 +196,7 @@ export class AppPage {
   }
 
   async moveMouseAway() {
-    await this.page.locator('.navigation-breadcrumbs .breadcrumb').last().click();
+    await (await this.getBreadcrumbs()).last().click();
   }
 
   async selectAndDeselectItem(item: Locator) {
@@ -212,11 +207,11 @@ export class AppPage {
 
   // filters
   async getAllFilters() {
-    return await this.waitForLocator('.filters-container mep-dropdown');
+    return await this.waitForLocator('#filters-container-area mep-dropdown');
   }
 
   async getFilterByName(filterName: string) {
-    const dropDown = this.page.locator('.filters-container mep-dropdown', {
+    const dropDown = this.page.locator('#filters-container-area mep-dropdown', {
       has: this.page.locator('.filter-label', { hasText: filterName }),
     });
 

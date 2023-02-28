@@ -1,10 +1,8 @@
-<div id="app-grid-selection" class="grid-selection-container" 
-
->
+<div id="app-grid-selection" class="grid-selection-container" >
   <button
     *ngFor="let filter of filterCategories; let i = index"
     class="selection-button"
-    id="selection-list {{ i }}"
+    id="selection-list{{ i }}"
     (click)="selectItem(filter.id)"
   >
     <img
