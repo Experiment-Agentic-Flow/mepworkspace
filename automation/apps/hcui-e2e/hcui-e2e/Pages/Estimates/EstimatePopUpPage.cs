@@ -19,8 +19,7 @@ namespace hcui_e2e.Pages.Estimates
     private By _byCreateButton = By.Id("btnCreateNewEstimate");
     private By _byEstimateId = By.Id("estimateId");
     private By _byEstimateName = By.Id("estimateName");
-    private By _byLaborUnitsCombobox = By.CssSelector("div[class ='ng-option-label']");
-    //div[class^='ng-option'] -old
+    private By _byLaborUnitsCombobox = By.CssSelector("div[class^='ng-option']");
     private By _byLaborUnitsDropdown = By.Id("laborUnits");
     private By _byProjectsOptions = By.CssSelector("div[class^='ng-option']");
     private By _byRadioButtons = By.CssSelector(".theme-radio-label");
