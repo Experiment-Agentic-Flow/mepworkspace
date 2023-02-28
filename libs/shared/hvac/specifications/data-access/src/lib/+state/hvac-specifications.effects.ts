@@ -3,14 +3,16 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { initializeShop, createShop, shopSelectedSuccess, shopSelectedFailure, loadMetals, loadMetalsSuccess, loadMetalsFailure } from './hvac-specifications.actions';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import { map, switchMap, catchError } from 'rxjs/operators';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class HvacSpecificationsEffects {
   constructor(
     private actions$: Actions,
+    private translocoService: TranslocoService,
     private router: Router,
     private hvacShopDataService: HvacShopDataService,
     private toastService: ToastService
@@ -30,7 +32,7 @@ export class HvacSpecificationsEffects {
             }
           }),
           catchError(error => {
-            let innerError = {message: 'Failed to retrieve list of shops.', error}; //TODO translation
+            let innerError = this.createErrorMessage('hvacSpecifications.shops.getShopsError', error);
             this.showApiError(innerError);
             return of(shopSelectedFailure(innerError));
           })
@@ -48,7 +50,7 @@ export class HvacSpecificationsEffects {
             return shopSelectedSuccess({selectedShopId : createShopResult});
           }),
           catchError(error => {
-            let innerError = {message: 'Failed to create shop.', error}; //TODO translation
+            const innerError = this.createErrorMessage('hvacSpecifications.shops.createShopError', error);
             this.showApiError(innerError);
             return of(shopSelectedFailure(innerError));
           })
@@ -66,13 +68,19 @@ export class HvacSpecificationsEffects {
             return loadMetalsSuccess({ metals });
           }),
           catchError((error) => {
-            this.showApiError({message: 'Failed to load metals.', error});
+            const innerError = this.createErrorMessage('hvacSpecifications.materials.loadMetalsError', error);
+            this.showApiError(innerError);
             return of(loadMetalsFailure());
           })
         );
       })
     )
   );
+
+  private createErrorMessage(key: string, error: any) : {message: string, error: any} {
+    const message = this.translocoService.translateObject(key);
+    return {message, error};
+  }
 
   private showApiError(error : any) : void {
     console.error(error);
