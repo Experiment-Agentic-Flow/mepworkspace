@@ -75,40 +75,6 @@ describe('AssetManagerService', () => {
     expect(assetManagerService).toBeTruthy();
   });
 
-  it('should return the assembly items', () => {
-    const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
-    const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-    const items: Item[] = [
-      {
-        id: '1',
-        assemblyItemData: {
-          sourceId: '1',
-          description: 'desc',
-          size: '2',
-          base: 'Count',
-          measureType: 'Count',
-          quantity: 3,
-        },
-      },
-      {
-        id: '2',
-        assemblyItemData: {
-          sourceId: '1',
-          description: 'desc 2',
-          size: '2',
-          base: 'Count',
-          measureType: 'Count',
-          quantity: 3,
-        },
-      },
-    ];
-    spyOn(assetManagerConfig, 'getItems').and.returnValue(items);
-
-    const result = [];
-    assembliesService.getItems().subscribe((res) => result.push(res));
-    expect(result.length > 0);
-  });
-
   describe('addItem', () => {
     it('should add count type  item', () => {
       const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
@@ -169,16 +135,6 @@ describe('AssetManagerService', () => {
     });
   });
 
-  it('should return the assembly when getAssembly is called', () => {
-    const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
-    const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-    const assembly = { name: 'name', id: '11' };
-    spyOn(assetManagerConfig, 'getCurrentAssemblyFromInMemoryDB').and.returnValue(assembly);
-
-    const result = [];
-    assembliesService.getAssembly('name').subscribe((res) => result.push(res));
-    expect(result[0]).toEqual(assembly);
-  });
 
   it('should create the assembly when createAssembly is called', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);

@@ -1,34 +1,35 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, ModuleWithProviders, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SharedAssembliesModelModule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { SharedAssembliesModelModule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxFormModule, DxPopupModule, DxToolbarModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
+import { AssembliesIndustryToolbarComponent } from './components/assemblies-industry-toolbar/assemblies-industry-toolbar.component';
 import { AssembliesGridComponent } from './components/assemblies/assemblies-grid.component';
 import { AssemblyContentSearchComponent } from './components/assembly-content-search/assembly-content-search.component';
 import { AssemblyDetailsGridComponent } from './components/assembly-details-grid/assembly-details-grid.component';
+import { QuantityCellTemplateComponent } from './components/assembly-details-grid/configuration/grid-templates/quantity-cell-template.component';
 import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
 import { AssemblyPriceLaborGridComponent } from './components/assembly-price-labor-grid/assembly-price-labor-grid.component';
 import { AssemblyPriceLaborComponent } from './components/assembly-price-labor/assembly-price-labor.component';
 import { FolderTreeComponent } from './components/folder-tree/folder-tree.component';
 import { ManageFolderComponent } from './components/manage-folder/manage-folder.component';
+import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
 import { AssembliesComponent } from './containers/assemblies/assemblies.component';
 import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
+import { AssembliesGuard } from './services/assemblies.guard';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
-import { QuantityCellTemplateComponent } from './components/assembly-details-grid/configuration/grid-templates/quantity-cell-template.component';
-import { AssembliesGuard } from './services/assemblies.guard';
-import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
 @NgModule({
   imports: [
     CommonModule,
@@ -64,6 +65,7 @@ import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
     AssemblyPriceLaborGridComponent,
     ManageFolderComponent,
     QuantityCellTemplateComponent,
+    AssembliesIndustryToolbarComponent,
   ],
   providers: [
     {

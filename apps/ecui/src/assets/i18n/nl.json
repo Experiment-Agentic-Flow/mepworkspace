@@ -1082,7 +1082,8 @@
         "close":"nl - Close"
       },
       "deletedItemPopup":{
-       "deletedItemMessage":"nl - The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
+       "deletedItemMessage":"nl - The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update.",
+       "deletedLibraryMessage":"nl - Original Cost Library unavailable or deleted."
       },
       "Takeoff2DPopup":{
         "title": "nl - 2D Takeoff Variable & Tool",
@@ -1892,7 +1893,8 @@
 
       "title": "nl - Rate Tables",
       "titleForCreate": "nl - Create New Rate Table",
-      "titleForEdit": "nl - Edit Rate Table"
+      "titleForEdit": "nl - Edit Rate Table",
+      "untitled":"nl - Rate Table"
     },
     "blends": {
       "emptyStateNoRowsTitle": "nl - No Blended Rate Tables to display",
@@ -1932,6 +1934,10 @@
     "toggleCards": "nl - Show Tables"    
   },
   "labEqCrewFleet": {
+    "code": "nl - Code",
+    "name": "nl - Name",
+    "showRatesBasedOn": "nl - Show Rates Based On",
+    "baseRateColumn": "nl - Base Rate Column",
     "labor": {
       "title": "nl - Crew",
       "checkboxListLabel": "nl - Trades",
@@ -1969,7 +1975,10 @@
       "tradeList": {
         "itemCaption": "nl - Trades",
         "panelTitle": "nl - Trades",
-        "selectTradesPlaceholder": "nl - Select the trades you would like to be included in this Crew"
+        "selectTradesPlaceholder": "nl - Select the trades you would like to be included in this Crew.",
+        "selectTradePieceListPlaceholder": "nl - Select the trades you would like to be included in this rate table.",
+        "emptyStateTradeText": "nl - This database does not contain any trades. Return to the database page to create new trades.",
+        "emptyStateTradeTitle": "nl - No Trades Created"
       }, 
       "pieceList": {
         "itemCaption": "nl - Equipment",

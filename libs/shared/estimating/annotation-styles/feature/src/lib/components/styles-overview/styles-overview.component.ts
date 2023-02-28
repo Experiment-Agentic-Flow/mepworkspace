@@ -1,13 +1,16 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
-import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
-import { TranslocoService } from '@ngneat/transloco';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { StateService } from '../../application-services/state.service';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
+import { Observable } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
+import { scopeName } from '../../transloco.scope';
+import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 
 @Component({
   selector: 'mep-styles-overview',
@@ -26,17 +29,20 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
   style: Style;
+  styleTitle = '';
+  isDuplicateStyle = false;
 
   constructor(
     private stylesFacade: StylesFacade,
     private stylesGridConfig: StylesOverviewGridConfig,
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
-    fabricExtensionsService: FabricExtensionsService
+    private fabricExtensionsService: FabricExtensionsService,
+    private stateService: StateService
   ) {
     this.stylesFacade.clearSelectedStyle();
     this.configureGridOptions();
-    fabricExtensionsService.initialize();
+    this.fabricExtensionsService.initialize();
   }
 
   ngOnInit(): void {
@@ -61,6 +67,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
       width: 240,
       placeholder: this.translocoService.translate('stylesFeature.stylesList.search'),
     };
+    this.removeIndustriesGridColumn();
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
@@ -83,13 +90,22 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         location: 'after',
         template: 'editAction',
         disableItem$: this.menuItemDisabled$,
-        tooltipText: this.translocoService.translate('stylesFeature.style.edit'),
+        tooltipText: this.translocoService.translate(`${scopeName}.style.edit`),
         itemClicked: (_) => this.editStyle(),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        location: 'after',
+        templateCssClass: 'ticons ticons-file_copy action-icon',
+        iconOnly: true,
+        disableItem$: this.menuItemDisabled$,
+        tooltipText: this.translocoService.translate(`${scopeName}.style.duplicate`),
+        itemClicked: (_) => this.duplicateStyle(),
       },
       {
         location: 'after',
         template: 'createAction',
-        text: this.translocoService.translate('stylesFeature.style.createStyle'),
+        text: this.translocoService.translate(`${scopeName}.style.createStyle`),
         itemClicked: (_) => this.createStyle(),
       }
     );
@@ -115,11 +131,24 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
 
   createStyle() {
     this.style = null;
+    this.isDuplicateStyle = false;
+    this.styleTitle = this.translocoService.translate(`${scopeName}.style.createStyle`);
     this.stylesFacade.toggleCreateStyleDialog(true);
   }
 
   editStyle() {
     this.style = { ...this.mepGrid.dxGrid.selectedRowKeys[0] };
+    this.isDuplicateStyle = false;
+    this.styleTitle = this.translocoService.translate(`${scopeName}.style.editStyle`);
+    this.stylesFacade.toggleCreateStyleDialog(true);
+  }
+
+  duplicateStyle() {
+    this.style = { ...this.mepGrid.dxGrid.selectedRowKeys[0] };
+    this.style.name = '';
+    this.style.id = null;
+    this.isDuplicateStyle = true;
+    this.styleTitle = this.translocoService.translate(`${scopeName}.style.duplicateStyle`);
     this.stylesFacade.toggleCreateStyleDialog(true);
   }
 
@@ -128,13 +157,23 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   }
 
   deleteStyle() {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation('stylesFeature.style.deleteStyleDescription');
+    const deleteDialog = this.confirmationDialog.deleteConfirmation(`${scopeName}.style.deleteStyleDescription`);
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.stylesFacade.deleteStyle();
         this.mepGrid.dxGrid?.instance?.deselectAll();
       }
     });
+  }
+
+  private removeIndustriesGridColumn() {
+    this.stateService.isIndustrySelectionEnabled$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((isIndustrySelectionEnabled) => {
+        if (!isIndustrySelectionEnabled) {
+          this.gridOptions.columns = this.gridOptions.columns.filter((column) => column.dataField !== 'industries');
+        }
+      });
   }
 
   ngOnDestroy() {

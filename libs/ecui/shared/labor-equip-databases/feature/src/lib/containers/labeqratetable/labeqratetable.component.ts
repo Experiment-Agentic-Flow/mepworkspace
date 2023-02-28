@@ -10,7 +10,7 @@ import {
   AfterViewInit,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { take, takeUntil } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { forkJoin, Subject, Subscription } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { Menu } from '@grapecity/wijmo.input';
@@ -112,6 +112,7 @@ import {
   TradePieceListCheckBoxChange
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { runInThisContext } from "vm";
+import { LabEqService } from '../../utils/labeq-service';
 //import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
 //import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 
@@ -317,7 +318,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     private licenseFacade: LicenseFacade,
     public readonly clipboard: SpreadsheetClipboard,
     private commandRouter: CommandRouter,
-    private userAppSettingManager: UserAppSettingManager,        
+    private userAppSettingManager: UserAppSettingManager,
+    private labeqService: LabEqService     
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -822,6 +824,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
     }
+
+    this.labeqService.isCreateRateTableClicked$.pipe(filter((isCreate) => !!isCreate), takeUntil(this.unsubscribe)).subscribe((isCreate) => {
+        this.selectPanelTooblarItem(PtbItemNames.Info);
+        this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
+    });
+    
   }
 
   ngAfterViewChecked() {
@@ -1875,8 +1883,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   changeRateTableName() {
     const existsErrorCode = "nameAlreadyExists2";
     const newName = this.rateTableNameLogic.value.trim();
+
     const duplicateName = this.allLabEqRateTableDtos.any((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
-    if (duplicateName) {
+    if(newName.length <= 0){
+      this.rateTableNameLogic.errorCode = "fieldIsRequired";
+    }
+    else if (duplicateName) {
       this.rateTableNameLogic.errorCode = existsErrorCode;
     } else if (this.rateTableNameLogic.errorCode == existsErrorCode) {
       this.rateTableNameLogic.errorCode = "";
@@ -1884,6 +1896,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     if (this.rateTableNameLogic.hasValue && !this.rateTableNameLogic.errorCode) {
       this.labEqRateTable.name = newName;
+      this.titleBarService.updateTitleBarItemName(this.labEqRateTable.labEqRateTableDto.id, this.labEqRateTable.labEqRateTableDto.name);
+      this.labEqRateTable.labEqRateTableDto.lastModified = new Date();
 
       this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
     }
