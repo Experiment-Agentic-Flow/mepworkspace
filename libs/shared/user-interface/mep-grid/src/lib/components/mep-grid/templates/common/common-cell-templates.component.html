@@ -1,0 +1,65 @@
+<!-- 
+  THIS VIEW CONTAINS A SET OF COMMON GENERIC DX CELL TEMPLATES THAT WILL ALWAYS BE AVAILABLE TO THE MEP-GRID.
+  THE PURPOSE HERE IS TO PROVIDE FORMATTING FOR COMMON CELL DATA TYPES i.e TEXT, CURRENCY, LOOKUPS.
+  IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
+-->
+<div
+  *dxTemplate="let cell of 'defaultCell'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+  class="text-truncate"
+  [title]="cell.text"
+  [ngClass]="{
+    'cell-value-manually-changed': isCellManuallyChanged(cell)
+  }"
+>
+  {{ cell.text }}
+</div>
+
+<div
+  *dxTemplate="let cell of 'precisionOneCell'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+  [title]="cell.text | translocoDecimal: { minimumFractionDigits: 1, maximumFractionDigits: 1 }"
+  [ngClass]="{
+    'cell-value-manually-changed': isCellManuallyChanged(cell)
+  }"
+>
+  {{ cell.text | translocoDecimal: { minimumFractionDigits: 1, maximumFractionDigits: 1 } }}
+</div>
+
+<!-- Currency -->
+<div
+  *dxTemplate="let cell of 'precisionTwoCell'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+  [title]="cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
+  [ngClass]="{
+    'cell-value-manually-changed': isCellManuallyChanged(cell)
+  }"
+>
+  {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+</div>
+
+<div
+  *dxTemplate="let cell of 'precisionThreeCell'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+  [title]="cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }"
+  [ngClass]="{
+    'cell-value-manually-changed': isCellManuallyChanged(cell)
+  }"
+>
+  {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+</div>
+
+<!-- Lookups -->
+
+<!-- Grouping -->
+<div
+  *dxTemplate="let cell of 'groupedHeaderCell'"
+  [attr.data-test-group-header]="cell.column.dataField"
+  [attr.data-test-group-value]="cell.key"
+>
+  &nbsp; {{ cell.text }}
+</div>
