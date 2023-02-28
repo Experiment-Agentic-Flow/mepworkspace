@@ -4,7 +4,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Observable, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
-import { DrawingViewerStore } from './drawing-viewer.component.store';
+import { DetachedGraphicalTakeoffStore } from './detached-graphical-takeoff.component.store';
 
 describe('DrawingViewerStore', () => {
   let annotationsServiceStub: AnnotationsService = <any>{
@@ -22,7 +22,7 @@ describe('DrawingViewerStore', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
-        DrawingViewerStore,
+        DetachedGraphicalTakeoffStore,
         { provide: AnnotationsService, useFactory: () => annotationsServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
@@ -30,13 +30,13 @@ describe('DrawingViewerStore', () => {
   });
 
   it('should be created', () => {
-    const service: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
+    const service: DetachedGraphicalTakeoffStore = TestBed.inject(DetachedGraphicalTakeoffStore);
     expect(service).toBeTruthy();
   });
 
   describe('selectors', () => {
     it('selectedDrawingId$ should return selectedDrawingId from state', (done) => {
-      const drawingViewerStore: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
+      const drawingViewerStore: DetachedGraphicalTakeoffStore = TestBed.inject(DetachedGraphicalTakeoffStore);
       drawingViewerStore.setState(<any>{ selectedDrawingId: null });
 
       const selectedDrawingId = 'test';
@@ -53,7 +53,7 @@ describe('DrawingViewerStore', () => {
       stateService.allDrawings$ = of([{ id: 'test' }] as Drawing[]);
 
       const selectedDrawing = <any>{ id: 'test' };
-      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      const drawingViewerStore = TestBed.inject(DetachedGraphicalTakeoffStore);
       drawingViewerStore.setState(<any>{ selectedDrawing: null });
 
       drawingViewerStore.setState(<any>{
@@ -70,7 +70,7 @@ describe('DrawingViewerStore', () => {
 
   describe('reducers', () => {
     it('should update selected drawing to the store', (done) => {
-      const drawingViewerStore: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
+      const drawingViewerStore: DetachedGraphicalTakeoffStore = TestBed.inject(DetachedGraphicalTakeoffStore);
       drawingViewerStore.setState(<any>{ selectedDrawingId: null });
 
       drawingViewerStore.updateSelectedDrawing('test');
