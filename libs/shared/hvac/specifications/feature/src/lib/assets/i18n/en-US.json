@@ -15,6 +15,11 @@
     "title": "Materials",
     "link": "Manage Materials",
     "selectAMaterial": "Select a Material",
-    "noItemsBody": "Select a material in the left panel to see its settings."
+    "noItemsBody": "Select a material in the left panel to see its settings.",
+    "loadMetalsError": "Failed to load metals."
+  },
+  "shops": {
+    "createShopError": "Failed to create shop.",
+    "getShopsError": "Failed to retrieve list of shops."
   }
 }

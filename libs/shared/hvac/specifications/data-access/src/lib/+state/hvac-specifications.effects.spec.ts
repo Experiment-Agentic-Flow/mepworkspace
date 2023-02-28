@@ -13,6 +13,8 @@ import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -32,12 +34,19 @@ describe('HvacSpecificationsEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), RouterTestingModule.withRoutes(routes)],
+      imports: [
+        StoreModule.forRoot({}),
+        EffectsModule.forRoot([]),
+        RouterTestingModule.withRoutes(routes),
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot()
+      ],
       providers: [
         HvacSpecificationsEffects,
         { provide: HvacSpecificationsConfig, useValue: {} },
         { provide: HvacShopDataService, useFactory: () => hvacShopDataService },
         { provide: ToastService, useFactory: () => toastService },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
     });
@@ -100,7 +109,7 @@ describe('HvacSpecificationsEffects', () => {
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'Failed to retrieve list of shops.', error: 'error!' }
+      const expectedError = { message: 'en.en.hvacSpecifications.shops.getShopsError', error: 'error!' }
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
       expect(hvacSpecificationsEffects.initializeShop$).toBeObservable(
@@ -141,7 +150,7 @@ describe('HvacSpecificationsEffects', () => {
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'Failed to create shop.', error: 'error!' }
+      const expectedError = { message: 'en.en.hvacSpecifications.shops.createShopError', error: 'error!' }
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
       expect(hvacSpecificationsEffects.createShop$).toBeObservable(
@@ -186,7 +195,7 @@ describe('HvacSpecificationsEffects', () => {
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getAllMetals').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'Failed to load metals.', error: 'error!' }
+      const expectedError = { message: 'en.en.hvacSpecifications.materials.loadMetalsError', error: 'error!' }
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
       expect(hvacSpecificationsEffects.loadMetals$).toBeObservable(
