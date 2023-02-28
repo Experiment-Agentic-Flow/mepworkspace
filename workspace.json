@@ -47,7 +47,6 @@
     "electricaldomain-supply-data-access": "libs/electricaldomain/supply/data-access",
     "electricaldomain-supply-feature": "libs/electricaldomain/supply/feature",
     "electricaldomain-supply-model": "libs/electricaldomain/supply/model",
-    "electricaldomain-supply-ui": "libs/electricaldomain/supply/ui",
     "elementselector": "apps/elementselector",
     "elementselector-e2e": "apps/elementselector-e2e",
     "estimate-models": "libs/data-models/estimate-models",
