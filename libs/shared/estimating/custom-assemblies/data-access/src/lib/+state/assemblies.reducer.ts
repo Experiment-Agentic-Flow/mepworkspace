@@ -13,6 +13,7 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
 export interface AssembliesState {
   folders: AssemblyFolder[];
+  selectedRootFolderId: string;
   assemblyItems: AssemblyItem[];
   selectedFolder: AssemblyFolder;
   selectedAssembly: Assembly;
@@ -34,6 +35,7 @@ export interface AssembliesPartialState {
 
 export const initialState: AssembliesState = {
   folders: [],
+  selectedRootFolderId: null,
   assemblyItems: [],
   selectedFolder: null,
   selectedAssembly: null,
@@ -273,11 +275,23 @@ const assembliesReducer = createReducer(
       assemblyItems: action.assemblyItems,
     };
   }),
-  on(AssembliesActions.saveAssemblySuccess, (state, action) => ({
-    ...state,
-    selectedAssembly: action.assembly,
-    isSpinnerVisible: false,
-  })),
+  on(AssembliesActions.saveAssemblySuccess, (state, action) => {
+    let oldAssemblies = [...state.assemblies];
+    const index = state.assemblies.findIndex((assembly) => assembly.id === action.assembly.id);
+
+    if (index > -1) {
+      oldAssemblies.splice(index, 1);
+    }
+
+    oldAssemblies = [action.assembly, ...oldAssemblies];
+
+    return {
+      ...state,
+      selectedAssembly: action.assembly,
+      assemblies: oldAssemblies,
+      isSpinnerVisible: false,
+    };
+  }),
   on(AssembliesActions.saveAssembly, (state, action) => ({
     ...state,
     isSpinnerVisible: true,
@@ -340,6 +354,10 @@ const assembliesReducer = createReducer(
     assemblies: [],
     error: action.error,
   })),
+  on(AssembliesActions.setRootFolderId, (state, action) => ({
+    ...state,
+    selectedRootFolderId: action.folderId,
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
+import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -35,6 +36,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     AngularSplitModule,
     HcuiTakeoffHvacFeatureModule,
     HcuiTakeoffLibraryFeatureModule,
+    HcuiTakeoffAssembliesFeatureModule,
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent],
   exports: [RouterModule],

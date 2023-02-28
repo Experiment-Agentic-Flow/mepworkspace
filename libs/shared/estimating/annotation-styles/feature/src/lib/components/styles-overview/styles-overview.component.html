@@ -12,7 +12,7 @@
     [width]="450"
     [height]="630"
     [showTitle]="true"
-    title="{{ !style ? t('style.createStyle') : t('style.editStyle') }}"
+    title="{{ styleTitle }}"
     [dragEnabled]="false"
     [hideOnOutsideClick]="false"
     [showCloseButton]="true"
@@ -21,6 +21,6 @@
     [mepSpinner]="isStyleSaving$ | async"
     mepSpinnerSize="large"
   >
-    <mep-new-style [style]="style"></mep-new-style>
+    <mep-new-style [style]="style" [isDuplicateStyle]="isDuplicateStyle"></mep-new-style>
   </dx-popup>
 </div>

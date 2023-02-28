@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.settings.Pages;
 using MEP.automation.settings.TestData;
 using Newtonsoft.Json;
@@ -14,11 +15,13 @@ namespace MEP.automation.settings.Helper
 
     private WebDriverManager _webDriverManager;
     private SettingsStylesPage _settingsStylePage;
+    private WaitHelper _waitHelper;
 
     public SettingsStyleHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _settingsStylePage = new SettingsStylesPage(webDriverManager);
+      _waitHelper = new WaitHelper(webDriverManager);
     }
 
     public void DeleteCustomStyleIfOneExists()
@@ -77,6 +80,8 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickPickFillColorSelector();
       _settingsStylePage.ClickPickFillColorBlue();
       _settingsStylePage.ClickCreateDefinedStyleButton();
+      _waitHelper.PowerNap();
+
     }
 
     public void DeleteStyleByName()

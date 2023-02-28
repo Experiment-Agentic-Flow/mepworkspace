@@ -1,8 +1,8 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { LinePatternType, CIRCLE_STYLES, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { CIRCLE_STYLES, LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
@@ -15,6 +15,7 @@ import { map } from 'rxjs/operators';
 })
 export class NewStyleComponent implements OnInit {
   @Input() style: Style;
+  @Input() isDuplicateStyle = false;
 
   createStyleForm: FormGroup;
   submitted = false;
@@ -186,7 +187,12 @@ export class NewStyleComponent implements OnInit {
       }
     } else {
       const editStyle: Style = this.parseFormData(this.style.id, this.createStyleForm);
-      this.stylesFacade.editStyle(editStyle);
+
+      if (this.isDuplicateStyle) {
+        this.stylesFacade.createStyle(editStyle);
+      } else {
+        this.stylesFacade.editStyle(editStyle);
+      }
     }
   }
 

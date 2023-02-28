@@ -68,6 +68,7 @@
     "jobConfiguration": "Job Configuration",
     "jobConfigurationPreview": "Job Configuration Preview",
     "importedFile": "Imported File Header",
+    "mapped": "Mapped To",
     "businessRule": "Business Rule",
     "notes": "Notes",
     "mapStatus": "Map Status",
@@ -89,11 +90,12 @@
     "mapTo": "Map To",
     "seperator": "Seperator",
     "propertyValue": "Property Value(s)",
-    "addColumn": "Add Column",
+    "addHeader": "Add Header",
     "add": "Add",
     "propertyGroup": "Property Group",
     "headerName": "Header Name",
     "definition": "Property Definition",
-    "submitRequest": "Submit Request"
+    "submitRequest": "Submit Request",
+    "apply": "Apply"
   }
 }
