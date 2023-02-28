@@ -25,6 +25,7 @@ export class StylesOverviewGridConfig {
   private getGridColumns() {
     const {
       name,
+      industries,
       pointStyle,
       pointSize,
       strokeWidth,
@@ -37,6 +38,7 @@ export class StylesOverviewGridConfig {
     } = this.columnDefinitions;
     return [
       name,
+      industries,
       pointStyle,
       pointSize,
       strokeWidth,
