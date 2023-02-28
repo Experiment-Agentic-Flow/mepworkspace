@@ -1,11 +1,12 @@
 <ng-container id="filers-container" *transloco="let t">
-  <div  id="discipline" class="dx-field margin-bt-4">
+  <div  id="discipline-container" class="dx-field margin-bt-4">
     <div  id="discipline-label" class="dx-field-label" [ngClass]="{ 'text-disabled': disciplines.length === 1 }">
       {{ t('filters.discipline') }}
     </div>
     <div class="dx-field-value">
       <dx-select-box
-        id="discipline-select"
+        #discipline
+        id="discipline"
         [disabled]="disciplines.length === 1 || disabledFilters"
         class="input"
         [ngClass]="{ 'red-margins': displayRedBorder(discipline) }"
@@ -29,13 +30,14 @@
       ></dx-select-box>
     </div>
   </div>
-  <div id="shape" class="dx-field margin-bt-4">
+  <div id="shape-container" class="dx-field margin-bt-4">
     <div id="shape-label" class="dx-field-label" [ngClass]="{ 'text-disabled': shapes && shapes.length === 1 }">
       {{ t('filters.shape') }}
     </div>
     <div class="dx-field-value">
       <dx-select-box
-        id="shape-select"
+        #shape
+        id="shape"
         class="input"
         [ngClass]="{ 'red-margins': displayRedBorder(shape) }"
         placeholder="{{ t('search/select') }}"
@@ -60,13 +62,14 @@
       </dx-select-box>
     </div>
   </div>
-  <div id="fitting" class="dx-field" *ngIf="isFitting && currentFitting">
+  <div id="fitting-container" class="dx-field" *ngIf="isFitting && currentFitting">
     <div id="fitting-label" class="dx-field-label" [ngClass]="{ 'text-disabled': categories && categories.length === 1 }">
       {{ t('filters.fittings') }}
     </div>
     <div class="dx-field-value">
       <dx-select-box
-        id="fitting-select"
+        #fitting
+        id="fitting"
         [disabled]="disabledFilters"
         class="input"
         [ngClass]="{ 'red-margins': displayRedBorder(fitting) }"

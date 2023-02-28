@@ -7,9 +7,9 @@ import { Locator, Page } from '@playwright/test';
 
 export class AppPage {
   readonly stringEmpty = '';
-  readonly fittingId ="#fitting-select";
-  readonly shapeId="#shape-select";
-  readonly disciplineId="#discipline-select"
+  readonly fittingId ="#fitting";
+  readonly shapeId="#shape";
+  readonly disciplineId="#discipline"
   readonly url: string;
   readonly username: string;
   readonly password: string;
@@ -98,7 +98,7 @@ export class AppPage {
   }
 
   async clickAway() {
-    return (await this.waitForLocator('.filter-list')).click();
+    return (await this.waitForLocator('#shell-filters-list')).click();
   }
 
   async pressKey(key: string) {
@@ -110,10 +110,9 @@ export class AppPage {
   }
 
   // discipline, shape, fittings filters
-
   async getFilters() {
     await this.getProductLines();
-    return await this.waitForLocator('.filter-list .dx-field');
+    return await this.waitForLocator('#shell-filters-list .dx-field');
   }
 
   async getFilter(id:string) {
@@ -129,11 +128,11 @@ export class AppPage {
   }
 
   async getFittingsSelectBox() {
-    return await this.waitForLocator('dx-select-box#fitting-select');
+    return await this.waitForLocator('dx-select-box#fitting');
   }
 
   async clickFittingsClearButton() {
-    const clearButton = await this.waitForLocator('#fitting-select .dx-clear-button-area');
+    const clearButton = await this.waitForLocator('#fitting .dx-clear-button-area');
     await clearButton.click();
   }
 
@@ -148,7 +147,7 @@ export class AppPage {
   // buttons
 
   async getTooltip() {
-    return (await this.waitForLocator('.tooltip-style')).first();
+    return (await this.waitForLocator('#tooltip-style')).first();
   }
 
   async getDiameterSign() {
@@ -213,7 +212,7 @@ export class AppPage {
   }
 
   async getProductLineItems() {
-    return await this.waitForLocator('#tree-view-list .dx-treeview-node-is-leaf span');
+    return await this.waitForLocator('#tree-view-component .dx-treeview-node-is-leaf span');
   }
 
   async getNoOfProperties() {
