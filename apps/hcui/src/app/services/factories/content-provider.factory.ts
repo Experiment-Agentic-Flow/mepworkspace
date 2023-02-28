@@ -1,3 +1,4 @@
+import * as env from '../../../environments/environment';
 import { Injectable } from '@angular/core';
 import {
   ContentProvider,
@@ -26,7 +27,7 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { FEA_MEP_CRAFTTABLE, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
@@ -66,7 +67,8 @@ export class ContentProviderFactory {
     private assembliesProvider: AssembliesContentProvider,
     private assemblyLibraryProvider: AssemblyLibraryContentProvider,
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
-    private hvacRoundProvider: DiscoveryHvacRoundProvider
+    private hvacRoundProvider: DiscoveryHvacRoundProvider,
+    private assembliesHelper: AssembliesHelper,
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
 
@@ -85,14 +87,14 @@ export class ContentProviderFactory {
     );
 
     this.assembliesContentProviders$ = combineLatest([
+      this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.license$,
+      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate))
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isCraftTableAssembliesEnabled, license]) => {
-        return isCraftTableAssembliesEnabled && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1
-          ? [this.assembliesProvider, this.assemblyLibraryProvider]
-          : [this.assembliesProvider];
+      map(([customerRegion, isCraftTableAssembliesEnabled, license, selectedEstimate]) => {
+        return this.getAssembliesContentProviders(customerRegion, isCraftTableAssembliesEnabled, license.features, selectedEstimate.industry)
       })
     );
 
@@ -240,6 +242,26 @@ export class ContentProviderFactory {
     }
 
     contentProviders.push(this.itemLibraryProvider);
+    return contentProviders;
+  }
+
+  private getAssembliesContentProviders(
+    customerRegion: string,
+    isCraftTableAssembliesEnabled: boolean,
+    licenseFeatures: string[],
+    estimateIndustry: DiscriminatorIndustry
+  ) {
+    const contentProviders: ContentProvider[] = [];
+    if (estimateIndustry === DiscriminatorIndustry.Electrical && (customerRegion === Discriminator.US || customerRegion === Discriminator.CA))
+    {
+      contentProviders.push(this.assembliesProvider);
+    }
+    if (isCraftTableAssembliesEnabled && licenseFeatures.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
+      const regionsIndustriesConfig = env.environment.workbenchRegionsIndustriesConfig.regionsIndustries;
+      if (this.assembliesHelper.checkRegionWithEstimate(regionsIndustriesConfig, customerRegion, estimateIndustry)) {
+        contentProviders.push(this.assemblyLibraryProvider);
+      }
+    }
     return contentProviders;
   }
 
