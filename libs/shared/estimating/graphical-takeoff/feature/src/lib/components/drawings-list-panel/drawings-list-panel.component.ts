@@ -6,7 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DrawingViewerStore } from '../../containers/drawing-viewer/store/drawing-viewer.component.store';
+import { DetachedGraphicalTakeoffStore } from '../../containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 
 @Component({
   selector: 'mep-drawings-list-panel',
@@ -35,7 +35,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnC
   };
 
   constructor(
-    private drawingViewerStore: DrawingViewerStore,
+    private detachedGraphicalTakeoffStore: DetachedGraphicalTakeoffStore,
     private stateService: StateService,
     private router: Router,
     private translocoService: TranslocoService
@@ -105,7 +105,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnC
     }
 
     if (this.detachedMode) {
-      this.drawingViewerStore.updateSelectedDrawing(drawingId);
+      this.detachedGraphicalTakeoffStore.updateSelectedDrawing(drawingId);
       return;
     }
 

@@ -5,11 +5,11 @@ import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 
-export interface DrawingViewerState {
+export interface DetachedGraphicalTakeoffState {
   selectedDrawingId: string;
 }
 @Injectable()
-export class DrawingViewerStore extends ComponentStore<DrawingViewerState> {
+export class DetachedGraphicalTakeoffStore extends ComponentStore<DetachedGraphicalTakeoffState> {
   constructor(private stateService: StateService) {
     super({ selectedDrawingId: '' });
   }
