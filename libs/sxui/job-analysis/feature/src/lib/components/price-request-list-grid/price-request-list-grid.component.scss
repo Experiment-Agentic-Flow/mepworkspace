@@ -1,5 +1,65 @@
 @import 'trimbleThemes/hcui/theme.scss';
-:host ::ng-deep .price-request-outer-wrapper{
+
+:host ::ng-deep #jobAnalysisListGrid {
+  .dx-datagrid-text-content {
+    font-family: $sans-serif;
+    font-style: normal !important;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 20px !important;
+    color: $col_gray_14 !important;
+  }
+
+  .dx-datagrid-column-chooser-button {
+    background: $col-white;
+    border: none;
+
+    .dx-icon {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .dx-datagrid .dx-header-filter {
+    color: #464b52;
+  }
+
+  .dx-datagrid .dx-header-filter.dx-header-filter-empty {
+    color: rgb(148 148 148 / 50%) !important;
+  }
+
+  .dx-template-wrapper {
+    .dx-header-filter-menu {
+      .dx-overlay-content {
+        padding-bottom: 16px;
+      }
+
+      .dx-popup-content {
+        padding: 20px 20px 16px 20px;
+      }
+
+      .dx-popup-bottom {
+        padding-top: 0px !important;
+      }
+    }
+
+    .custom-column-chooser-btn {
+      border-right: 1px solid $col_gray_11;
+    }
+  }
+}
+
+:host ::ng-deep .price-request-outer-wrapper {
+  .header {
+    font-family: $sans-serif;
+    font-style: normal;
+    font-weight: $font-weight-regular;
+    font-size: 24px;
+    line-height: 36px;
+    letter-spacing: 0.005em;
+    color: $col_gray_13;
+  }
+
   .list-count {
     padding: 16px 24px;
     background-color: $col-white;
@@ -7,12 +67,13 @@
   }
 
   .header-row {
-    align-items: center;
-    background: $col-white;
+    padding: 24px 32px;
+    background-color: #f1f1f6;
   }
 
   .dx-button.import-btn {
     margin: 0px 5px;
+    height: 32px;
     .dx-icon {
       float: right;
       margin-left: 10px;
@@ -22,6 +83,7 @@
 
   .dx-button.export-btn {
     margin: 0px 5px;
+    height: 32px;
     .dx-icon {
       float: right;
       margin-left: 10px;
@@ -29,12 +91,11 @@
     }
   }
 
-
   .margin-right-24 {
     margin-right: 24px;
   }
 
-  .margin-left-10{
+  .margin-left-10 {
     margin-left: 10px;
   }
 }
@@ -43,6 +104,32 @@
   .dx-datagrid .dx-datagrid-rowsview {
     .dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
+
+      .dx-template-wrapper {
+        mep-chip.item-chip-mainitem .colored-chip {
+          color: #349c44 !important;
+          background-color: #e0eccf !important;
+          border-color: #e0eccf !important;
+        }
+
+        mep-chip.item-chip-altonly .colored-chip {
+          color: #252a2e !important;
+          background-color: rgba(33, 124, 187, 0.3) !important;
+          border-color: rgba(33, 124, 187, 0.3) !important;
+        }
+
+        mep-chip.item-chip-noprice .colored-chip {
+          color: #fbad26 !important;
+          background-color: #fff5e4 !important;
+          border-color: #fff5e4 !important;
+        }
+
+        mep-chip.item-chip-nomatch .colored-chip {
+          color: #ab1f26 !important;
+          background-color: #fbd4d7 !important;
+          border-color: #fbd4d7 !important;
+        }
+      }
     }
   }
 
@@ -88,8 +175,59 @@
     margin-right: 8px;
     color: #464b52;
   }
+
+  .dx-datagrid-text-content {
+    font-family: $sans-serif;
+    font-style: normal !important;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 20px !important;
+    color: $col_gray_14 !important;
+  }
+
+  .dx-datagrid-column-chooser-button {
+    background: $col-white;
+    border: none;
+
+    .dx-icon {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .dx-datagrid .dx-header-filter {
+    color: #464b52;
+  }
+
+  .dx-datagrid .dx-header-filter.dx-header-filter-empty {
+    color: rgb(148 148 148 / 50%) !important;
+  }
 }
 
 .fx-flex-50 {
   @include fx-flex-width(50%);
+}
+
+::ng-deep .dx-popup-bottom.dx-toolbar {
+  padding: 40px 15px 0px 40px;
+}
+
+::ng-deep .dx-header-filter-menu {
+  .dx-overlay-content {
+    padding-bottom: 16px;
+  }
+  .dx-popup-content {
+    padding: 20px 20px 16px 20px;
+  }
+  .dx-popup-bottom {
+    padding-top: 0px !important;
+  }
+}
+
+::ng-deep .custom-column-chooser-btn {
+  border-right: 1px solid $col_gray_11;
+}
+
+::ng-deep .list-count {
+  padding: 0px 16px !important;
 }
