@@ -27,7 +27,6 @@ namespace hcui_e2e.Pages.ContentSearch
     By _byPriceField = By.CssSelector("[class=\"fudge\"]");
     By _byQuantityTextbox = By.CssSelector("#quantityInput > div > div.dx-texteditor-input-container > input");
     By _bySearchButton = By.Id("btnSearch");
-    By _bySpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     By _bySubmitButton = By.Id("submitButton");
     By _byTakeoffButton = By.Id("add-search-item");
     
@@ -77,7 +76,6 @@ namespace hcui_e2e.Pages.ContentSearch
     public void EnterDataInCountTextbox(string data) =>  ActionsHelper.SendKeys(_countTxtBox, data);
     public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_lengthTxtBox, data);
     public void SelectContentSource(string contentSource) => ActionsHelper.ClickSpecificRecord(_allContentSourcesDisplayed, contentSource);
-    public void WaitForSpinnerIconToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySpinner);  
     public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField,50);    
   }
 }

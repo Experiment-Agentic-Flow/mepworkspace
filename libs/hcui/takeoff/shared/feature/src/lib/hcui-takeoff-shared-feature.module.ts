@@ -5,7 +5,6 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-
 import { HcuiTakeoffSharedDataAccessModule } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -14,6 +13,10 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TakeoffMeasureComponent } from './components/takeoff-measure/takeoff-measure.component';
 import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.component';
 import { MEPFormTemplateDirective } from './directives/mep-form-template.directive';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TakeoffPricingComponent } from './components/takeoff-pricing/takeoff-pricing.component';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffLaborComponent } from './components/takeoff-labor/takeoff-labor.component';
 
 @NgModule({
   imports: [
@@ -27,9 +30,17 @@ import { MEPFormTemplateDirective } from './directives/mep-form-template.directi
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     NgSelectModule,
+    SharedUserInterfaceMepGridModule,
+    HcuiSharedLegacyUiModule,
     HcuiWbsFeatureModule,
   ],
-  declarations: [TakeoffPanelComponent, TakeoffMeasureComponent, MEPFormTemplateDirective],
+  declarations: [
+    TakeoffPanelComponent, 
+    TakeoffMeasureComponent, 
+    MEPFormTemplateDirective,
+    TakeoffPricingComponent,
+    TakeoffLaborComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -40,6 +51,12 @@ import { MEPFormTemplateDirective } from './directives/mep-form-template.directi
       multi: true,
     },
   ],
-  exports: [TakeoffPanelComponent, TakeoffMeasureComponent, MEPFormTemplateDirective],
+  exports: [
+    TakeoffPanelComponent, 
+    TakeoffMeasureComponent, 
+    MEPFormTemplateDirective, 
+    TakeoffPricingComponent,
+    TakeoffLaborComponent
+  ],
 })
 export class HcuiTakeoffSharedFeatureModule {}

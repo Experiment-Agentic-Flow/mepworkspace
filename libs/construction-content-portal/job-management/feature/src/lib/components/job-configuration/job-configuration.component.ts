@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { ImportedFileHeader } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigurationModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
-import mockData from './../../assets/json/jobConfigurationMock1.json';
 @Component({
   selector: 'mep-job-configuration',
   templateUrl: './job-configuration.component.html',
@@ -12,33 +13,38 @@ import mockData from './../../assets/json/jobConfigurationMock1.json';
 export class JobConfigurationComponent implements OnInit {
 
   readonly translationBaseSelector = 'jobManagement.jobConfiguration';
-  public importedFileHeaders: ImportedFileHeader[];
+  public importedFileHeaders: JobConfigurationModel[];
   public primaryKey: string;
   public userInputCount: number = 0;
   public suggestedMapCount: number = 0;
+  public tabDisabled: boolean = true;
+  private unsubscribe = new Subject<void>();
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
     this.importedFileHeaders = importedFileHeaders;
-    mockData.forEach(el=> {
-      switch(el.mapStatus) {
-        case 'User Input':
-          this.userInputCount++;
-          break;
-        case 'Suggested Map':
-          this.suggestedMapCount++;
-          break;
-      }
+    this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
+      res.jobConfigData.forEach(el=> {
+        switch(el.mapStatus) {
+          case 'User Input':
+            this.userInputCount++;
+            break;
+          case 'Suggested Map':
+            this.suggestedMapCount++;
+            break;
+        }
+      })
     })
   }
 
   public onJobConfigDialogClose(): void {
-    const onJobConfigDialogOpen = {
+    const onJobConfigDialogClose = {
       name: "",
-      flag: false
+      flag: false,
+      jobConfigData: []
     }
-    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogClose);
   }
 
   // Downloading some sample file until backend is ready
@@ -54,5 +60,9 @@ export class JobConfigurationComponent implements OnInit {
 
   public onAddNewHeaderDialogOpen() {
     this.jobManagamentFacade.handleAddNewHeaderDialog(true);
+  }
+
+  public ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

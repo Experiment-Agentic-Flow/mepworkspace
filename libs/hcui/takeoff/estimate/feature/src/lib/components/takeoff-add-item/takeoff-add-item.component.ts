@@ -31,7 +31,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Input() isQuantityReadOnly: boolean;
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
-  @Input() panelTopPosition = '39px';
+  @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
   @Input() showAutomaticFittings = false;
 

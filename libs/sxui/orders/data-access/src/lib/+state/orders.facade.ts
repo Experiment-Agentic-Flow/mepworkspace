@@ -10,7 +10,8 @@ import {
   OrderEmailRequestModel,
   OrderLineViewModel,
   OrderViewModel,
-  ResolutionEnum} from '@hcworkspace/sxui/orders/model';
+  ResolutionEnum,
+  ProjectInfo} from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Injectable()
@@ -21,6 +22,7 @@ export class OrdersFacade {
   orderLines$ = this.store.select(OrdersSelectors.getOrderLines);
   activeOrderLines$ = this.store.select(OrdersSelectors.getActiveOrderLines);
   ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
+  projectInfo$ = this.store.select(OrdersSelectors.getProjectInfo);
 
   isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
   isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
@@ -98,5 +100,9 @@ export class OrdersFacade {
 
   orderDetailsChanged(order: OrderViewModel) {
     this.store.dispatch(OrdersActions.orderDetailsChanged({ order }));
+  }
+
+  loadProjectInfo(projectInfo: ProjectInfo) {
+    this.store.dispatch(OrdersActions.loadProjectInfo(projectInfo));
   }
 }

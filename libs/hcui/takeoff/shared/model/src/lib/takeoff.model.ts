@@ -1,4 +1,6 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffLabor } from './takeoff-labor.model';
+import { TakeoffPricing } from './takeoff-pricing.model';
 
 export interface Takeoff {
   id: string;
@@ -11,4 +13,6 @@ export interface Takeoff {
   itemType: string;
   manufacturer: string;
   catalogNumber: string;
+  pricing: TakeoffPricing;
+  labor: TakeoffLabor;
 }

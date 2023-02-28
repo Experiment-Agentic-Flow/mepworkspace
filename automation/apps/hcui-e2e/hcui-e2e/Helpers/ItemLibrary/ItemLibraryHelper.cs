@@ -1,9 +1,8 @@
 using hcui_e2e.Pages.ItemLibrary;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
+using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
-using System.Threading;
 using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Helpers.ItemLibrary
@@ -15,13 +14,15 @@ namespace hcui_e2e.Helpers.ItemLibrary
     private ProjectsPage _projectsPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private Spinners _spinner;
 
-    public ItemLibraryHelper(WebDriverManager webDriverManager, ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage)
+    public ItemLibraryHelper(ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, WaitHelper waitHelper, WebDriverManager webDriverManager, Spinners spinner)
     {
       _itemLibraryPage = itemLibraryPage;
       _projectsPage = projectsPage;
+      _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
-      _waitHelper = new WaitHelper(_webDriverManager);
+      _spinner = spinner;
     }
 
     public void CreateFolder(string folderName)
@@ -127,12 +128,12 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddItemListButton();
     }
 
-      public void WaitForAllThreeSpinnersToBeInvisible()
-      {
-        _itemLibraryPage.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
-        _itemLibraryPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
-        _itemLibraryPage.WaitForTinyBlueSpinnerToBeInvisible();
-      }
+    public void WaitForAllThreeSpinnersToBeInvisible()
+    {
+      _spinner.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
   }
+}
 

@@ -98,7 +98,7 @@ export class AppPage {
   }
 
   async clickAway() {
-    return (await this.waitForLocator('.filter-list')).click();
+    return (await this.waitForLocator('#shell-filters-list')).click();
   }
 
   async pressKey(key: string) {
@@ -110,10 +110,9 @@ export class AppPage {
   }
 
   // discipline, shape, fittings filters
-
   async getFilters() {
     await this.getProductLines();
-    return await this.waitForLocator('.filter-list .dx-field');
+    return await this.waitForLocator('#shell-filters-list .dx-field');
   }
 
   async getFilter(id:string) {
@@ -148,7 +147,7 @@ export class AppPage {
   // buttons
 
   async getTooltip() {
-    return (await this.waitForLocator('.tooltip-style')).first();
+    return (await this.waitForLocator('#tooltip-style')).first();
   }
 
   async getDiameterSign() {
@@ -156,11 +155,11 @@ export class AppPage {
   }
 
   async getPlaceButton() {
-    return (await this.waitForLocator('.container-selector-buttons dx-button')).first();
+    return (await this.waitForLocator('#container-selector-buttons #primary-button'));
   }
 
   async getCloseButton() {
-    return (await this.waitForLocator('.container-selector-buttons dx-button')).nth(1);
+    return (await this.waitForLocator('#container-selector-buttons #second-button'));
   }
 
   // product lines and properties
@@ -203,7 +202,7 @@ export class AppPage {
 
   getProductLineInput() {
     return this.page
-      .locator('.tree-view', { has: this.page.locator('label', { hasText: 'Product line' }) })
+      .locator('#tree-view-form', { has: this.page.locator('label', { hasText: 'Product line' }) })
       .locator('input');
   }
 
@@ -213,11 +212,11 @@ export class AppPage {
   }
 
   async getProductLineItems() {
-    return await this.waitForLocator('#tree-view-list .dx-treeview-node-is-leaf span');
+    return await this.waitForLocator('#tree-view-component .dx-treeview-node-is-leaf span');
   }
 
   async getNoOfProperties() {
-    const properties = await this.waitForLocator('.property-container');
+    const properties = await this.waitForLocator('#property-content');
     return await properties.count();
   }
 
@@ -303,6 +302,6 @@ export class AppPage {
 
   // placeholder text
   async getPlaceholderText(index:number) {
-    return (await this.waitForLocator('.properties-table .dx-empty-message')).nth(index);
+    return (await this.waitForLocator('#shell-properties-table .dx-empty-message')).nth(index);
   }
 }

@@ -25,23 +25,3 @@ export const takeoffDetailsLoaded = createAction(
   '[Shared Takeoff] Takeoff Details Loaded',
   props<{ takeoff: Takeoff }>()
 );
-
-export const takeoffCountUpdated = createAction('[Shared Takeoff] Takeoff Count Updated', props<{ count: number }>());
-
-export const takeoffLengthUpdated = createAction(
-  '[Shared Takeoff] Takeoff Length Updated',
-  props<{ length: number }>()
-);
-
-export const takeoffCountCleared = createAction('[Shared Takeoff] Takeoff Count Cleared');
-
-export const takeoffLengthCleared = createAction('[Shared Takeoff] Takeoff Length Cleared');
-
-export const measureTypeSelected = createAction(
-  '[Shared Takeoff] Measure Type Selected',
-  props<{ measureType: ItemMeasureType }>()
-);
-
-export const broadcastEvents = {
-  contentSelected,
-};
