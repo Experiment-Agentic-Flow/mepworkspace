@@ -11,23 +11,21 @@ import { Component } from '@angular/core';
       <div class="fx-layout-row">
         <div class="fx-flex-50">
           <mep-chip
-            [text]=" getValue(cell.data,cell.column.dataField,false)"
-            [backgroundColor]="'#FFFFFF'"
-            [color]="'#006638'"
-            [borderColor]="'#1E8A44'"
+            [text]="getValue(cell.data, cell.column.dataField, false)"
+            [ngClass]="getStatusColorClass(cell.column.dataField)"
             [showClearButton]="false"
           ></mep-chip>
         </div>
         <div class="fx-flex-50 margin-left-10">
-          {{getValue(cell.data,cell.column.dataField,true)}}
+          {{ getValue(cell.data, cell.column.dataField, true) }}
         </div>
       </div>
     </div>
   `,
 })
 export class DistributorPriceItemCellTemplateComponent {
-  constructor() {};
-  getValue(cellData,dataField,showValueFlag) {
+  constructor() {}
+  getValue(cellData, dataField: string, showValueFlag: boolean) {
     switch (dataField) {
       case 'mainItem':
         return showValueFlag ? cellData.mainItem : `${cellData.mainItem} %`;
@@ -40,4 +38,7 @@ export class DistributorPriceItemCellTemplateComponent {
     }
   }
 
+  public getStatusColorClass = (dataField: string) => {
+    return 'item-chip-' + dataField.replace(/\s/g, '').toLocaleLowerCase();
+  };
 }
