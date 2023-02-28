@@ -415,41 +415,22 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   addBaseRateAndCustomRateColumnId(row: LabEqRateTableMemberRow) {
-    if (row.memberDto.memberBaseRates.length > 0) {
-      for (let i = 0; i < this.baseRateColumnRows.length; i++) {
-        if (row.memberDto.memberBaseRates[i] && row.memberDto.memberBaseRates[i].baseRate) {
-          row.memberDto.memberBaseRates[i].baseRateColumnId = this.baseRateColumnRows[i].id;
-          console.log('baseratecolumns', this);
-        } else {
-          row.memberDto.memberBaseRates[i] = new MemberBaseRate();
-          row.memberDto.memberBaseRates[i].baseRateColumnId = this.baseRateColumnRows[i].id;
-          row.memberDto.memberBaseRates[i].baseRate = 0;
-          row.memberDto.memberBaseRates[i].rates = [];
-        }
-      }
-    } else {
-      for (let i = 0; i < this.baseRateColumnRows.length; i++) {
+    for (let i = 0; i < this.baseRateColumnRows.length; i++) {
+      if (row.memberDto.memberBaseRates[i] && row.memberDto.memberBaseRates[i].baseRate) {
+        row.memberDto.memberBaseRates[i].baseRateColumnId = this.baseRateColumnRows[i].id;
+        console.log('baseratecolumns', this);
+      } else {
         row.memberDto.memberBaseRates[i] = new MemberBaseRate();
         row.memberDto.memberBaseRates[i].baseRateColumnId = this.baseRateColumnRows[i].id;
         row.memberDto.memberBaseRates[i].baseRate = 0;
         row.memberDto.memberBaseRates[i].rates = [];
       }
     }
-    if (row.memberDto.memberUserRates.length > 0) {
-      for (let i = 0; i < this.userRateColumnRows.length; i++) {
-        if (row.memberDto.memberUserRates[i] && (row.memberDto.memberUserRates[i].amount || row.memberDto.memberUserRates[i].value)) {
-          row.memberDto.memberUserRates[i].userRateColumnId = this.userRateColumnRows[i].id;
-          console.log('baseratecolumns', this);
-        } else {
-          row.memberDto.memberUserRates[i] = new MemberUserRate();
-          row.memberDto.memberUserRates[i].amount = 0;
-          row.memberDto.memberUserRates[i].value = 0;
-          row.memberDto.memberUserRates[i].userRateColumnId = this.userRateColumnRows[i].id;
-        }
-      }
-    }
-    else {
-      for (let i = 0; i < this.userRateColumnRows.length; i++) {
+    for (let i = 0; i < this.userRateColumnRows.length; i++) {
+      if (row.memberDto.memberUserRates[i] && (row.memberDto.memberUserRates[i].amount || row.memberDto.memberUserRates[i].value)) {
+        row.memberDto.memberUserRates[i].userRateColumnId = this.userRateColumnRows[i].id;
+        console.log('baseratecolumns', this);
+      } else {
         row.memberDto.memberUserRates[i] = new MemberUserRate();
         row.memberDto.memberUserRates[i].amount = 0;
         row.memberDto.memberUserRates[i].value = 0;
@@ -1832,6 +1813,31 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   changedValueOrAmount() {
+    const newValue = this.valueAmountLogic.floatingPointValue;
+    if (this.valueAmountLogic.hasChanges && !this.valueAmountLogic.hasError) {
+      const selectedCellIsUserRateColumn = this.userRateColumnRows.find(i => i.name === this.selectedRateColumn.fieldDisplayName);     
+      if (selectedCellIsUserRateColumn.userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
+        const memberItem = this.selectedMemberRow.dataItem as LabEqRateTableMemberRow;
+        let memberUserRate = memberItem.memberUserRates.find(i => i.userRateColumnId === selectedCellIsUserRateColumn?.id);
+        let index = memberItem.memberDto.memberUserRates.indexOf(memberUserRate);
+        if (memberUserRate) {
+          // memberItem.memberDto.memberUserRates[index].value = newValue;
+          memberItem.memberDto.memberUserRates.firstOrDefault(x=>x.userRateColumnId === memberUserRate.userRateColumnId).value = newValue;
+          let indexOfSelectedUserRateColumn = this.userRateColumnRows.indexOf(selectedCellIsUserRateColumn);
+          let fieldname = this.fieldName("fieldName", typeof indexOfSelectedUserRateColumn === "number" ? indexOfSelectedUserRateColumn : 0);
+          this.viewRecManager.fieldWasChanged(memberItem, fieldname, newValue, ChangeMethod.Unknown);
+        }
+          // memberItem.memberDto.memberUserRates.firstOrDefault(x=>x.userRateColumnId === memberUserRate.userRateColumnId).value = newValue;
+          // let indexOfSelectedUserRateColumn = this.userRateColumnRows.indexOf(selectedCellIsUserRateColumn);
+          // let fieldname = this.fieldName("fieldName", typeof indexOfSelectedUserRateColumn === "number" ? indexOfSelectedUserRateColumn : 0);
+          // this.viewRecManager.fieldWasChanged(memberItem, fieldname, newValue, ChangeMethod.Unknown);
+      } else {
+        return;
+      }
+    }
+  }
+
+  changedValueOrAmount1() {
     const newValue = this.valueAmountLogic.floatingPointValue;
     if (this.valueAmountLogic.hasChanges) {
       const memberItem = this.selectedMemberRow.dataItem as LabEqRateTableMemberRow;

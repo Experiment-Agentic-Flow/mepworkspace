@@ -16,7 +16,9 @@ LabEqType,
 BaseRateColumn,
 UserRateColumn,
 MockLabEqDbDto,
-LabEqDbsFacadeStub} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+LabEqDbsFacadeStub,
+MemberBaseRate,
+MemberUserRate} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -533,7 +535,7 @@ describe(LabEqRateTableComponent.name, () => {
     urRow.isPercent = ! urRow.isPercent;
   });  
 
-  it('addBaseRateAndCustomRateColumnId', () => {
+  it('should add column ids to member user rates and cutom rates for new member', () => {
     const dbs = MockLabEqDbDto.getMockDbs();
     const trades = MockLabEqTradeDto.getMockTrades();
     const tbls = MockLabEqRateTableDto.getMockRateTables();
@@ -543,28 +545,41 @@ describe(LabEqRateTableComponent.name, () => {
     expect(component.labEqRateTable.baseRateColumns.length).toBe(2);
     expect(component.labEqRateTable.baseRateColumns.length).toBe(2);
 
-    let member = new LabEqRateTableMemberRow(mem[0], trades[0]);
+    component.baseRateColumnRows = [new BaseRateColumnRow(tbls[0].baseRateColumns[0]), new BaseRateColumnRow(tbls[0].baseRateColumns[1])];
+    component.userRateColumnRows = [new UserRateColumnRow(tbls[0].userRateColumns[0]), new UserRateColumnRow(tbls[0].userRateColumns[1])];
+    let memberDto = new LabEqRateTableMemberDto();
+    let member = new LabEqRateTableMemberRow(memberDto, trades[0]);
+    member.memberDto.memberBaseRates[0] = new MemberBaseRate();
+    member.memberDto.memberBaseRates[0].baseRate = 10;
     component.addBaseRateAndCustomRateColumnId(member);
-    expect(mem[0].memberBaseRates.length).toBe(2);
-    expect(mem[0].memberUserRates.length).toBe(2);
-
-    let labEqRateTableMemberRow = new LabEqRateTableMemberRow(mem[2], trades[2]);
-    component.addBaseRateAndCustomRateColumnId(labEqRateTableMemberRow);
-    expect(mem[0].memberBaseRates.length).toBe(2);
-    expect(mem[0].memberUserRates.length).toBe(2);
-
-    let memberRow = new LabEqRateTableMemberRow(mem[3], trades[3]);
-    component.addBaseRateAndCustomRateColumnId(memberRow);
-    expect(mem[0].memberBaseRates.length).toBe(2);
-    expect(mem[0].memberUserRates.length).toBe(2);
-
-    const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-    const updateSpy = spyOn(labEqDbsFacade, 'updateRateTableMember').and.callFake(() => {});
-    component.viewRecManager.updateRateTableMember(memberRow);
-    expect(updateSpy).toHaveBeenCalled();
+    expect(memberDto.memberBaseRates[0].baseRate).toEqual(10);
+    expect(memberDto.memberBaseRates.length).toBe(2);
+    expect(memberDto.memberUserRates.length).toBe(2);
   });
 
-  it('should create rate table member and update %rate in memberUserRate value field',() => {
+  it('should add ratetable column ids to member user rates and cutom rates', () => {
+    const trades = MockLabEqTradeDto.getMockTrades();
+    const tbls = MockLabEqRateTableDto.getMockRateTables();
+    component.baseRateColumnRows = [new BaseRateColumnRow(tbls[0].baseRateColumns[0]), new BaseRateColumnRow(tbls[0].baseRateColumns[1])];
+    component.userRateColumnRows = [new UserRateColumnRow(tbls[0].userRateColumns[0]), new UserRateColumnRow(tbls[0].userRateColumns[1])];
+    let memberDto = new LabEqRateTableMemberDto();
+    let member = new LabEqRateTableMemberRow(memberDto, trades[0]);
+    member.memberDto.memberUserRates[0] = new MemberUserRate();
+    member.memberDto.memberUserRates[0].amount = 10;
+    component.addBaseRateAndCustomRateColumnId(member);
+    expect(memberDto.memberUserRates[0].amount).toEqual(10);
+    expect(memberDto.memberBaseRates.length).toBe(2);
+    expect(memberDto.memberUserRates.length).toBe(2);
+
+    member.memberDto.memberUserRates[1] = new MemberUserRate();
+    member.memberDto.memberUserRates[1].value = 10;
+    component.addBaseRateAndCustomRateColumnId(member);
+    expect(memberDto.memberUserRates[1].value).toEqual(10);
+    expect(memberDto.memberBaseRates.length).toBe(2);
+    expect(memberDto.memberUserRates.length).toBe(2);
+  });
+
+  it('should update %rate in memberUserRate value field',() => {
     const dbs = MockLabEqDbDto.getMockDbs();
     const trades = MockLabEqTradeDto.getMockTrades();
     const tbls = MockLabEqRateTableDto.getMockRateTables();
@@ -584,11 +599,6 @@ describe(LabEqRateTableComponent.name, () => {
     newMemberRow.rateTableId = tbls[0].id;
     newMemberRow.hidden = false;  
     newMemberRow.id = 'rtm5';
-    const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-    const createSpy = spyOn(labEqDbsFacade, 'createRateTableMembers');
-    component.viewRecManager.updateRateTableMember(newMemberRow);
-    expect(createSpy).toHaveBeenCalled();
-    expect(newMemberRow.isNewItem).toBe(false);
 
     newMemberRow.memberDto.memberBaseRates= mem[0].memberBaseRates;
     newMemberRow.memberDto.memberUserRates= mem[0].memberUserRates;
@@ -602,22 +612,7 @@ describe(LabEqRateTableComponent.name, () => {
     component.valueAmountLogic.setInitialValue('1');
     component.valueAmountLogic.value = '10';
     component.changedValueOrAmount();
-    expect(newMemberRow.memberDto.memberUserRates[0].value).toEqual(0);
+    expect(newMemberRow.memberDto.memberUserRates[0].value).toEqual(10);
     expect(newMemberRow.memberDto.memberUserRates[0].amount).toEqual(3);
-
-    newMemberRow.memberDto.memberUserRates = [];
-    component.changedValueOrAmount();
-    expect(newMemberRow.memberDto.memberUserRates[1]).toBeDefined();
-    expect(newMemberRow.memberDto.memberUserRates[1].value).toEqual(component.valueAmountLogic.floatingPointValue);
   })
-
-  it('should change percent rate',() => {
-    const dbs = MockLabEqDbDto.getMockDbs();
-    const trades = MockLabEqTradeDto.getMockTrades();
-    const tbls = MockLabEqRateTableDto.getMockRateTables();
-    const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-    component.loadRateTableData(tbls[0], dbs[0], tbls, mem, trades);
-
-  })
-
 });

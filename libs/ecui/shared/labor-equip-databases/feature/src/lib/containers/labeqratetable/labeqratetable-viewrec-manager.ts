@@ -196,7 +196,7 @@ export class LabEqRateTableMemberRow {
     memberRows.forEach(memberRow => {
       if (!memberRow.isNewItem) {
         memberRow.labEqRateTable.userRateColumns.forEach(mur => {
-          if (mur && mur.valueType == "Percent") {
+          if (mur && mur.valueType == LabEqUserRateColumnType.Percent) {
             let isApplyToIsBaseRateOrUserRate: UserRateColumn | BaseRateColumn;
             let applyToColumnValue: number;
             if (mur.applyTo) {
@@ -226,7 +226,7 @@ export class LabEqRateTableMemberRow {
               }
             }
           } else {
-            if (mur && mur.valueType == "Amount") {
+            if (mur && mur.valueType == LabEqUserRateColumnType.Amount) {
               if (mur.sumTo) {
                 const mbr = memberRow.memberBaseRates.filter(mbr => mur.sumTo.find(sumTo => sumTo == mbr.baseRateColumnId));
                 mbr.forEach(memberBaseRate => {
@@ -243,7 +243,7 @@ export class LabEqRateTableMemberRow {
         //If multiple baseRate columns used in URC
         memberRow.memberBaseRates.forEach(memberBaseRate => {
           if (memberBaseRate) {
-            let valueTypeAsSumTo = memberRow.labEqRateTable.userRateColumns.filter(i => i.valueType == "Amount");
+            let valueTypeAsSumTo = memberRow.labEqRateTable.userRateColumns.filter(i => i.valueType == LabEqUserRateColumnType.Amount);
             let memberBaseRateInSumTo = memberRow.labEqRateTable.userRateColumns.filter(i => i.sumTo.find(sumto => sumto == memberBaseRate.baseRateColumnId));
             memberBaseRateInSumTo.forEach(userRateColumn => {
               if (userRateColumn) {
@@ -468,9 +468,9 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
         let indexTextValue = fieldName.substring(indexOfOpenBracket+1, indexOfCloseBracket);
         let indexValue = parseInt(indexTextValue);
         let userRateColumn = labEqRateTable.userRateColumns[indexValue]; 
-        if (userRateColumn && userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
-            formatString = "P";
-        }
+        // if (userRateColumn && userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
+        //     formatString = "P";
+        // }
       }
     }
 

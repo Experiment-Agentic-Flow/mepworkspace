@@ -29,7 +29,7 @@ export class LabEqUserRateColumnRowComponent {
   @Input("row") set setUserRateColumnRow(value: UserRateColumnRow) {
     if (value) {
       this.userRateColumnRow = value;
-      this.selectedType = value.userRateColumn.valueType === this.customRateColumnValueType[1].name ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
+      this.selectedType = value.userRateColumn.valueType === this.customRateColumnValueType[1].id ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
       this.selectedRateColumn = this.allColumns.find(i=> i.id === value.userRateColumn.applyTo);
       let allBaseRateAndCustomRateColumns = this.allColumns;
       allBaseRateAndCustomRateColumns.remove(value);
@@ -127,7 +127,7 @@ export class LabEqUserRateColumnRowComponent {
     const type = this.customRateColumnValueType.find((x) => x.id === key);
     if (type.name !== this.userRateColumnRow.userRateColumn.valueType) {
       this.selectedType = type;
-      this.userRateColumnRow.userRateColumn.valueType = type.name;
+      this.userRateColumnRow.userRateColumn.valueType = type.id;
       if (this.rowUpdated)
         this.rowUpdated.emit({ row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumn>("valueType") });
     }
