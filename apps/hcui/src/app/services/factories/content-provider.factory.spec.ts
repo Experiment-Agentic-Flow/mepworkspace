@@ -229,8 +229,8 @@ describe('ContentProviderFactory ', () => {
     });
 
     [
-      { estimateIndustri: DiscriminatorIndustry.Electrical },
-      { estimateIndustri: DiscriminatorIndustry.Mechanical }
+      { estimateIndustry: DiscriminatorIndustry.Electrical },
+      { estimateIndustry: DiscriminatorIndustry.Mechanical }
     ].forEach((testCase) => {
       it('should return Workbench assemblies content provider if customer have access to Workbench and is UK region', () => {
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
@@ -250,7 +250,7 @@ describe('ContentProviderFactory ', () => {
         applicationSettings.applicationSettings$ = of(<any>{ region: Discriminator.UK });
         licenseFacade.featureCraftTableAssembly$ = of(true);
         licenseFacade.license$ = of(trimbleLicense);
-        estimatesFacade.selectedEstimate$ = of(<any>{ industry: testCase.estimateIndustri });
+        estimatesFacade.selectedEstimate$ = of(<any>{ industry: testCase.estimateIndustry });
         spyOn(assembliesHelper, 'checkRegionWithEstimate').and.returnValue(true);
 
         const subject = TestBed.inject(ContentProviderFactory);
@@ -263,8 +263,8 @@ describe('ContentProviderFactory ', () => {
     });
 
     [
-      { estimateIndustri: DiscriminatorIndustry.Electrical },
-      { estimateIndustri: DiscriminatorIndustry.Mechanical }
+      { estimateIndustry: DiscriminatorIndustry.Electrical },
+      { estimateIndustry: DiscriminatorIndustry.Mechanical }
     ].forEach((testCase) => {
       it('should return no assemblies content provider if customer does not have access to Workbench and is UK region', () => {
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
@@ -284,7 +284,7 @@ describe('ContentProviderFactory ', () => {
         applicationSettings.applicationSettings$ = of(<any>{ region: Discriminator.UK });
         licenseFacade.featureCraftTableAssembly$ = of(false);
         licenseFacade.license$ = of(trimbleLicense);
-        estimatesFacade.selectedEstimate$ = of(<any>{ industry: testCase.estimateIndustri });
+        estimatesFacade.selectedEstimate$ = of(<any>{ industry: testCase.estimateIndustry });
         spyOn(assembliesHelper, 'checkRegionWithEstimate').and.returnValue(true);
 
         const subject = TestBed.inject(ContentProviderFactory);
