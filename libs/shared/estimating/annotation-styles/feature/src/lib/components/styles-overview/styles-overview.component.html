@@ -10,7 +10,7 @@
   <dx-popup
     *ngIf="isPopupVisible$ | async"
     [width]="450"
-    [height]="630"
+    [height]="'auto'"
     [showTitle]="true"
     title="{{ styleTitle }}"
     [dragEnabled]="false"
@@ -20,6 +20,7 @@
     [visible]="isPopupVisible$ | async"
     [mepSpinner]="isStyleSaving$ | async"
     mepSpinnerSize="large"
+    [wrapperAttr]="{ class: 'style-dialog' }"
   >
     <mep-new-style [style]="style" [isDuplicateStyle]="isDuplicateStyle"></mep-new-style>
   </dx-popup>

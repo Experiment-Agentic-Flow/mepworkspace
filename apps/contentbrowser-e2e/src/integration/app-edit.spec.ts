@@ -70,7 +70,7 @@ test.describe('Content Browser edit tests', () => {
   });
 
   test('Test should check if the details list is populated', async () => {
-    const groupedProperties = await pageObject.getDetailListProperties();
+    const groupedProperties = await pageObject.getDetailsList();
 
     expect(await groupedProperties.count()).toBeGreaterThan(0);
   });

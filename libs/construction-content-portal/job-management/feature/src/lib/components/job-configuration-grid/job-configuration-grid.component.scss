@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-:host ::ng-deep #job-config {
+:host ::ng-deep #jobConfig {
 
   .dx-template-wrapper {
     line-height: 24px !important;
@@ -105,7 +105,7 @@
     }
   }
 
-  .grid-column-header {
+  .dx-datagrid-text-content {
     font-family: "Open Sans" !important;
     font-style: normal !important;
     font-weight: 600 !important;
@@ -147,6 +147,7 @@
 
 ::ng-deep #btnCreateNewProjectOption {
   margin: 0 auto;
+  padding: 0px;
 }
 
 ::ng-deep .mapped-to {
@@ -156,7 +157,7 @@
   }
 }
 
-::ng-deep #job-config {
+::ng-deep #jobConfig {
   .dx-datagrid-table .dx-sort-down::before {
     content: '\f053';
     margin-right: 10px;
@@ -182,7 +183,7 @@
   }
 
   .dx-column-indicators {
-    padding: 16px 0px 0px 0px !important;
+    padding: 14px 17px 0px 0px !important;
     float: right;
   }
 
@@ -190,7 +191,13 @@
     float: left;
   }
 
-  .dx-datagrid-action {
-    background-color: $col_white !important;
+  .dx-header-row {
+    td {
+      background-color: $col_white !important;
+    }
+  }
+
+  .dx-last-data-cell {
+    text-align: left !important;
   }
 }
