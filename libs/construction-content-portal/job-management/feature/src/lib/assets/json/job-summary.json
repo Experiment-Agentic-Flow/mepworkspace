@@ -16,7 +16,7 @@
     "name": "Reference IDs",
     "parentName": "Signify",
     "mfrName": "Signify",
-    "status": "Header mapping",
+    "status": "Rules Configuration",
     "priority": "Low",
     "assignee": "John Doe",
     "lastUpdated": "01/01/2023"
@@ -38,7 +38,7 @@
     "name": "Attribution",
     "parentName": "Signify",
     "mfrName": "Signify",
-    "status": "ELT in progress",
+    "status": "Rules Configuration",
     "priority": "High",
     "assignee": "John Doe",
     "lastUpdated": "01/01/2023"
@@ -83,7 +83,7 @@
     "name": "Reference IDs",
     "parentName": "Eaton",
     "mfrName": "Eaton",
-    "status": "Header mapping",
+    "status": "Rules Configuration",
     "priority": "Low",
     "assignee": "Aaron Walcot",
     "lastUpdated": "01/01/2023"
@@ -150,7 +150,7 @@
     "name": "Reference IDs",
     "parentName": "Taco",
     "mfrName": "Taco",
-    "status": "Header mapping",
+    "status": "Final Review",
     "priority": "Low",
     "assignee": "Aaron Walcot",
     "lastUpdated": "01/01/2023"
@@ -197,6 +197,73 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Aaron Walcot",
+    "lastUpdated": "01/01/2023"
+  },
+
+  {
+    "id": 19,
+    "Head_ID": -1,
+    "name": "AlphaInnoTec",
+    "parentName": "AlphaInnoTec",
+    "mfrName": "AlphaInnoTec",
+    "status": "Header mapping approved",
+    "priority": "Low",
+    "assignee": "Luka Pulisic",
+    "lastUpdated": "01/01/2023"
+  },
+  {
+    "id": 20,
+    "Head_ID": 19,
+    "name": "Reference IDs",
+    "parentName": "AlphaInnoTec",
+    "mfrName": "AlphaInnoTec",
+    "status": "Rules Configuration",
+    "priority": "Low",
+    "assignee": "Luka Pulisic",
+    "lastUpdated": "01/01/2023"
+  },
+  {
+    "id": 21,
+    "Head_ID": 19,
+    "name": "Core Properties",
+    "parentName": "AlphaInnoTec",
+    "mfrName": "AlphaInnoTec",
+    "status": "ELT in progress",
+    "priority": "High",
+    "assignee": "Luka Pulisic",
+    "lastUpdated": "01/01/2023"
+  },
+  {
+    "id": 22,
+    "Head_ID": 19,
+    "name": "Attribution",
+    "parentName": "AlphaInnoTec",
+    "mfrName": "AlphaInnoTec",
+    "status": "Rules Configuration",
+    "priority": "High",
+    "assignee": "Luka Pulisic",
+    "lastUpdated": "01/01/2023"
+  },
+  {
+    "id": 23,
+    "Head_ID": 19,
+    "name": "Extention Documents",
+    "parentName": "AlphaInnoTec",
+    "mfrName": "AlphaInnoTec",
+    "status": "Value Mapping",
+    "priority": "High",
+    "assignee": "Luka Pulisic",
+    "lastUpdated": "01/01/2023"
+  },
+  {
+    "id": 24,
+    "Head_ID": 19,
+    "name": "Derived Headers",
+    "parentName": "AlphaInnoTec",
+    "mfrName": "AlphaInnoTec",
+    "status": "Final Review",
+    "priority": "High",
+    "assignee": "Luka Pulisic",
     "lastUpdated": "01/01/2023"
   }
 ]

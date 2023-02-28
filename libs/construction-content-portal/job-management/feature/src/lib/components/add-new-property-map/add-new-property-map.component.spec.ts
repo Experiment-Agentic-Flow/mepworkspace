@@ -21,7 +21,7 @@ describe('AddNewPropertyMapComponent', () => {
       handleAddNewHeader: () => {},
       handleAddNewPropertyDialog: () => {},
       isAddNewPropertyDialogVisible$: of({
-        selectedIndex: 1,
+        selectedIndex: 0,
         flag: true
       })
     });
@@ -78,7 +78,7 @@ describe('AddNewPropertyMapComponent', () => {
         component.headerName = data.headerName;
         spyOn(component, 'disabledSubmitButton').and.callThrough();
         const result = component.disabledSubmitButton();
-        expect(result).toEqual(data.expected);  
+        expect(result).toEqual(data.expected);
       });
     });
   });
