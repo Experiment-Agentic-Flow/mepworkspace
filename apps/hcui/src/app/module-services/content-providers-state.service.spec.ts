@@ -3,7 +3,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY } from 'rxjs';
 import { ContentProvidersStateService } from './content-providers-state.service';
 
 describe('ContentProvidersStateService', () => {
@@ -23,5 +23,19 @@ describe('ContentProvidersStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(ContentProvidersStateService);
     expect(subject).toBeTruthy();
+  });
+
+  describe('isAssembliesDrilldownEnabled$', () => {
+    [{ TruEst_AssembliesDrilldowns: false }, { TruEst_AssembliesDrilldowns: true }].forEach((flagData) =>
+      it(`should be mapped from the state of the TruEst_AssembliesDrilldowns feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: flagData });
+        const subject = TestBed.inject(ContentProvidersStateService);
+
+        expect(subject.isAssembliesDrilldownEnabled$).toBeObservable(
+          hot('a', { a: flagData.TruEst_AssembliesDrilldowns })
+        );
+      })
+    );
   });
 });

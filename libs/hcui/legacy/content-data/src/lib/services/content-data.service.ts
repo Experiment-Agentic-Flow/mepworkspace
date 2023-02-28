@@ -13,6 +13,7 @@ import {
   LuckinsDataFilter,
   LuckinsItemPriceViewModel,
 } from '@hcworkspace/hcui/content-provider/luckins/data-access';
+import { TopazSearchService, TopazDataFilter } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { TicksheetService } from './ticksheet.service';
@@ -26,6 +27,7 @@ export class ContentDataService {
     private luckinsSearchService: LuckinsSearchService,
     private contentDataStateService: StateService,
     private logsFacade: LogsFacade,
+    private topazSearchService: TopazSearchService,
     private estimatesFacade: EstimatesFacade
   ) {}
 
@@ -161,7 +163,20 @@ export class ContentDataService {
             productDisciplineID: 2,
           };
 
-          return this.ticksheetService.getContentData(fittingDataFilter);
+          if (searchTerm.industry === DiscriminatorIndustry.Electrical) {
+            if (fittingDataFilter.searchWords.trim().length > 0) {
+              const topazDataFilter: TopazDataFilter = {
+                searchWords: searchTerm.searchWords,
+                pageSize: 1000,
+                pageNumber: 1,
+              };
+              return this.topazSearchService.search(topazDataFilter);
+            } else {
+              return of([]);
+            }
+          } else {
+            return this.ticksheetService.getContentData(fittingDataFilter);
+          }
         }
       }),
       catchError((error) => this.handleError('get ContentData', error))
