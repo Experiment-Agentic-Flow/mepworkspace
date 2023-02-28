@@ -43,12 +43,12 @@ describe('CreateCustomItemService', () => {
   });
 
   describe('createCustomItemFromCatalog', () => {
-    it('should create a custom item for the specified item id when the catalog key is "building-data" catalog', () => {
+    it('should create a custom item for the specified item id when content type is NA mechanical', () => {
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewBDItem = jasmine.createSpy('createNewBDItem');
 
       const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.contentViewType$ = of(ContentViewType.NAMechanical);
 
       const subject = TestBed.inject(CreateCustomItemService);
       subject.createCustomItemFromCatalog('1', 'building-data');
