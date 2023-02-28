@@ -8,7 +8,7 @@ import { Component } from '@angular/core';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <div class="fx-layout-row">
+      <div class="fx-layout-row distributor-price-item-wrapper">
         <div class="fx-flex-50">
           <mep-chip
             [text]="getValue(cell.data, cell.column.dataField, false)"
