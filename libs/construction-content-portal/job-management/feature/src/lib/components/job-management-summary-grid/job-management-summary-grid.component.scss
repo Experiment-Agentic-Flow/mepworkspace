@@ -64,6 +64,26 @@
     height: 100%;
     width: 100%;
   }
+
+  .header-name-click {
+    color: $col_trimble_blue;
+    cursor: pointer;
+  }
+}
+
+.config-exist-dialog {
+  &-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    .no-btn {
+      height: 35px;
+    }
+    .yes-btn {
+      height: 35px;
+      margin-left: 10px;
+    }
+  }
 }
 
 :host ::ng-deep #jobs {
