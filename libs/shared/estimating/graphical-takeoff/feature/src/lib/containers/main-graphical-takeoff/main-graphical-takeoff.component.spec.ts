@@ -36,16 +36,13 @@ import {
   AnnotationPropertiesComponent,
   CalibrateDrawingPaneComponent,
   CanvasAlertComponent,
-  CanvasCallbackHandler,
   CanvasToolbarComponent,
   CompareDrawingsListComponent,
   CreateWorkspacePopupComponent,
-  DataHandlerOptions,
   DebugToolsPanelComponent,
   DrawingCompareSidePanelComponent,
   DrawingViewToolbarComponent,
   LinkTakeoffComponent,
-  NotifyHandlerOptions,
   QuantityPopupComponent,
   RenameDrawingComponent,
   ScaleChangeNotificationPopUpComponent,
@@ -106,6 +103,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { CanvasCallbackHandler, DataHandlerOptions, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
@@ -148,11 +146,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     toolsService = MockService(ToolsService);
 
     stateService = {
-      selectedEstimateId$: of(),
-      activeDrawingScale$: of(),
-      currentDrawingScale$: of(),
+      selectedEstimateId$: EMPTY,
+      activeDrawingScale$: EMPTY,
+      currentDrawingScale$: EMPTY,
       enableAddersElevation$: of(true),
-      userId$: of(),
+      userId$: EMPTY,
       enableDetachedWindows$: of(true),
       currentAdderOrElevationValue$: of(null),
       allDrawings$: of([
@@ -240,16 +238,19 @@ describe('MainGraphicalTakeoffComponent', () => {
         verticalLength: 'Adder',
         adderValue: 15,
       } as CanvasSettings),
-      selectedSearchId$: of(),
+      selectedSearchId$: EMPTY,
       setSelectedSearchId: jasmine.createSpy('setSelectedSearchId') as any,
       updateSelectedMatches: jasmine.createSpy('updateSelectedMatches') as any,
       updateCounts: jasmine.createSpy('updateCounts') as any,
-      isCountedUpdated$: of(),
+      isCountedUpdated$: EMPTY,
       activeDrawingSearches$: of([]),
-      selectedEstimate$: of(),
+      selectedEstimate$: EMPTY,
       updateCurrentAdderOrElevationValue(value) {},
       drawingsListFilterText$: of(''),
       setDrawingsListFilterText: jasmine.createSpy('setDrawingsListFilterText') as any,
+      enableDetachedWindowSelect$: of(false),
+      featureFlagData$: EMPTY,
+      selectedSubJob$: EMPTY
     } as StateService;
 
     canvasStateService = <any>{
@@ -288,7 +289,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     activeCanvasService.nextTakeoff$ = EMPTY;
     activeCanvasService.takeoffEditingDisabled$ = of(false);
     activeCanvasService.multiPageRunInprogress$ = of(false);
-    activeCanvasService.currentMultiPageRunInfo$ = of();
+    activeCanvasService.currentMultiPageRunInfo$ = EMPTY;
 
     linkedViewService = MockService(LinkedViewService);
     spyOn(linkedViewService, 'getTemporaryLinksForDrawing').and.returnValue([]);
@@ -304,22 +305,22 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
     annotationsFacade.selectedCircleAnnotations$ = of([]);
-    annotationsFacade.selectedAnnotationsAdderElevation$ = of();
+    annotationsFacade.selectedAnnotationsAdderElevation$ = EMPTY;
     annotationsFacade.annotationGroups$ = of([]);
-    annotationsFacade.takeoffActive$ = of();
-    annotationsFacade.currentAnnotation$ = of();
-    annotationsFacade.activeCanvasCommand$ = of();
-    annotationsFacade.isAnnotationScaleUpdated$ = of();
-    annotationsFacade.showRenameCurrentDrawingForm$ = of();
+    annotationsFacade.takeoffActive$ = EMPTY;
+    annotationsFacade.currentAnnotation$ = EMPTY;
+    annotationsFacade.activeCanvasCommand$ = EMPTY;
+    annotationsFacade.isAnnotationScaleUpdated$ = EMPTY;
+    annotationsFacade.showRenameCurrentDrawingForm$ = EMPTY;
 
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = of([
       { id: '1', name: 'drawingId', scale: { id: 'test123' }, scaleId: null, isDigitalDrawing: true } as any,
     ]);
-    drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of();
+    drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = EMPTY;
 
     estimatesFacade = MockService(EstimatesFacade);
-    estimatesFacade.selectedSubJob$ = of();
+    estimatesFacade.selectedSubJob$ = EMPTY;
 
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
@@ -374,7 +375,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
         { provide: ToolsService, useFactory: () => toolsService },
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: Store, useFactory: () => ({ select: () => EMPTY, dispatch: () => {}, pipe: () => {} }) },
         { provide: StateService, useFactory: () => stateService },
         { provide: CanvasCallbackHandler, useFactory: () => canvasCallbackHandler },
         { provide: CanvasStateService, useFactory: () => canvasStateService },
@@ -4538,7 +4539,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   it('should remove review annotations when change drawing', () => {
-    stateService.selectedDrawing$ = of();
+    stateService.selectedDrawing$ = EMPTY;
 
     component.ngOnInit();
     fixture.detectChanges();
@@ -5024,7 +5025,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('multiPageRun', () => {
     beforeEach(() => {
       activeCanvasService.multiPageRunInprogress$ = of(false);
-      activeCanvasService.currentMultiPageRunInfo$ = of();
+      activeCanvasService.currentMultiPageRunInfo$ = EMPTY;
 
       component.isMultiPageRunInProgress$ = of(false);
     });

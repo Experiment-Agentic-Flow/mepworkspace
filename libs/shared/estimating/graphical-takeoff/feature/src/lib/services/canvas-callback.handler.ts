@@ -14,9 +14,9 @@ import {
 import { CanvasCallback, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { DeletePreventedCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { takeUntil } from 'rxjs/operators';
-import { AnnotationFiltersService } from './annotation-filters.service';
 import { StateService } from '../application-services/state.service';
 import { combineLatest, Subject } from 'rxjs';
+import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
 
 export interface NotifyHandlerOptions {
   cannotDeleteMultiDrawingLinkCallback?(): void;
@@ -179,7 +179,7 @@ export class CanvasCallbackHandler {
         this.updateLinkedAnnotationObjects(annotationGroup, groupCount, takeoffIdsToDelete, dataHandlerOptions);
       }
     }else if (annotationGroup.annotations[0].groupType === "linkedView"){
-      const transform =  
+      const transform =
       {
         a: viewport.zoomValue,
         b: 0,
@@ -189,7 +189,7 @@ export class CanvasCallbackHandler {
         ty: viewport.absolutePanY,
       }
       this.annotationsFacade.updateLinkedViewAnnotation(annotationGroup, transform);
-    } 
+    }
     else {
       this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
     }

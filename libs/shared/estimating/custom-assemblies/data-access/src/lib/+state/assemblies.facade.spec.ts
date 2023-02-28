@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import * as AssembliesActions from './assemblies.actions';
 import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
   MeasureType,
-  TopazItem,
+  TopazItem
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
+import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
@@ -21,6 +21,7 @@ describe('AssembliesFacade', () => {
     folders: [],
     assemblyItems: [],
     selectedFolder: undefined,
+    selectedRootFolderId: undefined,
     selectedAssembly: undefined,
     error: null,
     saveFolderStatus: null,
@@ -432,7 +433,7 @@ describe('AssembliesFacade', () => {
   it('assemblies$ should return assemblies', () => {
     const expectedAssemblies = [
       { id: '422875', path: 'Folder', assetName: 'New Assembly' },
-      { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' }
+      { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
     ];
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === assembliesQuery.getAllAssemblies) {
@@ -469,7 +470,7 @@ describe('AssembliesFacade', () => {
       const emits = [];
       subject.assembliesLoaded$.subscribe((assembliesLoaded) => emits.push(assembliesLoaded));
       expect(emits[0]).toEqual(expectedValue);
-    })
+    });
   });
 
   describe('getRootFolders', () => {
@@ -517,5 +518,16 @@ describe('AssembliesFacade', () => {
     const emits = [];
     subject.expandedFoldersKeys$.subscribe((foldersKeys) => emits.push(foldersKeys));
     expect(emits[0]).toEqual(expectedFolders);
+  });
+
+  it('setRootFolderId should dispatch setRootFolderId action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const selectedFolderId = '123';
+
+    subject.setRootFolderId(selectedFolderId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.setRootFolderId({ folderId: selectedFolderId }));
   });
 });
