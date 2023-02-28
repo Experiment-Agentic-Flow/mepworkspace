@@ -1,0 +1,24 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/electricaldomain/supply/ui/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/electricaldomain/supply/ui/**/*.ts", "libs/electricaldomain/supply/ui/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/supply/ui/src/test.ts",
+        "tsConfig": "libs/electricaldomain/supply/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/supply/ui/karma.conf.js"
+      },
+      "outputs": ["testreports/electricaldomain-supply-ui"]
+    }
+  },
+  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "tags": ["scope:electricaldomain", "type:ui"]
+}
