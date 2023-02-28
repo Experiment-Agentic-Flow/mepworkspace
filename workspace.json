@@ -44,6 +44,7 @@
     "ecui-utils-common": "libs/ecui/utils-common",
     "electricaldomain": "apps/electricaldomain",
     "electricaldomain-e2e": "apps/electricaldomain-e2e",
+    "electricaldomain-supply-data-access": "libs/electricaldomain/supply/data-access",
     "elementselector": "apps/elementselector",
     "elementselector-e2e": "apps/elementselector-e2e",
     "estimate-models": "libs/data-models/estimate-models",

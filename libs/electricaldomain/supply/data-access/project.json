@@ -1,0 +1,18 @@
+{
+  "name": "electricaldomain-supply-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/electricaldomain/supply/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/supply/data-access/src/test.ts",
+        "tsConfig": "libs/electricaldomain/supply/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/supply/data-access/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:electricaldomain", "type:data-access"]
+}
