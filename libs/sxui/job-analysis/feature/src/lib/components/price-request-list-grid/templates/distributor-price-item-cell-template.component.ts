@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { JobDetails } from '@hcworkspace/sxui/job-analysis/model';
 
 @Component({
   selector: 'mep-distributor-price-item-cell-template',
@@ -25,7 +26,7 @@ import { Component } from '@angular/core';
 })
 export class DistributorPriceItemCellTemplateComponent {
   constructor() {}
-  getValue(cellData, dataField: string, showValueFlag: boolean) {
+  getValue(cellData: JobDetails, dataField: string, showValueFlag: boolean) {
     switch (dataField) {
       case 'mainItem':
         return showValueFlag ? cellData.mainItem : `${cellData.mainItem} %`;
