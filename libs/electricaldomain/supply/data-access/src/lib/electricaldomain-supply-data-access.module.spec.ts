@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { ElectricaldomainSupplyDataAccessModule } from './electricaldomain-supply-data-access.module';
 
 describe('ElectricaldomainSupplyDataAccessModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [ElectricaldomainSupplyDataAccessModule],
     }).compileComponents();
