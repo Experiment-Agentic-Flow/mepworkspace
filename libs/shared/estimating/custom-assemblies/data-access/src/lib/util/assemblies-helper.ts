@@ -24,17 +24,4 @@ export class AssembliesHelper {
     }
     return false;
   }
-
-  checkRegionWithEstimate(
-    regionsIndustries: RegionIndustries[],
-    region: string,
-    estimateIndustry: DiscriminatorIndustry
-  ): boolean {
-    for (let i = 0; i < regionsIndustries.length; i++) {
-      if (regionsIndustries[i].region === region && regionsIndustries[i].industries.includes(estimateIndustry)) {
-        return true;
-      }
-    }
-    return false;
-  }
 }

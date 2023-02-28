@@ -75,7 +75,7 @@ export class GraphicalTakeoffStateService extends StateService {
       map(([license, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
         const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
         if (featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
-          return this.assembliesHelper.checkRegionWithEstimate(regionsIndustriesConfig, applicationSettings.region, estimateIndustry)
+          return this.assembliesHelper.checkRegionWithIndustries(regionsIndustriesConfig, applicationSettings.region, [estimateIndustry]);
         }
         return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       })
