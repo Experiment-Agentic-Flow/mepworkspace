@@ -7,6 +7,7 @@ import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-provider/ite
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +15,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 export class CreateCustomItemService {
 
   contentViewType: ContentViewType;
+  region: Region;
 
   constructor(
     public picklistFacade: PicklistsFacade,
@@ -23,6 +25,7 @@ export class CreateCustomItemService {
     private stateService: StateService
   ) {
     stateService.contentViewType$.pipe(take(1)).subscribe(res => this.contentViewType = res);
+    stateService.region$.pipe(take(1)).subscribe(res => this.region = res);
   }
 
   createNewCustomItem(item: CreateJobItemModel) {
@@ -31,20 +34,25 @@ export class CreateCustomItemService {
   }
 
   createCustomItemFromCatalog(itemId: string, catalogKey: string) {
+
     if(catalogKey !== 'item-library') {
-      if(this.contentViewType === ContentViewType.UK) {
+      if(this.contentViewType === ContentViewType.UK && this.region === 'UK') {
         catalogKey = 'luckins-uk';
       }
   
-      if(this.contentViewType === ContentViewType.Swiss) {
+      if(this.contentViewType === ContentViewType.Swiss && this.region === 'CH') {
         catalogKey = 'luckins-igh';
       }
   
-      if(this.contentViewType === ContentViewType.NAElectrical) {
+      if(this.contentViewType === ContentViewType.NAElectrical && this. region === 'US') {
         catalogKey = 'topaz-electrical-us';
       }
 
-      if(this.contentViewType === ContentViewType.NAMechanical) {
+      if(this.contentViewType === ContentViewType.NAElectrical && this. region === 'CA') {
+        catalogKey = 'topaz-electrical-ca';
+      }
+
+      if(this.contentViewType === ContentViewType.NAMechanical && (this.region === 'US' || this.region === 'CA')) {
         catalogKey = 'building-data';
       }
     }
