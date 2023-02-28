@@ -24,7 +24,6 @@ namespace hcui_e2e.Pages.Takeoff
     private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byContentSources = By.Id("content-sources");
     private By _byNgOptionLabel = By.ClassName("ng-option-label");
-    private By _bySpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byToastMessage = By.Id("toastSuccess");
     private By _byUSCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
 
@@ -50,7 +49,6 @@ namespace hcui_e2e.Pages.Takeoff
     public void WaitForCanCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCanCatalogNumber);
     public void WaitForCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogueNumber);
     public void WaitForContentSourcesToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byContentSources);
-    public void WaitForSpinnerIconToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySpinner);
     public void WaitForToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
     public void WaitForToastMessageToNotBeVisible() => WaitHelper.WaitUntilElementIsInvisible(_byToastMessage);
     public void WaitForUSCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byUSCatalogNumber);

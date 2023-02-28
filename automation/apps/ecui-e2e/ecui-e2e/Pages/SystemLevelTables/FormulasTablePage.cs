@@ -32,7 +32,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
     public void WaitUntilVisibilityOfAllFormulaNames() => WaitHelper.WaitUntilVisibilityOfAllElementsLocatedBy(_byFormulaNames);
     public void ClickMoreDeleteByFormulaName(string formulaName)
     {
-      var deleteOption = By.XPath("//div[@class='row']/div[@class='col-10 pl-2 useEllipses' and @title='" + formulaName + "']/ancestor::div[3]/div[2]/more-menu/div/ul/li[2]");
+      var deleteOption = By.XPath("//div[@class='row']/div[@class='col-10 pl-2 useEllipses' and @title='" + formulaName + "']/ancestor::div[3]/div[2]/more-menu/div/ul/li[3]");
       ActionsHelper.Click(deleteOption);
     }
     public void ClickMoreButtonByFormulaName(string formulaName)
