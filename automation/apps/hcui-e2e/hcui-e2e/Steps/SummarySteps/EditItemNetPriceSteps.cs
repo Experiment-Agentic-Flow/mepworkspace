@@ -55,7 +55,7 @@ namespace hcui_e2e.Steps.SummarySteps
       var customItems = table.CreateSet<CustomItemsData>();
       foreach (var customItem in customItems)
       {
-        _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItem.itemDescription, customItem.catalogueNumber, customItem.itemIs, customItem.quantity, customItem.sizeOne, customItem.sizeTwo, customItem.sizeThree, customItem.itemType, customItem.manufacturer, customItem.price, customItem.labor);
+        _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItem);
       }
     }
 
