@@ -27,6 +27,16 @@ describe('JobManagement Reducer', () => {
       const data = {
         name: 'Signify',
         flag: true,
+        jobConfigData: [{
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: true
+        }]
       };
       const action = JobManagementActions.handleJobConfigDialog({ JobConfigDialog: data });
 

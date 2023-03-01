@@ -16,13 +16,13 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
             [items]="mappedTo"
             [multiple]="false"
             bindLabel="name"
+            bindValue="name"
             [clearable]="false"
             [searchable]="true"
             [appendTo]="'body'"
             [isOpen]="closeDropdown"
             [(ngModel)]="cell.data.mappedTo"
             placeholder="{{t('select')}}"
-            (mousewheel)="mousewheel($event)"
             >
             <ng-template ng-footer-tmp>
               <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen(cell.rowIndex)">
@@ -45,11 +45,7 @@ export class MappedToCellTemplateComponent {
     this.mappedTo = mappedToMock;
   }
 
-  public mousewheel(event: any) {
-    event.stopPropagation();
-  }
-
-  public onAddNewPropertyDialogOpen(idx: number) {
+  public onAddNewPropertyDialogOpen(idx) {
     let newPropertyDialog = {
       selectedIndex: idx,
       flag: true
@@ -58,7 +54,7 @@ export class MappedToCellTemplateComponent {
     // Manually closing ng-select dropdown on button click inside dropdown
     this.closeDropdown = false;
     setTimeout(() => {
-    // Resetting the 'isOpen' dropdown value 
+    // Resetting the 'isOpen' dropdown value
       this.closeDropdown = null;
     }, 500);
   }

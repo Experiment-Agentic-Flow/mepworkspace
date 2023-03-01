@@ -36,6 +36,12 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
+  enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_DetachedWindows || environment.features.detachedWindows)
+  );
+  enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_DetachedWindowSelect || environment.features.detachedWindowSelect)
+  );
   featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AnnotationProperties || environment.features.annotationProperties)
   );
@@ -58,12 +64,16 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
+  selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
   updateCounts = (drawingUrl: string, counts: Count[]) => this.autocountFacade.updateCounts(drawingUrl, counts);
   updateCurrentAdderOrElevationValue = (currentAdderOrElevationValue?: number) =>
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
   updateSelectedMatches = (matchSelections: MatchSelection[]) =>
     this.autocountFacade.updateSelectedMatches(matchSelections);
+  setDrawingsListFilterText = (filteredText: string) => {
+    this.drawingsFacade.setDrawingsListFilterText(filteredText);
+  };
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

@@ -37,3 +37,9 @@
     }
   }
 }
+
+::ng-deep .style-dialog {
+  &.dx-overlay-wrapper {
+    z-index: 1600 !important;
+  }
+}

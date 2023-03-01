@@ -1,0 +1,28 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep #filtersAndViewsPanel {
+  #sidePanel {
+    margin-top: 70px !important;
+  }
+
+  #sidePanel .title {
+    font-size: 14px;
+    color: $col_gray_8;
+    padding: 8px;
+    margin: 4px 0 0 0;
+  }
+
+  .header {
+    background-color: $col_gray_light;
+    height: 38px;
+  }
+
+  #closePanel {
+    margin: 2px 0px 0 0;
+    background-color: $col_gray_light;
+  }
+
+  .panel-content {
+    height: 100%;
+  }
+}
