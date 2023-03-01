@@ -1,7 +1,5 @@
 # shared-hvac-specifications-data-access
 
-This library was generated with [Nx](https://nx.dev).
+This library contains the classes required for the data access layer of the hvac-specifications functionality.
 
-## Running unit tests
-
-Run `nx test shared-hvac-specifications-data-access` to execute the unit tests.
+Go to the [shared-hvac-specifications-feature readme](../feature/README.md) for additional information.

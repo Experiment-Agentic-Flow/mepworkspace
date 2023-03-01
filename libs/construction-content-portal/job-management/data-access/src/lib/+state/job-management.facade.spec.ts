@@ -60,10 +60,30 @@ describe('JobManagementFacade', () => {
       {
         name: 'Signify',
         flag: false,
+        jobConfigData: [{
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: true
+        }]
       },
       {
         name: 'Eaton',
         flag: true,
+        jobConfigData: [{
+          id: 2,
+          importedFileHeader: "GTIN",
+          sampleValue: "345",
+          mappedTo: "GTIN Number",
+          businessRule: 'Rule 1',
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: false
+        }]
       }
     ]
     cases.forEach((data) => {

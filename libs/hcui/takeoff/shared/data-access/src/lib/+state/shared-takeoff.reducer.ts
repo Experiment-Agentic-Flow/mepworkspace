@@ -1,5 +1,5 @@
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
-import { Action, ActionReducer, createReducer, INIT, MetaReducer, on } from '@ngrx/store';
+import { Action, ActionReducer, createReducer, INIT, on } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import {
   contentSelected,
@@ -7,29 +7,30 @@ import {
   takeoffPanelCancelled,
   takeoffPanelClosed,
   takeoffPanelDestroyed,
+  updateTakeoffCount,
+  updateTakeoffLength
 } from './shared-takeoff.actions';
+import { takeoffLaborCalculated, takeoffLaborLoaded } from './takeoff-labor/takeoff-labor.actions';
 import {
-  takeoffCountCleared,
+  measureTypeSelected, takeoffCountCleared,
   takeoffCountUpdated,
   takeoffLengthCleared,
-  takeoffLengthUpdated,
-  measureTypeSelected
+  takeoffLengthUpdated
 } from './takeoff-measure/takeoff-measure.actions';
 import { takeoffPriceCalculated, takeoffPriceLoaded } from './takeoff-pricing/takeoff-pricing.actions';
-import { takeoffLaborCalculated, takeoffLaborLoaded } from './takeoff-labor/takeoff-labor.actions';
 
 export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
 
 export interface SharedTakeoffState {
   activeTakeoff: ActiveTakeoff | undefined;
-  isTakeoffQuantityReadOnly: boolean;
+  isTakeoffMeasureTypeReadOnly: boolean;
   isTakeoffPanelOpen: boolean;
   isLoaded: boolean;
 }
 
 export const initialState: SharedTakeoffState = {
   activeTakeoff: undefined,
-  isTakeoffQuantityReadOnly: false,
+  isTakeoffMeasureTypeReadOnly: false,
   isTakeoffPanelOpen: false,
   isLoaded: false,
 };
@@ -43,12 +44,13 @@ export const sharedTakeoffReducer = createReducer(
   on(takeoffDetailsLoaded, (state, action) => ({
     ...state,
     activeTakeoff: { ...state.activeTakeoff, ...action.takeoff },
+    isTakeoffMeasureTypeReadOnly: false,
     isLoaded: true,
   })),
   on(takeoffPanelCancelled, takeoffPanelClosed, (state) => ({
     ...state,
     activeTakeoff: undefined,
-    isTakeoffQuantityReadOnly: false,
+    isTakeoffMeasureTypeReadOnly: false,
     isTakeoffPanelOpen: false,
     isLoaded: false,
   })),
@@ -77,6 +79,7 @@ export const sharedTakeoffReducer = createReducer(
       }
 
     },
+    isTakeoffMeasureTypeReadOnly: false,
     isTakeoffPanelOpen: true,
     isLoaded: false,
   })),
@@ -94,8 +97,7 @@ export const sharedTakeoffReducer = createReducer(
         laborTotal: 0
       }
     },
-    isTakeoffQuantityReadOnly: false,
-    
+    isTakeoffMeasureTypeReadOnly: false,
   })),
   on(takeoffLengthCleared, (state) => ({
     ...state,
@@ -111,7 +113,7 @@ export const sharedTakeoffReducer = createReducer(
         laborTotal: 0
       } 
     },
-    isTakeoffQuantityReadOnly: false,
+    isTakeoffMeasureTypeReadOnly: false,
   })),
   on(takeoffCountUpdated, (state, action) => ({
     ...state,
@@ -127,6 +129,7 @@ export const sharedTakeoffReducer = createReducer(
       length: action.length
     },
   })),
+
   on(measureTypeSelected, (state, action) => {
     return {
       ...state,
@@ -144,9 +147,19 @@ export const sharedTakeoffReducer = createReducer(
           laborTotal: 0
         }
       },
-      isTakeoffQuantityReadOnly: false,
     };
   }),
+
+  // Count/length updated by graphical takeoff
+  on(updateTakeoffCount, (state) => ({
+    ...state,
+    isTakeoffMeasureTypeReadOnly: true,
+  })),
+  on(updateTakeoffLength, (state) => ({
+    ...state,
+    isTakeoffMeasureTypeReadOnly: true,
+  })),
+
   on(takeoffPriceCalculated, (state, action) => ({
     ...state,
     activeTakeoff: {

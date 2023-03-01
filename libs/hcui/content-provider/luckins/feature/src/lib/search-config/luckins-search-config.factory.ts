@@ -24,7 +24,6 @@ export class LuckinsSearchConfigFactory {
     private columnFactory: ColumnFactory
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
-    console.log(this.translationScope);
   }
 
   getSearchConfig(provider: LuckinsComponentProvider): Observable<ContentSearchProviderConfig> {

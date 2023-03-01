@@ -170,7 +170,7 @@ export class AppPage {
   }
 
   async getCancelButton() {
-    return await this.waitForLocator('#second-button');
+    return await this.waitForLocator('#secondary-button');
   }
 
   async getConnectButtonText() {
