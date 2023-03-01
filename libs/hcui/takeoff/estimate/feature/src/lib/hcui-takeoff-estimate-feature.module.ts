@@ -131,6 +131,17 @@ export const estimateTakeoffRoutes = (menuType) => [
         },
       },
       {
+        path: 'assembly',
+        loadChildren: () =>
+          import('@hcworkspace/hcui/takeoff/assemblies/feature').then((m) => m.HcuiTakeoffAssembliesFeatureModule),
+        data: {
+          breadcrumb: { skip: true },
+          estimatesGuard: { redirectTo: 'estimates' },
+          menuType: menuType.estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
+        },
+      },
+      {
         path: 'assemblies',
         children: [
           {

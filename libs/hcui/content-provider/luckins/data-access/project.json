@@ -23,6 +23,10 @@
       "outputs": ["testreports/hcui-content-provider-luckins-data-access"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:hcui", "type:data-access"]
 }

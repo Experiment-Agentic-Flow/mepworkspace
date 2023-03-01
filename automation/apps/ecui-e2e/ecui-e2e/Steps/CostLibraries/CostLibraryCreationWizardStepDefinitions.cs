@@ -1,3 +1,4 @@
+using ecui_e2e.Helper.Common;
 using ecui_e2e.Helper.CostLibraries;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
@@ -22,8 +23,10 @@ namespace ecui_e2e.Steps.CostLibraries
     private CostLibraryCreationWizardPage _costLibraryCreationWizardPage;
     private CostLibrariesHelper _costLibrariesHelper;
     private BreadcrumbsPage _breadcrumbsPage;
+    private RandomGeneratorHelper _randomGeneratorHelper;
 
-    public CostLibraryCreationWizardStepDefinitions(WebDriverManager webDriverManager, ActionsHelper actionsHelper, CostLibrariesPage costLibrariesPage, NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, CostLibraryCreationWizardPage costLibraryCreationWizardPage, CostLibrariesHelper costLibrariesHelper, BreadcrumbsPage breadcrumbsPage)
+
+    public CostLibraryCreationWizardStepDefinitions(WebDriverManager webDriverManager, ActionsHelper actionsHelper, CostLibrariesPage costLibrariesPage, NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, CostLibraryCreationWizardPage costLibraryCreationWizardPage, CostLibrariesHelper costLibrariesHelper, BreadcrumbsPage breadcrumbsPage, RandomGeneratorHelper randomGeneratorHelper)
     {
       _webDriverManager = webDriverManager;
       _actionsHelper = actionsHelper;
@@ -33,6 +36,7 @@ namespace ecui_e2e.Steps.CostLibraries
       _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
       _costLibrariesHelper = costLibrariesHelper;
       _breadcrumbsPage = breadcrumbsPage;
+      _randomGeneratorHelper = randomGeneratorHelper;
     }
 
     [Given(@"cost library creation wizard is displayed")]
@@ -57,5 +61,15 @@ namespace ecui_e2e.Steps.CostLibraries
     {
       Assert.Equal(_scenarioContext["costLibraryName"], _breadcrumbsPage.GetTextFrom1stBreadcrumb());
     }
+
+    [Given(@"the admin enters a ""([^""]*)"" cost library name")]
+    public void GivenTheAdminEntersTheNameOfTheCostLibraryAsAName_(string expression)
+    {
+      if (expression == "unique")
+      {
+        _costLibraryCreationWizardPage.EditCostLibraryName(_randomGeneratorHelper.RandomString(5));
+      }
+    }
+
   }
 }

@@ -19,6 +19,7 @@ export class AssembliesFacade {
 
   folders$ = this.store.select(assembliesQuery.getAllFolders);
   rootFolders$ = this.store.select(assembliesQuery.getRootFolders);
+  selectedRootFolderId$ = this.store.select(assembliesQuery.getSelectedRootFolderId);
   isRootFoldersLoaded$ = this.store.select(assembliesQuery.getRootFoldersLoaded);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
   selectedFolder$ = this.store.select(assembliesQuery.getSelectedFolder);
@@ -137,4 +138,7 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.removeExpandedFolderKey({ folderKey: folderKey }));
   }
 
+  setRootFolderId(folderId: string) {
+    this.store.dispatch(AssembliesActions.setRootFolderId({ folderId }));
+  }
 }
