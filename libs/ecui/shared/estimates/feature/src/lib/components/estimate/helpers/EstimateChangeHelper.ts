@@ -125,13 +125,13 @@ export class EstimateChangeHelper extends ChangeHelper {
 
     private formatChangeType(cm: ChangeModel): string {
       const type = cm.changeType.toString();
-      const key = FieldUtils.toLocaleLowerCase(type[0]) + type.substring(1);
+      const key = type[0].toLowerCase() + type.substring(1);
       return this.translation.translate("changeHistoryChangeType." + key);
     }
 
     formatChangeMethod(cm: ChangeModel): string {
       const method = cm.changeMethod.toString();
-      const key = FieldUtils.toLocaleLowerCase(method[0]) + method.substring(1);
+      const key = method[0].toLowerCase() + method.substring(1);
       return this.translation.translate("changeHistoryChangeMethod." + key);
     }
 
@@ -949,9 +949,9 @@ export class EstimateChangeHelper extends ChangeHelper {
     changeHistoryRow.changeType = cm.changeType;
 
     // Hide Update per Tim
-    if (cm.changeType !== ChangeType.Update) {
+    //if (cm.changeType !== ChangeType.Update) {
       changeHistoryRow.changeTypeText = cm.changeTypeText;
-    }
+    //}
 
     changeHistoryRow.toText = this.toText;
     changeHistoryRow.changeMethodText = cm.changeMethodText;
@@ -1008,8 +1008,19 @@ export class EstimateChangeHelper extends ChangeHelper {
         changeHistoryRow.expandedSections.push(expandedSection);
         recalcValues.forEach(fieldChange => {
           const entry = this.createChangeHistoryRowEntry(fieldChange);
-          entry.toText = this.toText;
-          expandedSection.entries.push(entry);
+
+          // try to catch smae values slipping through
+          let skip = fieldChange.fromValue === fieldChange.toValue;
+          if ( ! skip) {
+            skip = (! fieldChange.fromValue && ! fieldChange.toValue);
+          }
+
+          if (skip) {
+            console.log("load changehistory, changes for " + fieldChange.fieldName + " has same value:" + fieldChange.toValue);
+          } else {
+            entry.toText = this.toText;
+            expandedSection.entries.push(entry);
+          }
         });
       }
     } else if (cm.changeType == ChangeType.Add) {
