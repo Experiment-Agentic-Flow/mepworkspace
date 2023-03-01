@@ -1,4 +1,7 @@
-<div class="shell" *transloco="let t; read: 'shell'">
+<div class="shell" *transloco="let t; read: 'shell'"
+  [mepSpinner]="isSpinnerVisible"
+  mepSpinnerSize="medium"
+>
   <div class="company-settings hvac-section">
     <div class="title text">{{ t('companySettings.title') }}</div>
     <div class="summary text">{{ t('companySettings.text') }}</div>

@@ -54,6 +54,28 @@ describe('LibraryTakeoffEffects', () => {
 
         expect(getContentDetailsSpy).toHaveBeenCalledTimes(1);
       });
+
+      it('should not load details if the Catalog is Assemblies', () => {
+        const selectedContent = { catalog: 'Assemblies', itemId: 'item-id-1' };
+
+        const expectedProvider = {
+          providerKey: 'Assemblies',
+          getContentDetails: (): any => {},
+        };
+
+        const getContentDetailsSpy = spyOn(expectedProvider, 'getContentDetails').and.returnValue(of({}));
+        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
+        mockStateService.contentProviders$ = of([
+          expectedProvider,
+          { providerKey: 'other-provider', getContentDetails: () => undefined },
+        ] as any);
+
+        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
+        const effect = TestBed.inject(LibraryTakeoffEffects);
+        effect.loadDetails$.subscribe();
+
+        expect(getContentDetailsSpy).not.toHaveBeenCalled();
+      });
     });
 
     describe('Dispatched Actions', () => {
