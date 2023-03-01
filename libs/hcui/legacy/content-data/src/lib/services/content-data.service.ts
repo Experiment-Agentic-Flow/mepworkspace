@@ -135,6 +135,8 @@ export class ContentDataService {
       switchMap(([isEUContent, estimate]) => {
         if (isEUContent) {
           return this.luckinsSearchService.getItemDetails(itemId);
+        } else if (estimate.industry === DiscriminatorIndustry.Electrical) {
+          return this.topazSearchService.getItemDetails(itemId);
         } else {
           return EMPTY;
         }

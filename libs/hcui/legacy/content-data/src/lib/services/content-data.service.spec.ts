@@ -320,6 +320,27 @@ describe('ContentDataService', () => {
       expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
     });
 
+    it('should return a Topaz item when using a US license and Electrical Industry', () => {
+      const topazService = TestBed.inject(TopazSearchService);
+      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+
+      stateService.isEUContent$ = of(false);
+      estimatesFacade.selectedEstimate$ = of<any>({ industry: 'Electrical' });
+      const topazServiceSpy = spyOn(topazService, 'getItemDetails').and.returnValue(of<any>('987654'));
+
+      const service: ContentDataService = TestBed.inject(ContentDataService);
+      const emits = [];
+
+      service.getItemDetails('1234').subscribe((value) => {
+        emits.push(value);
+        expect(topazServiceSpy).toHaveBeenCalled();
+      });
+
+      expect(emits.length).toBe(1);
+      expect(emits).toEqual(['987654']);
+    });
+
     it('should catchError when trying to getItemDetails() from LuckinsSearchService', () => {
       const luckinsService = TestBed.inject(LuckinsSearchService);
       const logsFacade = TestBed.inject(LogsFacade);
