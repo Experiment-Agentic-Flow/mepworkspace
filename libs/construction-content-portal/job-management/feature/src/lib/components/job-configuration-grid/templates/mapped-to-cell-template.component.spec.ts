@@ -79,15 +79,6 @@ describe('MappedToCellTemplateComponent', ()=> {
     }).compileComponents();
   }));
 
-  it('should allow scroll inside ngselect', () => {
-    const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
-    const component = fixture.componentInstance;
-    const event = { stopPropagation: () => {}, preventDefault: () =>  {} } as MouseEvent;
-    spyOn(component, 'mousewheel').and.callThrough();
-    component.mousewheel(event);
-    expect(component.mousewheel).toHaveBeenCalled();
-  });
-
   it('should open add new property dialog', fakeAsync(() => {
     const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
     const component = fixture.componentInstance;

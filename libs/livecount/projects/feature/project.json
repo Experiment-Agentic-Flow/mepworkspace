@@ -1,18 +1,25 @@
 {
   "name": "livecount-projects-feature",
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/livecount/projects/feature/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/livecount/projects/feature/**/*.ts", "libs/livecount/projects/feature/**/*.html"]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/livecount/projects/feature/src/test.ts",
         "tsConfig": "libs/livecount/projects/feature/tsconfig.spec.json",
         "karmaConfig": "libs/livecount/projects/feature/karma.conf.js"
-      }
+      },
+      "outputs": ["testreports/livecount-projects-feature"]
     }
   },
+  "generators": { "@schematics/angular:component": { "style": "scss" } },
   "tags": ["scope:livecount", "type:feature"]
 }

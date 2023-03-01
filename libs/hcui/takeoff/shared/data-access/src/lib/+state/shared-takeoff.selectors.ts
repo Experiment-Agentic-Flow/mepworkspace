@@ -8,6 +8,11 @@ export const getActiveTakeoff = createSelector(
   (state: SharedTakeoffState) => state.activeTakeoff
 );
 
+export const getIsTakeoffMeasureTypeReadOnly = createSelector(
+  getSharedTakeoffState,
+  (state: SharedTakeoffState) => state.isTakeoffMeasureTypeReadOnly
+);
+
 export const getTakeoffCount = createSelector(
   getSharedTakeoffState,
   (state: SharedTakeoffState) => state.activeTakeoff?.count
@@ -28,7 +33,4 @@ export const getIsTakeoffActive = createSelector(
   (state: SharedTakeoffState) => !!state.activeTakeoff
 );
 
-export const getIsTakeoffLoaded = createSelector(
-  getSharedTakeoffState,
-  (state: SharedTakeoffState) => state.isLoaded
-);
+export const getIsTakeoffLoaded = createSelector(getSharedTakeoffState, (state: SharedTakeoffState) => state.isLoaded);
