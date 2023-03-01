@@ -407,7 +407,7 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should validate empty name",()=>{
     component.rateTableNameLogic.value = "";
-    component.changeRateTableName();
+    component.rateTableNameLogic.validateBlur();
     expect(component.rateTableNameLogic.errorCode).toEqual("fieldIsRequired");
   });
 
