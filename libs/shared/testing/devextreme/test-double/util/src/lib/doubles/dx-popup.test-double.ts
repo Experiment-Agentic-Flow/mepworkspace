@@ -45,7 +45,7 @@ export class DxPopupTestDoubleComponent {
   @Input() showCloseButton;
   @Input() deferRendering;
   @Input() contentTemplate = 'content';
-  @Input() elementAttr;
+  @Input() wrapperAttr;
   @Input() fullScreen;
   @Input() wrapperAttr;
   @Output() onInitialized = new EventEmitter();
