@@ -137,14 +137,7 @@
   .dx-button {
     font-weight: 600;
   }
-  .dx-datagrid-text-content {
-    font-family: "Open Sans" !important;
-    font-style: normal !important;
-    font-weight: 600 !important;
-    font-size: 14px !important;
-    line-height: 20px !important;
-    color: $col_gray_14 !important;
-  }
+  
 
 }
 
@@ -214,6 +207,15 @@
 
   .dx-datagrid-text-content {
     float: left;
+  }
+  
+  .dx-datagrid-text-content {
+    font-family: "Open Sans" !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    color: $col_gray_14 !important;
   }
 
   .dx-header-row {
