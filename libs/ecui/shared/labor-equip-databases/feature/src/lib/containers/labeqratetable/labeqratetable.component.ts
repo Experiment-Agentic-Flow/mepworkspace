@@ -321,6 +321,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     private userAppSettingManager: UserAppSettingManager,
     private labeqService: LabEqService     
   ) {
+    this.rateTableNameLogic.validatorKey = () => TextInputValidator.validateMaxLength(this.rateTableNameLogic, this.maxLengthRateTableName );
+    this.rateTableNameLogic.validatorBlur = () => TextInputValidator.validateRequired(this.rateTableNameLogic);
     // do this first
     if (this.licenseFacade) {
       this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
@@ -1885,10 +1887,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     const newName = this.rateTableNameLogic.value.trim();
 
     const duplicateName = this.allLabEqRateTableDtos.any((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
-    if(newName.length <= 0){
-      this.rateTableNameLogic.errorCode = "fieldIsRequired";
-    }
-    else if (duplicateName) {
+    if (duplicateName) {
       this.rateTableNameLogic.errorCode = existsErrorCode;
     } else if (this.rateTableNameLogic.errorCode == existsErrorCode) {
       this.rateTableNameLogic.errorCode = "";
