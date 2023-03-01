@@ -80,7 +80,7 @@
           dataField="requested"
           caption="{{ t('requestDate') }}"
           filterType="exclude"
-          [minWidth]="130"
+          [minWidth]="150"
           cellTemplate="requestedDateTemplate"
         ></dxi-column>
         <dxi-column
@@ -107,6 +107,8 @@
           caption="{{ t('items') }}"
           filterType="exclude"
           [minWidth]="80"
+          [alignment]="'left'"
+          cssClass="align-content-right"
           [allowHeaderFiltering]="false"
         ></dxi-column>
       </dxi-column>
@@ -118,6 +120,7 @@
           [allowHeaderFiltering]="false"
           cellTemplate="distributorPriceItemTemplate"
           [minWidth]="120"
+          [alignment]="'left'"
         ></dxi-column>
         <dxi-column
           dataField="altOnly"
@@ -126,6 +129,7 @@
           [allowHeaderFiltering]="false"
           cellTemplate="distributorPriceItemTemplate"
           [minWidth]="120"
+          [alignment]="'left'"
         ></dxi-column>
         <dxi-column
           dataField="noPrice"
@@ -134,6 +138,7 @@
           [allowHeaderFiltering]="false"
           cellTemplate="distributorPriceItemTemplate"
           [minWidth]="120"
+          [alignment]="'left'"
         ></dxi-column>
         <dxi-column
           dataField="noMatch"
@@ -142,12 +147,14 @@
           [allowHeaderFiltering]="false"
           cellTemplate="distributorPriceItemTemplate"
           [minWidth]="120"
+          [alignment]="'left'"
         ></dxi-column>
         <dxi-column
           dataField="alt"
           caption="{{ t('alt') }}"
           cellTemplate="distributorPriceAltTemplate"
           [minWidth]="60"
+          [alignment]="'left'"
           [allowHeaderFiltering]="false"
         ></dxi-column>
       </dxi-column>
