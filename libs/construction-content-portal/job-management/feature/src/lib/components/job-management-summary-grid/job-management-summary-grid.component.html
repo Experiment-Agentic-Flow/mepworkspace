@@ -122,6 +122,23 @@
   </dx-scroll-view>
   </dx-popup>
 
+  <!-- Job Transformation Dialog -->
+  <dx-popup *ngIf="isJobTransformDialogVisible$ | async as jobTransform"
+    [position]="'top'"
+    [fullScreen]="true"
+    [dragEnabled]="false"
+    [height]="'auto'"
+    [showTitle]="true"
+    [title]="jobTransform.name + ': ' + t('jobTransformation') "
+    [visible]="jobTransform.flag"
+    (onHiding)="onJobTransformDialogClose()"
+    [wrapperAttr]="{ class: 'job-management-grid' }"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-job-transformation *ngIf="jobTransform.flag"></mep-job-transformation>
+  </dx-scroll-view>
+  </dx-popup>
+
   <!-- Add New Header Dialog -->
   <dx-popup
     [position]="'top'"

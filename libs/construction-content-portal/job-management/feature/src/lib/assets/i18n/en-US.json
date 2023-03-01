@@ -21,7 +21,8 @@
     "configExists": "Configuration Exists",
     "yes": "Yes",
     "no": "No",
-    "configExistsText": "Matching configuration exists, Would you like to review the job configuration?"
+    "configExistsText": "Matching configuration exists, Would you like to review the job configuration?",
+    "jobTransformation":"Job Transformation"
   },
   "jobImport": {
     "manufacturerName": "Manufacturer Name",
@@ -101,6 +102,17 @@
     "headerName": "Header Name",
     "definition": "Property Definition",
     "submitRequest": "Submit Request",
+    "apply": "Apply"
+  },
+  "jobTransformation": {
+    "jobTransformation": "Job Transformation",
+    "derivedHeader": "Derived Header",
+    "derivedValue": "Dervived Value",
+    "derivedUom": "Derived UOM",
+    "cancel": "Cancel",
+    "save": "Save",
+    "submit": "Start Mapping",
+    "sourceFile": "Source File",
     "apply": "Apply"
   }
 }
