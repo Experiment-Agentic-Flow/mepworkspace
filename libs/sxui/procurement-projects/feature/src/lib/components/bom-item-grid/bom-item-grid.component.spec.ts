@@ -925,6 +925,52 @@ describe('BomGridComponent', () => {
 
         expect(stateService.createOrders).toHaveBeenCalledTimes(dialogReturnValue ? 1 : 0);
       }));
+
+      it(`should show dialog if there are selected rows without supplierId with dialog return ${dialogReturnValue}`, fakeAsync(() => {
+        spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+          afterClosed$: of(dialogReturnValue),
+        });
+
+        fixture.componentInstance.selectedRows$.next([
+          {
+            id: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
+            manufacturerName: 'manufacturer-name-1',
+            requiredQuantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+          {
+            id: 'bom-line-id-2',
+            catalogNumber: 'catalog-number-2',
+            componentId: 'component-id-2',
+            description: 'description-2',
+            manufacturerName: 'manufacturer-name-2',
+            requiredQuantity: 10,
+            size: 'size-2',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+        ]);
+
+        component = fixture.componentInstance;
+        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
+        orderButtonToolbarItem.itemClicked({});
+
+        actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+        fixture.detectChanges();
+
+        expect(stateService.createOrders).toHaveBeenCalledTimes(dialogReturnValue ? 1 : 0);
+      }));
     });
 
     it('should disable order button if no row is selected', () => {
