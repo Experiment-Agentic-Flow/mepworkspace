@@ -8,7 +8,7 @@
   <div id="jobAnalysisListGrid">
     <dx-data-grid
       id="jobAnalysisTableGrid"
-      [dataSource]="priceRequestList"
+      [dataSource]="priceRequestListDataSource"
       [remoteOperations]="false"
       [allowColumnReordering]="false"
       [allowColumnResizing]="true"
@@ -32,7 +32,7 @@
           [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
         ></dxi-item>
         <dxi-item location="before" cssClass="list-count" name="listCount">
-          {{ priceRequestList.length }} {{ t(getTranslation(priceRequestList.length)) }}
+          {{ priceRequestListDataSource.totalCount() }} {{ t(getTranslation(priceRequestListDataSource.totalCount())) }}
         </dxi-item>
         <dxi-item location="after">
           <dx-button
@@ -82,7 +82,9 @@
           filterType="exclude"
           [minWidth]="150"
           cellTemplate="requestedDateTemplate"
-        ></dxi-column>
+          dataType="date"
+        >
+        </dxi-column>
         <dxi-column
           dataField="contractor"
           caption="{{ t('contractor') }}"
@@ -156,6 +158,7 @@
           [minWidth]="60"
           [alignment]="'left'"
           [allowHeaderFiltering]="false"
+          [allowSorting]="false"
         ></dxi-column>
       </dxi-column>
       <dxo-summary>
@@ -214,7 +217,7 @@
         >
         </dxi-total-item>
       </dxo-summary>
-      <div *dxTemplate="let cell of 'requestedDateTemplate'">{{cell.data.requested | translocoDate}}</div>
+      <div *dxTemplate="let cell of 'requestedDateTemplate'">{{ cell.data.requested | translocoDate }}</div>
       <mep-distributor-price-item-cell-template></mep-distributor-price-item-cell-template>
       <mep-distributor-price-alt-cell-template></mep-distributor-price-alt-cell-template>
       <dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
