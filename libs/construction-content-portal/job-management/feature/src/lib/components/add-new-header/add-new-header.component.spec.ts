@@ -45,13 +45,6 @@ describe('AddNewHeaderComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('Should allow scroll inside ngselect', () => {
-    const event = { stopPropagation: () => {}, preventDefault: () => {} } as MouseEvent;
-    spyOn(component, 'mousewheel').and.callThrough();
-    component.mousewheel(event);
-    expect(component.mousewheel).toHaveBeenCalled();
-  });
-
   it('close add new header dialog', () => {
     spyOn(component, 'onAddNewHeaderDialogClose').and.callThrough();
     component.onAddNewHeaderDialogClose();
@@ -132,9 +125,9 @@ describe('AddNewHeaderComponent', () => {
         component.columns = data.columns;
         spyOn(component, 'disabledAddButton').and.callThrough();
         const result = component.disabledAddButton();
-        expect(result).toEqual(data.expected);  
+        expect(result).toEqual(data.expected);
       });
     });
   });
-  
+
 });

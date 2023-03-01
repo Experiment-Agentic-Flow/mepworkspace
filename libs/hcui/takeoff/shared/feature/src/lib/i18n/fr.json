@@ -23,5 +23,11 @@
     "price": "Prix",
     "priceUnit": "Unité de prix",
     "totalPrice": "Prix total"
+  },
+  "takeoffLabor": {
+    "labor": "Main d'œuvre",
+    "laborUnit": "Unité de travail",
+    "totalLabor": "Total de la main d'œuvre",
+    "hrs": "hrs"
   }
 }

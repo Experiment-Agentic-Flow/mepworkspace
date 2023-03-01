@@ -71,6 +71,7 @@ import {
 import {
   BsSimpleModalComponent,
   ChooseBoxComponent,
+  EditingViewSortInfo,
   FindCommandExecuter,
   FindCommandNames,
   FindState,
@@ -79,6 +80,7 @@ import {
   TitleBarMode,
   TitleBarService,
   ViewGroupRow,
+  WbsTypeNotifier,
 } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
 import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/shared/projects/data-access';
@@ -401,6 +403,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private undoRedoActiveEntryChangedSubject: Subscription;
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
+  private wbsTypeChangedSubscription: Subscription;
 
   takeoffQuantityResultKey = "takeoffQuantityResult";
   variableKey = "variable";
@@ -474,6 +477,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public transition: Transition,
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
     private wbsItemNotifier: WbsItemNotifier,
+    private wbsTypeNotifier: WbsTypeNotifier,
     private licenseFacade: LicenseFacade,
     private sharedEstimateService: SharedEstimateService,
     private titleBarService: TitleBarService,    
@@ -550,6 +554,30 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     }
 
+    if (wbsTypeNotifier) {
+      this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe((data) => {
+        this.wbsHierarchiesChanged();
+  
+        this.views.forEach((viewInfo) => {
+          if (viewInfo.id === data.wbsTypeId) {
+            //If the selected wbs view name is updated, sorting chips must be updated.
+            if (viewInfo.id === this.selectedEstimateViewId) {
+              this.chipHelper.chipItems.clear();
+  
+              let editingViewSortInfo = new EditingViewSortInfo();
+              viewInfo.sorts.map((sortInfo) => {
+                editingViewSortInfo = EditingViewSortInfo.fromViewSortInfo(sortInfo);
+                this.chipHelper.displayViewSortInfoChip(editingViewSortInfo);
+              });
+    
+              this.viewState.setViewInfo(viewInfo);
+              this.chipHelper.allViewSortInfo = viewInfo.sorts;
+            }
+          }
+        });
+      });
+    }
+    
     /* Commented out to avoid adding more code. Since changeTimerId will get change notifications from time to time, this and that will result in
        duplicate rows in change UI, which requires extra code to create TrackableChange w/ id before sending to backend
     */
@@ -1827,6 +1855,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.wbsHierarchyChangedSubscription) {
       this.wbsHierarchyChangedSubscription.unsubscribe();
       this.wbsHierarchyChangedSubscription = undefined;
+    }
+
+    if (this.wbsTypeChangedSubscription) {
+      this.wbsTypeChangedSubscription.unsubscribe();
+      this.wbsTypeChangedSubscription = undefined;
     }
 
     if (this.changeSubject) {

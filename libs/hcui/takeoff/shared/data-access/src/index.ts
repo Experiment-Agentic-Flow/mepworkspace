@@ -9,4 +9,6 @@ export * as SharedTakeoffQuery from './lib/+state/shared-takeoff.selectors';
 export { clearFeatureState as clearTakeoffFeatureState };
 export * from './lib/+state/takeoff-pricing/takeoff-pricing.facade';
 export * from './lib/+state/takeoff-pricing/takeoff-pricing.actions';
+export * from './lib/+state/takeoff-labor/takeoff-labor.facade';
+export * from './lib/+state/takeoff-labor/takeoff-labor.actions';
 export * from './lib/+state/broadcast/broadcast.actions';
