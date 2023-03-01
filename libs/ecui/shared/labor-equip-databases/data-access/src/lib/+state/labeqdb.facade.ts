@@ -287,6 +287,7 @@ export class LabEqDbsFacadeStub {
 
   createRateTable(rateTable: LabEqRateTableDto) { }
   updateRateTable(rateTable: LabEqRateTableDto) {}
-  updateRateTableMember (member: LabEqRateTableMemberDto) {}
+  createRateTableMembers(member: LabEqRateTableMemberDto) {}
+  updateRateTableMember (member: LabEqRateTableMemberDto[]) {}
   deleteRateTableById (id: string) { }
 }
