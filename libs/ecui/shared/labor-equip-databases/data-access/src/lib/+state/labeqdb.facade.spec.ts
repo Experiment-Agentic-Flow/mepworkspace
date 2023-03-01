@@ -19,7 +19,7 @@ import * as LabEqActions from './labeqdb.actions';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { LabEqBlendedRateTableDto, RateTableBlend } from '../models/dto/labeqblendedratetabledto';
-import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
+import { BaseRateColumn, LabEqRateTableDto, LabEqUserRateColumnType, UserRateColumn } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
 import { forkJoin } from "rxjs";
 //import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
@@ -329,6 +329,7 @@ describe('LabEqDbsFacade', () => {
         stub.rateTableError$,
         stub.rateTableMemberError$,
         stub.blendedRateTableError$,
+        stub.getUpdatedRateTable$,
 
       ]).subscribe( reult => {
 
@@ -364,6 +365,11 @@ describe('LabEqDbsFacade', () => {
       stub.updateRateTable(undefined);
       stub.updateRateTableMember (undefined);
       stub.deleteRateTableById ("1");
+
+      stub.addBaseRate('1', undefined);
+      stub.removeBaseRate('1', undefined);
+      stub.addUserRate('1', undefined);
+      stub.removeUserRate('1', undefined);
 
       expect(stub).toBeDefined();
     });
@@ -642,6 +648,64 @@ describe('LabEqDbsFacade', () => {
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RateTableMembersDelete({ ids: ['ID'] }));
       });
 
+    });
+
+    it('addBaseRate should dispatch BaseRateColumnAdd action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const rateTableId = "rt-1";
+      const baseRateColumn = new BaseRateColumn();
+      baseRateColumn.id = 'br-1';
+      baseRateColumn.name = 'br-name';
+
+      facade.addBaseRate(rateTableId, baseRateColumn);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.BaseRateColumnAdd({ rateTableId, payload: baseRateColumn }));
+    });
+
+    it('removeBaseRate should dispatch BaseRateColumnRemove action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const rateTableId = "rt-1";
+      const baseRateColumn = new BaseRateColumn();
+      baseRateColumn.id = 'br-1';
+      baseRateColumn.name = 'br-name';
+
+      facade.removeBaseRate(rateTableId, baseRateColumn);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.BaseRateColumnRemove({ rateTableId, payload: baseRateColumn }));
+    });
+
+    it('addUserRate should dispatch UserRateColumnAdd action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const rateTableId = "rt-1";
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.id = 'br-1';
+      userRateColumn.name = 'br-name';
+      userRateColumn.valueType = LabEqUserRateColumnType.Percent;
+      userRateColumn.sumTo = [];
+      userRateColumn.applyTo = '';
+
+      facade.addUserRate(rateTableId, userRateColumn);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.UserRateColumnAdd({ rateTableId, payload: userRateColumn }));
+    });
+
+    it('removeUserRate should dispatch UserRateColumnRemove action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const rateTableId = "rt-1";
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.id = 'br-1';
+      userRateColumn.name = 'br-name';
+      userRateColumn.valueType = LabEqUserRateColumnType.Percent;
+      userRateColumn.sumTo = [];
+      userRateColumn.applyTo = '';
+      
+      facade.removeUserRate(rateTableId, userRateColumn);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.UserRateColumnRemove({ rateTableId, payload: userRateColumn }));
     });
   });
 });
