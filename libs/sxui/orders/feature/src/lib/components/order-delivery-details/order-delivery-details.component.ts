@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit } from "@angular/core";
 import { FormBuilder, FormGroup } from "@angular/forms";
+import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/sxui/orders/model";
 
 @Component({
   selector: 'mep-sxui-order-delivery-details',
@@ -12,6 +13,9 @@ export class OrderDeliveryDetailsComponent implements OnInit {
 
   orderDeliveryForm: FormGroup;
   isShippingForm = false;
+  tooltipText: string;
+  states: string[];
+  countries: string[];
 
   get countryControl() {
     return this.orderDeliveryForm?.get('country');
@@ -53,6 +57,16 @@ export class OrderDeliveryDetailsComponent implements OnInit {
       state: null,
       postalCode: null
     });
+
+    this.countries = Countries.map(x => x.name);
+
+    this.countryControl.valueChanges.subscribe(val => {
+      if(val === this.countries[0]) {
+        this.states = StatesOfUS.map(x => x.name);
+      } else {
+        this.states = ProvincesOfCA.map(x => x.name);
+      }
+    });
   }
 
   setupFormStatus() {
@@ -67,6 +81,16 @@ export class OrderDeliveryDetailsComponent implements OnInit {
           this.orderDeliveryForm.enable();
         }
       });
+    }
+  }
+
+  updateTextOfTooltip(event: any) {
+    const selectedItem = event.selectedItem;
+
+    if(selectedItem) {
+      this.tooltipText = event.selectedItem;
+    } else {
+      this.tooltipText = "";
     }
   }
 }
