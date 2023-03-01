@@ -72,7 +72,7 @@ const reducer = createReducer(
   on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, addNewMfrDialogFlag: action.flag })),
   on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog })),
   on(JobManagementActions.handleJobTransformDialog, (state, action) => ({ ...state, jobTransformDialog: action.JobTransformDialog })),
-  on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialogFlag: action.AddNewHeaderDialog})),
+  on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialog: action.AddNewHeaderDialog})),
   on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({ ...state, addNewPropertyDialog: action.NewPropertyDialog })),
 );
 

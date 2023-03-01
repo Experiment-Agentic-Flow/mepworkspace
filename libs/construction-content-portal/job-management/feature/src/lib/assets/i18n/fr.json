@@ -112,6 +112,7 @@
     "cancel": "Cancel",
     "save": "Save",
     "submit": "Start Mapping",
-    "sourceFile": "Source File"
+    "sourceFile": "Source File",
+    "apply": "Apply"
   }
 }
