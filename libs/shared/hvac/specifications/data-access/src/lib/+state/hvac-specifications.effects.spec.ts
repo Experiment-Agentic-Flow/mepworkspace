@@ -2,7 +2,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { of } from 'rxjs';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
-import * as HvacSpecificationsActions from './hvac-specifications.actions';
+import { initializeShop, createShop, shopSelectedSuccess, shopSelectedFailure } from './hvac-specifications.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HvacSpecificationsEffects } from './hvac-specifications.effects';
 import { Shop } from '@hcworkspace/shared/hvac/specifications/model';
@@ -22,7 +22,7 @@ describe('HvacSpecificationsEffects', () => {
 
   beforeEach(() => {
     const hvacShopDataService: HvacShopDataService = <any>{
-      getAllShops() {},
+      getShops() {},
       createShop() {},
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
@@ -46,78 +46,108 @@ describe('HvacSpecificationsEffects', () => {
     expect(hvacSpecificationsEffects).toBeTruthy();
   }));
 
-  // describe('loadFolders$', () => {
-  //   it('should dispatch an action to loadFoldersSuccess after success retrieving folders', () => {
-  //     const serviceStub = TestBed.inject(HvacShopDataService);
-  //     const subject = TestBed.inject(HvacSpecificationsEffects);
-  //     const shops: Shop[] = [
-  //       { "shopId": "shop1Id", "name": "Shop 1" },
-  //       { "shopId": "shop2Id", "name": "Shop 2" },
-  //     ];
-  //     const shopsResponse = of(shops);
-
-  //     const serviceResponse = cold('a', { a: shopsResponse });
-  //     const serviceSpy = spyOn(serviceStub, 'getAllShops').and.returnValue(serviceResponse);
-  //     actions$ = hot('a', { a: HvacSpecificationsActions.initializeShops('DummyCustomerName') });
-
-  //     expect(subject.initializeShops$).toBeObservable(
-  //       hot('-a', { a: HvacSpecificationsActions.shopSelectedSuccess('DummyCustomerName', shops)})
-  //     );
-  //     expect(serviceSpy).toHaveBeenCalled();
-  //   });
-  // });
-
-  describe('initializeShops$', () => {
-    it('should return shopSelectedSuccess action when it is called', () => {
+  describe('initializeShop$', () => {
+    it('should call shopSelectedSuccess action when getShops returns a shop that matches the company name', () => {
       const shops: Shop[] = [
-        { "shopId": "shop1Id", "name": "Shop 1" },
-        { "shopId": "shop2Id", "name": "Shop 2" },
+        { 'shopId': 'shop1Id', 'name': 'Shop 1' },
+        { 'shopId': 'shop2Id', 'name': 'Shop 2' },
       ];
-      actions$ = hot('a', { a: HvacSpecificationsActions.initializeShops('DummyCustomerName') });
+      actions$ = hot('a', { a: initializeShop({shopName : 'Shop 1'})});
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const serviceSpy = spyOn(hvacShopDataService, 'getAllShops').and.returnValue(of(shops));
+      const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(of(shops));
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
 
-      expect(hvacSpecificationsEffects.initializeShops$).toBeObservable(
-        hot('a', { a: HvacSpecificationsActions.shopSelectedSuccess('DummyCustomerName', shops) }));
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-
-    it('should emit shopsError when an error occurs', () => {
-      actions$ = hot('a', { a: HvacSpecificationsActions.initializeShops('DummyCustomerName') });
-
-      const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const serviceSpy = spyOn(hvacShopDataService, 'getAllShops').and.returnValue(cold('#', {}, 'error!'));
-
-      const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
-
-      const error = { message: 'Failed to initialize shops', error: 'error!' };
-
-      expect(hvacSpecificationsEffects.initializeShops$).toBeObservable(
-        hot('(a)', {
-          a: HvacSpecificationsActions.shopsError(error),
+      expect(hvacSpecificationsEffects.initializeShop$).toBeObservable(
+        hot('a', { 
+          a: shopSelectedSuccess({selectedShopId: 'shop1Id'})
         }));
       expect(serviceSpy).toHaveBeenCalled();
     });
-  });
 
-  describe('shopsError$', () => {
-    it('should redirect to /apiError and show toast error when shopsError action is dispatched', () => {
+    it('should call createShop action when getShops does not return a  shop that matches the company name', () => {
+      const shops: Shop[] = [
+        { 'shopId': 'shop1Id', 'name': 'Shop 1' },
+        { 'shopId': 'shop2Id', 'name': 'Shop 2' },
+      ];
+      actions$ = hot('a', { a: initializeShop({shopName : 'MissingShop'})});
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(of(shops));
+
+      const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
+
+      expect(hvacSpecificationsEffects.initializeShop$).toBeObservable(
+        hot('a', { 
+          a: createShop({shopName: 'MissingShop'})
+        }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should redirect to /apiError when an error occurs on getShops', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      const payloadError = { message: 'error message', error: { message: 'error-stack' } };
-      actions$ = hot('a', { a: HvacSpecificationsActions.shopsError(payloadError) });
+      actions$ = hot('a', { a: initializeShop({shopName : 'DummyShopName'}) });
 
-      const subject = TestBed.inject(HvacSpecificationsEffects);
-      expect(subject.shopsError$).toBeObservable(actions$);
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'Failed to retrieve list of shops.', error: 'error!' }
+
+      const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
+      expect(hvacSpecificationsEffects.initializeShop$).toBeObservable(
+        hot('(a)', {
+          a: shopSelectedFailure(expectedError),
+        }));
+
+      expect(serviceSpy).toHaveBeenCalled();
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-      expect(toastSpy).toHaveBeenCalledWith(`${payloadError.message}`);
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+  describe('createShop$', () => {
+    it('should call shopSelectedSuccess action when createShop is successful and returns a shop id', () => {
+      actions$ = hot('a', { a: createShop({shopName : 'DummyShopName'})});
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(of('dummyShopId'));
+
+      const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
+
+      expect(hvacSpecificationsEffects.createShop$).toBeObservable(
+        hot('a', { 
+          a: shopSelectedSuccess({selectedShopId: 'dummyShopId'})
+        }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should redirect to /apiError when an error occurs on createShop', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: createShop({shopName : 'DummyShopName'}) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'Failed to create shop.', error: 'error!' }
+
+      const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
+      expect(hvacSpecificationsEffects.createShop$).toBeObservable(
+        hot('(a)', {
+          a: shopSelectedFailure(expectedError),
+        }));
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
     });
   });
 });

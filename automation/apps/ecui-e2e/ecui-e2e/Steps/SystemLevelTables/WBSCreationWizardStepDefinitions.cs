@@ -1,3 +1,4 @@
+using ecui_e2e.Helper.Common;
 using ecui_e2e.Helper.SystemLevelTables;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.SystemLevelTables;
@@ -20,8 +21,9 @@ namespace ecui_e2e
     private WBSCreationWizardPage _wbsCreationWizardPage;
     private WBSHelper _wbsCreationWizardHelper;
     private BreadcrumbsPage _breadcrumbsPage;
+    private RandomGeneratorHelper _randomGeneratorHelper;
 
-    public WBSCreationWizardStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, SystemLevelTablesMenuPage systemLevelTablesMenuPage, ScenarioContext scenairocontext, WBSCreationWizardPage wbsCreationWizardPage, WBSHelper wbsCreationWizardHelper, BreadcrumbsPage breadcrumbsPage)
+    public WBSCreationWizardStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, SystemLevelTablesMenuPage systemLevelTablesMenuPage, ScenarioContext scenairocontext, WBSCreationWizardPage wbsCreationWizardPage, WBSHelper wbsCreationWizardHelper, BreadcrumbsPage breadcrumbsPage, RandomGeneratorHelper randomGeneratorHelper)
     {
       _actionsHelper = actionsHelper;
       _webDriverManager = webDriverManager;
@@ -30,6 +32,7 @@ namespace ecui_e2e
       _wbsCreationWizardPage = wbsCreationWizardPage;
       _wbsCreationWizardHelper = wbsCreationWizardHelper;
       _breadcrumbsPage = breadcrumbsPage;
+      _randomGeneratorHelper = randomGeneratorHelper;
     }
 
     [Given(@"WBS creation wizard is displayed")]
@@ -41,6 +44,13 @@ namespace ecui_e2e
         _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/wbs/create");
       }
     }
+
+    [Given(@"the admin enters the name of the WBS as a ""([^""]*)"" name\.")]
+    public void GivenTheAdminEntersTheNameOfTheWBSAsAName_(string unique)
+    {
+      _wbsCreationWizardPage.EditWBSName(_randomGeneratorHelper.RandomString(5));
+    }
+
 
     [When(@"the user clicks the Create button in the WBS creation wizard")]
     public void WhenTheUserClicksTheCreateButton()
