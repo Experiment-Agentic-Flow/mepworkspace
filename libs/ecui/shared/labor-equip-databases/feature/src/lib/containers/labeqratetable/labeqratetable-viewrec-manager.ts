@@ -214,6 +214,13 @@ export class LabEqRateTableMemberRow {
                 userRate.amount = applyToColumnValue;
               }
             }
+          } else {
+            if (mur && mur.valueType == LabEqUserRateColumnType.Amount) {
+              if (userRate && userRate.value != 0) {
+                userRate.value = 0;
+                if(mur.applyTo) mur.applyTo = ''
+              }
+            }
           }
           if (mur.sumTo.length) {
             const usedMemberBaseRates = memberRow.memberBaseRates.filter((mbr) =>
@@ -251,75 +258,7 @@ export class LabEqRateTableMemberRow {
       }
     });
   }
-  
-  public doCalculationForRateTableMembers1(memberRows: LabEqRateTableMemberRow[]) {
-    memberRows.forEach(memberRow => {
-      if (!memberRow.isNewItem) {
-        memberRow.labEqRateTable.userRateColumns.forEach(mur => {
-          if (mur && mur.valueType == LabEqUserRateColumnType.Percent) {
-            let isApplyToIsBaseRateOrUserRate: UserRateColumn | BaseRateColumn;
-            let applyToColumnValue: number;
-            if (mur.applyTo) {
-              const baseAndUser = [...memberRow.labEqRateTable.baseRateColumns, ...memberRow.labEqRateTable.userRateColumns];
-              isApplyToIsBaseRateOrUserRate = baseAndUser.find(i => i.id == mur.applyTo);
-              const appliedUserRate = memberRow.memberUserRates.find(mbr => mbr.userRateColumnId == isApplyToIsBaseRateOrUserRate.id);
-              const appliedBaseRate = memberRow.memberBaseRates.find(mbr => mbr.baseRateColumnId == isApplyToIsBaseRateOrUserRate.id);
-              const userRate = memberRow.memberUserRates.find(mbr => mbr.userRateColumnId == mur.id);
-              if (appliedUserRate && userRate) {
-                applyToColumnValue = appliedUserRate.amount * (userRate.value / 100);
-                userRate.amount = applyToColumnValue;
-              } else if (appliedBaseRate && userRate) {
-                applyToColumnValue = appliedBaseRate.baseRate * (userRate.value / 100);
-                userRate.amount = applyToColumnValue;
-              }
-            }
-            if (mur.sumTo.length) {
-              const usedMemberBaseRates = memberRow.memberBaseRates.filter(mbr => mur.sumTo.find(sumTo => sumTo == mbr.baseRateColumnId));
-              if (usedMemberBaseRates) {
-                usedMemberBaseRates.forEach(memberBaseRate => {
-                  if (memberBaseRate) {
-                    const userRate = memberRow.memberUserRates.find(mbr => mbr.userRateColumnId == mur.id)
 
-                    memberBaseRate.totalRate = userRate.amount + memberBaseRate.baseRate;
-                  }
-                })
-              }
-            }
-          } else {
-            if (mur && mur.valueType == LabEqUserRateColumnType.Amount) {
-              if (mur.sumTo) {
-                const mbr = memberRow.memberBaseRates.filter(mbr => mur.sumTo.find(sumTo => sumTo == mbr.baseRateColumnId));
-                mbr.forEach(memberBaseRate => {
-                  if (memberBaseRate) {
-                    const userRate = memberRow.memberUserRates.find(mbr => mbr.userRateColumnId == mur.id)
-
-                    memberBaseRate.totalRate = userRate.amount + memberBaseRate.baseRate;
-                  }
-                })
-              }
-            }
-          }
-        })
-        //If multiple baseRate columns used in URC
-        memberRow.memberBaseRates.forEach(memberBaseRate => {
-          if (memberBaseRate) {
-            let valueTypeAsSumTo = memberRow.labEqRateTable.userRateColumns.filter(i => i.valueType == LabEqUserRateColumnType.Amount);
-            let memberBaseRateInSumTo = memberRow.labEqRateTable.userRateColumns.filter(i => i.sumTo.find(sumto => sumto == memberBaseRate.baseRateColumnId));
-            memberBaseRateInSumTo.forEach(userRateColumn => {
-              if (userRateColumn) {
-                let value: number = 0;
-                let memberUserRates = memberRow.memberUserRates.filter(i => memberBaseRateInSumTo.find(userRateColumn => userRateColumn.id == i.userRateColumnId));
-                for (let i = 0; i < memberUserRates.length; i++) {
-                  value = value + memberUserRates[i].amount;
-                }
-                memberBaseRate.totalRate = value + memberBaseRate.baseRate;
-              }
-            })
-          }
-        })
-      }
-    })
-  }
   public getUserRate(fieldNameChanged: string): MemberUserRate  {
     let parts = fieldNameChanged.split("[");
     if (parts.length > 1 && parts[0] == FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates")) {

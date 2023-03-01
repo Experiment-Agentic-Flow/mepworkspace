@@ -418,7 +418,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     for (let i = 0; i < this.baseRateColumnRows.length; i++) {
       if (row.memberDto.memberBaseRates[i] && row.memberDto.memberBaseRates[i].baseRate) {
         row.memberDto.memberBaseRates[i].baseRateColumnId = this.baseRateColumnRows[i].id;
-        console.log('baseratecolumns', this);
       } else {
         row.memberDto.memberBaseRates[i] = new MemberBaseRate();
         row.memberDto.memberBaseRates[i].baseRateColumnId = this.baseRateColumnRows[i].id;
@@ -430,7 +429,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     for (let i = 0; i < this.userRateColumnRows.length; i++) {
       if (row.memberDto.memberUserRates[i] && (row.memberDto.memberUserRates[i].amount || row.memberDto.memberUserRates[i].value)) {
         row.memberDto.memberUserRates[i].userRateColumnId = this.userRateColumnRows[i].id;
-        console.log('baseratecolumns', this);
       } else {
         row.memberDto.memberUserRates[i] = new MemberUserRate();
         row.memberDto.memberUserRates[i].amount = 0;
