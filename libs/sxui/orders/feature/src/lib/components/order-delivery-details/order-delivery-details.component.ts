@@ -62,9 +62,9 @@ export class OrderDeliveryDetailsComponent implements OnInit {
 
     this.countryControl.valueChanges.subscribe(val => {
       if(val === this.countries[0]) {
-        this.states = StatesOfUS.map(x => x.name);
-      } else {
         this.states = ProvincesOfCA.map(x => x.name);
+      } else {
+        this.states = StatesOfUS.map(x => x.name);
       }
     });
   }
