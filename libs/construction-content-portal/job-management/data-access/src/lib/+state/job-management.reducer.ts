@@ -1,4 +1,4 @@
-import { JobConfigDialog, JobConfigurationModel, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AddNewHeaderDialog, JobConfigDialog, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 
@@ -11,9 +11,8 @@ export interface JobManagementState {
   jobImportDialogFlag: boolean;
   jobConfigDialog: JobConfigDialog;
   addNewMfrDialogFlag: boolean;
-  addNewHeaderDialogFlag: boolean;
+  addNewHeaderDialog: AddNewHeaderDialog;
   addNewPropertyDialog: NewPropertyDialog;
-  addNewHeader: JobConfigurationModel;
 }
 export interface JobManagementPartialState {
   readonly [JOB_MANAGEMENT_FEATURE_KEY]: JobManagementState;
@@ -23,7 +22,19 @@ export const initialJobManagementState: JobManagementState = {
   loaded: false,
   jobImportDialogFlag: false,
   addNewMfrDialogFlag: false,
-  addNewHeaderDialogFlag: false,
+  addNewHeaderDialog: {
+    flag: false,
+    newHeaderData: {
+      id: null,
+      importedFileHeader: null,
+      sampleValue: null,
+      mappedTo: null,
+      businessRule: null,
+      notes: null,
+      mapStatus: null,
+      approvalStatus: false
+    }
+  },
   addNewPropertyDialog: {
     selectedIndex: null,
     flag: false
@@ -41,16 +52,6 @@ export const initialJobManagementState: JobManagementState = {
       mapStatus: null,
       approvalStatus: false
     }]
-  },
-  addNewHeader: {
-    id: null,
-    importedFileHeader: null,
-    sampleValue: null,
-    mappedTo: null,
-    businessRule: null,
-    notes: null,
-    mapStatus: null,
-    approvalStatus: false
   }
 };
 
@@ -59,8 +60,7 @@ const reducer = createReducer(
   on(JobManagementActions.handleJobImportDialog, (state, action) => ({ ...state, jobImportDialogFlag: action.flag })),
   on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, addNewMfrDialogFlag: action.flag })),
   on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog })),
-  on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialogFlag: action.flag})),
-  on(JobManagementActions.addNewHeader, (state, action) => ({...state, addNewHeader: action.AddNewHeader})),
+  on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialog: action.AddNewHeaderDialog})),
   on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({ ...state, addNewPropertyDialog: action.NewPropertyDialog })),
 );
 

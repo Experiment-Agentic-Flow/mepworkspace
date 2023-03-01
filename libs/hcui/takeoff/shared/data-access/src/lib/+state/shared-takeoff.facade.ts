@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { ActiveTakeoff } from 'libs/hcui/takeoff/shared/model/src';
@@ -6,12 +7,15 @@ import { Observable } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 import * as TakeoffActions from './shared-takeoff.actions';
 import * as TakeoffQuery from './shared-takeoff.selectors';
+import * as TakeoffMeasureActions from './takeoff-measure/takeoff-measure.actions';
 
 @Injectable({ providedIn: 'root' })
 export class SharedTakeoffFacade {
   activeTakeoff$: Observable<ActiveTakeoff>;
   takeoffStarted$: Observable<ActiveTakeoff>;
   isTakeoffLoaded$: Observable<boolean>;
+  measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
+  takeoffQuantityCleared$: Observable<void>;
   takeoffCancelled$: Observable<void>;
 
   // Shared Events
@@ -28,7 +32,21 @@ export class SharedTakeoffFacade {
 
     this.isTakeoffLoaded$ = this.store.select(TakeoffQuery.getIsTakeoffLoaded);
 
+    this.measureTypeChanged$ = this.actions$.pipe(ofType(TakeoffMeasureActions.measureTypeSelected));
+
+    this.takeoffQuantityCleared$ = this.actions$.pipe(
+      ofType(TakeoffMeasureActions.takeoffCountCleared, TakeoffMeasureActions.takeoffLengthCleared)
+    );
+
     this.takeoffCancelled$ = this.actions$.pipe(ofType(TakeoffActions.takeoffPanelCancelled));
+  }
+
+  updateTakeoffCount(quantity: number) {
+    this.store.dispatch(TakeoffActions.updateTakeoffCount({ quantity }));
+  }
+
+  updateTakeoffLength(quantity: number) {
+    this.store.dispatch(TakeoffActions.updateTakeoffLength({ quantity }));
   }
 
   cancelTakeoff() {

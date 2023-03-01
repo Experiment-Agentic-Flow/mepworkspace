@@ -1,9 +1,7 @@
-import { ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
-import { createAction, props } from "@ngrx/store";
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { createAction, props } from '@ngrx/store';
 
-export const takeoffCountUpdated = createAction(
-  '[Shared Takeoff Measure] Count Updated', 
-  props<{ count: number }>());
+export const takeoffCountUpdated = createAction('[Shared Takeoff Measure] Count Updated', props<{ count: number }>());
 
 export const takeoffLengthUpdated = createAction(
   '[Shared Takeoff Measure] Length Updated',
