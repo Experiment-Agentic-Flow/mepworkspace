@@ -229,38 +229,44 @@ describe('LicenseService', () => {
         });
       });
 
-      it(`should checkout a license by calling License with set licenseType`, () => {
-        const config = TestBed.inject(MepLicenseConfig);
-        config.useLicenseV4 = LicenseV4Using.On;
-        const service: LicenseService = TestBed.inject(LicenseService);
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-        const date = new Date();
+      [
+        LicenseType.EmsNamed,
+        LicenseType.EmsPooled,
+      ].forEach(
+        (licenseType: LicenseType) => {
+          it(`should checkout a license by calling License with set licenseType ${licenseType}`, () => {
+            const config = TestBed.inject(MepLicenseConfig);
+            config.useLicenseV4 = LicenseV4Using.On;
+            const service: LicenseService = TestBed.inject(LicenseService);
+            const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+            const date = new Date();
 
-        const license: License = {
-          licenseType: LicenseType.EmsNamed,
-          customerId: 'CUSTOMER-1',
-          feature: 'TEST-CORE-FEATURE',
-          userId: '',
-          email: '',
-        };
+            const license: License = {
+              licenseType: licenseType,
+              customerId: 'CUSTOMER-1',
+              feature: 'TEST-CORE-FEATURE',
+              userId: '',
+              email: '',
+            };
 
-        const responseLicense: TrimbleLicense = {
-          id: 'test',
-          accountName: 'test',
-          features: [],
-          accountId: 'test',
-          uuid: 'test',
-          expires: date,
-          productSku: '',
-        };
-        const mapLicenseToTrimbleLicenseSpy = spyOn(service, 'mapLicenseToTrimbleLicense').and.returnValue(responseLicense);
+            const responseLicense: TrimbleLicense = {
+              id: 'test',
+              accountName: 'test',
+              features: [],
+              accountId: 'test',
+              uuid: 'test',
+              expires: date,
+              productSku: '',
+            };
 
-        service.checkoutLicense(license, true).subscribe();
-        const testRequest = httpTestingController.expectOne(configStub.licenseURIv4 + `/license`);
-        testRequest.flush(<any>{});
-
-        expect(mapLicenseToTrimbleLicenseSpy).toHaveBeenCalledTimes(1);
-      });
+            service.checkoutLicense(license, true).subscribe((license) => {
+              expect(license.licenseType).toEqual(licenseType);
+            });
+            const testRequest = httpTestingController.expectOne(configStub.licenseURIv4 + `/license`);
+            testRequest.flush(responseLicense);
+          });
+        }
+      );
   });
 
   describe('renewLicense', () => {
