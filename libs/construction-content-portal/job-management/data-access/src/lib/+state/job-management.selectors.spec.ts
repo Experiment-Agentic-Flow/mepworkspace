@@ -35,6 +35,16 @@ describe('JobManagement Selectors', () => {
       const data = {
         name: 'Signify',
         flag: true,
+        jobConfigData: [{
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: true
+        }]
       };
       state = {
         jobManagement: {
@@ -42,6 +52,16 @@ describe('JobManagement Selectors', () => {
           jobConfigDialog: {
             name: 'Signify',
             flag: true,
+            jobConfigData: [{
+              id: 1,
+              importedFileHeader: "UPC",
+              sampleValue: "123",
+              mappedTo: "UPC Number",
+              businessRule: "Rule 2",
+              notes: "",
+              mapStatus: "User Input",
+              approvalStatus: true
+            }]
           },
         },
       };
@@ -96,15 +116,20 @@ describe('JobManagement Selectors', () => {
   });
 
   describe('isAddNewPropertyDialogVisible', () => {
-    it('should return popup visibleflag', () => {
+    it('should return popup visibleflag and selected index', () => {
+      const data = {
+        selectedIndex: 1,
+        flag: true,
+      };
       state = {
         jobManagement: {
           ...initialJobManagementState,
-          addNewPropertyDialogFlag: true,
+          addNewPropertyDialog: data,
         },
       };
       const result = JobManagementSelectors.isAddNewPropertyDialogVisible(state);
-      expect(result).toEqual(true);
+      expect(result).toEqual(data);
     });
   });
+  
 });

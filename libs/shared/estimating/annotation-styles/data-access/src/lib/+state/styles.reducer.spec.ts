@@ -34,6 +34,7 @@ describe('styles Reducer', () => {
         highlighterColor: '#ffff00',
         transparency: 0,
         opacity: 1,
+        industries: []
       };
       const allStyles = [defaultStyle, ...mockPayload].sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
       const action = stylesActions.loadStylesSuccess({ payload: mockPayload });
@@ -209,6 +210,7 @@ describe('styles Reducer', () => {
         highlighterColor: '#ffff00',
         transparency: 0,
         opacity: 1,
+        industries: []
       };
 
       const expectedStyles: Style[] = <any>[

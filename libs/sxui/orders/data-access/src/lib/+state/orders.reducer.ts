@@ -4,7 +4,8 @@ import {
   OrderStatusEnum,
   OrderViewModel,
   OrderSummary,
-  Paginated} from '@hcworkspace/sxui/orders/model';
+  Paginated,
+  ProjectInfo} from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -18,6 +19,7 @@ export interface OrdersState {
   orderSummaries: Paginated<OrderSummary>;
   orderLines: OrderLineViewModel[];
   ordersBreadcrumbs: Breadcrumb[];
+  projectInfo: ProjectInfo;
 }
 
 export interface OrdersPartialState {
@@ -30,6 +32,7 @@ export const initialState: OrdersState = {
   orderSummaries: undefined,
   orderLines: [],
   ordersBreadcrumbs: [],
+  projectInfo: undefined
 };
 
 const ordersReducer = createReducer(
@@ -152,7 +155,11 @@ const ordersReducer = createReducer(
         ...order,
       },
     };
-  })
+  }),
+  on(OrdersActions.loadProjectInfo, (state, action) => ({
+    ...state,
+    projectInfo: action.projectInfo,
+  }))
 );
 
 export function reducer(state: OrdersState | undefined, action: Action) {

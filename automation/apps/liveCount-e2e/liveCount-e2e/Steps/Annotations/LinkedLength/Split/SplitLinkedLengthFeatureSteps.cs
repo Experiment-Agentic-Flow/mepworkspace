@@ -17,11 +17,9 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
   {
     //Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
     CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-    CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
 
     //Annotation Properties Data - Imperial
     AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[2];
@@ -41,9 +39,13 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
     SplitLinkedMetric metricSplitOnLinkedSegmentGroup1 = JsonConvert.DeserializeObject<List<SplitLinkedMetric>>(File.ReadAllText(@"TestData/LinkedLength/Split/Metric.json"))[2];
     SplitLinkedMetric metricSplitOnLinkedSegmentGroup2 = JsonConvert.DeserializeObject<List<SplitLinkedMetric>>(File.ReadAllText(@"TestData/LinkedLength/Split/Metric.json"))[3];
 
+    //Toaster Data
+    CanvasToasterMessages splitToasterMessaging = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[5];
+
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasSnackbarPage _canvasSnackbarPage;
+    private CanvasToasterPage _canvasToasterPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
     public SplitLinkedLengthFeatureSteps
@@ -51,12 +53,14 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasSnackbarPage canvasSnackbarPage,
+      CanvasToasterPage canvasToasterPage,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasSnackbarPage = canvasSnackbarPage;
+      _canvasToasterPage = canvasToasterPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
@@ -153,6 +157,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
         xy250CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
       };
+
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
@@ -164,6 +169,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
         xy85CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
       };
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+          Assert.Equal(splitToasterMessaging.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
       switch (unitOfMeasure)
@@ -201,6 +208,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
         xy250CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
       };
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+          Assert.Equal(splitToasterMessaging.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
       switch (unitOfMeasure)

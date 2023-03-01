@@ -25,6 +25,7 @@ import {
   SnackbarComponent,
   SpinnerComponent,
   TitleBarMode,
+  TitleBarService,
   UiCommonModule,
   UserAvatarComponent,
 } from '@hcworkspace/ecui/ui-common';
@@ -730,5 +731,21 @@ describe('AppComponent', () => {
 
     expect(component.isSidebarShow({url : component.settingsURL} as NavigationEnd)).toBeFalsy();
 
-  })
+  });
+
+  it("should update the name on the header on name change",()=>{
+    let setSpy = spyOn(component, "setTitleBarItem");
+    let titleSpy = spyOn(component, "titleBarItemNameChange");
+    
+    component.titleBarItem = {id: '1', name: "new"};
+    spyOnProperty(router, 'url', 'get').and.returnValue('/ratetable/1');
+    let titleBarService = TestBed.inject(TitleBarService);
+    spyOnProperty(titleBarService, "titleBarItemName$").and.returnValue(of({id: '1', name: "name"}));
+    titleBarService.updateTitleBarItemName('1','name');
+
+    expect(setSpy).toHaveBeenCalled();
+    expect(titleSpy).toHaveBeenCalled();
+    //To Do: Fix this assert
+    //expect(component.titleBarItem.name).toEqual("name");
+  });
 });

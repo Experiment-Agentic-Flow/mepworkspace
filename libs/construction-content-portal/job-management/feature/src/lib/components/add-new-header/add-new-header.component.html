@@ -10,7 +10,6 @@
         [multiple]="false"
         [clearable]="false"
         [searchable]="true"
-        (mousewheel)="mousewheel($event)"
         placeholder="{{t('select')}}"
         [appendTo]="'body'"
         [(ngModel)]="selectedMappedTo"
@@ -31,7 +30,6 @@
           [searchable]="true"
           placeholder="{{t('select')}}"
           [appendTo]="'body'"
-          (mousewheel)="mousewheel($event)"
           [(ngModel)]="col.seperator"
           ngDefaultControl
         >
@@ -49,7 +47,6 @@
             [searchable]="true"
             [appendTo]="'body'"
             placeholder="{{t('select')}}"
-            (mousewheel)="mousewheel($event)"
             [(ngModel)]="col.name"
             ngDefaultControl
           >
@@ -65,7 +62,7 @@
         class="new-column-btn"
         stylingMode="outlined"
         type="default"
-        text="{{t('addColumn')}}"
+        text="{{t('addHeader')}}"
         icon="/assets/images/Vector.svg"
         (click)="onNewColumn()"
       >
@@ -91,7 +88,7 @@
         type="default"
         text="{{t('add')}}"
         (click)="addNewHeader()"
-        [disabled]="!selectedMappedTo || !columns[0].name"
+        [disabled]="disabledAddButton()"
       >
       </dx-button>
     </div>

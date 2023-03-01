@@ -52,6 +52,7 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { termsConfig } from './module-configs/terms.config';
+import { hvacSpecificationsConfig } from './module-configs/hvacSpecifications.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
@@ -65,7 +66,12 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
-import { CsuiLandingFeatureModule } from '@hcworkspace/csui/landing/feature';
+import { SharedHvacSpecificationsFeatureModule } from '@hcworkspace/shared/hvac/specifications/feature';
+import { SharedHvacSpecificationsDataAccessModule } from '@hcworkspace/shared/hvac/specifications/data-access';
+import {
+  StateService as SharedHvacSpecificationsFeatureStateServiceInterface,
+} from '@hcworkspace/shared/hvac/specifications/feature';
+import { HvacSpecificationsFeatureStateService } from './module-services/hvac-specifications-feature-state.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -92,13 +98,15 @@ import { CsuiLandingFeatureModule } from '@hcworkspace/csui/landing/feature';
     {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
-    }
+    },
+    { provide: SharedHvacSpecificationsFeatureStateServiceInterface, useExisting: HvacSpecificationsFeatureStateService },
   ],
   imports: [
     BrowserModule,
     CommonModule,
     HttpClientModule,
-    CsuiLandingFeatureModule,
+    SharedHvacSpecificationsFeatureModule,
+    SharedHvacSpecificationsDataAccessModule.forRoot(hvacSpecificationsConfig),
     AppRoutingModule,
     RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
     StoreModule.forRoot(reducers, {

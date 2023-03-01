@@ -23,12 +23,9 @@
     [showRowLines]="true"
     [showBorders]="true"
     [hoverStateEnabled]="true"
-    [columnHidingEnabled]="true"
   >
-    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+    <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
     <dxo-scrolling mode="standard"></dxo-scrolling>
-    <dxo-paging [enabled]="true" [pageSize]="10"> </dxo-paging>
-    <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]" [showInfo]="true"> </dxo-pager>
 
     <dxi-column dataField="parentName" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate"></dxi-column>
     <dxi-column dataField="mfrName" caption="{{t('mfrName')}}"></dxi-column>
@@ -38,10 +35,9 @@
     <dxi-column dataField="lastUpdated" caption="{{t('uploadedDate')}}" dataType="date"></dxi-column>
 
     <div *dxTemplate="let cell of 'jobNameCellTemplate'">
-      <div *ngIf="cell.data.status !== 'Header mapping'">{{cell.data.name}}</div>
-      <div *ngIf="cell.data.status === 'Header mapping'">
-        <a *ngIf="cell.data.Head_ID < 0" (click)="onJobConfigDialogOpen(cell.data.name)">{{cell.data.name}}</a>
-        <div *ngIf="cell.data.Head_ID > 0">{{cell.data.name}}</div>
+      <div
+        [ngClass]="statusCheck(cell.data.status) ? 'header-name-click' : 'header-name-default'"
+        (click)="onDialogOpen(cell.data)">{{cell.data.name}}
       </div>
     </div>
 
@@ -50,6 +46,7 @@
         id="assignee"
         [appendTo]="'body'"
         bindLabel="name"
+        bindValue="name"
         [items]="assigneeList"
         [(ngModel)]="cell.data.assignee"
         [multiple]="false"
@@ -130,6 +127,7 @@
     [position]="'top'"
     [width]="360"
     [height]="'auto'"
+    [maxHeight]="600"
     [dragEnabled]="false"
     [showTitle]="true"
     [title]="t('addNewHeader')"
@@ -142,18 +140,39 @@
   </dx-popup>
 
   <!-- Add New Property Dialog -->
-  <dx-popup
+  <dx-popup *ngIf="isAddNewPropertyDialogVisible$ | async as newProperty"
     [position]="'top'"
     [width]="360"
     [height]="'auto'"
     [dragEnabled]="false"
     [showTitle]="true"
     [title]="t('addNewHeaderMap')"
-    [visible]="isAddNewPropertyDialogVisible$ | async"
+    [visible]="newProperty.flag"
     (onHiding)="onAddNewPropertyDialogClose()"
   >
   <dx-scroll-view class="scroll-view">
-    <mep-add-new-property-map (isToastVisible)="isToastVisible($event)" *ngIf="isAddNewPropertyDialogVisible$ | async"></mep-add-new-property-map>
+    <mep-add-new-property-map (isToastVisible)="isToastVisible($event)" *ngIf="newProperty.flag"></mep-add-new-property-map>
+  </dx-scroll-view>
+  </dx-popup>
+
+  <!-- Configuration exists confirmation Dialog -->
+  <dx-popup
+    [width]="360"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('configExists')"
+    [visible]="isConfigExistsFlag"
+    (onHiding)="onConfigExistsDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <div class="config-exist-dialog">
+      <div>{{t('configExistsText')}}</div>
+      <div class="config-exist-dialog-footer">
+          <dx-button (click)="onConfigExistsDialogClose()" class="no-btn" stylingMode="outlined" type="default" text="{{t('no')}}"></dx-button>
+          <dx-button (click)="onConfigExistsDialogOpen()" class="yes-btn" stylingMode="contained" type="default" text="{{t('yes')}}"></dx-button>
+      </div>
+    </div>
   </dx-scroll-view>
   </dx-popup>
 

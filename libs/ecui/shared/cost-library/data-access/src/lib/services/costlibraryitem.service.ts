@@ -27,22 +27,12 @@ export class CostLibraryItemService extends CrudService {
   }
 
   uploadImageAndUpdateDomain(file: FormData): Observable<string> {
-    this.headers = new HttpHeaders({ 'Accept-Language': localStorage.getItem('languageId') });
-    this.headers.append('Content-Type', 'multipart/form-data');
-    this.headers.append('responseType', 'text');
-    return this.client.post(this.getApiUri('UploadImageAndUpdateDomain'), file, {
-      headers: this.headers,
-      responseType: 'text',
-    });
+    return this.postForm<string>('UploadImageAndUpdateDomain', file);
   }
 
   uploadImage(file: FormData): Observable<string> {
-    this.headers = new HttpHeaders({ 'Accept-Language': localStorage.getItem('languageId') });
-    this.headers.append('Content-Type', 'multipart/form-data');
-    this.headers.append('responseType', 'text');
-    return this.client.post(this.getApiUri('UploadImage'), file, { headers: this.headers, responseType: 'text' });
+    return this.postForm<string>('UploadImage', file);
   }
-
   deleteImage(fileDetails: FormData): Observable<boolean> {
     console.log(fileDetails);
     this.headers = new HttpHeaders({ 'Accept-Language': localStorage.getItem('languageId') });
