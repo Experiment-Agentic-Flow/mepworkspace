@@ -1350,7 +1350,7 @@
       "materialUnitCostAdjusted": "Unit Cost - Adjusted",
       "materialTotalAdjusted": "Total - Adjusted",
 
-      "equipmentCode": "Equipment",
+      "equipmentCode": "Fleet",
       "equipmentLabEqDatabaseName": "Database",
       "equipmentLabEqRateTableName": "Rate Table",
       "equipmentLabEqRateTableColumnName": "Rate Table Column",
