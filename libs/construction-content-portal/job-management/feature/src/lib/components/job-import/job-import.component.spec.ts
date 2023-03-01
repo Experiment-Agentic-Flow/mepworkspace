@@ -15,8 +15,7 @@ describe('JobImportComponent', () => {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
-      handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {},
+      handleAddNewHeaderDialog: () => {}
     });
 
     TestBed.configureTestingModule({
