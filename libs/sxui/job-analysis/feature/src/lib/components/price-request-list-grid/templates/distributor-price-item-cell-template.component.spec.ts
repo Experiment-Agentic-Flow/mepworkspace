@@ -32,7 +32,7 @@ describe('PriceRequestListGridComponent', () => {
     id: '4232132322',
     branch: 'Trade Service Dispatch1',
     requestType: 'Quotes',
-    requested: '14/07/2022',
+    requested: '2020-04-30T02:15:12.356Z',
     contractor: 'Contractor Name',
     requestedBy: 'user1',
     priceColumn: 'Price1',
@@ -41,6 +41,10 @@ describe('PriceRequestListGridComponent', () => {
     altOnly: 12,
     noPrice: 13,
     noMatch: 14,
+    mainItemPercentage: 11,
+    altOnlyPercentage: 12,
+    noPricePercentage: 13,
+    noMatchPercentage: 14,
   };
 
   beforeEach(async () => {
