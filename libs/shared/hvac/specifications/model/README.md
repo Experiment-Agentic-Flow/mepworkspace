@@ -1,7 +1,6 @@
 # shared-hvac-specifications-model
 
-This library was generated with [Nx](https://nx.dev).
+This library contains the data models used by the hvac-specifications data-access and feature libraries.
 
-## Running unit tests
+Go to the [shared-hvac-specifications-feature readme](../feature/README.md) for additional information
 
-Run `nx test shared-hvac-specifications-model` to execute the unit tests.
