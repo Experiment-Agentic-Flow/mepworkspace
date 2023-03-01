@@ -70,6 +70,38 @@ describe('JobManagement Selectors', () => {
     });
   });
 
+  describe('isJobTransformDialogVisible', () => {
+    it('should return popup visibleflag', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        jobTransformData: [{
+            id: 1,
+            derivedHeader: "Attribute Name 1 $98.45, $34.65, etc",
+            derivedValue: "Attribute Value 1 Sample Values",
+            derivedUOM: "Attribute UOM 1 Sample Values"
+        }]
+      }
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          jobTransformDialog: {
+            name: 'Signify',
+            flag: true,
+            jobTransformData: [{
+                id: 1,
+                derivedHeader: "Attribute Name 1 $98.45, $34.65, etc",
+                derivedValue: "Attribute Value 1 Sample Values",
+                derivedUOM: "Attribute UOM 1 Sample Values"
+            }]
+          }
+        },
+      };
+      const result = JobManagementSelectors.isJobTransformDialogVisible(state);
+      expect(result).toEqual(data);
+    });
+  });
+
   describe('isAddNewHeaderDialogVisible', () => {
     it('should return new header', () => {
       const data = {

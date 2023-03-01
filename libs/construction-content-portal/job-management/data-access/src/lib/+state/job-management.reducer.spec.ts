@@ -46,6 +46,26 @@ describe('JobManagement Reducer', () => {
     });
   });
 
+  describe('open job transform dialog', () => {
+    it('should open job transform dialog', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        jobTransformData: [{
+            id: 1,
+            derivedHeader: "Attribute Name 1 $98.45, $34.65, etc",
+            derivedValue: "Attribute Value 1 Sample Values",
+            derivedUOM: "Attribute UOM 1 Sample Values"
+        }]
+      };
+      const action = JobManagementActions.handleJobTransformDialog({ JobTransformDialog: data });
+
+      const result = jobManagementReducer({ jobConfigDialog: { name: '', flag: true } } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
   describe('add new header', () => {
     it('should handle add new header', () => {
       const data = {
