@@ -1,9 +1,13 @@
 import { Component } from "@angular/core";
 import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
+import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
 import { DxTemplateModule } from "devextreme-angular";
 import { DxDataGridModule } from "devextreme-angular/ui/data-grid";
+import { MockService } from "ng-mocks";
+import { EMPTY } from "rxjs";
 import { BomCellTemplateComponent } from "./bom-cell-template.component";
+import { StateService } from '../../../application-services/state.service';
 
 @Component({
     template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -16,7 +20,6 @@ import { BomCellTemplateComponent } from "./bom-cell-template.component";
     </dx-data-grid>`,
   })
 
-
 class WrapperComponent {
   dataSource = [
     {
@@ -26,12 +29,25 @@ class WrapperComponent {
   ];
 };
 
+const ordersFacadeStub = MockService(OrdersFacade, {
+  projectInfo$: EMPTY,
+  loadProjectInfo: () => {}
+});
+
+const stateServiceStub = MockService(StateService, {
+  selectProject: () => {}
+})
+
 describe('BomNameTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule],
-        declarations: [BomCellTemplateComponent, WrapperComponent]
+        declarations: [BomCellTemplateComponent, WrapperComponent],
+        providers: [
+          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+          { provide: StateService , useFactory: () => stateServiceStub }
+        ]
       }).compileComponents();
     })
   );
