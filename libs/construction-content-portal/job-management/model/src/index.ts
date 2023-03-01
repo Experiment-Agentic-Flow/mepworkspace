@@ -8,3 +8,5 @@ export * from './lib/models/country.model';
 export * from './lib/models/mapped-to-header.model';
 export * from './lib/models/new-property-dialog.model';
 export * from './lib/models/add-new-header-dialog.model';
+export * from './lib/models/job-transform-dialog.model';
+export * from './lib/models/job-transform-model';

@@ -103,6 +103,46 @@ describe('JobManagementFacade', () => {
     });
   });
 
+  describe('assign job transform dialog', () => {
+    const cases = [
+      {
+        name: 'Signify',
+        flag: false,
+        jobTransformData: [{
+          id: 1,
+          derivedHeader: "Attribute Name 1 $98.45, $34.65, etc",
+          derivedValue: "Attribute Value 1 Sample Values",
+          derivedUOM: "Attribute UOM 1 Sample Values"
+        }]
+      },
+      {
+        name: 'Eaton',
+        flag: true,
+        jobTransformData: [{
+          id: 1,
+          derivedHeader: "Attribute Name 2 $98.45, $34.65, etc",
+          derivedValue: "Attribute Value 2 Sample Values",
+          derivedUOM: "Attribute UOM 2 Sample Values"
+        }]
+      }
+    ]
+    cases.forEach((data) => {
+        it('should dispatch an action to open/close job config dialog and name', () => {
+          const storeMock = TestBed.inject(Store);
+          storeMock.dispatch = jasmine.createSpy('dispatch');
+    
+          const subject = TestBed.inject(JobManagementFacade);
+          subject.handleJobTransformDialog(data);
+    
+          expect(storeMock.dispatch).toHaveBeenCalledWith(
+            JobManagementActions.handleJobTransformDialog({
+              JobTransformDialog: data,
+            })
+          );
+      });
+    });
+  });
+
   describe('assign add new header dialog', () => {
     const cases = [
       {
