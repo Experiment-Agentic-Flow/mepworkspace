@@ -1,0 +1,30 @@
+<div class="materials" *transloco="let t; read: 'hvacSpecifications.materials'">
+  <as-split direction="horizontal" unit="pixel" gutterSize="0">
+    <as-split-area size="284" id="materialsTreeArea">
+      <mep-tree
+        [toolbarItems]="toolbarItems"
+        [dataSource]="dataSource"
+        [idPrefix]="'materials'"
+        [displayExpr]="'name'"
+        >
+      </mep-tree>
+    </as-split-area>
+
+    <as-split-area size="*">
+      <div id="noItemsCardContainer">
+        <div id="noItemsCard">
+          <div id="noItemsMessage">
+            <div id="noItemsTitle">{{ t('selectAMaterial') }}</div>
+            <div id="noItemsBody">{{ t('noItemsBody') }}</div>
+          </div>
+        </div>
+      </div>
+    </as-split-area>
+  </as-split>
+</div>
+
+<ng-template #selectMaterial class="select-material-template">
+  <span class="select-material" *transloco="let t; read: 'hvacSpecifications.materials'">
+    {{ t('selectAMaterial') }}
+  </span>
+</ng-template>
