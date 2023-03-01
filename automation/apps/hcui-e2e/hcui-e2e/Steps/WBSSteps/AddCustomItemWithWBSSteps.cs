@@ -51,13 +51,13 @@ namespace hcui_e2e.Steps.WBSSteps
     public void WhenTheEstimatorCreatesAndCommitsACustomItemWithWBS1()
     {
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItemWithWbs.itemDescription, _customItemWithWbs.catalogueNumber, _customItemWithWbs.itemIs, _customItemWithWbs.quantity, _customItemWithWbs.wbsTag, _customItemWithWbs.sizeOne, _customItemWithWbs.sizeTwo, _customItemWithWbs.sizeThree, _customItemWithWbs.itemType, _customItemWithWbs.manufacturer, _customItemWithWbs.price, _customItemWithWbs.labor);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItemWithWbs);
     }
     [When(@"the estimator creates and commits a custom item with WBS2")]
     public void WhenTheEstimatorCreatesAndCommitsACustomItemWithWBS2()
     {
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItemWithWbs1.itemDescription, _customItemWithWbs1.catalogueNumber, _customItemWithWbs1.itemIs, _customItemWithWbs1.quantity, _customItemWithWbs1.wbsTag, _customItemWithWbs1.sizeOne, _customItemWithWbs1.sizeTwo, _customItemWithWbs1.sizeThree, _customItemWithWbs1.itemType, _customItemWithWbs1.manufacturer, _customItemWithWbs1.price, _customItemWithWbs1.labor);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItemWithWbs1);
     }
     [Then(@"Line item is created with WBS values associated to it")]
     public void ThenLineItemIsCreatedWithWBSValuesAssociatedToIt()

@@ -69,14 +69,14 @@ namespace hcui_e2e.Steps.TakeoffSteps
     public void WhenTheEstimatorCreatesAndCommitsACountCustomItem()
     {
       _auditTrailPage.ClickCustomItemsLink(); 
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customCountItem.itemDescription, _customCountItem.catalogueNumber, _customCountItem.itemIs, _customCountItem.quantity, _customCountItem.wbsTag, _customCountItem.sizeOne, _customCountItem.sizeTwo, _customCountItem.sizeThree, _customCountItem.itemType, _customCountItem.manufacturer, _customCountItem.price, _customCountItem.labor);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customCountItem);
     }
 
     [When(@"the estimator creates and commits a length custom item")]
     public void WhenTheEstimatorCreatesAndCommitsALengthCustomItem()
     {
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customLengthItem.itemDescription, _customLengthItem.catalogueNumber, _customLengthItem.itemIs, _customLengthItem.quantity, _customLengthItem.wbsTag, _customLengthItem.sizeOne, _customLengthItem.sizeTwo, _customLengthItem.sizeThree, _customLengthItem.itemType, _customLengthItem.manufacturer, _customLengthItem.price, _customLengthItem.labor);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customLengthItem);
     }
 
     [Then(@"the count based custom item is created and displayed in custom item grid")]

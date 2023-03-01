@@ -28,30 +28,30 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _wbsHelper = wbsHelper;
     }
 
-    public void CreateAndCommitCustomItem(string regionIndustry, string itemDescription, string catalogueNumber, string itemIs, string quantity, string wbsTag,string sizeOne, string sizeTwo, string sizeThree, string itemType, string manufacturer, string price, string labor)
+    public void CreateAndCommitCustomItem(string regionIndustry, CustomItemsData customItemData)
     {
       _customItemPage.ClickCreateButton();
-      _createAndTakeoffItemSliderPage.EnterItemDescription(itemDescription);
-      _createAndTakeoffItemSliderPage.EnterCatalogueNumber(catalogueNumber);
-      _createAndTakeoffItemSliderPage.SelectItemIs(itemIs);
-      _createAndTakeoffItemSliderPage.EnterQuantity(quantity);
-      if (wbsTag != "")
+      _createAndTakeoffItemSliderPage.EnterItemDescription(customItemData.itemDescription);
+      _createAndTakeoffItemSliderPage.EnterCatalogueNumber(customItemData.catalogueNumber);
+      _createAndTakeoffItemSliderPage.SelectItemIs(customItemData.itemIs);
+      _createAndTakeoffItemSliderPage.EnterQuantity(customItemData.quantity);
+      if (customItemData.wbsTag != "")
       {
-        _wbsHelper.SetWBSTag(wbsTag);
+        _wbsHelper.SetWBSTag(customItemData.wbsTag);
       }
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
       {
-        _createAndTakeoffItemSliderPage.EnterSizeOne(sizeOne);
-        _createAndTakeoffItemSliderPage.EnterSizeTwo(sizeTwo);
-        _createAndTakeoffItemSliderPage.EnterSizeThree(sizeThree);
-        _createAndTakeoffItemSliderPage.EnterItemType(itemType);
+        _createAndTakeoffItemSliderPage.EnterSizeOne(customItemData.sizeOne);
+        _createAndTakeoffItemSliderPage.EnterSizeTwo(customItemData.sizeTwo);
+        _createAndTakeoffItemSliderPage.EnterSizeThree(customItemData.sizeThree);
+        _createAndTakeoffItemSliderPage.EnterItemType(customItemData.itemType);
       }
       else { }
-      _createAndTakeoffItemSliderPage.EnterManufacturer(manufacturer);
-      _createAndTakeoffItemSliderPage.EnterPrice(price);
-      _createAndTakeoffItemSliderPage.EnterLabor(labor);
+      _createAndTakeoffItemSliderPage.EnterManufacturer(customItemData.manufacturer);
+      _createAndTakeoffItemSliderPage.EnterPrice(customItemData.price);
+      _createAndTakeoffItemSliderPage.EnterLabor(customItemData.labor);
       _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
-      _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(itemDescription);
+      _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(customItemData.itemDescription);
 
     }
     public void OpenCreateAndCommitCustomItemSlider()
