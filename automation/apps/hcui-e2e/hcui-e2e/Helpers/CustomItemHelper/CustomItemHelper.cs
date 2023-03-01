@@ -1,11 +1,9 @@
+using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.TestData.CustomItems;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
-using OpenQA.Selenium;
-using System;
 using Xunit;
 using static hcui_e2e.Hooks.RegionHooks;
 
@@ -18,23 +16,29 @@ namespace hcui_e2e.Helpers.CustomItemHelper
     private AuditTrailPage _auditTrailPage;
     private ActionsHelper _actionsHelper;
     private TakeoffCustomItemSliderPage _takeoffCustomItemSliderPage;
+    private WBSHelper _wbsHelper;
 
-    public CustomItemHelper(CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, AuditTrailPage auditTrailPage, ActionsHelper actionsHelper, TakeoffCustomItemSliderPage takeoffCustomItemSliderPage)
+    public CustomItemHelper(CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, AuditTrailPage auditTrailPage, ActionsHelper actionsHelper, TakeoffCustomItemSliderPage takeoffCustomItemSliderPage,WBSHelper wbsHelper)
     {
       _customItemPage = customItemPage;
       _createAndTakeoffItemSliderPage = createAndTakeoffItemSliderPage;
       _auditTrailPage = auditTrailPage;
       _actionsHelper = actionsHelper;
       _takeoffCustomItemSliderPage = takeoffCustomItemSliderPage;
+      _wbsHelper = wbsHelper;
     }
 
-    public void CreateAndCommitCustomItem(string regionIndustry, string itemDescription, string catalogueNumber, string itemIs, string quantity, string sizeOne, string sizeTwo, string sizeThree, string itemType, string manufacturer, string price, string labor)
+    public void CreateAndCommitCustomItem(string regionIndustry, string itemDescription, string catalogueNumber, string itemIs, string quantity, string wbsTag,string sizeOne, string sizeTwo, string sizeThree, string itemType, string manufacturer, string price, string labor)
     {
       _customItemPage.ClickCreateButton();
       _createAndTakeoffItemSliderPage.EnterItemDescription(itemDescription);
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(catalogueNumber);
       _createAndTakeoffItemSliderPage.SelectItemIs(itemIs);
       _createAndTakeoffItemSliderPage.EnterQuantity(quantity);
+      if (wbsTag != "")
+      {
+        _wbsHelper.SetWBSTag(wbsTag);
+      }
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
       {
         _createAndTakeoffItemSliderPage.EnterSizeOne(sizeOne);
