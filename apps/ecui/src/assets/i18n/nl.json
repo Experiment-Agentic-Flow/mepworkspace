@@ -1200,7 +1200,8 @@
     "labEqRateTable": {
       "totalRate": "nl - Totals - [[baseRateColumnName]]",
       "baseRate": "nl - Base Rate [[index]]",
-      "userRate": "nl - Custom Rate [[index]]"
+      "userRate": "nl - Custom Rate [[index]]",
+      "fieldName": "nl - memberUserRates[[[index]]].value"
     },    
     "displayCategory": {
       "wbsHeader": "nl - Work Breakdown Structures"
@@ -1356,7 +1357,7 @@
       "materialUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "materialTotalAdjusted": "nl - Total - Adjusted",
 
-      "equipmentCode": "nl - Equipment",
+      "equipmentCode": "nl - Fleet",
       "equipmentConversion": "nl - Productivity",
       "equipmentQuantity": "nl - Hours",
       "equipmentRate": "nl - Rate",

@@ -3478,7 +3478,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         if (isLaborCrewField) {
           if (this.chooseCrewComponent && this.chooseCrewComponent.select) {
-            this.chooseCrewComponent.select(cit.costItem.code, cit.costItem.labEqDatabaseId, cit.costItem.labEqRateTableName, cit.costItem.labEqRateTableColumnName);
+            this.chooseCrewComponent.select(cit.costItem?.code, cit.costItem?.labEqDatabaseId, cit.costItem?.labEqRateTableName, cit.costItem?.labEqRateTableColumnName);
           }
           this.chooseCrewDialog.show();
         }

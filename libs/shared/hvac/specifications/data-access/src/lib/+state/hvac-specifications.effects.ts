@@ -1,46 +1,65 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import * as hvacSpecificationsActions from './hvac-specifications.actions';
+import { initializeShop, createShop, shopSelectedSuccess, shopSelectedFailure } from './hvac-specifications.actions';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
-import { map, switchMap, catchError, tap } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { map, switchMap, catchError } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Injectable()
 export class HvacSpecificationsEffects {
   constructor(
-    private actions$: Actions<hvacSpecificationsActions.HvacSpecificationsActionsUnion>,
+    private actions$: Actions,
     private router: Router,
     private hvacShopDataService: HvacShopDataService,
     private toastService: ToastService
   ) {}
 
-  initializeShops$ = createEffect(() =>
+  initializeShop$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(hvacSpecificationsActions.initializeShops),
-      switchMap(action =>
-        this.hvacShopDataService.getAllShops().pipe(
-          map(result => {
-            return hvacSpecificationsActions.shopSelectedSuccess(action.companyName, result); //TODO - use company name etc
+      ofType(initializeShop),
+      switchMap((action) =>
+        this.hvacShopDataService.getShops().pipe(
+          map(allShopsResult => {
+            let selectedShop = allShopsResult.find(shop => shop.name === action.shopName);
+            if (selectedShop) {
+              return shopSelectedSuccess({selectedShopId: selectedShop.shopId});
+            } else {
+              return createShop({shopName: action.shopName});            
+            }
           }),
           catchError(error => {
-            return of(hvacSpecificationsActions.shopsError({ message: 'Failed to initialize shops', error }))
+            let innerError = {message: 'Failed to retrieve list of shops.', error}; //TODO translation
+            this.showApiError(innerError);
+            return of(shopSelectedFailure(innerError));
           })
         )
       )
     )
   );
 
-  shopsError$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(hvacSpecificationsActions.shopsError),
-        tap((error) => {
-          console.error(error);
-          this.toastService.error(`${error.payload.message}`);
-          this.router.navigate(['apiError']);})
-      ),
-    { dispatch: false }
+  createShop$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(createShop),
+      switchMap(action => 
+        this.hvacShopDataService.createShop({name : action.shopName}).pipe(
+          map(createShopResult => {
+            return shopSelectedSuccess({selectedShopId : createShopResult});
+          }),
+          catchError(error => {
+            let innerError = {message: 'Failed to create shop.', error}; //TODO translation
+            this.showApiError(innerError);
+            return of(shopSelectedFailure(innerError));
+          })
+        )
+      )
+    )
   );
+
+  private showApiError(error : any) : void {
+    console.error(error);
+    this.toastService.error(error.message);
+    this.router.navigate(['apiError']);
+  }
 }
