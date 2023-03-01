@@ -1,6 +1,6 @@
 {
   "welcome": "Bienvenue à",
-  "dateTimeFormat": "dd/MM/yyyy, HH:mm",
+  "dateTimeFormat": "dd/MM/yyyy",
   "customer": {
     "customerSelected": "Client sélectionné",
     "changeSelectedCustomer": "Modifier le client sélectionné",
