@@ -40,9 +40,8 @@ export class AssemblyTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemAdded$.subscribe((e) => {
-      const searchedItem = e.data as any;
-      this.sharedTakeoffFacade.takeoffContentSelected(searchedItem.catalog, searchedItem.itemId);
+    options?.api?.events.searchItemAdded$.subscribe((e) => {      
+      this.sharedTakeoffFacade.takeoffContentSelected(e.providerKey, e.data.id);
     });
   }
 
