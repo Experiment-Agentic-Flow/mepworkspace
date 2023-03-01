@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
+import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';

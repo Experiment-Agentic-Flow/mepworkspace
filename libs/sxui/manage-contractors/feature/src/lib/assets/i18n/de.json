@@ -47,9 +47,11 @@
         "addNewPriceColumn":"Add New Price Column",
         "drag": "Drag file here or",
         "browse": "Browse",
-        "upload": "to upload.",
+        "toUpload": "to upload.",
         "fileUploadNote":"*File will be scheduled for processing. Processing will start within next 24 hours.",
-        "priceColumnName":"Price Column Name"
-
+        "priceColumnName":"Price Column Name",
+        "upload":"Upload",
+        "showHideColumns": "Show or hide columns",
+        "apply": "Apply"
     }
 }

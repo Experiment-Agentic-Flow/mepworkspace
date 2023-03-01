@@ -16,7 +16,12 @@
     "clearFilter": "Clear filter",
     "jobConfiguration": "Job Configuration",
     "createMfr": "Create New Manufacturer",
-    "addNewHeader": "Add New Header"
+    "addNewHeader": "Add New Header",
+    "addNewHeaderMap": "Add New Header Map",
+    "configExists": "Configuration Exists",
+    "yes": "Yes",
+    "no": "No",
+    "configExistsText": "Matching configuration exists, Would you like to review the job configuration?"
   },
   "jobImport": {
     "manufacturerName": "Manufacturer Name",
@@ -68,6 +73,7 @@
     "jobConfiguration": "Job Configuration",
     "jobConfigurationPreview": "Job Configuration Preview",
     "importedFile": "Imported File Header",
+    "mapped": "Mapped To",
     "businessRule": "Business Rule",
     "notes": "Notes",
     "mapStatus": "Map Status",
@@ -82,9 +88,19 @@
     "dateFormat": "MM/DD/YYYY",
     "select": "Select...",
     "enter": "Enter...",
-    "addNewProperty": "Add New Property",
+    "addNewHeaderMap": "Add New Header Map",
     "cancel": "Cancel",
     "save": "Save",
-    "submit": "Submit"
+    "submit": "Submit",
+    "mapTo": "Map To",
+    "seperator": "Seperator",
+    "propertyValue": "Property Value(s)",
+    "addHeader": "Add Header",
+    "add": "Add",
+    "propertyGroup": "Property Group",
+    "headerName": "Header Name",
+    "definition": "Property Definition",
+    "submitRequest": "Submit Request",
+    "apply": "Apply"
   }
 }

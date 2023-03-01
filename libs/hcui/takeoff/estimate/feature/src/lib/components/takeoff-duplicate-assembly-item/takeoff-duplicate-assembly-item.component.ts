@@ -12,12 +12,12 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffItemBasicDetail } from '@hcworkspace/takeoff/estimate/ui';
+import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
@@ -36,7 +36,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   @Input() isOpen = false;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() duplicateItem: EstimateLineItem;
-  @Input() panelTopPosition = '39px';
+  @Input() topPosition: string;
   @Input() isDrawingSelectionEnabled = false;
   @Output() duplicationSuccess = new EventEmitter();
 
@@ -80,7 +80,6 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   ) {
     this.duplicateAuditTrailForm = this.formBuilder.group({});
   }
-
   ngAfterViewInit() {}
 
   ngOnChanges(changes) {
@@ -132,6 +131,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
         this.isSelectedWbsNodeSet = true;
       }
     });
+
   }
 
   loadAssemblyContents(assembly: EstimateLineItem) {

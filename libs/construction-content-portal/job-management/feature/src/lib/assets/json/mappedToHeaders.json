@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "propertyGroup": "",
+    "name": "Part Number"
+  },
+  {
+    "id": 2,
+    "propertyGroup": "",
+    "name": "UPC Number"
+  },
+  {
+    "id": 3,
+    "propertyGroup": "",
+    "name": "Price Field"
+  },
+  {
+    "id": 4,
+    "propertyGroup": "",
+    "name": "Field Example"
+  },
+  {
+    "id": 5,
+    "propertyGroup": "",
+    "name": "Inner Quality"
+  },
+  {
+    "id": 6,
+    "propertyGroup": "",
+    "name": "Derived Header"
+  },
+  {
+    "id": 7,
+    "propertyGroup": "",
+    "name": "Derived Value"
+  },
+  {
+    "id": 8,
+    "propertyGroup": "",
+    "name": "Derived UOM"
+  },
+  {
+    "id": 9,
+    "propertyGroup": "",
+    "name": "GTIN Number"
+  }
+]

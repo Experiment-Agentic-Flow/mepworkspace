@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
-import { ProjectComponent } from './projects/projects.component';
+import { ProjectsComponent } from './projects/projects.component';
 import {
   initialState,
   ProjectsEffects,
@@ -15,7 +15,7 @@ import { Route } from '@angular/router';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StoreModule } from '@ngrx/store';
 
-export const projectRoutes: Route[] = [{ path: '', component: ProjectComponent, canActivate: [MepAuthenticateGuard] }];
+export const projectRoutes: Route[] = [{ path: '', component: ProjectsComponent, canActivate: [MepAuthenticateGuard] }];
 
 @NgModule({
   imports: [
@@ -26,6 +26,6 @@ export const projectRoutes: Route[] = [{ path: '', component: ProjectComponent, 
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, reducer, { initialState: initialState }),
     EffectsModule.forFeature([ProjectsEffects]),
   ],
-  declarations: [ProjectComponent],
+  declarations: [ProjectsComponent],
 })
 export class LivecountProjectsFeatureModule {}

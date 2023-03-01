@@ -30,7 +30,7 @@
                   bindValue="id"
                   [items]="priceColumnsList"
                   [multiple]="false"
-                  [clearable]="false"
+                  [clearable]="true"
                   [searchable]="true"
                   [(ngModel)]="selectedPrice"
                   (mousewheel)="mousewheel($event)"
@@ -62,7 +62,7 @@
                 {{ t('drag') }}
                 <input type="file" (change)="fileDrapOrUpload($event, false)" (click)="clearEvent($event)" />
                 <label>{{ t('browse') }}</label>
-                {{ t('upload') }}
+                {{ t('toUpload') }}
               </div>
               <div class="dropzone" *ngIf="isProgressBar">
                 <div class="file-name">{{ fileName }}</div>
@@ -103,7 +103,7 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button type="button" class="btn btn-primary">{{ t('submit') }}</button>
+      <button type="button" class="btn btn-primary" [disabled]="disabledUploadButton()">{{ t('upload') }}</button>
     </dxi-toolbar-item>
   </dx-popup>
 

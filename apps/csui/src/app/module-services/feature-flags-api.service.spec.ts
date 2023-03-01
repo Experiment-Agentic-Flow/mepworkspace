@@ -41,7 +41,7 @@ describe('FeatureFlagsApiService', () => {
     );
   });
 
-  it('should provide "region$"', () => {
+  it('should provide region$', () => {
     const subject = TestBed.inject(FeatureFlagsApiService);
     subject.region$ = of(<any>{});
     const emits = [];

@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -22,7 +22,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { SendToProcurementComponent } from '../send-to-procurement/send-to-procurement.component';
 import {
-  CustomizeExcelCellOptions,
   MEPGridComponent,
   MEPToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -261,16 +260,6 @@ describe('SummaryGridComponent', () => {
       expect(mepGrid.gridOptions.extensionMethods).toBeDefined();
     });
 
-    it('should define export customize excel cell options', () => {
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(JSON.stringify(component.gridOptions.export.customizeExcelCell)).toEqual(
-        JSON.stringify(fixture.componentInstance.customizeExcelCell)
-      );
-    });
-
     it('should have the spinner disabled initially', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
@@ -455,55 +444,28 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Download BOM', () => {
-    it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
+    it('should call exportDataGrid with true if there are selected items.', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          exportToExcel: jasmine.createSpy('exportToExcel'),
-        },
-      };
-
-      component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
-
-      expect(component.mepGrid.dxGrid.instance.exportToExcel).toHaveBeenCalledWith(false);
-    });
-
-    it('should call exportToExcel on the data grid with the selection only flag set to false if there are selected items.', () => {
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       component.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }, { id: 2 }] });
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          exportToExcel: jasmine.createSpy('exportToExcel'),
-        },
-      };
+      const exportDataGridSpy = spyOn(component, 'exportDataGrid');
 
       component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
 
-      expect(component.mepGrid.dxGrid.instance.exportToExcel).toHaveBeenCalledWith(true);
+      expect(exportDataGridSpy).toHaveBeenCalledWith(true);
     });
 
-    it('should define filename when an onExporting.', () => {
-      const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('summary.grid.pricedItems').and.returnValue('new_file_name');
-      translateSpy.and.callThrough();
-
+    it('should call exportToExcel with false if there are NO selected items.', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const eventArg = <any>{
-        fileName: undefined,
-      };
-      mepGrid.gridOptions.onExporting(eventArg);
+      const exportDataGridSpy = spyOn(component, 'exportDataGrid');
 
-      expect(eventArg.fileName).toBeDefined();
+      component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+
+      expect(exportDataGridSpy).toHaveBeenCalledWith(false);
     });
   });
 
@@ -1136,12 +1098,14 @@ describe('SummaryGridComponent', () => {
               const exportArgs = {
                 gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 0 } },
                 value: 5,
-                numberFormat: '0.0',
+                excelCell: {
+                  numFmt: '0.0'
+                }
               };
 
               component.customizeExcelCell(exportArgs);
 
-              expect(exportArgs.numberFormat).toEqual('0.000');
+              expect(exportArgs.excelCell.numFmt).toEqual('0.000');
             });
 
             it('should set discoutMultiplier on null if gridcell data unit price equals 0', () => {
@@ -1149,12 +1113,12 @@ describe('SummaryGridComponent', () => {
               const component = fixture.componentInstance;
               const exportArgs = {
                 gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 0 } },
-                value: 5,
+                excelCell: {value: 5},
               };
 
               component.customizeExcelCell(exportArgs);
 
-              expect(exportArgs.value).toBeNull();
+              expect(exportArgs.excelCell.value).toBeNull();
             });
 
             it('should not set discoutMultiplier on null if gridcell data unit price does not equals 0', () => {
@@ -1162,12 +1126,12 @@ describe('SummaryGridComponent', () => {
               const component = fixture.componentInstance;
               const exportArgs = {
                 gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 1 } },
-                value: 5,
+                excelCell: {value: 5},
               };
 
               component.customizeExcelCell(exportArgs);
 
-              expect(exportArgs.value).toEqual(5);
+              expect(exportArgs.excelCell.value).toEqual(5);
             });
           });
 
@@ -1175,37 +1139,19 @@ describe('SummaryGridComponent', () => {
             it('should not change the args', () => {
               const fixture = TestBed.createComponent(SummaryGridComponent);
               const component = fixture.componentInstance;
-              const expectedCustomizeExcelCellOptions: CustomizeExcelCellOptions = {
-                component: null,
-                horizontalAlignment: 'center',
-                verticalAlignment: 'bottom',
-                wrapTextEnabled: false,
-                backgroundColor: null,
-                fillPatternType: 'darkGray',
-                fillPatternColor: null,
-                font: null,
-                value: 5,
-                numberFormat: '0.00',
+              const expectedOptions = {
+                excelCell: { value: 5 },
                 gridCell: { rowType: 'data', column: { dataField: 'abcd' } },
               };
 
-              const exportArgs: CustomizeExcelCellOptions = {
-                component: null,
-                horizontalAlignment: 'center',
-                verticalAlignment: 'bottom',
-                wrapTextEnabled: false,
-                backgroundColor: null,
-                fillPatternType: 'darkGray',
-                fillPatternColor: null,
-                font: null,
-                value: 5,
-                numberFormat: '0.00',
+              const exportArgs = {
+                excelCell: { value: 5 },
                 gridCell: { rowType: 'data', column: { dataField: 'abcd' } },
               };
 
               component.customizeExcelCell(exportArgs);
 
-              expect(exportArgs).toEqual(expectedCustomizeExcelCellOptions);
+              expect(exportArgs).toEqual(expectedOptions);
             });
           });
         });
@@ -1229,7 +1175,7 @@ describe('SummaryGridComponent', () => {
                   value: 'invalid-drawing-id',
                   column: { dataField: 'drawingId', caption: 'Drawing' },
                 },
-                value: 'Drawing',
+                excelCell: {value: 'Drawing'},
               };
               component.requestOptions.estimateId = 'estimateId';
               const stateService = TestBed.inject(StateService);
@@ -1238,7 +1184,7 @@ describe('SummaryGridComponent', () => {
 
               component.customizeExcelCell(exportArgs);
 
-              expect(exportArgs.value).toEqual('Drawing: No Drawing');
+              expect(exportArgs.excelCell.value).toEqual('Drawing: No Drawing');
             });
 
             it('should set no drawing translation when no drawing is used', () => {
@@ -1256,7 +1202,7 @@ describe('SummaryGridComponent', () => {
                   value: 'no-drawing-id',
                   column: { dataField: 'drawingId', caption: 'Drawing' },
                 },
-                value: 'Drawing',
+                excelCell: {value: 'Drawing'},
               };
               component.requestOptions.estimateId = 'no-drawing-id';
               const stateService = TestBed.inject(StateService);
@@ -1265,7 +1211,7 @@ describe('SummaryGridComponent', () => {
 
               component.customizeExcelCell(exportArgs);
 
-              expect(exportArgs.value).toEqual('Drawing: No Drawing');
+              expect(exportArgs.excelCell.value).toEqual('Drawing: No Drawing');
             });
 
             it('should set drawing translation when real drawing is associated', () => {
@@ -1277,7 +1223,7 @@ describe('SummaryGridComponent', () => {
                   value: 'real-drawing-id',
                   column: { dataField: 'drawingId', caption: 'Drawing' },
                 },
-                value: 'Drawing',
+                excelCell: {value: 'Drawing'},
               };
               component.requestOptions.estimateId = 'estimateId';
               const stateService = TestBed.inject(StateService);
@@ -1286,7 +1232,7 @@ describe('SummaryGridComponent', () => {
 
               component.customizeExcelCell(exportArgs);
 
-              expect(exportArgs.value).toEqual('Drawing: Real Drawing');
+              expect(exportArgs.excelCell.value).toEqual('Drawing: Real Drawing');
             });
           });
 
@@ -2514,6 +2460,31 @@ describe('SummaryGridComponent', () => {
         'read-only-cell',
       ]);
       expect(component.mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('exportDataGrid', () => {
+    [true, false].forEach((areSelectedRows) => {
+      it('should download the priced items report', fakeAsync(() => {
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.mepGrid.dxGrid = <any>{ instance: {} };
+
+        const saveAsSpy = spyOn(component.fileSaver, 'saveAs');
+        const exportDataGridSpy = spyOn(component.excelExporter, 'exportDataGrid').and.returnValue(Promise.resolve(true));
+        component.exportDataGrid(areSelectedRows);
+        flush();
+
+        expect(exportDataGridSpy).toHaveBeenCalledTimes(1);
+        expect(exportDataGridSpy).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            component: component.mepGrid.dxGrid.instance,
+            selectedRowsOnly: areSelectedRows,
+          })
+        );
+        expect(saveAsSpy).toHaveBeenCalledTimes(1);
+      }));
     });
   });
 });
