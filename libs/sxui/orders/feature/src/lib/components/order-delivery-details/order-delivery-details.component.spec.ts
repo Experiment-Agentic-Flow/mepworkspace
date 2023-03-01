@@ -1,12 +1,14 @@
+import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/sxui/orders/model';
 import { Subscription } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
+import { ComponentFixture, waitForAsync, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { OrderDeliveryDetailsComponent } from './order-delivery-details.component';
 import { EventEmitter } from '@angular/core';
 
 describe('OrderDeliveryDetails', () => {
   let component: OrderDeliveryDetailsComponent;
   let fixture: ComponentFixture<OrderDeliveryDetailsComponent>
+  let countriesMock = Countries
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -93,7 +95,23 @@ describe('OrderDeliveryDetails', () => {
       city: 'city-test',
       state: 'state-test',
       postalCode: 'postalCode-test'
-    }
+    },
+    {
+      country: countriesMock[0].name,
+      addressLine1: 'addressLine1-test',
+      addressLine2: 'addressLine2-test',
+      city: 'city-test',
+      state: 'state-test',
+      postalCode: 'postalCode-test'
+    },
+    {
+      country: countriesMock[1].name,
+      addressLine1: 'addressLine1-test',
+      addressLine2: 'addressLine2-test',
+      city: 'city-test',
+      state: 'state-test',
+      postalCode: 'postalCode-test'
+    },
   ].forEach((data) =>
     it('orderDeliveryForm should be populated with correct data', () => {
       component.countryControl.setValue(data.country);
@@ -102,6 +120,14 @@ describe('OrderDeliveryDetails', () => {
       component.cityControl.setValue(data.city);
       component.stateControl.setValue(data.state);
       component.postalCodeControl.setValue(data.postalCode);
+
+      if(component.countryControl.value === "United States") {
+        expect(component.states).toEqual(StatesOfUS.map(x => x.name));
+        expect(component.states.length).toEqual(StatesOfUS.length);
+      } else {
+        expect(component.states).toEqual(ProvincesOfCA.map(x => x.name));
+        expect(component.states.length).toEqual(ProvincesOfCA.length);
+      }
 
       expect(component.countryControl.value).toEqual(data.country);
       expect(component.addressLine1Control.value).toEqual(data.addressLine1);
@@ -161,4 +187,26 @@ describe('OrderDeliveryDetails', () => {
 
     expect(component.isShippingForm).toEqual(true);
   })
+
+  it('should set the tooltipText to empty when no one state was selected', () => {
+    const event = ({ selectedItem: "" });
+    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.updateTextOfTooltip(event);
+
+    expect(component.tooltipText).toEqual("");
+  });
+
+  it('should set the tooltipText to name of item selected by user from dropdown', () => {
+    const event = ({ selectedItem: "test" });
+    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.updateTextOfTooltip(event);
+
+    expect(component.tooltipText).toEqual("test");
+  });
 });
