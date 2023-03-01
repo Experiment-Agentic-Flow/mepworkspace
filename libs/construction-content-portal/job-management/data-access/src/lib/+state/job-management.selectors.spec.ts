@@ -70,48 +70,41 @@ describe('JobManagement Selectors', () => {
     });
   });
 
-  describe('addnewHeader', () => {
+  describe('isAddNewHeaderDialogVisible', () => {
     it('should return new header', () => {
       const data = {
-        id: 123,
-        importedFileHeader: 'UPC',
-        sampleValue: '1223',
-        mappedTo: 'UPC',
-        businessRule: 'Rule 1',
-        notes: null,
-        mapStatus: 'User Created',
-        approvalStatus: false,
-      };
+        flag: true,
+        newHeaderData: {
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: true
+        }
+      }
       state = {
         jobManagement: {
           ...initialJobManagementState,
-          addNewHeader: {
-            id: 123,
-            importedFileHeader: 'UPC',
-            sampleValue: '1223',
-            mappedTo: 'UPC',
-            businessRule: 'Rule 1',
-            notes: null,
-            mapStatus: 'User Created',
-            approvalStatus: false,
+          addNewHeaderDialog: {
+            flag: true,
+            newHeaderData: {
+              id: 1,
+              importedFileHeader: "UPC",
+              sampleValue: "123",
+              mappedTo: "UPC Number",
+              businessRule: "Rule 2",
+              notes: "",
+              mapStatus: "User Input",
+              approvalStatus: true
+            }
           },
         },
       };
-      const result = JobManagementSelectors.addNewHeaderObj(state);
-      expect(result).toEqual(data);
-    });
-  });
-
-  describe('isAddNewHeaderDialogVisible', () => {
-    it('should return popup visibleflag', () => {
-      state = {
-        jobManagement: {
-          ...initialJobManagementState,
-          addNewHeaderDialogFlag: true,
-        },
-      };
       const result = JobManagementSelectors.isAddNewHeaderDialogVisible(state);
-      expect(result).toEqual(true);
+      expect(result).toEqual(data);
     });
   });
 

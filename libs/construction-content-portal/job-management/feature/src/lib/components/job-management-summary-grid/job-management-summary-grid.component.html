@@ -123,7 +123,7 @@
   </dx-popup>
 
   <!-- Add New Header Dialog -->
-  <dx-popup
+  <dx-popup *ngIf="isAddNewHeaderDialogVisible$ | async as newHeader"
     [position]="'top'"
     [width]="360"
     [height]="'auto'"
@@ -131,11 +131,11 @@
     [dragEnabled]="false"
     [showTitle]="true"
     [title]="t('addNewHeader')"
-    [visible]="isAddNewHeaderDialogVisible$ | async"
+    [visible]="newHeader.flag"
     (onHiding)="onAddNewHeaderDialogClose()"
   >
   <dx-scroll-view class="scroll-view">
-    <mep-add-new-header *ngIf="isAddNewHeaderDialogVisible$ | async"></mep-add-new-header>
+    <mep-add-new-header *ngIf="newHeader.flag"></mep-add-new-header>
   </dx-scroll-view>
   </dx-popup>
 
