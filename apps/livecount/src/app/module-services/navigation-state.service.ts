@@ -45,7 +45,7 @@ export class NavigationStateService implements StateService {
     this.showMyTrimbleAccountMenuLink$ = of(Boolean(environment.lmpURI));
 
     this.myTrimbleAccountURI$ = combineLatest([this.licenseFacade.isEmsV4$, this.licenseFacade.license$]).pipe(
-      filter(([isEmsV4, license]) => license !== null),
+      filter(([isEmsV4, license]) => license != null),
       map(([isEmsV4, license]) => {
         let myTrimbleURI = environment.lmpURI;
         if (license.licenseType == LicenseType.EmsPooled) {
