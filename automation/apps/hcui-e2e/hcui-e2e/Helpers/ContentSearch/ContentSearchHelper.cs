@@ -19,9 +19,11 @@ namespace hcui_e2e.Helpers.Content
 
     public ContentSearchHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinner)
     {
+      _webDriverManager = webDriverManager;
       _waitHelper = waitHelper;
       _contentSearchPage = new ContentSearchPage(_webDriverManager);
       _spinner = spinner;
+      
     }
 
     public void SearchForContent(string contentSource, string catalogNumber)
