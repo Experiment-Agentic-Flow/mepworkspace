@@ -23,5 +23,11 @@
     "price": "Price",
     "priceUnit": "Price Unit",
     "totalPrice": "Total Price"
+  },
+  "takeoffLabor": {
+    "labor": "Labor",
+    "laborUnit": "Labour Unit",
+    "totalLabor": "Total Labor",
+    "hrs": "Hrs"
   }
 }

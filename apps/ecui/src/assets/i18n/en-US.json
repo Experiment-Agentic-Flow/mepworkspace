@@ -1081,7 +1081,8 @@
         "close":"Close"
       },
       "deletedItemPopup":{
-       "deletedItemMessage":"The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
+       "deletedItemMessage":"The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update.",
+       "deletedLibraryMessage":"Original Cost Library unavailable or deleted."
       },
       "Takeoff2DPopup":{
         "title": "2D Takeoff Variable & Tool",
@@ -1195,7 +1196,8 @@
     "labEqRateTable": {
       "totalRate": "Totals - [[baseRateColumnName]]",
       "baseRate": "Base Rate [[index]]",
-      "userRate": "Custom Rate [[index]]"
+      "userRate": "Custom Rate [[index]]",
+      "fieldName": "memberUserRates[[[index]]].value"
     },
     "displayCategory": {
       "wbsHeader": "Work Breakdown Structures"

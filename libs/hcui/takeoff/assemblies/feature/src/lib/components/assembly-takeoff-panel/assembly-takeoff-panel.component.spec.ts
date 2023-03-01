@@ -1,0 +1,47 @@
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Store, StoreModule } from '@ngrx/store';
+
+import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
+
+describe('AssemblyTakeoffPanelComponent', () => {
+  beforeEach(waitForAsync(() => {
+    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { isTakeoffLoaded$: of(false) });   
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, StoreModule.forRoot({})],
+      declarations: [
+        AssemblyTakeoffPanelComponent,
+        MockComponent(TakeoffPanelComponent),
+        MockDirective(MEPFormTemplateDirective),
+        MockComponent(TakeoffAutoFittingsToggleComponent),
+      ],
+      providers: [
+        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        Store,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+  }));
+
+  it('should create', () => {
+    const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+    const component = fixture.componentInstance;
+    expect(component).toBeTruthy();
+  });
+ 
+  it('should set a translated panel title', () => {
+    const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+    fixture.detectChanges();
+
+    let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
+    expect(panel.title).toEqual('en.assembliesTakeoffFeature.takeoffPanel.takeoffAssembly');
+  });
+});

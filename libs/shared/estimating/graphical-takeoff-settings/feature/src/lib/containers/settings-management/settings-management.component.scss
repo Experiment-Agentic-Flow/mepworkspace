@@ -1,13 +1,5 @@
 @import 'trimbleThemes/hcui/theme';
 
-.label-weight {
-  font-weight: 700;
-}
-
-:host ::ng-deep .user-settings-container .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs {
-  background-color: $col_trimble_blue_mid;
-  color: $col_trimble_blue_mid;
-}
 .settings-header {
   background-color: $col_trimble_blue_mid;
   padding: 15px;
@@ -16,10 +8,6 @@
   display: flex;
   align-items: center;
   justify-items: center;
-}
-.settings-body {
-  background-color: $col_white;
-  padding: 25px;
 }
 
 #goBack {
@@ -34,32 +22,23 @@
   }
 }
 
-:host ::ng-deep .user-settings-container .dx-tab {
-  background-color: $col_trimble_blue_mid;
-}
-:host ::ng-deep .user-settings-container .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs .dx-tab {
-  color: $col_trimble_blue_mid;
-}
-:host ::ng-deep .user-settings-container .dx-tab.dx-tab-selected {
-  background-color: $col_white;
-}
-:host ::ng-deep .user-settings-container .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs .dx-tab .dx-tab-content {
-  color: $col_white;
-}
-:host ::ng-deep .user-settings-container .dx-tab.dx-tab-selected .dx-tab-content .label-weight {
-  color: $col_trimble_blue_mid;
+.settings-container {
+    height: 100%;
+    width: 100%;
+    background-color: $col_white;
 }
 
-#performance-settings {
-  background-color: $col_white;
-}
-
-.symbol-points-settings {
-  background-color: $col_white;
+.settings-content-container {
   display: flex;
-  padding: 25px;
+  flex-direction: row;
+  height: calc(100vh - 94px);
+  width: 100%;
+
 }
 
-.keyboard-shortcuts {
-  background-color: $col_white;
+.settings-content-panel {
+  height: 100%;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
 }

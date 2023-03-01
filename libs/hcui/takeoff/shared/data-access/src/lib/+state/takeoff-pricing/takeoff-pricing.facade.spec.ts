@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
@@ -11,7 +10,7 @@ describe('TakeoffPricingFacade', () => {
   let actions$: ReplaySubject<any>;
   const initialState: SharedTakeoffState = {
     activeTakeoff: undefined,
-    isTakeoffQuantityReadOnly: false,
+    isTakeoffMeasureTypeReadOnly: false,
     isTakeoffPanelOpen: false,
     isLoaded: false,
   };
