@@ -5,7 +5,7 @@
         "id": "ID",
         "branch": "Branch",
         "requestType": "Request Type",
-        "requested": "Requested",
+        "requestDate": "Request Date",
         "contractor": "Contractor",
         "requestedBy": "Requested By",
         "priceColumn": "Price Column",
