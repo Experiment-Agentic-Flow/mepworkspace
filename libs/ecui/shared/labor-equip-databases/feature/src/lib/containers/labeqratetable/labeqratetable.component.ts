@@ -423,6 +423,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         row.memberDto.memberBaseRates[i] = new MemberBaseRate();
         row.memberDto.memberBaseRates[i].baseRateColumnId = this.baseRateColumnRows[i].id;
         row.memberDto.memberBaseRates[i].baseRate = 0;
+        row.memberDto.memberBaseRates[i].totalRate = 0;
         row.memberDto.memberBaseRates[i].rates = [];
       }
     }
@@ -1819,46 +1820,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       if (selectedCellIsUserRateColumn.userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
         const memberItem = this.selectedMemberRow.dataItem as LabEqRateTableMemberRow;
         let memberUserRate = memberItem.memberUserRates.find(i => i.userRateColumnId === selectedCellIsUserRateColumn?.id);
-        let index = memberItem.memberDto.memberUserRates.indexOf(memberUserRate);
         if (memberUserRate) {
-          // memberItem.memberDto.memberUserRates[index].value = newValue;
           memberItem.memberDto.memberUserRates.firstOrDefault(x=>x.userRateColumnId === memberUserRate.userRateColumnId).value = newValue;
           let indexOfSelectedUserRateColumn = this.userRateColumnRows.indexOf(selectedCellIsUserRateColumn);
           let fieldname = this.fieldName("fieldName", typeof indexOfSelectedUserRateColumn === "number" ? indexOfSelectedUserRateColumn : 0);
           this.viewRecManager.fieldWasChanged(memberItem, fieldname, newValue, ChangeMethod.Unknown);
-        }
-          // memberItem.memberDto.memberUserRates.firstOrDefault(x=>x.userRateColumnId === memberUserRate.userRateColumnId).value = newValue;
-          // let indexOfSelectedUserRateColumn = this.userRateColumnRows.indexOf(selectedCellIsUserRateColumn);
-          // let fieldname = this.fieldName("fieldName", typeof indexOfSelectedUserRateColumn === "number" ? indexOfSelectedUserRateColumn : 0);
-          // this.viewRecManager.fieldWasChanged(memberItem, fieldname, newValue, ChangeMethod.Unknown);
-      } else {
-        return;
-      }
-    }
-  }
-
-  changedValueOrAmount1() {
-    const newValue = this.valueAmountLogic.floatingPointValue;
-    if (this.valueAmountLogic.hasChanges) {
-      const memberItem = this.selectedMemberRow.dataItem as LabEqRateTableMemberRow;
-      const selectedCellIsUserRateColumn = this.userRateColumnRows.find(i => i.name === this.selectedRateColumn.fieldDisplayName);
-      let memberUserRate = memberItem.memberUserRates.find(i => i.userRateColumnId === selectedCellIsUserRateColumn?.id);
-      let index = memberItem.memberDto.memberUserRates.indexOf(memberUserRate);
-      if (!this.valueAmountLogic.hasError && selectedCellIsUserRateColumn.userRateColumn.valueType == "Percent") {
-        if (memberUserRate) {
-          memberItem.memberDto.memberUserRates[index].value = newValue;
-          let indexOfSelectedUserRateColumn = this.userRateColumnRows.indexOf(selectedCellIsUserRateColumn);
-
-          let fieldname = this.fieldName("fieldName", typeof indexOfSelectedUserRateColumn === "number" ? indexOfSelectedUserRateColumn : 0);
-
-          this.viewRecManager.fieldWasChanged(memberItem, fieldname, newValue, ChangeMethod.Unknown);
-        } else {
-          const ind = this.userRateColumnRows.indexOf(selectedCellIsUserRateColumn);
-          memberItem.memberUserRates[ind] = new MemberUserRate();
-          memberItem.memberUserRates[ind].userRateColumnId = selectedCellIsUserRateColumn.id;
-          memberItem.memberUserRates[ind].value = newValue;
-          this.viewRecManager.updateRateTableMember(memberItem);
-          this.viewState.updateColumns(this.viewState.columns);
         }
       } else {
         return;

@@ -192,7 +192,67 @@ export class LabEqRateTableMemberRow {
     return undefined;
   } 
 
-  public doCalculationForRateTableMembers(memberRows: LabEqRateTableMemberRow[], index?: number) {
+  public doCalculationForRateTableMembers(memberRows: LabEqRateTableMemberRow[]) {
+    memberRows.forEach((memberRow) => {
+      if (!memberRow.isNewItem) {
+        memberRow.labEqRateTable.userRateColumns.forEach((mur) => {
+          const userRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == mur.id);
+
+          if (mur && mur.valueType == LabEqUserRateColumnType.Percent) {
+            let isApplyToIsBaseRateOrUserRate: UserRateColumn | BaseRateColumn;
+            let applyToColumnValue: number = 0;
+            if (mur.applyTo) {
+              const baseAndUser = [...memberRow.labEqRateTable.baseRateColumns, ...memberRow.labEqRateTable.userRateColumns];
+              isApplyToIsBaseRateOrUserRate = baseAndUser.find((i) => i.id == mur.applyTo);
+              const appliedUserRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == isApplyToIsBaseRateOrUserRate.id);
+              const appliedBaseRate = memberRow.memberBaseRates.find((mbr) => mbr.baseRateColumnId == isApplyToIsBaseRateOrUserRate.id);
+              if (appliedUserRate && userRate) {
+                applyToColumnValue = appliedUserRate.amount * (userRate.value / 100);
+                userRate.amount = applyToColumnValue;
+              } else if (appliedBaseRate && userRate) {
+                applyToColumnValue = appliedBaseRate.baseRate * (userRate.value / 100);
+                userRate.amount = applyToColumnValue;
+              }
+            }
+          }
+          if (mur.sumTo.length) {
+            const usedMemberBaseRates = memberRow.memberBaseRates.filter((mbr) =>
+              mur.sumTo.find((sumTo) => sumTo == mbr.baseRateColumnId)
+            );
+            if (usedMemberBaseRates) {
+              usedMemberBaseRates.forEach((memberBaseRate) => {
+                if (memberBaseRate) {
+                  memberBaseRate.totalRate = userRate.amount + memberBaseRate.baseRate;
+                }
+              });
+            }
+          }
+        });
+        //If multiple baseRate columns used in URC
+        this.doCalcForAllMemberRows(memberRow);
+      }
+    });
+  }
+
+  doCalcForAllMemberRows(memberRow: LabEqRateTableMemberRow) {
+    memberRow.memberBaseRates.forEach((memberBaseRate) => {
+      if (memberBaseRate) {
+        let memberBaseRateInSumTo = memberRow.labEqRateTable.userRateColumns.filter((i) => i.sumTo.find((sumto) => sumto == memberBaseRate.baseRateColumnId));
+        memberBaseRateInSumTo.forEach((userRateColumn) => {
+          if (userRateColumn) {
+            let value: number = 0;
+            let memberUserRates = memberRow.memberUserRates.filter((i) =>memberBaseRateInSumTo.find((userRateColumn) => userRateColumn.id == i.userRateColumnId));
+            for (let i = 0; i < memberUserRates.length; i++) {
+              value = value + memberUserRates[i].amount;
+            }
+            memberBaseRate.totalRate = value + memberBaseRate.baseRate;
+          }
+        });
+      }
+    });
+  }
+  
+  public doCalculationForRateTableMembers1(memberRows: LabEqRateTableMemberRow[]) {
     memberRows.forEach(memberRow => {
       if (!memberRow.isNewItem) {
         memberRow.labEqRateTable.userRateColumns.forEach(mur => {
@@ -275,7 +335,7 @@ export class LabEqRateTableMemberRow {
 
   public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any, isSettingsChanged?: boolean): TrackableChangeUpdate {
     return LabEqRateTableMemberRow.recalcOnFieldChange(this, fieldNameChanged, oldValue, newValue, isSettingsChanged);
-  }  
+  }
 
   // The change to the value of the field named by fieldNameChanged has already been applied to the record.
   // TODO: implement details
@@ -286,8 +346,6 @@ export class LabEqRateTableMemberRow {
     newValue: any,
     isSettingsChanged?: boolean
   ): TrackableChangeUpdate {
-    // tslint:disable-next-line: no-use-before-declare
-    let recalcGrandTotal = true;
     const trackableChangeUpdate = new TrackableChangeUpdate(memberRow.id, memberRow.id, memberRow.typeId, fieldNameChanged);
     trackableChangeUpdate.addFieldChange(fieldNameChanged, oldValue, newValue);
     try {
@@ -297,24 +355,20 @@ export class LabEqRateTableMemberRow {
         // TODO: implement details properly, this is incomplete
         const baseRate = memberRow.getBaseRate(fieldNameChanged);
         if (baseRate) {
-          let index = memberRow.memberBaseRates.indexOf(baseRate);
           baseRate.totalRate = baseRate.baseRate;
-          memberRow.doCalculationForRateTableMembers([memberRow], index);
-          if (memberRow.memberBaseRates[index].rates == undefined)
-            memberRow.memberBaseRates[index].rates = [];
+          memberRow.doCalculationForRateTableMembers([memberRow]);
+
         } else {
           const userRate = memberRow.getUserRate(fieldNameChanged);
           if (userRate) {
-            let index = memberRow.memberUserRates.indexOf(userRate);
-            memberRow.doCalculationForRateTableMembers([memberRow], index);
-            // memberRow.memberBaseRates[index].totalRate = memberRow.memberBaseRates[index].baseRate * (userRate.amount /100); 
-            if (!memberRow.memberBaseRates[index].rates)
-              memberRow.memberBaseRates[index].rates = [];
+            memberRow.doCalculationForRateTableMembers([memberRow]);
           }
         }
+        let index = memberRow.memberBaseRates.indexOf(baseRate);
+        if (memberRow.memberBaseRates[index].rates == undefined)
+        memberRow.memberBaseRates[index].rates = [];
       }
     } catch (error) {
-      console.log("recalcOnFieldChange", error);
     }
 
     return trackableChangeUpdate;
