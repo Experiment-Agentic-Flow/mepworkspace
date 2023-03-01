@@ -871,6 +871,16 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     // })
     // Clear undo/redo stack
     // TODO: Revisit for navitation between EC and its WBS edit/create
+
+    this.labEqDbsFacade.getUpdatedRateTable$
+      .pipe(
+        filter((updatedRateTable) => !!updatedRateTable),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((updatedRateTable) => {
+        this.labEqDbsFacade.loadAllRateTableMembers(updatedRateTable.id);
+      });
+
     this.undoRedoStack.clear();
   }
 
@@ -1323,14 +1333,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     if (!this.labEqRateTable.userRateColumns) 
       this.labEqRateTable.userRateColumns = [];
 
-    const br = new BaseRateColumn();
+    const baseRate = new BaseRateColumn();
     const index = this.labEqRateTable.baseRateColumns.length;
-    br.id = FieldUtils.createGuidString();
-    br.name = this.defaultColumnDisplayName("baseRate", index);
-    this.labEqRateTable.baseRateColumns.push(br);
+    baseRate.id = FieldUtils.createGuidString();
+    baseRate.name = this.defaultColumnDisplayName("baseRate", index);
+    this.labEqRateTable.baseRateColumns.push(baseRate);
 
-    const colInfoTotalsRate = this.createTotalRateColumnInfo(index, br.name);
-    const colInfoBaseRate = this.createBaseRateColumnInfo(index, br.name);
+    const colInfoTotalsRate = this.createTotalRateColumnInfo(index, baseRate.name);
+    const colInfoBaseRate = this.createBaseRateColumnInfo(index, baseRate.name);
     if (this.labEqRateTable.userRateColumns.length > 0)
       this.viewInfo.columns.splice(-this.labEqRateTable.userRateColumns.length, 0, colInfoTotalsRate, colInfoBaseRate);
     else {
@@ -1340,21 +1350,21 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.viewState.columnsChanged(true);
     this.initializePanelRows(this.labEqRateTable);
-    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+    this.labEqDbsFacade.addBaseRate(this.labEqRateTable.id, baseRate);
   }
 
   addUserRateColumn() {
-    const ur = new UserRateColumn();
-    ur.id = FieldUtils.createGuidString();
+    const userRate = new UserRateColumn();
+    userRate.id = FieldUtils.createGuidString();
     if (!this.labEqRateTable.userRateColumns) 
       this.labEqRateTable.userRateColumns = [];
 
     const index = this.labEqRateTable.userRateColumns.length;
-    ur.name = this.defaultColumnDisplayName("userRate", index);
-    ur.valueType = LabEqUserRateColumnType.Percent;
-    ur.sumTo = [];
-    ur.applyTo = '';
-    this.labEqRateTable.userRateColumns.push(ur);
+    userRate.name = this.defaultColumnDisplayName("userRate", index);
+    userRate.valueType = LabEqUserRateColumnType.Percent;
+    userRate.sumTo = [];
+    userRate.applyTo = '';
+    this.labEqRateTable.userRateColumns.push(userRate);
 
     let column = this.createUserRateColumnInfo(index);
     this.viewInfo.columns.push(column);
@@ -1362,7 +1372,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.viewState.columnsChanged(true);
     this.initializePanelRows(this.labEqRateTable);
 
-    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+    this.labEqDbsFacade.addUserRate(this.labEqRateTable.id, userRate);
   }
 
   onTradeChecked(change: TradePieceListCheckBoxChange) {
@@ -1795,12 +1805,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     baseRateColumnRow.isDeleted = true;
     this.baseRateColumnRows = this.baseRateColumnRows.filter((ur) => !ur.isDeleted);
+
+    this.labEqDbsFacade.removeBaseRate(this.labEqRateTable.id, this.labEqRateTable.baseRateColumns[index]);
+
     this.labEqRateTable.baseRateColumns.removeAtIndex(index);
     this.labEqRateTable.memberRows.forEach((memberRow) => {
       memberRow.memberBaseRates.removeAtIndex(index);
     });
-
-    //this.labEqDbsFacade.removeRateTableBaseRateColumn(this.labEqRateTable.id, index);
 
     // point the index at the first column to delete
     const columnIndex = this.numberOfTradeColumns + index * 2;
@@ -1889,12 +1900,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     let index = this.userRateColumnRows.indexOf(userRateColumnRow);
     userRateColumnRow.isDeleted = true;
     this.userRateColumnRows = this.userRateColumnRows.filter((ur) => !ur.isDeleted);
+
+    this.labEqDbsFacade.removeUserRate(this.labEqRateTable.id, this.labEqRateTable.userRateColumns[index]);
+
     this.labEqRateTable.userRateColumns.removeAtIndex(index);
     this.labEqRateTable.memberRows.forEach((memberRow) => {
       memberRow.memberUserRates.removeAtIndex(index);
     });
-
-    //this.labEqDbsFacade.removeRateTableUserRateColumn(this.labEqRateTable.id, index);
 
     const columnIndex = this.numberOfTradeColumns + this.baseRateColumnRows.length * 2 + index;
     this.viewState.viewStateColumns.removeColumn(columnIndex);
