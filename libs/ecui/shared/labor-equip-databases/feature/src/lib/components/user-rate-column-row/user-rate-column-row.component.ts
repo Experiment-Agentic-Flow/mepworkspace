@@ -128,6 +128,9 @@ export class LabEqUserRateColumnRowComponent {
     if (type.name !== this.userRateColumnRow.userRateColumn.valueType) {
       this.selectedType = type;
       this.userRateColumnRow.userRateColumn.valueType = type.id;
+      if (type.id === LabEqUserRateColumnType.Amount) {
+        this.userRateColumnRow.userRateColumn.applyTo = '';
+      }
       if (this.rowUpdated)
         this.rowUpdated.emit({ row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumn>("valueType") });
     }
