@@ -259,11 +259,13 @@ describe('LicenseService', () => {
               productSku: '',
             };
 
+            const emissions = [];
             service.checkoutLicense(license, true).subscribe((license) => {
-              expect(license.licenseType).toEqual(licenseType);
+              emissions.push(license);
             });
             const testRequest = httpTestingController.expectOne(configStub.licenseURIv4 + `/license`);
             testRequest.flush(responseLicense);
+            expect(emissions[0].licenseType).toEqual(licenseType);
           });
         }
       );
