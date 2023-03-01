@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 import * as JobManagementSelectors from './job-management.selectors';
-import { JobConfigurationModel, JobConfigDialog, NewPropertyDialog, AddNewHeaderDialog, JobTransformDialog } from '@hcworkspace/construction-content-portal/job-management/model'
+import { JobConfigDialog, NewPropertyDialog, AddNewHeaderDialog, JobTransformDialog } from '@hcworkspace/construction-content-portal/job-management/model'
 
 @Injectable()
 export class JobManagementFacade {

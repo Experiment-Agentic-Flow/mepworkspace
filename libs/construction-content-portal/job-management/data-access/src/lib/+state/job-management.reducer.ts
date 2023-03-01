@@ -1,4 +1,4 @@
-import { JobConfigDialog, JobConfigurationModel, JobTransformDialog, NewPropertyDialog, AddNewHeaderDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigDialog, JobTransformDialog, NewPropertyDialog, AddNewHeaderDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 
