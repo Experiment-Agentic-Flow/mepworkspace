@@ -69,7 +69,6 @@ describe('MappedToCellTemplateComponent', ()=> {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {},
       handleAddNewPropertyDialog: () => {}
     });
 

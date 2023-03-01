@@ -23,14 +23,15 @@
         <label>{{t('seperator')}}*</label>
         <ng-select
           class="mapped-to"
-          [items]="seperators"
+          [items]="headerSeparators"
           bindLabel="name"
+          bindValue="value"
           [multiple]="false"
           [clearable]="false"
           [searchable]="true"
           placeholder="{{t('select')}}"
           [appendTo]="'body'"
-          [(ngModel)]="col.seperator"
+          [(ngModel)]="col.separator"
           ngDefaultControl
         >
         </ng-select>

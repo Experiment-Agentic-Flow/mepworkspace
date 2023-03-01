@@ -18,7 +18,6 @@ describe('AddNewPropertyMapComponent', () => {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {},
       handleAddNewPropertyDialog: () => {},
       isAddNewPropertyDialogVisible$: of({
         selectedIndex: 0,
