@@ -1,4 +1,4 @@
-import { JobConfigDialog, JobConfigurationModel, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigDialog, JobConfigurationModel, JobTransformDialog, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 
@@ -10,6 +10,7 @@ export interface JobManagementState {
   error?: string | null; // last known error (if any)
   jobImportDialogFlag: boolean;
   jobConfigDialog: JobConfigDialog;
+  jobTransformDialog: JobTransformDialog;
   addNewMfrDialogFlag: boolean;
   addNewHeaderDialogFlag: boolean;
   addNewPropertyDialog: NewPropertyDialog;
@@ -42,6 +43,16 @@ export const initialJobManagementState: JobManagementState = {
       approvalStatus: false
     }]
   },
+  jobTransformDialog: {
+    name: null,
+    flag: false,
+    jobTransformData:[{
+      id: null,
+      derivedHeader: null,
+      derivedValue: null,
+      derivedUOM: null
+    }]
+  },
   addNewHeader: {
     id: null,
     importedFileHeader: null,
@@ -59,6 +70,7 @@ const reducer = createReducer(
   on(JobManagementActions.handleJobImportDialog, (state, action) => ({ ...state, jobImportDialogFlag: action.flag })),
   on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, addNewMfrDialogFlag: action.flag })),
   on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog })),
+  on(JobManagementActions.handleJobTransformDialog, (state, action) => ({ ...state, jobTransformDialog: action.JobTransformDialog })),
   on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialogFlag: action.flag})),
   on(JobManagementActions.addNewHeader, (state, action) => ({...state, addNewHeader: action.AddNewHeader})),
   on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({ ...state, addNewPropertyDialog: action.NewPropertyDialog })),
