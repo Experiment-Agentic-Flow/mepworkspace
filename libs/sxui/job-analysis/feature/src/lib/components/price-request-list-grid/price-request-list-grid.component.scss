@@ -107,6 +107,7 @@
     .dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
       font-family: $sans-serif !important;
+
       .dx-template-wrapper {
         mep-chip.item-chip-mainitem .colored-chip {
           color: #349c44 !important;
@@ -118,6 +119,7 @@
           color: #252a2e !important;
           background-color: rgba(33, 124, 187, 0.3) !important;
           border-color: rgba(33, 124, 187, 0.3) !important;
+          border: none;
         }
 
         mep-chip.item-chip-noprice .colored-chip {
@@ -136,6 +138,8 @@
   }
 
   .dx-datagrid .dx-datagrid-headers {
+    border-bottom: none;
+    border-top: none;
     tr:nth-child(1).dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
     }
@@ -160,9 +164,11 @@
 
     td {
       font-family: $sans-serif !important;
+
       .jobs-count {
         padding: 7px 10px;
       }
+
       .column-total-items {
         box-sizing: border-box;
         border-right: 1px solid $col_gray_11;
@@ -219,6 +225,7 @@
 
   .dx-datagrid .dx-header-filter {
     color: #464b52;
+    margin-left: 6px;
   }
 
   .dx-datagrid .dx-header-filter.dx-header-filter-empty {
@@ -227,9 +234,6 @@
 
   .distributor-price-item-wrapper {
     justify-content: space-around;
-  }
-  .dx-header-filter {
-    margin-left:6px;
   }
 }
 
@@ -252,6 +256,10 @@
 
   .dx-popup-bottom {
     padding-top: 0px !important;
+  }
+
+  .dx-treeview-select-all-item .dx-checkbox-text {
+    padding-left: 10px !important;
   }
 }
 

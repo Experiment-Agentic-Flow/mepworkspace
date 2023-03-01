@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { JobDetails } from '@hcworkspace/sxui/job-analysis/model';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
 import mockData from './../../assets/json/mockdata.json';
 
 @Component({
@@ -8,9 +10,18 @@ import mockData from './../../assets/json/mockdata.json';
   styleUrls: ['./price-request-list-grid.component.scss'],
 })
 export class PriceRequestListGridComponent implements OnInit {
+  priceRequestListDataSource: DataSource;
   priceRequestList: JobDetails[] = mockData.jobAnalysisMockData;
 
-  constructor() {}
+  constructor() {
+    this.priceRequestListDataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: this.priceRequestList,
+      }),
+      requireTotalCount: true,
+    });
+  }
 
   ngOnInit(): void {}
 
