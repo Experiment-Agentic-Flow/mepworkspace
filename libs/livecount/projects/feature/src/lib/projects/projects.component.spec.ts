@@ -1,16 +1,16 @@
 import { RouterTestingModule } from '@angular/router/testing';
-import { MockComponent, MockDirective } from 'ng-mocks';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { MockComponent } from 'ng-mocks';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { of } from 'rxjs/internal/observable/of';
-import { ProjectComponent } from './projects.component';
-import { ManageProjectComponent, ProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
+import { ProjectsComponent } from './projects.component';
+import { ManageProjectComponent, ProjectsComponent as SharedProjectsComponent} from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('ProjectsComponent', () => {
-  let component: ProjectComponent;
-  let fixture: ComponentFixture<ProjectComponent>;
+  let component: ProjectsComponent;
+  let fixture: ComponentFixture<ProjectsComponent>;
 
   beforeEach(async () => {
     const router: Router = <any>{
@@ -26,7 +26,7 @@ describe('ProjectsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      declarations: [ProjectComponent, MockComponent(ProjectsComponent), MockComponent(ManageProjectComponent)],
+      declarations: [ProjectsComponent, MockComponent(SharedProjectsComponent), MockComponent(ManageProjectComponent)],
       providers: [
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: Router, useFactory: () => router },
@@ -35,7 +35,7 @@ describe('ProjectsComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ProjectComponent);
+    fixture = TestBed.createComponent(ProjectsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -65,7 +65,7 @@ describe('ProjectsComponent', () => {
     it('should set isManageProjectPopupVisible to false and clear selected project users', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       const clearSelectedProjectUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers').and.callFake(() => {});
-      component.projectsGrid = <any>{ isManageProjectPopUpVisible: true };
+      component.projectsGrid = <SharedProjectsComponent>{ isManageProjectPopUpVisible: true };
 
       component.onCloseManageProjectPopup();
 

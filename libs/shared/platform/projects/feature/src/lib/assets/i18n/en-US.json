@@ -21,7 +21,6 @@
   "addPeopleByEmail": "Add people by email address",
   "invalidEmailValidationError": "One or more email addresses are invalid",
   "failedToInvitePeopleToProject": "Failed to invite people to project: ",
-  "estimatesWithoutProject": "Estimates Without A Project",
   "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
   "dontHavePermissionToDeleteTheProject": "You don't have the permission to delete the project",
   "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project",

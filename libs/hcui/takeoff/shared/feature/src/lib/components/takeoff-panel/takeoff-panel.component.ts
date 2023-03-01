@@ -26,11 +26,16 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'details');
   }
 
+  get priceLaborDetailsTemplate() {
+    return this.mepTemplateDirectives?.find((x) => x.templateName === 'priceLaborDetails');
+  }
+
   isOpen = false;
   takeoffPanelForm: FormGroup;
 
   constructor(formBuilder: FormBuilder, private takeoffPanelFacade: TakeoffPanelFacade) {
     this.takeoffPanelForm = formBuilder.group({});
+    this.takeoffPanelForm.addControl('workBreakdowns', new FormGroup({}));
   }
 
   ngOnInit(): void {

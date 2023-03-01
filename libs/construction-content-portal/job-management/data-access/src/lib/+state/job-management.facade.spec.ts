@@ -1,17 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import * as JobManagementActions from './job-management.actions';
 import { JobManagementFacade } from './job-management.facade';
 import { Store } from '@ngrx/store';
-
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { JobManagementState } from './job-management.reducer';
-
+import * as JobManagementActions from './job-management.actions';
 interface TestSchema {
   jobManagement: JobManagementState;
 }
 
 describe('JobManagementFacade', () => {
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [JobManagementFacade, provideMockStore({})],
@@ -23,137 +20,159 @@ describe('JobManagementFacade', () => {
   });
 
   describe('assign job import dialog', () => {
-    it('should dispatch an action to open job import dialog', () => {
-      const flag = false;
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+    it('should dispatch an action to open/close job import dialog', () => {
+      [true, false].forEach((flag) => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
 
-      const subject = TestBed.inject(JobManagementFacade);
-      subject.handleJobImportDialog(flag);
+        const subject = TestBed.inject(JobManagementFacade);
+        subject.handleJobImportDialog(flag);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-       JobManagementActions.handleJobImportDialog({
-        flag
-        })
-      );
-    });
-
-    it('should dispatch an action to close job import dialog', () => {
-      const flag = true;
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(JobManagementFacade);
-      subject.handleJobImportDialog(flag);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        JobManagementActions.handleJobImportDialog({
-          flag
-        })
-      );
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          JobManagementActions.handleJobImportDialog({
+            flag,
+          })
+        );
+      });
     });
   });
 
   describe('assign add new mfr dialog', () => {
-    it('should dispatch an action to open add new mfr dialog', () => {
-      const flag = false;
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+    it('should dispatch an action to open/close add new mfr dialog', () => {
+      [true, false].forEach((flag) => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
 
-      const subject = TestBed.inject(JobManagementFacade);
-      subject.handleAddNewMfrDialog(flag);
+        const subject = TestBed.inject(JobManagementFacade);
+        subject.handleAddNewMfrDialog(flag);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-       JobManagementActions.handleAddNewMfrDialog({
-        flag
-        })
-      );
-    });
-
-    it('should dispatch an action to close add new mfr dialog', () => {
-      const flag = true;
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(JobManagementFacade);
-      subject.handleAddNewMfrDialog(flag);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        JobManagementActions.handleAddNewMfrDialog({
-          flag
-        })
-      );
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          JobManagementActions.handleAddNewMfrDialog({
+            flag,
+          })
+        );
+      });
     });
   });
 
   describe('assign job config dialog', () => {
-    it('should dispatch an action to open job confuig dialog', () => {
-      const data = {
-        name: "Signify",
-        flag: false
-      };
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(JobManagementFacade);
-      subject.handleJobConfigDialog(data);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-       JobManagementActions.handleJobConfigDialog({
-        JobConfigDialog: data
-        })
-      );
+    const cases = [
+      {
+        name: 'Signify',
+        flag: false,
+        jobConfigData: [{
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: true
+        }]
+      },
+      {
+        name: 'Eaton',
+        flag: true,
+        jobConfigData: [{
+          id: 2,
+          importedFileHeader: "GTIN",
+          sampleValue: "345",
+          mappedTo: "GTIN Number",
+          businessRule: 'Rule 1',
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: false
+        }]
+      }
+    ]
+    cases.forEach((data) => {
+        it('should dispatch an action to open/close job config dialog and name', () => {
+          const storeMock = TestBed.inject(Store);
+          storeMock.dispatch = jasmine.createSpy('dispatch');
+    
+          const subject = TestBed.inject(JobManagementFacade);
+          subject.handleJobConfigDialog(data);
+    
+          expect(storeMock.dispatch).toHaveBeenCalledWith(
+            JobManagementActions.handleJobConfigDialog({
+              JobConfigDialog: data,
+            })
+          );
+      });
     });
+  });
 
-    it('should dispatch an action to open job confuig dialog', () => {
+  describe('assign add new header', () => {
+    it('should dispatch an action to add new header', () => {
       const data = {
-        name: "Signify",
-        flag: true
+        id: 123,
+        importedFileHeader: 'UPC',
+        sampleValue: '1223',
+        mappedTo: 'UPC',
+        businessRule: 'Rule 1',
+        notes: null,
+        mapStatus: 'User Created',
+        approvalStatus: false,
       };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(JobManagementFacade);
-      subject.handleJobConfigDialog(data);
+      subject.handleAddNewHeader(data);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-       JobManagementActions.handleJobConfigDialog({
-        JobConfigDialog: data
+        JobManagementActions.addNewHeader({
+          AddNewHeader: data,
         })
       );
     });
   });
 
   describe('assign add new header dialog', () => {
-    it('should dispatch an action to open add new header dialog', () => {
-      const flag = false;
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+    it('should dispatch an action to open/close add new header dialog', () => {
+      [true, false].forEach((flag) => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
 
-      const subject = TestBed.inject(JobManagementFacade);
-      subject.handleAddNewHeaderDialog(flag);
+        const subject = TestBed.inject(JobManagementFacade);
+        subject.handleAddNewHeaderDialog(flag);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-       JobManagementActions.handleAddNewHeaderDialog({
-        flag
-        })
-      );
-    });
-
-    it('should dispatch an action to close add new header dialog', () => {
-      const flag = true;
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(JobManagementFacade);
-      subject.handleAddNewHeaderDialog(flag);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        JobManagementActions.handleAddNewHeaderDialog({
-          flag
-        })
-      );
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          JobManagementActions.handleAddNewHeaderDialog({
+            flag,
+          })
+        );
+      });
     });
   });
 
+  describe('assign add new property dialog', () => {
+    const cases = [
+      {
+        selectedIndex: 1,
+        flag: false
+      },
+      {
+        selectedIndex: 2,
+        flag: true
+      }
+    ]
+    cases.forEach((data) => {
+        it('should dispatch an action to open/close add new property dialog and selected index', () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+
+        const subject = TestBed.inject(JobManagementFacade);
+        subject.handleAddNewPropertyDialog(data);
+
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          JobManagementActions.handleAddNewPropertyDialog({
+            NewPropertyDialog: data,
+          })
+        );
+      });
+    });
+  });
+  
 });

@@ -59,6 +59,31 @@
       margin-left: -30px;
     }
   }
+
+  .scroll-view {
+    height: 100%;
+    width: 100%;
+  }
+
+  .header-name-click {
+    color: $col_trimble_blue;
+    cursor: pointer;
+  }
+}
+
+.config-exist-dialog {
+  &-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    .no-btn {
+      height: 35px;
+    }
+    .yes-btn {
+      height: 35px;
+      margin-left: 10px;
+    }
+  }
 }
 
 :host ::ng-deep #jobs {
@@ -158,5 +183,19 @@
     align-items: center;
     letter-spacing: 0.15px;
     color: $col_black;
+  }
+}
+
+::ng-deep .dx-header-filter-menu {
+  .dx-overlay-content {
+    padding-bottom: 16px;
+  }
+
+  .dx-popup-content {
+    padding: 20px 20px 16px 20px;
+  }
+
+  .dx-popup-bottom {
+    padding-top: 0px !important;
   }
 }

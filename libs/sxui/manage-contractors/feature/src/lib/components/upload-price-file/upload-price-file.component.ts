@@ -20,7 +20,6 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
   fileName: string = '';
   intialValue: number = 0;
   maxValue: number = 100;
-  interval: any;
   newPriceName: string='';
   showNewPriceColumnPopUp: boolean= false;
   private readonly unsubscribe$ = new Subject<void>();
@@ -61,7 +60,16 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
      * As of now setInterval() is used for adding progress value, once API integration done, will remove this method
      */
 
-    this.interval = setInterval(() => this.setProgressValue(file), 1000);
+   let interval= setInterval(() =>{
+      if (this.progressValue < this.maxValue) {
+        this.progressValue = this.progressValue + 25;
+      } else {
+        this.uploadedFile.push(file);
+        this.isProgressBar = false;
+        this.progressValue = 0;
+        clearInterval(interval);
+      }
+    }, 500);
   }
 
   public onRemoveFile(): void {
@@ -69,21 +77,10 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
   }
 
   disableUploadDiv() {
-    if (this.uploadedFile.length > 0 || this.selectedPrice===undefined) {
+    if (this.uploadedFile.length > 0 || this.selectedPrice ==null) {
       return 'disable-upload';
     }
   };
-
-  setProgressValue(file: File) {
-    if (this.progressValue < this.maxValue) {
-      this.progressValue = this.progressValue + 25;
-    } else {
-      this.uploadedFile.push(file);
-      this.isProgressBar = false;
-      this.progressValue = 0;
-      clearInterval(this.interval);
-    }
-  }
 
   mousewheel(e: any) {
     e.stopPropagation();
@@ -103,5 +100,13 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
     let obj= {'id':this.priceColumnsList[this.priceColumnsList.length-1].id+1,'name': this.newPriceName}
     this.priceColumnsList = [...this.priceColumnsList,obj];
 
+  }
+
+  disabledUploadButton() {
+    if(this.uploadedFile.length && this.selectedPrice) {
+      return false;
+    } else {
+      return true;
+    }
   }
 }

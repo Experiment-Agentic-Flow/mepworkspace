@@ -1,10 +1,12 @@
-import { JobConfigDialog } from './../../../../../model/src/lib/models/job-config-dialog.model';
-import { JobManagementFacade } from './../../../../../data-access/src/lib/+state/job-management.facade';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { Component, OnInit } from '@angular/core';
-import { AssigneeListModel, JobsModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AssigneeListModel, JobsModel, NewPropertyDialog, JobConfigDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable } from 'rxjs';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
+import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
+import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
+
 @Component({
   selector: 'mep-job-management-summary-grid',
   templateUrl: './job-management-summary-grid.component.html',
@@ -19,6 +21,10 @@ export class JobManagementSummaryGridComponent implements OnInit {
   public isAddNewMfrDialogVisible$: Observable<boolean>;
   public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
   public isAddNewHeaderDialogVisible$: Observable<boolean>;
+  public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
+  public isToastVisibleFlag = false;
+  public isConfigExistsFlag = false;
+  public manufacturerName: string;
 
   constructor( private jobManagamentFacade: JobManagementFacade) {}
 
@@ -28,6 +34,7 @@ export class JobManagementSummaryGridComponent implements OnInit {
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
     this.isJobConfigDialogVisible$ = this.jobManagamentFacade.isJobConfigDialogVisible$;
     this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
+    this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -48,24 +55,69 @@ export class JobManagementSummaryGridComponent implements OnInit {
     this.jobManagamentFacade.handleAddNewMfrDialog(false);
   }
 
-  public onJobConfigDialogOpen(mfrName: string) {
+  public onDialogOpen(data) {
+    this.manufacturerName = data.name;
     const onJobConfigDialogOpen = {
-      name: mfrName,
-      flag: true
+      name: data.name,
+      flag: true,
+      jobConfigData: jobConfigMock1
+    }
+    switch(data.status) {
+      case 'Header mapping':
+        this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+        break;
+      case 'Header mapping approved':
+        this.isConfigExistsFlag = true
+        break;
+    }
+  }
+
+  public statusCheck(status: string){
+    switch(status) {
+      case 'Header mapping':
+        return true;
+      case 'Header mapping approved':
+        return true;
+    }
+  }
+
+  public onConfigExistsDialogClose() {
+    this.isConfigExistsFlag = false;
+  }
+
+  public onConfigExistsDialogOpen() {
+    const onJobConfigDialogOpen = {
+      name: this.manufacturerName,
+      flag: true,
+      jobConfigData: jobConfigMock2
     }
     this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+    this.isConfigExistsFlag = false;
   }
 
   public onJobConfigDialogClose() {
-    const onJobConfigDialogOpen = {
+    const onJobConfigDialogClose = {
       name: "",
-      flag: false
+      flag: false,
+      jobConfigData: []
     }
-    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogClose);
   }
 
   public onAddNewHeaderDialogClose() {
     this.jobManagamentFacade.handleAddNewHeaderDialog(false);
   }
-  
+
+  public onAddNewPropertyDialogClose() {
+    let newPropertyDialog = {
+      selectedIndex: null,
+      flag: false
+    }
+    this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
+  }
+
+  // Using static toaster until API's are ready
+  public isToastVisible(eve: boolean) {
+    this.isToastVisibleFlag = eve;
+  }
 }

@@ -24,3 +24,4 @@ export * from './lib/models/paginated.model';
 export * from './lib/models/order-summary.model';
 export * from './lib/models/erp-sync.model';
 export * from './lib/models/create-order-response.model';
+export * from './lib/models/project-info.model';
