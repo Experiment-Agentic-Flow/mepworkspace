@@ -17,7 +17,6 @@ describe('JobTransformationComponent', () => {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {},
       handleJobTransformDialog:() => {},
       isJobTransformDialogVisible$: of({
         name: 'Signify',

@@ -59,6 +59,7 @@ export class JobConfigurationComponent implements OnInit {
   }
 
   public onAddNewHeaderDialogOpen() {
+    debugger;
     let newHeader: AddNewHeaderDialog = {
       flag: true,
       newHeaderData: {
