@@ -170,7 +170,8 @@ namespace hcui_e2e.Steps.ContentSearch
       Assert.Equal(contentIndustry.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(index));
       Assert.Equal(contentIndustry.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
       Assert.Equal(contentIndustry.LaborHrs, _auditTrailPage.ReturnTextForLaborHrs(index));
-      Assert.Equal(contentIndustry.PriceLaborUnit, _auditTrailPage.ReturnTextForPriceLaborUnit(index));
+      Assert.Equal(contentIndustry.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(index));
+      Assert.Equal(contentIndustry.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(index));
       Assert.Equal(contentIndustry.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
       Assert.Equal(contentIndustry.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
       Assert.Equal(contentIndustry.Origin, _auditTrailPage.ReturnTextForOrigin(index));
