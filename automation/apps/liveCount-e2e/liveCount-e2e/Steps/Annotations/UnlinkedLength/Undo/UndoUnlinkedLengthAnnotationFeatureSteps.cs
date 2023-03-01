@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
 using MEP.automation.core.Helpers;
@@ -30,6 +31,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
@@ -41,6 +43,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasKeyboardShortcutsHelper canvasKeyboardShortcutsHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      CanvasSetupHelper canvasSetupHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
@@ -51,6 +54,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasKeyboardShortcutsHelper = canvasKeyboardShortcutsHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
@@ -75,9 +79,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
         xy85CanvasCoordinates.yCoord,
       };
 
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
     }
 
