@@ -22,6 +22,7 @@ test.describe('Element Selector advanced tests', () => {
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
     const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode,null,null,null,'Round');
+    page.waitForTimeout(2000)
     await pageObject.navigateToUrl(computedUrl);
   });
 
