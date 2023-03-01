@@ -395,6 +395,7 @@ export class AppComponent implements OnInit {
 
     this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => {
       this.titleBarItemNameChange(nameAndId);
+      this.setTitleBarItem(nameAndId);
     });
 
     this.titleBarService.titleBarItem$.pipe(takeUntil(this.unsubscribe)).subscribe((titleBarItem) => {

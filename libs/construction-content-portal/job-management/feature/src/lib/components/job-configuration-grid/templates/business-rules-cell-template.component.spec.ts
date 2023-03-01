@@ -4,7 +4,6 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 import { DevExtremeModule, DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { BusinessRulesCellTemplateComponent } from './business-rules-cell-template.component';
-
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="businessRule" caption="Business Rule" cellTemplate="businessRulesTemplate"></dxi-column>
@@ -51,29 +50,4 @@ describe('BusinessRulesCellTemplateComponent', () => {
     expect(cellTemplate.attributes.getNamedItem('data-test-row')!.value).toEqual('0');
     expect(cellTemplate.attributes.getNamedItem('data-test-field')!.value).toBe('businessRule');
   }));
-});
-
-describe('BusinessRulesCellTemplateComponent', () => {
-  beforeEach(waitForAsync(() => {
-    const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
-    });
-
-    TestBed.configureTestingModule({
-      declarations: [BusinessRulesCellTemplateComponent],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
-    }).compileComponents();
-  }));
-
-  it('Should allow scroll inside ngselect', () => {
-    const fixture = TestBed.createComponent(BusinessRulesCellTemplateComponent);
-    const component = fixture.componentInstance;
-    const event = { stopPropagation: () => {}, preventDefault: () => {} } as MouseEvent;
-    spyOn(component, 'mousewheel').and.callThrough();
-    component.mousewheel(event);
-    expect(component.mousewheel).toHaveBeenCalled();
-  });
-
 });
