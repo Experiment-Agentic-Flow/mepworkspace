@@ -406,6 +406,20 @@ const labEqDbReducer = createReducer(
     };
   }),
 
+  on(
+    LabEqActions.BaseRateColumnAdded,
+    LabEqActions.BaseRateColumnRemoved,
+    LabEqActions.UserRateColumnAdded,
+    LabEqActions.UserRateColumnRemoved,
+    (state: LabEqDbsState, action) => {
+      const updatedList = state.rateTablesList.filter((d) => d.id !== action.payload.id);
+      return {
+        ...state,
+        rateTablesList: [...updatedList, action.payload],
+        updatedRateTable: action.payload,
+      };
+    }
+  )
 );
 
 
