@@ -16,9 +16,16 @@ export class LibraryTakeoffEffects {
         return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId);
       }),
       concatMap((details) => {
+        let mappedSizes: string[] = [];
+        if (details.availableSizes?.length > 0) {
+          mappedSizes = details.availableSizes.map((s) => s.size);
+        } else if (!!details.size?.trim()) {
+          mappedSizes = [details.size];
+        }
+
         return [
           LibraryTakeoffAction.availableSizesLoaded({
-            sizes: details.availableSizes ? details.availableSizes.map((s) => s.size) : [details.size],
+            sizes: mappedSizes,
           }),
           SharedTakeoffActions.takeoffDetailsLoaded({
             takeoff: <ActiveTakeoff>{
