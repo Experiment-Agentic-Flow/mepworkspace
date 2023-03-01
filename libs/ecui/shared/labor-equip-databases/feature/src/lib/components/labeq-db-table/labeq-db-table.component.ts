@@ -182,10 +182,10 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     this.table.refreshMoreMenuItems();
   }
 
-  onRowDoubleClick(event: { row: LabEqItemRow, tableType: TableType }) {
+  onRowDoubleClick(event: { row: LabEqItemRow }) {
     this.selectedTable.emit(this.table);
     this.table.selectedRow = event.row;
-    if (( event.row.nameLogic.hasValue || event.tableType === TableType.rateTables) && event.row.lastModified) {
+    if (( event.row.nameLogic.hasValue || event.row.tableType === TableType.rateTables) && event.row.lastModified) {
       this.labeqService.createRateTableSelected(false);
       this.editLabEqItemRow(event.row);
     }
