@@ -25,6 +25,3 @@ export * from './lib/models/order-summary.model';
 export * from './lib/models/erp-sync.model';
 export * from './lib/models/create-order-response.model';
 export * from './lib/models/project-info.model';
-export * from './lib/constants/states-us';
-export * from './lib/constants/provinces-ca';
-export * from './lib/constants/countries';

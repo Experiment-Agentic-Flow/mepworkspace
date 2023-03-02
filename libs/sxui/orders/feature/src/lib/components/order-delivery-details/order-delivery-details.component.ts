@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit } from "@angular/core";
 import { FormBuilder, FormGroup } from "@angular/forms";
-import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/sxui/orders/model";
+import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
 
 @Component({
   selector: 'mep-sxui-order-delivery-details',
@@ -61,11 +61,7 @@ export class OrderDeliveryDetailsComponent implements OnInit {
     this.countries = Countries.map(x => x.name);
 
     this.countryControl.valueChanges.subscribe(val => {
-      if(val === this.countries[0]) {
-        this.states = ProvincesOfCA.map(x => x.name);
-      } else {
-        this.states = StatesOfUS.map(x => x.name);
-      }
+      this.states = val === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
     });
   }
 
@@ -87,10 +83,6 @@ export class OrderDeliveryDetailsComponent implements OnInit {
   updateTextOfTooltip(event: any) {
     const selectedItem = event.selectedItem;
 
-    if(selectedItem) {
-      this.tooltipText = event.selectedItem;
-    } else {
-      this.tooltipText = "";
-    }
+    this.tooltipText = selectedItem ? selectedItem : "";
   }
 }
