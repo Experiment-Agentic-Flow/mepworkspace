@@ -26,10 +26,6 @@ export class PriceRequestListGridComponent implements OnInit {
   ngOnInit(): void {}
 
   getTranslation = (count: number) => {
-    if (count > 1) {
-      return 'jobs';
-    } else {
-      return 'job';
-    }
+    return count > 1 ? 'jobs' : 'job';
   };
 }
