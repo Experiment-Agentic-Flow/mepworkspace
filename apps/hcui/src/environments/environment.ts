@@ -87,7 +87,7 @@ export const environment: IEnvironment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -269,6 +269,9 @@ export const environment: IEnvironment = {
   },
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
+  },
+  get myTrimbleURI() {
+    return 'https://sit.my.trimblecloud.com';
   },
   get nodesolverURI() {
     return 'https://stg-nodesolverws.mepdevelopment.com';

@@ -56,6 +56,7 @@ namespace MEP.automation.core
 
           options.AddArguments(
             "--headless",
+             "--lang=en-US",// to set the region to US for ci-cd
             "--no-sandbox",
             "--whitelisted-ips",
             "--disable-extensions",
@@ -77,7 +78,15 @@ namespace MEP.automation.core
         }
         else
         {
-          webDriver = new ChromeDriver();
+
+          ChromeOptions co = new ChromeOptions();
+
+          co.AddArguments(
+
+            "--lang=en-US" // to set the region to US region for dev/stg run
+ );
+          webDriver = new ChromeDriver(co);
+         
           webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
         }
         webDriver.Navigate().GoToUrl(env.BaseUrl + "/?automation=true");
