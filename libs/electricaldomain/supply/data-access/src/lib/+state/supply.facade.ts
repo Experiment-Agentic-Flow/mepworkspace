@@ -15,7 +15,9 @@ export class SupplyFacade {
   allSupply$ = this.store.pipe(select(SupplySelectors.getAllSupply));
   selectedSupply$ = this.store.pipe(select(SupplySelectors.getSelected));
 
-  constructor(private readonly store: Store) {}
+  constructor(private readonly store: Store) {
+    this.init();
+  }
 
   /**
    * Use the initialization action to perform one
