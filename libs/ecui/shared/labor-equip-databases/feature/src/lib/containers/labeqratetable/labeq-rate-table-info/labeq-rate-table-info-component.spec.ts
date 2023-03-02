@@ -1,0 +1,116 @@
+import { HttpClientModule } from '@angular/common/http';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { LabEqRateTableDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { TitleBarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Store, StoreModule } from '@ngrx/store';
+import { LabEqRateTable } from '../labeqratetable-viewrec-manager';
+import { LabEqRateTableInfoComponent } from './labeq-rate-table-info-component';
+
+describe(LabEqRateTableInfoComponent.name, () => {
+    let component: LabEqRateTableInfoComponent;
+    let fixture: ComponentFixture<LabEqRateTableInfoComponent>;
+
+    beforeEach(async () => {
+
+        await TestBed.configureTestingModule({
+            declarations: [
+                LabEqRateTableInfoComponent,
+            ],
+            imports: [
+                UtilsCommonModule,
+                UiCommonModule,
+                FormsModule,
+                HttpClientModule,
+                TranslocoTestingModule,
+                TranslocoLocaleModule.forRoot(),
+                StoreModule.forRoot({})
+            ],
+            providers: [
+                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+                { provide: Store },
+            ],
+        })
+            .compileComponents();
+    });
+
+    beforeEach(() => {
+        fixture = TestBed.createComponent(LabEqRateTableInfoComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        let allLabEqRateTableDtos: LabEqRateTableDto[] = [];
+
+        //All LabEqRateTable
+        let labEqRateTableDto = new LabEqRateTableDto();
+        labEqRateTableDto.id = "1";
+        labEqRateTableDto.name = "Test 1";
+        allLabEqRateTableDtos.push(labEqRateTableDto);
+
+        labEqRateTableDto = new LabEqRateTableDto();
+        labEqRateTableDto.id = "2";
+        labEqRateTableDto.name = "Test 2";
+        allLabEqRateTableDtos.push(labEqRateTableDto);
+
+        component.id = "rate-table";
+        component.allLabEqRateTableDtos = allLabEqRateTableDtos;
+        component.labEqRateTable = new LabEqRateTable(allLabEqRateTableDtos[0], "", LabEqType.Labor);
+        fixture.detectChanges();
+    });
+
+    it("should create", () => {
+        expect(component).toBeTruthy();
+    });
+
+    it("should changeRateTableName", () => {
+        component.rateTableNameLogic.value = "  new name";
+        component.changeRateTableName();
+        expect(component.labEqRateTable.name).toBe("new name");
+        component.allLabEqRateTableDtos = [new LabEqRateTableDto(), new LabEqRateTableDto()];
+        component.allLabEqRateTableDtos[0].name = "new name";
+        component.allLabEqRateTableDtos[0].id = component.labEqRateTable.id;
+        component.allLabEqRateTableDtos[1].name = "1st";
+        component.allLabEqRateTableDtos[1].id = "12345";
+
+        component.rateTableNameLogic.value = "1st";
+        component.changeRateTableName();
+        component.beginEditRateTableName();
+        expect(component.rateTableNameLogic.errorCode).toEqual("nameAlreadyExists2");
+
+        component.rateTableNameLogic.value = "name 1";
+        component.rateTableNameLogic.errorCode = "nameAlreadyExists2";
+        component.changeRateTableName();
+        expect(component.labEqRateTable.name).toBe("name 1");
+        expect(component.rateTableNameLogic.errorCode).toEqual("");
+
+    });
+
+    it("should validate empty name", () => {
+        component.rateTableNameLogic.value = "";
+        component.changeRateTableName();
+        expect(component.rateTableNameLogic.errorCode).toEqual("fieldIsRequired");
+    });
+
+    it("should update last modified on changing name", () => {
+        component.rateTableNameLogic.value = "  new name";
+        let titleBarService = TestBed.inject(TitleBarService);
+        let spy = spyOn(titleBarService, "updateTitleBarItemName");
+        component.changeRateTableName();
+
+        expect(component.labEqRateTable.name).toBe("new name");
+        expect(component.labEqRateTable.labEqRateTableDto.lastModified).toEqual(new Date());
+        expect(spy).toHaveBeenCalled();
+    });
+
+    it("should update rate table on multiplier change",()=>{
+        let spy = spyOn(component.updateEmitter, "emit");
+        component.multiplierLogic.setInitialValue("10");
+        component.onRateTableMultiplierChange();
+
+        expect(component.labEqRateTable.multiplier).toEqual(10);
+        expect(spy).toHaveBeenCalled();
+    });
+});

@@ -223,12 +223,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   promptSaveSubject = new EventEmitter<boolean>();
   private deactivating = false;
 
-  rateTableNameLogic = new TextInputLogic();
-  multiplierLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-  currencyLogic = new TextInputLogic();
-  notesMaxLength = LabEqRateTableDto.constraints.notes.maxLength;
-  currencyList = [{id:"1", name: "USD"}];
-  public currencySearchProvider = new NameSearchProvider<any>();
   valueAmountLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
   readonly maxLengthRateTableName = LabEqRateTableDto.constraints.name.maxLength;
   readonly rateTableNameInputId = "rate-table-name-id";
@@ -876,10 +870,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     // Clear undo/redo stack
     // TODO: Revisit for navitation between EC and its WBS edit/create
     this.undoRedoStack.clear();
-    this.currencySearchProvider.setItems(this.currencyList);
-    this.currencySearchProvider.suggestions = this.currencyList;
-    this.currencyLogic.value = this.currencyList[0].name;
-    this.labEqRateTable.currency = this.currencyLogic.value;
   }
 
   acquireAllData(labEqRateTableId: string) {
@@ -951,7 +941,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.titleBarService.setAllTitleBarItems(this.allLabEqRateTableDtos);
     this.titleBarService.setTitleBarItem(this.labEqRateTable);      
 
-    this.rateTableNameLogic.setInitialValue(this.labEqRateTable.name);
 
     this.tradeCheckboxes = this.allLabEqTradeDtos.map(trade => new TradePieceListCheckBox(trade));
 
@@ -1930,46 +1919,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
   }
 
-  changeRateTableName() {
-    const existsErrorCode = "nameAlreadyExists2";
-    const newName = this.rateTableNameLogic.value.trim();
-
-    const duplicateName = this.allLabEqRateTableDtos.any((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
-    if(newName.length <= 0){
-      this.rateTableNameLogic.errorCode = "fieldIsRequired";
-    }
-    else if (duplicateName) {
-      this.rateTableNameLogic.errorCode = existsErrorCode;
-    } else if (this.rateTableNameLogic.errorCode == existsErrorCode) {
-      this.rateTableNameLogic.errorCode = "";
-    }
-
-    if (this.rateTableNameLogic.hasValue && !this.rateTableNameLogic.errorCode) {
-      this.labEqRateTable.name = newName;
-      this.titleBarService.updateTitleBarItemName(this.labEqRateTable.labEqRateTableDto.id, this.labEqRateTable.labEqRateTableDto.name);
-      this.labEqRateTable.labEqRateTableDto.lastModified = new Date();
-      this.updateRateTableModel();      
-    }
-  }
-
   updateRateTableModel(){
     this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
   }
 
-  onRateTableMultiplierChange(){
-    const multiplier = +this.multiplierLogic.value.trim();
-    if (this.multiplierLogic.hasValue && !this.multiplierLogic.errorCode) {
-      this.labEqRateTable.multiplier = multiplier;
-      this.updateRateTableModel(); 
-    }
-  }
-
-  beginEditRateTableName() {
-    this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
-  }
-
-  onCurrencySelected(){}
-  onCurrencyEntered(){}  
 }
 
 // this is a view  model for rows in the labeq tables

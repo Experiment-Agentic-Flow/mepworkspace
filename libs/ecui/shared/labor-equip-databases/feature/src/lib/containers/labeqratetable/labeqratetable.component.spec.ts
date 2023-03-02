@@ -382,45 +382,6 @@ describe(LabEqRateTableComponent.name, () => {
     component.updatePanelToolbarTexts();
   });
 
-  it("should changeRateTableName", () => {
-    component.rateTableNameLogic.value = "  new name";
-    component.changeRateTableName();
-    expect(component.labEqRateTable.name).toBe("new name");
-    component.allLabEqRateTableDtos = [new LabEqRateTableDto(), new LabEqRateTableDto()];
-    component.allLabEqRateTableDtos[0].name = "new name";
-    component.allLabEqRateTableDtos[0].id = component.labEqRateTable.id;
-    component.allLabEqRateTableDtos[1].name = "1st";
-    component.allLabEqRateTableDtos[1].id = "12345";
-
-    component.rateTableNameLogic.value = "1st";
-    component.changeRateTableName();
-    component.beginEditRateTableName();
-    expect(component.rateTableNameLogic.errorCode).toEqual("nameAlreadyExists2");
-
-    component.rateTableNameLogic.value = "name 1";
-    component.rateTableNameLogic.errorCode = "nameAlreadyExists2";
-    component.changeRateTableName();
-    expect(component.labEqRateTable.name).toBe("name 1");
-    expect(component.rateTableNameLogic.errorCode).toEqual("");
-
-  });
-
-  it("should validate empty name",()=>{
-    component.rateTableNameLogic.value = "";
-    component.changeRateTableName();
-    expect(component.rateTableNameLogic.errorCode).toEqual("fieldIsRequired");
-  });
-
-  it("should update last modified on changing name",()=>{
-    component.rateTableNameLogic.value = "  new name";
-    let titleBarService = TestBed.inject(TitleBarService);
-    let spy = spyOn(titleBarService, "updateTitleBarItemName");
-    component.changeRateTableName();
-    
-    expect(component.labEqRateTable.name).toBe("new name");
-    expect(component.labEqRateTable.labEqRateTableDto.lastModified).toEqual(new Date());
-    expect(spy).toHaveBeenCalled();
-  })
 
   it("should onTradeChecked", () => {
     const check = new TradePieceListCheckBoxChange("2", true);
