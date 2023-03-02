@@ -15,6 +15,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _byActualSizeButton = By.Id("canvasToolZoomActualSize");
     private By _byFitToWindowButton = By.Id("canvasToolFitToWindow");
+    private By _byDisabledLeftHandNavigationToolBar = By.CssSelector("[class=\"side-bar toolbar-disabled vertical-center\"]");
 
     #endregion
 
@@ -22,6 +23,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickActualSizeButton() => ActionsHelper.Click(_byActualSizeButton);
     public void ClickFitToWindowButton() => ActionsHelper.Click(_byFitToWindowButton);
+    public void WaitUntilInvisibilityOfDisabledLeftHandToolBar() => WaitHelper.WaitUntilElementIsInvisible(_byDisabledLeftHandNavigationToolBar);
 
     #endregion
   }

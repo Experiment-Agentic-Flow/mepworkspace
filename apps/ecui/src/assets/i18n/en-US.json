@@ -1196,7 +1196,8 @@
     "labEqRateTable": {
       "totalRate": "Totals - [[baseRateColumnName]]",
       "baseRate": "Base Rate [[index]]",
-      "userRate": "Custom Rate [[index]]"
+      "userRate": "Custom Rate [[index]]",
+      "fieldName": "memberUserRates[[[index]]].value"
     },
     "displayCategory": {
       "wbsHeader": "Work Breakdown Structures"
@@ -1351,7 +1352,7 @@
       "materialUnitCostAdjusted": "Unit Cost - Adjusted",
       "materialTotalAdjusted": "Total - Adjusted",
 
-      "equipmentCode": "Equipment",
+      "equipmentCode": "Fleet",
       "equipmentLabEqDatabaseName": "Database",
       "equipmentLabEqRateTableName": "Rate Table",
       "equipmentLabEqRateTableColumnName": "Rate Table Column",

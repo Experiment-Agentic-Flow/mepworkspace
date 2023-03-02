@@ -51,7 +51,6 @@ namespace MEP.automation.settings.Helper
 
     public void CreateNewStyleWithParameters()
     {
-     
       _settingsStylePage.ClickSettingsStyleTab();
 
       var styleCreationDialog = _settingsStylePage.IsStyleCreationDialogVisible();
@@ -61,6 +60,8 @@ namespace MEP.automation.settings.Helper
       }
       DeleteCustomStyleIfOneExists();
       _settingsStylePage.ClickCreateNewStyleButton();
+      // small sleep to let dialog render
+      _waitHelper.PowerNap("medium");
       _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
       _settingsStylePage.ClickPointStyleDropdown();
       _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);

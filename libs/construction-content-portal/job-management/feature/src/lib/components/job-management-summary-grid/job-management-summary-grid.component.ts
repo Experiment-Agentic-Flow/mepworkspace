@@ -1,6 +1,6 @@
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { Component, OnInit } from '@angular/core';
-import { AssigneeListModel, JobsModel, NewPropertyDialog, JobConfigDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AssigneeListModel, JobsModel, NewPropertyDialog, JobConfigDialog, AddNewHeaderDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable } from 'rxjs';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
@@ -20,7 +20,7 @@ export class JobManagementSummaryGridComponent implements OnInit {
   public isJobImportDialogVisible$: Observable<boolean>;
   public isAddNewMfrDialogVisible$: Observable<boolean>;
   public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
-  public isAddNewHeaderDialogVisible$: Observable<boolean>;
+  public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
   public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
   public isToastVisibleFlag = false;
   public isConfigExistsFlag = false;
@@ -105,7 +105,20 @@ export class JobManagementSummaryGridComponent implements OnInit {
   }
 
   public onAddNewHeaderDialogClose() {
-    this.jobManagamentFacade.handleAddNewHeaderDialog(false);
+    let newHeader: AddNewHeaderDialog = {
+      flag: false,
+      newHeaderData: {
+        id: null,
+        importedFileHeader: null,
+        sampleValue: null,
+        mappedTo: null,
+        businessRule: null,
+        notes: null,
+        mapStatus: null,
+        approvalStatus: false
+    }
+  };
+    this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
   }
 
   public onAddNewPropertyDialogClose() {

@@ -106,7 +106,7 @@ export class AppPage {
   }
 
   async getCloseButton() {
-    return await this.waitForLocator('#container-selector-buttons #second-button');
+    return await this.waitForLocator('#container-selector-buttons #secondary-button');
   }
 
   async getDetailsList() {
