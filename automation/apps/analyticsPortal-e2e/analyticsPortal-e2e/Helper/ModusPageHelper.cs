@@ -1,7 +1,14 @@
 using analyticsPortal_e2e.Pages;
+using iText.Kernel.Pdf;
+using iText.Kernel.Pdf.Canvas.Parser;
+using iText.Kernel.Pdf.Canvas.Parser.Listener;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using Xunit;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
@@ -19,6 +26,7 @@ namespace analyticsPortal_e2e.Helper
     private readonly HelpPage _helpPage;
     private readonly TidPage _tidPage;
     private ITestOutputHelper _output;
+    private readonly DataHelper _dataHelper;
 
     public ModusPageHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
@@ -33,6 +41,7 @@ namespace analyticsPortal_e2e.Helper
       _helpPage = new HelpPage(_webDriverManager);
       _tidPage = new TidPage(_webDriverManager);
       _output = output;
+      _dataHelper = new DataHelper(output);
     }
 
     public List<string> GetAllContactInfoLinks()
@@ -55,6 +64,59 @@ namespace analyticsPortal_e2e.Helper
         result = true;
       }
       return result;
+    }
+
+    public bool CheckIfPdfOpenedNewBrowserTab(string pdfTitle)
+    {
+      bool result1 = false;
+      bool result2 = false;
+      int numPages;
+      var browserTabs = _webDriverManager.WebDriver.WindowHandles;
+      _webDriverManager.WebDriver.SwitchTo().Window(browserTabs[1]);
+
+      //check that correct PDF file opened
+      List<string> pdfData = _dataHelper.GetHelpPDFdata(pdfTitle);        // read in expected results from test data (JSON file)
+      string pdfUrl = _webDriverManager.WebDriver.Url;
+      string pdftext = ExtractTextFromPDF(@pdfUrl);
+      numPages = ExtractNumPagesFromPDF(@pdfUrl);
+
+      if (!string.IsNullOrEmpty(pdftext))
+      {
+        result1 = pdftext.Contains(pdfData[0]);                           // check expected text on this PDF
+        result2 = (Int32.Parse(pdfData[1]) == numPages) ? true: false;    // check expected number of pages in this PDF
+      }
+
+      //close browser tab(PDF), switch back to original tab
+      _waitHelper.PowerNap("large");
+      _webDriverManager.WebDriver.Close();
+      _webDriverManager.WebDriver.SwitchTo().Window(browserTabs[0]);
+
+      return (result1 && result2); 
+    }
+
+    public static string ExtractTextFromPDF(string pdfFile)            // Create a reader for the PDF document
+    {
+      StringBuilder result = new StringBuilder();
+      PdfReader reader = new PdfReader(pdfFile);
+      PdfDocument pdfDoc = new PdfDocument(reader);
+      int numberOfPages = pdfDoc.GetNumberOfPages();
+
+      for (int page = 1; page <= numberOfPages; page++)
+      {
+        SimpleTextExtractionStrategy strategy = new SimpleTextExtractionStrategy();
+        string pageText = PdfTextExtractor.GetTextFromPage(pdfDoc.GetPage(page), strategy);
+        result.Append(pageText);
+      }
+      return result.ToString();
+    }
+
+    public static int ExtractNumPagesFromPDF(string pdfFile)       
+    {
+      PdfReader reader = new PdfReader(pdfFile);
+      PdfDocument pdfDoc = new PdfDocument(reader);
+      int numberOfPages = pdfDoc.GetNumberOfPages();
+
+      return numberOfPages;
     }
 
   }

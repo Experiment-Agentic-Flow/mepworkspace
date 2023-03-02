@@ -22,8 +22,8 @@ namespace analyticsPortal_e2e.Pages
     private By _byCATopHeader = By.Id("ca-header");
     private By _byCALogoTopHeader = By.CssSelector("#logoLink > a");
     private By _byCALogoId = By.Id("logoLink");
-    private By _byMenuButton = By.CssSelector("#menuButton > a");
-    private By _byMenuBtnDiv = By.CssSelector("#menuButton");
+    private By _byMenuButton = By.CssSelector("#header-button-menu > a");
+    private By _byMenuBtnDiv = By.CssSelector("#header-button-menu");
     private By _byHomeButton = By.CssSelector("#mainSidebar a[href='/home'] > span > i");
     private By _byHomeButtonText = By.CssSelector("#mainSidebar a[href='/home']");
     private By _byReportsButton = By.CssSelector("li > a[href = '/reports'] > span > i");  
@@ -33,6 +33,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byAlertsButton = By.CssSelector("li > a[href = '/alerts'] > span");
     private By _byAlertsButtonText = By.CssSelector("li > a[href = '/alerts'] > span > em");
     private By _byHelpButton = By.CssSelector("li > a[href = '/help'] > span");
+    private By _byHelpButtonId = By.Id("nav-link-help");
     private By _byHelpButtonText = By.CssSelector("li > a[href = '/help'] > span > em");
     private By _byProfileButton = By.CssSelector("#profileButton > a");
     private By _byProfileEmailAddress = By.CssSelector("div.modal-body > div > div.body-text:nth-child(1)");
@@ -76,7 +77,14 @@ namespace analyticsPortal_e2e.Pages
       wait.Until(ExpectedConditions.ElementToBeClickable(_byMenuButton));
     }
 
-    public void clickTileMyProfile() => ActionsHelper.Click(_byProfileButton);
+    public void NavigationButtonsClickableWait(string locator)
+    {
+      By _byElement = By.Id(locator);
+      var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(60));
+      wait.Until(ExpectedConditions.ElementToBeClickable(_byElement));
+    }
+
+    public void ClickTileMyProfile() => ActionsHelper.Click(_byProfileButton);
     private void pressEscapeKeyShowMyProfile() => ActionsHelper.SendKeys(_byProfileButton, Keys.Escape);
 
   }

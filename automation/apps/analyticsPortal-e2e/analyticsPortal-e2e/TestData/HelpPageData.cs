@@ -10,6 +10,9 @@ namespace analyticsPortal_e2e.TestData
     public List<string> Contractor { get; set; }
     public List<string> Internaluser { get; set; }
     public List<string> ContactInformation { get; set; }
+    public List<string> ManufacturerUserGuidePDF { get; set; }
+    public List<string> AnalyticsScoreOverviewPDF { get; set; }
+    public List<string> ContractorOverviewPDF { get; set; }
 
   }
 
@@ -18,6 +21,7 @@ namespace analyticsPortal_e2e.TestData
     public HelpPageData HelpPageTitles { get; set; }
     public HelpPageData HelpPageText { get; set; }
     public HelpPageData HelpPageModals { get; set; }
+    public HelpPageData HelpPagePDFs { get; set; }
 
   }
 }

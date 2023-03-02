@@ -103,5 +103,29 @@ namespace analyticsPortal_e2e.Helper
       }
       return result3;
     }
+
+    public List<string> GetHelpPDFdata(string pdfTitle)
+    {
+      List<string> result;
+      HelpDataRoot pdfData = ReadHelpData();
+
+      switch (pdfTitle)
+      {
+        case "ManufacturerUserGuidePDF":
+          result = pdfData.HelpPagePDFs.ManufacturerUserGuidePDF;
+          break;
+        case "ContractorOverviewPDF":
+          result = pdfData.HelpPagePDFs.ContractorOverviewPDF;
+          break;
+        case "AnalyticsScoreOverviewPDF":
+          result = pdfData.HelpPagePDFs.AnalyticsScoreOverviewPDF;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid");
+          result = new List<string>();
+          break;
+      }
+      return result;
+    }
   }
 }

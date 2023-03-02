@@ -80,6 +80,7 @@ namespace analyticsPortal_e2e.Helper
           _uICommonPage.ClickAlertsButton();
           _waitHelper.WaitUntilUrlContains("alerts");
           _alertsPage.WaitForGettingAlertsModalToClose();
+          _alertsPage.AlertsPageClickableWait();
           break;
         case "AlertsMFGbasic":
           _uICommonPage.ClickAlertsButton();
@@ -89,9 +90,11 @@ namespace analyticsPortal_e2e.Helper
         case "HelpMFG":
         case "HelpCTR":
         case "HelpINT":
+          _uICommonPage.NavigationButtonsClickableWait("nav-link-help");
+          _waitHelper.PowerNap("small");
           _uICommonPage.ClickHelpButton();
           _waitHelper.WaitUntilUrlContains("help");
-          _helpPage.WaitForContactInformationCardToDisplay();
+          _helpPage.ContactInfoCardClickableWait();
           break;
         default:
           _output.WriteLine("Invalid page");

@@ -43,8 +43,8 @@ namespace analyticsPortal_e2e.Pages
     // Methods to access Elements
     public void WaitForLoadingDataModalToBeVisible() => ActionsHelper.IsElementTextPresent(loadingDataLogo, "Loading data...");
     public bool WaitForLoadingDataModalToOpen() => ActionsHelper.IsElementVisible(_byLoadingDataModal, 9000);
-    public bool WaitForLoadingDataModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingDataModal);
-    public bool WaitForReportsPageTitleToDisplay() => ActionsHelper.IsElementDisplayed(_byReportPageTitle, 5000);
+    public void WaitForLoadingDataModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingDataModal);
+    public void WaitForReportsPageTitleToDisplay() => ActionsHelper.IsElementDisplayed(_byReportPageTitle, 5000);
     public void WaitForReportsTitleToDisplay() => WaitHelper.WaitUntilElementIsVisible(_byReportsTitleElement, 9000);
 
     public bool IsTrimbleComponentsReportsTabDisplayed()        // Internal user

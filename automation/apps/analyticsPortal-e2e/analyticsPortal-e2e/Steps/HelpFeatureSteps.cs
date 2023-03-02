@@ -33,6 +33,7 @@ namespace analyticsPortal_e2e.Steps
     private string modalOpened;
     List<string> modalText;
     private WaitHelper _waitHelper;
+    private bool pdfValidated;
 
     public HelpFeatureSteps(WebDriverManager webDriverManager, ScenarioContext scenarioContext, ITestOutputHelper output)
     {
@@ -51,6 +52,7 @@ namespace analyticsPortal_e2e.Steps
       modalText = new List<string>();
       testRole = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _waitHelper = new WaitHelper(_webDriverManager);
+      pdfValidated = false;
     }
 
     [Given(@"User opens the Help page")]
@@ -150,5 +152,40 @@ namespace analyticsPortal_e2e.Steps
     {
       throw new PendingStepException();
     }
+
+    [When(@"Click button: Manufacturer - Open User Guide PDF")]
+    public void WhenClickButtonManufacturer_OpenUserGuidePDF()
+    {
+      _helpPage.ClickManufUserGuideButton();
+      _waitHelper.PowerNap("medium");
+      pdfValidated = _modusPageHelper.CheckIfPdfOpenedNewBrowserTab("ManufacturerUserGuidePDF");
+      _output.WriteLine("  ---- Switch browser tabs, assert the Manuf User Guide PDF was validated");
+    }
+
+    [When(@"Click button: Contractor - Open Overview PDF")]
+    public void WhenClickButtonContractor_OpenOverviewPDF()
+    {
+      _helpPage.ClickContractorOverviewButton();
+      _waitHelper.PowerNap("medium");
+      pdfValidated = _modusPageHelper.CheckIfPdfOpenedNewBrowserTab("ContractorOverviewPDF");
+      _output.WriteLine("  ---- Switch browser tabs, assert the Contractor Overview PDF was validated");
+    }
+
+    [When(@"Click button: Analytics Score Overview - Open PDF")]
+    public void WhenClickButtonAnalyticsScoreOverview_OpenPDF()
+    {
+      _helpPage.ClickAnalyticsScoreOverviewButton();
+      _waitHelper.PowerNap("medium"); 
+      pdfValidated = _modusPageHelper.CheckIfPdfOpenedNewBrowserTab("AnalyticsScoreOverviewPDF");
+      _output.WriteLine("  ---- Switch browser tabs, assert the Contractor Overview PDF was validated");
+    }
+
+    [Then(@"Verify the expected PDF file opens")]
+    public void ThenVerifyTheExpectedPDFFileOpens()
+    {
+      _output.WriteLine("  ---- assert the expected PDF has been validated");
+      Assert.True(pdfValidated);
+    }
+
   }
 }
