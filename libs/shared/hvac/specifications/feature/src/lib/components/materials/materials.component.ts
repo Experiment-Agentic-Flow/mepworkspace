@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
+import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
 import { createToolbarItem, defaultCustomHtmlToolbarItem, defaultEditToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -12,13 +13,16 @@ import { take, takeUntil } from 'rxjs/operators';
 export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('selectMaterial', {static: true}) selectMaterial: TemplateRef<any>;
   private readonly unsubscribe$ = new Subject();
-  dataSource: any;
+  // update this to include non-metal materials as necessary
+  dataSource: Metal[];
   toolbarItems = [];
+  isSpinnerVisible = false;
 
   constructor(private readonly hvacSpecificationsFacade: HvacSpecificationsFacade) {
   }
 
   ngOnInit(): void {
+    this.isSpinnerVisible = true;
     this.hvacSpecificationsFacade.selectedShopId$.pipe(take(1)).subscribe(shopId => {
       this.hvacSpecificationsFacade.loadMetals(shopId);
     });
@@ -26,13 +30,16 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     this.hvacSpecificationsFacade.metals$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((metals) => {
-        this.dataSource = metals;
+        if(metals) {
+          this.isSpinnerVisible = false;
+          this.dataSource = metals;
+        }
     });
 
     this.setToolbarItems();
   }
 
-  setToolbarItems() {
+setToolbarItems() {
     this.toolbarItems = [
       createToolbarItem({
         ...defaultEditToolbarItem,
@@ -50,7 +57,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     ] as MEPToolbarItem[];
   }
 
-  ngOnDestroy(): void { //TODO needed?
+  ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
 }
