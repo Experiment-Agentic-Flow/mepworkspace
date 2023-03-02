@@ -27,6 +27,8 @@ const reducer = createReducer(
   initialSupplyState,
   on(SupplyActions.initSupply, (state) => ({ ...state, loaded: false, error: null })),
   on(SupplyActions.loadSupplySuccess, (state, { supply }) => supplyAdapter.setAll(supply, { ...state, loaded: true })),
+  on(SupplyActions.loadSupplyFailure, (state, { error }) => ({ ...state, error })),
+  on(SupplyActions.addSupplySuccess, (state, { supply }) => supplyAdapter.addOne(supply, { ...state, selectedId: supply.id })),
   on(SupplyActions.loadSupplyFailure, (state, { error }) => ({ ...state, error }))
 );
 
