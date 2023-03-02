@@ -103,6 +103,7 @@ namespace hcui_e2e.Helpers.Content
     {
       CommonStepsForTakeoffContent(quantity, takeoffAssembly);
       _contentSearchPage.ClickCommitButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickColumnPicker();
