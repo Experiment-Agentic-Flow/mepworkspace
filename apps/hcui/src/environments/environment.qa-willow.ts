@@ -11,8 +11,5 @@ export const environment: IEnvironment = {
     redirectUrl: "https://qawillow-hcui.trimbleplatform.ninja/login",
     consumerKey: "6d514d57-87e1-4562-b0b2-2c97c412610f",
     logoutUrl: "https://stage.id.trimblecloud.com/oauth/logout",
-    trialproductSKUs: [
-      <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
-    ],
   }
 }
