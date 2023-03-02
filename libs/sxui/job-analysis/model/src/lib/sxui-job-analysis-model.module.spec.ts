@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { SxuiJobAnalysisModelModule } from './sxui-job-analysis-model.module';
 
 describe('SxuiJobAnalysisModelModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [SxuiJobAnalysisModelModule],
     }).compileComponents();
