@@ -5,6 +5,7 @@ import {
   KeyboardShortcuts,
   PerformanceSettings,
   PolarSettings,
+  SettingsSection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { combineLatest, Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
@@ -18,7 +19,6 @@ import { StateService } from '../../application-services/state.service';
 export class SettingsManagementComponent implements OnInit, OnDestroy {
   showuserSettings: boolean;
   alive = true;
-  tabs = [];
   canvasSettings$: Observable<CanvasSettings>;
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
@@ -27,11 +27,11 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   enablePerformanceFeature$: Observable<boolean>;
   enableKeyboardShortcutsFeature$: Observable<boolean>;
   keyboardShortcuts: KeyboardShortcuts;
-
+  settingsToolbarSections: SettingsSection[] = [];
+  selectedSettingLink: string;
   userSettings$: Observable<any>;
 
   popupVisible: boolean;
-  selectedTabIndex = 0;
 
   constructor(private stateService: StateService, private location: Location) {
     this.userSettings$ = this.stateService.userSettings$;
@@ -41,6 +41,9 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    let companySettingsSection: SettingsSection = { name: 'canvasSettings.companySettings', links: [] };
+    let userSettingsSection: SettingsSection = { name: 'canvasSettings.userSettings', links: [] };
+
     this.canvasSettings$ = this.userSettings$.pipe(
       takeWhile(() => this.alive),
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
@@ -66,67 +69,52 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe(([enableAddersElevationFeature, enablePolarModeSettingsfeature, enableShowOnDrawingFeature]) => {
         if (enableAddersElevationFeature || enablePolarModeSettingsfeature || enableShowOnDrawingFeature) {
-          this.tabs.push({
-            name: 'canvasSettings.userSettings',
-            disabled: false,
-            template: 'canvasSettings',
-          });
+          userSettingsSection.links.push({ template: 'canvasSettings', name: "takeoff" });
         }
       });
 
-    this.tabs.push({
-      name: 'scales',
-      disabled: false,
-      template: 'scalesList',
-    });
+    companySettingsSection.links.push({ template: 'scalesList', name: "scales" });
 
-    this.tabs.push({
-      name: 'canvasSettings.stylesSettings',
-      disabled: false,
-      template: 'stylesList',
-    });
+    companySettingsSection.links.push({ template: 'stylesList', name: "canvasSettings.stylesSettings" });
 
     this.enableSymbolPointsFeature$.pipe(takeWhile(() => this.alive)).subscribe((enableSymbolPointsFeature) => {
       if (enableSymbolPointsFeature) {
-        this.tabs.push({
-          name: 'canvasSettings.symbolPointsSettings',
-          disabled: false,
-          template: 'symbolPoints',
-        });
+        userSettingsSection.links.push({ template: 'symbolPoints', name: "canvasSettings.symbolPointsSettings" });
       }
     });
 
     this.enableKeyboardShortcutsFeature$.pipe(takeWhile(() => this.alive)).subscribe((keyboardShortcutsFeature) => {
       if (keyboardShortcutsFeature) {
-        this.tabs.push({
-          name: 'keyboardShortcutsSettings.keyboardShortcuts',
-          disabled: false,
-          template: 'keyboardShortcuts',
-        });
+        userSettingsSection.links.push({ template: 'keyboardShortcuts', name: "keyboardShortcutsSettings.keyboardShortcuts" });
       }
     });
 
     this.enablePerformanceFeature$.pipe(takeWhile(() => this.alive)).subscribe((enablePerformanceFeature) => {
       if (enablePerformanceFeature) {
-        this.tabs.push({
-          name: 'performanceSettings.performance',
-          disabled: false,
-          template: 'performance',
-        });
+        userSettingsSection.links.push({ template: 'performance', name: "performanceSettings.performance" });
       }
     });
 
-    this.setTabIndex();
+    this.settingsToolbarSections.push(userSettingsSection);
+    this.settingsToolbarSections.push(companySettingsSection);
+
+    this.setSelectedSettingLink();
   }
 
   goBack() {
     this.location.back();
   }
 
-  setTabIndex() {
-    if (history.state.tabName && this.tabs.length > 0) {
-      const tabIndex = this.tabs.findIndex((x) => x.template === history.state.tabName);
-      this.selectedTabIndex = tabIndex > -1 ? tabIndex : 0;
+  setSelectedSettingLink() {
+    let foundLink;
+    if (history.state && this.settingsToolbarSections.length > 0) {
+      this.settingsToolbarSections.forEach((x) => {
+        const link = x.links.find((link) => link.template === history.state.tabName);
+        if (!!link) {
+          foundLink = link.name;
+        }
+      });
+      this.selectedSettingLink = !!foundLink ? foundLink : "takeoff";
     }
   }
 
@@ -144,6 +132,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
   onSaveKeyboardShortcuts({ keyboardShortcuts }) {
     this.stateService.updateUserSettings('keyboardShortcuts', keyboardShortcuts);
+  }
+
+  onSelectSetting(event: any) {
+    this.selectedSettingLink = event;
   }
 
   ngOnDestroy(): void {

@@ -166,11 +166,11 @@ export class AppPage {
   }
 
   async getConnectButton() {
-    return await this.waitForLocator('.ok_button');
+    return await this.waitForLocator('#primary-button');
   }
 
   async getCancelButton() {
-    return await this.waitForLocator('.cancel_button');
+    return await this.waitForLocator('#secondary-button');
   }
 
   async getConnectButtonText() {

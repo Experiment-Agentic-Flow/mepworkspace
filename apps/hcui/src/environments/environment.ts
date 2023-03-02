@@ -88,7 +88,7 @@ export const environment: IEnvironment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -113,7 +113,7 @@ export const environment: IEnvironment = {
   },
   get annotationsStylesURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
-    // return "http://localhost:36713/annotationsstyles";
+    //return "http://localhost:36713/annotationsstyles";
   },
   get applicationSettingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/applicationsettings';
@@ -270,6 +270,9 @@ export const environment: IEnvironment = {
   },
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
+  },
+  get myTrimbleURI() {
+    return 'https://sit.my.trimblecloud.com';
   },
   get nodesolverURI() {
     return 'https://stg-nodesolverws.mepdevelopment.com';

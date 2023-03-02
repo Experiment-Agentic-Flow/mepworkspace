@@ -1,0 +1,50 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.mep-tree-container {
+  height: 100%;
+  background-color: #F3F3F7;
+}
+
+:host ::ng-deep .mep-tree-container .tree-toolbar>dx-toolbar {
+  background-color: #F3F3F7;
+  border-bottom: 1px solid $col_neutral_gray_3;
+}
+
+::ng-deep .mep-tree-container .dx-item  {
+
+  padding-left: 12px;
+
+  & .dx-item-content {
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 0.0025em;
+    color: $col_gray_13;
+  }
+}
+
+:host ::ng-deep .mep-tree-container .dx-treeview-node-container {
+  width: 100%;
+
+  & .dx-treeview-node {
+    padding-left: 0px;
+
+    & .dx-item.dx-treeview-item.dx-state-hover {
+      background-color: $col_neutral_gray_0;
+    }
+
+    &.dx-state-focused .dx-item.dx-treeview-item{
+      background-color: $col_blue_pale;
+    }
+  }
+}
+
+:host ::ng-deep .dx-treeview .dx-treeview-item .dx-item-content.dx-treeview-item-content {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-right: 8px;
+  padding-top: 2px;
+  & span {
+    vertical-align: bottom;
+  }
+}

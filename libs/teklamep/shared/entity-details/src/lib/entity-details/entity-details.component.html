@@ -16,7 +16,7 @@
       <span>{{ t(tab.name) }}</span>
     </div>
 
-    <div *dxTemplate="let tab of 'item'">
+    <div *dxTemplate="let tab of 'item'; let i=index" id="tab-item {{i}}">
       <div class="prod-container">
         <div class="border-b-1 no-margin">
           <div *ngIf="!entity" class="no-selection-container">
@@ -60,9 +60,9 @@
         <dx-scroll-view *ngIf="entity" class="properties-scroll" showScrollbar="always">
           <div class="row no-margin properties-div">
             <div class="col-12 no-padding" *transloco="let t">
-              <div *ngFor="let propertyGroup of properties" class="grouped-properties">
-                <ng-container *ngFor="let property of propertyGroup">
-                  <div class="property-row-container">
+              <div  *ngFor="let propertyGroup of properties; let i=index" id="properties-group{{ i }}" class="grouped-properties">
+                <ng-container id="property-container"*ngFor="let property of propertyGroup; let ind=index">
+                  <div id="property-row{{ ind }}" class="property-row-container">
                     <div class="col-6 property-label-padding label-text">
                       {{ t(property.labelName) }}
                     </div>

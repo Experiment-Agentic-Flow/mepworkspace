@@ -24,10 +24,20 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
     //return 'http://localhost:12485/annotations';
   },
-  annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
+  get annotationsStylesURI() {
+    return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
+   //return 'http://localhost:49791/annotationsstyles';
+  },
 
-  licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
-  licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
+  get licenseURIv3() {
+    return 'https://dev-services.trimbleplatform.ninja/licenses/v3';
+    // return "http://localhost:5000/licenses/v3";
+  },
+  get licenseURIv4() {
+    return 'https://dev-services.trimbleplatform.ninja/licenses/v4';
+    // return "http://localhost:5000/licenses/v4";
+  },
+
   get estimateDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
     // return 'http://localhost:50013/estimatedata/estimate';
@@ -80,6 +90,9 @@ export const environment: IEnvironment = {
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
     <Feature>{ coreFeature: 'FEA-MEP-ANYW-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
+  get myTrimbleURI() {
+    return 'https://sit.my.trimblecloud.com';
+  },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';
   },
