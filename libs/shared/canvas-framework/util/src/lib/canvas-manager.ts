@@ -1750,8 +1750,8 @@ export class CanvasManager {
 
     const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     if (image) {
-      position.x = image.width / 2 - image.left;
-      position.y = image.height / 2 - image.top;
+      position.x = (image.width / 2 - image.left) * image.scaleX;
+      position.y = (image.height / 2 - image.top) * image.scaleY;
     }
 
     ActiveCanvas.setPosition(position);
@@ -1965,12 +1965,12 @@ export class CanvasManager {
     let overlayDrawingPath = drawingOverlay.revisedDrawingPath;
     let overlayMatrix = drawingOverlay.revisedDrawingMatrix;
 
-    if (drawingOverlay.revisedDrawingId === activeDrawingId){
+    if (drawingOverlay.revisedDrawingId === activeDrawingId) {
       const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
       //Reset the matrix first, this stops the matrix from being multiplied onto any existing matrix if it had already been applied to that image
       ActiveCanvas.resetTransform(image);
-      ActiveCanvas.applyTransform(image,drawingOverlay.revisedDrawingMatrix);
+      ActiveCanvas.applyTransform(image, drawingOverlay.revisedDrawingMatrix);
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
       overlayMatrix = drawingOverlay.initialDrawingMatrix;
     }
@@ -1988,7 +1988,7 @@ export class CanvasManager {
       drawingOverlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR
     );
 
-    this.applyOverlayImage(overlayMatrix,drawingOverlay.revisedDrawingColor);
+    this.applyOverlayImage(overlayMatrix, drawingOverlay.revisedDrawingColor);
   }
 
   private applyOverlayImage(drawingOverlayMatrix: TransformMatrix, drawingOverlayRevisedColor: string) {
@@ -2007,7 +2007,7 @@ export class CanvasManager {
     ActiveCanvas.resetTransform(image);
 
     //Reset image as if just loaded
-    ActiveCanvas.applyBackgroundImageOptions(activeDrawing.transformMatrix,activeDrawing.rotation);
+    ActiveCanvas.applyBackgroundImageOptions(activeDrawing.transformMatrix, activeDrawing.rotation);
     ActiveCanvas.removeImageColorFilters(image);
     ActiveCanvas.requestRenderAll();
   }
@@ -2285,8 +2285,8 @@ export class CanvasManager {
     const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     if (image) {
-      result.left = image.width / 2 - image.left;
-      result.top = image.height / 2 - image.top;
+      result.left = (image.width / 2 - image.left) * image.scaleX;
+      result.top = (image.height / 2 - image.top) * image.scaleY;
     }
 
     return result;
