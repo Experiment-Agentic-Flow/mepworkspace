@@ -16,6 +16,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Twine				  gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com daniel_weng@trimble.com sivakumar_seenivasan@trimble.com sabarish_dhandapani@trimble.com vasistan_shakkaravarthi@trimble.com
 @@@Atom                   sergiu_solomon@trimble.com scott_maness@trimble.com christopher_s_johnson@trimble.com rich_olson@trimble.com
 @@@Clams                  gabriel_dianu@trimble.com florin_minecuta@trimble.com ana_pantelemon@trimble.com mike_riley@trimble.com paul_walton@trimble.com kim_leach@trimble.com
+@@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup
 
@@ -28,6 +29,8 @@ apps/ctui/                           @@Beethoven
 apps/ctui-e2e/                       @@EstimationQAGroup
 apps/ecui/                           @@Twine
 apps/ecui-e2e/                       @@Twine
+apps/electricaldomain/               @@Rocket
+apps/electricaldomain-e2e/           @@Rocket
 apps/elementselector/		         @@TeklaMEP
 apps/elementselector-e2e/	         @@TeklaMEP
 apps/hangers/			  	         @@Pulsar
@@ -56,6 +59,8 @@ libs/data-models/                                                   @@Estimation
 libs/ecui/                                                          @@Twine
 
 libs/construction-content-portal/                                   @@Clams
+
+libs/electricaldomain/                                              @@Rocket
 
 libs/hcui/	                                                        @@EstimationGroup
 libs/hcui/automatic-fittings                                        @@Quantum

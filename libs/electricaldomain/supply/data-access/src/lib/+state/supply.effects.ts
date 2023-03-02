@@ -23,6 +23,36 @@ export class SupplyEffects {
       })
     )
   );
+  addSupply$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SupplyActions.addSupply),
+      fetch({
+        run: (action) => {
+          // Your custom service 'load' logic goes here. For now just return a success action...
+          return SupplyActions.addSupplySuccess({ supply: action.supply });
+        },
+        onError: (action, error) => {
+          console.error('Error', error);
+          return SupplyActions.addSupplyFailure({ error });
+        },
+      })
+    )
+  );
+  selectSupply$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SupplyActions.selectSupply),
+      fetch({
+        run: (action) => {
+          // Your custom service 'load' logic goes here. For now just return a success action...
+          return SupplyActions.selectSupplySuccess({ supplyId: action.supplyId });
+        },
+        onError: (action, error) => {
+          console.error('Error', error);
+          return SupplyActions.selectSupplyFailure({ error });
+        },
+      })
+    )
+  );
 
   constructor(private readonly actions$: Actions) {}
 }
