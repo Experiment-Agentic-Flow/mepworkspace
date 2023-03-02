@@ -11,7 +11,7 @@ import { takeUntil } from 'rxjs/operators';
 
 export class JobTransformationComponent implements OnInit {
 
-  readonly translationBaseSelector = 'jobManagement.jobTransformation';
+  readonly translationBaseSelector = 'jobManagement';
   public jobTransformData: JobTransformationModel[];
   public importedHeadersCount: any;
   private unsubscribe = new Subject<void>();

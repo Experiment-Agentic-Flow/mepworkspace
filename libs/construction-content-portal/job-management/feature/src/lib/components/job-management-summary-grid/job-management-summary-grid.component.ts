@@ -1,6 +1,6 @@
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { Component, OnInit } from '@angular/core';
-import { AssigneeListModel, JobsModel, NewPropertyDialog, JobConfigDialog, JobTransformDialog, AddNewHeaderDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AssigneeListModel, JobsModel, NewPropertyDialog, JobConfigDialog, JobTransformDialog, AddNewHeaderDialog , JobManagementStatus } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable } from 'rxjs';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
@@ -14,7 +14,7 @@ import jobTransformMockData from './../../assets/json/jobTransformationMock1.jso
   styleUrls: ['./job-management-summary-grid.component.scss'],
 })
 export class JobManagementSummaryGridComponent implements OnInit {
-  readonly translationBaseSelector = 'jobManagement.jobManagementSummary';
+  readonly translationBaseSelector = 'jobManagement';
   public prioritiesList = ['High', 'Low', 'Medium'];
   public assigneeList: AssigneeListModel[];
   public jobs: JobsModel[];
@@ -62,7 +62,7 @@ export class JobManagementSummaryGridComponent implements OnInit {
     this.manufacturerName = data.name;
     let onJobOpen;
     switch(data.status) {
-      case 'Header mapping':
+      case JobManagementStatus.HeaderMapping:
         onJobOpen = {
           name: data.name,
           flag: true,
@@ -70,10 +70,10 @@ export class JobManagementSummaryGridComponent implements OnInit {
         }
         this.jobManagamentFacade.handleJobConfigDialog(onJobOpen);
         break;
-      case 'Header mapping approved':
+      case JobManagementStatus.HeaderMappingApproved:
         this.isConfigExistsFlag = true
         break;
-      case 'Derived Header in progress':
+      case JobManagementStatus.DerivedHeaderInProgress:
         onJobOpen = {
           name: this.manufacturerName,
           flag: true,
@@ -86,11 +86,11 @@ export class JobManagementSummaryGridComponent implements OnInit {
 
   public statusCheck(status: string){
     switch(status) {
-      case 'Header mapping':
+      case JobManagementStatus.HeaderMapping:
         return true;
-      case 'Header mapping approved':
+      case JobManagementStatus.HeaderMappingApproved:
         return true;
-      case 'Derived Header in progress':
+      case JobManagementStatus.DerivedHeaderInProgress:
         return true;
     }
   }

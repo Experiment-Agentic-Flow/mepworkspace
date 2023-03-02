@@ -12,7 +12,7 @@ import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json'
 
 export class JobConfigurationComponent implements OnInit {
 
-  readonly translationBaseSelector = 'jobManagement.jobConfiguration';
+  readonly translationBaseSelector = 'jobManagement';
   public importedFileHeaders: JobConfigurationModel[];
   public primaryKey: string;
   public userInputCount: number = 0;

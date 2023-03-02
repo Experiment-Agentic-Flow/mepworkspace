@@ -10,3 +10,4 @@ export * from './lib/models/new-property-dialog.model';
 export * from './lib/models/add-new-header-dialog.model';
 export * from './lib/models/job-transform-dialog.model';
 export * from './lib/models/job-transform-model';
+export * from './lib/models/job-management-status.model';
