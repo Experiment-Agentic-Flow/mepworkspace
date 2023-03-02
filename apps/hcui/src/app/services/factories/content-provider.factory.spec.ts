@@ -232,7 +232,7 @@ describe('ContentProviderFactory ', () => {
 
     [
       { estimateIndustry: DiscriminatorIndustry.Electrical },
-      { estimateIndustry: DiscriminatorIndustry.Mechanical }
+      { estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((testCase) => {
       it('should return Workbench assemblies content provider if customer have access to Workbench and is UK region', () => {
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
@@ -261,12 +261,12 @@ describe('ContentProviderFactory ', () => {
         subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
         expect(assembliesProviders).toEqual([assemblyLibraryContentProvider]);
-      })
+      });
     });
 
     [
       { estimateIndustry: DiscriminatorIndustry.Electrical },
-      { estimateIndustry: DiscriminatorIndustry.Mechanical }
+      { estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((testCase) => {
       it('should return no assemblies content provider if customer does not have access to Workbench and is UK region', () => {
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
@@ -295,7 +295,7 @@ describe('ContentProviderFactory ', () => {
         subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
         expect(assembliesProviders).toEqual([]);
-      })
+      });
     });
   });
 
@@ -333,14 +333,13 @@ describe('ContentProviderFactory ', () => {
     });
   });
 
-   describe('libraryTakeoffProviders', () => {
-    it('should return both search providers if the Takeoff Refactor feature is enabled', () => {
+  describe('libraryTakeoffProviders', () => {
+    it('should return Building Data and Item Library providers if the Takeoff Refactor feature is enabled for non-Swiss customers', () => {
       const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
-      buildingDataContentProvider.providerKey = Catalog.BuildingData;
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
-      itemLibraryContentProvider.providerKey = Catalog.ItemLibrary;
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDevRefactorTakeoff$ = of(true);
+      licenseFacade.isCHLicenseFlag$ = of(false);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -350,13 +349,37 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([buildingDataContentProvider, itemLibraryContentProvider]);
     });
 
-    it('should return no search providers if the Takeoff Refactor feature is NOT enabled', () => {
-      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
-      buildingDataContentProvider.providerKey = Catalog.BuildingData;
-      const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
-      itemLibraryContentProvider.providerKey = Catalog.ItemLibrary;
+    it('should return no search providers if the Takeoff Refactor feature is NOT enabled for non-Swiss customers', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDevRefactorTakeoff$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([]);
+    });
+
+    it('should return Luckins IGH provider if the Takeoff Refactor feature is enabled for Swiss customers', () => {
+      const luckinsIghProvider = TestBed.inject(LuckinsIghContentProvider);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevRefactorTakeoff$ = of(true);
+      licenseFacade.isCHLicenseFlag$ = of(true);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([luckinsIghProvider]);
+    });
+
+    it('should return no search providers if the Takeoff Refactor feature is NOT enabled for Swiss customers', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevRefactorTakeoff$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
