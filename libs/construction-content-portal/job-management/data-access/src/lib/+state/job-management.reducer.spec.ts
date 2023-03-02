@@ -46,6 +46,29 @@ describe('JobManagement Reducer', () => {
     });
   });
 
+  describe('open job transform dialog', () => {
+    it('should open job transform dialog', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        jobTransformData: [{
+          id: 1,
+          derivedHeaderName: "Attribute Name 1",
+          derivedHeaderValue: "ANSI Code,Amperage Rating",
+          derivedValueName: "Attribute Value 1",
+          derivedSampleValue:"HID LightingSignify Electronics1.15/0.4",
+          derivedUomName: "Attribute UOM 1",
+          derivedUomValue:"AMP,A ,W"
+        }]
+      };
+      const action = JobManagementActions.handleJobTransformDialog({ JobTransformDialog: data });
+
+      const result = jobManagementReducer({ jobConfigDialog: { name: '', flag: true } } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
   describe('add new header', () => {
     it('should handle add new header', () => {
       const data = {

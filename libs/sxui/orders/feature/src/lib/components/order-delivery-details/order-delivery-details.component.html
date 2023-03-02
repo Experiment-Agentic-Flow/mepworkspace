@@ -7,8 +7,14 @@
             [elementAttr]="{id: isShippingForm ? 'dropDownShippingCountry' : 'dropDownBillingCountry'}"
             [inputAttr]="{id: isShippingForm ? 'inputShippingCountry' : 'inputBillingCountry'}"
             [placeholder]="t('countryPlaceholder')"
+            [dataSource] = "countries"
+            [searchEnabled]="true"
             formControlName="country"
             ngDefaultControl>
+
+            <div *dxTemplate="let data of 'item'">
+              <div class="country-item" [attr.data-test-assign-project-select-item]="data">{{data}}</div>
+            </div>
           </dx-select-box>
       </div>
 
@@ -56,8 +62,16 @@
                   [elementAttr]="{id: isShippingForm ? 'dropDownShippingState' : 'dropDownBillingState'}"
                   [inputAttr]="{id: isShippingForm ? 'inputShippingState' : 'inputBillingState'}"
                   [placeholder]="t('statePlaceholder')"
+                  [dataSource] = "states"
+                  [title] = "tooltipText"
+                  [searchEnabled]="true"
+                  (onSelectionChanged)="updateTextOfTooltip($event)"
                   formControlName="state"
                   ngDefaultControl>
+
+                  <div *dxTemplate="let data of 'item'">
+                    <div class="state-item" title="{{data}}" [attr.data-test-assign-project-select-item]="data">{{data}}</div>
+                  </div>
                 </dx-select-box>
             </div>
           </div>

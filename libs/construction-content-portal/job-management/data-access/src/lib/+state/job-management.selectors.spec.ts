@@ -70,6 +70,44 @@ describe('JobManagement Selectors', () => {
     });
   });
 
+  describe('isJobTransformDialogVisible', () => {
+    it('should return popup visibleflag', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        jobTransformData: [{
+            id: 1,
+            derivedHeaderName: "Attribute Name 1",
+            derivedHeaderValue: "ANSI Code,Amperage Rating",
+            derivedValueName: "Attribute Value 1",
+            derivedSampleValue:"HID LightingSignify Electronics1.15/0.4",
+            derivedUomName: "Attribute UOM 1",
+            derivedUomValue:"AMP,A ,W"
+        }]
+      }
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          jobTransformDialog: {
+            name: 'Signify',
+            flag: true,
+            jobTransformData: [{
+                id: 1,
+                derivedHeaderName: "Attribute Name 1",
+                derivedHeaderValue: "ANSI Code,Amperage Rating",
+                derivedValueName: "Attribute Value 1",
+                derivedSampleValue:"HID LightingSignify Electronics1.15/0.4",
+                derivedUomName: "Attribute UOM 1",
+                derivedUomValue:"AMP,A ,W"
+            }]
+          }
+        },
+      };
+      const result = JobManagementSelectors.isJobTransformDialogVisible(state);
+      expect(result).toEqual(data);
+    });
+  });
+
   describe('isAddNewHeaderDialogVisible', () => {
     it('should return new header', () => {
       const data = {
