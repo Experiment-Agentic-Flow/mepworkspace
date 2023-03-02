@@ -4,23 +4,37 @@
   mepSpinnerSize="medium"
   mepSpinnerPosition="centre"
 >
-  <mep-grid id="stylesListGrid" [gridOptions]="gridOptions"></mep-grid>
-</div>
-<div *transloco="let t; read: 'stylesFeature'">
-  <dx-popup
-    *ngIf="isPopupVisible$ | async"
-    [width]="450"
-    [height]="630"
-    [showTitle]="true"
-    title="{{ styleTitle }}"
-    [dragEnabled]="false"
-    [closeOnOutsideClick]="false"
-    [showCloseButton]="true"
-    (onHiding)="onCreateStyleCanceled()"
-    [visible]="isPopupVisible$ | async"
-    [mepSpinner]="isStyleSaving$ | async"
-    mepSpinnerSize="large"
-  >
-    <mep-new-style [style]="style" [isDuplicateStyle]="isDuplicateStyle"></mep-new-style>
-  </dx-popup>
+  <div *ngIf="isIndustrySelectionEnabled$ | async; else stylesList" class="styles-container">
+    <div class="style-tabs">
+      <modus-tabs [tabs]="tabs"></modus-tabs>
+      <div class="style-content">
+        <div class="company-style-container">
+          <mep-grid id="companyStylesGrid" [gridOptions]="gridOptions"></mep-grid>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ng-template #stylesList>
+    <mep-grid id="stylesGrid" [gridOptions]="gridOptions"></mep-grid>
+  </ng-template>
+
+  <div *transloco="let t; read: 'stylesFeature'">
+    <dx-popup
+      *ngIf="isPopupVisible$ | async"
+      [width]="450"
+      [height]="'auto'"
+      [showTitle]="true"
+      title="{{ styleTitle }}"
+      [dragEnabled]="false"
+      [closeOnOutsideClick]="false"
+      [showCloseButton]="true"
+      (onHiding)="onCreateStyleCanceled()"
+      [visible]="isPopupVisible$ | async"
+      [mepSpinner]="isStyleSaving$ | async"
+      mepSpinnerSize="large"
+      [wrapperAttr]="{ class: 'style-dialog' }"
+    >
+      <mep-new-style [style]="style" [isDuplicateStyle]="isDuplicateStyle"></mep-new-style>
+    </dx-popup>
+  </div>
 </div>

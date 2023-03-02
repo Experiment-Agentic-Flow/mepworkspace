@@ -95,6 +95,34 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     //   }
     // });
 
+    this.systemWbsesFacade.getUpdated$
+    .pipe(
+      filter((updatedWbsType) => !!updatedWbsType),
+      takeUntil(this.unsubscribe)
+    )
+    .subscribe((updatedWbsType) => {
+      let wbsTypeCode: string;
+      this.estimate.wbsHierarchies.forEach((wbsHierarchy) => {
+        if (wbsHierarchy.id === updatedWbsType.id) { // Wbs type header name update
+          wbsHierarchy.name = updatedWbsType.name;
+          wbsTypeCode = updatedWbsType.code;
+        } else if (
+          updatedWbsType.parentWorkBreakDownTypeId &&
+          updatedWbsType.rootWorkBreakDownTypeId === wbsHierarchy.id // Wbs hierarchy's Wbs type name update
+        ) {
+          wbsHierarchy.wbsTypes.forEach((wbsType) => {
+            if (wbsType.id === updatedWbsType.id) {
+              wbsType.name = updatedWbsType.name;
+              wbsTypeCode = wbsHierarchy.code;
+            }
+          });
+        }
+      });
+
+      // Emit wbsTypeCode to wbsTypeId because viewInfo id matches the wbsTypeCode
+      this.wbsTypeNotifier.itemsUpdated.emit({ wbsTypeId: wbsTypeCode, changeType: ChangeType.Update });
+    });
+
     this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
 	      this.wbsHierarchyWasDeleted(this.estimate, this.wbsHierarchyToDelete, this.estimateDataAccess);

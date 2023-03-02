@@ -17,17 +17,19 @@ describe('AddNewHeaderComponent', () => {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {},
-      addNewHeader$: of({
-        id: 123,
-        importedFileHeader: 'UPC',
-        sampleValue: '1223',
-        mappedTo: 'UPC',
-        businessRule: 'Rule 1',
-        notes: null,
-        mapStatus: 'User Created',
-        approvalStatus: false,
-      }),
+      isAddNewHeaderDialogVisible$: of({
+        flag: true,
+        newHeaderData: {
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "Data",
+          mappedTo: "UPC Number",
+          businessRule: null,
+          notes: null,
+          mapStatus: null,
+          approvalStatus: false
+      }
+      })
     });
 
     TestBed.configureTestingModule({
@@ -51,27 +53,63 @@ describe('AddNewHeaderComponent', () => {
     expect(component.onAddNewHeaderDialogClose).toHaveBeenCalled();
   });
 
-  it('should add new header', () => {
-    let data = [
-      {
-        id: 1,
-        name: {
-          id: 123,
-          importedFileHeader: 'UPC',
-          sampleValue: '123',
-          mappedTo: 'UPC Number',
-          businessRule: null,
-          notes: null,
-          mapStatus: 'User Created',
-          approvalStatus: false,
+  describe('add new header', () => {
+    const cases = [
+      [
+        {
+          id: 1,
+          name: {
+            id: 123,
+            importedFileHeader: 'UPC',
+            sampleValue: '123',
+            mappedTo: 'UPC Number',
+            businessRule: null,
+            notes: null,
+            mapStatus: 'User Created',
+            approvalStatus: false,
+          },
+          separator: 'Comma(,)',
         },
-        separator: 'Comma(,)',
-      },
+        {
+          id: 1,
+          name: {
+            id: 123,
+            importedFileHeader: 'UPC',
+            sampleValue: '123',
+            mappedTo: 'UPC Number',
+            businessRule: null,
+            notes: null,
+            mapStatus: 'User Created',
+            approvalStatus: false,
+          },
+          separator: 'Comma(,)',
+        },
+      ],
+      [
+        {
+          id: 1,
+          name: {
+            id: 123,
+            importedFileHeader: 'UPC',
+            sampleValue: '123',
+            mappedTo: 'UPC Number',
+            businessRule: null,
+            notes: null,
+            mapStatus: 'User Created',
+            approvalStatus: false,
+          },
+          separator: 'Comma(,)',
+        },
+      ]
     ];
-    component.columns = data;
-    spyOn(component, 'addNewHeader').and.callThrough();
-    component.addNewHeader();
-    expect(component.addNewHeader).toHaveBeenCalled();
+    cases.forEach(data=>{
+      it('should add new header', () => {
+        component.columns = data;
+        spyOn(component, 'addNewHeader').and.callThrough();
+        component.addNewHeader();
+        expect(component.addNewHeader).toHaveBeenCalled();
+      })
+    })
   });
 
   it('should add New Column', () => {

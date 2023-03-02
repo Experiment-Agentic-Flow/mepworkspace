@@ -7,6 +7,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { JobConfigurationGridComponent } from './job-configuration-grid.component';
+import { of } from 'rxjs';
 
 describe('JobConfigurationGridComponent', () => {
   let component: JobConfigurationGridComponent;
@@ -18,7 +19,20 @@ describe('JobConfigurationGridComponent', () => {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {}
+      isJobConfigDialogVisible$: of({
+        name: "Signify",
+        flag: true,
+        jobConfigData: [{
+          id: 1,
+          importedFileHeader: 'UPC',
+          sampleValue: '1223',
+          mappedTo: 'UPC',
+          businessRule: 'Rule 1',
+          notes: null,
+          mapStatus: 'User Created',
+          approvalStatus: false,
+        }]
+      }),
     });
 
     TestBed.configureTestingModule({

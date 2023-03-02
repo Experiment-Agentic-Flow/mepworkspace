@@ -29,9 +29,9 @@ namespace MEP.automation.settings.Pages
     private By _byPointStyleComboBox = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-list-item-content\"]");
     private By _byPointStyleDropdown = By.CssSelector("[aria-label=\"Select\"]");
     private By _byPointTextField = By.CssSelector("[formcontrolname='pointText']");
-    private By _bySettingsStyleTab = By.CssSelector(".dx-tabs-wrapper > div:nth-of-type(3) .label-weight");
+    private By _bySettingsStyleTab = By.CssSelector("[class=\"navigation-link\"]");
     private By _byStyleNameField = By.CssSelector("[formcontrolname='name']");
-    private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
+    private By _byStrokeWidthField = By.CssSelector("[placeholder='Enter Stroke Width']");
     private By _byStylesListSearchField = By.CssSelector("[aria-label='Search in the data grid']");
     private By _byStylesListRow = By.CssSelector("[data-test-field=\"name\"]");
     private By _byTransparencySlider = By.CssSelector(".custom-style-container [formcontrolname='transparency']");
@@ -51,9 +51,6 @@ namespace MEP.automation.settings.Pages
     // IWebElement elements
     private IWebElement TransparencySlider => WebDriver.FindElement(_byTransparencySlider);
 
-    // IReadOnlyCollection<IWebElement> elements
-    private IReadOnlyCollection<IWebElement> StrokeWidthField => WebDriver.FindElements(_byStrokeWidthField);
-
     #region Methods
 
     public void ClickCreateDefinedStyleButton() => ActionsHelper.Click(_byCreateDefinedStyleButton);
@@ -71,9 +68,13 @@ namespace MEP.automation.settings.Pages
     public void ClickPointStyleDropdown() => ActionsHelper.Click(_byPointStyleDropdown, index: 0);
     public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle) => ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
     public void SendKeysPointTextField(string pointText) => ActionsHelper.SendKeys(_byPointTextField, pointText);
-    public void ClickSettingsStyleTab() => ActionsHelper.Click(_bySettingsStyleTab);
+    public void ClickSettingsStyleTab() => ActionsHelper.Click(_bySettingsStyleTab, index: 4);
     public void SendKeysStyleNameField(string styleNameField) => ActionsHelper.SendKeys(_byStyleNameField, styleNameField);
-    public void SendKeysStrokeWidthField(string strokeWidthField) => ActionsHelper.ClearAndSendKeys(StrokeWidthField.ElementAt(1), strokeWidthField);
+    public void SendKeysStrokeWidthField(string strokeWidth)
+    {
+      ActionsHelper.Clear(_byStrokeWidthField);
+      ActionsHelper.SendKeys(_byStrokeWidthField, strokeWidth);
+    }
     public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, index: 1);
     public void ClickSpecificRecordLinePatternInDropdown(string linePattern) => ActionsHelper.ClickOnEqualText(_byLinePatternComboBox, linePattern);
     public void SendKeysStylesListSearchField(string styleName) => ActionsHelper.SendKeys(_byStylesListSearchField, styleName);

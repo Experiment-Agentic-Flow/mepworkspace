@@ -12,7 +12,7 @@ describe('SharedTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
   const initialState: SharedTakeoffState = {
     activeTakeoff: undefined,
-    isTakeoffQuantityReadOnly: false,
+    isTakeoffMeasureTypeReadOnly: false,
     isTakeoffPanelOpen: false,
     isLoaded: false,
   };
@@ -113,6 +113,30 @@ describe('SharedTakeoffFacade', () => {
       );
 
       expect(emits[0]).toEqual(true);
+    });
+  });
+
+  describe('updateTakeoffCount', () => {
+    it('should dispatch an action to update the takeoff count', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      subject.updateTakeoffCount(1);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.updateTakeoffCount({ quantity: 1 }));
+    });
+  });
+
+  describe('updateTakeoffLength', () => {
+    it('should dispatch an action to update the takeoff length', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      subject.updateTakeoffLength(1);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.updateTakeoffLength({ quantity: 1 }));
     });
   });
 

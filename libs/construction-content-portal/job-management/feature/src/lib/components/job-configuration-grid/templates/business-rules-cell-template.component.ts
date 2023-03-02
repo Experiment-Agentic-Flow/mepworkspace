@@ -26,7 +26,7 @@ import { Component } from '@angular/core';
 })
 export class BusinessRulesCellTemplateComponent {
 
-  readonly translationBaseSelector = 'jobManagement.jobConfiguration';
+  readonly translationBaseSelector = 'jobManagement';
   public businessRules = ["Rule 1", "Rule 2", "Rule 3"];
 
   constructor() {}

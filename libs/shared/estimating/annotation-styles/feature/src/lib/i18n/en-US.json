@@ -11,6 +11,7 @@
     "search": "Search"
   },
   "style": {
+    "company":"Company",
     "createStyle": "Create Style",
     "editStyle": "Edit Style",
     "duplicate": "Duplicate",
@@ -19,6 +20,12 @@
     "name": "Name",
     "enterName": "Enter Name",
     "nameRequired": "Name is required",
+    "industry": "Industry",
+    "electrical": "Electrical",
+    "mechanical": "Mechanical",
+    "hvac": "HVAC",
+    "ict": "ICT",
+    "industryRequired": "Industry is required",
     "pointStyle": "Point Style",
     "selectPointStyle": "Select Point Style",
     "circle": "Circle",

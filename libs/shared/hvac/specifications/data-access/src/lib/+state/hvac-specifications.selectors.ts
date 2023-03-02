@@ -6,15 +6,17 @@ const getHvacSpecificationsState = createFeatureSelector<HvacSpecificationsState
 
 const getSelectedShopId = createSelector(
   getHvacSpecificationsState,
-  (state: HvacSpecificationsState) => state.selectedShopId
+  (state: HvacSpecificationsState) => {
+    return state.selectedShopId;
+  }
 );
 
-const getShops = createSelector(
+const getMetals = createSelector(
   getHvacSpecificationsState,
-  (state: HvacSpecificationsState) => state.shops
+  (state: HvacSpecificationsState) => state.metals
 );
 
 export const hvacSpecificationsQuery = {
   getSelectedShopId,
-  getShops,
+  getMetals
 };

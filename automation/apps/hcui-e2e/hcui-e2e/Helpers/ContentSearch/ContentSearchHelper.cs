@@ -5,25 +5,25 @@ using MEP.automation.core.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Helpers.Content
 {
   public class ContentSearchHelper
   {
-    private WebDriverManager _webDriverManager;
-    private WaitHelper _waitHelper;
     private ContentSearchPage _contentSearchPage;
-    private ScenarioContext _scenarioContext;
     private Spinners _spinner;
 
-    public ContentSearchHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, ScenarioContext scenarioContext, Spinners spinner)
+    private WaitHelper _waitHelper;
+
+    private WebDriverManager _webDriverManager;
+
+    public ContentSearchHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinner)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = waitHelper;
       _contentSearchPage = new ContentSearchPage(_webDriverManager);
-      _scenarioContext = scenarioContext;
       _spinner = spinner;
+      
     }
 
     public void SearchForContent(string contentSource, string catalogNumber)
@@ -96,7 +96,7 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.ClickColumnPicker();
       _contentSearchPage.ClickColumnPicker();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }   
+    }
 
     public void CancelTakeoffContent(string quantity, bool takeoffAssembly = false)
     {
@@ -114,7 +114,7 @@ namespace hcui_e2e.Helpers.Content
 
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickFirstDataRow();
-      _contentSearchPage.ClickTakeoffButton();      
+      _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
 
       if (takeoffAssembly == false)
