@@ -250,4 +250,19 @@ describe(LabEqRateTableViewRecManager.name, () => {
     let change = labEqRateTableViewRecManager.fieldWasChangedTrackableChange(rec, trackableChangeUpdate, undefined);
     expect(change).toBeTruthy();
   });  
+
+  it("should set and get labEqRateTableDto model values",()=>{
+    let labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
+    labEqRateTable.id = "rate table";
+    labEqRateTable.databaseId = "db1";
+    labEqRateTable.currency = "USD";
+    labEqRateTable.notes = "note";
+
+    expect(labEqRateTable.labEqRateTableDto.id).toEqual("rate table");
+    expect(labEqRateTable.labEqRateTableDto.databaseId).toEqual("db1");
+    expect(labEqRateTable.labEqRateTableDto.currency).toEqual("USD");
+    expect(labEqRateTable.labEqRateTableDto.notes).toEqual("note");
+    expect(labEqRateTable.currency).toEqual("USD");
+    
+  })
 });
