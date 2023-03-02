@@ -23,6 +23,7 @@ export class MepTreeComponent{
   @Input() displayExpr: string | Function;
   @Input() parentIdExpr: string | Function;
   @Input() hasItemsExpr: string | Function;
+  @Input() width: Number; // number in pixels
   @Input() rootValue: any;
 
   // custom
