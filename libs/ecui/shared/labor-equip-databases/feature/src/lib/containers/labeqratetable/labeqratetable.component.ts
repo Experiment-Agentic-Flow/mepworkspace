@@ -224,7 +224,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   private deactivating = false;
 
   valueAmountLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-  readonly maxLengthRateTableName = LabEqRateTableDto.constraints.name.maxLength;
   readonly rateTableNameInputId = "rate-table-name-id";
   readonly baseRateNameInputIdPrefix = "base-rate-name-";
 
@@ -321,8 +320,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     private userAppSettingManager: UserAppSettingManager,
     private labeqService: LabEqService     
   ) {
-    this.rateTableNameLogic.validatorKey = () => TextInputValidator.validateMaxLength(this.rateTableNameLogic, this.maxLengthRateTableName );
-    this.rateTableNameLogic.validatorBlur = () => TextInputValidator.validateRequired(this.rateTableNameLogic);
     // do this first
     if (this.licenseFacade) {
       this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
