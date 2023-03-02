@@ -43,6 +43,10 @@ namespace hcui_e2e.Helpers.AuditTrail
       {
         Assert.Equal(customItemData.length, _auditTrailPage.ReturnTextForLength(lineItemRowindex));
       }
+      if (customItemData.wbsTag != null)
+      {
+        Assert.Equal(customItemData.wbsTag, _auditTrailPage.ReturnTextForWorkBreakdown(lineItemRowindex));
+      }
       Assert.Equal(customItemData.price, _auditTrailPage.ReturnTextForPrice(lineItemRowindex));
       Assert.Equal(customItemData.discountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
       Assert.Equal(customItemData.netPrice, _auditTrailPage.ReturnTextForNetPrice(lineItemRowindex));

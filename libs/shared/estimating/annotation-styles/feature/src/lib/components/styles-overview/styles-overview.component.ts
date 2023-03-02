@@ -20,11 +20,18 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 export class StylesOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
+  tabs = [
+    {
+      label: this.translocoService.translate(`${scopeName}.style.company`),
+      active: true,
+    },
+  ];
   alive = true;
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
   isPopupVisible$: Observable<boolean>;
   isStyleSaving$: Observable<boolean>;
+  isIndustrySelectionEnabled$: Observable<boolean>;
 
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
@@ -50,6 +57,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
+    this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe((allStyles) => {
       this.gridOptions.dataSource = allStyles;
     });
