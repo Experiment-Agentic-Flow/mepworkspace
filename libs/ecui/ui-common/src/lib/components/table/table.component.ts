@@ -10,8 +10,6 @@ import { MoreKeys } from '../more-menu/more-menu.component';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
 import { BreadcrumbItem, EmptyStateData, FindState, TextInputComponent, TextInputLogic } from "@hcworkspace/ecui/ui-common";
-import { TableType } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-//import { ToolbarHelper } from "@hcworkspace/ecui/shared/estimates/feature";
 
 export enum ButtonTypes {
   None = "None",
@@ -67,7 +65,6 @@ export class TableComponent implements OnInit {
   @Input() findState: FindState;
   @Input() breadcrumbItems: BreadcrumbItem[] = [];
   @Input() simulateNextInputControlOnEnter = false;
-  @Input() tableType: TableType;
 
   initialSortFieldName: string;
   @Input('initialSortFieldName') set setInitialSortFieldName(value: string) {
@@ -119,7 +116,7 @@ export class TableComponent implements OnInit {
 
   @Output() newEntryEvent = new EventEmitter<any>();
   @Output() rowClick = new EventEmitter<{row: {id: string}, textInputFieldName?: string}>();
-  @Output() rowDoubleClick = new EventEmitter<{row: {id: string}, tableType?: string}>();
+  @Output() rowDoubleClick = new EventEmitter<{row: {id: string}}>();
   @Output() nonRowClick = new EventEmitter();
   @Output() isRowHasError = new EventEmitter<boolean>();
 
@@ -346,7 +343,7 @@ export class TableComponent implements OnInit {
        event.stopPropagation();
     }
     if (!this.isDisabledRow(rowIndex)) {
-       this.rowDoubleClick.emit({row: row, tableType: this.tableType});
+       this.rowDoubleClick.emit({row: row });
     }
   }
 

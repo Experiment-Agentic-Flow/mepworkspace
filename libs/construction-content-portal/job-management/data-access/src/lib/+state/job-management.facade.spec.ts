@@ -103,48 +103,50 @@ describe('JobManagementFacade', () => {
     });
   });
 
-  describe('assign add new header', () => {
-    it('should dispatch an action to add new header', () => {
-      const data = {
-        id: 123,
-        importedFileHeader: 'UPC',
-        sampleValue: '1223',
-        mappedTo: 'UPC',
-        businessRule: 'Rule 1',
-        notes: null,
-        mapStatus: 'User Created',
-        approvalStatus: false,
-      };
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(JobManagementFacade);
-      subject.handleAddNewHeader(data);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        JobManagementActions.addNewHeader({
-          AddNewHeader: data,
-        })
-      );
-    });
-  });
-
   describe('assign add new header dialog', () => {
-    it('should dispatch an action to open/close add new header dialog', () => {
-      [true, false].forEach((flag) => {
+    const cases = [
+      {
+        flag: false,
+        newHeaderData: {
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: true
+        }
+      },
+      {
+        flag: true,
+        newHeaderData: {
+          id: 2,
+          importedFileHeader: "GTIN",
+          sampleValue: "345",
+          mappedTo: "GTIN Number",
+          businessRule: 'Rule 1',
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: false
+        }
+      }
+    ]
+    cases.forEach((data) => {
+      it('should dispatch an action to add new header', () => {
         const storeMock = TestBed.inject(Store);
         storeMock.dispatch = jasmine.createSpy('dispatch');
-
+  
         const subject = TestBed.inject(JobManagementFacade);
-        subject.handleAddNewHeaderDialog(flag);
-
+        subject.handleAddNewHeaderDialog(data);
+  
         expect(storeMock.dispatch).toHaveBeenCalledWith(
           JobManagementActions.handleAddNewHeaderDialog({
-            flag,
+            AddNewHeaderDialog: data,
           })
         );
       });
-    });
+    })
   });
 
   describe('assign add new property dialog', () => {
