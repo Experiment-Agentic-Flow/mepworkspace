@@ -18,7 +18,6 @@ describe('JobManagementSummaryGridComponent', () => {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {},
       handleAddNewPropertyDialog: () => {}
     });
 

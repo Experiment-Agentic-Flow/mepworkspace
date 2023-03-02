@@ -10,10 +10,14 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { ShellComponent } from './components/shell/shell.component';
+import { SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
+import { MaterialsComponent } from './components/materials/materials.component';
+import { AngularSplitModule } from 'angular-split';
 
 @NgModule({
   imports: [
     CommonModule,
+    AngularSplitModule,
     SharedPlatformProjectsFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule,
@@ -21,9 +25,10 @@ import { ShellComponent } from './components/shell/shell.component';
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
-    SharedUserInterfaceMepCardModule
+    SharedUserInterfaceMepCardModule,
+    SharedUserInterfaceMepTreeModule
   ],
-  declarations: [ShellComponent],
+  declarations: [ShellComponent, MaterialsComponent],
   providers: [
     DatePipe,
     {

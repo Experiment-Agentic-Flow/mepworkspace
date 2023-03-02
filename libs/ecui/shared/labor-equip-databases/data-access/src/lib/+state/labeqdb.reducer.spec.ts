@@ -516,4 +516,35 @@ describe('LabEqDbs Reducer', () => {
     });
   });
 
+  [
+    LabEqActions.BaseRateColumnAdded,
+    LabEqActions.BaseRateColumnRemoved,
+    LabEqActions.UserRateColumnAdded,
+    LabEqActions.UserRateColumnRemoved,
+  ].forEach((dispatchedAction) =>
+    it('should update rateTablesList and updatedRateTable state', () => {
+      const labEqRateTables: LabEqRateTableDto[] = [createLabeqRateTable('RATETABLEID 1', 'DBID')];
+      let baseRateColumn1 = new BaseRateColumn();
+      baseRateColumn1.id = 'br-1-id';
+      baseRateColumn1.name = 'br-1-name';
+      labEqRateTables[0].baseRateColumns.push(baseRateColumn1);
+
+      const state = { rateTablesList: labEqRateTables };
+
+      let baseRateColumn2 = new BaseRateColumn();
+      baseRateColumn2.id = 'br-2-id';
+      baseRateColumn2.name = 'br-2-name';
+
+      const labEqRateTable = new LabEqRateTableDto();
+      labEqRateTable.id = 'RATETABLEID 1';
+      labEqRateTable.baseRateColumns = [];
+      labEqRateTable.baseRateColumns.push(baseRateColumn2);
+
+      const action = dispatchedAction({ payload: labEqRateTable });
+      const result: LabEqDbsState = reducer(<any>state, action);
+
+      expect(result.rateTablesList[0]).toBe(labEqRateTable);
+      expect(result.updatedRateTable).toBe(labEqRateTable);
+    })
+  );
 });
