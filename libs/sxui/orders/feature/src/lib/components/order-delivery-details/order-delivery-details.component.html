@@ -8,6 +8,7 @@
             [inputAttr]="{id: isShippingForm ? 'inputShippingCountry' : 'inputBillingCountry'}"
             [placeholder]="t('countryPlaceholder')"
             [dataSource] = "countries"
+            [searchEnabled]="true"
             formControlName="country"
             ngDefaultControl>
 
@@ -63,6 +64,7 @@
                   [placeholder]="t('statePlaceholder')"
                   [dataSource] = "states"
                   [title] = "tooltipText"
+                  [searchEnabled]="true"
                   (onSelectionChanged)="updateTextOfTooltip($event)"
                   formControlName="state"
                   ngDefaultControl>

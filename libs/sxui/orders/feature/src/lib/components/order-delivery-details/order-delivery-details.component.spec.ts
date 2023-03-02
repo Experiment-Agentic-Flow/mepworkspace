@@ -1,9 +1,9 @@
-import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/sxui/orders/model';
 import { Subscription } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, waitForAsync, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { OrderDeliveryDetailsComponent } from './order-delivery-details.component';
 import { EventEmitter } from '@angular/core';
+import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('OrderDeliveryDetails', () => {
   let component: OrderDeliveryDetailsComponent;
@@ -121,12 +121,12 @@ describe('OrderDeliveryDetails', () => {
       component.stateControl.setValue(data.state);
       component.postalCodeControl.setValue(data.postalCode);
 
-      if(component.countryControl.value === "United States") {
-        expect(component.states).toEqual(StatesOfUS.map(x => x.name));
-        expect(component.states.length).toEqual(StatesOfUS.length);
-      } else {
+      if(component.countryControl.value === "Canada") {
         expect(component.states).toEqual(ProvincesOfCA.map(x => x.name));
         expect(component.states.length).toEqual(ProvincesOfCA.length);
+      } else {
+        expect(component.states).toEqual(StatesOfUS.map(x => x.name));
+        expect(component.states.length).toEqual(StatesOfUS.length);
       }
 
       expect(component.countryControl.value).toEqual(data.country);
