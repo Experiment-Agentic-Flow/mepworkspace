@@ -24,7 +24,7 @@ export class AddNewHeaderComponent implements OnInit, OnDestroy {
     {name: 'Semi-colon(;)', value: ";"},
   ]
   private unsubscribe = new Subject<void>();
-  readonly translationBaseSelector = 'jobManagement.jobConfiguration';
+  readonly translationBaseSelector = 'jobManagement';
 
   constructor(private jobManagamentFacade: JobManagementFacade) {}
 
