@@ -8,6 +8,24 @@
     margin-top: 35px;
   }
 
+  .imported-header{
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 21px;
+    align-items: center;
+    color: $col_gray_14;
+    &-value {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 400;
+      font-size: 12px;
+      line-height: 15px;
+      color: $col_gray_16;
+    }
+  }
+
   .job-transform-header{
     label{
       font-family: 'Open Sans';

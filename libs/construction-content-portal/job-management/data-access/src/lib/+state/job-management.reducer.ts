@@ -59,9 +59,12 @@ export const initialJobManagementState: JobManagementState = {
     flag: false,
     jobTransformData:[{
       id: null,
-      derivedHeader: null,
-      derivedValue: null,
-      derivedUOM: null
+      derivedHeaderName: null,
+      derivedHeaderValue: null,
+      derivedValueName: null,
+      derivedSampleValue:null,
+      derivedUomName: null,
+      derivedUomValue:null
     }]
   }
 };

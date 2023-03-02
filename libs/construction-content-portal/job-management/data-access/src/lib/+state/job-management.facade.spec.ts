@@ -110,19 +110,25 @@ describe('JobManagementFacade', () => {
         flag: false,
         jobTransformData: [{
           id: 1,
-          derivedHeader: "Attribute Name 1 $98.45, $34.65, etc",
-          derivedValue: "Attribute Value 1 Sample Values",
-          derivedUOM: "Attribute UOM 1 Sample Values"
+          derivedHeaderName: "Attribute Name 1",
+          derivedHeaderValue: "ANSI Code,Amperage Rating",
+          derivedValueName: "Attribute Value 1",
+          derivedSampleValue:"HID LightingSignify Electronics1.15/0.4",
+          derivedUomName: "Attribute UOM 1",
+          derivedUomValue:"AMP,A ,W"
         }]
       },
       {
         name: 'Eaton',
         flag: true,
         jobTransformData: [{
-          id: 1,
-          derivedHeader: "Attribute Name 2 $98.45, $34.65, etc",
-          derivedValue: "Attribute Value 2 Sample Values",
-          derivedUOM: "Attribute UOM 2 Sample Values"
+          id: 2,
+          derivedHeaderName: "Attribute Name2",
+          derivedHeaderValue: "ANSI Code,Amperage Rating",
+          derivedValueName: "Attribute Value2",
+          derivedSampleValue:"HID LightingSignify Electronics1.15/0.4",
+          derivedUomName: "Attribute UOM2",
+          derivedUomValue:"AMP,A ,W"
         }]
       }
     ]

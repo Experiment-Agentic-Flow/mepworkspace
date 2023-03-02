@@ -1,6 +1,9 @@
 export interface JobTransformationModel {
   id: number;
-  derivedHeader:string;
-  derivedValue:string;
-  derivedUOM:string;
+  derivedHeaderName: string,
+  derivedHeaderValue: string,
+  derivedValueName: string,
+  derivedSampleValue:string,
+  derivedUomName: string,
+  derivedUomValue: string
 }
