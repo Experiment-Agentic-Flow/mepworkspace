@@ -91,7 +91,6 @@
     // CAElec assemblies
     "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
     "CatalogNumber": "",
-    "Count": "5",
     "Length": "3.33",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
@@ -102,7 +101,8 @@
     "NoData": "There are no items to display.",
     "Origin": "Manual",
     "Price": "77.29",
-    "PriceLaborUnit": "1",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
     "Quantity": "10.00",
     "SearchString": "Steel Strut 4 x Beam Clamp Bolt Washer",
     "Size": "",
