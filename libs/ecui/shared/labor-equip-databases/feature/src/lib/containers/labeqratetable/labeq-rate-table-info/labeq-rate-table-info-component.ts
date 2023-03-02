@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
 import { TranslocoService } from "@ngneat/transloco";
-import { NameSearchProvider, TextInputLogic, TextInputLogicMode, TitleBarService } from "../../../../../../../../ui-common/src";
+import { NameSearchProvider, TextInputLogic, TextInputLogicMode, TextInputValidator, TitleBarService } from "../../../../../../../../ui-common/src";
 import { FocusHelper } from "../../../../../../../../utils-common/src";
 import { LabEqRateTableDto, LabEqType } from "../../../../../../data-access/src";
 import { LabEqRateTable } from "../labeqratetable-viewrec-manager";
@@ -17,7 +17,8 @@ export class LabEqRateTableInfoComponent implements OnInit {
     rateTableNameLogic = new TextInputLogic();
     multiplierLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
     currencyLogic = new TextInputLogic();
-    notesMaxLength = LabEqRateTableDto.constraints?.notes.maxLength;
+    readonly maxLengthRateTableName = LabEqRateTableDto.constraints.name.maxLength;
+    readonly notesMaxLength = LabEqRateTableDto.constraints?.notes.maxLength;
     currencyList = [{ id: "1", name: "USD" }];
     public currencySearchProvider = new NameSearchProvider<any>();
     readonly rateTableNameInputId = "rate-table-name-id";
@@ -34,6 +35,8 @@ export class LabEqRateTableInfoComponent implements OnInit {
         public readonly titleBarService: TitleBarService,
         public translation: TranslocoService,
     ) {
+        this.rateTableNameLogic.validatorKey = () => TextInputValidator.validateMaxLength(this.rateTableNameLogic, this.maxLengthRateTableName );
+        this.rateTableNameLogic.validatorBlur = () => TextInputValidator.validateRequired(this.rateTableNameLogic);
         this.currencySearchProvider.setItems(this.currencyList);
         this.currencySearchProvider.suggestions = this.currencyList;
         this.currencyLogic.value = this.currencyList[0].name;
@@ -51,10 +54,7 @@ export class LabEqRateTableInfoComponent implements OnInit {
         const newName = this.rateTableNameLogic.value.trim();
 
         const duplicateName = this.allLabEqRateTableDtos.any((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
-        if (newName.length <= 0) {
-            this.rateTableNameLogic.errorCode = "fieldIsRequired";
-        }
-        else if (duplicateName) {
+        if (duplicateName) {
             this.rateTableNameLogic.errorCode = existsErrorCode;
         } else if (this.rateTableNameLogic.errorCode == existsErrorCode) {
             this.rateTableNameLogic.errorCode = "";
