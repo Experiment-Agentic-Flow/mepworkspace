@@ -1,6 +1,8 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using SeleniumExtras.WaitHelpers;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Mail;
@@ -9,12 +11,14 @@ namespace analyticsPortal_e2e.Pages
 {
   public class HelpPage : BasePageModel
   {
+    private WebDriverManager _webDriverManager;
     public HelpPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
+      _webDriverManager = webDriverManager;
     }
 
     //   HELP page elements 
-    private By _byContactInforCard = By.Id("help-card-contact");
+    private By _byContactInfoCard = By.Id("help-card-contact");
     private By _byContactInformationCardTitle = By.Id("help-title-contact");
     private By _byContactInformationButton = By.Id("help-button-contact");
     private By _byContactInfoCloseModalX = By.CssSelector("button.close > span");
@@ -30,6 +34,10 @@ namespace analyticsPortal_e2e.Pages
     private By _byContactInfoModalFacebook = By.CssSelector("a[href= 'https://www.facebook.com/TrimbleMEP/']");
     private By _byContactInfoModalYoutube = By.CssSelector("a[href= 'https://www.youtube.com/c/TrimbleMEP']");
     private By _byContactInfoModalLinkedin = By.CssSelector("a[href= 'https://www.linkedin.com/showcase/trimble-mep']");
+    private By _byManufUserGuideButton = By.Id("help-button-manufguide");
+    private By _byContractorOverviewButton = By.Id("help-button-contractorguide");
+    private By _byAnalyticsScoreOverviewButton = By.Id("help-button-score");
+    private By _byPDFbody = By.TagName("body");
 
     private IWebElement contactInformationCardTitle => WebDriver.FindElement(_byContactInformationCardTitle);
     private IWebElement licensingCardTitle => WebDriver.FindElement(_byLicensingCardTitle);
@@ -42,8 +50,10 @@ namespace analyticsPortal_e2e.Pages
     // Methods to access Elements"
     public void ClickContactInfoButton() => ActionsHelper.Click(_byContactInformationButton);
     public void ClickContactInfoCloseButton() => ActionsHelper.Click(_byContactInfoCloseModalX);
-    public bool WaitForContactInformationCardToDisplay() => ActionsHelper.IsElementDisplayed(_byContactInforCard);
     public bool FindFirstUserGuideButton() => ActionsHelper.DoesElementExist(_byUserGuideMfgButtons);
+    public void ClickManufUserGuideButton() => ActionsHelper.Click(_byManufUserGuideButton);
+    public void ClickContractorOverviewButton() => ActionsHelper.Click(_byContractorOverviewButton);
+    public void ClickAnalyticsScoreOverviewButton() => ActionsHelper.Click(_byAnalyticsScoreOverviewButton);
     public List<string> GetAllTitles() => ActionsHelper.ReturnTexts(_allHelpPageTitles, _byMfgAllTitles);
     public List<string> GetAllTextDescriptions() => ActionsHelper.ReturnTexts(_allHelpTextDescriptions, _byMfgAllText);  // _byContactInfoLinks
     public List<string> GetAllContactInfoLinks() => ActionsHelper.ReturnTexts(_allContactInfoLinks, _byContactInfoLinks);
@@ -53,6 +63,12 @@ namespace analyticsPortal_e2e.Pages
     public string FindContactInfoLinkedinLink() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalLinkedin, "href");
     public string ContactInformationModalTitle() => ActionsHelper.ReturnText(_byContactInfoModalTitle);
     public bool ContactInformationModalisDisplayed() => ActionsHelper.IsElementDisplayed(_byContactInfoModal);
+
+    public void ContactInfoCardClickableWait()
+    {
+      var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(60));
+      wait.Until(ExpectedConditions.ElementToBeClickable(_byContactInfoCard));
+    }
 
     public bool IsHelpPageDisplayed()
     {
