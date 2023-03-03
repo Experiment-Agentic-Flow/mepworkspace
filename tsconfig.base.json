@@ -384,6 +384,7 @@
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/feature": ["libs/sxui/job-analysis/feature/src/index.ts"],
+      "@hcworkspace/sxui/job-analysis/model": ["libs/sxui/job-analysis/model/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/data-access": ["libs/sxui/manage-contractors/data-access/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/feature": ["libs/sxui/manage-contractors/feature/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/model": ["libs/sxui/manage-contractors/model/src/index.ts"],

@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
@@ -13,8 +12,9 @@ import {
   defaultData,
   KeyboardShortcuts,
   PolarSettings,
-  SegmentLengths,
+  SegmentLengths
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -35,7 +35,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableAreaTool$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
-  enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
   enableDrawingCompare$: Observable<boolean>;
@@ -94,9 +93,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DrawingLegend || environmentFeatures.drawingLegend)
-    );
-    this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)

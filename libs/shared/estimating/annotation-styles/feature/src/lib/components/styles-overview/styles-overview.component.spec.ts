@@ -497,4 +497,26 @@ describe('StylesOverviewComponent', () => {
       expect(toggleCreateStyleDialogSpy).toHaveBeenCalledOnceWith(true);
     });
   });
+
+  it('should show the company styles grid when industry selection feature is enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isIndustrySelectionEnabled$ = of(true);
+
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    fixture.detectChanges();
+
+    const grid = fixture.debugElement.query(By.css(`#companyStylesGrid`)).injector.get(MEPGridComponent);
+    expect(grid).toBeTruthy();
+  });
+
+  it('should NOT show the company grid when industry selection feature is disabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isIndustrySelectionEnabled$ = of(false);
+
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    fixture.detectChanges();
+
+    const grid = fixture.debugElement.query(By.css(`#companyStylesGrid`))?.injector.get(MEPGridComponent);
+    expect(grid).toBeFalsy();
+  });
 });
