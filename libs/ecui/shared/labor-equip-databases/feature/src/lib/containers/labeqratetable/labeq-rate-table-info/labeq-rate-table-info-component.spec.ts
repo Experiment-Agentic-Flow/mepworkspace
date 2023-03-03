@@ -56,8 +56,9 @@ describe(LabEqRateTableInfoComponent.name, () => {
         allLabEqRateTableDtos.push(labEqRateTableDto);
 
         component.id = "rate-table";
-        component.allLabEqRateTableDtos = allLabEqRateTableDtos;
+        component.allLabEqRateTableData = allLabEqRateTableDtos;
         component.labEqRateTable = new LabEqRateTable(allLabEqRateTableDtos[0], "", LabEqType.Labor);
+        component.labEqRateTable.multiplier = 2;
         fixture.detectChanges();
     });
 
@@ -65,15 +66,21 @@ describe(LabEqRateTableInfoComponent.name, () => {
         expect(component).toBeTruthy();
     });
 
+    it("should initialise the textinput on ngOnInit", () => {
+        component.ngOnInit();
+        expect(component.rateTableNameLogic.value).toEqual(component.labEqRateTable.name);
+        expect(component.multiplierLogic.value).toEqual(component.labEqRateTable.multiplier.toString());
+    });
+
     it("should changeRateTableName", () => {
         component.rateTableNameLogic.value = "  new name";
         component.changeRateTableName();
         expect(component.labEqRateTable.name).toBe("new name");
-        component.allLabEqRateTableDtos = [new LabEqRateTableDto(), new LabEqRateTableDto()];
-        component.allLabEqRateTableDtos[0].name = "new name";
-        component.allLabEqRateTableDtos[0].id = component.labEqRateTable.id;
-        component.allLabEqRateTableDtos[1].name = "1st";
-        component.allLabEqRateTableDtos[1].id = "12345";
+        component.allLabEqRateTableData = [new LabEqRateTableDto(), new LabEqRateTableDto()];
+        component.allLabEqRateTableData[0].name = "new name";
+        component.allLabEqRateTableData[0].id = component.labEqRateTable.id;
+        component.allLabEqRateTableData[1].name = "1st";
+        component.allLabEqRateTableData[1].id = "12345";
 
         component.rateTableNameLogic.value = "1st";
         component.changeRateTableName();
@@ -107,7 +114,7 @@ describe(LabEqRateTableInfoComponent.name, () => {
         expect(spy).toHaveBeenCalled();
     });
 
-    it("should update rate table on multiplier change",()=>{
+    it("should update rate table on multiplier change", () => {
         let spy = spyOn(component.updateEmitter, "emit");
         component.multiplierLogic.setInitialValue("10");
         component.onRateTableMultiplierChange();

@@ -27,7 +27,7 @@ export class LabEqRateTableInfoComponent implements OnInit {
 
     @Input() id: string;
     @Input() labEqRateTable: LabEqRateTable =new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
-    @Input() allLabEqRateTableDtos: LabEqRateTableDto[] = [];
+    @Input() allLabEqRateTableData: LabEqRateTableDto[] = [];
 
     @Output() updateEmitter: EventEmitter<LabEqRateTable> = new EventEmitter<LabEqRateTable>();
 
@@ -46,6 +46,9 @@ export class LabEqRateTableInfoComponent implements OnInit {
         if (this.labEqRateTable) {
             this.rateTableNameLogic.setInitialValue(this.labEqRateTable.name);
             this.labEqRateTable.currency = this.currencyLogic.value;
+            if (this.labEqRateTable.multiplier) {
+                this.multiplierLogic.setInitialValue(this.labEqRateTable.multiplier);
+            }
         }
     }
 
@@ -53,7 +56,7 @@ export class LabEqRateTableInfoComponent implements OnInit {
         const existsErrorCode = "nameAlreadyExists2";
         const newName = this.rateTableNameLogic.value.trim();
 
-        const duplicateName = this.allLabEqRateTableDtos.any((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
+        const duplicateName = this.allLabEqRateTableData.any((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
         if (duplicateName) {
             this.rateTableNameLogic.errorCode = existsErrorCode;
         } else if (this.rateTableNameLogic.errorCode == existsErrorCode) {
@@ -64,7 +67,7 @@ export class LabEqRateTableInfoComponent implements OnInit {
             this.labEqRateTable.name = newName;
             this.titleBarService.updateTitleBarItemName(this.labEqRateTable.labEqRateTableDto.id, this.labEqRateTable.labEqRateTableDto.name);
             this.labEqRateTable.labEqRateTableDto.lastModified = new Date();
-            this.updateEmitter.emit(this.labEqRateTable);
+           this.updateRateTableModel();
         }
     }
 
@@ -72,8 +75,7 @@ export class LabEqRateTableInfoComponent implements OnInit {
         const multiplier = +this.multiplierLogic.value.trim();
         if (this.multiplierLogic.hasValue && !this.multiplierLogic.errorCode) {
             this.labEqRateTable.multiplier = multiplier;
-            this.updateEmitter.emit(this.labEqRateTable);
-
+            this.updateRateTableModel();
         }
     }
 
@@ -84,4 +86,8 @@ export class LabEqRateTableInfoComponent implements OnInit {
 
     onCurrencySelected() { }
     onCurrencyEntered() { }
+
+    updateRateTableModel(){
+        this.updateEmitter.emit(this.labEqRateTable);
+    }
 }

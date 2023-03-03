@@ -257,12 +257,14 @@ describe(LabEqRateTableViewRecManager.name, () => {
     labEqRateTable.databaseId = "db1";
     labEqRateTable.currency = "USD";
     labEqRateTable.notes = "note";
+    labEqRateTable.multiplier = 1;
 
     expect(labEqRateTable.labEqRateTableDto.id).toEqual("rate table");
     expect(labEqRateTable.labEqRateTableDto.databaseId).toEqual("db1");
     expect(labEqRateTable.labEqRateTableDto.currency).toEqual("USD");
     expect(labEqRateTable.labEqRateTableDto.notes).toEqual("note");
     expect(labEqRateTable.currency).toEqual("USD");
+    expect(labEqRateTable.multiplier).toEqual(1);
     
   })
 });
