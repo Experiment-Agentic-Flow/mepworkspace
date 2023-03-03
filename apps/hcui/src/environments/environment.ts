@@ -185,8 +185,8 @@ export const environment: IEnvironment = {
     //return "http://localhost:49795/canvasutilities";
   },
   get drawingsURI() {
-    //return 'https://dev-services.trimbleplatform.ninja/drawings';
-    return "http://localhost:29791/drawings";
+    return 'https://dev-services.trimbleplatform.ninja/drawings';
+    //return "http://localhost:29791/drawings";
   },
   get estimateDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
