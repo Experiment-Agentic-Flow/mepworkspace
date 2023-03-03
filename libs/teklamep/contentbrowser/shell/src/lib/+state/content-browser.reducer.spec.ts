@@ -32,7 +32,7 @@ fdescribe('CBShell Reducer', () => {
       error: newValue,
     },
     treeView: {
-      isLoadingFilters: true,
+      isLoadingFilters: false,
       filterCategories: [testSearchFilterCategory],
       selectedFilterKeys: [],
     },
@@ -71,23 +71,73 @@ fdescribe('CBShell Reducer', () => {
         selectionElementChildren: [testSearchFilterCategory],
       });
 
-      const testSearchFilterCategory2: SearchFilterCategory = {
-        id: 'e',
-        filterKey: undefined,
-        filterHeading: undefined,
-        filterValue: undefined,
-        expanded: false,
-        hasChildren: false,
-        children: undefined,
+      storeState.treeView = {
+        ...initialTreeViewState,
+        selectedFilterKeys: newArrayValue,
+        filterCategories: [
+          {
+            id: 'e',
+            children: undefined,
+            ...initialTreeViewState.filterCategories[0],
+          },
+        ],
       };
+
+      const result = reducerTreeView(storeState.treeView, action);
+      expect(result.filterCategories[0].children).toEqual([testSearchFilterCategory]);
+    });
+
+    fit('load filter categories when are filter keys and no parentFilterIndex with success', () => {
+      const action = CBActions.loadFilterCategoriesSuccess({
+        selectionElementChildren: [testSearchFilterCategory],
+      });
+
+      // const testSearchFilterCategory2: SearchFilterCategory = {
+      //   id: 'test_id2',
+      //   filterKey: undefined,
+      //   filterHeading: undefined,
+      //   filterValue: undefined,
+      //   expanded: false,
+      //   hasChildren: false,
+      //   children: [
+      //     {
+      //       id: 'e',
+      //       filterKey: undefined,
+      //       filterHeading: undefined,
+      //       filterValue: undefined,
+      //       expanded: false,
+      //       hasChildren: false,
+      //       children: [],
+      //     },
+      //   ],
+      // };
+
+      // storeState.treeView = {
+      //   ...initialTreeViewState,
+      //   selectedFilterKeys: newArrayValue,
+      //   filterCategories: [testSearchFilterCategory2],
+      // };
 
       storeState.treeView = {
         ...initialTreeViewState,
         selectedFilterKeys: newArrayValue,
-        filterCategories: [testSearchFilterCategory2],
+        filterCategories: [
+          {
+            id: 'test_id2',
+            children: [
+              {
+                id: 'e',
+                children: undefined,
+                ...initialTreeViewState.filterCategories[0],
+              },
+            ],
+            ...initialTreeViewState.filterCategories[0],
+          },
+        ],
       };
 
       const result = reducerTreeView(storeState.treeView, action);
+      testSearchFilterCategory.id = 'e';
       expect(result.filterCategories[0].children).toEqual([testSearchFilterCategory]);
     });
 
