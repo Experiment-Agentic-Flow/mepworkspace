@@ -1,59 +1,39 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
+import { FilterProperties, SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import * as CBActions from './content-browser.actions';
-import * as sharedActions from '@hcworkspace/teklamep/shared/state';
-import { using } from 'jasmine-test-cases';
-import {
-  EntityState,
-  initialEntityState,
-  initialTreeViewState,
-  reducerEntity,
-  reducerTreeView,
-} from './content-browser.reducer';
-import { Action } from 'rxjs/internal/scheduler/Action';
-import { Entity } from '@technology/web3d-plugin-trimbim/dist/esnext/TrimBim_generated';
-import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
-
+import { initialEntityState, initialTreeViewState, reducerEntity, reducerTreeView } from './content-browser.reducer';
 fdescribe('CBShell Reducer', () => {
   const empty = '';
   const newValue = 'test_value';
   const newArrayValue = ['t', 'e', 's', 't', '_', 'v', 'a', 'l', 'u', 'e'];
 
-  const testSearchFilterCategory = [
-    {
-      id: 'e',
-      filterKey: undefined,
-      filterHeading: undefined,
-      filterValue: undefined,
-      expanded: false,
-      hasChildren: false,
-      children: [],
-    },
-  ];
+  const testSearchFilterCategory: SearchFilterCategory = {
+    id: 'test_id',
+    filterKey: undefined,
+    filterHeading: undefined,
+    filterValue: undefined,
+    expanded: false,
+    hasChildren: false,
+    children: [],
+  };
 
-  const testManufacturers = [
-    {
-      productLineList: [],
-      categories: undefined,
-      disabled: false,
-    },
-  ];
-
-  const testFilterProperties = {
+  const testFilterProperties: FilterProperties = {
     manufacturers: [],
     discipline: undefined,
     componentGroup: undefined,
     productType: undefined,
     additionalFilters: [],
   };
-  const storeState = {
+
+  let storeState = {
     error: {
       error: newValue,
     },
     treeView: {
       isLoadingFilters: true,
-      filterCategories: testSearchFilterCategory,
+      filterCategories: [testSearchFilterCategory],
       selectedFilterKeys: [],
     },
     entityState: {
@@ -78,39 +58,53 @@ fdescribe('CBShell Reducer', () => {
       expect(result.selectedFilterKeys).toEqual(newArrayValue);
     });
 
-    fit('load filter categories with success', () => {
+    it('load filter categories with success', () => {
       const action = CBActions.loadFilterCategoriesSuccess({
-        selectionElementChildren: testSearchFilterCategory,
+        selectionElementChildren: [testSearchFilterCategory],
       });
       const result = reducerTreeView(initialTreeViewState, action);
-      expect(result.filterCategories).toEqual(testSearchFilterCategory);
+      expect(result.filterCategories).toEqual([testSearchFilterCategory]);
+    });
 
-      // const action2 = CBActions.loadFilterCategoriesSuccess({
-      //   selectionElementChildren: testSearchFilterCategory,
-      // });
-      // initialTreeViewState.selectedFilterKeys = newArrayValue;
-      // initialTreeViewState.filterCategories = testSearchFilterCategory;
-      // initialTreeViewState.filterCategories[0].children = testSearchFilterCategory;
-      // const result2 = reducerTreeView(initialTreeViewState, action2);
-      // expect(result2.filterCategories).toEqual(testSearchFilterCategory);
-
-
-      const action3 = CBActions.loadFilterCategoriesSuccess({
-        selectionElementChildren: testSearchFilterCategory,
+    it('load filter categories when are filter keys with success', () => {
+      const action = CBActions.loadFilterCategoriesSuccess({
+        selectionElementChildren: [testSearchFilterCategory],
       });
-      initialTreeViewState.selectedFilterKeys = newArrayValue;
-     // initialTreeViewState.filterCategories[0].id = "e";
-      const result3 = reducerTreeView(initialTreeViewState, action3);
-      expect(result3.filterCategories).toEqual(testSearchFilterCategory);
 
+      const testSearchFilterCategory2: SearchFilterCategory = {
+        id: 'e',
+        filterKey: undefined,
+        filterHeading: undefined,
+        filterValue: undefined,
+        expanded: false,
+        hasChildren: false,
+        children: undefined,
+      };
+
+      storeState.treeView = {
+        ...initialTreeViewState,
+        selectedFilterKeys: newArrayValue,
+        filterCategories: [testSearchFilterCategory2],
+      };
+
+      const result = reducerTreeView(storeState.treeView, action);
+      expect(result.filterCategories[0].children).toEqual([testSearchFilterCategory]);
     });
 
     it('load manufacturer or category for direct routing with success', () => {
       const action = CBActions.loadFilterCategoriesForDirectRoutingSuccess({
-        selectionElementChildren: testSearchFilterCategory,
+        selectionElementChildren: [testSearchFilterCategory],
       });
       const result = reducerTreeView(initialTreeViewState, action);
-      expect(result.filterCategories).toEqual(testSearchFilterCategory);
+      expect(result.filterCategories).toEqual([testSearchFilterCategory]);
+    });
+
+    it('update filter loading with success', () => {
+      const action = CBActions.updateFilterLoading({
+        loadingState: true,
+      });
+      const result = reducerTreeView(initialTreeViewState, action);
+      expect(result.isLoadingFilters).toEqual(true);
     });
   });
 
