@@ -16,6 +16,7 @@
                   [appendTo]="'body'"
                   formControlName="selectMfr"
                   placeholder="{{ t('selectMfr') }}"
+                  [isOpen]="closeDropdown"
                   >
                   <ng-template ng-footer-tmp>
                     <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewMfrDialogOpen()">
