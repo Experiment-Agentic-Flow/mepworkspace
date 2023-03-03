@@ -172,7 +172,7 @@ export class AssembliesEffects {
             this.toastService.success(
               this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
             );
-            return AssembliesActions.moveAssemblySuccess();
+            return AssembliesActions.moveAssemblySuccess({assemblyId:action.assemblyId});
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
