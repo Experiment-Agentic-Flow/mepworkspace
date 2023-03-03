@@ -1750,8 +1750,8 @@ export class CanvasManager {
 
     const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     if (image) {
-      position.x = (image.width / 2 - image.left) * image.scaleX;
-      position.y = (image.height / 2 - image.top) * image.scaleY;
+      position.x = (image.width / 2) * image.scaleX - image.left;
+      position.y = (image.height / 2) * image.scaleY - image.top;
     }
 
     ActiveCanvas.setPosition(position);
@@ -2285,8 +2285,8 @@ export class CanvasManager {
     const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     if (image) {
-      result.left = (image.width / 2 - image.left) * image.scaleX;
-      result.top = (image.height / 2 - image.top) * image.scaleY;
+      result.left = (image.width / 2) * image.scaleX - image.left;
+      result.top = (image.height / 2) * image.scaleY - image.top;
     }
 
     return result;

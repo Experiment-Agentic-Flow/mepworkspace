@@ -1310,7 +1310,7 @@ describe('CanvasManager', () => {
 
       canvasManager.setActualSize();
 
-      const expectedPosition: PositionSettings = { scale: 1, x: 2332.5, y: 1706.25 };
+      const expectedPosition: PositionSettings = { scale: 1, x: 2370, y: 1725 };
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedPosition);
     });
 
@@ -4485,7 +4485,7 @@ describe('CanvasManager', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = fabricImage;
 
       const leftTop = canvasManager.getBackgroundCanvasTopLeft();
-      expect(leftTop).toEqual({ left: 6.25, top: 25 });
+      expect(leftTop).toEqual({ left: 8.75, top: 26.25 });
     });
   });
 
