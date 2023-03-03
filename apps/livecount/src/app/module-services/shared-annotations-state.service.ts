@@ -218,8 +218,8 @@ export class SharedAnnotationStateService extends StateService {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
   }
 
-  saveDrawingOverlay(overlay: DrawingOverlay) {
-    this.drawingsFacade.saveDrawingOverlay(overlay);
+  saveDrawingOverlay(overlay: DrawingOverlay, swapDrawingIds: boolean) {
+    this.drawingsFacade.saveDrawingOverlay(overlay, swapDrawingIds);
   }
 
   public getDrawingOverlays(estimateId: string) {
