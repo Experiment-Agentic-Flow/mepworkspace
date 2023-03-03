@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { initializeShop, createShop, shopSelectedSuccess, shopSelectedFailure, loadMetals, loadMetalsSuccess, loadMetalsFailure } from './hvac-specifications.actions';
+import { initializeShop, createShop, shopSelectedSuccess, shopSelectedFailure, loadMetals, loadMetalsSuccess, loadMetalsFailure, editMetal, editMetalSuccess, editMetalFailure } from './hvac-specifications.actions';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -18,6 +18,42 @@ export class HvacSpecificationsEffects {
     private toastService: ToastService
   ) {}
 
+  createShop$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(createShop),
+      switchMap(action =>
+        this.hvacShopDataService.createShop({name : action.shopName}).pipe(
+          map(createShopResult => {
+            return shopSelectedSuccess({selectedShopId : createShopResult});
+          }),
+          catchError(error => {
+            const innerError = this.createErrorMessage('hvacSpecifications.shops.createShopError', error);
+            this.showApiError(innerError);
+            return of(shopSelectedFailure(innerError));
+          })
+        )
+      )
+    )
+  );
+
+  editMetal$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(editMetal),
+      switchMap(action =>
+        this.hvacShopDataService.editMetal(action.payload.metalId, action.payload.request).pipe(
+          map(metal => {
+            return editMetalSuccess({payload: metal});
+          }),
+          catchError(error => {
+            const innerError = this.createErrorMessage('hvacSpecifications.meterials.editMetalError', error);
+            this.showErrorNotification(innerError);
+            return of(editMetalFailure({payload: innerError}));
+          })
+        )
+      )
+    )
+  );
+
   initializeShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(initializeShop),
@@ -33,24 +69,6 @@ export class HvacSpecificationsEffects {
           }),
           catchError(error => {
             let innerError = this.createErrorMessage('hvacSpecifications.shops.getShopsError', error);
-            this.showApiError(innerError);
-            return of(shopSelectedFailure(innerError));
-          })
-        )
-      )
-    )
-  );
-
-  createShop$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(createShop),
-      switchMap(action =>
-        this.hvacShopDataService.createShop({name : action.shopName}).pipe(
-          map(createShopResult => {
-            return shopSelectedSuccess({selectedShopId : createShopResult});
-          }),
-          catchError(error => {
-            const innerError = this.createErrorMessage('hvacSpecifications.shops.createShopError', error);
             this.showApiError(innerError);
             return of(shopSelectedFailure(innerError));
           })
@@ -83,8 +101,12 @@ export class HvacSpecificationsEffects {
   }
 
   private showApiError(error : any) : void {
+    this.showErrorNotification(error);
+    this.router.navigate(['apiError']);
+  }
+
+  private showErrorNotification(error : any) : void {
     console.error(error);
     this.toastService.error(error.message);
-    this.router.navigate(['apiError']);
   }
 }

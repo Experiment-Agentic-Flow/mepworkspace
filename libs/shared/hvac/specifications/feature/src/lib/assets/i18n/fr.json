@@ -16,7 +16,15 @@
     "link": "Manage Materials",
     "selectAMaterial": "Select a Material",
     "noItemsBody": "Select a material in the left panel to see its settings.",
-    "loadMetalsError": "Failed to load metals."
+    "loadMetalsError": "Failed to load metals.",
+    "editMetalError": "Failed to edit metal.",
+    "editMaterialTooltip": "Edit Material",
+    "editMaterialDialog": {
+      "title": "Edit Material",
+      "label": "Material Name",
+      "cancel": "Cancel",
+      "save": "Save"
+    }
   },
   "shops": {
     "createShopError": "Failed to create shop.",
