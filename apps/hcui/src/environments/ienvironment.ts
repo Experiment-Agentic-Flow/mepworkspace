@@ -74,6 +74,7 @@ export interface IEnvironment {
   readonly luckinsURIv2: string;
   readonly measurementReportURI: string;
   readonly mcaaWebLemURI: string;
+  readonly myTrimbleURI: string;
   readonly nodesolverURI: string;
   readonly organizerURI: string;
   readonly picklistURI: string;
@@ -114,7 +115,6 @@ interface IEnvironmentFeatures {
   rectangularWorkspaceTool: boolean;
   showOnDrawing: boolean;
   drawingLegend: boolean;
-  polarModeSettings: boolean;
   symbolPoints: boolean;
   polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
@@ -208,6 +208,7 @@ export class IEnvironmentTest implements IEnvironment {
   luckinsURIv2 = null;
   measurementReportURI = null;
   mcaaWebLemURI = null;
+  myTrimbleURI = null;
   nodesolverURI = null;
   organizerURI = null;
   picklistURI = null;

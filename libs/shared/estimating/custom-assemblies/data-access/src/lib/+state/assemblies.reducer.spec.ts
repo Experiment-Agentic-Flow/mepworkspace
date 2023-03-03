@@ -1088,7 +1088,7 @@ describe('Assemblies Reducer', () => {
       const loadassembliesAction = AssembliesActions.loadAssemblies({ folderId: '123' });
 
       const newState = reducer(state, loadassembliesAction);
-      expect(newState).toEqual({ ...state, assembliesLoaded: false });
+      expect(newState).toEqual({ ...state, assembliesLoaded: false, isSpinnerVisible: true });
     });
   });
 
@@ -1104,7 +1104,12 @@ describe('Assemblies Reducer', () => {
       });
 
       const newState = reducer(state, loadassembliesAction);
-      expect(newState).toEqual({ ...state, assemblies: expectedAssemblies, assembliesLoaded: true });
+      expect(newState).toEqual({
+        ...state,
+        assemblies: expectedAssemblies,
+        assembliesLoaded: true,
+        isSpinnerVisible: false,
+      });
     });
 
     it('should set assembliesLoaded to true', () => {
@@ -1212,13 +1217,67 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('setRootFolderId', () => {
-    it('should set selectedRootFolderId with received value from action', () => {
-      initialState.selectedRootFolderId = '123';
+  describe('deleteAssembly', () => {
+    it('should put isSpinnerVisible on true ', () => {
+      initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(state, AssembliesActions.setRootFolderId({ folderId: '123456' }));
-      expect(newState).toEqual({ ...state, selectedRootFolderId: '123456' });
+      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123' });
+
+      const newState = reducer(state, deleteAssemblyAction);
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
+      });
+    });
+  });
+
+  describe('deleteAssemblyFailure', () => {
+    it('should put isSpinnerVisible on false ', () => {
+      initialState.isSpinnerVisible = true;
+      const state = Object.freeze({ ...initialState });
+
+      const deleteAssemblyFailureAction = AssembliesActions.deleteAssemblyFailure();
+
+      const newState = reducer(state, deleteAssemblyFailureAction);
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('deleteAssemblySuccess', () => {
+    it('should put isSpinnerVisible on false and remove the assembly ', () => {
+      initialState.isSpinnerVisible = true;
+      const assemblies = [
+        { id: '123', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '2345', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      initialState.assemblies = assemblies;
+      const expectedAssemblies = [{ id: '2345', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' }] as Assembly[];
+      const state = Object.freeze({ ...initialState });
+
+      const deleteAssemblySuccessAction = AssembliesActions.deleteAssemblySuccess({ assemblyId: '123' });
+
+      const newState = reducer(state, deleteAssemblySuccessAction);
+      expect(newState).toEqual({
+        ...state,
+        selectedAssembly: null,
+        assemblies: expectedAssemblies,
+        isSpinnerVisible: false,
+      });
+    });
+
+    describe('setRootFolderId', () => {
+      it('should set selectedRootFolderId with received value from action', () => {
+        initialState.selectedRootFolderId = '123';
+        const state = Object.freeze({ ...initialState });
+
+        const newState = reducer(state, AssembliesActions.setRootFolderId({ folderId: '123456' }));
+        expect(newState).toEqual({ ...state, selectedRootFolderId: '123456' });
+      });
     });
   });
 });

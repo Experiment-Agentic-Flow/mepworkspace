@@ -1,10 +1,9 @@
-import * as env from '../../../environments/environment';
 import { Injectable } from '@angular/core';
 import {
   ContentProvider,
   Discriminator,
   DiscriminatorIndustry,
-  Region
+  Region,
 } from '@hcworkspace/data-models/estimate-models';
 import {
   AssembliesContentProvider,
@@ -20,18 +19,19 @@ import {
   LuckinsContentProvider,
   LuckinsIghContentProvider,
   TopazCaElectricalContentProvider,
-  TopazUsElectricalContentProvider
+  TopazUsElectricalContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { FEA_MEP_CRAFTTABLE, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
+import * as env from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -68,7 +68,7 @@ export class ContentProviderFactory {
     private assemblyLibraryProvider: AssemblyLibraryContentProvider,
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
     private hvacRoundProvider: DiscoveryHvacRoundProvider,
-    private assembliesHelper: AssembliesHelper,
+    private assembliesHelper: AssembliesHelper
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
 
@@ -79,9 +79,15 @@ export class ContentProviderFactory {
       })
     );
 
-    this.libraryTakeoffProviders$ = this.licenseFacade.featureDevRefactorTakeoff$.pipe(
+    this.libraryTakeoffProviders$ = combineLatest([
+      this.licenseFacade.isCHLicenseFlag$,
+      this.licenseFacade.featureDevRefactorTakeoff$,
+    ]).pipe(
       takeUntil(this.unsubscribe$),
-      map((isRefactorTakeoffFeatureEnabled) => {
+      map(([isCHLicense, isRefactorTakeoffFeatureEnabled]) => {
+        if (isCHLicense) {
+          return isRefactorTakeoffFeatureEnabled ? [this.luckinsIghProvider] : [];
+        }
         return isRefactorTakeoffFeatureEnabled ? [this.buildingDataProvider, this.itemLibraryProvider] : [];
       })
     );
@@ -90,11 +96,16 @@ export class ContentProviderFactory {
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.license$,
-      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate))
+      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(([customerRegion, isCraftTableAssembliesEnabled, license, selectedEstimate]) => {
-        return this.getAssembliesContentProviders(customerRegion, isCraftTableAssembliesEnabled, license.features, selectedEstimate.industry)
+        return this.getAssembliesContentProviders(
+          customerRegion,
+          isCraftTableAssembliesEnabled,
+          license.features,
+          selectedEstimate.industry
+        );
       })
     );
 
@@ -253,10 +264,17 @@ export class ContentProviderFactory {
   ) {
     const contentProviders: ContentProvider[] = [];
     const regionsIndustriesConfig = env.environment.workbenchRegionsIndustriesConfig.regionsIndustries;
-    if (estimateIndustry === DiscriminatorIndustry.Electrical && (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)) {
+    if (
+      estimateIndustry === DiscriminatorIndustry.Electrical &&
+      (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)
+    ) {
       contentProviders.push(this.assembliesProvider);
     }
-    if (isCraftTableAssembliesEnabled && licenseFeatures.indexOf(FEA_MEP_CRAFTTABLE) > -1 && this.assembliesHelper.checkRegionWithIndustries(regionsIndustriesConfig, customerRegion, [estimateIndustry])) {
+    if (
+      isCraftTableAssembliesEnabled &&
+      licenseFeatures.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
+      this.assembliesHelper.checkRegionWithIndustries(regionsIndustriesConfig, customerRegion, [estimateIndustry])
+    ) {
       contentProviders.push(this.assemblyLibraryProvider);
     }
     return contentProviders;

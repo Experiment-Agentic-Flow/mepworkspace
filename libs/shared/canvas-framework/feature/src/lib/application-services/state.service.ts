@@ -28,8 +28,6 @@ export abstract class StateService {
 
   abstract enableLegend$: Observable<boolean>;
 
-  abstract enablePolarModeTool$: Observable<boolean>;
-
   abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
 
   abstract enableAddersElevation$: Observable<boolean>;

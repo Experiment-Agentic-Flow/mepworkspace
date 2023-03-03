@@ -1,3 +1,4 @@
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -35,13 +36,27 @@ export class NavigationStateService implements StateService {
   ) {
     const featureFlagData$ = licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
+
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = this.mepAuthenticationFacade.hasIdToken$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
 
     this.showMyTrimbleAccountMenuLink$ = of(Boolean(environment.lmpURI));
-    this.myTrimbleAccountURI$ = of(environment.lmpURI);
+
+    this.myTrimbleAccountURI$ = combineLatest([this.licenseFacade.isEmsV4$, this.licenseFacade.license$]).pipe(
+      filter(([isEmsV4, license]) => license != null),
+      map(([isEmsV4, license]) => {
+        let myTrimbleURI = environment.lmpURI;
+        if (license.licenseType == LicenseType.EmsPooled) {
+          return myTrimbleURI;
+        }
+        if (isEmsV4) {
+          myTrimbleURI = environment.myTrimbleURI;
+        }
+        return myTrimbleURI;
+      })
+    );
 
     this.menuOptions$ = combineLatest([
       this.navigationFacade.menuType$,
