@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
-import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
+import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
 
 @Injectable({
@@ -59,6 +59,22 @@ export class RateTableService {
 
   deleteRateTableMembers(ratetableIds: string[]): Observable<boolean> {
     return this.httpClient.delete<boolean>(this.baseUrl+ '/batchDelete/' + ratetableIds);
+  }
+
+  addBaseRate(rateTableId: string, baseRateColumn: BaseRateColumn): Observable<LabEqRateTableDto> {
+    return this.httpClient.post<LabEqRateTableDto>(this.baseUrl + '/AddBaseRate/' + rateTableId, baseRateColumn);
+  }
+
+  removeBaseRate(rateTableId: string, baseRateColumn: BaseRateColumn): Observable<LabEqRateTableDto> {
+    return this.httpClient.post<LabEqRateTableDto>(this.baseUrl + '/RemoveBaseRate/' + rateTableId, baseRateColumn);
+  }
+
+  addUserRate(rateTableId: string, userRateColumn: UserRateColumn): Observable<LabEqRateTableDto> {
+    return this.httpClient.post<LabEqRateTableDto>(this.baseUrl + '/AddUserRate/' + rateTableId, userRateColumn);
+  }
+
+  removeUserRate(rateTableId: string, userRateColumn: UserRateColumn): Observable<LabEqRateTableDto> {
+    return this.httpClient.post<LabEqRateTableDto>(this.baseUrl + '/RemoveUserRate/' + rateTableId, userRateColumn);
   }
 }
 

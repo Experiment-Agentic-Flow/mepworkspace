@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Shop, ShopCreateRequest } from '@hcworkspace/shared/hvac/specifications/model';
+import { Metal, Shop, ShopCreateRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
 import { delay } from 'rxjs/internal/operators';
 import { concatMap } from 'rxjs/internal/operators';
@@ -13,6 +13,16 @@ export class HvacShopDataService {
     @Inject(HvacSpecificationsConfig) private readonly config: HvacSpecificationsConfig,
     private readonly httpClient: HttpClient
   ) {}
+
+  getMockMetals(): Metal[] {
+    const metals: Metal[] = [
+      { "metalId": "0", "name": "Aluminum (Mock)"},
+      { "metalId": "1", "name": "Galvanized Steel (Mock)"},
+      { "metalId": "2", "name": "Stainless Steel (Mock)"},
+      { "metalId": "3", "name": "Titanium (Mock)"},
+    ];
+    return metals;
+  }
 
   // extracted logic for mocking purposes
   getMockShops(): Shop[] {
@@ -54,6 +64,20 @@ export class HvacShopDataService {
       concatMap( item => {
         console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shop created with id: ', shopId);
         return of(item);
+      })
+    );
+  }
+
+  getAllMetals(shopId: string): Observable<Metal[]> {
+    //return this.httpClient.get<Metal[]>(`${this.config.hvacShopDataURI}/metals/${shopId}`); //TODO
+
+    const mockMetals = this.getMockMetals();
+
+    return of(mockMetals).pipe(
+      delay(1500),
+      concatMap( metals => {
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Metals loaded:', mockMetals);
+        return of(metals);
       })
     );
   }

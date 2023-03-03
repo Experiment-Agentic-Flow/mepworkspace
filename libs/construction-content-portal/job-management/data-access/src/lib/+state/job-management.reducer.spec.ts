@@ -46,31 +46,47 @@ describe('JobManagement Reducer', () => {
     });
   });
 
-  describe('add new header', () => {
-    it('should handle add new header', () => {
+  describe('open job transform dialog', () => {
+    it('should open job transform dialog', () => {
       const data = {
-        id: 123,
-        importedFileHeader: 'UPC',
-        sampleValue: '1223',
-        mappedTo: 'UPC',
-        businessRule: 'Rule 1',
-        notes: null,
-        mapStatus: 'User Created',
-        approvalStatus: false,
+        name: 'Signify',
+        flag: true,
+        jobTransformData: [{
+          id: 1,
+          derivedHeaderName: "Attribute Name 1",
+          derivedHeaderValue: "ANSI Code,Amperage Rating",
+          derivedValueName: "Attribute Value 1",
+          derivedSampleValue:"HID LightingSignify Electronics1.15/0.4",
+          derivedUomName: "Attribute UOM 1",
+          derivedUomValue:"AMP,A ,W"
+        }]
       };
-      const action = JobManagementActions.addNewHeader({ AddNewHeader: data });
+      const action = JobManagementActions.handleJobTransformDialog({ JobTransformDialog: data });
 
-      const result = jobManagementReducer({ addNewHeader: data } as JobManagementState, action);
+      const result = jobManagementReducer({ jobConfigDialog: { name: '', flag: true } } as JobManagementState, action);
 
       expect(result).toBeTruthy();
     });
   });
 
-  describe('open add new header dialog', () => {
-    it('should open add new header popup', () => {
-      const action = JobManagementActions.handleAddNewHeaderDialog({ flag: true });
+  describe('add new header', () => {
+    it('should handle add new header', () => {
+      const data = {
+        flag: false,
+        newHeaderData: {
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: true
+        }
+      }
+      const action = JobManagementActions.handleAddNewHeaderDialog({ AddNewHeaderDialog: data });
 
-      const result = jobManagementReducer({ addNewHeaderDialogFlag: true } as JobManagementState, action);
+      const result = jobManagementReducer({ addNewHeaderDialog: data } as JobManagementState, action);
 
       expect(result).toBeTruthy();
     });

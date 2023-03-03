@@ -53,36 +53,39 @@ namespace hcui_e2e.Pages.ItemLibrary
     public int CountOfAllItemListsDisplayed() => ActionsHelper.ReturnCount(_byAllItemListNames, Times.TWO_HUNDRED_MS);
     public void EnterFolderName(string folderName)
     {
-   
       ActionsHelper.Clear(_byFolderTextbox);
       ActionsHelper.SendKeys(_byFolderTextbox, folderName);
     }
     public void EnterItemListName(string itemListName)
     {
-    
       ActionsHelper.Clear(_byFolderTextbox);
       ActionsHelper.SendKeys(_byFolderTextbox, itemListName);
     }
     public void EnterUpdatedFolderName(string folderName)
     {
-      
       ActionsHelper.Clear(_byFolderTextbox);
       ActionsHelper.SendKeys(_byFolderTextbox, folderName);
     }
 
     public void EnterUpdatedItemListName(string editedItemListName)
     {
-     
       ActionsHelper.Clear(_byFolderTextbox);
       ActionsHelper.SendKeys(_byFolderTextbox, editedItemListName);
     }
 
     public string FolderDisplayedValue() => ActionsHelper.ReturnText(_byFirstFolder);
+
     public string ItemListDisplayedValue() => ActionsHelper.ReturnText(_byItemListNameDisplayed);
+
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
-    public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
-    public void WaitForFolderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFirstFolder, Times.TWO_HUNDRED_MS);
+
+    public void WaitForAddFolderButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byAddFolderButton);
+    
+    public void WaitForFolderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFirstFolder, Times.FIVE_SECONDS);
+
     public void WaitForItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemListNameDisplayed);
+
+    public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
 
     #endregion
 

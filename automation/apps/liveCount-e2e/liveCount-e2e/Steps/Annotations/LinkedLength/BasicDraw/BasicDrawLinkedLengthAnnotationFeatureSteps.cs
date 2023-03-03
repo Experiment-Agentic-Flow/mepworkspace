@@ -44,6 +44,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
@@ -59,6 +60,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     (
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLayerHelper canvasLayerHelper,
+      CanvasSetupHelper canvasSetupHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
@@ -73,6 +75,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLayerHelper = canvasLayerHelper;
+      _canvasSetupHelper = canvasSetupHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
@@ -97,9 +100,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
         xy200CanvasCoordinates.xCoord,
         xy200CanvasCoordinates.yCoord
       };
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
@@ -155,9 +156,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
         xy250CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
       };
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
