@@ -158,7 +158,7 @@ namespace analyticsPortal_e2e.Steps
     {
       _helpPage.ClickManufUserGuideButton();
       _waitHelper.PowerNap("medium");
-      pdfValidated = _modusPageHelper.CheckIfPdfOpenedNewBrowserTab("ManufacturerUserGuidePDF");
+      pdfValidated = _modusPageHelper.IsPdfOpenedInNewBrowserTab("ManufacturerUserGuidePDF");
       _output.WriteLine("  ---- Switch browser tabs, assert the Manuf User Guide PDF was validated");
     }
 
@@ -167,7 +167,7 @@ namespace analyticsPortal_e2e.Steps
     {
       _helpPage.ClickContractorOverviewButton();
       _waitHelper.PowerNap("medium");
-      pdfValidated = _modusPageHelper.CheckIfPdfOpenedNewBrowserTab("ContractorOverviewPDF");
+      pdfValidated = _modusPageHelper.IsPdfOpenedInNewBrowserTab("ContractorOverviewPDF");
       _output.WriteLine("  ---- Switch browser tabs, assert the Contractor Overview PDF was validated");
     }
 
@@ -176,7 +176,7 @@ namespace analyticsPortal_e2e.Steps
     {
       _helpPage.ClickAnalyticsScoreOverviewButton();
       _waitHelper.PowerNap("medium"); 
-      pdfValidated = _modusPageHelper.CheckIfPdfOpenedNewBrowserTab("AnalyticsScoreOverviewPDF");
+      pdfValidated = _modusPageHelper.IsPdfOpenedInNewBrowserTab("AnalyticsScoreOverviewPDF");
       _output.WriteLine("  ---- Switch browser tabs, assert the Contractor Overview PDF was validated");
     }
 

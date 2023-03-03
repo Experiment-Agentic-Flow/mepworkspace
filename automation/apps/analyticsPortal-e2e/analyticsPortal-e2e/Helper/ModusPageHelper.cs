@@ -66,32 +66,31 @@ namespace analyticsPortal_e2e.Helper
       return result;
     }
 
-    public bool CheckIfPdfOpenedNewBrowserTab(string pdfTitle)
+    public bool IsPdfOpenedInNewBrowserTab(string pdfTitle)
     {
-      bool result1 = false;
-      bool result2 = false;
+      bool hasExpectedText = false;
+      bool hasExpectedPageCount = false;
       int numPages;
       var browserTabs = _webDriverManager.WebDriver.WindowHandles;
       _webDriverManager.WebDriver.SwitchTo().Window(browserTabs[1]);
 
       //check that correct PDF file opened
-      List<string> pdfData = _dataHelper.GetHelpPDFdata(pdfTitle);        // read in expected results from test data (JSON file)
+      List<string> pdfData = _dataHelper.GetHelpPDFdata(pdfTitle);       // read in expected results from test data (JSON file)
       string pdfUrl = _webDriverManager.WebDriver.Url;
       string pdftext = ExtractTextFromPDF(@pdfUrl);
-      numPages = ExtractNumPagesFromPDF(@pdfUrl);
+      numPages = ExtractPageCountFromPDF(@pdfUrl);
 
       if (!string.IsNullOrEmpty(pdftext))
       {
-        result1 = pdftext.Contains(pdfData[0]);                           // check expected text on this PDF
-        result2 = (Int32.Parse(pdfData[1]) == numPages) ? true: false;    // check expected number of pages in this PDF
+        hasExpectedText = pdftext.Contains(pdfData[0]);                 // check expected text in PDF
+        hasExpectedPageCount = Int32.Parse(pdfData[1]) == numPages;     // check expected number of pages in PDF
       }
 
-      //close browser tab(PDF), switch back to original tab
       _waitHelper.PowerNap("large");
-      _webDriverManager.WebDriver.Close();
+      _webDriverManager.WebDriver.Close();                              //close browser tab, switch back to original tab
       _webDriverManager.WebDriver.SwitchTo().Window(browserTabs[0]);
 
-      return (result1 && result2); 
+      return hasExpectedText && hasExpectedPageCount; 
     }
 
     public static string ExtractTextFromPDF(string pdfFile)            // Create a reader for the PDF document
@@ -110,7 +109,7 @@ namespace analyticsPortal_e2e.Helper
       return result.ToString();
     }
 
-    public static int ExtractNumPagesFromPDF(string pdfFile)       
+    public static int ExtractPageCountFromPDF(string pdfFile)       
     {
       PdfReader reader = new PdfReader(pdfFile);
       PdfDocument pdfDoc = new PdfDocument(reader);
