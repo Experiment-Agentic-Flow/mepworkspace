@@ -1,11 +1,12 @@
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { Component, OnInit } from '@angular/core';
-import { AssigneeListModel, JobsModel, NewPropertyDialog, JobConfigDialog, AddNewHeaderDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AssigneeListModel, JobsModel, NewPropertyDialog, JobConfigDialog, JobTransformDialog, AddNewHeaderDialog , JobManagementStatus } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable } from 'rxjs';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
 import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
 import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
+import jobTransformMockData from './../../assets/json/jobTransformationMock1.json';
 
 @Component({
   selector: 'mep-job-management-summary-grid',
@@ -13,7 +14,7 @@ import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
   styleUrls: ['./job-management-summary-grid.component.scss'],
 })
 export class JobManagementSummaryGridComponent implements OnInit {
-  readonly translationBaseSelector = 'jobManagement.jobManagementSummary';
+  readonly translationBaseSelector = 'jobManagement';
   public prioritiesList = ['High', 'Low', 'Medium'];
   public assigneeList: AssigneeListModel[];
   public jobs: JobsModel[];
@@ -22,6 +23,7 @@ export class JobManagementSummaryGridComponent implements OnInit {
   public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
   public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
   public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
+  public isJobTransformDialogVisible$: Observable<JobTransformDialog>;
   public isToastVisibleFlag = false;
   public isConfigExistsFlag = false;
   public manufacturerName: string;
@@ -35,6 +37,7 @@ export class JobManagementSummaryGridComponent implements OnInit {
     this.isJobConfigDialogVisible$ = this.jobManagamentFacade.isJobConfigDialogVisible$;
     this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
     this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
+    this.isJobTransformDialogVisible$ = this.jobManagamentFacade.isJobTransformDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -57,26 +60,37 @@ export class JobManagementSummaryGridComponent implements OnInit {
 
   public onDialogOpen(data) {
     this.manufacturerName = data.name;
-    const onJobConfigDialogOpen = {
-      name: data.name,
-      flag: true,
-      jobConfigData: jobConfigMock1
-    }
+    let onJobOpen;
     switch(data.status) {
-      case 'Header mapping':
-        this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+      case JobManagementStatus.HeaderMapping:
+        onJobOpen = {
+          name: data.name,
+          flag: true,
+          jobConfigData: jobConfigMock1
+        }
+        this.jobManagamentFacade.handleJobConfigDialog(onJobOpen);
         break;
-      case 'Header mapping approved':
+      case JobManagementStatus.HeaderMappingApproved:
         this.isConfigExistsFlag = true
+        break;
+      case JobManagementStatus.DerivedHeaderInProgress:
+        onJobOpen = {
+          name: this.manufacturerName,
+          flag: true,
+          jobTransformData:jobTransformMockData
+        }
+        this.jobManagamentFacade.handleJobTransformDialog(onJobOpen);
         break;
     }
   }
 
   public statusCheck(status: string){
     switch(status) {
-      case 'Header mapping':
+      case JobManagementStatus.HeaderMapping:
         return true;
-      case 'Header mapping approved':
+      case JobManagementStatus.HeaderMappingApproved:
+        return true;
+      case JobManagementStatus.DerivedHeaderInProgress:
         return true;
     }
   }
@@ -102,6 +116,15 @@ export class JobManagementSummaryGridComponent implements OnInit {
       jobConfigData: []
     }
     this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogClose);
+  }
+
+  public onJobTransformDialogClose() {
+    const onJobTransformDialogClose = {
+      name: "",
+      flag: false,
+      jobTransformData:[]
+    }
+    this.jobManagamentFacade.handleJobTransformDialog(onJobTransformDialogClose);
   }
 
   public onAddNewHeaderDialogClose() {

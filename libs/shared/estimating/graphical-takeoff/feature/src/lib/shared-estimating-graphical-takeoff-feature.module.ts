@@ -20,6 +20,7 @@ import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-can
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
+import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 
 @NgModule({
   imports: [
@@ -39,6 +40,7 @@ import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-t
     SharedUserInterfaceMepSnackbarModule,
     SharedViewsFeatureModule,
     TranslocoModule,
+    SharedUserInterfaceMepInfographicModule
   ],
   declarations: [
     MainGraphicalTakeoffComponent,

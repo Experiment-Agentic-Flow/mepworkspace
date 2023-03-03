@@ -14,7 +14,7 @@ export class AddNewManufacturerComponent implements OnInit {
   public addNewMfrForm: FormGroup;
   public manufacturersList: ManufacturerModel[];
   public countries: CountryModel[];
-  readonly translationBaseSelector = 'jobManagement.addNewManufacturer';
+  readonly translationBaseSelector = 'jobManagement';
 
   constructor(private fb: FormBuilder, private jobManagamentFacade: JobManagementFacade) { }
 
