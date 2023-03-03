@@ -25,6 +25,7 @@ export class MepTreeComponent{
   @Input() hasItemsExpr: string | Function;
   @Input() width: Number; // number in pixels
   @Input() rootValue: any;
+  @Input() selectByClick = true;
 
   // custom
   @Input() idPrefix: string;

@@ -4,19 +4,19 @@ import { HvacSpecificationsState, HVAC_SPECIFICATIONS_FEATURE_KEY } from './hvac
 // Lookup the 'hvac-specifications' feature state managed by NgRx
 const getHvacSpecificationsState = createFeatureSelector<HvacSpecificationsState>(HVAC_SPECIFICATIONS_FEATURE_KEY);
 
-const getSelectedShopId = createSelector(
-  getHvacSpecificationsState,
-  (state: HvacSpecificationsState) => {
-    return state.selectedShopId;
-  }
-);
+const getSelectedShopId = createSelector(getHvacSpecificationsState, (state: HvacSpecificationsState) => {
+  return state.selectedShopId;
+});
 
-const getMetals = createSelector(
+const getMetals = createSelector(getHvacSpecificationsState, (state: HvacSpecificationsState) => state.metals);
+
+const getSelectedMaterialId = createSelector(
   getHvacSpecificationsState,
-  (state: HvacSpecificationsState) => state.metals
+  (state: HvacSpecificationsState) => state.selectedMaterialId
 );
 
 export const hvacSpecificationsQuery = {
+  getMetals,
+  getSelectedMaterialId,
   getSelectedShopId,
-  getMetals
 };
