@@ -14,7 +14,7 @@ import delimiterOptionsMock from './../../assets/json/delimiterList.json';
 })
 export class JobImportComponent implements OnInit {
 
-  readonly translationBaseSelector = 'jobManagement.jobImport';
+  readonly translationBaseSelector = 'jobManagement';
   public manufacturersList: ManufacturerModel[];
   public manufacturerForm: FormGroup;
   public uploadedFile = [];
