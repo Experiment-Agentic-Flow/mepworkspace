@@ -12,3 +12,5 @@ export const handleAddNewHeaderDialog = createAction('[JobManagement Page] Handl
 export const handleAddNewPropertyDialog = createAction('[JobManagement Page] HandleAddNewPropertyDialog', props<{ NewPropertyDialog: NewPropertyDialog }>());
 
 export const handleJobTransformDialog = createAction('[JobManagement Page] HandleJobTransformDialog', props<{ JobTransformDialog: JobTransformDialog }>());
+
+export const handleCancelActionDialog = createAction('[JobManagement Page] HandleCancelActionDialog', props<{ flag: boolean }>());

@@ -208,6 +208,27 @@
   </dx-scroll-view>
   </dx-popup>
 
+  <!-- Common Cancel Dialog -->
+  <dx-popup
+    [width]="360"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="'Confirmation'"
+    [visible]="isCancelActionDialogVisible$ | async"
+    (onHiding)="onConfigExistsDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <div class="config-exist-dialog">
+      <div>"You have selected "Cancel", please note, your inputs will not be saved. Do you wish to Exist without saving? Please Confirm"</div>
+      <div class="config-exist-dialog-footer">
+          <dx-button (click)="onCancelActionDialogNo()" class="no-btn" stylingMode="outlined" type="default" text="{{t('no')}}"></dx-button>
+          <dx-button (click)="onCancelActionDialogYes()" class="yes-btn" stylingMode="contained" type="default" text="{{t('yes')}}"></dx-button>
+      </div>
+    </div>
+  </dx-scroll-view>
+  </dx-popup>
+
 </div>
 
 <!-- Using static toaster until API's are ready -->

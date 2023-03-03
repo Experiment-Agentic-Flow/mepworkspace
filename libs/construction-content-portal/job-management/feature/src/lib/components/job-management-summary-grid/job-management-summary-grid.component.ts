@@ -20,6 +20,7 @@ export class JobManagementSummaryGridComponent implements OnInit {
   public jobs: JobsModel[];
   public isJobImportDialogVisible$: Observable<boolean>;
   public isAddNewMfrDialogVisible$: Observable<boolean>;
+  public isCancelActionDialogVisible$: Observable<boolean>;
   public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
   public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
   public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
@@ -38,6 +39,7 @@ export class JobManagementSummaryGridComponent implements OnInit {
     this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
     this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
     this.isJobTransformDialogVisible$ = this.jobManagamentFacade.isJobTransformDialogVisible$;
+    this.isCancelActionDialogVisible$ = this.jobManagamentFacade.isCancelActionDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -155,5 +157,14 @@ export class JobManagementSummaryGridComponent implements OnInit {
   // Using static toaster until API's are ready
   public isToastVisible(eve: boolean) {
     this.isToastVisibleFlag = eve;
+  }
+
+  onCancelActionDialogYes() {
+    this.jobManagamentFacade.handleCancelActionDialog(false);
+    this.jobManagamentFacade.handleJobImportDialog(false);
+  }
+
+  onCancelActionDialogNo() {
+    this.jobManagamentFacade.handleCancelActionDialog(false);
   }
 }

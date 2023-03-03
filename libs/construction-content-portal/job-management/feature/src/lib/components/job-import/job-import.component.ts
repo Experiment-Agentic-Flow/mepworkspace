@@ -30,6 +30,7 @@ export class JobImportComponent implements OnInit {
   public languageList = ['en-us'];
   public countryList = ['USA'];
   public isAddNewMfrDialogVisible$: Observable<boolean>;
+  public closeDropdown = null;
 
   constructor(private fb: FormBuilder, private jobManagamentFacade: JobManagementFacade) {}
 
@@ -121,10 +122,17 @@ export class JobImportComponent implements OnInit {
   public onAddNewMfrDialogOpen(){
     this.jobManagamentFacade.handleJobImportDialog(false);
     this.jobManagamentFacade.handleAddNewMfrDialog(true);
+    // Manually closing ng-select dropdown on button click inside dropdown
+    this.closeDropdown = false;
+    setTimeout(() => {
+    // Resetting the 'isOpen' dropdown value
+      this.closeDropdown = null;
+    }, 500);
   }
 
   public onAddNewMfrDialogClose(): void {
-    this.jobManagamentFacade.handleJobImportDialog(false);
+    // this.jobManagamentFacade.handleJobImportDialog(false);
+    this.jobManagamentFacade.handleCancelActionDialog(true);
   }
 
   public mousewheel(event: any) {
