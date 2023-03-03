@@ -11,7 +11,7 @@ import { takeUntil } from 'rxjs/operators';
 
 export class JobConfigurationGridComponent implements OnInit {
 
-  readonly translationBaseSelector = 'jobManagement.jobConfiguration';
+  readonly translationBaseSelector = 'jobManagement';
   public jobConfigData: JobConfigurationModel[];
   public importedHeadersCount: any;
   private unsubscribe = new Subject<void>();
