@@ -9,6 +9,8 @@ import { Observable } from 'rxjs';
 import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { ChangeDetectorRef } from '@angular/core';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
 
 @Component({
   selector: 'mep-sxui-contractors-list-grid',
@@ -19,7 +21,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
   isDataLoaded = false;
   initialLoadDone = false;
   contractors: Contractor[] = mockData.contractorsMockData; // API's not ready so using mock data
-  filteredContractors: Contractor[];
+  contractorsDataSource: DataSource;
   hasContractors: boolean = false;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   isDrawerOpen = false;
@@ -31,10 +33,17 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
   constructor(
     private manageContractorsFacade: ManageContractorsFacade,
     private cdref: ChangeDetectorRef
-  ) {}
+  ) {
+    this.contractorsDataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: this.contractors,
+      }),
+      requireTotalCount: true,
+    });
+  }
 
   ngOnInit() {
-    this.filteredContractors = this.contractors;
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
     this.isUploadPopupVisible$ = this.manageContractorsFacade.isUploadPopupVisible$;
     this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;

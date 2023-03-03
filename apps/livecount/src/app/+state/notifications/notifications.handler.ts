@@ -24,7 +24,6 @@ import { ReceivedNotificationMessage, RefreshType } from './models/notification-
   providedIn: 'root',
 })
 export class NotificationsHandler {
-  
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationsFacade: AnnotationsFacade,
@@ -396,7 +395,6 @@ export class NotificationsHandler {
   }
 
   private updateLayerStyle(layer: LayerNode, style: Style): void {
-    layer.metadata = { styleReferenceId: style.id };
     this.layersFacade.editLayer(layer.id, layer.nodeName, style.id);
   }
 }

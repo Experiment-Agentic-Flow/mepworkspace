@@ -1,0 +1,12 @@
+[
+  {
+    "BOMName": "Create BOM",
+    "BOMDescription": "This is a test BOM",
+    "SupplierName": "Trimble Dev Testing - Distributor 3",
+    "RequiredDate": "10/31/2026",
+    "BillingAddress1": "567 Busy Street",
+    "BillingAddress2": "Apt. #234",
+    "BillingCity": "Westminster",
+    "BillingPostalCode": "80021"
+  }
+]
