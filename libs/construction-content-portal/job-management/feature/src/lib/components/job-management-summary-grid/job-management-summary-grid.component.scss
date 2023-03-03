@@ -199,3 +199,9 @@
     padding-top: 0px !important;
   }
 }
+
+
+::ng-deep .dx-overlay-shader {
+  pointer-events: auto;
+  background-color: #00000054;
+}
