@@ -37,7 +37,7 @@ namespace ctui_e2e.Pages.Assemblies
     public void WaitUntilNoSelectedFolderCardIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoSelectedFolderCard);
     public void WaitUntilNoAssemblyCardIsVisible()  => WaitHelper.WaitUntilElementIsVisible(_byNoAssemblyCard); 
     public void WaitForCreateFolderDialogToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byCreateFolderDialog);
-    public void WaitUntilNoDataMessageIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byNoDataMessage);
+    public void WaitUntilNoDataMessageIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoDataMessage);
     public void ClickAddButton() => ActionsHelper.Click(_byCreateButton);
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
