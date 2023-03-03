@@ -46,7 +46,7 @@
       <div id="contractors-list-grid">
         <dx-data-grid
           id="dataGrid"
-          [dataSource]="filteredContractors"
+          [dataSource]="contractorsDataSource"
           [remoteOperations]="false"
           [allowColumnReordering]="false"
           [allowColumnResizing]="true"
@@ -72,7 +72,7 @@
               }"
             ></dxi-item>
             <dxi-item location="before" cssClass="list-count" name="listCount">
-              {{ filteredContractors.length }} {{ t(getTranslation(filteredContractors.length)) }}
+              {{ contractorsDataSource.totalCount() }} {{ t(getTranslation(contractorsDataSource.totalCount())) }}
             </dxi-item>
           </dxo-toolbar>
           <dxi-column caption="{{ t('supplier') }}">

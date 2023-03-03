@@ -67,7 +67,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"the folder is edited")]
     public void ThenTheFolderIsEdited()
     {
-      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _itemLibrary.FolderName);
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _updatedItem.FolderName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
