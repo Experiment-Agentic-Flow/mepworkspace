@@ -60,9 +60,6 @@ describe('SettingsManagementComponent', () => {
     get enableAddersElevationFeature$() {
       return of(true);
     },
-    get enablePolarModeSettingsfeature$() {
-      return of(true);
-    },
     get enableShowOnDrawingFeature$() {
       return of(true);
     },
@@ -226,7 +223,6 @@ describe('SettingsManagementComponent', () => {
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'enableAddersElevationFeature$').and.returnValue(of(false));
-    spyOnProperty(stateService, 'enablePolarModeSettingsfeature$').and.returnValue(of(false));
     spyOnProperty(stateService, 'enableShowOnDrawingFeature$').and.returnValue(of(false));
 
     fixture.detectChanges();
@@ -240,7 +236,6 @@ describe('SettingsManagementComponent', () => {
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'enableAddersElevationFeature$').and.returnValue(of(false));
-    spyOnProperty(stateService, 'enablePolarModeSettingsfeature$').and.returnValue(of(true));
     spyOnProperty(stateService, 'enableShowOnDrawingFeature$').and.returnValue(of(false));
 
     fixture.detectChanges();

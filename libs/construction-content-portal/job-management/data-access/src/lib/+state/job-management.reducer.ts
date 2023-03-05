@@ -1,4 +1,4 @@
-import { AddNewHeaderDialog, JobConfigDialog, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigDialog, JobTransformDialog, NewPropertyDialog, AddNewHeaderDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 
@@ -10,6 +10,7 @@ export interface JobManagementState {
   error?: string | null; // last known error (if any)
   jobImportDialogFlag: boolean;
   jobConfigDialog: JobConfigDialog;
+  jobTransformDialog: JobTransformDialog;
   addNewMfrDialogFlag: boolean;
   addNewHeaderDialog: AddNewHeaderDialog;
   addNewPropertyDialog: NewPropertyDialog;
@@ -52,6 +53,19 @@ export const initialJobManagementState: JobManagementState = {
       mapStatus: null,
       approvalStatus: false
     }]
+  },
+  jobTransformDialog: {
+    name: null,
+    flag: false,
+    jobTransformData:[{
+      id: null,
+      derivedHeaderName: null,
+      derivedHeaderValue: null,
+      derivedValueName: null,
+      derivedSampleValue:null,
+      derivedUomName: null,
+      derivedUomValue:null
+    }]
   }
 };
 
@@ -60,6 +74,7 @@ const reducer = createReducer(
   on(JobManagementActions.handleJobImportDialog, (state, action) => ({ ...state, jobImportDialogFlag: action.flag })),
   on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, addNewMfrDialogFlag: action.flag })),
   on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog })),
+  on(JobManagementActions.handleJobTransformDialog, (state, action) => ({ ...state, jobTransformDialog: action.JobTransformDialog })),
   on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialog: action.AddNewHeaderDialog})),
   on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({ ...state, addNewPropertyDialog: action.NewPropertyDialog })),
 );
