@@ -14,7 +14,7 @@
     </mep-settings-toolbar>
     <div class="settings-content-panel">
       <div class="row p-4" *ngIf="selectedSettingLink === 'takeoff'">
-        <div class="col-md-3 col-lg-2" >
+        <div class="col-md-3 col-lg-2">
           <mep-canvas-settings
             [canvasSettingsViewModel]="canvasSettingsData"
             (canvasSettingsChanged)="onCanvasSettingsChanged($event)"
@@ -33,11 +33,12 @@
         <mep-scales-settings></mep-scales-settings>
       </div>
 
-      <div id="styles-settings" *ngIf="(selectedSettingLink === 'canvasSettings.stylesSettings')">
-        <mep-styles-overview></mep-styles-overview>
+      <div id="styles-settings" *ngIf="selectedSettingLink === 'canvasSettings.stylesSettings'">
+        <mep-styles-overview [isJobStyleLevelVisible]="isJobStyleLevelVisible"></mep-styles-overview>
       </div>
 
-      <div class="p-2"
+      <div
+        class="p-2"
         id="symbol-points-settings"
         *ngIf="(enableSymbolPointsFeature$ | async) && selectedSettingLink === 'canvasSettings.symbolPointsSettings'"
       >
@@ -46,7 +47,10 @@
 
       <div
         id="keyboardShortcuts-settings"
-        *ngIf="(enableKeyboardShortcutsFeature$ | async) && selectedSettingLink === 'keyboardShortcutsSettings.keyboardShortcuts'"
+        *ngIf="
+          (enableKeyboardShortcutsFeature$ | async) &&
+          selectedSettingLink === 'keyboardShortcutsSettings.keyboardShortcuts'
+        "
       >
         <mep-keyboard-shortcuts-management
           (saveKeyboardShortcuts)="onSaveKeyboardShortcuts($event)"

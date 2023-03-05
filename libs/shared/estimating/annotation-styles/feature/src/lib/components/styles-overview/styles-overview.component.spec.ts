@@ -6,7 +6,7 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
 import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
-import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../application-services/state.service';
@@ -356,6 +356,19 @@ describe('StylesOverviewComponent', () => {
     });
   });
 
+  describe('onTabChanged', () => {
+    it('should set the selected tab when we click a tab', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const tabSelected = { detail: StyleLevel.Job };
+
+      component.onTabChange(tabSelected);
+      fixture.detectChanges();
+
+      expect(component.activeTab).toEqual(StyleLevel.Job);
+    });
+  });
+
   describe('createStyle', () => {
     it('should call toggleCreateStyleDialog on the styles facade', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
@@ -498,25 +511,71 @@ describe('StylesOverviewComponent', () => {
     });
   });
 
-  it('should show the company styles grid when industry selection feature is enabled', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isIndustrySelectionEnabled$ = of(true);
+  describe('Styles tabs', () => {
+    it('should show two tabs when industry selection feature is enabled and isJobStyleLevelVisible is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(true);
 
-    const fixture = TestBed.createComponent(StylesOverviewComponent);
-    fixture.detectChanges();
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      component.isJobStyleLevelVisible = true;
+      fixture.detectChanges();
 
-    const grid = fixture.debugElement.query(By.css(`#companyStylesGrid`)).injector.get(MEPGridComponent);
-    expect(grid).toBeTruthy();
+      expect(component.tabs.length).toEqual(2);
+      expect(component.tabs[0].id).toEqual(StyleLevel.Job);
+      expect(component.tabs[1].id).toEqual(StyleLevel.Company);
+    });
+
+    it('should show only the company tab when industry selection feature is enabled and isJobStyleLevelVisible is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      component.isJobStyleLevelVisible = false;
+      fixture.detectChanges();
+
+      expect(component.tabs.length).toEqual(1);
+      expect(component.tabs[0].id).toEqual(StyleLevel.Company);
+    });
   });
 
-  it('should NOT show the company grid when industry selection feature is disabled', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isIndustrySelectionEnabled$ = of(false);
+  describe('Styles Grid', () => {
+    it('should show the general styles grid when industry selection feature is disabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(false);
 
-    const fixture = TestBed.createComponent(StylesOverviewComponent);
-    fixture.detectChanges();
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      fixture.detectChanges();
 
-    const grid = fixture.debugElement.query(By.css(`#companyStylesGrid`))?.injector.get(MEPGridComponent);
-    expect(grid).toBeFalsy();
+      const grid = fixture.debugElement.query(By.css(`#stylesGrid`))?.injector.get(MEPGridComponent);
+      expect(grid).toBeTruthy();
+    });
+
+    it('should show the company styles grid when industry selection feature is enabled and current tab is company', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      component.activeTab = StyleLevel.Company;
+      fixture.detectChanges();
+
+      const grid = fixture.debugElement.query(By.css(`#companyStylesGrid`)).injector.get(MEPGridComponent);
+      expect(grid).toBeTruthy();
+    });
+
+    it('should show the job styles container page when industry selection feature is enabled and current tab is job', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      component.activeTab = StyleLevel.Job;
+      fixture.detectChanges();
+
+      const jobContainer = fixture.debugElement.query(By.css(`.job-style-container`)).nativeElement;
+      expect(jobContainer).toBeTruthy();
+    });
   });
 });
