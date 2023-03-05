@@ -1,7 +1,7 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { StateService } from '../../application-services/state.service';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -19,13 +19,23 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 })
 export class StylesOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Input() set isJobStyleLevelVisible(value: boolean) {
+    if (value) {
+      this.activeTab = StyleLevel.Job;
+      this.tabs = [
+        {
+          id: StyleLevel.Job,
+          label: this.translocoService.translate(`${scopeName}.style.job`),
+          active: true,
+        },
+        {
+          id: StyleLevel.Company,
+          label: this.translocoService.translate(`${scopeName}.style.company`),
+        },
+      ];
+    }
+  }
 
-  tabs = [
-    {
-      label: this.translocoService.translate(`${scopeName}.style.company`),
-      active: true,
-    },
-  ];
   alive = true;
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
@@ -38,6 +48,14 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   style: Style;
   styleTitle = '';
   isDuplicateStyle = false;
+  activeTab = StyleLevel.Company;
+  tabs: any = [
+    {
+      id: StyleLevel.Company,
+      label: this.translocoService.translate(`${scopeName}.style.company`),
+      active: true,
+    },
+  ];
 
   constructor(
     private stylesFacade: StylesFacade,
@@ -137,6 +155,10 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     }
   }
 
+  onTabChange(event) {
+    this.activeTab = event.detail;
+  }
+
   createStyle() {
     this.style = null;
     this.isDuplicateStyle = false;
@@ -182,6 +204,10 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
           this.gridOptions.columns = this.gridOptions.columns.filter((column) => column.dataField !== 'industries');
         }
       });
+  }
+
+  get StyleLevel() {
+    return StyleLevel;
   }
 
   ngOnDestroy() {
