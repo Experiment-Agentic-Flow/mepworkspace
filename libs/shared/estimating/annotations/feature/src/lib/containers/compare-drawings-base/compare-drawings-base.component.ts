@@ -158,7 +158,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
       const overlay: DrawingOverlay = {
         id: null,
-        name: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.originalDrawing.name,
+        name: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name,
         estimateId: this.estimateId,
         initialDrawingId: this.drawingCompareConfig.originalDrawing.id,
         initialDrawingPath: this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,

@@ -223,8 +223,8 @@ export class SharedAnnotationStateService extends StateService {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
   }
 
-  saveDrawingOverlay(overlay: DrawingOverlay, swapDrawingIds: boolean) {
-    this.drawingsFacade.saveDrawingOverlay(overlay, swapDrawingIds);
+  saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
+    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
   }
 
   getDrawingOverlays(estimateId: string) {

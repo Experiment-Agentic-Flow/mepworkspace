@@ -256,8 +256,8 @@ export class DrawingsFacade {
     this.store.dispatch(new SetDrawingsListFilterText(text));
   }
 
-  saveDrawingOverlay(overlay: DrawingOverlay, swapDrawingIds: boolean) {
-    if (swapDrawingIds){
+  saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
+    if (onCopyAnnotations){
       this.store.dispatch(new SaveAndSwapDrawingOverlay(overlay));
     }
     else{
