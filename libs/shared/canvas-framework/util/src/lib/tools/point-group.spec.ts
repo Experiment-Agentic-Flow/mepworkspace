@@ -48,6 +48,9 @@ describe('PointGroupTool', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+    spyOn(Decoration, 'drawText').and.callFake((text: string, options) =>
+      Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
+    );
 
     pointGroupTool = new PointGroupTool(annotationQuantityProcessor, dataSerializer, utilities, decoration);
 
@@ -402,40 +405,37 @@ describe('PointGroupTool', () => {
         );
       });
 
-      it('should build addition circles', () => {
+      it('should build addition circle', () => {
         ActiveTool.tool.isAddition = true;
+        Object.assign(spyResults.Selector.getObjectGroup[spyResults.Selector.getObjectGroup.length - 1], {
+          baseFill: 'lastPoint.baseFill',
+          baseStroke: 'lastPoint.baseStroke',
+          baseVertexStroke: 'lastPoint.baseVertexStroke',
+          circleStyle: 'lastPoint.circleStyle',
+          customDescription: 'lastPoint.customDescription',
+          description: 'lastPoint.description',
+          fill: 'lastPoint.fill',
+          id: 'last-circle-id',
+          jobId: 'lastPoint.jobId',
+          jobName: 'lastPoint.jobName',
+          layerId: 'lastPoint.layerId',
+          left: 112,
+          multiPageId: 'lastPoint.multiPageId',
+          opacity: 0.4,
+          ordinal: 1,
+          pointText: 'lastPoint.pointText',
+          radius: 2,
+          stroke: 'lastPoint.stroke',
+          strokeWidth: 3,
+          styleId: 'lastPoint.styleId',
+          symbolPointId: 'lastPoint.symbolPointId',
+          takeoffId: 'lastPoint.takeoffId',
+          takeoffItem: null,
+          top: 113,
+          vertexStroke: 'lastPoint.stroke',
+        });
 
         pointGroupTool.onMouseUp({ e: event });
-
-        const options = getBuildCircleOptions();
-
-        expect(options).toEqual(
-          jasmine.objectContaining({
-            groupId: 'newTestGuid',
-            groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
-            ordinal: 2,
-            counted: true,
-            decorationText: null,
-            fill: undefined,
-            stroke: undefined,
-            radius: 7,
-            baseFill: undefined,
-            baseStroke: undefined,
-            baseVertexStroke: undefined,
-            vertexStroke: undefined,
-            strokeWidth: 4,
-            takeoffId: undefined,
-            takeoffItem: undefined,
-            jobId: undefined,
-            jobName: undefined,
-            width: 25,
-            height: 25,
-            pointText: null,
-            description: 'description',
-            customDescription: 'customDescription',
-            multiPageId: 'multiPageId',
-          })
-        );
 
         const points = ActiveRun.run;
 
@@ -443,37 +443,41 @@ describe('PointGroupTool', () => {
         expect(points[0]).toBe(spyResults.Selector.getObjectGroup[0]);
         expect(points[1]).toEqual(
           jasmine.objectContaining({
-            type: 'circle',
-            left: 12,
-            top: 13,
+            baseFill: 'lastPoint.baseFill',
+            baseStroke: 'lastPoint.baseStroke',
+            baseVertexStroke: 'lastPoint.baseVertexStroke',
+            circleStyle: 'lastPoint.circleStyle',
+            counted: true,
+            customDescription: 'lastPoint.customDescription',
+            description: 'lastPoint.description',
+            fill: 'lastPoint.fill',
             groupId: 'newTestGuid',
             groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+            id: 'circle-id-0',
+            jobId: 'lastPoint.jobId',
+            jobName: 'lastPoint.jobName',
+            layerId: 'lastPoint.layerId',
+            left: 12,
+            multiPageId: 'lastPoint.multiPageId',
+            opacity: 0.4,
             ordinal: 2,
-            counted: true,
-            decorationText: null,
-            fill: undefined,
-            stroke: undefined,
-            radius: 7,
-            baseFill: undefined,
-            baseStroke: undefined,
-            baseVertexStroke: undefined,
-            vertexStroke: undefined,
-            strokeWidth: 4,
-            takeoffId: undefined,
-            takeoffItem: undefined,
-            jobId: undefined,
-            jobName: undefined,
-            width: 25,
-            height: 25,
+            pointText: 'lastPoint.pointText',
+            radius: 2,
             selectable: false,
-            pointText: null,
-            description: 'description',
-            customDescription: 'customDescription',
+            stroke: 'lastPoint.stroke',
+            strokeWidth: 3,
+            styleId: 'lastPoint.styleId',
+            symbolPointId: 'lastPoint.symbolPointId',
+            takeoffId: 'lastPoint.takeoffId',
+            takeoffItem: null,
+            top: 13,
+            type: 'circle',
+            vertexStroke: 'lastPoint.stroke',
           })
         );
       });
 
-      it('should build circles and add pointText', () => {
+      it('should add point text decoration, if active point text is defined and tool is NOT addition', () => {
         const pointText = 'sample text';
         ActiveTool.properties.pointText = pointText;
 
@@ -499,7 +503,7 @@ describe('PointGroupTool', () => {
         expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
       });
 
-      it('should build circles and not add pointText', () => {
+      it('should NOT add point text decoration, if active point text is NOT defined and tool is NOT addition', () => {
         const pointText = null;
         ActiveTool.properties.pointText = pointText;
 
@@ -508,6 +512,21 @@ describe('PointGroupTool', () => {
         const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
 
         expect(addedCircle.pointText).toEqual(pointText);
+
+        expect(decoration.attach).not.toHaveBeenCalled();
+        expect(addedCircle.showDecorations).not.toHaveBeenCalled();
+      });
+
+      it('should NOT add point text decoration, if active point text is defined BUT tool is addition and previous point does not have text', () => {
+        ActiveTool.properties.pointText = 'something';
+        ActiveTool.tool.isAddition = true;
+        spyResults.Selector.getObjectGroup[spyResults.Selector.getObjectGroup.length - 1].pointText = undefined;
+
+        pointGroupTool.onMouseUp({ e: event });
+
+        const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
+
+        expect(addedCircle.pointText).toEqual('');
 
         expect(decoration.attach).not.toHaveBeenCalled();
         expect(addedCircle.showDecorations).not.toHaveBeenCalled();

@@ -661,8 +661,9 @@ describe('ConnectedLineTool', () => {
       });
 
       describe('pointText', () => {
-        it('should build circles and add pointText', () => {
+        it('should add point text decoration, if active point text is defined and tool is NOT addition', () => {
           ActiveCanvas.isInAdderMode = true;
+          ActiveTool.tool.isAddition = false;
           const pointText = 'sample text';
           ActiveTool.properties.pointText = pointText;
 
@@ -689,8 +690,40 @@ describe('ConnectedLineTool', () => {
           expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
         });
 
+        it('should NOT add point text decoration, if active point text is NOT defined and tool is NOT addition', () => {
+          ActiveTool.properties.pointText = null;
+          ActiveTool.tool.isAddition = false;
+
+          connectedLineTool.onMouseMove({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+          connectedLineTool.onMouseUp({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+
+          const addedCircle = (canvas.add as jasmine.Spy).calls.first().args[0];
+
+          expect(addedCircle.pointText).toBeFalsy();
+
+          expect(Decoration.drawText).not.toHaveBeenCalled();
+          expect(addedCircle.showDecorations).not.toHaveBeenCalled();
+        });
+
+        it('should NOT add point text decoration, if active point text is defined BUT tool is addition and previous point does not have text', () => {
+          ActiveTool.properties.pointText = 'something';
+          ActiveTool.tool.isAddition = true;
+          spyResults.Selector.getObjectGroup[spyResults.Selector.getObjectGroup.length - 1].pointText = undefined;
+
+          connectedLineTool.onMouseMove({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+          connectedLineTool.onMouseUp({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+
+          const addedCircle = (canvas.add as jasmine.Spy).calls.first().args[0];
+
+          expect(addedCircle.pointText).toBeFalsy();
+
+          expect(Decoration.drawText).not.toHaveBeenCalled();
+          expect(addedCircle.showDecorations).not.toHaveBeenCalled();
+        });
+
         it('should set position of point text to top-right if not in addersAndElevationMode', () => {
           ActiveCanvas.isInAdderMode = false;
+          ActiveTool.tool.isAddition = false;
           const pointText = 'sample text';
           ActiveTool.properties.pointText = pointText;
 
@@ -1534,7 +1567,6 @@ describe('ConnectedLineTool', () => {
       expect(resetRunSpy).not.toHaveBeenCalled();
     });
 
-
     it('should cancel if last added point is reverted while adding to run', () => {
       const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
       ActiveTool.tool.isAddition = true;
@@ -1581,24 +1613,113 @@ describe('ConnectedLineTool', () => {
   });
 
   describe('moveToPointer', () => {
-    it('should have the same custom description after add to run', () => {
-      const customDescriptionValue = 'customDescription';
-      const lastPoint = {
-        customDescription: customDescriptionValue,
+    it('should retain properties after add to run', () => {
+      const lastLine = {
+        baseStroke: 'lastLine.baseStroke',
+        baseStrokeDashArray: 'lastLine.baseStrokeDashArray',
+        customDescription: 'last.customDescription',
+        description: 'last.description',
+        detailScaleMultiplier: 'last.detailScaleMultiplier',
+        elevation: 'last.elevation',
+        jobId: 'last.jobId',
+        jobName: 'last.jobName',
+        layerId: 'last.layerId',
+        linePattern: 'lastLine.linePattern',
+        multiPageId: 'last.multiPageId',
+        opacity: 'last.opacity',
+        ordinal: 2,
+        stroke: 'lastLine.baseStroke',
+        strokeDashArray: 'lastLine.baseStrokeDashArray',
+        strokeWidth: 'lastLine.strokeWidth',
+        styleId: 'last.styleId',
+        takeoffId: 'last.takeoffId',
+        takeoffItem: null,
       };
-      spyResults.Selector.getObjectGroup = [{}, lastPoint];
+      const lastPoint = {
+        baseFill: 'lastCircle.baseFill',
+        baseVertexStroke: 'lastCircle.baseVertexStroke',
+        circleStyle: 'lastCircle.circleStyle',
+        customDescription: 'last.customDescription',
+        description: 'last.description',
+        detailScaleMultiplier: 'last.detailScaleMultiplier',
+        elevation: 'last.elevation',
+        fill: 'lastCircle.baseFill',
+        jobId: 'last.jobId',
+        jobName: 'last.jobName',
+        layerId: 'last.layerId',
+        multiPageId: 'last.multiPageId',
+        opacity: 'last.opacity',
+        ordinal: 3,
+        pointText: 'lastCircle.pointText',
+        radius: 'lastCircle.radius',
+        styleId: 'last.styleId',
+        symbolPointId: 'lastCircle.symbolPointId',
+        takeoffId: 'last.takeoffId',
+        takeoffItem: null,
+        vertexStroke: 'lastCircle.baseVertexStroke',
+        workspaceId: 'last.workspaceId',
+      };
+      spyResults.Selector.getObjectGroup = [{ ordinal: 1 }, lastLine, lastPoint];
       ActiveTool.tool.isAddition = true;
+
+      (ObjectFactory.buildCircle as jasmine.Spy).and.callFake((options, left, top) => {
+        expect(options).toEqual(
+          jasmine.objectContaining({
+            circleStyle: 'lastCircle.circleStyle',
+            customDescription: 'last.customDescription',
+            description: 'last.description',
+            detailScaleMultiplier: 'last.detailScaleMultiplier',
+            elevation: 'last.elevation',
+            fill: 'lastCircle.baseFill',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            jobId: 'last.jobId',
+            jobName: 'last.jobName',
+            layerId: 'last.layerId',
+            multiPageId: 'last.multiPageId',
+            opacity: 'last.opacity',
+            ordinal: 5,
+            radius: 'lastCircle.radius',
+            styleId: 'last.styleId',
+            symbolPointId: 'lastCircle.symbolPointId',
+            takeoffId: 'last.takeoffId',
+            takeoffItem: null,
+            vertexStroke: 'lastCircle.baseVertexStroke',
+            workspaceId: 'last.workspaceId',
+          })
+        );
+        return spyResults.ObjectFactory.buildCircle;
+      });
+
+      (ObjectFactory.buildLine as jasmine.Spy).and.callFake((options, left, top) => {
+        expect(options).toEqual(
+          jasmine.objectContaining({
+            baseStroke: 'lastLine.baseStroke',
+            baseStrokeDashArray: 'lastLine.baseStrokeDashArray',
+            customDescription: 'last.customDescription',
+            description: 'last.description',
+            detailScaleMultiplier: 'last.detailScaleMultiplier',
+            elevation: 'last.elevation',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            jobId: 'last.jobId',
+            jobName: 'last.jobName',
+            layerId: 'last.layerId',
+            linePattern: 'lastLine.linePattern',
+            multiPageId: 'last.multiPageId',
+            opacity: 'last.opacity',
+            stroke: 'lastLine.baseStroke',
+            strokeDashArray: 'lastLine.baseStrokeDashArray',
+            strokeWidth: 'lastLine.strokeWidth',
+            styleId: 'last.styleId',
+            takeoffId: 'last.takeoffId',
+            takeoffItem: null,
+            workspaceId: 'last.workspaceId',
+          })
+        );
+        return spyResults.ObjectFactory.buildLine;
+      });
 
       connectedLineTool.onMouseMove({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
       connectedLineTool.onMouseUp({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
-
-      const circleOptions = getBuildCircleOptions();
-
-      expect(circleOptions).toEqual(
-        jasmine.objectContaining({
-          customDescription: 'customDescription',
-        })
-      );
     });
   });
 });

@@ -1,18 +1,17 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
-import { ToolsService } from './tools.service';
-
 import {
   CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { ToolsService } from './tools.service';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
 
 describe('ToolsService', () => {
@@ -391,18 +390,6 @@ describe('ToolsService', () => {
           ...toolsProvider.connectedLine.tool,
           isAddition: true,
           groupId: 'gid',
-          style: {
-            baseFill: 'base-fill',
-            baseStroke: 'base-stroke',
-            strokeWidth: 2,
-            linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
-            circleStyle: 'circle',
-            radius: 2,
-            layerId: 'default',
-            styleId: 'default',
-            pointText: 'point-text',
-            opacity: 0,
-          },
         },
       });
     });
@@ -433,18 +420,6 @@ describe('ToolsService', () => {
           ...toolsProvider.pointGroup.tool,
           isAddition: true,
           groupId: 'gid',
-          style: {
-            baseFill: 'base-fill',
-            baseStroke: 'base-stroke',
-            strokeWidth: 2,
-            linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
-            circleStyle: 'circle',
-            radius: 2,
-            layerId: 'default',
-            styleId: 'default',
-            pointText: 'point-text',
-            opacity: 0,
-          },
         },
       });
     });
@@ -477,18 +452,6 @@ describe('ToolsService', () => {
             ...toolsProvider.searchResults.tool,
             isAddition: true,
             groupId: 'gid',
-            style: {
-              baseFill: 'base-fill',
-              baseStroke: 'base-stroke',
-              strokeWidth: 2,
-              linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
-              circleStyle: 'circle',
-              radius: 2,
-              layerId: 'default',
-              styleId: 'default',
-              pointText: 'point-text',
-              opacity: 0,
-            },
           },
         });
       }
