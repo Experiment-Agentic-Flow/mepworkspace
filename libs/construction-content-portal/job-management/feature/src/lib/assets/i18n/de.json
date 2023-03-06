@@ -89,5 +89,6 @@
   "derivedHeader": "Derived Header",
   "derivedValue": "Derived Value",
   "derivedUom": "Derived UOM",
-  "startMapping": "Start Mapping"
+  "startMapping": "Start Mapping",
+  "jobConfigurationReview":"Configuration Review"
 }

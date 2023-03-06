@@ -29,6 +29,7 @@ import { DndDirective } from './directives/dnd.directive';
 import { AddNewManufacturerComponent } from './components/add-new-manufacturer/add-new-manufacturer.component';
 import { AddNewHeaderComponent } from './components/add-new-header/add-new-header.component';
 import { JobConfigurationComponent } from './components/job-configuration/job-configuration.component';
+import { JobConfigurationReviewComponent } from './components/job-configuration-review/job-configuration-review.component';
 import { JobConfigurationGridComponent } from './components/job-configuration-grid/job-configuration-grid.component';
 import { MappedToCellTemplateComponent } from './components/job-configuration-grid/templates/mapped-to-cell-template.component';
 import { ImportedHeaderCellTemplateComponent } from './components/job-configuration-grid/templates/imported-header-cell-template.component';
@@ -76,6 +77,7 @@ export const jobManagementFeatureRoutes: Route[] = [
     DndDirective,
     AddNewManufacturerComponent,
     JobConfigurationComponent,
+    JobConfigurationReviewComponent,
     JobTransformationComponent,
     JobConfigurationGridComponent,
     MappedToCellTemplateComponent,
