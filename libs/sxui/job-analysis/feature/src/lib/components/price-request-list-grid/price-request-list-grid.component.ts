@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { JobDetails } from '@hcworkspace/sxui/job-analysis/model';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
+import { CellClickEvent } from 'devextreme/ui/data_grid';
 import mockData from './../../assets/json/mockdata.json';
 
 @Component({
@@ -13,7 +15,7 @@ export class PriceRequestListGridComponent implements OnInit {
   priceRequestListDataSource: DataSource;
   priceRequestList: JobDetails[] = mockData.jobAnalysisMockData;
 
-  constructor() {
+  constructor(private router: Router) {
     this.priceRequestListDataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -27,5 +29,9 @@ export class PriceRequestListGridComponent implements OnInit {
 
   getTranslation = (count: number) => {
     return count > 1 ? 'jobs' : 'job';
+  };
+
+  onCellClick = (e: CellClickEvent) => {
+    this.router.navigate(['jobanalysis/price-request-detail'])
   };
 }
