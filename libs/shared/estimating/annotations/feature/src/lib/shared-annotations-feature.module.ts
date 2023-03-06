@@ -57,6 +57,7 @@ import { ScaleChangeNotificationPopUpComponent } from './components/scale-change
 import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 
 @NgModule({
   imports: [
@@ -89,7 +90,8 @@ import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-
     SharedUserInterfaceMepInfographicModule,
     AngularSvgIconModule,
     SharedLegacyUiModule,
-    SharedUserInterfaceToggleButtonModule
+    SharedUserInterfaceToggleButtonModule,
+    HcuiSharedLegacyUiModule
   ],
   declarations: [
     CanvasAlertComponent,

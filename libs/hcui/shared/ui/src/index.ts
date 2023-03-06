@@ -10,6 +10,7 @@ export * from './lib/components/mep-estimate-footer/mep-estimate-footer.componen
 export * from './lib/components/messages/notification-card/notification-card.component';
 export * from './lib/components/color-selector/color-selector.component';
 export * from './lib/directives/scroll-into-view/scroll-into-view.directive';
+export * from './lib/directives/ellipsify/ellipsify.directive';
 export * from './lib/components/accordion/accordion.component';
 export * from './lib/models/takeoff-identifier';
 export * from './lib/components/item-details/item-details.component';
