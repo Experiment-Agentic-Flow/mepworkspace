@@ -18,6 +18,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
 
   public crew: LabEqCrewDto;
   public allCrews: LabEqCrewDto[] = [];
+  crewId: string;
   public allTrades: LabEqTradeDto[] = [];
   public trades: LabEqTradeDto[] = [];
   public labEqType = LabEqType.Labor;
@@ -69,11 +70,6 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
       this.selectedRateTableMembers =  rateTableMembers;
     });
     
-    this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
-        const crewId = params["crewId"];
-        this.initData(crewId);
-    });
-
     this.labEqDbsFacade.selectedDb$.pipe(takeUntil(this.unsubscribe)).subscribe(currentDb => {
       if (currentDb) {
         this.database = currentDb;
@@ -81,8 +77,15 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
       }
     });
 
-    this.labEqDbsFacade.allCrews$.subscribe(dtos => {
-      this.allCrews = dtos;
+    this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
+      this.crewId = params["crewId"];
+  });
+    
+    this.labEqDbsFacade.allCrews$.pipe(takeUntil(this.unsubscribe)).subscribe(dtos => {
+      if(dtos) {
+        this.allCrews = dtos;
+        this.crewsLoaded(this.crewId,this.allCrews);         
+        }
     });
   }
   
@@ -107,19 +110,11 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   }
   
   crewsLoaded(crewId: string, crews: LabEqCrewDto[]) {
-    this.crew = crews.firstOrDefault(crew => crew.id == crewId);
-    this.filterTrades();
-    this.filterRateTable();
-  }
-
-  initData(crewId: string) {
-    if (crewId) {
-      this.labEqDbsFacade.allCrews$.pipe(take(1)).subscribe((crews) => {
-        this.crewsLoaded(crewId, crews);
-      },
-      error => {
-
-      });
+    let crew = crews.firstOrDefault(crew => crew.id == crewId);
+    if (crew) {
+      this.crew = crew as LabEqCrewDto;
+      this.filterTrades();
+      this.filterRateTable();
     }
   }
 

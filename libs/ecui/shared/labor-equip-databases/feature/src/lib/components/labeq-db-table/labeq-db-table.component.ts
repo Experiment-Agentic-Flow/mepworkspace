@@ -246,7 +246,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       this.copyFromItemRow(newLabEqItemRow, duplicateFromRow);
     else if(tableTitle === this.rateTablesName){
      this.onTextEditChanged( { row: newLabEqItemRow, fieldName: "name", newValue: this.generateRateTableEntryName() });
-    }
+    } else if(tableTitle === "Crews"){
+      this.onTextEditChanged( { row: newLabEqItemRow, fieldName: "code", newValue: this.generateCrewTableEntryCode() });
+     }
     
     table.items = [...table.items, newLabEqItemRow];
 
@@ -505,6 +507,17 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     for (let i = 1; ; i++) {
       temp = `${this.untitled} ${i}`;
       if (!this.table.items.any((item) => item.name === temp)) {
+        break;
+      }
+    }
+    return temp;
+  }
+
+  generateCrewTableEntryCode(): string {
+    let temp: string;
+    for (let i = 1; ; i++) {
+      temp = `${'CrewCode'} ${i}`;
+      if (!this.table.items.any((item) => item.code === temp)) {
         break;
       }
     }
