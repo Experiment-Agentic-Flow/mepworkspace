@@ -30,7 +30,6 @@ import { MeasureTypeComponent } from './components/measure-type/measure-type.com
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
 import { NotificationCardComponent } from './components/messages/notification-card/notification-card.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
-import { MepEllipsifyDirective } from './directives/ellipsify/ellipsify.directive';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 @NgModule({
@@ -65,7 +64,6 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     ColorSelectorComponent,
     MeasureTypeComponent,
     ScrollIntoViewDirective,
-    MepEllipsifyDirective,
     AccordionComponent,
     PricingLaborComponent,
     LengthCountAssemblyComponent,
@@ -79,7 +77,6 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     NotificationCardComponent,
     ColorSelectorComponent,
     ScrollIntoViewDirective,
-    MepEllipsifyDirective,
     PricingLaborComponent,
     AccordionComponent,
     LengthCountAssemblyComponent,
