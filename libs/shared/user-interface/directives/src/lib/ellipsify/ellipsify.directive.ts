@@ -11,7 +11,7 @@ export class MepEllipsifyDirective implements AfterViewInit {
       'text-overflow': 'ellipsis',
       overflow: 'hidden',
       'white-space': 'nowrap',
-    };
+    } as any;
     Object.keys(ellipsifyStyle).forEach((element) => {
       this.renderer.setStyle(this.domElement, `${element}`, ellipsifyStyle[element]);
     });
