@@ -29,7 +29,6 @@ export abstract class StateService {
   abstract activeStyleId$: Observable<string>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract activeLayerId$: Observable<string>;
-  abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
   abstract selectedSearchId$: Observable<string>;
   abstract isometricScale$: Observable<boolean>;
   abstract isMetric$: Observable<boolean>;

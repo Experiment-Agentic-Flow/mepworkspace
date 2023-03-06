@@ -174,17 +174,19 @@ export default class ConnectedLineTool extends AnnotationTool {
     // Call after adding circle so decorations get attached to the correct canvas
     if (ActiveCanvas.isInAdderMode) {
       circle.adder = ActiveCanvas.adderValue;
-      //This line will be needed when uncounted is implemented
-      //circle.counted = false;
+
       const adderText = Decoration.drawAdderText(circle.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
       this.decoration.attach(circle, adderText, true);
       circle.updateDecorations(false);
       circle.showDecorations(true);
     }
 
-    if (ActiveTool.properties.pointText) {
+    if (!ActiveTool.tool.isAddition && ActiveTool.properties.pointText) {
       circle.pointText = ActiveTool.properties.pointText;
-      const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{
+    }
+
+    if (circle.pointText) {
+      const pointText = Decoration.drawText(circle.pointText, <any>{
         position: ActiveCanvas.isInAdderMode || ActiveCanvas.isElevationMode ? 'bottom-right' : 'top-right',
       });
       this.decoration.attach(circle, pointText, Config.showPointText);
@@ -560,33 +562,11 @@ export default class ConnectedLineTool extends AnnotationTool {
         const lastCircle = last(group);
         const lastLine = group[group.length - 2];
         const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
-        this.options.ordinal = lastCircle.ordinal + 1;
-        this.options.fill = lastCircle.baseFill;
-        this.options.baseFill = lastCircle.baseFill;
-        this.options.baseStroke = lastLine.baseStroke;
-        this.options.baseVertexStroke = lastCircle.baseVertexStroke;
-        this.options.baseStrokeDashArray = lastLine.baseStrokeDashArray;
-        this.options.styleId = lastLine.styleId;
-        this.options.stroke = lastLine.baseStroke;
-        this.options.vertexStroke = lastCircle.baseVertexStroke;
-        this.options.radius = lastCircle.radius;
-        this.options.strokeDashArray = lastLine.baseStrokeDashArray;
-        this.options.strokeWidth = lastLine.strokeWidth;
-        this.options.takeoffId = lastCircle.takeoffId;
-        this.options.takeoffItem = lastCircle.takeoffItem;
-        this.options.detailScaleMultiplier = lastCircle.detailScaleMultiplier;
-        this.options.workspaceId = lastCircle.workspaceId;
+        this.setAdditionOptions(lastCircle, lastLine);
         this.options.isIsometric = ActiveCanvas.isIsoMode;
-        this.options.jobId = lastCircle.jobId;
-        this.options.jobName = lastCircle.jobName;
-        this.options.elevation = lastCircle.elevation;
-        this.options.opacity = lastCircle.opacity;
+        this.options.counted = true;
         this.additionStarts = group.length;
         this.checkedDetailScale = true;
-        this.options.counted = true;
-        this.options.multiPageId = lastCircle.multiPageId;
-        this.options.description = lastCircle.description;
-        this.options.customDescription = lastCircle.customDescription;
 
         this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints);
         const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
@@ -634,6 +614,37 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.lineInProgress.setCoords();
     this.lineInProgress.visible = true;
     this.canvas.requestRenderAll();
+  }
+
+  private setAdditionOptions(lastCircle, lastLine) {
+    this.options.baseFill = lastCircle.baseFill;
+    this.options.baseStroke = lastLine.baseStroke;
+    this.options.baseStrokeDashArray = lastLine.baseStrokeDashArray || null;
+    this.options.baseVertexStroke = lastCircle.baseVertexStroke;
+    this.options.circleStyle = lastCircle.circleStyle;
+    this.options.customDescription = lastCircle.customDescription;
+    this.options.description = lastCircle.description;
+    this.options.detailScaleMultiplier = lastCircle.detailScaleMultiplier;
+    this.options.elevation = lastCircle.elevation;
+    this.options.fill = lastCircle.baseFill;
+    this.options.jobId = lastCircle.jobId;
+    this.options.jobName = lastCircle.jobName;
+    this.options.layerId = lastLine.layerId;
+    this.options.linePattern = lastLine.linePattern || null;
+    this.options.multiPageId = lastCircle.multiPageId;
+    this.options.opacity = lastCircle.opacity;
+    this.options.ordinal = lastCircle.ordinal + 1;
+    this.options.pointText = lastCircle.pointText || '';
+    this.options.radius = lastCircle.radius;
+    this.options.stroke = lastLine.baseStroke;
+    this.options.strokeDashArray = lastLine.baseStrokeDashArray || null;
+    this.options.strokeWidth = lastLine.strokeWidth;
+    this.options.styleId = lastLine.styleId;
+    this.options.symbolPointId = lastCircle.symbolPointId;
+    this.options.takeoffId = lastCircle.takeoffId;
+    this.options.takeoffItem = lastCircle.takeoffItem;
+    this.options.vertexStroke = lastCircle.baseVertexStroke;
+    this.options.workspaceId = lastCircle.workspaceId;
   }
 
   private redrawLine(pointer: { x: number; y: number }) {

@@ -72,22 +72,7 @@ export default class PointGroupTool extends AnnotationTool {
         group = sortBy(group, 'ordinal');
         this.additionStarts = group.length;
         const lastPoint = last(group);
-        this.options.ordinal = lastPoint.ordinal;
-        this.options.fill = lastPoint.fill;
-        this.options.stroke = lastPoint.stroke;
-        this.options.radius = lastPoint.radius;
-        this.options.baseFill = lastPoint.baseFill;
-        this.options.baseStroke = lastPoint.baseStroke;
-        this.options.baseVertexStroke = lastPoint.baseVertexStroke;
-        this.options.vertexStroke = lastPoint.stroke;
-        this.options.strokeWidth = lastPoint.strokeWidth;
-        this.options.takeoffId = lastPoint.takeoffId;
-        this.options.takeoffItem = lastPoint.takeoffItem;
-        this.options.jobId = lastPoint.jobId;
-        this.options.jobName = lastPoint.jobName;
-        this.options.description = lastPoint.description;
-        this.options.customDescription = lastPoint.customDescription;
-        this.options.multiPageId = lastPoint.multiPageId;
+        this.setAdditionOptions(lastPoint);
         ActiveTool.tool.activeSymbolPath = lastPoint.svgPath;
         ActiveTool.tool.svgWidth = lastPoint.width;
         ActiveTool.tool.svgHeight = lastPoint.height;
@@ -133,9 +118,12 @@ export default class PointGroupTool extends AnnotationTool {
       // Temporarily lock created points so that they cannot be selected/moved during the run.
       point.selectable = false;
 
-      if (ActiveTool.properties.pointText) {
+      if (!ActiveTool.tool.isAddition && ActiveTool.properties.pointText) {
         point.pointText = ActiveTool.properties.pointText;
-        const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ position: 'top-right' });
+      }
+
+      if (point.pointText) {
+        const pointText = Decoration.drawText(point.pointText, <any>{ position: 'top-right' });
         this.decoration.attach(point, pointText, Config.showPointText);
         point.updateDecorations(false);
         point.showDecorations(Config.showPointText);
@@ -155,6 +143,31 @@ export default class PointGroupTool extends AnnotationTool {
     }
 
     this.isDraggedPoint = false;
+  }
+
+  private setAdditionOptions(lastPoint) {
+    this.options.baseFill = lastPoint.baseFill;
+    this.options.baseStroke = lastPoint.baseStroke;
+    this.options.baseVertexStroke = lastPoint.baseVertexStroke;
+    this.options.circleStyle = lastPoint.circleStyle;
+    this.options.customDescription = lastPoint.customDescription;
+    this.options.description = lastPoint.description;
+    this.options.fill = lastPoint.fill;
+    this.options.jobId = lastPoint.jobId;
+    this.options.jobName = lastPoint.jobName;
+    this.options.layerId = lastPoint.layerId;
+    this.options.multiPageId = lastPoint.multiPageId;
+    this.options.opacity = lastPoint.opacity;
+    this.options.ordinal = lastPoint.ordinal;
+    this.options.pointText = lastPoint.pointText || '';
+    this.options.radius = lastPoint.radius;
+    this.options.stroke = lastPoint.stroke;
+    this.options.strokeWidth = lastPoint.strokeWidth;
+    this.options.styleId = lastPoint.styleId;
+    this.options.symbolPointId = lastPoint.symbolPointId;
+    this.options.takeoffId = lastPoint.takeoffId;
+    this.options.takeoffItem = lastPoint.takeoffItem;
+    this.options.vertexStroke = lastPoint.stroke;
   }
 
   onKeyDown(event) {
