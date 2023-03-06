@@ -132,9 +132,9 @@
                 <ng-container>
                   <div *ngIf="activeSidePanelIsInfo"> 
                     <twineworkspace-labeq-rate-table-info
-                      [id] = "rate-Table"
+                      [id]="'rate-Table'"
                       [labEqRateTable]="labEqRateTable"
-                      [allLabEqRateTableDtos]="allLabEqRateTableDtos"
+                      [allLabEqRateTableData]="allLabEqRateTableDtos"
                       (updateEmitter)="updateRateTableModel()"
                     ></twineworkspace-labeq-rate-table-info>              
                   </div>

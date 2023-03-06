@@ -248,8 +248,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
      this.onTextEditChanged( { row: newLabEqItemRow, fieldName: "name", newValue: this.generateRateTableEntryName() });
     }
     
-    table.items = [...table.items, newLabEqItemRow];
-
+    if (tableTitle !== this.rateTablesName) { 
+      table.items = [...table.items, newLabEqItemRow]; 
+    }
     const current = table.selectedRow;
     let codeElementId: string;
     if (current && current.isNewItem) {
@@ -270,6 +271,10 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       if(tableTitle === this.rateTablesName){
         this.labeqService.createRateTableSelected(true);
         this.editLabEqItemRow(newLabEqItemRow);
+        setTimeout(() => {
+          table.items = [...table.items, newLabEqItemRow];
+          table.selectedRow = newLabEqItemRow;
+        }, 1000);
       }
     }
 

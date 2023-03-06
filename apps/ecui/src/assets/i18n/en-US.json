@@ -2032,7 +2032,7 @@
     "addBaseRateColumnButton": "Add Base Rate",
     "addUserRateColumnButton": "Add Custom Rate",
     "enterNamePlaceholder": "Enter a Rate Table name",
-    "rateTableNameLabel": "Rate Table Name",
+    "rateTableNameLabel": "Name",
     "multiplierLabel": "Multiplier",
     "multiplierMessage": "This Will Multiply ALL Values In The Rate Table.",
     "notes": "Notes",

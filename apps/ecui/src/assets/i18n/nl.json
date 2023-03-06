@@ -2015,7 +2015,7 @@
     "addBaseRateColumnButton": "nl - Add Base Rate",
     "addUserRateColumnButton": "nl - Add Custom Rate",
     "enterNamePlaceholder": "nl - Enter a Rate Table name",       
-    "rateTableNameLabel": "nl - Rate Table Name",
+    "rateTableNameLabel": "nl -Name",
     "multiplierLabel": "nl - Multiplier",
     "notes": "nl - Notes",
     "currency": "nl - Currency",
