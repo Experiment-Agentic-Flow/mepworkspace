@@ -6,7 +6,7 @@ import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
 import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
 import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
-import jobConfigReviewMock1 from './../../assets/json/jobConfigurationMock1.json';
+import jobConfigReviewMock1 from './../../assets/json/jobConfigurationReviewMock1.json';
 import jobTransformMockData from './../../assets/json/jobTransformationMock1.json';
 import { takeUntil } from 'rxjs/operators';
 import { DxPopupComponent } from 'devextreme-angular';
