@@ -7,6 +7,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_S
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TakeoffAssembliesStateService } from '../../application-services/state.service';
+import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { AssemblyTakeoffComponent } from './assembly-takeoff.component';
 
 describe('AssemblyTakeoffComponent', () => {
@@ -35,7 +36,11 @@ describe('AssemblyTakeoffComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [AssemblyTakeoffComponent, MockComponent(ContentSearchComponent)],
+      declarations: [
+        AssemblyTakeoffComponent, 
+        MockComponent(ContentSearchComponent),
+        MockComponent(AssemblyTakeoffPanelComponent)
+      ],
       providers: [
         { provide: TakeoffAssembliesStateService, useFactory: () => stateServiceStub },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },

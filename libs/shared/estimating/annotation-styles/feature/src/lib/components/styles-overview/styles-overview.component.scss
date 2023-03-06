@@ -7,6 +7,10 @@
   padding: 5px 25px 25px;
 }
 
+.company-style-container {
+  height: calc(100vh - 230px);
+}
+
 :host #styles-container {
   // search panel styles
   ::ng-deep .dx-datagrid-search-panel {

@@ -20,4 +20,22 @@ describe('PriceRequestListGridComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('getTranslation', () => {
+    it('should change Title', () => {
+      const fixture = TestBed.createComponent(PriceRequestListGridComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'getTranslation').and.callThrough();
+      const result = component.getTranslation(2);
+      expect(result).toEqual('jobs');
+    });
+
+    it('should change Title', () => {
+      const fixture = TestBed.createComponent(PriceRequestListGridComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'getTranslation').and.callThrough();
+      const result = component.getTranslation(1);
+      expect(result).toEqual('job');
+    });
+  });
 });

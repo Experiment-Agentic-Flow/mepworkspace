@@ -1,7 +1,6 @@
-@import 'theme.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 :host ::ng-deep #librarySearchAndTakeoffContainer {
-  height: calc(100vh - 86px);
   #header-container {
     border-left: 1px solid $col_gray_2;
     border-right: 1px solid $col_gray_2;
