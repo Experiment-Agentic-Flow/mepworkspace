@@ -12,13 +12,13 @@ describe('FavoritesService', () => {
     const itemManagerFacade = {
       addFavoriteListItem(favoriteId: string, favoriteListItem: any) {},
     };
-  
+
     const stateServiceSub = {
       getLuckinsItemDetails() {},
       region$: of('US'),
-      isTopazDiscoveryEnabled$: of(false)
+      isTopazDiscoveryEnabled$: of(false),
     };
-    
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -255,7 +255,6 @@ describe('FavoritesService', () => {
 
     it('should create a Favorite item mapping the fields from a discovery search item', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.isTopazDiscoveryEnabled$ = of(true);
 
       const service: FavoritesService = TestBed.inject(FavoritesService);
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
