@@ -1008,8 +1008,7 @@ export class DefaultTwineViews {
       fieldInfo.fieldDisplayName = wbsType.wbsHierarchy.name + ": " + wbsType.name + " " + wbsItemFieldName;
     }
 
-    let groupSort = this.createWbsSortWithHeadingTotals(fieldInfo);
-    return groupSort;
+    return this.createWbsSortWithHeadingTotals(fieldInfo);
   }
 
   public isTotalsByWbsView(viewInfo: ViewInfo, wbsHierarchy: WbsHierarchy, wbsTypeSingle?: WbsType): boolean {
