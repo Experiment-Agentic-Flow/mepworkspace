@@ -1,14 +1,26 @@
 <div class="job-management-grid" *transloco="let t; read: translationBaseSelector">
   <div class="job-management-header row">
-    <div class="col-xl-3 job-management-header-name">{{ t('title') }}</div>
-    <div class="col-xl-3 job-management-header-search-filter">
-      <div class="form-group">
-        <input class="form-control" placeholder="Search..." />
-      </div>
-    </div>
+    <div class="col-xl-6 job-management-header-name">{{ t('title') }}</div>
     <div class="col-xl-6 job-management-header-btns">
-      <button type="submit" (click)="onJobImportDialogOpen()" class="btn btn-primary">{{ t('createJob') }}</button>
-      <button type="button" class="btn btn-primary">{{ t('save') }}</button>
+      <div>
+        <dx-button
+          class="save-btn"
+          stylingMode="contained"
+          type="default"
+          text="{{t('save')}}"
+        >
+        </dx-button>
+      </div>
+      <div>
+        <dx-button
+          class="create-btn"
+          stylingMode="contained"
+          type="default"
+          text="{{t('createJob')}}"
+          (click)="onJobImportDialogOpen()"
+        >
+        </dx-button>
+      </div>
     </div>
   </div>
 
@@ -25,9 +37,10 @@
     [hoverStateEnabled]="true"
   >
     <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
-    <dxo-scrolling mode="standard"></dxo-scrolling>
+    <dxo-scrolling mode="infinite"></dxo-scrolling>
+    <dxo-search-panel [visible]="true" [width]="200"></dxo-search-panel>
 
-    <dxi-column dataField="parentName" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate" [minWidth]="260"></dxi-column>
+    <dxi-column dataField="name" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate" [minWidth]="260"></dxi-column>
     <dxi-column dataField="mfrName" caption="{{t('mfrName')}}"></dxi-column>
     <dxi-column dataField="status" caption="{{t('status')}}" [minWidth]="220"></dxi-column>
     <dxi-column dataField="priority" caption="{{t('priority')}}" cellTemplate="priorityCellTemplate"></dxi-column>

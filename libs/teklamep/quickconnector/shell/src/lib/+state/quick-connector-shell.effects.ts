@@ -119,7 +119,7 @@ export class QCEffects {
       this.stringWhiteSpace +
       ent.catalogArticleProperties['productlineName'] +
       this.stringWhiteSpace +
-      ent.catalogArticleProperties['productSeries'] +
+      ent.catalogArticleProperties['type'] +
       this.stringWhiteSpace +
       (ent.catalogArticleProperties['diameter1Description']
         ? ent.catalogArticleProperties['diameter1Description']
