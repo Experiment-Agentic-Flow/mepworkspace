@@ -31,19 +31,20 @@ describe('PriceRequestListGridComponent', () => {
   ];
 
   const mockObj = {
-    qty: 2314,
-    upc: 12323323423,
-    reqManufacturer: '-',
-    reqManufacturerCatalogCode: '-',
-    alt: 0,
-    resManufacturer: 'ArlingtonIndustries',
-    resManufacturerCatalogCode: 'SG38',
-    description: '3/8 Saddle Grip',
-    price: '$54.84',
-    uom: 'C',
-    matchStatus: 'Main Price',
-    responseStatus: 'Matched by It',
-  };
+    "qty":2314,
+    "reqUpc":119,
+    "reqManufacturer":"Industry-1",
+    "reqManufacturerCatalogCode":"ABCD",
+    "alt":100,
+    "resUpc":12345,
+    "resManufacturer":"ArlingtonIndustries",
+    "resManufacturerCatalogCode":"SG38",
+    "description":"1/8 Saddle Grip",
+    "price":"$54.84",
+    "uom":"M",
+    "matchStatus":"Main Price",
+    "responseStatus":"Matched by It"
+};
 
   describe('getValue', () => {
     columnMockData.forEach((testData) => {

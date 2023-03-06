@@ -195,13 +195,14 @@
   border-right: 1px solid $col_gray_11;
 }
 
-.job-analysis-breadcrumbs {
+::ng-deep .job-analysis-breadcrumbs {
   height: 49px;
   border-bottom: 1px solid $col_gray_2;
-  padding: 12px;
+  padding: 12px 24px;
   font-size: 16px;
   background-color: $col-white;
-  ::ng-deep .breadcrumb .breadcrumb-inactive{
+  .breadcrumb .breadcrumb-inactive{
     color: #0063A3 ;
+    cursor: pointer;
   }
 }
