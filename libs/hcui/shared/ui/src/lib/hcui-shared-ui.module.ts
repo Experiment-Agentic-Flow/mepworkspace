@@ -1,12 +1,16 @@
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { NgModule } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
+import { RouterModule } from '@angular/router';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxAccordionModule,
   DxDataGridModule,
@@ -15,22 +19,19 @@ import {
   DxToolbarModule,
   DxTooltipModule,
 } from 'devextreme-angular';
-import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
+import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
+import { AccordionComponent } from './components/accordion/accordion.component';
+import { ColorSelectorComponent } from './components/color-selector/color-selector.component';
+import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
+import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
+import { LengthCountAssemblyComponent } from './components/length-count-assembly/length-count-assembly.component';
+import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
 import { NotificationCardComponent } from './components/messages/notification-card/notification-card.component';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ColorSelectorComponent } from './components/color-selector/color-selector.component';
-import { A11yModule } from '@angular/cdk/a11y';
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
-import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
-import { AccordionComponent } from './components/accordion/accordion.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
-import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
-import { LengthCountAssemblyComponent } from './components/length-count-assembly/length-count-assembly.component';
+import { MepEllipsifyDirective } from './directives/ellipsify/ellipsify.directive';
+import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 @NgModule({
   imports: [
@@ -64,6 +65,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     ColorSelectorComponent,
     MeasureTypeComponent,
     ScrollIntoViewDirective,
+    MepEllipsifyDirective,
     AccordionComponent,
     PricingLaborComponent,
     LengthCountAssemblyComponent,
@@ -77,6 +79,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     NotificationCardComponent,
     ColorSelectorComponent,
     ScrollIntoViewDirective,
+    MepEllipsifyDirective,
     PricingLaborComponent,
     AccordionComponent,
     LengthCountAssemblyComponent,
