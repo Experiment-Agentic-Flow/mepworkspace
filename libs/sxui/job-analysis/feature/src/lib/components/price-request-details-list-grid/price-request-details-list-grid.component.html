@@ -58,9 +58,10 @@
           sortOrder="asc"
           filterType="exclude"
           [minWidth]="100"
+          [alignment]="'left'"
         ></dxi-column>
         <dxi-column
-          dataField="upc"
+          dataField="reqUpc"
           caption="{{ t('upc') }}"
           [allowHeaderFiltering]="false"
           filterType="exclude"
@@ -91,7 +92,7 @@
           [alignment]="'left'"
         ></dxi-column>
         <dxi-column
-          dataField="upc"
+          dataField="resUpc"
           caption="{{ t('upc') }}"
           [allowHeaderFiltering]="false"
           filterType="exclude"
@@ -152,7 +153,7 @@
           caption="{{ t('responseStatus') }}"
           filterType="exclude"
           [allowHeaderFiltering]="true"
-          [minWidth]="150"
+          [minWidth]="180"
           [alignment]="'left'"
           cellTemplate="responseStatusCellTemplate"
         ></dxi-column>
@@ -164,6 +165,7 @@
           [minWidth]="120"
           [alignment]="'left'"
           cellTemplate="responseActionsCellTemplate"
+          [allowSorting]="false"
         ></dxi-column>
       </dxi-column>
       <mep-response-actions-cell-template></mep-response-actions-cell-template>

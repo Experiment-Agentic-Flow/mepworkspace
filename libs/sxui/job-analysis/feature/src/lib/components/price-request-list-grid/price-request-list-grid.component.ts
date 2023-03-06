@@ -32,6 +32,9 @@ export class PriceRequestListGridComponent implements OnInit {
   };
 
   onCellClick = (e: CellClickEvent) => {
+    if(e.column.caption === 'Alt') {
+      return;
+    }
     this.router.navigate(['jobanalysis/price-request-detail'])
   };
 }
