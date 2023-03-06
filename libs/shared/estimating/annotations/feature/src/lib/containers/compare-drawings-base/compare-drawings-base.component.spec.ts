@@ -769,6 +769,93 @@ describe('CompareDrawingsBaseComponent', () => {
       component.currentMatrix = returnedMatrix;
     });
 
+    it('should create an overlay that represents the matrix created in copy annotations', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isDrawingsLoaded$ = of(false);
+      annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
+      annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
+      component.estimateId = "Est_56789";
+      component.currentMatrix =  {a: 7,b: 8,c: 9,d: 10,tx: 11,ty: 12},
+
+      component.drawingCompareConfig = <any>{
+        originalDrawing: { 
+          id: 'orig_1234', 
+          name: 'Original_Drawing', 
+          imagePath: "http://test_original_imagePath", 
+          pngPath: "http://test_original_pngPath", 
+          transformMatrix: {a: 1,b: 2,c: 3,d: 4,tx: 5,ty: 6}
+        },
+        revisedDrawing: { 
+          id: 'rev_5678', 
+          name: 'Revised_drawing', 
+          imagePath: "http://test_revised_imagePath", 
+          pngPath: "http://test_revised_pngPath"
+        },
+      };
+      const saveDrawingOverlaySpy = spyOn(stateService, 'saveDrawingOverlay');
+
+      component.onCopyAllAnnotations();
+
+      const expectedOverlay = {
+        id: null,
+        name: 'Original_Drawing vs. Revised_drawing',
+        estimateId: "Est_56789",
+        initialDrawingId: 'orig_1234',
+        initialDrawingPath: "http://test_original_imagePath",
+        initialDrawingMatrix: {a: 1,b: 2,c: 3,d: 4,tx: 5,ty: 6},
+        initialDrawingColor: '#A10000',
+        revisedDrawingId: 'rev_5678',
+        revisedDrawingPath: "http://test_revised_imagePath",
+        revisedDrawingMatrix: {a: 7,b: 8,c: 9,d: 10,tx: 11,ty: 12},
+        revisedDrawingColor: '#012394'
+      }
+
+      expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
+    });
+
+    it('should create an overlay that represents the matrix created in copy annotations and use teh png path if no image path exists', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isDrawingsLoaded$ = of(false);
+      annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
+      annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
+      component.estimateId = "Est_56789";
+      component.currentMatrix =  {a: 7,b: 8,c: 9,d: 10,tx: 11,ty: 12},
+
+      component.drawingCompareConfig = <any>{
+        originalDrawing: { 
+          id: 'orig_1234', 
+          name: 'Original_Drawing', 
+          imagePath: null, 
+          pngPath: "http://test_original_pngPath", 
+          transformMatrix: {a: 1,b: 2,c: 3,d: 4,tx: 5,ty: 6}
+        },
+        revisedDrawing: { 
+          id: 'rev_5678', 
+          name: 'Revised_drawing', 
+          imagePath: null, 
+          pngPath: "http://test_revised_pngPath"
+        },
+      };
+      const saveDrawingOverlaySpy = spyOn(stateService, 'saveDrawingOverlay');
+
+      component.onCopyAllAnnotations();
+
+      const expectedOverlay = {
+        id: null,
+        name: 'Original_Drawing vs. Revised_drawing',
+        estimateId: "Est_56789",
+        initialDrawingId: 'orig_1234',
+        initialDrawingPath: "http://test_original_pngPath",
+        initialDrawingMatrix: {a: 1,b: 2,c: 3,d: 4,tx: 5,ty: 6},
+        initialDrawingColor: '#A10000',
+        revisedDrawingId: 'rev_5678',
+        revisedDrawingPath: "http://test_revised_pngPath",
+        revisedDrawingMatrix: {a: 7,b: 8,c: 9,d: 10,tx: 11,ty: 12},
+        revisedDrawingColor: '#012394'
+      }
+
+      expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
+    });
     it('should call stateService.swapDrawings() with original drawing id, revised drawing id, the current transform matrix, and original drawing name with "_OLD" appended', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDrawingsLoaded$ = of(false);
@@ -1030,7 +1117,7 @@ describe('CompareDrawingsBaseComponent', () => {
           revisedDrawingColor: '#012394'
         }
 
-        expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult);
+        expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);
         expect(component.modal.instance.hide).toHaveBeenCalled();
       });
 
@@ -1075,7 +1162,7 @@ describe('CompareDrawingsBaseComponent', () => {
           revisedDrawingColor: '#012394'
         }
 
-        expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult);
+        expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);
         expect(component.modal.instance.hide).toHaveBeenCalled();
       });
 

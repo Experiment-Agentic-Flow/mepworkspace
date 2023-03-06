@@ -48,7 +48,7 @@ export abstract class StateService {
   abstract loadAllScales();
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
-  abstract saveDrawingOverlay(overlay: DrawingOverlay, swapDrawingIds: boolean);
+  abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean);
   abstract getDrawingOverlays(estimateId: string);
   abstract setActiveStyle(styleId: string);
   abstract setActiveLayer(layerId: string);

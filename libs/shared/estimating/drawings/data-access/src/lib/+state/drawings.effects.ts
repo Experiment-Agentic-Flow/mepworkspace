@@ -645,7 +645,7 @@ export class DrawingsEffects implements OnInitEffects {
   saveAndSwapDrawingOverlay$ = createEffect(() => 
   this.actions$.pipe(
     ofType<SaveAndSwapDrawingOverlay>(DrawingsActionTypes.SaveAndSwapDrawingOverlay),
-    switchMap((action) => {
+    concatMap((action) => {
       return this.drawingService.saveDrawingOverlay(action.overlay).pipe(
         switchMap(() => {
           return this.drawingService.swapDrawingOverlay(action.overlay)
