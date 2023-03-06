@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "importedFileHeader": "U.P.C",
+    "sampleValue": "44624619834",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": true
+  },
+  {
+    "id": 2,
+    "importedFileHeader": "GTIN",
+    "sampleValue": "00724619834",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "Suggested Map",
+    "approvalStatus": false
+  },
+  {
+    "id": 3,
+    "importedFileHeader": "Price Field",
+    "sampleValue": "$98.45, $46.54",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": false
+  },
+  {
+    "id": 4,
+    "importedFileHeader": "Field Example",
+    "sampleValue": "Example..",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": true
+  },
+  {
+    "id": 5,
+    "importedFileHeader": "Inner Quality",
+    "sampleValue": "2017-21, 460.198",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": false
+  },
+  {
+    "id": 6,
+    "importedFileHeader": "U.P.C",
+    "sampleValue": "44624619834",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": true
+  },
+  {
+    "id": 7,
+    "importedFileHeader": "GTIN",
+    "sampleValue": "00724619834",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "Suggested Map",
+    "approvalStatus": false
+  },
+  {
+    "id": 8,
+    "importedFileHeader": "Price Field",
+    "sampleValue": "$98.45, $46.54",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": false
+  },
+  {
+    "id": 9,
+    "importedFileHeader": "Field Example",
+    "sampleValue": "Example..",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": true
+  },
+  {
+    "id": 10,
+    "importedFileHeader": "Inner Quality",
+    "sampleValue": "2017-21, 460.198",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": true
+  }
+]
