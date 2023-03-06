@@ -1,4 +1,4 @@
-<div class="shell" *transloco="let t; read: 'shell'"
+<div class="shell" *transloco="let t; read: 'hvacSpecifications'"
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="medium"
 >
@@ -26,7 +26,7 @@
             <img src="../../assets/images/specifications.svg"/>
           </div>
         </ng-template>
-      
+
         <ng-template #footerTemplate>
           <div class="card-footer-text card-non-body card-text">
             {{ t('specifications.link') }}
@@ -34,12 +34,12 @@
         </ng-template>
 
       </mep-card>
-        
+
       <mep-card
         id="materialsCard"
         [showBorders]="true"
         [navOnClick]="true"
-        [route]="'#'"
+        [route]="'/materials'"
       >
 
         <ng-template #headerTemplate>
@@ -53,14 +53,14 @@
             <img src="../../assets/images/materials.svg"/>
           </div>
         </ng-template>
-      
+
         <ng-template #footerTemplate>
           <div class="card-footer-text card-non-body card-text">
             {{ t('materials.link') }}
           </div>
         </ng-template>
 
-      </mep-card> 
+      </mep-card>
 
     </div>
 

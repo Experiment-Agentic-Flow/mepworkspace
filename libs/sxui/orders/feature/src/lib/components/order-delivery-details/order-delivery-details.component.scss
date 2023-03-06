@@ -25,3 +25,16 @@
     height: 30px !important;
   }
 }
+
+::ng-deep .dx-popup-wrapper {
+  .dx-popup-normal {
+    padding: 4px 0 !important;
+    max-height: 300px !important;
+  }
+}
+
+.country-item, .state-item {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
