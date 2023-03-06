@@ -3,7 +3,6 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 import { AddNewHeaderDialog, JobConfigurationReviewModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import importedFileHeaders from '../../assets/json/jobConfigurationReviewMock1.json';
 @Component({
   selector: 'mep-job-configuration-review',
   templateUrl: './job-configuration-review.component.html',
@@ -13,7 +12,8 @@ import importedFileHeaders from '../../assets/json/jobConfigurationReviewMock1.j
 export class JobConfigurationReviewComponent implements OnInit {
 
   readonly translationBaseSelector = 'jobManagement';
-  public importedFileHeaders: JobConfigurationReviewModel[];
+  public jobConfigReviewData: JobConfigurationReviewModel[];
+  public importedHeadersCount: any;
   public primaryKey: string;
   public userInputCount: number = 0;
   public suggestedMapCount: number = 0;
@@ -23,9 +23,7 @@ export class JobConfigurationReviewComponent implements OnInit {
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
-    this.importedFileHeaders = importedFileHeaders;
     this.jobManagamentFacade.isJobConfigReviewDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-      debugger;
       res.jobConfigReviewData.forEach(el=> {
         switch(el.mapStatus) {
           case 'User Input':
@@ -35,8 +33,10 @@ export class JobConfigurationReviewComponent implements OnInit {
             this.suggestedMapCount++;
             break;
         }
-      })
-    })
+      });
+      this.jobConfigReviewData = res.jobConfigReviewData;
+      this.importedHeadersCount = res.jobConfigReviewData.length;
+    });
   }
 
   public onJobConfigReviewDialogClose(): void {
