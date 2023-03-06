@@ -131,7 +131,7 @@ import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-a
 import { Estimate, EstInfo } from '../../data/Estimate';
 import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
 import { TotalsPageItem } from '../../data/totalspageitem';
-import { ViewColumnInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
+import { ViewColumnInfo, ViewSortInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
 import {
@@ -558,21 +558,65 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe((data) => {
         this.wbsHierarchiesChanged();
   
+        this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
+
+        this.setEstimateItemFieldInfoDisplayCategories();
+
         this.views.forEach((viewInfo) => {
           if (viewInfo.id === data.wbsTypeId) {
-            //If the selected wbs view name is updated, sorting chips must be updated.
-            if (viewInfo.id === this.selectedEstimateViewId) {
-              this.chipHelper.chipItems.clear();
-  
-              let editingViewSortInfo = new EditingViewSortInfo();
-              viewInfo.sorts.map((sortInfo) => {
-                editingViewSortInfo = EditingViewSortInfo.fromViewSortInfo(sortInfo);
-                this.chipHelper.displayViewSortInfoChip(editingViewSortInfo);
+
+            let chipSortInfos: ViewSortInfo[] = [];
+
+            if (viewInfo.id !== this.selectedEstimateViewId) {
+              this.chipHelper.allViewSortInfo.forEach((chipSortInfo) => {
+                if (
+                  chipSortInfo.fieldName != 'code' &&
+                  chipSortInfo.fieldName.split('#')[0].split('.')[1] === viewInfo.id
+                ) {
+                  chipSortInfos.push(chipSortInfo);
+                }
               });
-    
-              this.viewState.setViewInfo(viewInfo);
-              this.chipHelper.allViewSortInfo = viewInfo.sorts;
+            } else {
+              chipSortInfos = this.chipHelper.allViewSortInfo
             }
+
+            let notInSyncChipSortInfos = chipSortInfos.filter(
+              (x) => !viewInfo.sorts.find((s) => s.fieldName === x.fieldName)
+            );
+
+            if (notInSyncChipSortInfos.length > 0)
+       {     this.estimate.wbsHierarchies.forEach(wbsHierarchy => {
+              if (wbsHierarchy.code === data.wbsTypeId) {
+                wbsHierarchy.wbsTypes.forEach(wbsType => {
+                  notInSyncChipSortInfos.forEach(chipSortInfo => {
+                    if (chipSortInfo.fieldName.split('.')[1] === wbsType.code) {
+                      let missedViewSortInfo = this.transition.defaultTwineViews.syncFieldInfo(chipSortInfo.fieldName, wbsType);
+                        if (viewInfo.sorts.indexOf(missedViewSortInfo) === -1) {
+                          viewInfo.sorts.push(missedViewSortInfo)
+                        }
+                    }
+                  })
+                })
+              }
+            })
+}
+
+            this.chipHelper.allViewSortInfo.forEach((chipSortInfo) => {
+              viewInfo.sorts.forEach((viewSortInfo) => {
+                if (chipSortInfo.fieldName === viewSortInfo.fieldName) {
+                  chipSortInfo.fieldDisplayName = viewSortInfo.fieldDisplayName;
+
+                  this.chipHelper.chipItems.forEach(chipItem => {
+                    if (chipItem.viewSortInfo.fieldName === viewSortInfo.fieldName) {
+                      chipItem.viewSortInfo.fieldDisplayName = viewSortInfo.fieldDisplayName;
+                      chipItem.name = viewSortInfo.fieldDisplayName;
+                    }
+                  })
+                } 
+              });
+            });
+            
+            this.viewState.setViewInfo(viewInfo);
           }
         });
       });
