@@ -96,6 +96,7 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_allRowSelectors.ElementAt(index));
     public int ReturnNoOfRowsInGrid() => _allRowsInAuditTrailGrid.Count-1;
     public void WaitForCatalogNumberHeaderToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
+    public void WaitForItemDescriptionToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byItemDescription);
     public void WaitForDeleteIconToBeClickableAndVisible() => _waitHelper.WaitUntilElementIsClickable(_byDeleteButton);
     public void WaitForNotDataTextToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byNoData);
     public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);

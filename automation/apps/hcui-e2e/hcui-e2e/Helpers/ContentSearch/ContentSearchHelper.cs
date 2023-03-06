@@ -11,6 +11,7 @@ namespace hcui_e2e.Helpers.Content
   public class ContentSearchHelper
   {
     private ContentSearchPage _contentSearchPage;
+
     private Spinners _spinner;
 
     private WaitHelper _waitHelper;
@@ -23,9 +24,7 @@ namespace hcui_e2e.Helpers.Content
       _waitHelper = waitHelper;
       _contentSearchPage = new ContentSearchPage(_webDriverManager);
       _spinner = spinner;
-      
     }
-
     public void SearchForContent(string contentSource, string catalogNumber)
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
@@ -34,6 +33,18 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.ClickContentSourcesDropdownArrow();
       _contentSearchPage.SelectContentSource(contentSource);
       _contentSearchPage.EnterDataInContentSourceSearchTextbox(catalogNumber);
+      _contentSearchPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void SearchForAssembly(string contentSource, string searchString)
+    {
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _contentSearchPage.ClickAssembliesLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assemblies");
+      _contentSearchPage.ClickAssemblySourcesDropdownArrow();
+      _contentSearchPage.SelectAssemblySource(contentSource);
+      _contentSearchPage.EnterDataInAssemblySourceSearchTextbox(searchString);
       _contentSearchPage.ClickSearchButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -50,6 +61,7 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.ClickLibraryLink();
       _waitHelper.WaitUntilUrlContains("estimate-takeoff/search");
       _contentSearchPage.ClickContentSourcesDropdownArrow();
+
       switch (scenarioRegionIndustry)
       {
         case "USMech":
@@ -91,6 +103,7 @@ namespace hcui_e2e.Helpers.Content
     {
       CommonStepsForTakeoffContent(quantity, takeoffAssembly);
       _contentSearchPage.ClickCommitButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickColumnPicker();
