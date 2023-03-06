@@ -23,6 +23,9 @@ import {
 } from '@hcworkspace/teklamep/shared/content-service';
 import { map } from 'rxjs/operators';
 import { CacheService } from '@hcworkspace/teklamep/shared/cache-db';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { ReceiveController } from '../recieveController';
+import { RequestController } from '../requestController';
 
 @Component({
   selector: 'mep-content-browser-shell',
@@ -89,9 +92,13 @@ export class ContentBrowserShellComponent implements OnInit {
     private readonly gainsightHelper: GainsightHelper,
     private readonly cacheService: CacheService,
     private readonly dataService: ContentDataService,
+    private receiveMessageService: ReceiveMessageHandler,
+    private requestController: RequestController,
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
+    const c = new ReceiveController();
+    this.receiveMessageService.registerController(c);
     this.gainsightKey = gainsightKey;
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
@@ -121,7 +128,7 @@ export class ContentBrowserShellComponent implements OnInit {
     if (UserConfig.IsEditMode) {
       this.primaryButtonTextName = 'edit';
     }
-    
+
     this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
   }
 
@@ -288,11 +295,15 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   closeWindow(): void {
+    this.requestController.place(this.parsedValue);
+    this.requestController.closeWindow();
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
     this.alreadyClosed = true;
   }
 
   closeWindowByPlacing(): void {
+    this.requestController.place(this.parsedValue);
+    this.requestController.closeWindow();
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByPlaceButton, {});
     this.alreadyClosed = true;
   }
