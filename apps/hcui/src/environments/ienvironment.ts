@@ -17,7 +17,6 @@ export interface IEnvironment {
   readonly productId: string;
   readonly aptrinsicKey: string;
   readonly productSKUs: Array<Product>;
-  readonly trialproductSKUs: Array<Product>;
   readonly trimbleConnectEnvironment: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
@@ -156,7 +155,6 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   aptrinsicKey = null;
   productSKUs = null;
-  trialproductSKUs = null;
   trimbleConnectEnvironment = null;
   regionLocales = null;
   workbenchRegionsIndustriesConfig = null;
