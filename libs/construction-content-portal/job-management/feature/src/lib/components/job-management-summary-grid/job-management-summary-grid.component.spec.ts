@@ -17,8 +17,8 @@ describe('JobManagementSummaryGridComponent', () => {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
+      handleJobTransformDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {},
       handleAddNewPropertyDialog: () => {}
     });
 
@@ -84,6 +84,17 @@ describe('JobManagementSummaryGridComponent', () => {
       priority: "High",
       assignee: "John Doe",
       lastUpdated: "01/01/2023"
+    },
+    {
+      id: 3,
+      Head_ID: 1,
+      name: "Signify1",
+      parentName: "Signify",
+      mfrName: "Signify",
+      status: "Derived Header in progress",
+      priority: "High",
+      assignee: "John Doe",
+      lastUpdated: "01/01/2023"
     }
   ];
     cases.forEach(data=> {
@@ -96,7 +107,7 @@ describe('JobManagementSummaryGridComponent', () => {
   });
 
   describe('checking status', () => {
-    const cases: any = ["Header mapping", "Header mapping approved"];
+    const cases: any = ["Header mapping", "Header mapping approved","Derived Header in progress"];
     cases.forEach(data=> {
       it('should return true/false based on status', () => {
         spyOn(component, 'statusCheck').and.callThrough();
@@ -116,6 +127,12 @@ describe('JobManagementSummaryGridComponent', () => {
     spyOn(component, 'onConfigExistsDialogClose').and.callThrough();
     component.onConfigExistsDialogClose();
     expect(component.onConfigExistsDialogClose).toHaveBeenCalled();
+  });
+
+  it('close transform exists confirmation dialog', () => {
+    spyOn(component, 'onJobTransformDialogClose').and.callThrough();
+    component.onJobTransformDialogClose();
+    expect(component.onJobTransformDialogClose).toHaveBeenCalled();
   });
 
   it('close job config dialog', () => {

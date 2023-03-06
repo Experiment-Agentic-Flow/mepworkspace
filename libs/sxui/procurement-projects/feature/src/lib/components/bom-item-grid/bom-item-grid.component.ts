@@ -385,7 +385,11 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       .map((row) => row.supplierName?.trim())
       .some((supplierName) => !supplierName);
 
-    if (!missingSupplierName) {
+    const missingSupplierId = this.selectedRows$.value
+      .map((row) => row.supplierId)
+      .some((supplierId) => !supplierId);
+
+    if (!missingSupplierName && !missingSupplierId) {
       this.getIsDigitalOrder();
       return;
     }
