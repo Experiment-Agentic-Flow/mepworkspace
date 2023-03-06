@@ -557,17 +557,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (wbsTypeNotifier) {
       this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe((data) => {
         this.wbsHierarchiesChanged();
-  
-        this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
 
+        this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
         this.setEstimateItemFieldInfoDisplayCategories();
 
         this.views.forEach((viewInfo) => {
           if (viewInfo.id === data.wbsTypeId) {
-
             let chipSortInfos: ViewSortInfo[] = [];
 
             if (viewInfo.id !== this.selectedEstimateViewId) {
+              // Filter current wbs view chip sort infos only which is not in sync
               this.chipHelper.allViewSortInfo.forEach((chipSortInfo) => {
                 if (
                   chipSortInfo.fieldName != 'code' &&
@@ -577,46 +576,56 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
                 }
               });
             } else {
-              chipSortInfos = this.chipHelper.allViewSortInfo
+              chipSortInfos = this.chipHelper.allViewSortInfo;
             }
 
             let notInSyncChipSortInfos = chipSortInfos.filter(
-              (x) => !viewInfo.sorts.find((s) => s.fieldName === x.fieldName)
+              (chipSortInfo) =>
+                !viewInfo.sorts.find((viewSortInfo) => viewSortInfo.fieldName === chipSortInfo.fieldName)
             );
 
-            if (notInSyncChipSortInfos.length > 0)
-       {     this.estimate.wbsHierarchies.forEach(wbsHierarchy => {
-              if (wbsHierarchy.code === data.wbsTypeId) {
-                wbsHierarchy.wbsTypes.forEach(wbsType => {
-                  notInSyncChipSortInfos.forEach(chipSortInfo => {
-                    if (chipSortInfo.fieldName.split('.')[1] === wbsType.code) {
-                      let missedViewSortInfo = this.transition.defaultTwineViews.syncFieldInfo(chipSortInfo.fieldName, wbsType);
-                        if (viewInfo.sorts.indexOf(missedViewSortInfo) === -1) {
-                          viewInfo.sorts.push(missedViewSortInfo)
-                        }
-                    }
-                  })
-                })
-              }
-            })
-}
+            if (notInSyncChipSortInfos.length > 0) {
+              // Sync chip sort info with updated wbs hierarchies and wbs type
+              this.estimate.wbsHierarchies.forEach((wbsHierarchy) => {
+                if (wbsHierarchy.code === data.wbsTypeId) {
+                  wbsHierarchy.wbsTypes.forEach((wbsType) => {
+                    notInSyncChipSortInfos.forEach((chipSortInfo) => {
+                      if (chipSortInfo.fieldName.split('.')[1] === wbsType.code) {
+                        let missedViewSortInfo = this.transition.defaultTwineViews.syncFieldInfo(
+                          chipSortInfo.fieldName,
+                          wbsType
+                        );
 
+                        // To avoid duplicate
+                        if (viewInfo.sorts.indexOf(missedViewSortInfo) === -1) {
+                          viewInfo.sorts.push(missedViewSortInfo);
+                        }
+                      }
+                    });
+                  });
+                }
+              });
+            }
+
+            // Update chip sort info and chip items as per viewInfo sorts
             this.chipHelper.allViewSortInfo.forEach((chipSortInfo) => {
               viewInfo.sorts.forEach((viewSortInfo) => {
                 if (chipSortInfo.fieldName === viewSortInfo.fieldName) {
                   chipSortInfo.fieldDisplayName = viewSortInfo.fieldDisplayName;
 
-                  this.chipHelper.chipItems.forEach(chipItem => {
+                  this.chipHelper.chipItems.forEach((chipItem) => {
                     if (chipItem.viewSortInfo.fieldName === viewSortInfo.fieldName) {
                       chipItem.viewSortInfo.fieldDisplayName = viewSortInfo.fieldDisplayName;
                       chipItem.name = viewSortInfo.fieldDisplayName;
                     }
-                  })
-                } 
+                  });
+                }
               });
             });
-            
-            this.viewState.setViewInfo(viewInfo);
+
+            if (viewInfo.id === this.selectedEstimateViewId) {
+              this.viewState.setViewInfo(viewInfo);
+            }
           }
         });
       });
