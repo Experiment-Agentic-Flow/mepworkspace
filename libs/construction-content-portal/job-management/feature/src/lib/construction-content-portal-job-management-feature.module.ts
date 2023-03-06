@@ -39,6 +39,7 @@ import { MapStatusCellTemplateComponent } from './components/job-configuration-g
 import { BusinessRulesCellTemplateComponent } from './components/job-configuration-grid/templates/business-rules-cell-template.component';
 import { AddNewPropertyMapComponent } from './components/add-new-property-map/add-new-property-map.component';
 import { JobTransformationComponent } from './components/job-transformation/job-transformation.component';
+import { PropertyGroupTemplateComponent } from './components/job-configuration-grid/templates/property-group-template.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -83,6 +84,7 @@ export const jobManagementFeatureRoutes: Route[] = [
     MappedToCellTemplateComponent,
     ImportedHeaderCellTemplateComponent,
     NotesCellTemplateComponent,
+    PropertyGroupTemplateComponent,
     ApprovalStatusCellTemplateComponent,
     MapStatusCellTemplateComponent,
     BusinessRulesCellTemplateComponent,
