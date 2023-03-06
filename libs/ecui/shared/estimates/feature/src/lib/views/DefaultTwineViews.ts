@@ -974,19 +974,8 @@ export class DefaultTwineViews {
         else
           fieldName = this.makeWbsFieldName(wbsType.code, FieldPath.nameof<WbsItem>("code"));
 
-        const fieldInfo = this.findField(fieldName);
-
-        // Keep fieldInfo in sync with wbsHierarchy and wbsType names.
-        let splittedFieldDisplayName = fieldInfo.fieldDisplayName.split(': ');
-
-        let wbsHierarchyNameInSync = splittedFieldDisplayName[0] === wbsType.wbsHierarchy.name;
-        let wbsTypeNameInSync = splittedFieldDisplayName[1] === wbsType.name;
-
-        if (!wbsHierarchyNameInSync || !wbsTypeNameInSync) {
-          fieldInfo.fieldDisplayName = wbsType.wbsHierarchy.name + ": " + wbsType.name + " Code";
-        }
-
-        groupSorts.push(this.createWbsSortWithHeadingTotals(fieldInfo));
+        let groupSort = this.syncFieldInfo(fieldName, wbsType);
+        groupSorts.push(groupSort);
       }
     });
 
@@ -1002,6 +991,25 @@ export class DefaultTwineViews {
     
     //console.log(JSON.stringify(view));
     return view;
+  }
+
+  public syncFieldInfo(fieldName: string, wbsType: WbsType) {
+    const fieldInfo = this.findField(fieldName);
+
+    // Keep fieldInfo in sync with wbsHierarchy and wbsType names.
+    let splittedFieldDisplayName = fieldInfo.fieldDisplayName.split(': ');
+
+    let wbsHierarchyNameInSync = splittedFieldDisplayName[0] === wbsType.wbsHierarchy.name;
+    let wbsTypeNameInSync = splittedFieldDisplayName[1] === wbsType.name;
+
+    if (!wbsHierarchyNameInSync || !wbsTypeNameInSync) {
+      let splittedFieldName = fieldName.split('.')[2];
+      let wbsItemFieldName = splittedFieldName.charAt(0).toUpperCase() + splittedFieldName.slice(1);
+      fieldInfo.fieldDisplayName = wbsType.wbsHierarchy.name + ": " + wbsType.name + " " + wbsItemFieldName;
+    }
+
+    let groupSort = this.createWbsSortWithHeadingTotals(fieldInfo);
+    return groupSort;
   }
 
   public isTotalsByWbsView(viewInfo: ViewInfo, wbsHierarchy: WbsHierarchy, wbsTypeSingle?: WbsType): boolean {
