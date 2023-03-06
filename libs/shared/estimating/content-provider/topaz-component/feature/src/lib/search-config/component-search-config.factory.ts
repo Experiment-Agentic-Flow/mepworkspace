@@ -34,10 +34,24 @@ export class ComponentSearchConfigFactory {
       this.getProviderName(provider),
       this.resultFilterFactory.getFilterCategories(provider),
       of(this.sourceFilterFactory.getFilters(provider)),
+      of(provider)
     ]).pipe(
-      map(([columns, name, resultFilters, sourceFilters]) => {
+      map(([columns, name, resultFilters, sourceFilters, provider]) => {
+
+        // Interim step while doing refactor before deciding if we update the provider to TOPAZ_COMPONENT_KEY
+        let key = TOPAZ_COMPONENT_PROVIDER_KEY;
+        switch (provider) {
+          case 'TopazElectricalNA':
+            key = 'TopazNaElectrical';
+            break;
+          case 'TopazElectricalUK':            
+            key = 'Luckins';
+            break;
+          default:
+            break;
+        }
         return new TopazComponentSearchConfig(
-          TOPAZ_COMPONENT_PROVIDER_KEY,
+          key,
           name,
           this.adapterFactory.createAdapter(sourceFilters, resultFilters),
           columns
