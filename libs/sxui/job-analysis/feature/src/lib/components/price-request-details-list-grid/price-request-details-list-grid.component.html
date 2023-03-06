@@ -1,124 +1,121 @@
-<div *transloco="let t; read:'jobAnalysis.jobAnalysisListGrid'" class="price-request-details-outer-wrapper">
-   <div id="priceRequestDetailListGrid">
+<div *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'" class="price-request-details-outer-wrapper">
+  <div id="priceRequestDetailListGrid">
     <dx-data-grid
-    [dataSource]="priceRequestDetailsDataSource"
-    [remoteOperations]="false"
-    [allowColumnReordering]="false"
-    [allowColumnResizing]="true"
-    [rowAlternationEnabled]="false"
-    [showBorders]="true"
-    [columnAutoWidth]="true"
-    [showColumnLines]="true"
-    [enabled]="false"
-    (onCellClick)="onCellClick($event)"
+      [dataSource]="priceRequestDetailsDataSource"
+      [remoteOperations]="false"
+      [allowColumnReordering]="false"
+      [allowColumnResizing]="true"
+      [rowAlternationEnabled]="false"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [showColumnLines]="true"
+      [enabled]="false"
+      (onCellClick)="onCellClick($event)"
     >
-   <dxo-scrolling mode="Standard"></dxo-scrolling>
-   <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
-    <dxo-toolbar>
-      <dxi-item
-        cssClass="custom-column-chooser-btn"
-        location="left"
-        name="columnChooserButton"
-        [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
-      ></dxi-item>
-      <dxi-item location="before" cssClass="list-count" name="listCount">
-        {{ priceRequestDetailsDataSource.totalCount() }} {{ t(getTranslation(priceRequestDetailsDataSource.totalCount())) }}
-      </dxi-item>
-      <dxi-item location="after">
-        <dx-button
-          class="export-btn"
-          stylingMode="outlined"
-          type="default"
-          text="{{ t('export') }}"
-          icon="/assets/images/export.svg"
-        >
-        </dx-button>
+      <dxo-sorting mode="multiple"></dxo-sorting>
+      <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
+      <dxo-scrolling mode="Standard"></dxo-scrolling>
+      <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
+      <dxo-toolbar>
+        <dxi-item
+          cssClass="custom-column-chooser-btn"
+          location="left"
+          name="columnChooserButton"
+          [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
+        ></dxi-item>
+        <dxi-item location="before" cssClass="list-count" name="listCount">
+          {{ priceRequestDetailsDataSource.totalCount() }}
+          {{ t(getTranslation(priceRequestDetailsDataSource.totalCount())) }}
+        </dxi-item>
+        <dxi-item location="after">
+          <dx-button
+            class="export-btn"
+            stylingMode="outlined"
+            type="default"
+            text="{{ t('export') }}"
+            icon="/assets/images/export.svg"
+          >
+          </dx-button>
 
-        <dx-button
-          class="import-btn"
-          stylingMode="outlined"
-          type="default"
-          text="{{ t('import') }}"
-          icon="/assets/images/import.svg"
-        >
-        </dx-button>
-      </dxi-item>
-    </dxo-toolbar>
-    <dxi-column caption="{{t('request')}}">
-      <dxi-column
-      dataField="qty"
-      caption="{{ t('qty') }}"
-      
-      
-      filterType="exclude"
-      [minWidth]="100"
-      ></dxi-column>
-      <dxi-column
-      dataField="upc"
-      caption="{{ t('upc') }}"
-      
-      
-      filterType="exclude"
-      [minWidth]="100"
-      ></dxi-column>
-      <dxi-column
-      dataField="reqManufacturer"
-      caption="{{ t('manufacturer') }}"
-      
-      
-      filterType="exclude"
-      [minWidth]="200"
-      ></dxi-column>
-      <dxi-column
-      dataField="reqManufacturerCatalogCode"
-      caption="{{ t('manufacturerCatalogCode') }}"
-      
-      
-      filterType="exclude"
-      [minWidth]="250"
-      ></dxi-column>
-    </dxi-column>
-    <dxi-column caption="{{t('response')}}">
-      <dxi-column
+          <dx-button
+            class="import-btn"
+            stylingMode="outlined"
+            type="default"
+            text="{{ t('import') }}"
+            icon="/assets/images/import.svg"
+          >
+          </dx-button>
+        </dxi-item>
+      </dxo-toolbar>
+      <dxi-column caption="{{ t('request') }}">
+        <dxi-column
+          dataField="qty"
+          caption="{{ t('qty') }}"
+          [allowHeaderFiltering]="false"
+          sortOrder="asc"
+          filterType="exclude"
+          [minWidth]="100"
+        ></dxi-column>
+        <dxi-column
+          dataField="upc"
+          caption="{{ t('upc') }}"
+          [allowHeaderFiltering]="false"
+          filterType="exclude"
+          [minWidth]="100"
+        ></dxi-column>
+        <dxi-column
+          dataField="reqManufacturer"
+          caption="{{ t('manufacturer') }}"
+          [allowHeaderFiltering]="true"
+          filterType="exclude"
+          [minWidth]="200"
+        ></dxi-column>
+        <dxi-column
+          dataField="reqManufacturerCatalogCode"
+          caption="{{ t('manufacturerCatalogCode') }}"
+          [allowHeaderFiltering]="false"
+          filterType="exclude"
+          [minWidth]="250"
+        ></dxi-column>
+      </dxi-column>
+      <dxi-column caption="{{ t('response') }}">
+        <dxi-column
           dataField="alt"
           caption="{{ t('alt') }}"
           filterType="exclude"
-          
+          [allowHeaderFiltering]="false"
           [minWidth]="120"
           [alignment]="'left'"
         ></dxi-column>
         <dxi-column
-        dataField="upc"
-        caption="{{ t('upc') }}"
-        
-        
-        filterType="exclude"
-        [minWidth]="100"
-        [alignment]="'left'"
+          dataField="upc"
+          caption="{{ t('upc') }}"
+          [allowHeaderFiltering]="false"
+          filterType="exclude"
+          [minWidth]="100"
+          [alignment]="'left'"
         ></dxi-column>
         <dxi-column
-        dataField="resManufacturer"
-        caption="{{ t('manufacturer') }}"
-        
-        
-        filterType="exclude"
-        [minWidth]="180"
-        [alignment]="'left'"
+          dataField="resManufacturer"
+          caption="{{ t('manufacturer') }}"
+          [allowHeaderFiltering]="true"
+          filterType="exclude"
+          [minWidth]="180"
+          [alignment]="'left'"
         ></dxi-column>
         <dxi-column
-        dataField="resManufacturerCatalogCode"
-        caption="{{ t('manufacturerCatalogCode') }}"
-        
-        
-        filterType="exclude"
-        [minWidth]="250"
-        [alignment]="'left'"
+          dataField="resManufacturerCatalogCode"
+          caption="{{ t('manufacturerCatalogCode') }}"
+          [allowHeaderFiltering]="false"
+          filterType="exclude"
+          [minWidth]="250"
+          [alignment]="'left'"
         ></dxi-column>
         <dxi-column
           dataField="description"
           caption="{{ t('description') }}"
           filterType="exclude"
-          
+          [allowHeaderFiltering]="false"
           [minWidth]="120"
           [alignment]="'left'"
         ></dxi-column>
@@ -126,7 +123,7 @@
           dataField="price"
           caption="{{ t('price') }}"
           filterType="exclude"
-          
+          [allowHeaderFiltering]="false"
           [minWidth]="100"
           [alignment]="'left'"
         ></dxi-column>
@@ -134,7 +131,7 @@
           dataField="uom"
           caption="{{ t('uom') }}"
           filterType="exclude"
-          
+          [allowHeaderFiltering]="false"
           [minWidth]="100"
           [alignment]="'left'"
         ></dxi-column>
@@ -142,7 +139,7 @@
           dataField="matchStatus"
           caption="{{ t('matchStatus') }}"
           filterType="exclude"
-          
+          [allowHeaderFiltering]="true"
           [minWidth]="150"
           [alignment]="'left'"
           cellTemplate="responseStatusCellTemplate"
@@ -151,7 +148,7 @@
           dataField="responseStatus"
           caption="{{ t('responseStatus') }}"
           filterType="exclude"
-          
+          [allowHeaderFiltering]="true"
           [minWidth]="150"
           [alignment]="'left'"
           cellTemplate="responseStatusCellTemplate"
@@ -160,15 +157,15 @@
           dataField="actions"
           caption="{{ t('actions') }}"
           filterType="exclude"
-          
+          [allowHeaderFiltering]="false"
           [minWidth]="120"
           [alignment]="'left'"
           cellTemplate="responseActionsCellTemplate"
         ></dxi-column>
-    </dxi-column >
-    <mep-response-actions-cell-template></mep-response-actions-cell-template>
-    <mep-response-status-cell-template></mep-response-status-cell-template>
-    <dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
+      </dxi-column>
+      <mep-response-actions-cell-template></mep-response-actions-cell-template>
+      <mep-response-status-cell-template></mep-response-status-cell-template>
+      <dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
     </dx-data-grid>
-   </div>
+  </div>
 </div>
