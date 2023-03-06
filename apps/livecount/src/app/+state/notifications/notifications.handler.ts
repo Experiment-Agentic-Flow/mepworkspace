@@ -382,7 +382,6 @@ export class NotificationsHandler {
   }
 
   private updateLayerStyle(layer: LayerNode, style: Style): void {
-    layer.metadata = { styleReferenceId: style.id };
     this.layersFacade.editLayer(layer.id, layer.nodeName, style.id);
   }
 }
