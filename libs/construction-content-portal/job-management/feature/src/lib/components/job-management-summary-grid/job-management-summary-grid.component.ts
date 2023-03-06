@@ -1,11 +1,12 @@
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssigneeListModel, JobsModel, NewPropertyDialog, ConfirmationDialog, JobConfigDialog, JobTransformDialog, AddNewHeaderDialog , JobManagementStatus, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AssigneeListModel, JobsModel, NewPropertyDialog, ConfirmationDialog, JobConfigDialog, JobTransformDialog, AddNewHeaderDialog , JobManagementStatus, DialogNameEnum, JobConfigReviewDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable, Subject } from 'rxjs';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
 import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
 import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
+import jobConfigReviewMock1 from './../../assets/json/jobConfigurationMock1.json';
 import jobTransformMockData from './../../assets/json/jobTransformationMock1.json';
 import { takeUntil } from 'rxjs/operators';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -28,6 +29,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
   public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
   public isJobTransformDialogVisible$: Observable<JobTransformDialog>;
+  public isJobConfigReviewDialogVisible$: Observable<JobConfigReviewDialog>;
   public isToastVisibleFlag = false;
   public isConfigExistsFlag = false;
   public manufacturerName: string;
@@ -51,6 +53,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
     this.isJobTransformDialogVisible$ = this.jobManagamentFacade.isJobTransformDialogVisible$;
     this.isConfirmationDialogVisible$ = this.jobManagamentFacade.isConfirmationDialogVisible$;
+    this.isJobConfigReviewDialogVisible$ = this.jobManagamentFacade.isJobConfigReviewDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -90,6 +93,14 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         }
         this.jobManagamentFacade.handleJobTransformDialog(onJobOpen);
         break;
+      case JobManagementStatus.ConfigurationApprovalPending:
+        onJobOpen = {
+          name: data.name,
+          flag: true,
+          jobConfigReviewData: jobConfigReviewMock1
+        }
+        this.jobManagamentFacade.handleJobConfigReviewDialog(onJobOpen);
+        break;
     }
   }
 
@@ -100,6 +111,8 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       case JobManagementStatus.HeaderMappingApproved:
         return true;
       case JobManagementStatus.DerivedHeaderInProgress:
+        return true;
+      case JobManagementStatus.ConfigurationApprovalPending:
         return true;
     }
   }
@@ -134,6 +147,15 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       jobTransformData:[]
     }
     this.jobManagamentFacade.handleJobTransformDialog(onJobTransformDialogClose);
+  }
+
+  public onJobConfigReviewDialogClose() {
+    const onJobConfigReviewDialogClose = {
+      name: "",
+      flag: false,
+      jobConfigReviewData: []
+    }
+    this.jobManagamentFacade.handleJobConfigReviewDialog(onJobConfigReviewDialogClose);
   }
 
   public onAddNewHeaderDialogClose() {
