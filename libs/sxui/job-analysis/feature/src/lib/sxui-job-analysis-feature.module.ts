@@ -13,6 +13,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { PriceRequestDetailsListGridComponent } from './components/price-request-details-list-grid/price-request-details-list-grid.component';
 import { ResponseActionsCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-actions-cell-template.component';
 import { ResponseStatusCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-status-cell-template.component';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
@@ -35,6 +36,7 @@ export const JobAnalysisFeatureRoute: Route[] = [
     DxButtonModule,
     SharedUserInterfaceMepChipsModule,
     DxDataGridModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule
   ],
   declarations: [
     PriceRequestListGridComponent,
