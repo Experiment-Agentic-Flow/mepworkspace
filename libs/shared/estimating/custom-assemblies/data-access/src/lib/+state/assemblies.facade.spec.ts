@@ -520,6 +520,15 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expectedFolders);
   });
 
+  it('deleteAssembly should dispatch deleteAssembly action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedId = '123456';
+
+    subject.deleteAssembly(expectedId);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456' }));
+  });
+
   it('setRootFolderId should dispatch setRootFolderId action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');

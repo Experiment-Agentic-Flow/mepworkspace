@@ -5,6 +5,7 @@
   "performance": "Performance",
   "canvasSettings": {
     "userSettings": "User Settings",
+    "companySettings": "Company Settings",
     "verticalLength": "Vertical Length",
     "elevation": "Elevation",
     "adder": "Adder",
@@ -96,5 +97,6 @@
     "strokeWidthPlaceholderText": "Enter Stroke Width",
     "strokeWidthRequired": "Stroke Width is required",
     "strokeWidthValidation": "Stroke Width must be a number between 1 and 50"
-  }
+  },
+  "takeoff": "2D Takeoff"
 }

@@ -1,0 +1,26 @@
+﻿{
+    "jobAnalysisListGrid": {
+        "job": "Job",
+        "distributorPrice": "Distributor Price",
+        "id": "ID",
+        "branch": "Branch",
+        "requestType": "Request Type",
+        "requestDate": "Request Date",
+        "contractor": "Contractor",
+        "requestedBy": "Requested By",
+        "priceColumn": "Price Column",
+        "items": "Items",
+        "mainItem": "Main Item",
+        "altOnly": "Alt Only",
+        "noPrice": "No Price",
+        "noMatch": "No Match",
+        "alt": "Alt",
+        "noData": "No data",
+        "jobs": "Jobs",
+        "export": "Export",
+        "import": "Import",
+        "jobAnalysis": "Job Analysis",
+        "apply":"Apply",
+        "showHideColumns": "Show or hide columns"
+    }
+}

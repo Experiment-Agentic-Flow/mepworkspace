@@ -20,7 +20,7 @@ import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { RateTableService } from '../services/ratetable.service';
 import { BlendedRateTableService } from '../services/blendedRateTable.service';
 import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
-import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
+import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
 
 describe(LabEqDbsEffects.name, () => {
@@ -57,7 +57,11 @@ describe(LabEqDbsEffects.name, () => {
       getRateTableMembersByTableId() {},
       createRateTableMember() {},
       updateRateTableMember() {},
-      deleteRateTableMembers() {}
+      deleteRateTableMembers() {},
+      addBaseRate(rateTableId: string, baseRateColumn: BaseRateColumn) {},
+      removeBaseRate(rateTableId: string, baseRateColumn: BaseRateColumn) {},
+      addUserRate(rateTableId: string, userRateColumn: UserRateColumn) {},
+      removeUserRate(rateTableId: string, userRateColumn: UserRateColumn) {},
     };
 
     const blendedRateTableServiceStub: BlendedRateTableService = <any>{
@@ -619,4 +623,130 @@ describe(LabEqDbsEffects.name, () => {
         subject.deleteRateTableMembers$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RateTableMembersDeleteError.type));
       });
     });
+
+    describe('addBaseRateColumn$', () => {
+      it('should call addBaseRate() and dispatch BaseRateColumnAdded action when service returns valid result', () => {
+        const rateTableId = "rt-1";
+        const baseRateColumn = new BaseRateColumn();
+        baseRateColumn.id = 'br-1';
+        baseRateColumn.name = 'br-name';
+
+        const serviceStub = TestBed.inject(RateTableService);
+        const labEqRateTable = new LabEqRateTableDto();
+        labEqRateTable.id = "1";
+        labEqRateTable.name = "Test 1";
+
+        spyOn(serviceStub, 'addBaseRate').and.returnValue(of(labEqRateTable));
+        actions = hot('-a-|', { a: LabEqActions.BaseRateColumnAdd({ rateTableId, payload: baseRateColumn }) });
+        expect(effects.addBaseRateColumn$).toBeObservable(hot('-a-|', { a: LabEqActions.BaseRateColumnAdded({ payload: labEqRateTable }) }));
+
+      })
+
+      it('should call addBaseRate() and dispatch BaseRateColumnAddError action when service returns error', () => {
+        const rateTableId = "rt-1";
+        const baseRateColumn = new BaseRateColumn();
+        baseRateColumn.id = 'br-1';
+        baseRateColumn.name = 'br-name';
+
+        actions = hot('a', { a: LabEqActions.BaseRateColumnAdd({ rateTableId, payload: baseRateColumn }) });
+        const serviceStub = TestBed.inject(RateTableService);
+        spyOn(serviceStub, 'addBaseRate').and.returnValue(throwError('test-error'));
+        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+        subject.addBaseRateColumn$.subscribe((result) => expect(result.type).toEqual(LabEqActions.BaseRateColumnAddError.type));
+      })
+    })
+
+    describe('removeBaseRateColumn$', () => {
+      it('should call removeBaseRate() and dispatch BaseRateColumnRemoved action when service returns valid result', () => {
+        const rateTableId = "rt-1";
+        const baseRateColumn = new BaseRateColumn();
+        baseRateColumn.id = 'br-1';
+        baseRateColumn.name = 'br-name';
+
+        const serviceStub = TestBed.inject(RateTableService);
+        const labEqRateTable = new LabEqRateTableDto();
+        labEqRateTable.id = "1";
+        labEqRateTable.name = "Test 1";
+
+        spyOn(serviceStub, 'removeBaseRate').and.returnValue(of(labEqRateTable));
+        actions = hot('-a-|', { a: LabEqActions.BaseRateColumnRemove({ rateTableId, payload: baseRateColumn }) });
+        expect(effects.removeBaseRateColumn$).toBeObservable(hot('-a-|', { a: LabEqActions.BaseRateColumnRemoved({ payload: labEqRateTable }) }));
+      })
+
+      it('should call removeBaseRate() and dispatch BaseRateColumnRemoveError action when service returns error', () => {
+        const rateTableId = "rt-1";
+        const baseRateColumn = new BaseRateColumn();
+        baseRateColumn.id = 'br-1';
+        baseRateColumn.name = 'br-name';
+
+        actions = hot('a', { a: LabEqActions.BaseRateColumnRemove({ rateTableId, payload: baseRateColumn }) });
+        const serviceStub = TestBed.inject(RateTableService);
+        spyOn(serviceStub, 'removeBaseRate').and.returnValue(throwError('test-error'));
+        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+        subject.removeBaseRateColumn$.subscribe((result) => expect(result.type).toEqual(LabEqActions.BaseRateColumnRemoveError.type));
+      })
+    })
+
+    describe('addUserRateColumn$', () => {
+      it('should call addUserRate() and dispatch UserRateColumnAdded action when service returns valid result', () => {
+        const rateTableId = "rt-1";
+        const userRateColumn = new UserRateColumn();
+        userRateColumn.id = 'br-1';
+        userRateColumn.name = 'br-name';
+
+        const serviceStub = TestBed.inject(RateTableService);
+        const labEqRateTable = new LabEqRateTableDto();
+        labEqRateTable.id = "1";
+        labEqRateTable.name = "Test 1";
+
+        spyOn(serviceStub, 'addUserRate').and.returnValue(of(labEqRateTable));
+        actions = hot('-a-|', { a: LabEqActions.UserRateColumnAdd({ rateTableId, payload: userRateColumn }) });
+        expect(effects.addUserRateColumn$).toBeObservable(hot('-a-|', { a: LabEqActions.UserRateColumnAdded({ payload: labEqRateTable }) }));
+
+      })
+
+      it('should call addUserRate() and dispatch UserRateColumnAddError action when service returns error', () => {
+        const rateTableId = "rt-1";
+        const userRateColumn = new UserRateColumn();
+        userRateColumn.id = 'br-1';
+        userRateColumn.name = 'br-name';
+
+        actions = hot('a', { a: LabEqActions.UserRateColumnAdd({ rateTableId, payload: userRateColumn }) });
+        const serviceStub = TestBed.inject(RateTableService);
+        spyOn(serviceStub, 'addUserRate').and.returnValue(throwError('test-error'));
+        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+        subject.addUserRateColumn$.subscribe((result) => expect(result.type).toEqual(LabEqActions.UserRateColumnAddError.type));
+      })
+    })
+
+    describe('removeUserRateColumn$', () => {
+      it('should call removeUserRate() and dispatch UserRateColumnRemoved action when service returns valid result', () => {
+        const rateTableId = "rt-1";
+        const userRateColumn = new UserRateColumn();
+        userRateColumn.id = 'br-1';
+        userRateColumn.name = 'br-name';
+
+        const serviceStub = TestBed.inject(RateTableService);
+        const labEqRateTable = new LabEqRateTableDto();
+        labEqRateTable.id = "1";
+        labEqRateTable.name = "Test 1";
+
+        spyOn(serviceStub, 'removeUserRate').and.returnValue(of(labEqRateTable));
+        actions = hot('-a-|', { a: LabEqActions.UserRateColumnRemove({ rateTableId, payload: userRateColumn }) });
+        expect(effects.removeUserRateColumn$).toBeObservable(hot('-a-|', { a: LabEqActions.UserRateColumnRemoved({ payload: labEqRateTable }) }));
+      })
+
+      it('should call removeUserRate() and dispatch UserRateColumnRemoveError action when service returns error', () => {
+        const rateTableId = "rt-1";
+        const userRateColumn = new UserRateColumn();
+        userRateColumn.id = 'br-1';
+        userRateColumn.name = 'br-name';
+
+        actions = hot('a', { a: LabEqActions.UserRateColumnRemove({ rateTableId, payload: userRateColumn }) });
+        const serviceStub = TestBed.inject(RateTableService);
+        spyOn(serviceStub, 'removeUserRate').and.returnValue(throwError('test-error'));
+        const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+        subject.removeUserRateColumn$.subscribe((result) => expect(result.type).toEqual(LabEqActions.UserRateColumnRemoveError.type));
+      })
+    })
 });

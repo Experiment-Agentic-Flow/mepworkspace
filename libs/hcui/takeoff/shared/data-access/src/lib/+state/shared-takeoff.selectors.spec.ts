@@ -4,6 +4,7 @@ import {
   getActiveTakeoff,
   getIsTakeoffActive,
   getIsTakeoffLoaded,
+  getIsTakeoffMeasureTypeReadOnly,
   getIsTakeoffPanelOpen,
   getTakeoffCount,
   getTakeoffLength
@@ -26,6 +27,17 @@ describe('Shared Takeoff Selectors', () => {
       const result = getActiveTakeoff(state);
 
       expect(result).toEqual(activeTakeoff);
+    });
+  });
+
+  describe('getIsTakeoffMeasureTypeReadOnly', () => {
+    it('should return getIsTakeoffMeasureTypeReadOnly', () => {
+      const isTakeoffMeasureTypeReadOnly = false;
+      state[SHARED_TAKEOFF_FEATURE_KEY].isTakeoffMeasureTypeReadOnly = isTakeoffMeasureTypeReadOnly;
+
+      const result = getIsTakeoffMeasureTypeReadOnly(state);
+
+      expect(result).toEqual(isTakeoffMeasureTypeReadOnly);
     });
   });
 

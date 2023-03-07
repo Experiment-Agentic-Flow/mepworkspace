@@ -76,6 +76,7 @@
     "@technology/web3d": "^3.0.4102",
     "@technology/web3d-plugin-trimbim": "^3.0.4102",
     "@trimble-creator/assembly": "^0.0.2",
+    "@trimble-oss/modus-web-components": "0.1.33",
     "@trimbleinc/modus-bootstrap": "1.4.0",
     "@types/fabric": "4.5.15",
     "@types/faker": "5.5.9",

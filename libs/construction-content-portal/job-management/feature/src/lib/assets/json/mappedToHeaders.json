@@ -2,40 +2,65 @@
   {
     "id": 1,
     "propertyGroup": "",
-    "name": "Part Number"
+    "name": "UPC Number"
   },
   {
     "id": 2,
     "propertyGroup": "",
-    "name": "UPC Number"
+    "name": "GTIN"
   },
   {
     "id": 3,
     "propertyGroup": "",
-    "name": "Price Field"
+    "name": "UPC Number 11"
   },
   {
     "id": 4,
     "propertyGroup": "",
-    "name": "Field Example"
+    "name": "ParentManufacturer"
   },
   {
     "id": 5,
     "propertyGroup": "",
-    "name": "Inner Quality"
+    "name": "Manufacturer"
   },
   {
     "id": 6,
     "propertyGroup": "",
-    "name": "Derived Header"
+    "name": "ProductLine"
   },
   {
     "id": 7,
     "propertyGroup": "",
-    "name": "Derived Value"
+    "name": "Product"
   },
   {
     "id": 8,
+    "propertyGroup": "",
+    "name": "GTIN 11"
+  },
+  {
+    "id": 9,
+    "propertyGroup": "",
+    "name": "EAN"
+  },
+  {
+    "id": 10,
+    "propertyGroup": "",
+    "name": "Unspsc"
+  },
+  {
+    "id": 11,
+    "propertyGroup": "",
+    "name": "Derived Header"
+  },
+  {
+    "id": 12,
+    "propertyGroup": "",
+    "name": "Derived Value"
+  },
+  {
+    "id": 13,
     "propertyGroup": "",
     "name": "Derived UOM"
   }
