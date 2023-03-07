@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { ManufacturerModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { ManufacturerModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable } from 'rxjs';
 import manufacturersList from './../../assets/json/manufacturersList.json';
 import columnOptionsMock from './../../assets/json/columnOptions.json';
@@ -130,9 +130,13 @@ export class JobImportComponent implements OnInit {
     }, 500);
   }
 
-  public onAddNewMfrDialogClose(): void {
-    // this.jobManagamentFacade.handleJobImportDialog(false);
-    this.jobManagamentFacade.handleCancelActionDialog(true);
+  public onJobImportDialogClose(): void {
+    let confirmDialogObj = {
+      flag: true,
+      parentName: DialogNameEnum.JobImport,
+      message: "All your inputs will be lost, Do you want to continue?"
+    }
+    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
 
   public mousewheel(event: any) {

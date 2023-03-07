@@ -82,7 +82,7 @@
     [showTitle]="true"
     [title]="t('createJob')"
     [visible]="isJobImportDialogVisible$ | async"
-    (onHiding)="onJobImportDialogClose()"
+    [showCloseButton]="false"
   >
   <dx-scroll-view class="scroll-view">
     <mep-job-import *ngIf="isJobImportDialogVisible$ | async"></mep-job-import>
@@ -194,21 +194,21 @@
   </dx-popup>
 
   <!-- Common Cancel Dialog -->
-  <dx-popup
+  <dx-popup *ngIf="isConfirmationDialogVisible$ | async as confirmDialog"
     [width]="360"
     [height]="'auto'"
     [dragEnabled]="false"
     [showTitle]="true"
-    [title]="'Confirmation'"
-    [visible]="isCancelActionDialogVisible$ | async"
-    (onHiding)="onConfigExistsDialogClose()"
+    [title]="t('confirmation')"
+    [visible]="confirmDialog.flag"
+    [showCloseButton]="false"
   >
   <dx-scroll-view class="scroll-view">
-    <div class="config-exist-dialog">
-      <div>"You have selected "Cancel", please note, your inputs will not be saved. Do you wish to Exist without saving? Please Confirm"</div>
+    <div *ngIf="confirmDialog.flag" class="config-exist-dialog">
+      <div>{{confirmDialog.message}}</div>
       <div class="config-exist-dialog-footer">
-          <dx-button (click)="onCancelActionDialogNo()" class="no-btn" stylingMode="outlined" type="default" text="{{t('no')}}"></dx-button>
-          <dx-button (click)="onCancelActionDialogYes()" class="yes-btn" stylingMode="contained" type="default" text="{{t('yes')}}"></dx-button>
+          <dx-button (click)="onConfirmDialogNo()" class="no-btn" stylingMode="outlined" type="default" text="{{t('no')}}"></dx-button>
+          <dx-button (click)="onConfirmDialogYes()" class="yes-btn" stylingMode="contained" type="default" text="{{t('yes')}}"></dx-button>
       </div>
     </div>
   </dx-scroll-view>
