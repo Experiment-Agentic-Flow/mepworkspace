@@ -40,6 +40,15 @@ export class LabEqRateTable {
   public get name() { return this.labEqRateTableDto.name;};
   public set name(value : string) { this.labEqRateTableDto.name = value;};
 
+  public get currency() { return this.labEqRateTableDto.currency;};
+  public set currency(value : string) { this.labEqRateTableDto.currency = value;};
+
+  public get multiplier() { return this.labEqRateTableDto.multiplier;};
+  public set multiplier(value : number) { this.labEqRateTableDto.multiplier = value;};
+
+  public get notes() { return this.labEqRateTableDto.notes;};
+  public set notes(value : string) { this.labEqRateTableDto.notes = value;};
+
   public get baseRateColumns(): BaseRateColumn[] { return this.labEqRateTableDto.baseRateColumns;}
   public set baseRateColumns(value: BaseRateColumn[]) { this.labEqRateTableDto.baseRateColumns = value;}
 
