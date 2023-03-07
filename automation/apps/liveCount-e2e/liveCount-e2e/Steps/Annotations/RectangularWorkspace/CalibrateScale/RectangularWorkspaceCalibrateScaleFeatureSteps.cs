@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
@@ -41,6 +42,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
@@ -51,8 +53,9 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
 
     public RectangularWorkspaceCalibrateScaleFeatureSteps
       (
-      CanvasAnnotationHelper canvasAnnotationHelper,
+        CanvasAnnotationHelper canvasAnnotationHelper,
         CanvasLayerHelper canvasLayerHelper,
+        CanvasSetupHelper canvasSetupHelper,
         CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
@@ -65,6 +68,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLayerHelper = canvasLayerHelper;
+      _canvasSetupHelper = canvasSetupHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
@@ -148,9 +152,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
     {
       int[] xyCoords1 = {xy500CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord, xy1200CanvasCoordinates.xCoord, xy550CanvasCoordinates.yCoord,};
       int[] xyCoords2 = {xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord};
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords1);
       _graphicalTakeoffWorkspaceHelper.CreateCalibratedWorkspaceWithParameters(xyCoords2, "50");
     }

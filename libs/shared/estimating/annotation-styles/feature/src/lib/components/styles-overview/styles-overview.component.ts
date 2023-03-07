@@ -3,6 +3,7 @@ import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/ut
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { StateService } from '../../application-services/state.service';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -19,11 +20,18 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 export class StylesOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
+  tabs = [
+    {
+      label: this.translocoService.translate(`${scopeName}.style.company`),
+      active: true,
+    },
+  ];
   alive = true;
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
   isPopupVisible$: Observable<boolean>;
   isStyleSaving$: Observable<boolean>;
+  isIndustrySelectionEnabled$: Observable<boolean>;
 
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
@@ -36,11 +44,12 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private stylesGridConfig: StylesOverviewGridConfig,
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
-    fabricExtensionsService: FabricExtensionsService
+    private fabricExtensionsService: FabricExtensionsService,
+    private stateService: StateService
   ) {
     this.stylesFacade.clearSelectedStyle();
     this.configureGridOptions();
-    fabricExtensionsService.initialize();
+    this.fabricExtensionsService.initialize();
   }
 
   ngOnInit(): void {
@@ -48,6 +57,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
+    this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe((allStyles) => {
       this.gridOptions.dataSource = allStyles;
     });
@@ -65,6 +75,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
       width: 240,
       placeholder: this.translocoService.translate('stylesFeature.stylesList.search'),
     };
+    this.removeIndustriesGridColumn();
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
@@ -161,6 +172,16 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         this.mepGrid.dxGrid?.instance?.deselectAll();
       }
     });
+  }
+
+  private removeIndustriesGridColumn() {
+    this.stateService.isIndustrySelectionEnabled$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((isIndustrySelectionEnabled) => {
+        if (!isIndustrySelectionEnabled) {
+          this.gridOptions.columns = this.gridOptions.columns.filter((column) => column.dataField !== 'industries');
+        }
+      });
   }
 
   ngOnDestroy() {

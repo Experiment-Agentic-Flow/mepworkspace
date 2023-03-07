@@ -1196,7 +1196,8 @@
     "labEqRateTable": {
       "totalRate": "Totals - [[baseRateColumnName]]",
       "baseRate": "Base Rate [[index]]",
-      "userRate": "Custom Rate [[index]]"
+      "userRate": "Custom Rate [[index]]",
+      "fieldName": "memberUserRates[[[index]]].value"
     },
     "displayCategory": {
       "wbsHeader": "Work Breakdown Structures"
@@ -1351,7 +1352,7 @@
       "materialUnitCostAdjusted": "Unit Cost - Adjusted",
       "materialTotalAdjusted": "Total - Adjusted",
 
-      "equipmentCode": "Equipment",
+      "equipmentCode": "Fleet",
       "equipmentLabEqDatabaseName": "Database",
       "equipmentLabEqRateTableName": "Rate Table",
       "equipmentLabEqRateTableColumnName": "Rate Table Column",
@@ -2032,6 +2033,10 @@
     "addUserRateColumnButton": "Add Custom Rate",
     "enterNamePlaceholder": "Enter a Rate Table name",
     "rateTableNameLabel": "Rate Table Name",
+    "multiplierLabel": "Multiplier",
+    "multiplierMessage": "This Will Multiply ALL Values In The Rate Table.",
+    "notes": "Notes",
+    "currency": "Currency",
     "baseRateNameLabel":  "Base Rate Name",
     "allTrades": "All Trades",
     "allEquipment": "All Equipment",

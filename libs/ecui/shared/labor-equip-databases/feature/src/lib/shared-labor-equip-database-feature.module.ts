@@ -20,6 +20,7 @@ import { LabEqCrewContainerComponent } from "./containers/crewfleet-container/la
 import { LabEqFleetContainerComponent } from "./containers/crewfleet-container/labeq-fleet-container.component";
 import { ChooseCrewComponent } from './components/choose-crew/choose-crew.component';
 import { LabEqCrewFleetComponent } from"./components/labeq-crewfleet/labeq-crewfleet.component";
+import { LabEqRateTableInfoComponent } from './containers/labeqratetable/labeq-rate-table-info/labeq-rate-table-info-component';
 @NgModule({
   imports: [
     CommonModule,
@@ -45,7 +46,8 @@ import { LabEqCrewFleetComponent } from"./components/labeq-crewfleet/labeq-crewf
     LabEqCrewContainerComponent,
     LabEqFleetContainerComponent,
     LabEqCrewFleetComponent,
-    ChooseCrewComponent
+    ChooseCrewComponent,
+    LabEqRateTableInfoComponent
   ],
   exports: [
     ChooseCrewComponent

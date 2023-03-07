@@ -28,9 +28,10 @@
         </div>
       </div>
     </div>
-    <div class="dropdown-list-area" *ngFor="let searchFilter of filters">
+    <div class="dropdown-list-area" *ngFor="let searchFilter of filters; let i = index">
       <div class="dropdown-area">
         <mep-dropdown
+          id="search-dropdown {{i}}"
           [searchFilter]="searchFilter"
           [isDisabled]="isDisabled"
           (selectedOption)="onSelectFilter($event)"

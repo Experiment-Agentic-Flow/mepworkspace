@@ -86,7 +86,8 @@ import {
   SpreadsheetComponent,
   ViewColumnInfo,
   ChooseBoxComponent,
-  ChoiceSelected
+  ChoiceSelected,
+  WbsTypeNotifier
 } from '@hcworkspace/ecui/ui-common';
 import {
   ItemFormItemRowComponent,
@@ -1053,6 +1054,7 @@ describe('EstimateComponent', () => {
     component.gotEstimate(eid);
     // Somehow, component.spreadsheet.flexGrid.columns.length=component.viewState.columns.length-1
 
+    expect(component.views[10].sorts[0].fieldDisplayName).toBe('Est WBS: Level 1 Code');
     const estimateItems = component.estimate.estimateItems.getAll();
     // Should have 3 wbs items
     const wbsKeys = Object.keys(estimateItems[0].wbsItemsByCode);
@@ -1837,6 +1839,44 @@ describe('EstimateComponent', () => {
     component.onLinkingAnnotationToVariable(value);
 
     expect(unlinkTakeoffsSpy).toHaveBeenCalledOnceWith([expectedResult]);
+  });
+
+  it('should display updated sorting chips when the selected wbs view name is updated', () => {
+    let wbsType = { code: '1', id: '1', isOnline: false, name: 'wbs' } as WbsType;
+    wbsType.wbsItems = new RepositoryById<WbsItem>();
+    wbsType.wbsItems.add(new WbsItem('est-id', 'wbsitem-id', '', 'item 1'));
+    component.estimate = new Estimate('test', 'test');
+    component.estimate.wbsHierarchies.add(new WbsHierarchy(component.estimate.id, 'id', 'name', '111', [wbsType]));
+    component.estimate.wbsTypes.add(wbsType);
+
+    let viewInfo = new ViewInfo();
+    viewInfo.id = 'wt-code';
+    viewInfo.name = 'new wbs view';
+    let viewSortInfo = new ViewSortInfo(component.estimateItemRecTypeId, 'wbs', 'wbs: level 1', 1);
+    viewInfo.sorts.push(viewSortInfo);
+
+    component.selectedEstimateViewId = viewInfo.id;
+
+    spyOn(component.transition.defaultTwineViews, 'createTotalsByWbsView').and.returnValue(viewInfo);
+    let displayViewSortInfoChipSpy = spyOn(component.chipHelper, 'displayViewSortInfoChip');
+    let setViewInfoSpy = spyOn(component.viewState, 'setViewInfo');
+
+    const wbsTypeNotifier = TestBed.inject(WbsTypeNotifier);
+    wbsTypeNotifier.itemsUpdated.emit({ wbsTypeId: 'wt-code', changeType: ChangeType.Update });
+
+    let expectedEditingViewSortInfo = EditingViewSortInfo.fromViewSortInfo(viewSortInfo);
+
+    expect(displayViewSortInfoChipSpy).toHaveBeenCalledWith(expectedEditingViewSortInfo);
+    expect(setViewInfoSpy).toHaveBeenCalledWith(viewInfo);
+    expect(component.chipHelper.allViewSortInfo).toEqual(viewInfo.sorts);
+  });
+
+  it('should unsubscribe wbsTypeChangedSubscription when destoryed', () => {
+    let wbsTypeChangedSubscriptionSpy = spyOn(component['wbsTypeChangedSubscription'], 'unsubscribe');
+
+    component.ngOnDestroy();
+
+    expect(wbsTypeChangedSubscriptionSpy).toHaveBeenCalled();
   });
 
   afterEach(() => {

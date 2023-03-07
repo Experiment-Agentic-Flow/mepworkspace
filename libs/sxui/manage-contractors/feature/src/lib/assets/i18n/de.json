@@ -50,7 +50,8 @@
         "toUpload": "to upload.",
         "fileUploadNote":"*File will be scheduled for processing. Processing will start within next 24 hours.",
         "priceColumnName":"Price Column Name",
-        "upload":"Upload"
-
+        "upload":"Upload",
+        "showHideColumns": "Show or hide columns",
+        "apply": "Apply"
     }
 }
