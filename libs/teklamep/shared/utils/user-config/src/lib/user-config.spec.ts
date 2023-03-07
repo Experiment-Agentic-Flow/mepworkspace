@@ -184,7 +184,7 @@ describe('UserConfig', () => {
         undefined,
       ]
     )
-    .xit(
+    .it(
       'Set parameters',
       (
         inputObject,
