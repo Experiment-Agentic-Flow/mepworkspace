@@ -90,5 +90,8 @@
   "derivedValue": "Derived Value",
   "derivedUom": "Derived UOM",
   "startMapping": "Start Mapping",
-  "jobConfigurationReview":"Configuration Review"
+  "jobConfigurationReview":"Configuration Review",
+  "reWork": "Re-Work",
+  "approve": "Approve",
+  "headerMappingAndBuisinessReview": "Header Mapping and Business Rule Review"
 }
