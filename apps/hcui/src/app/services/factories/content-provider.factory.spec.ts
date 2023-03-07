@@ -362,8 +362,9 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([]);
     });
 
-    it('should return Luckins IGH provider if the Takeoff Refactor feature is enabled for Swiss customers', () => {
+    it('should return Luckins IGH provider and Item Library if the Takeoff Refactor feature is enabled for Swiss customers', () => {
       const luckinsIghProvider = TestBed.inject(LuckinsIghContentProvider);
+      const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDevRefactorTakeoff$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(true);
@@ -373,7 +374,7 @@ describe('ContentProviderFactory ', () => {
       let providers;
       subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
 
-      expect(providers).toEqual([luckinsIghProvider]);
+      expect(providers).toEqual([luckinsIghProvider, itemLibraryContentProvider]);
     });
 
     it('should return no search providers if the Takeoff Refactor feature is NOT enabled for Swiss customers', () => {

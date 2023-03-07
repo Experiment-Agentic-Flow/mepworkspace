@@ -86,7 +86,7 @@ export class ContentProviderFactory {
       takeUntil(this.unsubscribe$),
       map(([isCHLicense, isRefactorTakeoffFeatureEnabled]) => {
         if (isCHLicense) {
-          return isRefactorTakeoffFeatureEnabled ? [this.luckinsIghProvider] : [];
+          return isRefactorTakeoffFeatureEnabled ? [this.luckinsIghProvider, this.itemLibraryProvider] : [];
         }
         return isRefactorTakeoffFeatureEnabled ? [this.buildingDataProvider, this.itemLibraryProvider] : [];
       })
