@@ -11,6 +11,7 @@
     "search": "Suchen"
   },
   "style": {
+    "company":"Unternehmen",
     "createStyle": "Stil erstellen",
     "editStyle": "Stil bearbeiten",
     "duplicate": "Duplizieren",

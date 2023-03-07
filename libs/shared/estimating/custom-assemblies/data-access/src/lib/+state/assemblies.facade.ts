@@ -137,6 +137,10 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.removeExpandedFolderKey({ folderKey: folderKey }));
   }
 
+  deleteAssembly(assemblyId: string) {
+    this.store.dispatch(AssembliesActions.deleteAssembly({ assemblyId }));
+  }
+
   setRootFolderId(folderId: string) {
     this.store.dispatch(AssembliesActions.setRootFolderId({ folderId }));
   }

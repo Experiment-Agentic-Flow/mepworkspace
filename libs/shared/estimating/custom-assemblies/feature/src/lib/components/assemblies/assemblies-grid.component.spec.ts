@@ -3,7 +3,6 @@ import { By } from '@angular/platform-browser';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
@@ -49,6 +48,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.assemblies$ = of([]);
     assembliesFacade.selectedAssembly$ = EMPTY;
     assembliesFacade.assembliesLoaded$ = of(false);
+    assembliesFacade.isSpinnerVisible$ = of(false);
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
@@ -68,7 +68,6 @@ describe('AssembliesGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
         { provide: MepDialogService, useValue: mepDialogService },
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
         {
           provide: AssembliesFacade,
           useValue: assembliesFacade,
@@ -241,34 +240,6 @@ describe('AssembliesGridComponent', () => {
         expect(assembliesFacade.loadAssemblies).toHaveBeenCalledWith('2');
       });
 
-      it('should make the spinner visible', () => {
-        const item = {
-          id: '2',
-          parentId: '1',
-          folderName: 'Emergency Folder 2',
-          path: 'path',
-          hasItems: false,
-        };
-
-        assembliesFacade.selectedFolder$ = new BehaviorSubject<AssemblyFolder>(item);
-
-        initializeComponent();
-
-        component.isSpinnerVisible = false;
-
-        const item1: AssemblyFolder = {
-          id: '3',
-          parentId: '1',
-          folderName: 'Emergency Folder 22',
-          path: 'path2',
-          hasItems: false,
-        };
-
-        (assembliesFacade.selectedFolder$ as BehaviorSubject<AssemblyFolder>).next(item1);
-
-        expect(component.isSpinnerVisible).toBeTrue();
-      });
-
       [null, undefined].forEach((testCase) => {
         it(`should set selected folder id on falsy when selected folder is ${JSON.stringify(testCase)}`, () => {
           assembliesFacade.selectedFolder$ = of(testCase);
@@ -319,7 +290,7 @@ describe('AssembliesGridComponent', () => {
             modifiedDate: null,
             modifiedBy: 'modifiedBy',
             assetName: 'name',
-          }
+          },
         ];
 
         assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>(loadedAssemblies);
@@ -356,8 +327,8 @@ describe('AssembliesGridComponent', () => {
             modifiedDate: null,
             modifiedBy: 'modifiedBy',
             assetName: 'name',
-          }
-        ]
+          },
+        ];
         assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>(loadedAssemblies);
         assembliesFacade.selectedAssembly$ = of(null);
 
@@ -367,7 +338,7 @@ describe('AssembliesGridComponent', () => {
         (assembliesFacade.assemblies$ as BehaviorSubject<Assembly[]>).next(loadedAssemblies);
 
         expect(component.gridOptions.dataSource).toEqual(loadedAssemblies);
-      })
+      });
 
       it('should set selectedRowKeys when data is loaded and selectedAssembly is in the dataSource', () => {
         const assembly = {
@@ -429,7 +400,7 @@ describe('AssembliesGridComponent', () => {
         assetName: 'name',
       };
 
-      assembliesFacade.assemblies$ = of([assembly])
+      assembliesFacade.assemblies$ = of([assembly]);
       assembliesFacade.selectedAssembly$ = of(assembly);
       assembliesFacade.selectedFolder$ = of({ id: 'testFolder' } as AssemblyFolder);
 
@@ -527,7 +498,7 @@ describe('AssembliesGridComponent', () => {
         assembliesFacade.selectedAssembly$ = of(null);
         initializeComponent();
 
-        component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((result) => {
+        component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((result) => {
           expect(result).toBeTrue();
           done();
         });
@@ -692,98 +663,6 @@ describe('AssembliesGridComponent', () => {
     });
   });
 
-  describe('deleteRowFromGridDataSource', () => {
-    it('should remove row from grid instance', () => {
-      initializeComponent();
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            getRowIndexByKey: () => {},
-            deleteRow: () => {},
-            getDataSource: () => {},
-            getSelectedRowsData: () => {},
-            getSelectedRowKeys: () => {},
-          },
-          selectedRowKeys: [],
-        },
-      } as any;
-
-      const dataSource = { items: () => {} };
-      dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
-      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
-
-      const getRowIndexByKeySpy = spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').and.returnValue(123456);
-      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
-
-      component.deleteRowFromGridDataSource('');
-
-      expect(getRowIndexByKeySpy).toHaveBeenCalledTimes(1);
-      expect(deleteRowSpy).toHaveBeenCalledWith(123456);
-    });
-
-    it(`should set 'hasAssemblies' to true when mepGrid has more then 1 item`, () => {
-      initializeComponent();
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            getRowIndexByKey: () => {},
-            deleteRow: () => {},
-            getDataSource: () => {},
-            getSelectedRowsData: () => {},
-            getSelectedRowKeys: () => {},
-          },
-          selectedRowKeys: [],
-        },
-      } as any;
-
-      const dataSource = { items: () => {} };
-      dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
-      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
-
-      const getRowIndexByKeySpy = spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').and.returnValue(123456);
-      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
-
-      component.hasAssemblies = false;
-      component.deleteRowFromGridDataSource('');
-
-      expect(getRowIndexByKeySpy).toHaveBeenCalledTimes(1);
-      expect(deleteRowSpy).toHaveBeenCalledWith(123456);
-      expect(component.mepGrid.dxGrid.instance.getDataSource().items().length).toEqual(3);
-      expect(component.hasAssemblies).toBeTruthy();
-    });
-
-    it(`should set 'hasAssemblies' to false when mepGrid has 1 item or less`, () => {
-      initializeComponent();
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            getRowIndexByKey: () => {},
-            deleteRow: () => {},
-            getDataSource: () => {},
-            getSelectedRowsData: () => {},
-            getSelectedRowKeys: () => {},
-          },
-          selectedRowKeys: [],
-        },
-      } as any;
-
-      const dataSource = { items: () => {} };
-      dataSource.items = jasmine.createSpy().and.returnValue({ length: 1 });
-      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
-
-      const getRowIndexByKeySpy = spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').and.returnValue(123456);
-      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
-
-      component.hasAssemblies = true;
-      component.deleteRowFromGridDataSource('');
-
-      expect(getRowIndexByKeySpy).toHaveBeenCalledTimes(1);
-      expect(deleteRowSpy).toHaveBeenCalledWith(123456);
-      expect(component.mepGrid.dxGrid.instance.getDataSource().items().length).toEqual(1);
-      expect(component.hasAssemblies).toBeFalsy();
-    });
-  });
-
   describe('deleteSelectedAssembly', () => {
     [true, false].forEach((value) =>
       it('should not change isSpinnerVisible value if deleteConfirmationDialog result is false', () => {
@@ -813,7 +692,7 @@ describe('AssembliesGridComponent', () => {
       })
     );
 
-    it('should call change deleteAssembly', () => {
+    it('should call change deleteAssembly from AssembliesFacade if deleteConfirmationDialog result is true', () => {
       spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
       initializeComponent();
@@ -831,15 +710,12 @@ describe('AssembliesGridComponent', () => {
         },
       } as any;
 
-      spyOn(component, 'deleteRowFromGridDataSource');
-      const deleteAssemblySpy = spyOn(component, 'deleteSelectedAssemblyAction');
-
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys');
-
       component.deleteSelectedAssembly('1');
-
-      expect(deleteAssemblySpy).toHaveBeenCalledTimes(1);
+      
+      expect(assembliesFacade.deleteAssembly).toHaveBeenCalledWith('1');
+      
     });
 
     it('should correctly configure the delete dialog', () => {
@@ -857,61 +733,6 @@ describe('AssembliesGridComponent', () => {
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
       } as MEPDialogOptions);
-    });
-  });
-
-  describe('deleteSelectedAssemblyAction', () => {
-    it('should enter on success subscription when deleteAssembly was successful', () => {
-      const deleteAssemblySpy = (assembliesService.deleteAssembly as jasmine.Spy).and.returnValue(of(true));
-
-      const toastService = TestBed.inject(ToastService);
-      const toastServiceSuccessSpy = spyOn(toastService, 'success');
-
-      initializeComponent();
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            getRowIndexByKey: () => {},
-            deleteRow: () => {},
-            getDataSource: () => {},
-            getSelectedRowsData: () => {},
-            getSelectedRowKeys: () => {},
-          },
-          selectedRowKeys: [],
-        },
-      } as any;
-
-      const deleteRowFromGridDataSourceSpy = spyOn(component, 'deleteRowFromGridDataSource');
-
-      spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
-      const getSelectedRowKeysSpy = spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys').and.returnValue([
-        'selectedRowKey',
-      ] as any);
-
-      component.deleteSelectedAssemblyAction('1');
-
-      expect(deleteAssemblySpy).toHaveBeenCalledOnceWith('1');
-      expect(getSelectedRowKeysSpy).toHaveBeenCalledTimes(1);
-      expect(deleteRowFromGridDataSourceSpy).toHaveBeenCalledOnceWith('selectedRowKey');
-      expect(toastServiceSuccessSpy).toHaveBeenCalledOnceWith('en.assemblies.assembliesGrid.successDelete');
-      expect(component.isSpinnerVisible).toBeFalsy();
-    });
-
-    it('should enter on error subscription when deleteAssembly throws error', () => {
-      const toastService = TestBed.inject(ToastService);
-      const toastServiceErrorSpy = spyOn(toastService, 'error');
-
-      const deleteAssemblySpy = (assembliesService.deleteAssembly as jasmine.Spy).and.returnValue(
-        throwError({ status: 404 })
-      );
-
-      initializeComponent();
-
-      component.deleteSelectedAssemblyAction('1');
-
-      expect(deleteAssemblySpy).toHaveBeenCalledOnceWith('1');
-      expect(toastServiceErrorSpy).toHaveBeenCalledOnceWith('en.assemblies.assembliesGrid.failureDelete');
-      expect(component.isSpinnerVisible).toBeFalsy();
     });
   });
 
