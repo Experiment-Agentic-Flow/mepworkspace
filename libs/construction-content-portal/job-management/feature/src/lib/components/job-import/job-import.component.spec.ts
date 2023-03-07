@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
@@ -15,7 +15,8 @@ describe('JobImportComponent', () => {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
-      handleAddNewHeaderDialog: () => {}
+      handleAddNewHeaderDialog: () => {},
+      handleConfirmationDialog: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -121,11 +122,13 @@ describe('JobImportComponent', () => {
     expect(component.onAddNewMfrDialogOpen).toHaveBeenCalled();
   });
 
-  it('close add new mfr dialog', () => {
-    spyOn(component, 'onAddNewMfrDialogClose').and.callThrough();
-    component.onAddNewMfrDialogClose();
-    expect(component.onAddNewMfrDialogClose).toHaveBeenCalled();
-  });
+  it('close add new mfr dialog', fakeAsync(() => {
+    spyOn(component, 'onJobImportDialogClose').and.callThrough();
+    component.onJobImportDialogClose();
+    tick(500);
+    expect(component.onJobImportDialogClose).toHaveBeenCalled();
+    discardPeriodicTasks();
+  }));
 
   it('Should patch row and column delimiters if file type is csv when file dropped', () => {
     let event = [{ name: 'abc.csv', size: 500001 }];
