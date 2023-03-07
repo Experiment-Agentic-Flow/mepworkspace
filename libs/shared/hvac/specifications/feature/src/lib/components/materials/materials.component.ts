@@ -96,6 +96,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       submitButtonIsEnabled: this.submitButtonIsEnabled,
       primaryCallback: this.dialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
+      maxLength: 50,
       list$: this.getMetals(),
       duplicateNameErrorMessage: this.translocoService.translate('hvacSpecifications.materials.editMaterialDialog.duplicateNameMessage'),
     };
