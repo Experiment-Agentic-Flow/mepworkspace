@@ -561,6 +561,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
         sender.hide();
       }
     });
+    // MEPTW-4562 - Menu items not needed in RT
+    if (!this.moreMenuVisible) {
+        this.menu.menuItems.clear();
+    }
   }
 
   menuItemClicked(sender: Menu) {
