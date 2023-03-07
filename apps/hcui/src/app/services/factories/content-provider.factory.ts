@@ -207,6 +207,9 @@ export class ContentProviderFactory {
       } else {
         contentProviders.push(this.luckinsProvider);
       }
+      if (includeAssemblies && isCraftTableAssembliesEnabled) {
+        contentProviders.push(this.assemblyLibraryProvider);
+      }
     } else if (isCHLicense) {
       contentProviders.push(this.luckinsIghProvider);
     } else if (industry === DiscriminatorIndustry.Electrical) {
