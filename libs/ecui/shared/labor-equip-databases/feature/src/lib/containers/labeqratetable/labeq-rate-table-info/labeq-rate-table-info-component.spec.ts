@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LabEqRateTableDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TitleBarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { FocusHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
@@ -70,6 +70,9 @@ describe(LabEqRateTableInfoComponent.name, () => {
         component.ngOnInit();
         expect(component.rateTableNameLogic.value).toEqual(component.labEqRateTable.name);
         expect(component.multiplierLogic.value).toEqual(component.labEqRateTable.multiplier.toString());
+        expect(component.labEqRateTable).toBeDefined();
+        expect(component.labEqRateTable.currency).toEqual(component.currencyLogic.value);
+        expect(component.labEqRateTable.notes).toBeDefined();
     });
 
     it("should changeRateTableName", () => {
@@ -84,7 +87,6 @@ describe(LabEqRateTableInfoComponent.name, () => {
 
         component.rateTableNameLogic.value = "1st";
         component.changeRateTableName();
-        component.beginEditRateTableName();
         expect(component.rateTableNameLogic.errorCode).toEqual("nameAlreadyExists2");
 
         component.rateTableNameLogic.value = "name 1";
@@ -92,6 +94,16 @@ describe(LabEqRateTableInfoComponent.name, () => {
         component.changeRateTableName();
         expect(component.labEqRateTable.name).toBe("name 1");
         expect(component.rateTableNameLogic.errorCode).toEqual("");
+
+    });
+
+    it("should begin Edit Rate Table Name on Edit Icon click",()=>{
+        let setFocusSpy = spyOn(component["focusHelper"], "setFocusOnPendingId");
+        let requestFocusSpy = spyOn(component["focusHelper"], "requestFocusAndSelectOnId");
+        component.beginEditRateTableName();
+
+        expect(requestFocusSpy).toHaveBeenCalledWith(component.rateTableNameInputId);
+        expect(setFocusSpy).toHaveBeenCalled();
 
     });
 
