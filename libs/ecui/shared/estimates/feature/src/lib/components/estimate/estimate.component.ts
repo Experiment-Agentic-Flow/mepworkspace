@@ -558,7 +558,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe((data) => {
         this.wbsHierarchiesChanged();
 
-        this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
         this.setEstimateItemFieldInfoDisplayCategories();
 
         this.views.forEach((viewInfo) => {
@@ -573,7 +572,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
                 let parts = EstimateItem.getAndSplitWbsItemFieldName(chipSortInfo.fieldName);
                 if (parts) {
                     let wbsTypeCode = parts[1];
-                    if (wbsTypeCode === viewInfo.id)
+                    let wbsTypeCodePart = wbsTypeCode.split('#')[0];
+                    if (wbsTypeCodePart === viewInfo.id)
                       chipSortInfos.push(chipSortInfo);
                 }
                 // if (
@@ -635,6 +635,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
                 }
               });
             });
+
+          this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
 
             if (viewInfo.id === this.selectedEstimateViewId) {
               this.viewState.setViewInfo(viewInfo);
