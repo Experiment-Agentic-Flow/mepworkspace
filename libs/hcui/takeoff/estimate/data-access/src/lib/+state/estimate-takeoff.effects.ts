@@ -198,7 +198,7 @@ export class EstimateTakeoffEffects {
           itemId: action.itemToReplace.itemId,
           itemToReplaceId: action.itemToReplace.id,
           sizeString: action.itemToReplace.sizeString,
-          selectedLineItem: selectedItemUpdate,
+          substituteItem: selectedItemUpdate,
         };
 
         return this.estimateItemService.replaceEstimateLineItem(requestData).pipe(
