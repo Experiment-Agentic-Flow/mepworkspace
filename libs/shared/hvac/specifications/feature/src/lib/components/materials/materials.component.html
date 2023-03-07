@@ -4,12 +4,15 @@
   <as-split direction="horizontal" unit="pixel" gutterSize="0">
     <as-split-area size="284" id="materialsTreeArea">
       <mep-tree
+        #mepTree
         [toolbarItems]="toolbarItems"
         [dataSource]="dataSource"
         [idPrefix]="'materials'"
         [displayExpr]="'name'"
+        [keyExpr]="'metalId'"
         [width]="284"
         (itemClickEvent)="onItemClick($event)"
+        (mepTree)="getTreeView()"
         >
       </mep-tree>
     </as-split-area>

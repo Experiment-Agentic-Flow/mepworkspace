@@ -1,7 +1,6 @@
-import { MetalReplaceRequest } from './../../../../../model/src/lib/models/metal-replace-request.model';
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
-import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
+import { Metal, MetalReplaceRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import {
   createToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -9,8 +8,10 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, Observable, BehaviorSubject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
+import { DxTreeViewComponent } from 'devextreme-angular';
+import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 
 @Component({
   selector: 'mep-csui-materials',
@@ -18,6 +19,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./materials.component.scss'],
 })
 export class MaterialsComponent implements OnInit, OnDestroy {
+  @ViewChild('mepTree', { static: false }) mepTree: MepTreeComponent;
   @ViewChild('selectMaterial', { static: true }) selectMaterial: TemplateRef<any>;
   private readonly unsubscribe$ = new Subject();
   // update this to include non-metal materials as necessary
@@ -26,7 +28,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   isSpinnerVisible = false;
   selectedItem = undefined;
   shopId: string;
-  menuItemDisabled$ = new BehaviorSubject(true);
+  isEditDisabled$ = new BehaviorSubject(true);
 
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
@@ -40,12 +42,21 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       this.hvacSpecificationsFacade.loadMetals(shopId);
     });
 
-    this.hvacSpecificationsFacade.metals$.pipe(takeUntil(this.unsubscribe$)).subscribe((metals) => {
-      if (metals) {
-        this.isSpinnerVisible = false;
-        this.dataSource = metals.sort((a, b) => a.name.localeCompare(b.name));
-      }
-    });
+    this.hvacSpecificationsFacade.metals$
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacSpecificationsFacade.selectedMaterialId$))
+      .subscribe(([metals, selectedMaterialId]) => {
+        if (metals) {
+          this.isSpinnerVisible = false;
+          this.dataSource = metals.sort((a, b) => a.name.localeCompare(b.name));
+          if (selectedMaterialId) {
+            this.selectedItem.name = metals.find((m) => m.metalId == this.selectedItem.metalId).name;
+            // TreeView doesn't show the existing selected record without this
+            setTimeout(() => {
+              this.mepTree.getTreeView().instance.selectItem(selectedMaterialId);
+            });
+          }
+        }
+      });
 
     this.setToolbarItems();
   }
@@ -62,7 +73,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       }),
       createToolbarItem({
         ...defaultEditToolbarItem,
-        disableItem$: this.menuItemDisabled$,
+        disableItem$: this.isEditDisabled$,
         tooltipText: this.getEditItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
@@ -73,7 +84,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   }
 
   editMetal() {
-    const metalReplaceRequest = {shopId: this.shopId, name: this.selectedItem.name} as MetalReplaceRequest;
+    const metalReplaceRequest = { shopId: this.shopId, name: this.selectedItem.name } as MetalReplaceRequest;
     this.hvacSpecificationsFacade.editMetal(this.selectedItem.metalId, metalReplaceRequest);
   }
 
@@ -89,7 +100,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       event.component.selectItem(event.itemData);
       this.selectedItem = event.itemData;
       this.hvacSpecificationsFacade.setSelectedMaterial(this.selectedItem.metalId);
-      this.menuItemDisabled$.next(false);
+      this.isEditDisabled$.next(false);
     });
   }
 

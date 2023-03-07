@@ -120,10 +120,10 @@ describe('HvacShopDataService', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
       const testMetals: Metal[] = [
-        { "metalId": "0", "name": "Aluminum (Mock)"},
-        { "metalId": "1", "name": "Galvanized Steel (Mock)"},
-        { "metalId": "2", "name": "Stainless Steel (Mock)"},
-        { "metalId": "3", "name": "Titanium (Mock)"},
+        { "metalId": "Aluminum", "name": "Aluminum (Mock)"},
+        { "metalId": "GalvanizedSteel", "name": "Galvanized Steel (Mock)"},
+        { "metalId": "StainlessSteel", "name": "Stainless Steel (Mock)"},
+        { "metalId": "Titanium", "name": "Titanium (Mock)"},
       ];
       const getMetalsSpy = spyOn(service, 'getMockMetals').and.returnValue(testMetals);
       const emissions = [];
