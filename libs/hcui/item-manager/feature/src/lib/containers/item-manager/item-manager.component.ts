@@ -1,13 +1,11 @@
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ItemManagerObject, BreadCrumb, AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Component, OnInit, HostListener, OnDestroy, Inject } from '@angular/core';
-import { takeWhile, filter, take, withLatestFrom } from 'rxjs/operators';
+import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
+import { takeWhile, filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { ItemManagerFeatureConfig } from '../../config/item-manager-feature.config';
 
 @Component({
   selector: 'mep-item-manager',
@@ -40,9 +38,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService,
-    private assembliesHelper: AssembliesHelper,
-    @Inject(ItemManagerFeatureConfig) private itemManagerFeatureConfig: ItemManagerFeatureConfig
+    private translocoService: TranslocoService
   ) {
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
     this.breadCrumbs$ = itemManagerFacade.breadCrumbs$.pipe(filter((breadcrumbs) => !!breadcrumbs));
@@ -71,10 +67,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     ];
 
     this.stateService.accessCraftTableEnabled$
-      .pipe(
-        //withLatestFrom(this.stateService.accessCraftTableEnabled$),
-        takeWhile(() => this.alive)
-      )
+      .pipe(takeWhile(() => this.alive))
       .subscribe((accessCraftTableEnabled) => {
         if (accessCraftTableEnabled) {
           this.navDataItems.push({
