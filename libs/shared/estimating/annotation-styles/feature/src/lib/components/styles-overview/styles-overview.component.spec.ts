@@ -357,7 +357,7 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('onTabChanged', () => {
-    it('should set the selected tab when we click a tab', () => {
+    it('should set the selected tab when a tab is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
       const tabSelected = { detail: StyleLevel.Job };
@@ -512,7 +512,7 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('Styles tabs', () => {
-    it('should show two tabs when industry selection feature is enabled and isJobStyleLevelVisible is true', () => {
+    it('should show two tabs when industry selection feature is enabled and job context is present', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isIndustrySelectionEnabled$ = of(true);
 
@@ -526,7 +526,7 @@ describe('StylesOverviewComponent', () => {
       expect(component.tabs[1].id).toEqual(StyleLevel.Company);
     });
 
-    it('should show only the company tab when industry selection feature is enabled and isJobStyleLevelVisible is false', () => {
+    it('should show one tab when industry selection feature is enabled and job context is not present', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isIndustrySelectionEnabled$ = of(true);
 

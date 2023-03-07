@@ -21,18 +21,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() set isJobStyleLevelVisible(value: boolean) {
     if (value) {
-      this.activeTab = StyleLevel.Job;
-      this.tabs = [
-        {
-          id: StyleLevel.Job,
-          label: this.translocoService.translate(`${scopeName}.style.job`),
-          active: true,
-        },
-        {
-          id: StyleLevel.Company,
-          label: this.translocoService.translate(`${scopeName}.style.company`),
-        },
-      ];
+      this.setupStyleTabs(StyleLevel.Job);
     }
   }
 
@@ -48,14 +37,8 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   style: Style;
   styleTitle = '';
   isDuplicateStyle = false;
-  activeTab = StyleLevel.Company;
-  tabs: any = [
-    {
-      id: StyleLevel.Company,
-      label: this.translocoService.translate(`${scopeName}.style.company`),
-      active: true,
-    },
-  ];
+  activeTab: StyleLevel;
+  tabs: any[];
 
   constructor(
     private stylesFacade: StylesFacade,
@@ -65,6 +48,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private fabricExtensionsService: FabricExtensionsService,
     private stateService: StateService
   ) {
+    this.setupStyleTabs(StyleLevel.Company);
     this.stylesFacade.clearSelectedStyle();
     this.configureGridOptions();
     this.fabricExtensionsService.initialize();
@@ -204,6 +188,34 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
           this.gridOptions.columns = this.gridOptions.columns.filter((column) => column.dataField !== 'industries');
         }
       });
+  }
+
+  private setupStyleTabs(styleLevel: StyleLevel) {
+    this.activeTab = styleLevel;
+    switch (styleLevel) {
+      case StyleLevel.Job:
+        this.tabs = [
+          {
+            id: StyleLevel.Job,
+            label: this.translocoService.translate(`${scopeName}.style.job`),
+            active: true,
+          },
+          {
+            id: StyleLevel.Company,
+            label: this.translocoService.translate(`${scopeName}.style.company`),
+          },
+        ];
+        break;
+      case StyleLevel.Company:
+        this.tabs = [
+          {
+            id: StyleLevel.Company,
+            label: this.translocoService.translate(`${scopeName}.style.company`),
+            active: true,
+          },
+        ];
+        break;
+    }
   }
 
   get StyleLevel() {
