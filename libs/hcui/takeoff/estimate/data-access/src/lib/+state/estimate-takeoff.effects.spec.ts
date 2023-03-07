@@ -552,10 +552,11 @@ describe('EstimateTakeoffEffects', () => {
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
-      effect.replaceEstimateLineItem$.subscribe((result) => {
-        expect(toastSpy).toHaveBeenCalledOnceWith('Failed to replace item(s)');
-        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      });
+      const emits = [];
+      effect.replaceEstimateLineItem$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(toastSpy).toHaveBeenCalledOnceWith('Failed to replace item(s)');
     });
   });
 });

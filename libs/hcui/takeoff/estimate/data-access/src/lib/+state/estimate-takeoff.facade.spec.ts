@@ -493,4 +493,21 @@ describe('EstimateTakeoffFacade', () => {
       })
     );
   });
+
+  it('isLineItemReplaced$ should return true if estimateLineItem has been replaced', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getIsLineItemReplaced) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isLineItemReplaced$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
 });
