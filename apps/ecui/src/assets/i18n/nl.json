@@ -2019,7 +2019,7 @@
     "multiplierLabel": "nl - Multiplier",
     "notes": "nl - Notes",
     "currency": "nl - Currency",
-    "multiplierMessage": "nl - This Will Multiply ALL Values In The Rate Table.",
+    "multiplierMessage": "nl - This will multiply ALL values in the Rate Table.",
     "baseRateNameLabel":  "nl - Base Rate Name",
     "allTrades": "nl - All Trades",
     "allEquipment": "nl - All Equipment",

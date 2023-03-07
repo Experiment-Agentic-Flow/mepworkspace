@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from '@angular/core';
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Observable, Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import {
@@ -16,6 +16,7 @@ import { LabEqDbTableDefinition, TableType } from '../../models/tables'
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { UserAppSettingManager, UserAppSettingsLabEqDb, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 import { LabEqService } from "../../utils/labeq-service";
+import { filter, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'twineworkspace-labor-equipment-dbs-table',
@@ -55,6 +56,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     private readonly _snackbarService: SnackbarService,
     private userAppSettingManager: UserAppSettingManager,
     private labeqService: LabEqService,
+    public labEqDbsFacade: LabEqDbsFacade,
     private translation: TranslocoService
   ) {
 
@@ -268,13 +270,17 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
     if (!duplicateFromRow) {
       this.disableCreateButton = true;
-      if(tableTitle === this.rateTablesName){
-        this.labeqService.createRateTableSelected(true);
-        this.editLabEqItemRow(newLabEqItemRow);
-        setTimeout(() => {
-          table.items = [...table.items, newLabEqItemRow];
-          table.selectedRow = newLabEqItemRow;
-        }, 1000);
+      if (tableTitle === this.rateTablesName) {
+        this.labEqDbsFacade.getCreatedRateTable$
+          .pipe(
+            filter((createdRateTable) => !!createdRateTable),
+            takeUntil(this.unsubscribe)
+          )
+          .subscribe((createdRateTable) => {
+            this.labeqService.createRateTableSelected(true);
+            this.editLabEqItemRow(newLabEqItemRow);
+          });
+
       }
     }
 
@@ -396,7 +402,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       this.disableCreateButton = false;
     } else {
       if (this.deleteItem)
-        this.deleteItem.emit(row.labEqItem.id);
+        this.deleteItem.emit(row?.labEqItem.id);
 
       this.removeItemRow(row);
     }
