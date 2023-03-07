@@ -1,6 +1,8 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AssembliesIndustryToolbarComponent } from './assemblies-industry-toolbar.component';
 
 describe('AssembliesIndustryToolbarComponent', () => {
@@ -9,13 +11,16 @@ describe('AssembliesIndustryToolbarComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [AssembliesIndustryToolbarComponent],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });
 
   function initComponent() {
     fixture = TestBed.createComponent(AssembliesIndustryToolbarComponent);
     component = fixture.componentInstance;
+    component.industries = []
     fixture.detectChanges();
   }
 
@@ -26,20 +31,19 @@ describe('AssembliesIndustryToolbarComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should call onToolbarItemClick if showElectricalAssemblies is true ', () => {
+    it('should select Electrical industry if more industries are present ', () => {
       initComponent();
       const onToolbarItemClickSpy = spyOn(component, 'onToolbarItemClick');
-      component.showElectricalAssemblies = true;
+      component.industries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
 
       component.ngOnInit();
 
       expect(onToolbarItemClickSpy).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
     });
 
-    it('should not call onToolbarItemClick if showElectricalAssemblies is false ', () => {
+    it('should not call onToolbarItemClick if no Electrical industry is present', () => {
       initComponent();
       const onToolbarItemClickSpy = spyOn(component, 'onToolbarItemClick');
-      component.showElectricalAssemblies = false;
 
       component.ngOnInit();
 
@@ -56,24 +60,24 @@ describe('AssembliesIndustryToolbarComponent', () => {
   });
 
   describe('Tab item visibility', () => {
-    it('should show electrical tab when showElectricalAssemblies is true', () => {
+    it('should show electrical tab when industries include Electrical industry', () => {
       initComponent();
-      fixture.componentInstance.showElectricalAssemblies = true;
+      fixture.componentInstance.industries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
       fixture.detectChanges();
 
-      const assembliesElectricalTab = fixture.debugElement.query(By.css('#electricalAssemblies'));
+      const assembliesIndustryTab = fixture.debugElement.query(By.css('#assembliesIndustry'));
 
-      expect(assembliesElectricalTab).toBeDefined();
+      expect(assembliesIndustryTab).toBeDefined();
     });
 
-    it('should not show electrical tab when showElectricalAssemblies is false', () => {
+    it('should not show electrical tab when industries do not include Electrical industry', () => {
       initComponent();
-      fixture.componentInstance.showElectricalAssemblies = false;
+      fixture.componentInstance.industries = [DiscriminatorIndustry.Mechanical];
       fixture.detectChanges();
 
-      const assembliesElectricalTab = fixture.debugElement.query(By.css('#electricalAssemblies'));
+      const assembliesIndustryTab = fixture.debugElement.query(By.css('#assembliesIndustry'));
 
-      expect(assembliesElectricalTab).toBeNull();
+      expect(assembliesIndustryTab).toBeNull();
     });
   });
 
@@ -83,14 +87,24 @@ describe('AssembliesIndustryToolbarComponent', () => {
       { initialValue: DiscriminatorIndustry.HVAC, newValue: DiscriminatorIndustry.Mechanical },
       { initialValue: DiscriminatorIndustry.Electrical, newValue: DiscriminatorIndustry.HVAC },
     ].forEach((testCase) => {
-      it(`should set activeAssemblyTab to ${testCase.newValue}`, () => {
+      it(`should set activeAssembliesIndustryTab to ${testCase.newValue}`, () => {
         initComponent();
-        component.activeAssemblyTab = testCase.initialValue;
+        component.activeAssembliesIndustryTab = testCase.initialValue;
 
         component.onToolbarItemClick(testCase.newValue);
 
-        expect(component.activeAssemblyTab).toEqual(testCase.newValue);
+        expect(component.activeAssembliesIndustryTab).toEqual(testCase.newValue);
       });
+    });
+  });
+
+  describe('getImageSource', () => {
+    it('should return the corresponding image for an assemblies industry', () => {
+      initComponent();
+
+      const imageSource = component.getImageSource('Electrical');
+
+      expect(imageSource).toEqual('/assets/shared/images/electrical.svg');
     });
   });
 });

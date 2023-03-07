@@ -268,7 +268,7 @@ describe('Assemblies Reducer', () => {
     const selectFolderItemsAction = AssembliesActions.selectFolder({ folder: expectedItem });
 
     const newState = reducer(initialState, selectFolderItemsAction);
-    expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem});
+    expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem });
   });
 
   it('selectAssembly - should set selectAssembly', () => {
@@ -724,7 +724,7 @@ describe('Assemblies Reducer', () => {
     it('should set isSpinnerVisible to false', () => {
       initialState.isSpinnerVisible = true;
       const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.moveAssemblySuccess({assemblyId:'11'});
+      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
       const newState = reducer(state, action);
 
       expect(newState.isSpinnerVisible).toBeFalse();
@@ -733,7 +733,7 @@ describe('Assemblies Reducer', () => {
     it('should set selectedAssembly to null,', () => {
       initialState.selectedAssembly = { id: '1' } as Assembly;
       const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.moveAssemblySuccess({assemblyId:'11'});
+      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
       const newState = reducer(state, action);
 
       expect(newState.selectedAssembly).toBeNull();
@@ -750,11 +750,11 @@ describe('Assemblies Reducer', () => {
       const state = Object.freeze({ ...initialState });
       const expectedAssemblies = [{ id: '2345', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' }] as Assembly[];
 
-      const action = AssembliesActions.moveAssemblySuccess({assemblyId:'11'});
+      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
       const newState = reducer(state, action);
 
       expect(newState.selectedAssembly).toBeNull();
-      expect(newState.assemblies).toEqual(expectedAssemblies)
+      expect(newState.assemblies).toEqual(expectedAssemblies);
     });
   });
 
@@ -1287,7 +1287,14 @@ describe('Assemblies Reducer', () => {
         const state = Object.freeze({ ...initialState });
 
         const newState = reducer(state, AssembliesActions.setRootFolderId({ folderId: '123456' }));
-        expect(newState).toEqual({ ...state, selectedRootFolderId: '123456' });
+        expect(newState).toEqual({
+          ...state,
+          selectedRootFolderId: '123456',
+          assemblies: [],
+          selectedFolder: null,
+          selectedAssembly: null,
+          expandedFoldersKeys: [],
+        });
       });
     });
   });

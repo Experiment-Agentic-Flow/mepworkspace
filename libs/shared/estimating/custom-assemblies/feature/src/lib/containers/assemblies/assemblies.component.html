@@ -1,6 +1,6 @@
 <div class="assemblies-container grid-container">
   <mep-assemblies-industry-toolbar
-    [showElectricalAssemblies]="shouldShowTab(discriminatorIndustries.Electrical)"
+    [industries]="selectedIndustries"
     (industryTabClicked)="onIndustryChanged($event)"
   ></mep-assemblies-industry-toolbar>
 

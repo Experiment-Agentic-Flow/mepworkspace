@@ -7,16 +7,16 @@ import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/
   styleUrls: ['./assemblies-industry-toolbar.component.scss'],
 })
 export class AssembliesIndustryToolbarComponent implements OnInit {
-  @Input() showElectricalAssemblies;
+  @Input() industries;
 
   @Output() industryTabClicked: EventEmitter<DiscriminatorIndustry> = new EventEmitter<DiscriminatorIndustry>();
 
-  activeAssemblyTab: DiscriminatorIndustry;
+  activeAssembliesIndustryTab: DiscriminatorIndustry;
 
   constructor() {}
 
   ngOnInit() {
-    if (this.showElectricalAssemblies) {
+    if (this.industries.includes(DiscriminatorIndustry.Electrical)) {
       this.onToolbarItemClick(DiscriminatorIndustry.Electrical);
     }
   }
@@ -24,22 +24,25 @@ export class AssembliesIndustryToolbarComponent implements OnInit {
   onToolbarItemClick(toolbarSelection: DiscriminatorIndustry) {
     switch (toolbarSelection) {
       case DiscriminatorIndustry.Electrical:
-        this.activeAssemblyTab = DiscriminatorIndustry.Electrical;
+        this.activeAssembliesIndustryTab = DiscriminatorIndustry.Electrical;
         break;
       case DiscriminatorIndustry.Mechanical:
-        this.activeAssemblyTab = DiscriminatorIndustry.Mechanical;
-        console.error('Mechanical tab NOT SUPPORTED yet!');
+        this.activeAssembliesIndustryTab = DiscriminatorIndustry.Mechanical;
         break;
       case DiscriminatorIndustry.HVAC:
-        this.activeAssemblyTab = DiscriminatorIndustry.HVAC;
+        this.activeAssembliesIndustryTab = DiscriminatorIndustry.HVAC;
         console.error('HVAC tab NOT SUPPORTED yet!');
         break;
     }
 
-    this.industryTabClicked.emit(this.activeAssemblyTab);
+    this.industryTabClicked.emit(this.activeAssembliesIndustryTab);
   }
 
   get discriminatorIndustries() {
     return DiscriminatorIndustry;
+  }
+
+  getImageSource(industry: string) {
+    return '/assets/shared/images/' + industry.toLowerCase() + '.svg';
   }
 }

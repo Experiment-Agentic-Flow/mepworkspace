@@ -6,6 +6,8 @@ import { RegionIndustries } from '@hcworkspace/shared/estimating/custom-assembli
   providedIn: 'root',
 })
 export class AssembliesHelper {
+  availableIndustries: DiscriminatorIndustry[];
+
   checkRegionWithIndustries(
     regionsIndustries: RegionIndustries[],
     region: string,
@@ -16,6 +18,7 @@ export class AssembliesHelper {
         const allIndustries = [industries, regionsIndustries[i].industries];
         // checked if selectedIndustries contains the industries accepted by the application
         const industriesResult = allIndustries.reduce((a, b) => a.filter((c) => b.includes(c)));
+        this.availableIndustries = industriesResult as DiscriminatorIndustry[];
 
         if (industriesResult.length > 0) {
           return true;
