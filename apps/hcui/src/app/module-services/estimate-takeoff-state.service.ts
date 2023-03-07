@@ -69,7 +69,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureDevRefactorTakeoff$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
-  accessCraftTableEnabled$: Observable<boolean>;
+  //accessCraftTableEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
