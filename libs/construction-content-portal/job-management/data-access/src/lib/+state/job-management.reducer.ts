@@ -78,6 +78,7 @@ export const initialJobManagementState: JobManagementState = {
     flag: false,
     jobConfigReviewData: [{
       id: null,
+      propertyGroup:null,
       importedFileHeader: null,
       sampleValue: null,
       mappedTo: null,
