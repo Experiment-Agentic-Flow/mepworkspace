@@ -181,7 +181,6 @@ export class UserConfig {
     } else {
       this.initializeParameters();
     }
-    
     return this.resultBoundObjectName;
   }
 
