@@ -20,7 +20,6 @@ export interface IFeatureToggle {
   TruEst_LC_ArrowAnnotation: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
-  TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
@@ -29,7 +28,6 @@ export interface IFeatureToggle {
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
-  TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
@@ -65,7 +63,6 @@ export interface IFeatureToggle {
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_DEV_Breadcrumbs: boolean;
   TruEst_TopazDiscoveryUK: boolean;
-  TruEst_TopazDiscoveryDrilldowns: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
@@ -102,7 +99,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_ArrowAnnotation: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
-  TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
@@ -111,7 +107,6 @@ export class FeatureToggleData implements IFeatureToggle {
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
-  TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
@@ -151,7 +146,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_DEV_Breadcrumbs: boolean;
   TruEst_TopazDiscoveryUK: boolean;
-  TruEst_TopazDiscoveryDrilldowns: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
   TruEst_LC_SaveOverlays: boolean;
@@ -190,7 +184,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_ArrowAnnotation: false,
   TruEst_LC_ShowOnDrawing: false,
   TruEst_LC_DrawingLegend: false,
-  TruEst_LC_PolarMode: false,
   TruEst_LC_SymbolPoints: false,
   TruEst_LC_ManualCountAnnotation: false,
   TruEst_LC_LengthAnnotation: false,
@@ -199,7 +192,6 @@ export const initialFeatureData: FeatureToggleData = {
   CX_Distributor_Management: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_AreaAnnotation: false,
-  TruEst_TopazDiscovery: false,
   TruEst_CX_Supplier_Pricing: false,
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
@@ -239,7 +231,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CX_Supplier_Pricing_UK: false,
   TruEst_DEV_Breadcrumbs: false,
   TruEst_TopazDiscoveryUK: false,
-  TruEst_TopazDiscoveryDrilldowns: false,
   TruEst_HCUI_ClearLocalStorage: false,
   CT_Access3DViewer: false,
   TruEst_LC_SaveOverlays: false,
