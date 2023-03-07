@@ -15,7 +15,6 @@ export class HvacShopDataService {
   ) {}
 
   editMockMetal(metalId: string, request: MetalReplaceRequest): Metal {
-    request.name += " Edited";
     return {metalId: metalId, name: request.name} as Metal;
   }
 
