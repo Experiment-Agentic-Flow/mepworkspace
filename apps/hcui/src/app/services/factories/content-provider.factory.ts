@@ -80,19 +80,15 @@ export class ContentProviderFactory {
       this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.isCHLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureDevRefactorTakeoff$,
-      this.licenseFacade.featureTopazDiscovery$
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
-        ([isUKLicense, isTopazDiscoveryUKEnabled, isCHLicense, selectedEstimate, region, isRefactorTakeoffEnabled, isTopazDiscoveryEnabled]: [
+        ([isUKLicense, isTopazDiscoveryUKEnabled, isCHLicense, selectedEstimate, isRefactorTakeoffEnabled]: [
           boolean,
           boolean,
           boolean,
           Estimate,
-          Region,
-          boolean,
           boolean
         ]) => {
           if (!isRefactorTakeoffEnabled) {
@@ -103,8 +99,6 @@ export class ContentProviderFactory {
             isTopazDiscoveryUKEnabled,
             isCHLicense,
             selectedEstimate.industry,
-            region,
-            isTopazDiscoveryEnabled,
             false,
             false
           );
