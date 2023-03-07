@@ -4,7 +4,7 @@
 import { FilterProperties, SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import * as CBActions from './content-browser.actions';
 import { initialEntityState, initialTreeViewState, reducerEntity, reducerTreeView } from './content-browser.reducer';
-fdescribe('CBShell Reducer', () => {
+describe('CBShell Reducer', () => {
   const empty = '';
   const newValue = 'test_value';
   const newArrayValue = ['t', 'e', 's', 't', '_', 'v', 'a', 'l', 'u', 'e'];
