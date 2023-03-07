@@ -465,4 +465,32 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.retryStateForSagaTakeoff());
   });
+
+  it('replaceEstimateLineItem() should dispatch a replaceEstimateLineItem() action to replace the LineItem', () => {
+    const estimateId: string = 'estimateId';
+    const itemToReplace: EstimateLineItem = <any>{
+      estimateId: estimateId,
+      itemDescription: 'itemToReplace',
+    };
+    const selectedLineItem: EstimateLineItem = <any>{
+      estimateId: estimateId,
+      itemDescription: 'selectedLineItem',
+    };
+    const isReplaceAllEnabled: boolean = true;
+
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.replaceEstimateLineItem(estimateId, itemToReplace, selectedLineItem, isReplaceAllEnabled);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.replaceEstimateLineItem({
+        estimateId,
+        itemToReplace,
+        selectedLineItem,
+        isReplaceAllEnabled,
+      })
+    );
+  });
 });
