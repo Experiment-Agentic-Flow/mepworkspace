@@ -17,12 +17,14 @@ describe('JobConfigurationReviewComponent', () => {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      isJobConfigDialogVisible$: of({
+      handleJobConfigReviewDialog: () => {},
+      isJobConfigReviewDialogVisible$: of({
         name: "Signify",
         flag: true,
-        jobConfigData: [
+        jobConfigReviewData: [
           {
           id: 1,
+          propertyGroup: null,
           importedFileHeader: 'UPC',
           sampleValue: '1223',
           mappedTo: 'UPC',
@@ -33,6 +35,7 @@ describe('JobConfigurationReviewComponent', () => {
         },
         {
           id: 2,
+          propertyGroup: null,
           importedFileHeader: 'UPC',
           sampleValue: '1223',
           mappedTo: 'UPC',
@@ -175,11 +178,5 @@ describe('JobConfigurationReviewComponent', () => {
     spyOn(component, 'downloadSourceFile').and.callThrough();
     component.downloadSourceFile();
     expect(component.downloadSourceFile).toHaveBeenCalled();
-  });
-
-  it('should open add new header dialog', () => {
-    spyOn(component, 'onAddNewHeaderDialogOpen').and.callThrough();
-    component.onAddNewHeaderDialogOpen();
-    expect(component.onAddNewHeaderDialogOpen).toHaveBeenCalled();
   });
 });
