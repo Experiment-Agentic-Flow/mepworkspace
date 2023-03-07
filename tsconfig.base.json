@@ -26,9 +26,6 @@
       ],
       "@hcworkspace/ctui/content-providers/feature": ["libs/ctui/content-providers/feature/src/index.ts"],
       "@hcworkspace/data-models/estimate-models": ["libs/data-models/estimate-models/src/index.ts"],
-      "@hcworkspace/hcui/content-providers/topaz-component/data-access": [
-        "libs/hcui/content-providers/topaz-component/data-access/src/index.ts"
-      ],
       "@hcworkspace/ecui/graphical-takeoff/feature": ["libs/ecui/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/components": ["libs/ecui/shared/components/src/index.ts"],
       "@hcworkspace/ecui/shared/cost-library/data-access": ["libs/ecui/shared/cost-library/data-access/src/index.ts"],
@@ -102,6 +99,9 @@
       ],
       "@hcworkspace/hcui/content-providers/feature": ["libs/hcui/content-providers/feature/src/index.ts"],
       "@hcworkspace/hcui/content-providers/model": ["libs/hcui/content-providers/model/src/index.ts"],
+      "@hcworkspace/hcui/content-providers/topaz-component/data-access": [
+        "libs/hcui/content-providers/topaz-component/data-access/src/index.ts"
+      ],
       "@hcworkspace/hcui/estimate-export/data-access": ["libs/hcui/estimate-export/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimates/data-access": ["libs/hcui/estimates/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimates/feature": ["libs/hcui/estimates/feature/src/index.ts"],
@@ -378,6 +378,7 @@
       "@hcworkspace/shared/user-interface/mep-tree": ["libs/shared/user-interface/mep-tree/src/index.ts"],
       "@hcworkspace/shared/user-interface/toggle-button": ["libs/shared/user-interface/toggle-button/src/index.ts"],
       "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
+      "@hcworkspace/shared/utilities/retry-strategy": ["libs/shared/utilities/retry-strategy/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
