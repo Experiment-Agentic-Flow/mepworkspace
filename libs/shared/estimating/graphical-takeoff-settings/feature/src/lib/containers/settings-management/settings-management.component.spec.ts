@@ -60,9 +60,6 @@ describe('SettingsManagementComponent', () => {
     get enableAddersElevationFeature$() {
       return of(true);
     },
-    get enablePolarModeSettingsfeature$() {
-      return of(true);
-    },
     get enableShowOnDrawingFeature$() {
       return of(true);
     },
@@ -111,7 +108,7 @@ describe('SettingsManagementComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SettingsManagementComponent);
     component = fixture.componentInstance;
-    component.selectedSettingLink = "takeoff";
+    component.selectedSettingLink = 'takeoff';
     location = fixture.debugElement.injector.get(Location);
     fixture.detectChanges();
   });
@@ -226,7 +223,6 @@ describe('SettingsManagementComponent', () => {
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'enableAddersElevationFeature$').and.returnValue(of(false));
-    spyOnProperty(stateService, 'enablePolarModeSettingsfeature$').and.returnValue(of(false));
     spyOnProperty(stateService, 'enableShowOnDrawingFeature$').and.returnValue(of(false));
 
     fixture.detectChanges();
@@ -240,7 +236,6 @@ describe('SettingsManagementComponent', () => {
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'enableAddersElevationFeature$').and.returnValue(of(false));
-    spyOnProperty(stateService, 'enablePolarModeSettingsfeature$').and.returnValue(of(true));
     spyOnProperty(stateService, 'enableShowOnDrawingFeature$').and.returnValue(of(false));
 
     fixture.detectChanges();
@@ -279,27 +274,27 @@ describe('SettingsManagementComponent', () => {
   describe('setSelectedSettingLink()', () => {
     it('should call setSelectedSettingLink when history.state.tabName is other than stylesList', () => {
       history.pushState({ tabName: 'style' }, '');
-      component.settingsToolbarSections = [{ name: 'UserSettings', links: [{ name: "scales", template: 'scales' }] }];
+      component.settingsToolbarSections = [{ name: 'UserSettings', links: [{ name: 'scales', template: 'scales' }] }];
 
       component.setSelectedSettingLink();
-      expect(component.selectedSettingLink).toBe("takeoff");
+      expect(component.selectedSettingLink).toBe('takeoff');
     });
     it('should call setSelectedSettingLink when history.state.tabName is empty ', () => {
       history.pushState({ tabsName: '' }, '');
       component.settingsToolbarSections = [];
 
       component.setSelectedSettingLink();
-      expect(component.selectedSettingLink).toBe("takeoff");
+      expect(component.selectedSettingLink).toBe('takeoff');
     });
     it('should call setSelectedSettingLink when history.state.tabName is stylesList ', () => {
       history.pushState({ tabName: 'stylesList' }, '');
       component.settingsToolbarSections = [
-        { name: 'UserSettings', links: [{ name: "sclaes", template: 'scales' }] },
-        { name: 'UserSettings', links: [{ name: "canvasSettings.stylesSettings", template: 'stylesList' }] },
+        { name: 'UserSettings', links: [{ name: 'sclaes', template: 'scales' }] },
+        { name: 'UserSettings', links: [{ name: 'canvasSettings.stylesSettings', template: 'stylesList' }] },
       ];
       component.setSelectedSettingLink();
 
-      expect(component.selectedSettingLink).toBe("canvasSettings.stylesSettings");
+      expect(component.selectedSettingLink).toBe('canvasSettings.stylesSettings');
     });
   });
 
@@ -351,10 +346,10 @@ describe('SettingsManagementComponent', () => {
 
   describe('onSelectSetting', () => {
     it('should change the selected link', () => {
-      const event = "takeoff";
+      const event = 'takeoff';
 
       component.onSelectSetting(event);
-      expect(component.selectedSettingLink).toEqual("takeoff");
+      expect(component.selectedSettingLink).toEqual('takeoff');
     });
   });
 });

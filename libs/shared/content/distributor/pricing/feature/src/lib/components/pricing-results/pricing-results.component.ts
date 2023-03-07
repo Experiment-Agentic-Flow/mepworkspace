@@ -24,6 +24,7 @@ import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interfa
 import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -66,8 +67,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.distributorPricingFacade.selectedDistributors$
       .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe((selectedDistributors) => {
-        this.selectedDistributors = selectedDistributors;
-        this.gridOptions = this.gridConfig.getGridOptions(selectedDistributors);
+        this.selectedDistributors = cloneDeep(selectedDistributors);
+        this.gridOptions = this.gridConfig.getGridOptions(this.selectedDistributors);
         this.setupGridOptions();
       });
 
