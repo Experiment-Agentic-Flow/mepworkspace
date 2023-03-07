@@ -1,0 +1,105 @@
+<div *transloco="let tl;"> 
+  <div class="row">
+    <div class="col m-0 p-0">
+      <!-- <h1 style="font-size: 20px"> -->
+        <text-input
+          id="{{id}}-name"
+          #rateTableNameTextInput
+          [textInput]="rateTableNameLogic"
+          label="{{ tl('labEqRateTable.rateTableNameLabel') }}"
+          [includeMagicLabel]="true"
+          [alwaysShowLabel]="true"                            
+          [isCssMedium]="true"
+          [isCssNoBorder]="false"
+          [isBubbleErrorToolTip]="true"
+          [maxLength]="maxLengthRateTableName + 1"
+          placeHolder="{{ tl('labEqRateTable.enterNamePlaceholder') }}"
+          title="{{ tl('labEqRateTable.rateTableNameLabel') }}"
+          [escapeKeyReverts]="true"
+          [restoreFocusOnError]="false"
+          [simulateNextInputControlOnEnter]="false"
+          (editingComplete)="changeRateTableName()"
+          [asterisk]="true"
+          [disabled]="disabled"
+        >
+        </text-input>
+      <!-- </h1> -->
+    </div>
+    <div class="col-xs-6 m-0" id="edit-btn" style="padding-top: 8px; padding-left: 3px">
+      <i
+        class="ticons ticons-edit estimate-settings-edit"
+        tabindex="0" (click)="beginEditRateTableName()" click-on-enter-or-space
+      ></i>
+    </div>
+  </div> 
+  <div class="row m-0 p-0 mt-3 d-flex flex-row">
+    <div class="col m-0 p-0">
+      <auto-complete
+        #autoCompleteCurrency        
+        rightIconIsMaterial="true"
+        [rightIcon]="'chevron_down'"
+        iconSize="20px"
+        height="37px"
+        inputDivHeight="38px"
+        width="100%"
+        menuWidth="100%"
+        label="{{ tl('labEqRateTable.currency') }}"
+        id="{{id}}-Currency"
+        bind-placeHolder="tl('labEqRateTable.currency')"      
+        [includeMagicLabel]="true"
+        [alwaysShowLabel]="true"
+        [textInput]="currencyLogic"
+        [searchProvider]="currencySearchProvider"
+        [escapeKeyReverts]="true"
+        [overrideCss]= "true"
+        [isBubbleErrorToolTip]="true"
+        (suggestionSelected)="onCurrencySelected($event)"
+        (suggestionEntered)="onCurrencyEntered()"
+      >
+      </auto-complete>
+</div>
+</div>
+  <div class="row m-0 p-0 mt-3 d-flex flex-row">
+    <div class="col m-0 p-0">
+        <text-input
+          id="{{id}}-multiplier"
+          #rateTableNameTextInput
+          [textInput]="multiplierLogic"
+          label="{{ tl('labEqRateTable.multiplierLabel') }}"
+          [includeMagicLabel]="true"
+          [alwaysShowLabel]="true"                            
+          [isCssMedium]="true"
+          [isCssNoBorder]="false"
+          [isBubbleErrorToolTip]="true"
+          placeHolder=""
+          title="{{ tl('labEqRateTable.multiplierLabel') }}"
+          [escapeKeyReverts]="true"
+          [restoreFocusOnError]="false"
+          [simulateNextInputControlOnEnter]="false"
+          (editingComplete)="onRateTableMultiplierChange()"
+          [disabled]="disabled"
+        >
+        </text-input>
+        <span style="font-size: 11px; padding-left: 5px;">{{ tl('labEqRateTable.multiplierMessage') }}</span>
+    </div>
+  </div>
+  <div class="row m-0 p-0 mt-3 d-flex flex-row">
+    <div class="col m-0 p-0">
+      <label class="text-area-label" for="exampleFormControlTextarea1">{{ tl('labEqRateTable.notes') }}</label>
+      <label class="text-area-label float-right" for="exampleFormControlTextarea1"
+        >{{ labEqRateTable?.notes?.length }}/{{ notesMaxLength }}</label
+      >
+      <textarea
+      class="form-control text-area memo"
+      id="{{id}}-notes"
+      rows="10"
+      tabindex="0"
+      placeholder=""
+      [maxlength]="notesMaxLength"
+      [(ngModel)]="labEqRateTable.notes"
+      (focusout)="updateRateTableModel()"
+      title="{{ tl('labEqRateTable.notes') }}"
+    ></textarea>
+    </div>
+  </div>                
+</div>

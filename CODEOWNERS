@@ -113,6 +113,7 @@ libs/shared/platform/mep-authenticate/	                            @@EstimationG
 libs/shared/platform/mep-sites/	                                    @@EstimationGroup
 libs/shared/platform/terms-of-service/	                            @@Quantum
 libs/shared/user-interface/                     	                @@EstimationGroup
+libs/shared/user-interface/mep-tree/                                @@Atom
 libs/shared/utilities/                                              @@EstimationGroup
 libs/shared/application/navigation                                  @@Beethoven
 libs/shared/platform/projects/                                      @@Beethoven @@Phoenix
