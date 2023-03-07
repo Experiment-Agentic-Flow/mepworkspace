@@ -20,10 +20,9 @@
     "editMetalError": "Failed to edit metal.",
     "editMaterialTooltip": "Edit Material",
     "editMaterialDialog": {
-      "title": "Edit Material",
-      "label": "Material Name",
-      "cancel": "Cancel",
-      "save": "Save"
+      "editMaterial": "Edit Material",
+      "materialName": "Material Name",
+      "duplicateNameMessage": "Material name must be unique"
     }
   },
   "shops": {

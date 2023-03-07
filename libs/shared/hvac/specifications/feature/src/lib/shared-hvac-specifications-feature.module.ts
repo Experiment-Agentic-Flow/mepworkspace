@@ -13,12 +13,18 @@ import { ShellComponent } from './components/shell/shell.component';
 import { SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import { MaterialsComponent } from './components/materials/materials.component';
 import { AngularSplitModule } from 'angular-split';
+import { DxPopupModule } from 'devextreme-angular';
+import { EditDialogComponent as EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
   imports: [
     CommonModule,
     AngularSplitModule,
     SharedPlatformProjectsFeatureModule,
+    DxPopupModule,
+    FormsModule,
+    ReactiveFormsModule,
     TranslocoModule,
     TranslocoLocaleModule,
     SharedUserInterfaceMepGridModule,
@@ -28,7 +34,7 @@ import { AngularSplitModule } from 'angular-split';
     SharedUserInterfaceMepCardModule,
     SharedUserInterfaceMepTreeModule
   ],
-  declarations: [ShellComponent, MaterialsComponent],
+  declarations: [ShellComponent, MaterialsComponent, EditDialogComponent],
   providers: [
     DatePipe,
     {

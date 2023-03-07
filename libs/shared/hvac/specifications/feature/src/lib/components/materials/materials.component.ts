@@ -8,9 +8,9 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, Observable, BehaviorSubject } from 'rxjs';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { DxTreeViewComponent } from 'devextreme-angular';
+import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 
 @Component({
@@ -19,11 +19,13 @@ import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
   styleUrls: ['./materials.component.scss'],
 })
 export class MaterialsComponent implements OnInit, OnDestroy {
+  @ViewChild('editDialog') dialog: DxPopupComponent;
   @ViewChild('mepTree', { static: false }) mepTree: MepTreeComponent;
   @ViewChild('selectMaterial', { static: true }) selectMaterial: TemplateRef<any>;
   private readonly unsubscribe$ = new Subject();
   // update this to include non-metal materials as necessary
   dataSource: Metal[];
+  dialogParameters = undefined;
   toolbarItems = [];
   isSpinnerVisible = false;
   selectedItem = undefined;
@@ -50,7 +52,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
           this.dataSource = metals.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedMaterialId) {
             this.selectedItem.name = metals.find((m) => m.metalId == this.selectedItem.metalId).name;
-            // TreeView doesn't show the existing selected record without this
+            // TreeView doesn't show the existing selected record without this timeout
             setTimeout(() => {
               this.mepTree.getTreeView().instance.selectItem(selectedMaterialId);
             });
@@ -77,14 +79,56 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         tooltipText: this.getEditItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
-          this.editMetal();
+          this.openEditDialog();
         },
       }),
     ] as MEPToolbarItem[];
   }
 
-  editMetal() {
-    const metalReplaceRequest = { shopId: this.shopId, name: this.selectedItem.name } as MetalReplaceRequest;
+  openEditDialog(): void {
+    this.dialogParameters = {
+      action: 'edit',
+      input: this.selectedItem.name,
+      title: this.translocoService.translate('hvacSpecifications.materials.editMaterialDialog.editMaterial'),
+      label: this.translocoService.translate('hvacSpecifications.materials.editMaterialDialog.materialName'),
+      cancel: this.translocoService.translate('cancelButton'),
+      submit: this.translocoService.translate('saveButton'),
+      submitButtonIsEnabled: this.submitButtonIsEnabled,
+      primaryCallback: this.dialogCallback.bind(this),
+      secondaryCallback: this.dialogHide.bind(this),
+      list$: this.getMetals(),
+      duplicateNameErrorMessage: this.translocoService.translate('hvacSpecifications.materials.editMaterialDialog.duplicateNameMessage'),
+    };
+    this.dialog.instance.show();
+  }
+
+  submitButtonIsEnabled(input: string): boolean {
+    if (!input) {
+      return false;
+    }
+    return input.trim().length > 0;
+  }
+
+  dialogCallback(metalName): void {
+    console.log("metalName", metalName);
+    this.editMetal(metalName);
+    this.dialog.instance.hide();
+  }
+
+  dialogHide(): void {
+    this.dialog.instance.hide();
+  }
+
+  onDialogHidden(): void {
+    this.dialogParameters.input = null;
+  }
+
+  getMetals(): Observable<Metal[]> {
+    return this.hvacSpecificationsFacade.metals$.pipe(map(metals => metals.filter(metal => metal.metalId !== this.selectedItem.metalId)));
+  }
+
+  editMetal(metalName: string): void {
+    const metalReplaceRequest = { shopId: this.shopId, name: metalName } as MetalReplaceRequest;
     this.hvacSpecificationsFacade.editMetal(this.selectedItem.metalId, metalReplaceRequest);
   }
 
