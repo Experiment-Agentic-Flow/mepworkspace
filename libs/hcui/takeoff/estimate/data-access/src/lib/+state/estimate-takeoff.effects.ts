@@ -183,4 +183,35 @@ export class EstimateTakeoffEffects {
       )
     )
   );
+
+  replaceEstimateLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.replaceEstimateLineItem),
+      concatMap((action) => {
+        //set the id of the selectedLineItem with null because because its not used for replacement on server
+        const selectedItemUpdate = { ...action.selectedLineItem };
+        selectedItemUpdate.id = null;
+
+        const requestData = {
+          estimateId: action.estimateId,
+          isReplaceAllEnabled: action.isReplaceAllEnabled,
+          itemId: action.itemToReplace.itemId,
+          itemToReplaceId: action.itemToReplace.id,
+          sizeString: action.itemToReplace.sizeString,
+          selectedLineItem: selectedItemUpdate,
+        };
+
+        return this.estimateItemService.replaceEstimateLineItem(requestData).pipe(
+          map(() => {
+            this.toastService.success(this.translocoService.translate('estimateTakeoff.replaceItem.successReplace'));
+            return EstimateTakeoffActions.replaceEstimateLineItemSuccess();
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.replaceItem.failedReplace'));
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        );
+      })
+    )
+  );
 }
