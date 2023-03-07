@@ -558,17 +558,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe((data) => {
         this.wbsHierarchiesChanged();
 
-        this.setEstimateItemFieldInfoDisplayCategories();
-
         this.views.forEach((viewInfo) => {
-          if (viewInfo.id === data.wbsTypeId) {
+        //  if (viewInfo.id === data.wbsTypeId) {
             let chipSortInfos: ViewSortInfo[] = [];
 
             if (viewInfo.id !== this.selectedEstimateViewId) {
 
               // Filter current wbs view chip sort infos only which is not in sync
               this.chipHelper.allViewSortInfo.forEach((chipSortInfo) => {
-                // I think it would be better to do something like:
                 let parts = EstimateItem.getAndSplitWbsItemFieldName(chipSortInfo.fieldName);
                 if (parts) {
                     let wbsTypeCode = parts[1];
@@ -576,12 +573,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
                     if (wbsTypeCodePart === viewInfo.id)
                       chipSortInfos.push(chipSortInfo);
                 }
-                // if (
-                //   chipSortInfo.fieldName != 'code' &&
-                //   chipSortInfo.fieldName.split('#')[0].split('.')[1] === viewInfo.id
-                // ) {
-                //   chipSortInfos.push(chipSortInfo);
-                // }
               });
             } else {
               chipSortInfos = this.chipHelper.allViewSortInfo;
@@ -598,7 +589,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
                 if (wbsHierarchy.code === data.wbsTypeId) {
                   wbsHierarchy.wbsTypes.forEach((wbsType) => {
                     notInSyncChipSortInfos.forEach((chipSortInfo) => {
-                      // I think it would be better to do something like:                      
                       let parts = EstimateItem.getAndSplitWbsItemFieldName(chipSortInfo.fieldName);
                       if (parts) {
                         let wbsTypeCode = parts[1];
@@ -636,13 +626,20 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
               });
             });
 
+            this.viewState.sorts = viewInfo.sorts;
+
           this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
+
+          this.setEstimateItemFieldInfoDisplayCategories();
 
             if (viewInfo.id === this.selectedEstimateViewId) {
               this.viewState.setViewInfo(viewInfo);
             }
-          }
+         // }
         });
+
+        // restore views for ItemTotalsByWbs
+        //this.loadItemTotalsByWbsViews();
       });
     }
     
