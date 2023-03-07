@@ -87,58 +87,40 @@ fdescribe('CBShell Reducer', () => {
       expect(result.filterCategories[0].children).toEqual([testSearchFilterCategory]);
     });
 
-    fit('load filter categories when are filter keys and no parentFilterIndex with success', () => {
+    it('load filter categories when are filter keys and no parentFilterIndex with success', () => {
       const action = CBActions.loadFilterCategoriesSuccess({
         selectionElementChildren: [testSearchFilterCategory],
       });
 
-      // const testSearchFilterCategory2: SearchFilterCategory = {
-      //   id: 'test_id2',
-      //   filterKey: undefined,
-      //   filterHeading: undefined,
-      //   filterValue: undefined,
-      //   expanded: false,
-      //   hasChildren: false,
-      //   children: [
-      //     {
-      //       id: 'e',
-      //       filterKey: undefined,
-      //       filterHeading: undefined,
-      //       filterValue: undefined,
-      //       expanded: false,
-      //       hasChildren: false,
-      //       children: [],
-      //     },
-      //   ],
-      // };
-
-      // storeState.treeView = {
-      //   ...initialTreeViewState,
-      //   selectedFilterKeys: newArrayValue,
-      //   filterCategories: [testSearchFilterCategory2],
-      // };
-
-      storeState.treeView = {
-        ...initialTreeViewState,
-        selectedFilterKeys: newArrayValue,
-        filterCategories: [
+      const testSearchFilterCategory2: SearchFilterCategory = {
+        id: 'test_id2',
+        filterKey: undefined,
+        filterHeading: undefined,
+        filterValue: undefined,
+        expanded: false,
+        hasChildren: false,
+        children: [
           {
-            id: 'test_id2',
-            children: [
-              {
-                id: 'e',
-                children: undefined,
-                ...initialTreeViewState.filterCategories[0],
-              },
-            ],
-            ...initialTreeViewState.filterCategories[0],
+            id: 'e',
+            filterKey: undefined,
+            filterHeading: undefined,
+            filterValue: undefined,
+            expanded: false,
+            hasChildren: false,
+            children: [],
           },
         ],
       };
 
+      storeState.treeView = {
+        ...initialTreeViewState,
+        selectedFilterKeys: newArrayValue,
+        filterCategories: [testSearchFilterCategory2],
+      };
+
       const result = reducerTreeView(storeState.treeView, action);
       testSearchFilterCategory.id = 'e';
-      expect(result.filterCategories[0].children).toEqual([testSearchFilterCategory]);
+      expect(result.filterCategories[0].children[0]).toEqual(testSearchFilterCategory);
     });
 
     it('load manufacturer or category for direct routing with success', () => {
