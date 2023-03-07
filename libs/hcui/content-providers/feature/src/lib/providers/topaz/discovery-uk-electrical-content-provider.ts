@@ -12,7 +12,7 @@ import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryUKElectricalContentProvider implements ContentProvider {
-  providerKey = Catalog.Luckins; 
+  providerKey = TOPAZ_COMPONENT_PROVIDER_KEY; 
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
