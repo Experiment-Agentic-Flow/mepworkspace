@@ -7,7 +7,7 @@ import { PropertyGroupTemplateComponent } from "./property-group-template.compon
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-  <dxi-column dataField="notes" caption="Notes" cellTemplate="notesTemplate"></dxi-column>
+  <dxi-column dataField="propertyGroup" caption="propertyGroup" cellTemplate="propertyGroupTemplate"></dxi-column>
   <mep-property-group-template></mep-property-group-template>
 </dx-data-grid>`,
 })
@@ -15,7 +15,7 @@ import { PropertyGroupTemplateComponent } from "./property-group-template.compon
 class WrapperComponent {
   dataSource = [
     {
-      notes: "",
+      propertyGroup: "",
     },
   ];
 }
@@ -56,7 +56,7 @@ describe('PropertyGroupTemplateComponent', () => {
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
     expect(cellTemplate.attributes.getNamedItem('data-test-row')!.value).toEqual('0');
-    expect(cellTemplate.attributes.getNamedItem('data-test-field')!.value).toBe('notes');
+    expect(cellTemplate.attributes.getNamedItem('data-test-field')!.value).toBe('propertyGroup');
   }));
 
 });
