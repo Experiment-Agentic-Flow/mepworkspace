@@ -1,4 +1,4 @@
-import { JobConfigDialog, JobTransformDialog, NewPropertyDialog, AddNewHeaderDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigDialog, JobTransformDialog, NewPropertyDialog, AddNewHeaderDialog, ConfirmationDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 
@@ -14,7 +14,7 @@ export interface JobManagementState {
   addNewMfrDialogFlag: boolean;
   addNewHeaderDialog: AddNewHeaderDialog;
   addNewPropertyDialog: NewPropertyDialog;
-  cancelActionDialogFlag: boolean;
+  confirmationDialog: ConfirmationDialog;
 }
 export interface JobManagementPartialState {
   readonly [JOB_MANAGEMENT_FEATURE_KEY]: JobManagementState;
@@ -24,7 +24,6 @@ export const initialJobManagementState: JobManagementState = {
   loaded: false,
   jobImportDialogFlag: false,
   addNewMfrDialogFlag: false,
-  cancelActionDialogFlag: false,
   addNewHeaderDialog: {
     flag: false,
     newHeaderData: {
@@ -68,6 +67,11 @@ export const initialJobManagementState: JobManagementState = {
       derivedUomName: null,
       derivedUomValue:null
     }]
+  },
+  confirmationDialog: {
+    flag: false,
+    parentName: null,
+    message: null
   }
 };
 
@@ -79,7 +83,7 @@ const reducer = createReducer(
   on(JobManagementActions.handleJobTransformDialog, (state, action) => ({ ...state, jobTransformDialog: action.JobTransformDialog })),
   on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialog: action.AddNewHeaderDialog})),
   on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({ ...state, addNewPropertyDialog: action.NewPropertyDialog })),
-  on(JobManagementActions.handleCancelActionDialog, (state, action) => ({ ...state, cancelActionDialogFlag: action.flag })),
+  on(JobManagementActions.handleConfirmationDialog, (state, action) => ({ ...state, confirmationDialog: action.ConfirmationDialog })),
 );
 
 export function jobManagementReducer(state: JobManagementState | undefined, action: Action) {
