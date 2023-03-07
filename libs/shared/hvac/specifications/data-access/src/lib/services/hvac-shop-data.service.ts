@@ -21,10 +21,10 @@ export class HvacShopDataService {
 
   getMockMetals(): Metal[] {
     const metals: Metal[] = [
-      { "metalId": "0", "name": "Aluminum (Mock)"},
-      { "metalId": "1", "name": "Galvanized Steel (Mock)"},
-      { "metalId": "2", "name": "Stainless Steel (Mock)"},
-      { "metalId": "3", "name": "Titanium (Mock)"},
+      { "metalId": "Aluminum", "name": "Aluminum (Mock)"},
+      { "metalId": "GalvanizedSteel", "name": "Galvanized Steel (Mock)"},
+      { "metalId": "StainlessSteel", "name": "Stainless Steel (Mock)"},
+      { "metalId": "Titanium", "name": "Titanium (Mock)"},
     ];
     return metals;
   }
