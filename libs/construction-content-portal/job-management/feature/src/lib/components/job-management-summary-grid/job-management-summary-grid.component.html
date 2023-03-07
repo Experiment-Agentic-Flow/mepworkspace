@@ -35,17 +35,19 @@
     [showRowLines]="true"
     [showBorders]="true"
     [hoverStateEnabled]="true"
+    [wordWrapEnabled]="true"
   >
     <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
     <dxo-scrolling mode="infinite"></dxo-scrolling>
     <dxo-search-panel [visible]="true" [width]="200"></dxo-search-panel>
 
-    <dxi-column dataField="name" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate" [minWidth]="260"></dxi-column>
+    <dxi-column dataField="name" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate" [minWidth]="220"></dxi-column>
+    <dxi-column dataField="priceEffectiveDate" dataType="date" [width]="200" [allowSorting]="false"></dxi-column>
     <dxi-column dataField="mfrName" caption="{{t('mfrName')}}"></dxi-column>
-    <dxi-column dataField="status" caption="{{t('status')}}" [minWidth]="220"></dxi-column>
-    <dxi-column dataField="priority" caption="{{t('priority')}}" cellTemplate="priorityCellTemplate"></dxi-column>
+    <dxi-column dataField="status" caption="{{t('status')}}"></dxi-column>
+    <dxi-column dataField="priority" caption="{{t('priority')}}" cellTemplate="priorityCellTemplate" [width]="150"></dxi-column>
     <dxi-column dataField="assignee" caption="{{t('assignee')}}" cellTemplate="assigneeCellTemplate"></dxi-column>
-    <dxi-column dataField="lastUpdated" caption="{{t('uploadedDate')}}" dataType="date"></dxi-column>
+    <dxi-column dataField="lastUpdated" caption="{{t('uploadedDate')}}" dataType="date" [width]="180"></dxi-column>
 
     <div *dxTemplate="let cell of 'jobNameCellTemplate'">
       <div
