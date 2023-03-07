@@ -8,7 +8,8 @@
     "status": "Header mapping",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "02/02/2023"
+    "lastUpdated": "02/02/2023",
+    "priceEffectiveDate": ""
   },
   {
     "id": 2,
@@ -19,7 +20,8 @@
     "status": "Rules Configuration",
     "priority": "Low",
     "assignee": "Anne Quinn",
-    "lastUpdated": "02/20/2023"
+    "lastUpdated": "02/20/2023",
+    "priceEffectiveDate": ""
   },
   {
     "id": 3,
@@ -30,7 +32,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "02/20/2023"
+    "lastUpdated": "02/20/2023",
+    "priceEffectiveDate": ""
   },
   {
     "id": 4,
@@ -41,7 +44,8 @@
     "status": "Rules Configuration",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "12/20/2022"
+    "lastUpdated": "12/20/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 5,
@@ -52,7 +56,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "12/10/2022"
+    "lastUpdated": "12/10/2022",
+    "priceEffectiveDate": "12/20/2022"
   },
   {
     "id": 6,
@@ -63,7 +68,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "11/22/2022"
+    "lastUpdated": "11/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 7,
@@ -74,7 +80,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "10/07/2022"
+    "lastUpdated": "10/07/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 8,
@@ -85,7 +92,8 @@
     "status": "Derived Header in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 9,
@@ -96,7 +104,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 10,
@@ -107,7 +116,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 11,
@@ -118,7 +128,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Danny Damaso",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 12,
@@ -129,7 +140,8 @@
     "status": "Rules Configuration",
     "priority": "Low",
     "assignee": "Anne Quinn",
-    "lastUpdated": "02/20/2023"
+    "lastUpdated": "02/20/2023",
+    "priceEffectiveDate": ""
   },
   {
     "id": 13,
@@ -140,7 +152,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "02/20/2023"
+    "lastUpdated": "02/20/2023",
+    "priceEffectiveDate": ""
   },
   {
     "id": 14,
@@ -151,7 +164,8 @@
     "status": "Rules Configuration",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "12/20/2022"
+    "lastUpdated": "12/20/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 15,
@@ -162,7 +176,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "12/10/2022"
+    "lastUpdated": "12/10/2022",
+    "priceEffectiveDate": "02/20/2023"
   },
   {
     "id": 16,
@@ -173,7 +188,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Danny Damaso",
-    "lastUpdated": "11/22/2022"
+    "lastUpdated": "11/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 17,
@@ -184,7 +200,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "10/07/2022"
+    "lastUpdated": "10/07/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 18,
@@ -195,7 +212,8 @@
     "status": "Derived Header in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 19,
@@ -206,7 +224,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 20,
@@ -217,7 +236,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 21,
@@ -228,7 +248,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Anne Quinn",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
 
 
@@ -241,7 +262,8 @@
     "status": "Header mapping",
     "priority": "Medium",
     "assignee": "Jeff White",
-    "lastUpdated": "01/29/2022"
+    "lastUpdated": "01/29/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 23,
@@ -252,7 +274,8 @@
     "status": "Rules Configuration",
     "priority": "Low",
     "assignee": "Linda Miller",
-    "lastUpdated": "08/20/2021"
+    "lastUpdated": "08/20/2021",
+    "priceEffectiveDate": ""
   },
   {
     "id": 24,
@@ -263,7 +286,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "02/20/2020"
+    "lastUpdated": "02/20/2020",
+    "priceEffectiveDate": ""
   },
   {
     "id": 25,
@@ -274,7 +298,8 @@
     "status": "Rules Configuration",
     "priority": "High",
     "assignee": "Linda Miller",
-    "lastUpdated": "12/20/2022"
+    "lastUpdated": "02/20/2020",
+    "priceEffectiveDate": ""
   },
   {
     "id": 26,
@@ -285,7 +310,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "07/27/2022"
+    "lastUpdated": "07/27/2022",
+    "priceEffectiveDate": "03/06/2023"
   },
   {
     "id": 27,
@@ -296,7 +322,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "11/22/2022"
+    "lastUpdated": "11/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 28,
@@ -307,7 +334,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "10/07/2022"
+    "lastUpdated": "10/07/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 29,
@@ -318,7 +346,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 30,
@@ -329,7 +358,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 31,
@@ -340,7 +370,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 32,
@@ -351,18 +382,20 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Danny Damaso",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 33,
-    "Head_ID": 23,
+    "Head_ID": 22,
     "name": "Existing Components",
     "parentName": "Crompton Lamps",
     "mfrName": "Crompton Lamps",
     "status": "Rules Configuration",
     "priority": "Low",
     "assignee": "Danny Damaso",
-    "lastUpdated": "02/20/2023"
+    "lastUpdated": "02/20/2023",
+    "priceEffectiveDate": ""
   },
   {
     "id": 34,
@@ -373,7 +406,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "02/20/2023"
+    "lastUpdated": "02/20/2023",
+    "priceEffectiveDate": ""
   },
   {
     "id": 35,
@@ -384,7 +418,8 @@
     "status": "Rules Configuration",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "12/20/2022"
+    "lastUpdated": "02/20/2023",
+    "priceEffectiveDate": ""
   },
   {
     "id": 36,
@@ -395,7 +430,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Ruben Ruiz",
-    "lastUpdated": "12/10/2022"
+    "lastUpdated": "12/10/2022",
+    "priceEffectiveDate": "03/12/2020"
   },
   {
     "id": 38,
@@ -406,7 +442,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Danny Damaso",
-    "lastUpdated": "11/22/2022"
+    "lastUpdated": "11/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 39,
@@ -417,18 +454,20 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Ruben Ruiz",
-    "lastUpdated": "10/07/2022"
+    "lastUpdated": "10/07/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 40,
-    "Head_ID": 22,
+    "Head_ID": 33,
     "name": "Derived",
     "parentName": "Crompton Lamps",
     "mfrName": "Crompton Lamps",
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 41,
@@ -439,7 +478,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 42,
@@ -450,7 +490,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 43,
@@ -461,7 +502,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Jeff White",
-    "lastUpdated": "09/22/2022"
+    "lastUpdated": "09/22/2022",
+    "priceEffectiveDate": ""
   },
 
 
@@ -475,7 +517,8 @@
     "status": "Header mapping approved",
     "priority": "Low",
     "assignee": "Linda Miller",
-    "lastUpdated": "02/02/2021"
+    "lastUpdated": "02/02/2021",
+    "priceEffectiveDate": ""
   },
   {
     "id": 45,
@@ -486,7 +529,8 @@
     "status": "Rules Configuration",
     "priority": "Low",
     "assignee": "Linda Miller",
-    "lastUpdated": "03/31/2021"
+    "lastUpdated": "03/31/2021",
+    "priceEffectiveDate": ""
   },
   {
     "id": 46,
@@ -497,7 +541,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Linda Miller",
-    "lastUpdated": "09/20/2021"
+    "lastUpdated": "09/20/2021",
+    "priceEffectiveDate": ""
   },
   {
     "id": 47,
@@ -508,7 +553,8 @@
     "status": "Rules Configuration",
     "priority": "High",
     "assignee": "Linda Miller",
-    "lastUpdated": "01/01/2022"
+    "lastUpdated": "01/01/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 48,
@@ -519,7 +565,8 @@
     "status": "Value Mapping",
     "priority": "High",
     "assignee": "Linda Miller",
-    "lastUpdated": "01/01/2023"
+    "lastUpdated": "01/01/2023",
+    "priceEffectiveDate": "02/02/2023"
   },
   {
     "id": 49,
@@ -530,7 +577,8 @@
     "status": "Final Review",
     "priority": "High",
     "assignee": "Linda Miller",
-    "lastUpdated": "01/31/2023"
+    "lastUpdated": "01/31/2023",
+    "priceEffectiveDate": ""
   },
 
 
@@ -543,7 +591,8 @@
     "status": "Header mapping",
     "priority": "Medium",
     "assignee": "Amando Dela Rosa",
-    "lastUpdated": "01/26/2020"
+    "lastUpdated": "01/26/2020",
+    "priceEffectiveDate": ""
   },
   {
     "id": 51,
@@ -554,7 +603,8 @@
     "status": "Rules Configuration",
     "priority": "Low",
     "assignee": "Amando Dela Rosa",
-    "lastUpdated": "05/31/2020"
+    "lastUpdated": "05/31/2020",
+    "priceEffectiveDate": ""
   },
   {
     "id": 52,
@@ -565,7 +615,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Amando Dela Rosa",
-    "lastUpdated": "01/01/2020"
+    "lastUpdated": "01/01/2020",
+    "priceEffectiveDate": ""
   },
   {
     "id": 53,
@@ -576,7 +627,8 @@
     "status": "Rules Configuration",
     "priority": "High",
     "assignee": "Amando Dela Rosa",
-    "lastUpdated": "01/21/2019"
+    "lastUpdated": "01/21/2019",
+    "priceEffectiveDate": ""
   },
   {
     "id": 54,
@@ -587,7 +639,8 @@
     "status": "Value Mapping",
     "priority": "High",
     "assignee": "Amando Dela Rosa",
-    "lastUpdated": "01/01/2019"
+    "lastUpdated": "01/01/2019",
+    "priceEffectiveDate": "01/26/2014"
   },
   {
     "id": 55,
@@ -598,7 +651,8 @@
     "status": "Derived Header in progress",
     "priority": "High",
     "assignee": "Amando Dela Rosa",
-    "lastUpdated": "01/01/2023"
+    "lastUpdated": "01/01/2023",
+    "priceEffectiveDate": ""
   },
 
 
@@ -611,7 +665,8 @@
     "status": "Header mapping",
     "priority": "High",
     "assignee": "Mike Podoris",
-    "lastUpdated": "08/19/2019"
+    "lastUpdated": "08/19/2019",
+    "priceEffectiveDate": ""
   },
   {
     "id": 57,
@@ -622,7 +677,8 @@
     "status": "Rules Configuration",
     "priority": "Low",
     "assignee": "Mike Podoris",
-    "lastUpdated": "05/31/2020"
+    "lastUpdated": "05/31/2020",
+    "priceEffectiveDate": ""
   },
   {
     "id": 58,
@@ -633,7 +689,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Mike Podoris",
-    "lastUpdated": "01/01/2020"
+    "lastUpdated": "01/01/2020",
+    "priceEffectiveDate": ""
   },
   {
     "id": 59,
@@ -644,7 +701,8 @@
     "status": "Rules Configuration",
     "priority": "High",
     "assignee": "Mike Podoris",
-    "lastUpdated": "01/21/2019"
+    "lastUpdated": "01/21/2019",
+    "priceEffectiveDate": ""
   },
   {
     "id": 60,
@@ -655,7 +713,8 @@
     "status": "Value Mapping",
     "priority": "High",
     "assignee": "Mike Podoris",
-    "lastUpdated": "01/01/2019"
+    "lastUpdated": "01/01/2019",
+    "priceEffectiveDate": "12/25/2021"
   },
   {
     "id": 61,
@@ -666,7 +725,8 @@
     "status": "Derived Header in progress",
     "priority": "High",
     "assignee": "Mike Podoris",
-    "lastUpdated": "01/01/2023"
+    "lastUpdated": "01/01/2023",
+    "priceEffectiveDate": ""
   },
 
   {
@@ -678,7 +738,8 @@
     "status": "Header mapping",
     "priority": "Medium",
     "assignee": "Ruben Ruiz",
-    "lastUpdated": "05/26/2010"
+    "lastUpdated": "05/26/2010",
+    "priceEffectiveDate": ""
   },
 
 
@@ -691,7 +752,8 @@
     "status": "Header mapping",
     "priority": "Low",
     "assignee": "Arne Koelewijn",
-    "lastUpdated": "11/26/2018"
+    "lastUpdated": "11/26/2018",
+    "priceEffectiveDate": ""
   },
   {
     "id": 63,
@@ -702,7 +764,8 @@
     "status": "Rules Configuration",
     "priority": "Low",
     "assignee": "Arne Koelewijn",
-    "lastUpdated": "05/31/2016"
+    "lastUpdated": "05/31/2016",
+    "priceEffectiveDate": ""
   },
   {
     "id": 64,
@@ -713,7 +776,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "Arne Koelewijn",
-    "lastUpdated": "01/01/2022"
+    "lastUpdated": "01/01/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 65,
@@ -724,7 +788,8 @@
     "status": "Rules Configuration",
     "priority": "High",
     "assignee": "Arne Koelewijn",
-    "lastUpdated": "01/21/2011"
+    "lastUpdated": "01/21/2011",
+    "priceEffectiveDate": ""
   },
   {
     "id": 66,
@@ -735,7 +800,8 @@
     "status": "Value Mapping",
     "priority": "High",
     "assignee": "Arne Koelewijn",
-    "lastUpdated": "01/01/2019"
+    "lastUpdated": "01/01/2019",
+    "priceEffectiveDate": "11/23/2018"
   },
   {
     "id": 67,
@@ -746,7 +812,8 @@
     "status": "Derived Header in progress",
     "priority": "High",
     "assignee": "Arne Koelewijn",
-    "lastUpdated": "01/01/2023"
+    "lastUpdated": "01/01/2023",
+    "priceEffectiveDate": ""
   },
 
 
@@ -759,7 +826,8 @@
     "status": "Header mapping",
     "priority": "Low",
     "assignee": "John Duggan",
-    "lastUpdated": "05/26/2010"
+    "lastUpdated": "05/26/2010",
+    "priceEffectiveDate": ""
   },
   {
     "id": 69,
@@ -770,7 +838,8 @@
     "status": "Rules Configuration",
     "priority": "Low",
     "assignee": "John Duggan",
-    "lastUpdated": "05/31/2016"
+    "lastUpdated": "05/31/2016",
+    "priceEffectiveDate": ""
   },
   {
     "id": 70,
@@ -781,7 +850,8 @@
     "status": "ELT in progress",
     "priority": "High",
     "assignee": "John Duggan",
-    "lastUpdated": "01/01/2022"
+    "lastUpdated": "01/01/2022",
+    "priceEffectiveDate": ""
   },
   {
     "id": 71,
@@ -792,7 +862,8 @@
     "status": "Rules Configuration",
     "priority": "High",
     "assignee": "John Duggan",
-    "lastUpdated": "01/21/2011"
+    "lastUpdated": "01/21/2011",
+    "priceEffectiveDate": ""
   },
   {
     "id": 72,
@@ -803,7 +874,8 @@
     "status": "Value Mapping",
     "priority": "High",
     "assignee": "John Duggan",
-    "lastUpdated": "01/01/2019"
+    "lastUpdated": "01/01/2019",
+    "priceEffectiveDate": "10/18/2019"
   },
   {
     "id": 73,
@@ -814,7 +886,8 @@
     "status": "Derived Header in progress",
     "priority": "High",
     "assignee": "John Duggan",
-    "lastUpdated": "01/01/2023"
+    "lastUpdated": "01/01/2023",
+    "priceEffectiveDate": ""
   },
 
   {
@@ -826,7 +899,8 @@
     "status": "Header mapping approved",
     "priority": "Low",
     "assignee": "RJ Meyer",
-    "lastUpdated": "05/26/2010"
+    "lastUpdated": "05/26/2010",
+    "priceEffectiveDate": ""
   },
 
   {
@@ -838,7 +912,8 @@
     "status": "Header mapping",
     "priority": "Medium",
     "assignee": "Brad King",
-    "lastUpdated": "05/26/2010"
+    "lastUpdated": "05/26/2010",
+    "priceEffectiveDate": ""
   },
 
   {
@@ -850,7 +925,8 @@
     "status": "Header mapping",
     "priority": "Low",
     "assignee": "John Duggan",
-    "lastUpdated": "05/26/2010"
+    "lastUpdated": "05/26/2010",
+    "priceEffectiveDate": ""
   },
 
   {
@@ -862,6 +938,7 @@
     "status": "Header mapping",
     "priority": "High",
     "assignee": "John Duggan",
-    "lastUpdated": "05/26/2010"
+    "lastUpdated": "05/26/2010",
+    "priceEffectiveDate": ""
   }
 ]

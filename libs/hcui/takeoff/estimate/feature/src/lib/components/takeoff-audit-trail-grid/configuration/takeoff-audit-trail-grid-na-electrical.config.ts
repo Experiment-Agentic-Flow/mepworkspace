@@ -69,10 +69,6 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
         translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
       {
-        key: Catalog.TopazComponent,
-        translation: this.translocoService.translate(`source.${Catalog.TopazComponent}`),
-      },
-      {
         key: Catalog.TopazNaElectrical,
         translation: this.translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
       },
