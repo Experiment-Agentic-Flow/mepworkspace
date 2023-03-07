@@ -439,7 +439,7 @@ describe('ContentProviderFactory ', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.isUkLicenseFlag$ = of(true);
         licenseFacade.isCHLicenseFlag$ = of(false);
-        licenseFacade.featureTopazDiscovery$ = of(isTopazDiscoveryUKEnabled);
+        licenseFacade.featureTopazDiscoveryUK$ = of(isTopazDiscoveryUKEnabled);
         licenseFacade.featureCraftTableAssembly$ = of(true);
 
         const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
