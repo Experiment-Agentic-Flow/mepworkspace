@@ -1,14 +1,14 @@
 [
   {
     // Dimension - Custom Rect WS Scale
-    "totalLength": "99.22 m"
+    "totalLength": "63.5 m"
   },
   {
     // Dimension - Calibrated Rect WS Scale
-    "totalLength": "50.01 m"
+    "totalLength": "49.99 m"
   },
   {
     // Dimension, Linked and Unlinked Length - Updated Rect WS Scale
-    "totalLength": "1.98 m"
+    "totalLength": "1.27 m"
   }
 ]
