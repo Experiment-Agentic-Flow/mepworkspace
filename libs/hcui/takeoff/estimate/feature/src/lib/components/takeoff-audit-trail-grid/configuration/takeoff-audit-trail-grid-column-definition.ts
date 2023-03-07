@@ -313,6 +313,8 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       return [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]];
     } else if (value === Catalog.Luckins) {
       return [['Catalog', '=', Catalog.Luckins], 'or', ['Catalog', '=', Catalog.TopazComponent]];
+    } else if (value === Catalog.TopazNaElectrical) {
+      return [['Catalog', '=', Catalog.TopazNaElectrical], 'or', ['Catalog', '=', Catalog.TopazComponent]];
     } else {
       return ['Catalog', '=', value];
     }

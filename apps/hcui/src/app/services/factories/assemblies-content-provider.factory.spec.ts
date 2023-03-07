@@ -22,7 +22,6 @@ describe('AssembliesContentProviderFactory', () => {
     licenseFacade = {
       isUkLicenseFlag$: EMPTY,
       featureTopazDiscoveryUK$: EMPTY,
-      featureTopazDiscovery$: EMPTY,
     };
 
     applicationSettingsFacade = {
@@ -52,7 +51,6 @@ describe('AssembliesContentProviderFactory', () => {
 
     licenseFacade.isUkLicenseFlag$ = of(true);
     licenseFacade.featureTopazDiscoveryUK$ = of(true);
-    licenseFacade.featureTopazDiscovery$ = of(false);
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
 
     const subject = TestBed.inject(AssembliesContentProviderFactory);
@@ -69,7 +67,6 @@ describe('AssembliesContentProviderFactory', () => {
 
     licenseFacade.isUkLicenseFlag$ = of(true);
     licenseFacade.featureTopazDiscoveryUK$ = of(true);
-    licenseFacade.featureTopazDiscovery$ = of(false);
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
 
     const subject = TestBed.inject(AssembliesContentProviderFactory);
@@ -88,7 +85,6 @@ describe('AssembliesContentProviderFactory', () => {
 
     licenseFacade.isUkLicenseFlag$ = of(true);
     licenseFacade.featureTopazDiscoveryUK$ = of(true);
-    licenseFacade.featureTopazDiscovery$ = of(false);
     applicationSettingsFacade.selectedIndustries$ = of([
       DiscriminatorIndustry.Electrical,
       DiscriminatorIndustry.Mechanical,
@@ -102,13 +98,12 @@ describe('AssembliesContentProviderFactory', () => {
     expect(provider).toEqual([expectedDiscoveryElectricalContentProvider, expectedDiscoveryMechanicalContentProvider]);
   });
 
-  it('should return the NA Discovery Electrical provider when license is not UK and featureTopazDiscovery=true ', () => {
+  it('should return the NA Discovery Electrical provider when license is not UK', () => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazNaElectrical;
 
     licenseFacade.isUkLicenseFlag$ = of(false);
     licenseFacade.featureTopazDiscoveryUK$ = of(false);
-    licenseFacade.featureTopazDiscovery$ = of(true);
 
     const subject = TestBed.inject(AssembliesContentProviderFactory);
 
