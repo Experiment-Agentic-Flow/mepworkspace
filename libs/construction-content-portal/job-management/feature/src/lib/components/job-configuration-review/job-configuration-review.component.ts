@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { AddNewHeaderDialog, JobConfigurationReviewModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigurationReviewModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 @Component({
@@ -57,23 +57,6 @@ export class JobConfigurationReviewComponent implements OnInit {
     document.body.appendChild(link);
     link.click();
     link.remove();
-  }
-
-  public onAddNewHeaderDialogOpen() {
-    let newHeader: AddNewHeaderDialog = {
-      flag: true,
-      newHeaderData: {
-        id: null,
-        importedFileHeader: null,
-        sampleValue: null,
-        mappedTo: null,
-        businessRule: null,
-        notes: null,
-        mapStatus: null,
-        approvalStatus: false
-    }
-  };
-    this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
   }
 
   public ngOnDestroy(): void {

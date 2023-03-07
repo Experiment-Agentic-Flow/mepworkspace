@@ -10,7 +10,7 @@
         aria-controls="exampleFirst"
         aria-selected="true"
         >
-        {{ t('jobConfiguration') }}
+        {{ t('headerMappingAndBuisinessReview') }}
       </a>
     </li>
     <li class="nav-item">
@@ -57,17 +57,7 @@
           >
         </ng-select>
         </div>
-        <div class="col-xl-2 add-new-header">
-          <dx-button
-            class="download-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{ t('newHeader') }}"
-            (click)="onAddNewHeaderDialogOpen()"
-          >
-          </dx-button>
-        </div>
-        <div class="col-xl-6 source-file">
+        <div class="col-xl-8 source-file">
           <dx-button
             class="source-btn"
             stylingMode="outlined"
@@ -165,7 +155,7 @@
       <div class="job-config-footer d-flex">
         <div>
           <dx-button
-            class="cancel-btn"
+            class="footer-btn"
             stylingMode="outlined"
             type="default"
             text="{{t('cancel')}}"
@@ -175,7 +165,7 @@
         </div>
         <div>
           <dx-button
-            class="save-btn"
+            class="footer-btn"
             stylingMode="contained"
             type="default"
             text="{{t('save')}}"
@@ -184,10 +174,19 @@
         </div>
         <div>
           <dx-button
-            class="submit-btn"
+            class="footer-btn"
             stylingMode="contained"
             type="default"
-            text="{{t('submit')}}"
+            text="{{t('reWork')}}"
+          >
+          </dx-button>
+        </div>
+        <div>
+          <dx-button
+            class="footer-btn"
+            stylingMode="contained"
+            type="default"
+            text="{{t('approve')}}"
           >
           </dx-button>
         </div>
@@ -197,37 +196,9 @@
     <!-- Second Tab -->
     <div class="tab-pane fade" id="exampleSecond" role="tabpanel" aria-labelledby="exampleSecondTab">
       <div class="job-config-grid">
-        <mep-job-configuration-grid></mep-job-configuration-grid>
       </div>
       <div class="job-config-footer d-flex">
-        <div>
-          <dx-button
-            class="cancel-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{t('cancel')}}"
-            (click)="onJobConfigDialogClose()"
-          >
-          </dx-button>
-        </div>
-        <div>
-          <dx-button
-            class="save-btn"
-            stylingMode="contained"
-            type="default"
-            text="{{t('save')}}"
-          >
-          </dx-button>
-        </div>
-        <div>
-          <dx-button
-            class="submit-btn"
-            stylingMode="contained"
-            type="default"
-            text="{{t('submit')}}"
-          >
-          </dx-button>
-        </div>
+        
       </div>
     </div>
   </div>

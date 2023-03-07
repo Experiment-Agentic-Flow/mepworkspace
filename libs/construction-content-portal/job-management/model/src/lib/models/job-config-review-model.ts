@@ -1,5 +1,6 @@
 export interface JobConfigurationReviewModel {
   id: number;
+  propertyGroup: string;
   importedFileHeader: string;
   sampleValue: string;
   mappedTo: string;
