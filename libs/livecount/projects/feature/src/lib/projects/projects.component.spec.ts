@@ -1,12 +1,17 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { MockComponent } from 'ng-mocks';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { RouterTestingModule } from '@angular/router/testing';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import {
+  ManageProjectComponent,
+  ProjectsComponent as SharedProjectsComponent
+} from '@hcworkspace/shared/platform/projects/feature';
+import { NO_PROJECT, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { defaultLinkToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs/internal/observable/of';
 import { ProjectsComponent } from './projects.component';
-import { ManageProjectComponent, ProjectsComponent as SharedProjectsComponent} from '@hcworkspace/shared/platform/projects/feature';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -25,9 +30,10 @@ describe('ProjectsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [RouterTestingModule, TranslocoTestingModule],
       declarations: [ProjectsComponent, MockComponent(SharedProjectsComponent), MockComponent(ManageProjectComponent)],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: Router, useFactory: () => router },
       ],
@@ -71,6 +77,33 @@ describe('ProjectsComponent', () => {
 
       expect(component.projectsGrid.isManageProjectPopUpVisible).toEqual(false);
       expect(clearSelectedProjectUsersSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('setAdditionalGridToolbarItems()', () => {
+    it('should set the toolbar items', () => {
+      const expectedToolbarItems: MEPToolbarItem[] = [
+        {
+          ...defaultLinkToolbarItem,
+          text: 'en.liveCountProjects.jobsWithoutProject',
+          id: 'jobsWithoutProjectsLink',
+          url: '/jobs',
+          location: 'after',
+        },
+      ];
+
+      const result = component.toolbarItems;
+
+      expect(result.length).toEqual(1);
+      expect(result[0]).toEqual(jasmine.objectContaining(expectedToolbarItems[0]));
+    });
+
+    it(`should set "${NO_PROJECT}" in state when click on button "Jobs without projects"`, () => {
+      const projectsFacade: ProjectsFacade = TestBed.inject(ProjectsFacade);
+      const selectProjectSpy = spyOn(projectsFacade, 'selectProject');
+      component.toolbarItems[0].itemClicked({});
+
+      expect(selectProjectSpy).toHaveBeenCalledOnceWith(NO_PROJECT);
     });
   });
 });
