@@ -176,7 +176,11 @@ export class UserConfig {
   static setBoundObject(params: URL): string {
     this.getParametersFromURL(params);
 
-    this.initializeParameters();
+    if (window[this.inputObjectName]) {
+      this.getParametersFromBoundObject();
+    } else {
+      this.initializeParameters();
+    }
     return this.resultBoundObjectName;
   }
 
