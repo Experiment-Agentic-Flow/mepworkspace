@@ -2034,7 +2034,7 @@
     "enterNamePlaceholder": "Enter a Rate Table name",
     "rateTableNameLabel": "Name",
     "multiplierLabel": "Multiplier",
-    "multiplierMessage": "This Will Multiply ALL Values In The Rate Table.",
+    "multiplierMessage": "This will multiply ALL values in the Rate Table.",
     "notes": "Notes",
     "currency": "Currency",
     "baseRateNameLabel":  "Base Rate Name",
