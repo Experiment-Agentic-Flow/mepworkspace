@@ -151,7 +151,7 @@ describe('StylesOverviewComponent', () => {
     expect(component.isStyleSaving$).toEqual(stylesFacade.isStyleSaving$);
   });
 
-  it('should assign styles data to gridOptions dataSource', () => {
+  it('should assign styles data to gridOptions dataSource when on Company Tab', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.styles$ = of([
       {
@@ -172,6 +172,20 @@ describe('StylesOverviewComponent', () => {
 
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
+    component.activeTab = StyleLevel.Company;
+    fixture.detectChanges();
+    stylesFacade.styles$.subscribe((data) => {
+      expect(component.gridOptions.dataSource).toEqual(data);
+    });
+  });
+
+  it('should not assign styles data to gridOptions dataSource when on Job Tab', () => {
+    const stylesFacade = TestBed.inject(StylesFacade);
+    stylesFacade.styles$ = of([]);
+
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    component.activeTab = StyleLevel.Job;
     fixture.detectChanges();
     stylesFacade.styles$.subscribe((data) => {
       expect(component.gridOptions.dataSource).toEqual(data);
@@ -366,6 +380,17 @@ describe('StylesOverviewComponent', () => {
       fixture.detectChanges();
 
       expect(component.activeTab).toEqual(StyleLevel.Job);
+    });
+
+    it('should set the dataSource of the grid', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const tabSelected = { detail: StyleLevel.Job };
+
+      component.onTabChange(tabSelected);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.dataSource).toEqual([]);
     });
   });
 
