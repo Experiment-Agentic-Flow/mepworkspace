@@ -386,6 +386,10 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.setRootFolderId, (state, action) => ({
     ...state,
     selectedRootFolderId: action.folderId,
+    assemblies: [],
+    selectedFolder: null,
+    selectedAssembly: null,
+    expandedFoldersKeys: []
   }))
 );
 

@@ -41,6 +41,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   isEditFolder = false;
   rootValue = '';
   selectedAssemblyId: string;
+  folders: AssemblyFolder[];
 
   constructor(
     private translocoService: TranslocoService,
@@ -58,10 +59,14 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.assembliesFacade.selectedRootFolderId$.pipe(takeUntil(this.unsubscribe$)).subscribe((rootFolderId) => {
       this.rootValue = rootFolderId;
-      this.assembliesFacade.loadFolders(this.rootValue);
+      if (!this.folders || !this.folders.find((folder) => folder.parentId === this.rootValue)) {
+        this.assembliesFacade.loadFolders(this.rootValue);
+      }
+      this.treeList?.instance.clearSelection();
     });
 
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
+      this.folders = folders;
       this.assembliesFoldersDataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
@@ -208,8 +213,10 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowExpanding(treeFolder) {
-    this.assembliesFacade.loadFolders(treeFolder.key);
-    this.assembliesFacade.addExpandedFolderKey(treeFolder.key);
+    if(!this.folders.find((folder) => folder.id === treeFolder.key && folder.parentId===null)){
+      this.assembliesFacade.loadFolders(treeFolder.key);
+      this.assembliesFacade.addExpandedFolderKey(treeFolder.key);
+    }
   }
 
   onFolderAdded(newFolderData) {

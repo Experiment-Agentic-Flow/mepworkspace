@@ -1,24 +1,23 @@
-<div id="assembliesIndustryToolbar" class="assemblies-industry-toolbar-container" *transloco="let t; read: 'assemblies.assembliesIndustryToolbar'">
+<div
+  id="assembliesIndustryToolbar"
+  class="assemblies-industry-toolbar-container"
+  *transloco="let t; read: 'assemblies.assembliesIndustryToolbar'"
+>
   <dx-toolbar class="assemblies-industry-dx-toolbar">
-    <dxi-item
-      [template]="'electricalAssembliesTemplate'"
-      location="before"
-      *ngIf="showElectricalAssemblies"
-      id="electricalAssembliesBtn"
-    ></dxi-item>
+    <dxi-item [template]="'assembliesIndustryTemplate'" location="before" id="assembliesIndustryBtn"></dxi-item>
 
-    <div *dxTemplate="let data of 'electricalAssembliesTemplate'">
-      <a
-        id="electricalAssemblies"
-        class="btn btn-light trimble-icon-anchor toolbar-button"
-        [class.active]="activeAssemblyTab === discriminatorIndustries.Electrical"
-        (click)="onToolbarItemClick(discriminatorIndustries.Electrical)"
-      >
-        <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/shared/images/electrical.svg"></svg-icon>
-        <span class="custom-item-icon-text toolbar-tab-text">
-          {{ t(discriminatorIndustries.Electrical.toLowerCase()) }}</span
+    <div *dxTemplate="let data of 'assembliesIndustryTemplate'" class="horizontal">
+      <div *ngFor="let industry of industries">
+        <a
+          id="assembliesIndustry"
+          class="btn btn-light trimble-icon-anchor toolbar-button"
+          [class.active]="activeAssembliesIndustryTab === industry"
+          (click)="onToolbarItemClick(industry)"
         >
-      </a>
+          <svg-icon id="industryIcon" class="svg-icon-toolbar toolbar-icon" [src]="getImageSource(industry)"></svg-icon>
+          <span class="custom-item-icon-text toolbar-tab-text"> {{ t(industry.toLowerCase()) }}</span>
+        </a>
+      </div>
     </div>
   </dx-toolbar>
 </div>

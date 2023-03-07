@@ -411,15 +411,41 @@ describe('FolderTreeComponent', () => {
     });
   });
 
-  it('onRowExpanding should trigger a loadFolders and addExpandedFolderKey actions', () => {
-    const assembliesFacade = TestBed.inject(AssembliesFacade);
-    initializeComponent();
-    const testFolderStructure = { id: '567', key: '123' };
+  describe('onRowExpanding', () => {
+    it('should trigger loadFolders and addExpandedFolderKey actions if the expanded folder is not a root folder', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+      const folders = [
+        { id: '1', folderName: 'Electrical', parentId: null },
+        { id: '2', folderName: 'Mechanical', parentId: null },
+        { id: '567', folderName: '123', parentId: '1' }
+      ] as AssemblyFolder[];
+      component.folders = folders;
+      fixture.detectChanges();
+      const testFolderStructure = { key: '123' };
 
-    component.onRowExpanding(testFolderStructure);
+      component.onRowExpanding(testFolderStructure);
 
-    expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('123');
-    expect(assembliesFacade.addExpandedFolderKey).toHaveBeenCalledWith('123');
+      expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('123');
+      expect(assembliesFacade.addExpandedFolderKey).toHaveBeenCalledWith('123');
+    });
+
+    it('should not trigger loadFolders and addExpandedFolderKey actions if the expanded folder is a root folder', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+      const rootFolders = [
+        { id: '1', folderName: 'Electrical', parentId: null },
+        { id: '2', folderName: 'Mechanical', parentId: null },
+      ] as AssemblyFolder[];
+      component.folders = rootFolders;
+      fixture.detectChanges();
+      const testFolderStructure = { key: '1' };
+
+      component.onRowExpanding(testFolderStructure);
+
+      expect(assembliesFacade.loadFolders).not.toHaveBeenCalled();
+      expect(assembliesFacade.addExpandedFolderKey).not.toHaveBeenCalled();
+    });
   });
 
   describe('onFolderAdded', () => {
@@ -700,14 +726,62 @@ describe('FolderTreeComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.noData');
     });
 
-    it(`should call loadFolders when selectedRootFolder$ emits`, () => {
+    it(`should call loadFolders when selectedRootFolderId$ emits and no folders are loaded`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
+      component.treeList = <any>{
+        instance: <any>{
+          clearSelection() {
+          },
+        },
+      };
 
       (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
 
       expect(component.rootValue).toEqual('2');
       expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
+    });
+
+    it(`should call loadFolders when selectedRootFolderId$ emits and the folders have not been previously loaded`, () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+      component.treeList = <any>{
+        instance: <any>{
+          clearSelection() {
+          },
+        },
+      };
+        const folders = [
+        { id: '1', folderName: 'electrical', path: 'customer/assemblies' },
+        { id: '2', folderName: 'mechanical', path: 'customer/assemblies' },
+        { id: '3', folderName: 'hvac', path: 'customer/assemblies' },
+      ] as AssemblyFolder[];
+      component.folders = folders;
+
+      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
+
+      expect(component.rootValue).toEqual('2');
+      expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
+    });
+
+    it(`should not call loadFolders when selectedRootFolderId$ emits and the folders have been previously loaded`, () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+      component.treeList = <any>{
+        instance: <any>{
+          clearSelection() {
+          },
+        },
+      };
+        const folders = [
+        { id: '3', folderName: 'folder', parentId: '2'},
+      ] as AssemblyFolder[];
+      component.folders = folders;
+
+      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
+
+      expect(component.rootValue).toEqual('2');
+      expect(assembliesFacade.loadFolders).not.toHaveBeenCalled();
     });
 
     it(`should NOT call loadFolders when rootValue is set`, () => {

@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockService } from 'ng-mocks';
@@ -54,30 +54,6 @@ describe('AssembliesComponent', () => {
     initComponent();
 
     expect(component.assembliesDragAndDropGroup).toEqual('AssembliesDragAndDropGroup');
-  });
-
-  describe('shouldShowTab', () => {
-    it('should return true for Electrical when applicationSettings$.selectedIndustries contains it', () => {
-      stateService.applicationSettings$ = of({
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
-      } as ApplicationSettings);
-
-      initComponent();
-
-      const result = component.shouldShowTab(DiscriminatorIndustry.Electrical);
-      expect(result).toBeTrue();
-    });
-
-    it('should return false for Electrical when applicationSettings$.selectedIndustries does not contain it', () => {
-      stateService.applicationSettings$ = of({
-        selectedIndustries: [DiscriminatorIndustry.Mechanical],
-      } as ApplicationSettings);
-
-      initComponent();
-
-      const result = component.shouldShowTab(DiscriminatorIndustry.Electrical);
-      expect(result).toBeFalse();
-    });
   });
 
   describe('discriminatorIndustries', () => {
