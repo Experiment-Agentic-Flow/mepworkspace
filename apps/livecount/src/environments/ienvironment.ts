@@ -54,6 +54,7 @@ export interface IEnvironment {
   readonly measurementReportURI: string;
   readonly termsCommonTag: string;
   readonly lmpURI: string;
+  readonly myTrimbleURI: string;
   readonly viewsURI: string;
   readonly connectURI: string;
   readonly connectLicensesURI: string;
@@ -70,7 +71,6 @@ interface IEnvironmentFeatures {
   rectangularWorkspaceTool: boolean;
   showOnDrawing: boolean;
   drawingLegend: boolean;
-  polarModeSettings: boolean;
   symbolPoints: boolean;
   polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
@@ -149,5 +149,6 @@ export class IEnvironmentTest implements IEnvironment {
   licenseFeatures = null;
   termsCommonTag = null;
   lmpURI = null;
+  myTrimbleURI = null;
   viewsURI = null;
 }

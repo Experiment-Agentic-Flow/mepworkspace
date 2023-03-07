@@ -6,15 +6,12 @@ import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazItemViewModel } from '../models/topaz-item-view.model';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { TopazItemResponse, TopazSearchResponse } from '../models/topaz-responses.model';
-import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TopazSearchService {
-
-  constructor(private config: TopazDataAccessConfig, private httpClient: HttpClient, stateService: StateService) {
-  }
+  constructor(private config: TopazDataAccessConfig, private httpClient: HttpClient) {}
 
   getItemDetails(itemId: string): Observable<TopazItemViewModel> {
     return this.httpClient
@@ -115,15 +112,13 @@ export class TopazSearchService {
       const uoms = { E: 1, C: 100, M: 1000 };
       if (!mappedData.pricePerUnit && !!mappedData.laborUnit) {
         if (mappedData.laborUnit in uoms) {
-          mappedData.priceQuantity = uoms[mappedData.laborUnit]
+          mappedData.priceQuantity = uoms[mappedData.laborUnit];
           mappedData.pricePerUnit = uoms[mappedData.laborUnit].toString();
         }
-      }
-      else if(!mappedData.laborUnit && !!mappedData.pricePerUnit)
-      {
+      } else if (!mappedData.laborUnit && !!mappedData.pricePerUnit) {
         mappedData.laborQuantity = uoms[mappedData.pricePerUnit];
       }
-      
+
       if (mappedData.pricePerUnit in uoms) {
         mappedData.pricePerUnit = uoms[mappedData.pricePerUnit].toString();
       }

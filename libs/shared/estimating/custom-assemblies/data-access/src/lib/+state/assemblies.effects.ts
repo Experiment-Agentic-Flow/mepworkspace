@@ -391,4 +391,26 @@ export class AssembliesEffects {
       )
     )
   );
+
+
+  deleteAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.deleteAssembly),
+      switchMap((action) => {
+        const deleteAssemblyId = action.assemblyId;
+        return this.assembliesService.deleteAssembly(deleteAssemblyId).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesGrid.successDelete')
+            );
+            return AssembliesActions.deleteAssemblySuccess({ assemblyId: deleteAssemblyId });
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDelete'));
+            return of(AssembliesActions.deleteAssemblyFailure());
+          })
+        );
+      })
+    )
+  );
 }
