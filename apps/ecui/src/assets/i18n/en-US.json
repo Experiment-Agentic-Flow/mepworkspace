@@ -327,7 +327,8 @@
       "material": "Material",
       "subcontractor": "Subcontractor",
       "other": "Other"
-    }
+    },
+    "validationError": "Unable to create Cost Type due to validation error."
   },
   "units": {
     "title": "Units System-Level Table",
