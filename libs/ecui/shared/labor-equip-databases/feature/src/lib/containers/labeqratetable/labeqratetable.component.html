@@ -98,6 +98,7 @@
             [customUnitEditor]="customUnitEditor"
             [customAutoCompleteEditor]="customAutoCompleteEditor"
             [viewState]="viewState"
+            [moreMenuVisible]="false"
             (gridSelectionChanged)="spreadSheetSelectionChanged()"
             (commandExecuted)="spreadSheetSelectionChanged()"
             [isChoosable]="isChoosable"
@@ -131,9 +132,9 @@
                 <ng-container>
                   <div *ngIf="activeSidePanelIsInfo"> 
                     <twineworkspace-labeq-rate-table-info
-                      [id] = "rate-Table"
+                      [id]="'rate-table'"
                       [labEqRateTable]="labEqRateTable"
-                      [allLabEqRateTableDtos]="allLabEqRateTableDtos"
+                      [allLabEqRateTableData]="allLabEqRateTableDtos"
                       (updateEmitter)="updateRateTableModel()"
                     ></twineworkspace-labeq-rate-table-info>              
                   </div>

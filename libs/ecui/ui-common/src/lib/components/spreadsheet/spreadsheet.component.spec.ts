@@ -294,9 +294,11 @@ describe(SpreadsheetComponent.name, () => {
 
   it('should click menu item', () => {
     const sender = component.ctxMenu;
+    component.moreMenuVisible = false;
     component.initializeGrid();
     component.menuInit(sender);
     expect(component.menu.items).toBeTruthy();
+    expect(component.menu.menuItems).toEqual([]);
 
     component.menu.onContextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
 
