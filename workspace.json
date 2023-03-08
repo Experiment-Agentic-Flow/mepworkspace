@@ -250,6 +250,7 @@
     "spdui-projects-model": "libs/spdui/projects/model",
     "sxui": "apps/sxui",
     "sxui-e2e": "apps/sxui-e2e",
+    "sxui-job-analysis-data-access": "libs/sxui/job-analysis/data-access",
     "sxui-job-analysis-feature": "libs/sxui/job-analysis/feature",
     "sxui-job-analysis-model": "libs/sxui/job-analysis/model",
     "sxui-manage-contractors-data-access": "libs/sxui/manage-contractors/data-access",
