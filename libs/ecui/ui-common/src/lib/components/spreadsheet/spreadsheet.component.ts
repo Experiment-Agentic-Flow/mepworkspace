@@ -88,6 +88,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() isChoosable: IsChoosable;
   @Input() customUnitEditor: UnitCustomEditor;
   @Input() customAutoCompleteEditor: AutoCompleteCustomEditor;
+  @Input() moreMenuVisible = true;
 
   // the spreadsaheet should be notifiing its parent, and not handle much on it's own
   @Output() cellClicked = new EventEmitter<{ event: MouseEvent, rowIndex: number, columnIndex: number}>();
@@ -560,6 +561,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
         sender.hide();
       }
     });
+    // MEPTW-4562 - Menu items not needed in RT
+    if (!this.moreMenuVisible) {
+        this.menu.menuItems.clear();
+    }
   }
 
   menuItemClicked(sender: Menu) {
