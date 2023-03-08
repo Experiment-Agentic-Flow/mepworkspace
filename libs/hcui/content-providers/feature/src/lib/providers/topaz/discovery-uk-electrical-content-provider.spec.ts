@@ -50,7 +50,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
   it('should declare the provider key', () => {
     const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
 
-    expect(subject.providerKey).toEqual(Catalog.Luckins);
+    expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
   });
 
   it('should provide UK Electrical search configuration', () => {
