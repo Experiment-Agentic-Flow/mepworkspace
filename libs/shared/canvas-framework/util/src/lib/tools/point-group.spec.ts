@@ -540,19 +540,21 @@ describe('PointGroupTool', () => {
           revisionId: 'revisionId',
           drawingName: 'drawingName',
           linkPointId: 'linkPointId',
-          layerId: 'layerId',
-          styleId: 'styleId',
-          baseFill: 'baseFill',
-          baseStroke: 'baseStroke',
-          baseVertexStroke: 'baseVertexStroke',
-          strokeWidth: 3,
-          opacity: 1,
+          additionOptions: {
+            layerId: 'layerId',
+            styleId: 'styleId',
+            baseFill: 'baseFill',
+            baseStroke: 'baseStroke',
+            baseVertexStroke: 'baseVertexStroke',
+            strokeWidth: 3,
+            opacity: 1,
+            description: 'description',
+            takeoffId: 'takeoffId',
+          },
           multiPageId: 'multipagerunId',
           groupId: 'mockGroupId',
           groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
           drawingCounts: mockDrawingCounts,
-          description: 'description',
-          takeoffId: 'takeoffId',
         };
 
         ActiveTool.tool.continuedRun = true;
@@ -567,22 +569,21 @@ describe('PointGroupTool', () => {
         expect(circleOptions).toEqual({
           groupId: 'newTestGuid',
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
-          layer: mockRunInfo.layerId,
-          layerId: mockRunInfo.layerId,
-          styleId: mockRunInfo.styleId,
-          baseFill: mockRunInfo.baseFill,
-          baseStroke: mockRunInfo.baseStroke,
-          baseVertexStroke: mockRunInfo.baseVertexStroke,
-          strokeWidth: mockRunInfo.strokeWidth,
+          layerId: mockRunInfo.additionOptions.layerId,
+          styleId: mockRunInfo.additionOptions.styleId,
+          baseFill: mockRunInfo.additionOptions.baseFill,
+          baseStroke: mockRunInfo.additionOptions.baseStroke,
+          baseVertexStroke: mockRunInfo.additionOptions.baseVertexStroke,
+          strokeWidth: mockRunInfo.additionOptions.strokeWidth,
           ordinal: 1,
           counted: true,
           detailScaleMultiplier: null,
           workspaceId: '',
           elevation: 0,
-          opacity: mockRunInfo.opacity,
+          opacity: mockRunInfo.additionOptions.opacity,
           multiPageId: mockRunInfo.multiPageId,
-          description: mockRunInfo.description,
-          takeoffId: mockRunInfo.takeoffId,
+          description: mockRunInfo.additionOptions.description,
+          takeoffId: mockRunInfo.additionOptions.takeoffId,
           width: 25,
           height: 25,
         });
@@ -678,7 +679,36 @@ describe('PointGroupTool', () => {
         });
 
         pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+
         pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+
+        Object.assign(ActiveRun.run[ActiveRun.run.length - 1], {
+          baseFill: 'lastPoint.baseFill',
+          baseStroke: 'lastPoint.baseStroke',
+          baseVertexStroke: 'lastPoint.baseVertexStroke',
+          circleStyle: 'lastPoint.circleStyle',
+          customDescription: 'lastPoint.customDescription',
+          description: 'lastPoint.description',
+          fill: 'lastPoint.fill',
+          id: 'last-circle-id',
+          jobId: 'lastPoint.jobId',
+          jobName: 'lastPoint.jobName',
+          layerId: 'lastPoint.layerId',
+          left: 112,
+          multiPageId: 'lastPoint.multiPageId',
+          opacity: 0.4,
+          ordinal: 1,
+          pointText: 'lastPoint.pointText',
+          radius: 2,
+          stroke: 'lastPoint.stroke',
+          strokeWidth: 3,
+          styleId: 'lastPoint.styleId',
+          symbolPointId: 'lastPoint.symbolPointId',
+          takeoffId: 'lastPoint.takeoffId',
+          takeoffItem: null,
+          top: 113,
+          vertexStroke: 'lastPoint.stroke',
+        });
 
         pointGroupTool.endRun({ continueRun: true });
 
@@ -692,7 +722,7 @@ describe('PointGroupTool', () => {
             drawingName: undefined,
             groupId: 'newTestGuid',
             length: 0,
-            linkPointId: 'circle-id-1',
+            linkPointId: 'last-circle-id',
             revisionId: undefined,
             segment: 0,
           },
@@ -700,28 +730,44 @@ describe('PointGroupTool', () => {
 
         const expectedRunInfo: MultiPageRunInfo = {
           isNew: true,
-          baseFill: 'defaultBaseFill',
-          baseStroke: 'defaultBaseStroke',
-          baseVertexStroke: 'defaultBaseVertexStroke',
+          additionOptions: {
+            baseFill: 'lastPoint.baseFill',
+            baseStroke: 'lastPoint.baseStroke',
+            baseVertexStroke: 'lastPoint.baseVertexStroke',
+            circleStyle: 'lastPoint.circleStyle',
+            customDescription: 'lastPoint.customDescription',
+            description: 'lastPoint.description',
+            fill: 'lastPoint.fill',
+            jobId: 'lastPoint.jobId',
+            jobName: 'lastPoint.jobName',
+            layerId: 'lastPoint.layerId',
+            opacity: 0.4,
+            ordinal: 1,
+            pointText: 'lastPoint.pointText',
+            radius: 2,
+            stroke: 'lastPoint.stroke',
+            strokeWidth: 3,
+            styleId: 'lastPoint.styleId',
+            symbolPointId: 'lastPoint.symbolPointId',
+            takeoffId: 'lastPoint.takeoffId',
+            vertexStroke: 'lastPoint.stroke',
+          },
           drawingCounts: allCounts,
           drawingName: undefined,
           groupId: 'newTestGuid',
           groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
-          layerId: 'defaultLayerId',
-          linkPointId: 'circle-id-1',
+          linkPointId: 'last-circle-id',
           revisionId: undefined,
-          styleId: 'defaultStyleId',
-          takeoffId: null,
-          opacity: 1,
-          multiPageId: 'newTestGuid',
-          description: 'defaultDescription',
-          strokeWidth: 1,
+          multiPageId: 'lastPoint.multiPageId',
         };
         expect(callbackHandlerInvokeArgs[2]).toEqual({
           name: CANVAS_CALLBACK_NAME.continueRunCallBack,
           type: 'notify',
           data: {
-            runInfo: expectedRunInfo,
+            runInfo: {
+              ...expectedRunInfo,
+              additionOptions: jasmine.objectContaining(expectedRunInfo.additionOptions),
+            },
           },
         });
 
@@ -740,15 +786,15 @@ describe('PointGroupTool', () => {
           allCounts: allCounts,
         });
 
-        expect(lastCircle.baseFill).toEqual('defaultBaseFill');
-        expect(lastCircle.baseStroke).toEqual('defaultBaseStroke');
-        expect(lastCircle.baseVertexStroke).toEqual('defaultBaseVertexStroke');
-        expect(lastCircle.opacity).toEqual(1);
-        expect(lastCircle.strokeWidth).toEqual(1);
+        expect(lastCircle.baseFill).toEqual('lastPoint.baseFill');
+        expect(lastCircle.baseStroke).toEqual('lastPoint.baseStroke');
+        expect(lastCircle.baseVertexStroke).toEqual('lastPoint.baseVertexStroke');
+        expect(lastCircle.opacity).toEqual(0.4);
+        expect(lastCircle.strokeWidth).toEqual(3);
         expect(lastCircle.counted).toBeTrue();
-        expect(lastCircle.description).toEqual('defaultDescription');
-        expect(lastCircle.layerId).toEqual('defaultLayerId');
-        expect(lastCircle.styleId).toEqual('defaultStyleId');
+        expect(lastCircle.description).toEqual('lastPoint.description');
+        expect(lastCircle.layerId).toEqual('lastPoint.layerId');
+        expect(lastCircle.styleId).toEqual('lastPoint.styleId');
         expect(lastCircle.groupType).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
 
         const options = saveObjectsArgs[1];
@@ -781,19 +827,21 @@ describe('PointGroupTool', () => {
           revisionId: 'revisionId',
           drawingName: 'drawingName',
           linkPointId: 'linkPointId',
-          layerId: 'layerId',
-          styleId: 'styleId',
-          baseFill: 'baseFill',
-          baseStroke: 'baseStroke',
-          baseVertexStroke: 'baseVertexStroke',
-          strokeWidth: 1,
-          opacity: 1,
+          additionOptions: {
+            layerId: 'layerId',
+            styleId: 'styleId',
+            baseFill: 'baseFill',
+            baseStroke: 'baseStroke',
+            baseVertexStroke: 'baseVertexStroke',
+            strokeWidth: 1,
+            opacity: 1,
+            description: 'description',
+            takeoffId: '',
+          },
           drawingCounts: previousDrawingCounts,
-          description: 'description',
           groupId: 'test-group-id',
           groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
           multiPageId: 'test-multi-page-id',
-          takeoffId: '',
         };
 
         ActiveTool.tool.runInfo = mockRunInfo;
@@ -830,16 +878,16 @@ describe('PointGroupTool', () => {
         expect(runInfo.drawingCounts[2].count).toEqual(expectedQuantities.countedCount);
         expect(runInfo.drawingCounts[2].segment).toEqual(expectedQuantities.countedSegments);
 
-        expect(runInfo.baseFill).toEqual('baseFill');
-        expect(runInfo.baseStroke).toEqual('baseStroke');
-        expect(runInfo.baseVertexStroke).toEqual('baseVertexStroke');
-        expect(runInfo.strokeWidth).toEqual(1);
-        expect(runInfo.opacity).toEqual(1);
-        expect(runInfo.layerId).toEqual('layerId');
-        expect(runInfo.styleId).toEqual('styleId');
+        expect(runInfo.additionOptions.baseFill).toEqual('baseFill');
+        expect(runInfo.additionOptions.baseStroke).toEqual('baseStroke');
+        expect(runInfo.additionOptions.baseVertexStroke).toEqual('baseVertexStroke');
+        expect(runInfo.additionOptions.strokeWidth).toEqual(1);
+        expect(runInfo.additionOptions.opacity).toEqual(1);
+        expect(runInfo.additionOptions.layerId).toEqual('layerId');
+        expect(runInfo.additionOptions.styleId).toEqual('styleId');
         expect(runInfo.linkPointId).toEqual('circle-id-1');
         expect(runInfo.isNew).toEqual(false);
-        expect(runInfo.description).toEqual('description');
+        expect(runInfo.additionOptions.description).toEqual('description');
         expect(runInfo.multiPageId).toEqual('test-multi-page-id');
         expect(runInfo.groupType).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
         expect(runInfo.drawingCounts).toEqual(previousDrawingCounts);
