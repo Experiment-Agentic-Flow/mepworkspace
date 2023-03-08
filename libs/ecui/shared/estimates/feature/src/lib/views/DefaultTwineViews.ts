@@ -974,7 +974,9 @@ export class DefaultTwineViews {
         else
           fieldName = this.makeWbsFieldName(wbsType.code, FieldPath.nameof<WbsItem>("code"));
 
-        let groupSort = this.syncFieldInfo(fieldName, wbsType);
+        const fieldInfo = this.findField(fieldName);
+        const groupSort = this.createWbsSortWithHeadingTotals(fieldInfo);
+        //let groupSort = this.syncFieldInfo(fieldName, wbsType);
         groupSorts.push(groupSort);
       }
     });
@@ -992,7 +994,7 @@ export class DefaultTwineViews {
     //console.log(JSON.stringify(view));
     return view;
   }
-
+/*
   public syncFieldInfo(fieldName: string, wbsType: WbsType) {
     const fieldInfo = this.findField(fieldName);
 
@@ -1010,6 +1012,7 @@ export class DefaultTwineViews {
 
     return this.createWbsSortWithHeadingTotals(fieldInfo);
   }
+  */
 
   public isTotalsByWbsView(viewInfo: ViewInfo, wbsHierarchy: WbsHierarchy, wbsTypeSingle?: WbsType): boolean {
     if (viewInfo.id === (wbsTypeSingle ? (wbsHierarchy.code + ":" + wbsTypeSingle.code) : wbsHierarchy.code))
