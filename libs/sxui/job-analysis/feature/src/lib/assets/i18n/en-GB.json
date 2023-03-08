@@ -16,11 +16,24 @@
         "noMatch": "No Match",
         "alt": "Alt",
         "noData": "No data",
-        "jobs" :"Jobs",
+        "jobs": "Jobs",
         "export": "Export",
         "import": "Import",
         "jobAnalysis": "Job Analysis",
         "apply":"Apply",
-        "showHideColumns": "Show or hide columns"
+        "showHideColumns": "Show or hide columns",
+        "request":"Request",
+        "response":"Response",
+        "qty":"Qty",
+        "upc":"UPC",
+        "manufacturer":"Manufacturer",
+        "manufacturerCatalogCode":"Manufacturer Catalog Code",
+        "description":"Description",
+        "price":"Price",
+        "uom":"UOM",
+        "matchStatus":"Match Status",
+        "responseStatus":"Response Status",
+        "actions":"Actions",
+        "item": "item"
     }
 }
