@@ -82,7 +82,7 @@ export class ContentProviderFactory {
       takeUntil(this.unsubscribe$),
       map(([isCHLicense, isRefactorTakeoffFeatureEnabled]) => {
         if (isCHLicense) {
-          return isRefactorTakeoffFeatureEnabled ? [this.luckinsIghProvider] : [];
+          return isRefactorTakeoffFeatureEnabled ? [this.luckinsIghProvider, this.itemLibraryProvider] : [];
         }
         return isRefactorTakeoffFeatureEnabled ? [this.buildingDataProvider, this.itemLibraryProvider] : [];
       })
@@ -206,6 +206,9 @@ export class ContentProviderFactory {
         contentProviders.push(this.dicoveryUKElectricalProvider);
       } else {
         contentProviders.push(this.luckinsProvider);
+      }
+      if (includeAssemblies && isCraftTableAssembliesEnabled) {
+        contentProviders.push(this.assemblyLibraryProvider);
       }
     } else if (isCHLicense) {
       contentProviders.push(this.luckinsIghProvider);
