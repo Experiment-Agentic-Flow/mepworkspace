@@ -21,39 +21,31 @@ describe('PriceRequestListGridComponent', () => {
 
   const columnMockData = [
     {
-      dataField: 'matchStatus',
-      expectedValue: 'Main Price',
+      value: 'Alt Only Price',
+      expectedClass: 'altonlyprice',
     },
     {
-      dataField: 'responseStatus',
-      expectedValue: 'Matched by It',
+      value: 'Main Price',
+      expectedClass: 'mainprice',
     },
+    {
+      value: 'No Dist Price',
+      expectedClass: 'nodistprice',
+    },
+    {
+      value: 'No Match',
+      expectedClass: 'nomatch',
+    }
   ];
 
-  const mockObj = {
-    "qty":2314,
-    "reqUpc":119,
-    "reqManufacturer":"Industry-1",
-    "reqManufacturerCatalogCode":"ABCD",
-    "alt":100,
-    "resUpc":12345,
-    "resManufacturer":"ArlingtonIndustries",
-    "resManufacturerCatalogCode":"SG38",
-    "description":"1/8 Saddle Grip",
-    "price":"$54.84",
-    "uom":"M",
-    "matchStatus":"Main Price",
-    "responseStatus":"Matched by It"
-};
-
-  describe('getValue', () => {
+  describe('getStatusColorClass', () => {
     columnMockData.forEach((testData) => {
-      it(`should get the value for dataField : ${testData.dataField}`, () => {
+      it(`should get the class for value : ${testData.value}`, () => {
         const fixture = TestBed.createComponent(ResponseStatusCellTemplateComponent);
         const component = fixture.componentInstance;
-        spyOn(component, 'getValue').and.callThrough();
-        const result = component.getValue(mockObj, testData.dataField);
-        expect(result).toEqual(testData.expectedValue);
+        spyOn(component, 'getStatusColorClass').and.callThrough();
+        const result = component.getStatusColorClass(testData.value);
+        expect(result).toEqual(testData.expectedClass);
       });
     });
   });

@@ -49,9 +49,12 @@ describe('PriceRequestListGridComponent', () => {
   describe('Cell click', () => {
     const altColumn: any = {
       column: { caption: 'Alt' },
+      data: { alt: 'Branch' },
     };
+
     const branchColumn: any = {
       column: { caption: 'Branch' },
+      data: { branch: 'Branch' },
     };
 
     it(`should redirect to price request detail page: `, () => {
@@ -61,7 +64,21 @@ describe('PriceRequestListGridComponent', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
       component.onCellClick(branchColumn);
-      expect(router.navigate).toHaveBeenCalledWith(['jobanalysis/price-request-detail']);
+      const breadCrumbs = [
+        {
+          name: 'job Analysis',
+          path: '/jobAnalysis',
+        },
+        {
+          name: branchColumn.data.branch,
+          path: '',
+        },
+      ]
+      expect(router.navigate).toHaveBeenCalledWith(['/jobAnalysis/priceRequestDetail'], {
+        state: {
+          breadCrumbs: breadCrumbs,
+        },
+      });
     });
 
     it(`should not redirect to price request detail page: `, () => {

@@ -32,9 +32,24 @@ export class PriceRequestListGridComponent implements OnInit {
   };
 
   onCellClick = (e: CellClickEvent) => {
-    if(e.column.caption === 'Alt') {
+    if (e.column.caption === 'Alt') {
       return;
     }
-    this.router.navigate(['jobanalysis/price-request-detail'])
+    const breadCrumbs = [
+      {
+        name: 'job Analysis',
+        path: '/jobAnalysis',
+      },
+      {
+        name: e.data.branch,
+        path: '',
+      },
+    ]
+    localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+    this.router.navigate(['/jobAnalysis/priceRequestDetail'], {
+      state: {
+        breadCrumbs: breadCrumbs,
+      },
+    });
   };
 }

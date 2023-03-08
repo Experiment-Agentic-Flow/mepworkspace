@@ -9,23 +9,18 @@ import { PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <mep-chip
-        [text]="getValue(cell.data, cell.column.dataField)"
-        color="#000"
-        backgroundColor="#16DB93"
+      <mep-chip *ngIf="cell.column.dataField == 'matchStatus'"
+        [text]="cell.data.matchStatus"
+        [ngClass]="getStatusColorClass(cell.data.matchStatus)"
         [showClearButton]="false"
       ></mep-chip>
+      <p *ngIf="cell.column.dataField == 'responseStatus'">{{cell.data.responseStatus}}</p>
     </div>
   `,
 })
 export class ResponseStatusCellTemplateComponent {
   constructor() {}
-  getValue(cellData: PriceRequestDetails, dataField: string) {
-    switch (dataField) {
-      case 'matchStatus':
-        return cellData.matchStatus;
-      case 'responseStatus':
-        return cellData.responseStatus;
-    }
+  getStatusColorClass(value: string) {
+    return value.replace(/\s/g, "").toLocaleLowerCase();
   }
 }
