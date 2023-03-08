@@ -41,7 +41,7 @@ export class PriceRequestListGridComponent implements OnInit {
         path: '/jobAnalysis',
       },
       {
-        name: e.data.branch,
+        name: e.data.id,
         path: '',
       },
     ]
