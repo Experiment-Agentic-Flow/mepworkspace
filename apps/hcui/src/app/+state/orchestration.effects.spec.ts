@@ -1,6 +1,8 @@
-import { inject, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { TestBed, inject } from '@angular/core/testing';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import {
   BuildingDataSearchService,
@@ -8,7 +10,6 @@ import {
 } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
-import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
@@ -19,22 +20,20 @@ import {
   EstimateLineItemSummaryService,
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
-import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -47,6 +46,7 @@ import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
+import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -769,7 +769,7 @@ describe('Orchestration effects', () => {
         cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          c: ItemManagerActions.clearSelectedFavorite(),
+          c: ItemManagerActions.clearSelectedFavorite()
         })
       );
     });
@@ -785,7 +785,7 @@ describe('Orchestration effects', () => {
         cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          c: ItemManagerActions.clearSelectedFavorite(),
+          c: ItemManagerActions.clearSelectedFavorite()
         })
       );
     });
@@ -878,6 +878,77 @@ describe('Orchestration effects', () => {
 
       expect(effect.generateAutoFittingsWithLineItems$).toBeObservable(
         cold('b', { b: AutomaticFittingsActions.getConnectorPoints({ estimateLineItem: estimateLineItem }) })
+      );
+    });
+  });
+
+  describe('createLineItemsWithAutomaticFittings$', () => {
+    it('should dispatch createLineItems action with the estimate line item and the auto fittings items', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(false));
+
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const currentAnnotationGroup = <AnnotationGroup>{
+        id: '1',
+        annotations: [<Annotation>{ id: '244', type: 'circle' }],
+      };
+      annotationsFacade.currentAnnotation$ = of(currentAnnotationGroup);
+
+      const estimateLineItem: EstimateLineItem = <any>{ id: '1234' };
+      const automaticFittings: EstimateLineItem[] = [
+        <any>{ itemDescription: 'Bend 1' },
+        <any>{ itemDescription: 'Bend 2' },
+      ];
+      actions$ = hot('a', {
+        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
+          estimateLineItem: estimateLineItem,
+          automaticFittings: automaticFittings,
+        }),
+      });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
+        cold('b', {
+          b: EstimateTakeoffActions.createLineItems({ lineItems: [estimateLineItem, ...automaticFittings] }),
+        })
+      );
+    });
+
+    it('should dispatch saveTakeoff action with the automatic fittings lineItems and the annotationGroup', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(true));
+
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const currentAnnotationGroup = <AnnotationGroup>{
+        id: '1',
+        annotations: [<Annotation>{ id: '111', type: 'circle' }],
+      };
+      annotationsFacade.currentAnnotation$ = of(currentAnnotationGroup);
+
+      const estimateLineItem: EstimateLineItem = <any>{ id: '1234' };
+      const automaticFittings: EstimateLineItem[] = [
+        <any>{ itemDescription: 'Bend 1' },
+        <any>{ itemDescription: 'Bend 2' },
+      ];
+      actions$ = hot('a', {
+        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
+          estimateLineItem: estimateLineItem,
+          automaticFittings: automaticFittings,
+        }),
+      });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
+        cold('b', {
+          b: TakeoffOrchestratorActions.saveTakeoff({
+            lineItems: [estimateLineItem, ...automaticFittings],
+            annotationGroup: currentAnnotationGroup,
+          }),
+        })
       );
     });
   });
