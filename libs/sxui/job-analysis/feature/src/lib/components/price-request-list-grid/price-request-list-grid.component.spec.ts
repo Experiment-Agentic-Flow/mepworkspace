@@ -52,9 +52,9 @@ describe('PriceRequestListGridComponent', () => {
       data: { alt: 'Branch' },
     };
 
-    const branchColumn: any = {
-      column: { caption: 'Branch' },
-      data: { branch: 'Branch' },
+    const idColumn: any = {
+      column: { caption: 'id' },
+      data: { id: 423333 },
     };
 
     it(`should redirect to price request detail page: `, () => {
@@ -63,14 +63,14 @@ describe('PriceRequestListGridComponent', () => {
       fixture.detectChanges();
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
-      component.onCellClick(branchColumn);
+      component.onCellClick(idColumn);
       const breadCrumbs = [
         {
           name: 'job Analysis',
           path: '/jobAnalysis',
         },
         {
-          name: branchColumn.data.branch,
+          name: idColumn.data.id,
           path: '',
         },
       ]
