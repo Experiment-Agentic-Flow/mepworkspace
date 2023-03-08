@@ -327,7 +327,8 @@
       "material": "Material",
       "subcontractor": "Subcontractor",
       "other": "Other"
-    }
+    },
+    "validationError": "Unable to create Cost Type due to validation error."
   },
   "units": {
     "title": "Units System-Level Table",
@@ -2033,9 +2034,9 @@
     "addBaseRateColumnButton": "Add Base Rate",
     "addUserRateColumnButton": "Add Custom Rate",
     "enterNamePlaceholder": "Enter a Rate Table name",
-    "rateTableNameLabel": "Rate Table Name",
+    "rateTableNameLabel": "Name",
     "multiplierLabel": "Multiplier",
-    "multiplierMessage": "This Will Multiply ALL Values In The Rate Table.",
+    "multiplierMessage": "This will multiply ALL values in the Rate Table.",
     "notes": "Notes",
     "currency": "Currency",
     "baseRateNameLabel": "Base Rate Name",
