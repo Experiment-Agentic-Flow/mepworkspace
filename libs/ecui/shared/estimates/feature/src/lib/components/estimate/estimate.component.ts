@@ -67,6 +67,7 @@ import {
   FieldUtils,
   TwineException,
   CanvasLink,
+  FieldInfoBase,
 } from '@hcworkspace/ecui/utils-common';
 import {
   BsSimpleModalComponent,
@@ -556,8 +557,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     if (wbsTypeNotifier) {
       this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe((data) => {
-        this.wbsHierarchiesChanged();
-
+/*
         this.views.forEach((viewInfo) => {
         //  if (viewInfo.id === data.wbsTypeId) {
             let chipSortInfos: ViewSortInfo[] = [];
@@ -637,9 +637,60 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             }
          // }
         });
+      */
 
-        // restore views for ItemTotalsByWbs
-        //this.loadItemTotalsByWbsViews();
+        if (data.changeType == ChangeType.Update && data.fieldName == WbsType.nameof("name")) {
+          const oldWbsName = data.oldValue;
+          const newWbsName = data.newValue;
+          if (oldWbsName != newWbsName) {
+            let wbsHierarchy = this.estimate.wbsHierarchies.getById(data.wbsTypeId);
+            if ( ! wbsHierarchy) {
+              let wbsType = this.estimate.wbsTypes.getById(data.wbsTypeId);
+              wbsHierarchy = wbsType.wbsHierarchy;
+            }
+
+            this.wbsHierarchiesChanged();
+
+            this.views.forEach((viewInfo) => {
+              let changedSorts = false;
+              let changedConditions = false;
+              let changedColumns = false;
+              viewInfo.sorts.forEach(sort => {
+                if (this.updateWbsFieldDisplayName(sort, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
+                  changedSorts = true;
+              });
+
+              viewInfo.conditions.forEach(condition => {
+                if (this.updateWbsFieldDisplayName(condition, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
+                  changedConditions = true;
+              });
+              viewInfo.columns.forEach(column => {
+                if (this.updateWbsFieldDisplayName(column, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
+                  changedColumns = true;
+              });
+
+              if (changedSorts || changedColumns || changedConditions) {
+                this.viewInfoLoader.updateViewInfo(viewInfo);
+
+                if (viewInfo.id === this.selectedEstimateViewId) {
+                  if (changedColumns)
+                    this.viewState.updateColumns(viewInfo.columns);
+                  if (changedSorts)
+                    this.chipHelper.resetSorts();
+                  if (changedConditions)
+                    this.chipHelper.resetConditions();
+                }
+              }
+            });
+
+            this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
+
+            this.setEstimateItemFieldInfoDisplayCategories();
+
+            // restore views for ItemTotalsByWbs
+            //this.loadItemTotalsByWbsViews();
+          }
+        }
       });
     }
     
@@ -777,6 +828,46 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.statusbarEntries = this.estimateStatusBar.statusbarEntries;
     this.languageChanged();
   }
+
+  updateWbsFieldDisplayName(fieldInfo: FieldInfoBase, wbsTypeId: string, wbsHierarchy: WbsHierarchy, oldWbsName: string, newWbsName: string): boolean {
+    let changed = false;
+    let parts = EstimateItem.getAndSplitWbsItemFieldName(fieldInfo.fieldName);
+    if (parts) {
+      const wbsTypeCode = parts[1];
+      const wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.code === wbsTypeCode);
+      if (wbsType) {
+        const wbsTypeChanged = (wbsType.id === wbsTypeId);
+        const wbsHierarchyChanged = (wbsType.wbsHierarchy.id === wbsTypeId);
+        if (wbsTypeChanged || wbsHierarchyChanged) {
+          // Dinesh, after making the video I changed these to be more understandable - result is the same
+          //const oldWbsHierarchyName = wbsTypeChanged ? wbsHierarchy.name : oldWbsName;
+          //const newWbsHierarchyName = wbsTypeChanged ? wbsHierarchy.name : newWbsName;
+          //const oldWbsTypeName = wbsHierarchyChanged ? wbsType.name : oldWbsName;
+          //const newWbsTypeName = wbsHierarchyChanged ? wbsType.name : newWbsName;
+          const oldWbsHierarchyName = wbsHierarchyChanged ? oldWbsName : wbsHierarchy.name;
+          const newWbsHierarchyName = wbsHierarchyChanged ? newWbsName : wbsHierarchy.name;
+          const oldWbsTypeName = wbsTypeChanged ? oldWbsName: wbsType.name;
+          const newWbsTypeName = wbsTypeChanged ? newWbsName : wbsType.name;
+
+          const transLocoKey = "fieldDisplayNames.estimateItem.wbsItem_" + parts[2];
+          const fieldDisplayName = this.translation.translate(transLocoKey);
+          const oldFieldDisplayName = WbsType.defaultFieldDisplayName(oldWbsHierarchyName, fieldDisplayName.replace("[[wbsTypeName]]", oldWbsTypeName));
+          const newFieldDisplayName = WbsType.defaultFieldDisplayName(newWbsHierarchyName, fieldDisplayName.replace("[[wbsTypeName]]", newWbsTypeName));
+          if (fieldInfo.fieldDisplayName === oldFieldDisplayName) {
+            fieldInfo.fieldDisplayName = newFieldDisplayName;
+            changed = true;
+          }
+          if (fieldInfo instanceof ViewColumnInfo && fieldInfo.label === oldFieldDisplayName) {
+            fieldInfo.label = newFieldDisplayName;
+            changed = true;
+          }
+        }
+      }
+
+      return changed;
+    }
+  }
+
 
   get displayingSpreadsheetAndToolbarAndSidePanel() {
     return !this.deleted && !this.showManageTotalsPage && !this.editingWbsInEstimateWbsTypeId;
