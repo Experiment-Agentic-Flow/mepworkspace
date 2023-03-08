@@ -194,8 +194,8 @@
             "description":"1/8 Saddle Grip",
             "price":"$54.84",
             "uom":"M",
-            "matchStatus":"Main Price-1",
-            "responseStatus":"Matched by It-15"
+            "matchStatus":"Main Price",
+            "responseStatus":"Alternate Match"
         },
         {   
             "qty":2315,
@@ -209,8 +209,8 @@
             "description":"3/8 Saddle Grip",
             "price":"$54.84",
             "uom":"N",
-            "matchStatus":"Main Price-9",
-            "responseStatus":"Matched by It-10"
+            "matchStatus":"Main Price",
+            "responseStatus":"Matched by Manufacturer Data"
         },
         {
             "qty":2316,
@@ -224,8 +224,8 @@
             "description":"3/8 Saddle Grip",
             "price":"$44.84",
             "uom":"D",
-            "matchStatus":"Main Price-3",
-            "responseStatus":"Matched by It-23"
+            "matchStatus":"Main Price",
+            "responseStatus":"Ambiguous Match Manufacturer"
         },
         {
             "qty":2317,
@@ -239,8 +239,8 @@
             "description":"2/8 Grip",
             "price":"$40.84",
             "uom":"A",
-            "matchStatus":"Main Price-4",
-            "responseStatus":"Matched by It-21"
+            "matchStatus":"Alt Only Price",
+            "responseStatus":"Ambiguous Match UPC"
         },
         {
             "qty":2314,
@@ -254,8 +254,8 @@
             "description":"3/8 Saddle Grip",
             "price":"$54.84",
             "uom":"C",
-            "matchStatus":"Main Price-1",
-            "responseStatus":"Matched by It-12"
+            "matchStatus":"No Match",
+            "responseStatus":"No Match: Manufacturer Not Found"
         },
         {
             "qty":2314,
@@ -269,8 +269,8 @@
             "description":"1/8 Saddle Grip",
             "price":"$54.84",
             "uom":"M",
-            "matchStatus":"Main Price-7",
-            "responseStatus":"Matched by It-23"
+            "matchStatus":"No Dist Price",
+            "responseStatus":"Error"
         },
         {
             "qty":2315,
@@ -284,8 +284,8 @@
             "description":"3/8 Saddle Grip",
             "price":"$54.84",
             "uom":"N",
-            "matchStatus":"Main Price-0",
-            "responseStatus":"Matched by It-20"
+            "matchStatus":"No Match",
+            "responseStatus":"No Match: UPC Not Provided"
         },
         {
             "qty":2324,
@@ -299,8 +299,8 @@
             "description":"3/8 Saddle Grip",
             "price":"$44.84",
             "uom":"D",
-            "matchStatus":"Main Price-2",
-            "responseStatus":"Matched by It-01"
+            "matchStatus":"Alt Only Price",
+            "responseStatus":"Matched by Vendor Code"
         },
         {
             "qty":2324,
@@ -314,8 +314,8 @@
             "description":"2/8 Grip",
             "price":"$40.84",
             "uom":"A",
-            "matchStatus":"Main Price-2",
-            "responseStatus":"Matched by It-2"
+            "matchStatus":"Alt Only Price",
+            "responseStatus":"Matched by Item ID"
         },
         {
             "qty":2332,
@@ -329,8 +329,8 @@
             "description":"3/8 Saddle Grip",
             "price":"$54.84",
             "uom":"C",
-            "matchStatus":"Main Price-5",
-            "responseStatus":"Matched by It-12"
+            "matchStatus":"No Match",
+            "responseStatus":"No Match: UPC Not Found"
         },
         {
             "qty":2315,
@@ -344,8 +344,8 @@
             "description":"3/8 Saddle Grip",
             "price":"$54.84",
             "uom":"N",
-            "matchStatus":"Main Price-6",
-            "responseStatus":"Matched by It-10"
+            "matchStatus":"Alt Only Price",
+            "responseStatus":"Matched by Manufacturer Data"
         },
         {
             "qty":2316,
@@ -359,8 +359,8 @@
             "description":"3/8 Saddle Grip",
             "price":"$44.84",
             "uom":"D",
-            "matchStatus":"Main Price-7",
-            "responseStatus":"Matched by It-1"
+            "matchStatus":"Main Price",
+            "responseStatus":"Matched by UPC"
         }
     ]
 

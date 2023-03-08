@@ -47,6 +47,24 @@
       border-right: 1px solid $col_gray_11;
     }
   }
+
+  .mainprice .colored-chip {
+    color: #006638 !important;
+    background-color: #e0eccf !important;
+    border-color: #e0eccf !important;
+  }
+  
+  .altonlyprice .colored-chip {
+    color: #e49325 !important;
+    background-color: #fff5e4 !important;
+    border-color: #fff5e4 !important;
+  }
+  
+  .nomatch .colored-chip, .nodistprice .colored-chip {
+    color: #ab1f26 !important;
+    background-color: #fbd4d7 !important;
+    border-color: #fbd4d7 !important;
+  }
 }
 
 :host ::ng-deep .price-request-details-outer-wrapper {

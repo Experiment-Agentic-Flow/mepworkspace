@@ -15,16 +15,7 @@ export class PriceRequestDetailsListGridComponent {
 
   priceRequestDetailsDataSource: DataSource;
   priceRequestDetails: PriceRequestDetails[]=mockData.priceRequestDetailMockData;
-  breadcrumbList:Breadcrumb[] =  [
-    {
-      name: 'job Analysis',
-      path: '/jobanalysis',
-    },
-    {
-      name: 'test1',
-      path: '',
-    },
-  ];
+  breadcrumbList:Breadcrumb[] =  [];
   constructor(private router: Router){
     this.priceRequestDetailsDataSource=new DataSource({
       store:new ArrayStore({
@@ -33,6 +24,10 @@ export class PriceRequestDetailsListGridComponent {
       }),
       requireTotalCount: true,
     })
+    this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
+    if(!this.breadcrumbList) {
+      this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
+    }
   }
 
   getTranslation(count:number){
