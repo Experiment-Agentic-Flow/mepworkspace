@@ -813,7 +813,7 @@ describe('CompareDrawingsBaseComponent', () => {
       expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
     });
 
-    it('should create an overlay that represents the matrix created in copy annotations and use teh png path if no image path exists', () => {
+    it('should create an overlay that represents the matrix created in copy annotations and use the png path if no image path exists', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDrawingsLoaded$ = of(false);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
