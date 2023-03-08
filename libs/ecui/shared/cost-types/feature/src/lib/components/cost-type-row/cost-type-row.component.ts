@@ -14,7 +14,8 @@ import {
   BaseModalData,
   SnackbarEntryActionType,
   BsComboBoxComponent,
-  MoreKeys
+  MoreKeys,
+  SnackbarEntryMessageType
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
@@ -188,7 +189,15 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
               this.costTypesFacade.createCostType(costTypeDto);
             }
-          });
+          },
+          error => {
+            if (error) {
+              this.newRowDelete.emit(this.costType);
+              this._snackbarService.show('cost-types', SnackbarEntryMessageType.Error, this.translation.translate('costTypes.validationError'), SnackbarEntryActionType.None);
+              return;
+            }
+          }
+        );
     
       }
     } else {
