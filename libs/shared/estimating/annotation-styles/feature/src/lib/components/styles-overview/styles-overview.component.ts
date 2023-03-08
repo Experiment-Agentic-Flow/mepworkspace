@@ -39,7 +39,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   isDuplicateStyle = false;
   activeTab: StyleLevel;
   tabs: any[];
-  dataSource: Style[];
+  companyLevelDataSource: Style[];
 
   constructor(
     private stylesFacade: StylesFacade,
@@ -62,8 +62,8 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
     this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe((allStyles) => {
-      this.gridOptions.dataSource = this.activeTab === StyleLevel.Company ? allStyles : [];
-      this.dataSource = allStyles;
+      this.companyLevelDataSource = allStyles;
+      this.setupDataSource(this.activeTab);
     });
   }
 
@@ -143,7 +143,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
 
   onTabChange(event) {
     this.activeTab = event.detail;
-    this.gridOptions.dataSource = this.activeTab === StyleLevel.Company ? this.dataSource : [];
+    this.setupDataSource(this.activeTab);
   }
 
   createStyle() {
@@ -217,6 +217,17 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
             active: true,
           },
         ];
+        break;
+    }
+  }
+
+  private setupDataSource(styleLevel: StyleLevel) {
+    switch (styleLevel) {
+      case StyleLevel.Job:
+        this.gridOptions.dataSource = [];
+        break;
+      case StyleLevel.Company:
+        this.gridOptions.dataSource = this.companyLevelDataSource;
         break;
     }
   }
