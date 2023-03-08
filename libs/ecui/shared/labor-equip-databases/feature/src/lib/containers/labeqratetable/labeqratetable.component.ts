@@ -224,7 +224,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   private deactivating = false;
 
   valueAmountLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-  readonly rateTableNameInputId = "rate-table-name-id";
+  readonly rateTableNameInputId = "rate-table-name";
   readonly baseRateNameInputIdPrefix = "base-rate-name-";
 
   // Input of menu cmd results to view-manager, which just add/delete/renames view but doesn"t select current view if these ops need to.

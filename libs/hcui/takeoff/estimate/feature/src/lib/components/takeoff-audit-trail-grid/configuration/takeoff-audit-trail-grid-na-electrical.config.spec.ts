@@ -114,10 +114,6 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
         translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
       {
-        key: Catalog.TopazComponent,
-        translation: translocoService.translate(`source.${Catalog.TopazComponent}`),
-      },
-      {
         key: Catalog.TopazNaElectrical,
         translation: translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
       },
@@ -153,10 +149,6 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       {
         key: Catalog.ItemLibrary,
         translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
-      },
-      {
-        key: Catalog.TopazComponent,
-        translation: translocoService.translate(`source.${Catalog.TopazComponent}`),
       },
       {
         key: Catalog.TopazNaElectrical,

@@ -39,7 +39,6 @@ Scenario: Copy Paste a Polygon annotation on different drawing default layer and
   And the estimator uploads a multi page drawing and sets <unitOfMeasure> scale
   When the estimator draws a polygon annotation on default layer with default style
   And the estimator copy and pastes the polygon annotation on different drawing
-  And the estimator selects the area at pasted location
   Then the estimator validates the polygon annotation drawn on default layer and style via the Annotation Properties Side Panel for <unitOfMeasure>
 
   Examples: 
@@ -54,7 +53,6 @@ Scenario: Copy Paste a Polygon annotation on different drawing with custom layer
   And the estimator uploads a multi page drawing and sets <unitOfMeasure> scale
   When the estimator draws a polygon annotation on custom layer with custom style 
   And the estimator copy and pastes the polygon annotation on different drawing
-  And the estimator selects the area at pasted location
   Then the estimator validates the polygon annotation drawn on custom layer and style via the Annotation Properties Side Panel for <unitOfMeasure>
   And the estimator deletes the custom style
 
