@@ -21,12 +21,12 @@ export class LabEqRateTableInfoComponent implements OnInit {
     readonly notesMaxLength = LabEqRateTableDto.constraints?.notes.maxLength;
     currencyList = [{ id: "1", name: "USD" }];
     public currencySearchProvider = new NameSearchProvider<any>();
-    readonly rateTableNameInputId = "rate-table-name-id";
+    readonly rateTableNameInputId = "rate-table-name";
 
     private focusHelper = new FocusHelper();
 
     @Input() id: string;
-    @Input() labEqRateTable: LabEqRateTable =new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
+    @Input() labEqRateTable: LabEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
     @Input() allLabEqRateTableData: LabEqRateTableDto[] = [];
 
     @Output() updateEmitter: EventEmitter<LabEqRateTable> = new EventEmitter<LabEqRateTable>();
@@ -49,6 +49,7 @@ export class LabEqRateTableInfoComponent implements OnInit {
             if (this.labEqRateTable.multiplier) {
                 this.multiplierLogic.setInitialValue(this.labEqRateTable.multiplier);
             }
+            this.labEqRateTable.notes = "";
         }
     }
 
@@ -82,6 +83,7 @@ export class LabEqRateTableInfoComponent implements OnInit {
 
     beginEditRateTableName() {
         this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
+        this.focusHelper.setFocusOnPendingId();
     }
 
     onCurrencySelected() { }
