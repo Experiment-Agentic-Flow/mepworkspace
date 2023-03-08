@@ -115,6 +115,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
       this.crew = crew as LabEqCrewDto;
       this.filterTrades();
       this.filterRateTable();
+      this.setBreadcrumbs();
     }
   }
 
