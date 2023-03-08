@@ -87,7 +87,7 @@ describe('ComponentSearchConfigFactory', () => {
       const subject = TestBed.inject(ComponentSearchConfigFactory);
       subject.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((result) => (searchConfig = result));
 
-      expect(searchConfig.providerKey).toEqual('TopazNaElectrical');
+      expect(searchConfig.providerKey).toEqual('TopazComponent');
     });
 
     it('should return configuration with the provider key for UK Electrical', () => {
@@ -95,7 +95,7 @@ describe('ComponentSearchConfigFactory', () => {
       const subject = TestBed.inject(ComponentSearchConfigFactory);
       subject.getSearchConfig(TopazComponentProvider.ElectricalUK).subscribe((result) => (searchConfig = result));
 
-      expect(searchConfig.providerKey).toEqual('Luckins');
+      expect(searchConfig.providerKey).toEqual('TopazComponent');
     });
   });
 
