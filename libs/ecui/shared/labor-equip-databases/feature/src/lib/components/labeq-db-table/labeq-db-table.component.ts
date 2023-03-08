@@ -35,6 +35,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   @Output() selectedTable = new EventEmitter<LabEqDbTableDefinition>();
 
   untitled: string;
+  crewLabel: string;
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
   validateInputField: TableValidateInputField;
@@ -50,6 +51,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   private translationLanguageChanged: TranslationLanguageChanged;
   public tableDivObserver: { disconnect: () => void, observe: (HTMLElement) => void };
   rateTablesName = "Rate Tables";
+  crewTablesName = "Crews";
 
   constructor(
     private readonly _snackbarService: SnackbarService,
@@ -69,6 +71,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       this.table.languageChanged();
 
     this.untitled = this.translation.translate('labeq.rateTables.untitled');
+    this.crewLabel = this.translation.translate('labeq.crews.crewCode');  
 
   }
 
@@ -246,7 +249,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       this.copyFromItemRow(newLabEqItemRow, duplicateFromRow);
     else if(tableTitle === this.rateTablesName){
      this.onTextEditChanged( { row: newLabEqItemRow, fieldName: "name", newValue: this.generateRateTableEntryName() });
-    } else if(tableTitle === "Crews"){
+    } else if(tableTitle === this.crewTablesName){
       this.onTextEditChanged( { row: newLabEqItemRow, fieldName: "code", newValue: this.generateCrewTableEntryCode() });
      }
     
@@ -516,7 +519,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   generateCrewTableEntryCode(): string {
     let temp: string;
     for (let i = 1; ; i++) {
-      temp = `${'CrewCode'} ${i}`;
+      temp = `${this.crewLabel} ${i}`;
       if (!this.table.items.any((item) => item.code === temp)) {
         break;
       }

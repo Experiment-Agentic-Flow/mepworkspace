@@ -1924,7 +1924,8 @@
 
         "title": "Crews",
         "titleForCreate": "Create New Crew",
-        "titleForEdit": "Edit Crew"
+        "titleForEdit": "Edit Crew",
+        "crewCode": "Crew Code"
     },
     "trades": {
         "emptyStateNoRowsTitle": "No Trades to display",
