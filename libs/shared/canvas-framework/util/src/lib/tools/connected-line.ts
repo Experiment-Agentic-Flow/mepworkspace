@@ -77,7 +77,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
 
     if (ActiveTool.tool.continuedRun && !this.runStarted) {
-      this.options = this.setContinuedRunValues(ActiveTool.tool.runInfo);
+      this.options = this.getContinuedRunValues(ActiveTool.tool.runInfo);
     }
 
     if (ActiveTool.tool.groupId) {
@@ -364,16 +364,17 @@ export default class ConnectedLineTool extends AnnotationTool {
       }
 
       if (args.continueRun) {
-        const multiPageId =
-          this.objectsToSave[this.objectsToSave.length - 1].multiPageId ??
-          this.objectsToSave[this.objectsToSave.length - 1].groupId;
+        const lastCircle = this.objectsToSave[this.objectsToSave.length - 1];
+        const lastLine = this.objectsToSave[this.objectsToSave.length - 2];
+
+        const multiPageId = lastCircle.multiPageId ?? lastCircle.groupId;
 
         this.objectsToSave.forEach((obj) => {
           obj.multiPageId = multiPageId;
         });
 
         //add multiDrawingLink to last circle in the run
-        this.objectsToSave[this.objectsToSave.length - 1].multiDrawingLink = {
+        lastCircle.multiDrawingLink = {
           linkRevisionId: 'PENDING',
           linkDrawingName: 'PENDING',
           linkPointId: 'PENDING',
@@ -383,7 +384,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           allCounts: drawingCounts,
         };
 
-        this.objectsToSave[this.objectsToSave.length - 1].supportHover = true;
+        lastCircle.supportHover = true;
 
         const isNew = ActiveTool.tool.continuedRun ? ActiveTool.tool.runInfo.isNew : !ActiveTool.tool.isAddition;
 
@@ -391,20 +392,12 @@ export default class ConnectedLineTool extends AnnotationTool {
           isNew,
           revisionId: ActiveCanvas.drawingId,
           drawingName: ActiveCanvas.drawingName,
-          groupId: this.objectsToSave[this.objectsToSave.length - 1].groupId,
-          groupType: this.objectsToSave[this.objectsToSave.length - 1].groupType,
+          groupId: lastCircle.groupId,
+          groupType: lastCircle.groupType,
           drawingCounts,
-          linkPointId: this.objectsToSave[this.objectsToSave.length - 1].id,
-          layerId: this.objectsToSave[this.objectsToSave.length - 1].layerId,
-          styleId: this.objectsToSave[this.objectsToSave.length - 1].styleId,
-          baseFill: this.objectsToSave[this.objectsToSave.length - 1].baseFill,
-          baseStroke: this.objectsToSave[this.objectsToSave.length - 1].baseStroke,
-          baseVertexStroke: this.objectsToSave[this.objectsToSave.length - 1].baseVertexStroke,
-          strokeWidth: this.objectsToSave[this.objectsToSave.length - 2].strokeWidth, //get stroke width from line to account for max line width, circle gets reduced automatically.
-          opacity: this.objectsToSave[this.objectsToSave.length - 1].opacity,
-          description: this.objectsToSave[this.objectsToSave.length - 1].description,
-          takeoffId: this.objectsToSave[this.objectsToSave.length - 1].takeoffId,
+          linkPointId: lastCircle.id,
           multiPageId,
+          additionOptions: this.getAdditionOptions(lastCircle, lastLine),
         };
 
         CallbackInvoker.invoke({
@@ -562,7 +555,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         const lastCircle = last(group);
         const lastLine = group[group.length - 2];
         const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
-        this.setAdditionOptions(lastCircle, lastLine);
+        Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
         this.options.isIsometric = ActiveCanvas.isIsoMode;
         this.options.counted = true;
         this.additionStarts = group.length;
@@ -616,35 +609,37 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
   }
 
-  private setAdditionOptions(lastCircle, lastLine) {
-    this.options.baseFill = lastCircle.baseFill;
-    this.options.baseStroke = lastLine.baseStroke;
-    this.options.baseStrokeDashArray = lastLine.baseStrokeDashArray || null;
-    this.options.baseVertexStroke = lastCircle.baseVertexStroke;
-    this.options.circleStyle = lastCircle.circleStyle;
-    this.options.customDescription = lastCircle.customDescription;
-    this.options.description = lastCircle.description;
-    this.options.detailScaleMultiplier = lastCircle.detailScaleMultiplier;
-    this.options.elevation = lastCircle.elevation;
-    this.options.fill = lastCircle.baseFill;
-    this.options.jobId = lastCircle.jobId;
-    this.options.jobName = lastCircle.jobName;
-    this.options.layerId = lastLine.layerId;
-    this.options.linePattern = lastLine.linePattern || null;
-    this.options.multiPageId = lastCircle.multiPageId;
-    this.options.opacity = lastCircle.opacity;
-    this.options.ordinal = lastCircle.ordinal + 1;
-    this.options.pointText = lastCircle.pointText || '';
-    this.options.radius = lastCircle.radius;
-    this.options.stroke = lastLine.baseStroke;
-    this.options.strokeDashArray = lastLine.baseStrokeDashArray || null;
-    this.options.strokeWidth = lastLine.strokeWidth;
-    this.options.styleId = lastLine.styleId;
-    this.options.symbolPointId = lastCircle.symbolPointId;
-    this.options.takeoffId = lastCircle.takeoffId;
-    this.options.takeoffItem = lastCircle.takeoffItem;
-    this.options.vertexStroke = lastCircle.baseVertexStroke;
-    this.options.workspaceId = lastCircle.workspaceId;
+  private getAdditionOptions(lastCircle, lastLine) {
+    return {
+      baseFill: lastCircle.baseFill,
+      baseStroke: lastLine.baseStroke,
+      baseStrokeDashArray: lastLine.baseStrokeDashArray || null,
+      baseVertexStroke: lastCircle.baseVertexStroke,
+      circleStyle: lastCircle.circleStyle,
+      customDescription: lastCircle.customDescription,
+      description: lastCircle.description,
+      detailScaleMultiplier: lastCircle.detailScaleMultiplier,
+      elevation: lastCircle.elevation,
+      fill: lastCircle.baseFill,
+      jobId: lastCircle.jobId,
+      jobName: lastCircle.jobName,
+      layerId: lastLine.layerId,
+      linePattern: lastLine.linePattern || null,
+      multiPageId: lastCircle.multiPageId,
+      opacity: lastCircle.opacity,
+      ordinal: lastCircle.ordinal + 1,
+      pointText: lastCircle.pointText || '',
+      radius: lastCircle.radius,
+      stroke: lastLine.baseStroke,
+      strokeDashArray: lastLine.baseStrokeDashArray || null,
+      strokeWidth: lastLine.strokeWidth,
+      styleId: lastLine.styleId,
+      symbolPointId: lastCircle.symbolPointId,
+      takeoffId: lastCircle.takeoffId,
+      takeoffItem: lastCircle.takeoffItem,
+      vertexStroke: lastCircle.baseVertexStroke,
+      workspaceId: lastCircle.workspaceId,
+    };
   }
 
   private redrawLine(pointer: { x: number; y: number }) {
@@ -707,25 +702,16 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
   }
 
-  private setContinuedRunValues(runInfo: MultiPageRunInfo) {
+  private getContinuedRunValues(runInfo: MultiPageRunInfo) {
     const continuedRunOptions = {
+      ...runInfo.additionOptions,
       groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-      layer: runInfo.layerId,
-      layerId: runInfo.layerId,
-      styleId: runInfo.styleId,
-      baseFill: runInfo.baseFill,
-      baseStroke: runInfo.baseStroke,
-      baseVertexStroke: runInfo.baseVertexStroke,
-      strokeWidth: runInfo.strokeWidth,
       ordinal: 0,
       counted: true,
       detailScaleMultiplier: null,
       workspaceId: '',
       elevation: 0,
-      opacity: runInfo.opacity,
       multiPageId: runInfo.multiPageId,
-      takeoffId: runInfo.takeoffId,
-      description: runInfo.description,
     };
     return continuedRunOptions;
   }
