@@ -344,7 +344,7 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([buildingDataContentProvider, itemLibraryContentProvider]);
     });
 
-    it('should return Luckins IGH provider if the Takeoff Refactor feature is enabled for Swiss customers', () => {
+    it('should return Luckins IGH and Item Library providers if the Takeoff Refactor feature is enabled for Swiss customers', () => {
       const luckinsIghProvider = TestBed.inject(LuckinsIghContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -360,21 +360,7 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([luckinsIghProvider, itemLibraryContentProvider]);
     });
 
-    it('should return no search providers if the Takeoff Refactor feature is NOT enabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let providers;
-      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
-
-      expect(providers).toEqual([]);
-    });
-
-    it('should return Discovery UK provider if the Takeoff Refactor feature is enabled for UK customers', () => {
+    it('should return Discovery UK and Item Library providers if the Takeoff Refactor feature is enabled for UK customers', () => {
       const discoveryProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -388,6 +374,20 @@ describe('ContentProviderFactory ', () => {
       subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
 
       expect(providers).toEqual([discoveryProvider, itemLibraryContentProvider]);
+    });
+    
+    it('should return no search providers if the Takeoff Refactor feature is NOT enabled', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevRefactorTakeoff$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([]);
     });
   });
 
