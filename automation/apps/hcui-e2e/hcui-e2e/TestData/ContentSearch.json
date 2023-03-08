@@ -110,5 +110,28 @@
     "TotalLaborHrs": "13.600",
     "TotalPrice": "772.87",
     "WorkBreakdown": ""
+  },
+  {
+    // USElec item library
+    // CAElec  item library
+    "SearchString": "SG38",
+    "CatalogNumber": "TP7102",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
+    "LaborHrs": "0.500",
+    "Measure": "C",
+    "NetPrice": "2,804.82",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "2,804.82",
+    "LaborUnit": "1",
+    "PriceUnit": "100",
+    "Quantity": "10.00",
+    "Size": "2\" D x 1/2\"",
+    "Source": "Item Library",
+    "TotalLaborHrs": "5.000",
+    "TotalPrice": "280.48",
+    "WorkBreakdown": ""
   }
 ]
