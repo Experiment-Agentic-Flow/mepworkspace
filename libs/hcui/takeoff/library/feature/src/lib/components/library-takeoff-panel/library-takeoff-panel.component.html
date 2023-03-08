@@ -4,6 +4,7 @@
   [panelHeight]="panelHeight"
   [panelTopPosition]="panelTopPosition"
   [showBusy]="!(isTakeoffLoaded$ | async)"
+  (committed)="onTakeoffCommitted()"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-library-takeoff-detail [takeoffForm]="form"></mep-library-takeoff-detail>
