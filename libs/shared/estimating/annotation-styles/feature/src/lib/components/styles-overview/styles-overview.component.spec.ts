@@ -590,7 +590,7 @@ describe('StylesOverviewComponent', () => {
       expect(grid).toBeTruthy();
     });
 
-    it('should show the job styles container page when industry selection feature is enabled and current tab is job', () => {
+    it('should show the job styles grid when industry selection feature is enabled and current tab is job', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isIndustrySelectionEnabled$ = of(true);
 
@@ -599,7 +599,7 @@ describe('StylesOverviewComponent', () => {
       component.activeTab = StyleLevel.Job;
       fixture.detectChanges();
 
-      const jobContainer = fixture.debugElement.query(By.css(`.job-style-container`)).nativeElement;
+      const jobContainer = fixture.debugElement.query(By.css(`#jobStylesGrid`)).nativeElement;
       expect(jobContainer).toBeTruthy();
     });
   });
