@@ -34,9 +34,8 @@ export class ComponentSearchConfigFactory {
       this.getProviderName(provider),
       this.resultFilterFactory.getFilterCategories(provider),
       of(this.sourceFilterFactory.getFilters(provider)),
-      of(provider)
     ]).pipe(
-      map(([columns, name, resultFilters, sourceFilters, provider]) => {
+      map(([columns, name, resultFilters, sourceFilters]) => {
         return new TopazComponentSearchConfig(
           TOPAZ_COMPONENT_PROVIDER_KEY,
           name,
