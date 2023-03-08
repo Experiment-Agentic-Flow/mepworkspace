@@ -10,7 +10,7 @@ export abstract class StateService {
   abstract license$: Observable<any>;
   abstract userId$: Observable<string>;
   abstract sessionToken$: Observable<SessionToken>;
-  abstract myDistributors$: Observable<MyDistributor[]>;
+  abstract myDistributors$: Observable<Paginated<MyDistributor>>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
   abstract isCreateOrdersSuccess$: Observable<any>;
