@@ -311,6 +311,28 @@ export class OrchestrationEffects {
     )
   );
 
+  createLineItemsWithAutomaticFittings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.generateLineItemFittingsSuccess),
+      withLatestFrom(
+        this.licenseFacade.featureAutomaticFittings$,
+        this.licenseFacade.featureDevAddTakeoffSaga$,
+        this.annotationsFacade.currentAnnotation$
+      ),
+      filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
+      map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
+        const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
+        if (isAddTakeoffSagaEnabled) {
+          return TakeoffOrchestratorActions.saveTakeoff({
+            lineItems: lineItemsToCreate,
+            annotationGroup: annotationGroup,
+          });
+        }
+        return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
+      })
+    )
+  );
+
   createLineItemsSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createLineItemsSuccess),
