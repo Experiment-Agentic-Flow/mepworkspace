@@ -365,6 +365,7 @@ const labEqDbReducer = createReducer(
   on(LabEqActions.LoadRateTableMembers, (state: LabEqDbsState, action) => ({
     ...state,
     rateTableMembersLoaded: false,
+    updatedRateTable: undefined
   })),
 
   on(LabEqActions.RateTableMembersLoaded, (state: LabEqDbsState, action) => ({
@@ -398,7 +399,7 @@ const labEqDbReducer = createReducer(
 
   on(LabEqActions.RateTableMemberUpdated, (state: LabEqDbsState, action) => {
     // const updatedList = state.rateTableMembersList.filter((d) => d.id !== action.payload.id);
-    const updatedList = state.rateTableMembersList.filter((d) => !action.payload.includes(d));
+    const updatedList = state.rateTableMembersList.filter((d) => !action.payload.find(p=> p.id == d.id));
 
     return {
       ...state,
