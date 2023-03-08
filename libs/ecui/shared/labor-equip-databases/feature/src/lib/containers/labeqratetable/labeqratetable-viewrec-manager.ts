@@ -210,9 +210,9 @@ export class LabEqRateTableMemberRow {
           if (mur && mur.valueType == LabEqUserRateColumnType.Percent) {
             let isApplyToIsBaseRateOrUserRate: UserRateColumn | BaseRateColumn;
             let applyToColumnValue: number = 0;
-            if (mur.applyTo) {
-              const baseAndUser = [...memberRow.labEqRateTable.baseRateColumns, ...memberRow.labEqRateTable.userRateColumns];
-              isApplyToIsBaseRateOrUserRate = baseAndUser.find((i) => i.id == mur.applyTo);
+            const baseAndUser = [...memberRow.labEqRateTable.baseRateColumns, ...memberRow.labEqRateTable.userRateColumns];
+            isApplyToIsBaseRateOrUserRate = baseAndUser.find((i) => i.id == mur.applyTo);
+            if (mur.applyTo && isApplyToIsBaseRateOrUserRate) {
               const appliedUserRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == isApplyToIsBaseRateOrUserRate.id);
               const appliedBaseRate = memberRow.memberBaseRates.find((mbr) => mbr.baseRateColumnId == isApplyToIsBaseRateOrUserRate.id);
               if (appliedUserRate && userRate) {
@@ -221,27 +221,33 @@ export class LabEqRateTableMemberRow {
               } else if (appliedBaseRate && userRate) {
                 applyToColumnValue = appliedBaseRate.baseRate * (userRate.value / 100);
                 userRate.amount = applyToColumnValue;
+              } else {
+                userRate.amount = 0;
               }
+            } else {
+              userRate.amount = 0;
             }
           } else {
             if (mur && mur.valueType == LabEqUserRateColumnType.Amount) {
               if (userRate && userRate.value != 0) {
                 userRate.value = 0;
-                if(mur.applyTo) mur.applyTo = ''
+                if (mur.applyTo) mur.applyTo = ''
               }
             }
           }
-          if (mur.sumTo.length) {
-            const usedMemberBaseRates = memberRow.memberBaseRates.filter((mbr) =>
-              mur.sumTo.find((sumTo) => sumTo == mbr.baseRateColumnId)
-            );
-            if (usedMemberBaseRates) {
-              usedMemberBaseRates.forEach((memberBaseRate) => {
-                if (memberBaseRate) {
-                  memberBaseRate.totalRate = userRate.amount + memberBaseRate.baseRate;
-                }
-              });
-            }
+          const usedMemberBaseRates = memberRow.memberBaseRates.filter((mbr) => mur.sumTo.find((sumTo) => sumTo == mbr.baseRateColumnId));
+          if (usedMemberBaseRates.length) {
+            usedMemberBaseRates.forEach((memberBaseRate) => {
+              if (memberBaseRate) {
+                memberBaseRate.totalRate = userRate.amount + memberBaseRate.baseRate;
+              }
+            });
+          } else {
+            memberRow.memberBaseRates.forEach(baseRate => {
+              if (baseRate) {
+                baseRate.totalRate = baseRate.baseRate;
+              }
+            })
           }
         });
         //If multiple baseRate columns used in URC
@@ -292,7 +298,7 @@ export class LabEqRateTableMemberRow {
     fieldNameChanged: string,
     oldValue: any,
     newValue: any,
-    isSettingsChanged?: boolean
+    isSettingsChanged?: boolean,
   ): TrackableChangeUpdate {
     const trackableChangeUpdate = new TrackableChangeUpdate(memberRow.id, memberRow.id, memberRow.typeId, fieldNameChanged);
     trackableChangeUpdate.addFieldChange(fieldNameChanged, oldValue, newValue);
@@ -357,7 +363,7 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
   public totalingFieldNames: string[] = [];
   public totalsBarAdditionalFieldNames: string[] = [];
   
-  public updateRateTableMember : (row: LabEqRateTableMemberRow) => void;
+  public updateRateTableMember : (row: LabEqRateTableMemberRow | LabEqRateTableMemberRow[]) => void;
 
   public trackableChangeHappenedSubject = new Subject<TrackableChange>();
   // Subject is derived from Observable, so why convert it to latter?
@@ -508,7 +514,7 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     fieldName: string,
     newValue: any,
     changeMethod: ChangeMethod,
-    isSettingsChanged?: boolean
+    isSettingsChanged?: boolean,
   ): boolean {
     let trackableChangeUpdate: TrackableChangeUpdate;
     let saveChanges = true;
@@ -520,7 +526,7 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
 
     trackableChangeUpdate = entity.recalcOnFieldChange(fieldName, oldValue, newValue, isSettingsChanged);
 
-    if (saveChanges && this.updateRateTableMember) {
+    if (saveChanges && this.updateRateTableMember && !isSettingsChanged) {
       this.updateRateTableMember(entity);
     }
 

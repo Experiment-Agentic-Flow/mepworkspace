@@ -175,7 +175,7 @@ export class LabEqUserRateColumnRowComponent {
           const column = this.allBaseRateColumns.firstOrDefault(ct => ct.id === id);
           if(column) this.checkedBaseRateColumnIds.push(column.id);
         });
-        if (this.allBaseRateColumns.length === this.checkedBaseRateColumnIds.length) {
+        if (this.allBaseRateColumns.length > 0 && this.allBaseRateColumns.length === this.checkedBaseRateColumnIds.length) {
           this.checkedBaseRateColumnIds.push(this.includeSelectAllOption.id);
         }
       }
