@@ -955,7 +955,7 @@ describe('AssembliesEffects', () => {
 
       expect(subject.moveAssembly$).toBeObservable(
         hot('-a', {
-          a: AssembliesActions.moveAssemblySuccess(),
+          a: AssembliesActions.moveAssemblySuccess({assemblyId: 'id'}),
         })
       );
       expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');

@@ -287,6 +287,17 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
       expect(result).toEqual(['Catalog', '=', 'Assemblies']);
     });
+
+    it('should apply with Catalog=TopazNaElectrical or Catalog=TopazComponent on Trade Service filtering', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.catalogFilterExpression(Catalog.TopazNaElectrical);
+
+      expect(result).toEqual([
+        ['Catalog', '=', Catalog.TopazNaElectrical],
+        'or',
+        ['Catalog', '=', Catalog.TopazComponent],
+      ]);
+    });
   });
 
   describe('workBreakdown columns', () => {

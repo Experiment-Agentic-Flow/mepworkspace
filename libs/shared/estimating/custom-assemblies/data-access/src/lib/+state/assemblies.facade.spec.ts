@@ -27,7 +27,6 @@ describe('AssembliesFacade', () => {
     saveFolderStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
-    isAssemblyMoved: false,
     isCreatorInitialized: false,
     isRootFoldersLoaded: false,
     expandedFoldersKeys: [],
@@ -364,22 +363,6 @@ describe('AssembliesFacade', () => {
     const emits = [];
     subject.isSpinnerVisible$.subscribe((isSpinnerVisible) => emits.push(isSpinnerVisible));
     expect(emits[0]).toEqual(expected);
-  });
-
-  [true, false].forEach((value) => {
-    it(`isAssemblyMovedSuccessfully$ should return isAssemblyMoved=${value}`, () => {
-      const expected = value;
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === assembliesQuery.getIsAssemblyMoved) {
-          return of(expected);
-        }
-      });
-      const subject = TestBed.inject(AssembliesFacade);
-
-      const emits = [];
-      subject.isAssemblyMovedSuccessfully$.subscribe((wasMoved) => emits.push(wasMoved));
-      expect(emits[0]).toEqual(expected);
-    });
   });
 
   describe('updateAssemblyItems', () => {

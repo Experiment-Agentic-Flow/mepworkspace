@@ -356,8 +356,9 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([]);
     });
 
-    it('should return Luckins IGH provider if the Takeoff Refactor feature is enabled for Swiss customers', () => {
+    it('should return Luckins IGH provider and Item Library if the Takeoff Refactor feature is enabled for Swiss customers', () => {
       const luckinsIghProvider = TestBed.inject(LuckinsIghContentProvider);
+      const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDevRefactorTakeoff$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(true);
@@ -367,7 +368,7 @@ describe('ContentProviderFactory ', () => {
       let providers;
       subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
 
-      expect(providers).toEqual([luckinsIghProvider]);
+      expect(providers).toEqual([luckinsIghProvider, itemLibraryContentProvider]);
     });
 
     it('should return no search providers if the Takeoff Refactor feature is NOT enabled for Swiss customers', () => {
@@ -429,6 +430,39 @@ describe('ContentProviderFactory ', () => {
 
       // Assert
       expect(allProviders).toEqual([discoveryUKElectricalContentProvider, mockItemLibraryContentProvider]);
+    });
+
+    [true, false].forEach((isTopazDiscoveryUKEnabled) => {
+      it(`should return the AssemblyLibraryContentProvider when 
+        have UK license,
+        access to craft table feature is enabled and 
+        feature Topaz Discovery is ${isTopazDiscoveryUKEnabled}`, (done) => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isUkLicenseFlag$ = of(true);
+        licenseFacade.isCHLicenseFlag$ = of(false);
+        licenseFacade.featureTopazDiscoveryUK$ = of(isTopazDiscoveryUKEnabled);
+        licenseFacade.featureCraftTableAssembly$ = of(true);
+
+        const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        appSettingsFacade.applicationSettings$ = of({ region: Discriminator.CA } as ApplicationSettings);
+
+        const estimateFacade = TestBed.inject(EstimatesFacade);
+        estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+
+        const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
+        assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+
+        const subject = TestBed.inject(ContentProviderFactory);
+
+        // Act
+        subject.contentProviders$.subscribe((providers) => {
+          // Assert
+          expect(providers.length).toEqual(3);
+          const assemblyLibrary = providers.find((item) => item.providerKey === Catalog.AssemblyLibrary);
+          expect(assemblyLibrary).toEqual(assemblyLibraryContentProvider);
+          done();
+        });
+      });
     });
 
     it('should ALWAYS return the Luckins IGH provider and Item Library Provider when the license is Swiss', () => {

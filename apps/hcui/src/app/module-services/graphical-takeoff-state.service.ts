@@ -38,8 +38,7 @@ export class GraphicalTakeoffStateService extends StateService {
   featureDevRefactorTakeoff$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
-  accessCraftTableEnabled$: Observable<boolean>;
-
+  
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);

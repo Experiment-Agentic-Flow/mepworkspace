@@ -327,7 +327,8 @@
       "material": "Materiaal",
       "subcontractor": "Onderaannemer",
       "other": "Overig"
-    }
+    },
+    "validationError": "nl - Unable to create Cost Type due to validation error."
   },
   "units": {
     "title": "Eenheden systeemniveautabel",
@@ -2012,13 +2013,13 @@
     },
     "addBaseRateColumnButton": "nl - Add Base Rate",
     "addUserRateColumnButton": "nl - Add Custom Rate",
-    "enterNamePlaceholder": "nl - Enter a Rate Table name",
-    "rateTableNameLabel": "nl - Rate Table Name",
+    "enterNamePlaceholder": "nl - Enter a Rate Table name",       
+    "rateTableNameLabel": "nl -Name",
     "multiplierLabel": "nl - Multiplier",
     "notes": "nl - Notes",
     "currency": "nl - Currency",
-    "multiplierMessage": "nl - This Will Multiply ALL Values In The Rate Table.",
-    "baseRateNameLabel": "nl - Base Rate Name",
+    "multiplierMessage": "nl - This will multiply ALL values in the Rate Table.",
+    "baseRateNameLabel":  "nl - Base Rate Name",
     "allTrades": "nl - All Trades",
     "allEquipment": "nl - All Equipment",
     "title": "nl - Labor Rate Table"
