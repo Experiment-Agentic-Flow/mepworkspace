@@ -20,7 +20,7 @@
         "tsConfig": "libs/sxui/job-analysis/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/sxui/job-analysis/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/sxui-job-analysis-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/sxui-job-analysis-data-access"]
     }
   },
   "generators": {
