@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 
+/**
+ * @deprecated Use MepDialogService from shared/user-interface/mep-dialog instead.
+ */
 @Injectable({
   providedIn: 'root',
 })
