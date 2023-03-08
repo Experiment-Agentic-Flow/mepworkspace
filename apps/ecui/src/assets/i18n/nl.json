@@ -327,7 +327,8 @@
       "material": "Materiaal",
       "subcontractor": "Onderaannemer",
       "other": "Overig"
-    }
+    },
+    "validationError": "nl - Unable to create Cost Type due to validation error."
   },
   "units": {
     "title": "Eenheden systeemniveautabel",
