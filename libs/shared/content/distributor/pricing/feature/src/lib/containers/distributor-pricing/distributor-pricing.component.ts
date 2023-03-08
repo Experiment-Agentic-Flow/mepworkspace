@@ -86,9 +86,10 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.unsubscribe.next();
+    
     if (!this.hasAppliedPrices) {
       this.distributorPricingFacade.pricingRequestCancelled();
     }
-    this.unsubscribe.next();
   }
 }
