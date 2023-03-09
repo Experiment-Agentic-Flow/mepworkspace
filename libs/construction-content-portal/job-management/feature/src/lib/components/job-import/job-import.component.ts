@@ -6,7 +6,9 @@ import { Observable } from 'rxjs';
 import manufacturersList from './../../assets/json/manufacturersList.json';
 import columnOptionsMock from './../../assets/json/columnOptions.json';
 import rowOptionsMock from './../../assets/json/rowOptions.json';
-import delimiterOptionsMock from './../../assets/json/delimiterList.json';
+import rowDelimiterOptionsMock from './../../assets/json/rowDelimiterList.json';
+import columnDelimiterOptionsMock from './../../assets/json/columnDelimiterList.json';
+
 @Component({
   selector: 'mep-job-import',
   templateUrl: './job-import.component.html',
@@ -24,7 +26,8 @@ export class JobImportComponent implements OnInit {
   public fileType: string;
   public columnOptions = [];
   public rowOptions = [];
-  public delimiterOptions = [];
+  public rowDelimiterOptions = [];
+  public columnDelimiterOptions = [];
   public encodingList = ['utf-8', 'ANSI'];
   public localeList = ['en-us'];
   public languageList = ['en-us'];
@@ -49,7 +52,8 @@ export class JobImportComponent implements OnInit {
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
     this.columnOptions = columnOptionsMock;
     this.rowOptions = rowOptionsMock;
-    this.delimiterOptions = delimiterOptionsMock;
+    this.rowDelimiterOptions = rowDelimiterOptionsMock;
+    this.columnDelimiterOptions = columnDelimiterOptionsMock;
   }
 
   public clearEvent(event: any): void {
@@ -91,8 +95,8 @@ export class JobImportComponent implements OnInit {
         break;
       case 'csv':
         this.uploadedFile.push(file);
-        this.manufacturerForm.controls['rowRange'].patchValue(',');
-        this.manufacturerForm.controls['columnRange'].patchValue('New Line');
+        this.manufacturerForm.controls['rowRange'].patchValue('New Line');
+        this.manufacturerForm.controls['columnRange'].patchValue(',');
         break;
       default:
         this.fileTypeFlag = true;
@@ -133,8 +137,7 @@ export class JobImportComponent implements OnInit {
   public onJobImportDialogClose(): void {
     let confirmDialogObj = {
       flag: true,
-      parentName: DialogNameEnum.JobImport,
-      message: "All your inputs will be lost, Do you want to continue?"
+      parentName: DialogNameEnum.JobImport
     }
     this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }

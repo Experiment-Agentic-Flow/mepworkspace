@@ -24,8 +24,7 @@ describe('JobManagementSummaryGridComponent', () => {
       handleConfirmationDialog: () => {},
       isConfirmationDialogVisible$: of({
         flag: true,
-        parentName: "Job Import",
-        message: ""
+        parentName: "Job Import"
       })
     });
 

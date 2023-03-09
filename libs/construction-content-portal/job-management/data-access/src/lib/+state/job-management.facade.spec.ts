@@ -232,8 +232,7 @@ describe('JobManagementFacade', () => {
       },
       {
         parentName: "Job Import",
-        flag: true,
-        message: "confirmation"
+        flag: true
       }
     ]
     cases.forEach((data) => {
