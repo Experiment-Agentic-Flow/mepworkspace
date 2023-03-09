@@ -1,8 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import {
-  DiscoverySearchService,
-} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { MockService } from 'ng-mocks';
@@ -35,7 +33,7 @@ describe('Discovery NA Electrical Content Provider', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        DiscoveryNAElectricalContentProvider,        
+        DiscoveryNAElectricalContentProvider,
         { provide: StateService, useValue: stateService },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         { provide: ComponentSearchConfigFactory, useValue: componentSearchConfigFactory },
@@ -85,13 +83,17 @@ describe('Discovery NA Electrical Content Provider', () => {
         },
       },
     } as ContentSearchProviderConfig;
-    
+
     (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of(expectedConfig));
     stateService.access3DViewer$ = of(true);
     const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-    
-    expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions[0].dataField).toEqual('modelSources');
-    expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions[0].caption).toEqual('3D');
+
+    expect(
+      subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions[0].dataField
+    ).toEqual('modelSources');
+    expect(
+      subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions[0].caption
+    ).toEqual('3D');
   });
 
   it('should be called with TopazComponentProvider.ElectricalNA search configuration', () => {
