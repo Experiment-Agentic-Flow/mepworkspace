@@ -11,7 +11,9 @@
         <div class="company-style-container" *ngIf="activeTab === StyleLevel.Company">
           <mep-grid id="companyStylesGrid" [gridOptions]="gridOptions"></mep-grid>
         </div>
-        <div class="job-style-container" *ngIf="activeTab === StyleLevel.Job"></div>
+        <div class="job-style-container" *ngIf="activeTab === StyleLevel.Job">
+          <mep-grid id="jobStylesGrid" [gridOptions]="gridOptions"></mep-grid>
+        </div>
       </div>
     </div>
   </div>
