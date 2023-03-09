@@ -48,8 +48,7 @@ describe('PriceRequestListGridComponent', () => {
 
   describe('Cell click', () => {
     const altColumn: any = {
-      column: { caption: 'Alt' },
-      data: { alt: 'Branch' },
+      column: { dataField: 'alt' }
     };
 
     const idColumn: any = {
