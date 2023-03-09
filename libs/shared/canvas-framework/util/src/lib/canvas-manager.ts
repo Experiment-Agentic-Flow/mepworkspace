@@ -577,7 +577,7 @@ export class CanvasManager {
     this.applyBackgroundImage(transformMatrix, angle, timeLabel);
   }
 
-  async loadDrawing(drawing: Drawing, renderOnPdfCanvas: boolean) {
+  async loadDrawing(drawing: Drawing, renderOnPdfCanvas: boolean, fitToViewport = false) {
     if (!drawing) {
       return;
     }
@@ -625,7 +625,7 @@ export class CanvasManager {
       this.nextView = null;
     } else {
       const shouldChangeZoom = this.loadedDrawingUrl.value !== drawingUrl;
-      if (shouldChangeZoom) {
+      if (shouldChangeZoom || fitToViewport) {
         this.fitToViewport();
       }
     }
@@ -1968,8 +1968,6 @@ export class CanvasManager {
     if (drawingOverlay.revisedDrawingId === activeDrawingId) {
       const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-      //Reset the matrix first, this stops the matrix from being multiplied onto any existing matrix if it had already been applied to that image
-      ActiveCanvas.resetTransform(image);
       ActiveCanvas.applyTransform(image, drawingOverlay.revisedDrawingMatrix);
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
       overlayMatrix = drawingOverlay.initialDrawingMatrix;
@@ -2002,14 +2000,10 @@ export class CanvasManager {
   }
 
   removeOverlayImage(activeDrawing: Drawing) {
-    ActiveCanvas.backgroundCanvas.overlayImage = null;
-    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    ActiveCanvas.resetTransform(image);
-
-    //Reset image as if just loaded
-    ActiveCanvas.applyBackgroundImageOptions(activeDrawing.transformMatrix, activeDrawing.rotation);
-    ActiveCanvas.removeImageColorFilters(image);
-    ActiveCanvas.requestRenderAll();
+    ActiveCanvas.backgroundCanvas.overlayImage = null;   
+   
+    //Reload active drawing
+    this.loadDrawing(activeDrawing,true, true);
   }
 
   drawPaths(paths: any) {
