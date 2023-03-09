@@ -295,7 +295,7 @@ describe('ItemExplorerComponent', () => {
       values: { conversionAdjusted: 65 }
     });
     expect(component.itemRow).toBeTruthy();
-
+    expect(component.itemHasChanged).toBeTruthy();
     component.costItemFieldChanged(component.itemRow, costItem, {
       fieldName: 'costItemsByCode',
       values: { costItemsByCode: { code: 'Code'} }
@@ -444,8 +444,13 @@ describe('ItemExplorerComponent', () => {
 
   it('onClose', () => {
     const spy = spyOn(component.close, 'emit');
+    component.itemHasChanged = false;
     component.onClose();
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith(undefined);
+    const estimateItem = new EstimateItem('3', '3');
+    component.itemHasChanged = true;
+    component.onClose(estimateItem);
+    expect(spy).toHaveBeenCalledWith(estimateItem);
   });
 
   it('collapseWbsLists', () => {
@@ -466,6 +471,7 @@ describe('ItemExplorerComponent', () => {
 
     component.fileRemove(event);
     expect(component.file).toBeNull();
+    expect(component.itemHasChanged).toBeTruthy();
 
     component.fileRemove(event);  // else path
     component.retryUpload();
@@ -489,6 +495,7 @@ describe('ItemExplorerComponent', () => {
     expect(component.file).toBe(null);
     expect(component.showSnackbar).toBeTruthy();
     expect(spy).toHaveBeenCalled();
+    expect(component.itemHasChanged).toBeTruthy();
   });
   it('on set File - error', () => {
     spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(throwError('error') as any);
@@ -518,7 +525,17 @@ describe('ItemExplorerComponent', () => {
     component.note = 'a';
 
     component.updateMemoOrNote();
-    expect(component.disableApply).toBeFalsy();
+    expect(component.itemHasChanged).toBeTruthy();
+  });
+
+  it('textFieldChanged', () => {
+    component.textFieldChanged("");
+    expect(component.itemHasChanged).toBeTruthy();
+  });
+  
+  it('selectWbs', () => {
+    component.selectWbs("");
+    expect(component.itemHasChanged).toBeTruthy();
   });
 
   afterAll(() => {
