@@ -243,7 +243,7 @@ export class StateMocks {
         uniqueArticleData: [
           {
             count: 1,
-            descriptionToDisplay: 'Unspecified Copper Elbow, 90°  28 28 28 28',
+            descriptionToDisplay: 'Unspecified Copper Elbow, 90° 28 28 28 28',
             category: '',
             trimbleId: '25269580-5548-4003-a541-7685e624d795',
             trimbnail: ''
@@ -287,7 +287,7 @@ export class StateMocks {
         uniqueArticleData: [
           {
             count: 1,
-            descriptionToDisplay: 'Unspecified Copper Elbow, 90°     ',
+            descriptionToDisplay: 'Unspecified Copper Elbow, 90° ',
             category: '',
             trimbleId: '25269580-5548-4003-a541-7685e624d795',
             trimbnail: ''
@@ -331,7 +331,7 @@ export class StateMocks {
         uniqueArticleData: [
           {
             count: 1,
-            descriptionToDisplay: 'Unspecified Steel Threaded flange PN10    ',
+            descriptionToDisplay: 'Unspecified Steel Threaded flange PN10 ',
             category: '',
             trimbleId: '25269580-5548-4003-a541-7685e624d795',
             trimbnail: ''
