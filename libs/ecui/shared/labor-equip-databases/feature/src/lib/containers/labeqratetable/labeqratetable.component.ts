@@ -1184,6 +1184,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     return this.promptSaveSubject;
   }
 
+  //MEPTW-4310 Grid is blank so refreshing it
+  refreshGrid() {
+    this.viewState.refreshGrid(ViewTableRowsChangedReason.refresh);
+
+  }
+
   menuItemClicked(sender: Menu) {
     if (sender) {
       const command = sender.selectedItem as ContextMenuCommand;
