@@ -79,7 +79,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.selectedAssemblyId && assemblies.filter((item) => item.id === this.selectedAssemblyId).length > 0;
 
         if (hasSelectedKey) {
-          this.gridOptions.selectedRowKeys = [selectedAssembly.id];
+          this.gridOptions.selectedRowKeys = [this.selectedAssemblyId];
           setTimeout(() => {
             this.mepGrid?.dxGrid.instance.selectRows([this.selectedAssemblyId], false);
           }, 500);
