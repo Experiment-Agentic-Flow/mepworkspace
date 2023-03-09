@@ -2,6 +2,7 @@
   {
     // Drawings
     "singlePageDrawing": "SinglePage",
-    "fourPageDrawing": "4Page"
+    "fourPageDrawing": "4Page",
+    "autoCountDrawings": "AutoCountDrawings"
   }
 ]
