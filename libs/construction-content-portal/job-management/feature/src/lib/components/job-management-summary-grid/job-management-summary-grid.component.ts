@@ -33,7 +33,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public manufacturerName: string;
   private unsubscribe = new Subject<void>();
   public parentDialogName: string;
-  
+
   @ViewChild(DxPopupComponent, { static: false }) popup: DxPopupComponent;
 
   constructor( private jobManagamentFacade: JobManagementFacade) {}
@@ -172,8 +172,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       let confirmDialogObj = {
         flag: false,
-        parentName: "",
-        message: ""
+        parentName: ""
       }
       this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
     }, 100);
@@ -182,8 +181,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public onConfirmDialogNo() {
     let confirmDialogObj = {
       flag: false,
-      parentName: "",
-      message: ""
+      parentName: ""
     }
     this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
