@@ -340,12 +340,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     
     this.viewRecManager.updateRateTableMember = (row: LabEqRateTableMemberRow) => {
       if (this.labEqDbsFacade) {
+        this.addBaseRateAndCustomRateColumnId(row);
         if ( ! row.isNewItem) {
           const existingMembers = row.labEqRateTable.memberRows.filter(i=> !i.isNewItem);
           let members = existingMembers.map(row=> row.memberDto);
           this.labEqDbsFacade.updateRateTableMember(members);
         } else {
-          this.addBaseRateAndCustomRateColumnId(row);
           this.labEqDbsFacade.createRateTableMembers(row.memberDto);
           row.isNewItem = false;
         }
@@ -863,14 +863,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       )
       .subscribe((updatedRateTable) => {
         if(updatedRateTable) {
-          console.log('updatedRateTable called', updatedRateTable);
           this.labEqDbsFacade.loadAllRateTableMembers(updatedRateTable.id);
           this.labEqDbsFacade.rateTableMembersLoaded$.pipe(take(1)).subscribe(rateTableMembersLoaded => { 
-            console.log('rateTableMembersLoaded called', rateTableMembersLoaded);
             this.recalcOnChanges(true);
-            if(rateTableMembersLoaded) {
-                this.recalcOnChanges(true);
-            }
           })
         }
       });
