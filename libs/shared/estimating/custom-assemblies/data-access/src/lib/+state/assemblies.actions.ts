@@ -121,7 +121,7 @@ export const moveAssembly = createAction(
   '[Assemblies] Move Assembly',
   props<{ assemblyId: string; destinationFolderId: string }>()
 );
-export const moveAssemblySuccess = createAction('[Assemblies] Move Assembly Success');
+export const moveAssemblySuccess = createAction('[Assemblies] Move Assembly Success', props<{ assemblyId: string }>());
 export const moveAssemblyFailure = createAction('[Assemblies] Move Assembly Failure');
 
 export const editFolder = createAction(
