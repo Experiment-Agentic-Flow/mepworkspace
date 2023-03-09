@@ -14,19 +14,30 @@ import {
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { format } from 'date-fns';
 import cloneDeep from 'lodash/cloneDeep';
-import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, EMPTY, of, throwError } from 'rxjs';
+import {
+  catchError,
+  concatMap,
+  delay,
+  filter,
+  map,
+  mergeMap,
+  retryWhen,
+  switchMap,
+  take,
+  withLatestFrom,
+} from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
-import { format } from 'date-fns';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -35,14 +46,14 @@ export class AnnotationsEffects {
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsService: AnnotationsService,
     private annotationsFacade: AnnotationsFacade,
-    private toastService: ToastService,
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private drawingCompareService: DrawingCompareService,
     private measurementReportService: MeasurementReportService,
-    private drawingsFacade: DrawingsFacade
+    private drawingsFacade: DrawingsFacade,
+    private toastService: MepToastService
   ) {
     this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe((enableDetachedWindow) => {
       this.enableDetachedWindow = enableDetachedWindow;
@@ -307,6 +318,7 @@ export class AnnotationsEffects {
     this.actions$.pipe(
       ofType(AnnotationActions.saveNonTakeoffAnnotations),
       withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      // for HTTP requests, we use concatMap to dispatch them in sequence so that the latest annotation state reflects the latest saveAnnotations request
       concatMap(([action, userId, userName]) => {
         if (!action.payload.user) {
           action.payload.user = {
@@ -320,7 +332,16 @@ export class AnnotationsEffects {
             this.stateService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);
           }),
+          retryWhen((errors) =>
+            errors.pipe(
+              mergeMap((error, index) => (index < 4 ? of(error) : throwError(error))),
+              delay(500)
+            )
+          ),
           catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotationsDataAccess.failedToSaveAnnotations')
+            );
             return of(AnnotationActions.saveNonTakeoffAnnotationsError());
           })
         );
