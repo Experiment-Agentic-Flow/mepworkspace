@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 
 import { EditDialogComponent } from './edit-dialog.component';
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { UniqueItemNameStubDirective } from './unique-item-name-stub.directive';
+import { UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('EditDialogComponent', () => {
   let component: EditDialogComponent;
@@ -16,7 +16,7 @@ describe('EditDialogComponent', () => {
       ],
       declarations: [
         EditDialogComponent,
-        UniqueItemNameStubDirective
+        UniqueItemNameDirective
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }]
     })

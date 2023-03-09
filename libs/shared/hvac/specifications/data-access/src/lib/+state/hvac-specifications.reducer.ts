@@ -24,20 +24,20 @@ export const hvacSpecificationsReducer = createReducer(
   initialState,
   on(hvacSpecificationsActions.editMetalSuccess, (state, action) => ({
     ...state,
-    metals: [...state.metals.filter(metal => metal.metalId !== action.payload.metalId), action.payload]
+    metals: [...state.metals.filter((metal) => metal.metalId !== action.payload.metalId), action.payload],
   })),
   on(hvacSpecificationsActions.loadMetalsSuccess, (state, action) => ({
     ...state,
-    metals: action.metals
+    metals: action.metals,
   })),
   on(hvacSpecificationsActions.setSelectedMaterial, (state, action) => ({
     ...state,
-    selectedMaterialId: action.materialId
+    selectedMaterialId: action.materialId,
   })),
   on(hvacSpecificationsActions.shopSelectedSuccess, (state, updatedValue) => ({
     ...state,
-    selectedShopId: updatedValue.selectedShopId
-  })),
+    selectedShopId: updatedValue.selectedShopId,
+  }))
 );
 
 export function reducer(state: HvacSpecificationsState | undefined, action: Action) {
