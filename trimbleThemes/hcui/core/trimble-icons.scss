@@ -35,18 +35,18 @@
   }
 
   &:hover:not(.active):not(:active) {
-    @include svg-icon-color-applicator($col_gray_dark_3);
-    background-color: $col_gray_1;
+    @include svg-icon-color-applicator($col_neutral_gray_6);
+    background-color: $col_neutral_gray_0;
     & > i:before {
-      color: $col_gray_dark_3;
+      color: $col_neutral_gray_6;
       border-color: none;
     }
   }
 
   &:disabled {
-    @include svg-icon-color-applicator($col_gray_2);
+    @include svg-icon-color-applicator($col_neutral_gray_0);
     & > i:before {
-      color: $col_gray_2;
+      color: $col_neutral_gray_0;
       border-color: none;
     }
   }
