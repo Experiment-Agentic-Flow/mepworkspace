@@ -35,6 +35,7 @@
         "responseStatus":"Response Status",
         "actions":"Actions",
         "item": "item",
-        "crossReferenceTooltip":"Cross-References"
+        "crossReferenceTooltip":"Cross-References",
+        "alternateItemManagementTitile":"Alternate Item Management"
     }
 }
