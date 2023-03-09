@@ -55,7 +55,7 @@ describe('BomBreadcrumbsService', () => {
     });
 
     it('should include selected project details link in the breadcrumb', () => {
-      expect(emits[1]).toEqual({ id: 'project', name: 'project-name-1', path: '/projects/project-id-1' });
+      expect(emits[1]).toEqual({ id: 'projectName', name: 'project-name-1', path: '/projects/project-id-1' });
     });
 
     it('should include bom list link in the breadcrumb', () => {
@@ -63,7 +63,7 @@ describe('BomBreadcrumbsService', () => {
     });
 
     it('should include selected bom details link in the breadcrumb', () => {
-      expect(emits[3]).toEqual({ id: 'bom', name: 'bom-name-1', path: '/bom/1' });
+      expect(emits[3]).toEqual({ id: 'bomName', name: 'bom-name-1', path: '/bom/1' });
     });
   });
 });
