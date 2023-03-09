@@ -1,4 +1,14 @@
-import { Component, ContentChildren, Input, OnDestroy, OnInit, QueryList, ViewChild } from '@angular/core';
+import {
+  Component,
+  ContentChildren,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChild,
+} from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
@@ -19,7 +29,9 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() title: string = '';
-  
+
+  @Output() committed = new EventEmitter<void>();
+
   private unsubscribe$ = new Subject();
 
   get detailsTemplate() {
@@ -75,7 +87,9 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onFormSubmit() {
-    console.log('Form Submitted'); // To be removed once submit code added
+    if (this.takeoffPanelForm.valid) {
+      this.committed.emit();
+    }
   }
 
   ngOnDestroy() {

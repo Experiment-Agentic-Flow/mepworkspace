@@ -55,6 +55,7 @@ import {
   TitleBarService,
   TitleBarMode,
   TextInputLogicMode,
+  NameSearchProvider,
 } from '@hcworkspace/ecui/ui-common';
 import {
   ChangeMethod,
@@ -222,10 +223,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   promptSaveSubject = new EventEmitter<boolean>();
   private deactivating = false;
 
-  rateTableNameLogic = new TextInputLogic();
   valueAmountLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-  readonly maxLengthRateTableName = LabEqRateTableDto.constraints.name.maxLength;
-  readonly rateTableNameInputId = "rate-table-name-id";
+  readonly rateTableNameInputId = "rate-table-name";
   readonly baseRateNameInputIdPrefix = "base-rate-name-";
 
   // Input of menu cmd results to view-manager, which just add/delete/renames view but doesn"t select current view if these ops need to.
@@ -321,8 +320,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     private userAppSettingManager: UserAppSettingManager,
     private labeqService: LabEqService     
   ) {
-    this.rateTableNameLogic.validatorKey = () => TextInputValidator.validateMaxLength(this.rateTableNameLogic, this.maxLengthRateTableName );
-    this.rateTableNameLogic.validatorBlur = () => TextInputValidator.validateRequired(this.rateTableNameLogic);
     // do this first
     if (this.licenseFacade) {
       this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
@@ -953,7 +950,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.titleBarService.setAllTitleBarItems(this.allLabEqRateTableDtos);
     this.titleBarService.setTitleBarItem(this.labEqRateTable);      
 
-    this.rateTableNameLogic.setInitialValue(this.labEqRateTable.name);
 
     this.tradeCheckboxes = this.allLabEqTradeDtos.map(trade => new TradePieceListCheckBox(trade));
 
@@ -1934,29 +1930,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
   }
 
-  changeRateTableName() {
-    const existsErrorCode = "nameAlreadyExists2";
-    const newName = this.rateTableNameLogic.value.trim();
-
-    const duplicateName = this.allLabEqRateTableDtos.any((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
-    if (duplicateName) {
-      this.rateTableNameLogic.errorCode = existsErrorCode;
-    } else if (this.rateTableNameLogic.errorCode == existsErrorCode) {
-      this.rateTableNameLogic.errorCode = "";
-    }
-
-    if (this.rateTableNameLogic.hasValue && !this.rateTableNameLogic.errorCode) {
-      this.labEqRateTable.name = newName;
-      this.titleBarService.updateTitleBarItemName(this.labEqRateTable.labEqRateTableDto.id, this.labEqRateTable.labEqRateTableDto.name);
-      this.labEqRateTable.labEqRateTableDto.lastModified = new Date();
-
-      this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
-    }
+  updateRateTableModel(){
+    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
   }
 
-  beginEditRateTableName() {
-    this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
-  }
 }
 
 // this is a view  model for rows in the labeq tables

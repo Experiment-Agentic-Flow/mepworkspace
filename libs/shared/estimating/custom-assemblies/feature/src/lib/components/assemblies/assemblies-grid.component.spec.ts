@@ -46,7 +46,6 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.folders$ = of([]);
     assembliesFacade.assemblies$ = of([]);
     assembliesFacade.selectedAssembly$ = EMPTY;
-    assembliesFacade.isAssemblyMovedSuccessfully$ = of(false);
     assembliesFacade.assembliesLoaded$ = of(false);
     assembliesFacade.isSpinnerVisible$ = of(false);
     mepDialogService = MockService(MepDialogService, {
@@ -134,66 +133,6 @@ describe('AssembliesGridComponent', () => {
       initializeComponent();
 
       expect(component.hasNoFolders).toEqual(true);
-    });
-
-    it('should call deleteRow when isAssemblyMovedSuccessfully$ is true and draggedRowIndex is >= 0', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      assembliesFacade.isAssemblyMovedSuccessfully$ = of(true);
-      initializeComponent();
-
-      component.draggedRowIndex = 1;
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            deleteRow: () => {},
-          },
-        },
-      } as any;
-      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
-
-      component.ngOnInit();
-
-      expect(deleteRowSpy).toHaveBeenCalledWith(1);
-    });
-
-    it('should not call deleteRow when isAssemblyMovedSuccessfully$ is false', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      assembliesFacade.isAssemblyMovedSuccessfully$ = of(false);
-      initializeComponent();
-
-      component.draggedRowIndex = 1;
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            deleteRow: () => {},
-          },
-        },
-      } as any;
-      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
-
-      component.ngOnInit();
-
-      expect(deleteRowSpy).not.toHaveBeenCalled();
-    });
-
-    it('should not call deleteRow when draggedRowIndex is >= 0', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      assembliesFacade.isAssemblyMovedSuccessfully$ = of(true);
-      initializeComponent();
-
-      component.draggedRowIndex = -1;
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            deleteRow: () => {},
-          },
-        },
-      } as any;
-      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
-
-      component.ngOnInit();
-
-      expect(deleteRowSpy).not.toHaveBeenCalled();
     });
 
     it('should select the assembly in the grid corresponding to the selectedAssembly in state', fakeAsync(() => {
@@ -903,7 +842,7 @@ describe('AssembliesGridComponent', () => {
       assembliesFacade.selectedAssembly$ = of(null);
 
       initializeComponent();
-     
+
       let duplicateTooltipText = '';
       component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
         (tooltipText) => (duplicateTooltipText = tooltipText)
