@@ -32,7 +32,7 @@ export class PriceRequestListGridComponent implements OnInit {
   };
 
   onCellClick = (e: CellClickEvent) => {
-    if (e.column.caption === 'Alt') {
+    if (e.column.dataField === 'alt') {
       return;
     }
     const breadCrumbs = [
