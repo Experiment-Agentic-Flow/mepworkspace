@@ -152,7 +152,7 @@ describe('PriceResultsComponent', () => {
       const expectedToolbarItems = [
         {
           ...defaultCustomButtonToolbarItem,
-          id: 'select-lowest-price-button',
+          id: 'selectLowestPriceButton',
           text: 'Select Lowest Price',
           itemClicked: (_: any) => {
             component.onSelectLowestPrice();
