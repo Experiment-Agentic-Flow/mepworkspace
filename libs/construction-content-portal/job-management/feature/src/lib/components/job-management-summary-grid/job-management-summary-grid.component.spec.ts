@@ -123,6 +123,12 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.onConfigExistsDialogOpen).toHaveBeenCalled();
   });
 
+  it('close config exists confirmation dialog', () => {
+    spyOn(component, 'onConfigExistsDialogClose').and.callThrough();
+    component.onConfigExistsDialogClose();
+    expect(component.isConfigExistsFlag).toBeFalsy();
+  });
+
   it('close transform exists confirmation dialog', () => {
     spyOn(component, 'onJobTransformDialogClose').and.callThrough();
     component.onJobTransformDialogClose();
@@ -154,13 +160,13 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.isToastVisible).toHaveBeenCalled();
   });
 
-  it('close confirmation dialog', () => {
+  it('handle confirmation dialog on button click no', () => {
     spyOn(component, 'onConfirmDialogNo').and.callThrough();
     component.onConfirmDialogNo();
     expect(component.onConfirmDialogNo).toHaveBeenCalled();
   });
 
-  it('close confirmation dialog', fakeAsync(() => {
+  it('handle confirmation dialog on button click yes', fakeAsync(() => {
     spyOn(component, 'onConfirmDialogYes').and.callThrough();
     component.onConfirmDialogYes();
     tick(100);

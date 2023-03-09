@@ -100,6 +100,10 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     }
   }
 
+  public onConfigExistsDialogClose() {
+    this.isConfigExistsFlag = false;
+  }
+
   public onConfigExistsDialogOpen() {
     const onJobConfigDialogOpen = {
       name: this.manufacturerName,
