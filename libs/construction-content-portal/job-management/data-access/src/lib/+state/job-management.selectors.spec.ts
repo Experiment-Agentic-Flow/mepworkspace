@@ -167,8 +167,7 @@ describe('JobManagement Selectors', () => {
     it('should return popup visibleflag, parentName and message', () => {
       const data = {
         parentName: "Job Import",
-        flag: true,
-        message: "confirmation"
+        flag: true
       };
       state = {
         jobManagement: {

@@ -220,7 +220,7 @@
   >
   <dx-scroll-view class="scroll-view">
     <div *ngIf="confirmDialog.flag" class="config-exist-dialog">
-      <div>{{confirmDialog.message}}</div>
+      <div>{{t('confirmDialogMessage')}}</div>
       <div class="config-exist-dialog-footer">
           <dx-button (click)="onConfirmDialogNo()" class="no-btn" stylingMode="outlined" type="default" text="{{t('no')}}"></dx-button>
           <dx-button (click)="onConfirmDialogYes()" class="yes-btn" stylingMode="contained" type="default" text="{{t('yes')}}"></dx-button>

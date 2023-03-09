@@ -70,8 +70,7 @@ export const initialJobManagementState: JobManagementState = {
   },
   confirmationDialog: {
     flag: false,
-    parentName: null,
-    message: null
+    parentName: null
   }
 };
 
