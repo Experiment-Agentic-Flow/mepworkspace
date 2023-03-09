@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -16,18 +17,20 @@ import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 
-//TODO: after discovery refactors, check if can use a common model
-function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
+function mapDiscoveryItemResponseToTopazItem(item: DiscoveryItemResponse): TopazItem {
+  const itemSources = discoveryItemMapper.determineModelSources(item);
+  const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
+
   const topazItem: TopazItem = {
-    id: item.id,
-    itemDescription: item.longDescription,
-    size: item.size,
-    price: item.usPrice ?? 0,
-    labor: item.trimbleLabor ?? 0,
-    priceUnit: item.priceQuantity ? item.priceQuantity : item.laborQuantity ? item.laborQuantity : 1,
-    laborUnit: item.laborQuantity ? item.laborQuantity : item.priceQuantity ? item.priceQuantity : 1,
-    measureType: item.measureType as MeasureType,
-    hasMateria3DImage: item.modelSources.find((cont) => cont === 'materia') !== undefined,
+    id: item.componentId,
+    itemDescription: item.product.description,
+    size: discoveryItemMapper.componentSize(item),
+    price: priceLaborDetail.unitPrice ?? 0,
+    labor: priceLaborDetail.laborHours ?? 0,
+    priceUnit: priceLaborDetail.priceQuantity ?? 1,
+    laborUnit: priceLaborDetail.laborQuantity ?? 1,
+    measureType: item.attributes.measureType as MeasureType,
+    hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
   };
 
   return topazItem;
@@ -169,7 +172,7 @@ export class AssembliesEffects {
             this.toastService.success(
               this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
             );
-            return AssembliesActions.moveAssemblySuccess();
+            return AssembliesActions.moveAssemblySuccess({assemblyId:action.assemblyId});
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
@@ -187,7 +190,7 @@ export class AssembliesEffects {
       concatMap((action) => {
         return this.stateService.getItemsDetails(action.topazIds).pipe(
           map((items) => {
-            const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemToTopazItem(item));
+            const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemResponseToTopazItem(item));
             return AssembliesActions.addTopazItem({ topazItems: topazItems });
           }),
           catchError((error) => {
@@ -353,6 +356,61 @@ export class AssembliesEffects {
           })
         )
       )
+    )
+  );
+
+  getRootFolders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.getRootFolders),
+      switchMap(() =>
+        this.assembliesService.getRootFolders().pipe(
+          map((folders) => {
+            return AssembliesActions.getRootFoldersSuccess({ folders });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.getRootFoldersFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+  loadAssemblies$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.loadAssemblies),
+      switchMap((action) =>
+        this.assembliesService.getAssemblies(action.folderId).pipe(
+          map((assemblies) => {
+            return AssembliesActions.loadAssembliesSuccess({ assemblies });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.loadAssembliesFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+
+  deleteAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.deleteAssembly),
+      switchMap((action) => {
+        const deleteAssemblyId = action.assemblyId;
+        return this.assembliesService.deleteAssembly(deleteAssemblyId).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesGrid.successDelete')
+            );
+            return AssembliesActions.deleteAssemblySuccess({ assemblyId: deleteAssemblyId });
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDelete'));
+            return of(AssembliesActions.deleteAssemblyFailure());
+          })
+        );
+      })
     )
   );
 }

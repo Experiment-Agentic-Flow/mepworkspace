@@ -28,12 +28,10 @@ export class ToolsService implements OnDestroy {
   private enableAutoCountTool = false;
   private enableAreaTool = false;
   private enableLegend = false;
-  private enablePolarMode = false;
   private enableDebugTool = false;
   private enableLinkedViewTool = false;
   private enableAddersAndElevations = false;
   private isMeasurementSummary = false;
-  private enableRenderPDFOnCanvas = false;
   alive = true;
 
   constructor(
@@ -59,9 +57,6 @@ export class ToolsService implements OnDestroy {
     stateService.enableLegend$.pipe(takeWhile(() => this.alive)).subscribe((enableLegend) => {
       this.enableLegend = enableLegend;
     });
-    stateService.enablePolarModeTool$.pipe(takeWhile(() => this.alive)).subscribe((enablePolarMode) => {
-      this.enablePolarMode = enablePolarMode;
-    });
     stateService.enableDrawingCompare$.pipe(takeWhile(() => this.alive)).subscribe((enableDrawingCompare) => {
       this.enableDrawingCompare = enableDrawingCompare;
     });
@@ -86,9 +81,6 @@ export class ToolsService implements OnDestroy {
     });
     stateService.featureMeasurementSummary$.pipe(takeWhile(() => this.alive)).subscribe((featureMeasurementSummary) => {
       this.isMeasurementSummary = featureMeasurementSummary;
-    });
-    stateService.enableRenderPDFOnCanvas$.pipe(takeWhile(() => this.alive)).subscribe((enableRenderPDFOnCanvas) => {
-      this.enableRenderPDFOnCanvas = enableRenderPDFOnCanvas;
     });
   }
 
@@ -562,9 +554,7 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.toggleAnnotations);
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
-    if (this.enablePolarMode) {
-      tools.push(this.toolsProvider.polar);
-    }
+    tools.push(this.toolsProvider.polar);
 
     return tools;
   }
@@ -582,10 +572,8 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.disconnect);
     tools.push(this.toolsProvider.uncount);
     tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
-    if (this.enablePolarMode) {
-      tools.push(this.toolsProvider.togglePolarOverride);
-      tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
-    }
+    tools.push(this.toolsProvider.togglePolarOverride);
+    tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
     !detached && tools.push(this.toolsProvider.autoCountSearchTool);
     tools.push(this.toolsProvider.addToRun);
     !detached && tools.push(this.toolsProvider.nextDrawing);
@@ -621,9 +609,6 @@ export class ToolsService implements OnDestroy {
 
     if (this.enableDebugTool) {
       tools.push(this.toolsProvider.debugTool);
-    }
-    if (this.enableRenderPDFOnCanvas) {
-      tools.push(this.toolsProvider.renderPDFOnCanvas);
     }
 
     return tools;

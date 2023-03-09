@@ -147,7 +147,7 @@
   "addressLine1": "Address Line 1",
   "addressLine2": "Address Line 2",
   "city": "City",
-  "state": "State",
+  "stateProvince": "State / Province",
   "postalCode": "Postal Code",
   "sameAddress": "Same address as billing",
   "countryPlaceholder": "Select country",

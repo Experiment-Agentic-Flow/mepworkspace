@@ -183,4 +183,23 @@ describe('ManageContractorsFacade', () => {
       expect(emits[0]).toEqual(contractorsMockData);
     });
   });
+
+  describe('uploadPriceData$', () => {
+    it('should return upload Price Data', () => {
+      const store = TestBed.inject(Store);
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === ManageContractorsSelectors.getUploadPriceData) {
+          return of(contractorsMockData);
+        }
+        
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(ManageContractorsFacade);
+      const emits = [];
+      subject.uploadPriceData$.subscribe((data) => emits.push(data));
+
+      expect(emits[0]).toEqual(contractorsMockData);
+    });
+  });
 });

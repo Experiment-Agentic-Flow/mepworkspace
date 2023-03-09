@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -23,6 +23,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
   private readonly unsubscribe = new Subject();
   savedOverlays$: Observable<DrawingOverlay[]>;
   savedOverlays: DrawingOverlay[];
+  activeDrawing: Drawing;
 
   private _currentOverlay: DrawingOverlay;
   @Input() set currentOverlay(value: DrawingOverlay) {
@@ -51,6 +52,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
     this.savedOverlays$ = combineLatest([stateService.drawingOverlays$, stateService.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
+        this.activeDrawing = selectedDrawing;
         this.savedOverlays = savedOverlays.filter(
           (overlay) =>
             overlay.initialDrawingId === selectedDrawing.id || overlay.revisedDrawingId === selectedDrawing.id
@@ -74,7 +76,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
 
   onDeleteClicked(e){
     if (this.currentOverlay?.id === e.id){
-      this.canvasManager.removeOverlayImage();
+      this.canvasManager.removeOverlayImage(this.activeDrawing);
     }
     this.stateService.deleteDrawingOverlay(e.id);
   }

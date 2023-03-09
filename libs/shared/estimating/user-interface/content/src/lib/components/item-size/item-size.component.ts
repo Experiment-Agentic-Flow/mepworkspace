@@ -37,7 +37,7 @@ export class ItemSizeComponent implements ControlValueAccessor, Validator {
   ngOnChanges(changes: SimpleChanges) {
     if (changes['sizes']) {
       this.selectedSize = undefined;
-      this.onChange(this.selectedSize);
+      this.onChange?.(this.selectedSize);
     }
   }
 

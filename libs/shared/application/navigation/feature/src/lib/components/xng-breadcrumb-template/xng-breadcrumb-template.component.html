@@ -7,7 +7,7 @@
         ">
         <span>
           <a [class]="firstBreadCrumb && firstBreadCrumb !== lastBreadCrumb ? ' breadcrumb first-breadcrumb' : lastBreadCrumb ? 'breadcrumb last-breadcrumb' : 'breadcrumb'"
-            (click)="breadcrumbNavigateTo(breadCrumb.path)">
+            (click)="breadcrumbNavigateTo(breadCrumb.path, breadCrumb.parentUrl)">
             {{ breadcrumbText }}
           </a>
           <span *ngIf="!lastBreadCrumb" class="separator">></span>

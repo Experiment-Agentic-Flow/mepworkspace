@@ -86,7 +86,8 @@ import {
   SpreadsheetComponent,
   ViewColumnInfo,
   ChooseBoxComponent,
-  ChoiceSelected
+  ChoiceSelected,
+  WbsTypeNotifier
 } from '@hcworkspace/ecui/ui-common';
 import {
   ItemFormItemRowComponent,
@@ -738,6 +739,27 @@ describe('EstimateComponent', () => {
     fixture.detectChanges();
   });
 
+  it('change view while selected wbs got deleted', () => {
+    let estimate = new Estimate('21', 'test 1');
+    const wbsType = new WbsType('1', '1', 'test', 'code');
+    const wbsHierarchy = new WbsHierarchy('1', '1', 'test', 'wbs_name');
+
+    wbsType.wbsHierarchyId = wbsHierarchy.id;
+    wbsType.wbsHierarchy = wbsHierarchy;
+    wbsHierarchy.wbsTypes = [wbsType];
+    estimate.wbsTypes.add(wbsType);
+
+    component.selectedEstimateViewId = 'wbs_name';
+    fixture.detectChanges();
+
+    const stub = TestBed.inject(SystemwbsesFacade);
+    component.estimate = estimate;
+    const spy = spyOnProperty(stub, 'deletedWbsType$', 'get').and.returnValue(of('1') as any);
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+    expect(component.selectedEstimateViewId).toBe(ViewInfoKeys.Takeoff);
+  });
+
   /*it('ngOnInit', () => {
   //   let estimate = new EstimateDto()
   //   const estimateFacade = TestBed.inject(EstimatesFacade);
@@ -1032,6 +1054,7 @@ describe('EstimateComponent', () => {
     component.gotEstimate(eid);
     // Somehow, component.spreadsheet.flexGrid.columns.length=component.viewState.columns.length-1
 
+    expect(component.views[10].sorts[0].fieldDisplayName).toBe('Est WBS: Level 1 Code');
     const estimateItems = component.estimate.estimateItems.getAll();
     // Should have 3 wbs items
     const wbsKeys = Object.keys(estimateItems[0].wbsItemsByCode);
@@ -1133,6 +1156,7 @@ describe('EstimateComponent', () => {
 
     it('add/remove item', () => {
       component.changeView(ViewInfoKeys.TotalsPage);
+      expect(component.panelToolbarItemTakeoffCalc.disabled).toBeTruthy();
 
       // TODO: Right logic
       const totalsPageItem = new TotalsPageItem('', '1', 'item1', TotalsPageItemType.Markup, MarkupCalcType.Percent);
@@ -1272,7 +1296,36 @@ describe('EstimateComponent', () => {
     component.viewState.selectionChangedSubject.next();
     component.viewState.selectedItemChangedSubject.next();
 
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+
     component.itemFieldChanged('id2', 'takeoffUnit', ChangeMethod.CellEdit);
+
+    expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(component.takeoffCalculatorEstimateItem);
+    expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', component.takeoffCalculatorEstimateItem);
+  });
+
+  it('should not emit estimate item to redux and multi window service if costItems field is changed', () => {
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+
+    component.itemFieldChanged('id-1', 'costItemsByCode', ChangeMethod.CellEdit);
+
+    expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
+    expect(component.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('should not emit estimate item to redux and multi window service if wbsItems field is changed', () => {
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+
+    component.itemFieldChanged('id-1', 'wbsItemsByCode', ChangeMethod.CellEdit);
+
+    expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
+    expect(component.sendMessage).not.toHaveBeenCalled();
   });
 
   describe('setupTakeoffCalculatorOnEstmateItem', () => {
@@ -1600,8 +1653,8 @@ describe('EstimateComponent', () => {
     expect(component.panelToolbarHelper).toBeDefined();
 
     component.panelToolbarHelper.updateItemTexts('prefix.', <any>{ translate: (key: string) => key });
-    component.panelToolbarChangeView(false, false);
-    component.panelToolbarChangeView(true, true);
+    component.panelToolbarChangeView(false, false, false);
+    component.panelToolbarChangeView(true, true, false);
 
     component.panelToolbarHelper.selectItem(PtbItemNames.estimateWbs);
     component.panelToolbarHelper.selectItem(PtbItemNames.takeoffCalculator);
@@ -1786,6 +1839,44 @@ describe('EstimateComponent', () => {
     component.onLinkingAnnotationToVariable(value);
 
     expect(unlinkTakeoffsSpy).toHaveBeenCalledOnceWith([expectedResult]);
+  });
+
+  it('should display updated sorting chips when the selected wbs view name is updated', () => {
+    let wbsType = { code: '1', id: '1', isOnline: false, name: 'wbs' } as WbsType;
+    wbsType.wbsItems = new RepositoryById<WbsItem>();
+    wbsType.wbsItems.add(new WbsItem('est-id', 'wbsitem-id', '', 'item 1'));
+    component.estimate = new Estimate('test', 'test');
+    component.estimate.wbsHierarchies.add(new WbsHierarchy(component.estimate.id, 'id', 'name', '111', [wbsType]));
+    component.estimate.wbsTypes.add(wbsType);
+
+    let viewInfo = new ViewInfo();
+    viewInfo.id = 'wt-code';
+    viewInfo.name = 'new wbs view';
+    let viewSortInfo = new ViewSortInfo(component.estimateItemRecTypeId, 'wbs', 'wbs: level 1', 1);
+    viewInfo.sorts.push(viewSortInfo);
+
+    component.selectedEstimateViewId = viewInfo.id;
+
+    spyOn(component.transition.defaultTwineViews, 'createTotalsByWbsView').and.returnValue(viewInfo);
+    let displayViewSortInfoChipSpy = spyOn(component.chipHelper, 'displayViewSortInfoChip');
+    let setViewInfoSpy = spyOn(component.viewState, 'setViewInfo');
+
+    const wbsTypeNotifier = TestBed.inject(WbsTypeNotifier);
+    wbsTypeNotifier.itemsUpdated.emit({ wbsTypeId: 'wt-code', changeType: ChangeType.Update });
+
+    let expectedEditingViewSortInfo = EditingViewSortInfo.fromViewSortInfo(viewSortInfo);
+
+    expect(displayViewSortInfoChipSpy).toHaveBeenCalledWith(expectedEditingViewSortInfo);
+    expect(setViewInfoSpy).toHaveBeenCalledWith(viewInfo);
+    expect(component.chipHelper.allViewSortInfo).toEqual(viewInfo.sorts);
+  });
+
+  it('should unsubscribe wbsTypeChangedSubscription when destoryed', () => {
+    let wbsTypeChangedSubscriptionSpy = spyOn(component['wbsTypeChangedSubscription'], 'unsubscribe');
+
+    component.ngOnDestroy();
+
+    expect(wbsTypeChangedSubscriptionSpy).toHaveBeenCalled();
   });
 
   afterEach(() => {

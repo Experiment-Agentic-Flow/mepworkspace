@@ -50,6 +50,7 @@ export const environment: IEnvironment = {
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
     <Feature>{ coreFeature: 'FEA-MEP-ANYW-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
+  myTrimbleURI: 'https://sit.my.trimblecloud.com',
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   features: {
     copyPasteAnnotations: false,
@@ -61,7 +62,6 @@ export const environment: IEnvironment = {
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
     drawingLegend: true,
-    polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
     manualCountTool: true,
@@ -88,7 +88,7 @@ export const environment: IEnvironment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On
+    useLicenseV4: LicenseV4Using.On,
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
@@ -98,4 +98,7 @@ export const environment: IEnvironment = {
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
+  connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects/project',
 };

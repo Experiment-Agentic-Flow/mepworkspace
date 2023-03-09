@@ -1,8 +1,7 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
   defaultAddToolbarItem,
@@ -46,7 +45,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
-    private mepDialog: MepDialogService,
+    private mepDialog: MepDialogService
   ) {
     this.onAdd = this.onAdd.bind(this);
     this.onDragChange = this.onDragChange.bind(this);
@@ -57,17 +56,12 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isSpinnerVisible = true;
     this.noDataText = this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
 
-    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
-      if (!this.rootValue) {
-        this.rootValue =
-          folders.find(
-            (item) =>
-              item.folderName.toLowerCase() === DiscriminatorIndustry.Electrical.toLowerCase() &&
-              !Boolean(item.parentId)
-          )?.id || '';
-        this.assembliesFacade.loadFolders(this.rootValue);
-      }
+    this.assembliesFacade.selectedRootFolderId$.pipe(takeUntil(this.unsubscribe$)).subscribe((rootFolderId) => {
+      this.rootValue = rootFolderId;
+      this.assembliesFacade.loadFolders(this.rootValue);
+    });
 
+    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
       this.assembliesFoldersDataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
@@ -92,6 +86,10 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         filter((selectedAssembly) => Boolean(selectedAssembly))
       )
       .subscribe((selectedAssembly) => (this.selectedAssemblyId = selectedAssembly.id));
+
+    this.assembliesFacade.expandedFoldersKeys$.pipe(takeUntil(this.unsubscribe$)).subscribe((expandedFoldersKeys) => {
+      this.folderIdsToExpand = expandedFoldersKeys;
+    });
   }
 
   ngAfterViewInit() {
@@ -134,6 +132,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowCollapsed(e) {
+    this.assembliesFacade.removeExpandedFolderKey(e.key);
     const selectedRowData = this.treeList.instance.getSelectedRowsData();
     if (selectedRowData[0]) {
       if (selectedRowData[0].id === e.key) {
@@ -141,7 +140,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       const isParent = this.isParentForNode(e.key, selectedRowData[0].parentId);
       if (isParent) {
-    this.treeList.instance.selectRows(e.key, true);
+        this.treeList.instance.selectRows(e.key, true);
         this.treeList.instance.deselectRows(selectedRowData[0].id);
       }
     }
@@ -210,6 +209,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onRowExpanding(treeFolder) {
     this.assembliesFacade.loadFolders(treeFolder.key);
+    this.assembliesFacade.addExpandedFolderKey(treeFolder.key);
   }
 
   onFolderAdded(newFolderData) {

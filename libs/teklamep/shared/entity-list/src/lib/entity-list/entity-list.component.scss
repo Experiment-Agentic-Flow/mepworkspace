@@ -17,7 +17,7 @@
     border: 1px solid $col_gray_1;
     z-index: 10;
   }
-  .filter-label {
+  #filter-label {
     height: 16px;
     color: $col_trimble_gray;
     font-size: 12px;
@@ -25,7 +25,7 @@
     margin-bottom: 4px;
   }
 
-  ::ng-deep #gridContainer.vertical {
+  ::ng-deep #grid-container.vertical {
     height: calc(100% - 32px);
     border: 1px solid $col_gray_1;
 
@@ -132,7 +132,7 @@
     }
   }
 
-  ::ng-deep #gridContainer.horizontal {
+  ::ng-deep #grid-container.horizontal {
     height: calc(100% - 32px);
     border: 1px solid $col_gray_1;
 

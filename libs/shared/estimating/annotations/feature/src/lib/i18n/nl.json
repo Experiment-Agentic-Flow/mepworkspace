@@ -142,6 +142,7 @@
     "manualAlignButton": "Manual Align",
     "manualAlignAgainButton": "Manual Align Again",
     "saveOverlay": "Save Overlay",
+    "saveOverlayUniqueName": "Please enter a unique name",
     "copyAllAnnotationsButton": "Copy All Annotations",
     "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must not contain any annotations.",
     "name": "Name",
@@ -203,6 +204,7 @@
     "scale": "Scale",
     "status": "Status",
     "noScale": "No Scale",
+    "drawingHasAnnotations": "This drawing contains takeoff annotations",
     "detachedWindowTooltip": "Open in new tab"
   }
 }

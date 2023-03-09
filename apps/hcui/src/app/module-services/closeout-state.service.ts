@@ -11,6 +11,8 @@ import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estima
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 import { HideSystemsService } from '../services/hide-systems.service';
+import { environment } from '../../environments/environment';
+import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class CloseoutStateApiService extends CloseoutStateService {
@@ -23,6 +25,7 @@ export class CloseoutStateApiService extends CloseoutStateService {
   estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
   allDrawings$: Observable<Drawing[]>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
+  featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(
     private estimateExportFacade: EstimateExportFacade,
@@ -33,6 +36,8 @@ export class CloseoutStateApiService extends CloseoutStateService {
     private drawingsFacade: DrawingsFacade
   ) {
     super();
+    const featureFlagData$ = licenseFacade.featureFlagData$;
+    const environmentFeatures = environment.features;
     this.allEstimates$ = this.estimateFacade.allEstimates$;
     this.currency$ = this.estimateFacade.currency$;
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -42,6 +47,9 @@ export class CloseoutStateApiService extends CloseoutStateService {
     this.estimateWbsTreeList$ = this.estimateFacade.wbsTreeList$;
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.selectedEstimatePhysicalDrawings$ = this.estimateFacade.selectedEstimatePhysicalDrawings$;
+    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
+    );
   }
 
   exportEstimate(selectedEstimate: Estimate) {

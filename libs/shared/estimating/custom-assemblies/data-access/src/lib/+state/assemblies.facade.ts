@@ -7,7 +7,6 @@ import {
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
-
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
@@ -20,6 +19,8 @@ export class AssembliesFacade {
 
   folders$ = this.store.select(assembliesQuery.getAllFolders);
   rootFolders$ = this.store.select(assembliesQuery.getRootFolders);
+  selectedRootFolderId$ = this.store.select(assembliesQuery.getSelectedRootFolderId);
+  isRootFoldersLoaded$ = this.store.select(assembliesQuery.getRootFoldersLoaded);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
   selectedFolder$ = this.store.select(assembliesQuery.getSelectedFolder);
   selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);
@@ -27,8 +28,10 @@ export class AssembliesFacade {
   saveFolderStatus$ = this.store.select(assembliesQuery.getSaveFolderStatus);
   topazItems$ = this.store.select(assembliesQuery.getTopazItems);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
-  isAssemblyMovedSuccessfully$ = this.store.select(assembliesQuery.getIsAssemblyMoved);
   isCreatorInitialized$ = this.store.select(assembliesQuery.getIsCreatorInitialized);
+  expandedFoldersKeys$ = this.store.select(assembliesQuery.getExpandedFoldersKeys);
+  assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
+  assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
@@ -116,5 +119,29 @@ export class AssembliesFacade {
 
   clearInMemoryDatabase() {
     this.store.dispatch(AssembliesActions.clearInMemoryDatabase());
+  }
+
+  loadAssemblies(folderId: string) {
+    this.store.dispatch(AssembliesActions.loadAssemblies({ folderId }));
+  }
+
+  getRootFolders() {
+    this.store.dispatch(AssembliesActions.getRootFolders());
+  }
+
+  addExpandedFolderKey(folderKey: string) {
+    this.store.dispatch(AssembliesActions.addExpandedFolderKey({ folderKey: folderKey }));
+  }
+
+  removeExpandedFolderKey(folderKey: string) {
+    this.store.dispatch(AssembliesActions.removeExpandedFolderKey({ folderKey: folderKey }));
+  }
+
+  deleteAssembly(assemblyId: string) {
+    this.store.dispatch(AssembliesActions.deleteAssembly({ assemblyId }));
+  }
+
+  setRootFolderId(folderId: string) {
+    this.store.dispatch(AssembliesActions.setRootFolderId({ folderId }));
   }
 }

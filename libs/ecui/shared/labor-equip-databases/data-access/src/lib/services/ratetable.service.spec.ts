@@ -13,6 +13,9 @@ describe('RateTableService', () => {
     id: string,
     databaseId: string,
     name: string = '',
+    currency = '',
+    multiplier = 1,
+    notes = '',
     baseRateColumns: BaseRateColumn[] = [],
     userRateColumns: UserRateColumn[] = [],
     isDeleted: boolean = false,
@@ -21,6 +24,9 @@ describe('RateTableService', () => {
       id,
       databaseId,
       name,
+      currency,
+      multiplier,
+      notes,
       baseRateColumns,
       userRateColumns,
       isDeleted,
@@ -179,9 +185,9 @@ describe('RateTableService', () => {
     const service: RateTableService = TestBed.inject(RateTableService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
-    let results:LabEqRateTableMemberDto;
+    let results:LabEqRateTableMemberDto[];
     const rateTableMember = labeqRateTableMember('1', databaseId, 'rt1', 't1', true);
-    service.updateRateTableMember(rateTableMember).subscribe(result => {
+    service.updateRateTableMember([rateTableMember]).subscribe(result => {
       results = result;
     });
 
@@ -189,8 +195,6 @@ describe('RateTableService', () => {
     testRequest.flush(rateTableMember);
 
     expect(results).toBeDefined();
-    expect(results.id).toBe('1');
-    expect(results.hidden).toBe(true);
     expect(testRequest.request.method).toEqual('PUT');
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/`);
   });
@@ -240,4 +244,120 @@ describe('RateTableService', () => {
     expect(stub.getAllRateTables()).toBeTruthy();
     expect(stub.getAllRateTableMembers()).toBeTruthy();
   });  
+
+  it('should call an http post when calling addBaseRate', () => {
+    const service: RateTableService = TestBed.inject(RateTableService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const databaseId = '1';
+    const rateTableId = '1';
+
+    let results: LabEqRateTableDto;
+    const baseRateColumn = new BaseRateColumn();
+    baseRateColumn.id = 'br-id-1';
+    baseRateColumn.name = 'br-name';
+
+    const rateTable = labeqRateTable(rateTableId, databaseId, 'Test 1');
+
+    service.addBaseRate(rateTableId, baseRateColumn).subscribe((result) => {
+      results = result;
+    });
+
+    const testRequest = httpTestingController.expectOne(
+      `${config.laborEquipDatabasesURI}/ratetable/AddBaseRate/${rateTableId}`
+    );
+    testRequest.flush(rateTable);
+
+    expect(results).toBeDefined();
+    expect(results.id).toBe(rateTableId);
+    expect(results.name).toBe('Test 1');
+    expect(testRequest.request.method).toEqual('POST');
+    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/AddBaseRate/${rateTableId}`);
+  });
+
+  it('should call an http post when calling removeBaseRate', () => {
+    const service: RateTableService = TestBed.inject(RateTableService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const databaseId = '1';
+    const rateTableId = '1';
+
+    let results: LabEqRateTableDto;
+    const baseRateColumn = new BaseRateColumn();
+    baseRateColumn.id = 'br-id-1';
+    baseRateColumn.name = 'br-name';
+
+    const rateTable = labeqRateTable(rateTableId, databaseId, 'Test 1');
+
+    service.removeBaseRate(rateTableId, baseRateColumn).subscribe((result) => {
+      results = result;
+    });
+
+    const testRequest = httpTestingController.expectOne(
+      `${config.laborEquipDatabasesURI}/ratetable/RemoveBaseRate/${rateTableId}`
+    );
+    testRequest.flush(rateTable);
+
+    expect(results).toBeDefined();
+    expect(results.id).toBe(rateTableId);
+    expect(results.name).toBe('Test 1');
+    expect(testRequest.request.method).toEqual('POST');
+    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/RemoveBaseRate/${rateTableId}`);
+  });
+
+  it('should call an http post when calling addUserRate', () => {
+    const service: RateTableService = TestBed.inject(RateTableService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const databaseId = '1';
+    const rateTableId = '1';
+
+    let results: LabEqRateTableDto;
+    const userRateColumn = new UserRateColumn();
+    userRateColumn.id = 'ur-id-1';
+    userRateColumn.name = 'ur-name';
+
+    const rateTable = labeqRateTable(rateTableId, databaseId, 'Test 1');
+
+    service.addUserRate(rateTableId, userRateColumn).subscribe((result) => {
+      results = result;
+    });
+
+    const testRequest = httpTestingController.expectOne(
+      `${config.laborEquipDatabasesURI}/ratetable/AddUserRate/${rateTableId}`
+    );
+    testRequest.flush(rateTable);
+
+    expect(results).toBeDefined();
+    expect(results.id).toBe(rateTableId);
+    expect(results.name).toBe('Test 1');
+    expect(testRequest.request.method).toEqual('POST');
+    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/AddUserRate/${rateTableId}`);
+  });
+
+  it('should call an http post when calling removeUserRate', () => {
+    const service: RateTableService = TestBed.inject(RateTableService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const databaseId = '1';
+    const rateTableId = '1';
+
+    let results: LabEqRateTableDto;
+    const userRateColumn = new UserRateColumn();
+    userRateColumn.id = 'ur-id-1';
+    userRateColumn.name = 'ur-name';
+
+    const rateTable = labeqRateTable(rateTableId, databaseId, 'Test 1');
+
+    service.removeUserRate(rateTableId, userRateColumn).subscribe((result) => {
+      results = result;
+    });
+
+    const testRequest = httpTestingController.expectOne(
+      `${config.laborEquipDatabasesURI}/ratetable/RemoveUserRate/${rateTableId}`
+    );
+    testRequest.flush(rateTable);
+
+    expect(results).toBeDefined();
+    expect(results.id).toBe(rateTableId);
+    expect(results.name).toBe('Test 1');
+    expect(testRequest.request.method).toEqual('POST');
+    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/RemoveUserRate/${rateTableId}`);
+  });
 });

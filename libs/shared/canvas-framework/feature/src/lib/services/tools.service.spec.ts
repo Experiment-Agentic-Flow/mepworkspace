@@ -37,7 +37,6 @@ describe('ToolsService', () => {
       canvasSettings$: of(),
       polarSettings$: of(),
       enableLegend$: of(false),
-      enablePolarModeTool$: of(true),
       selectedOrDefaultStyle$: of(),
       showSegmentLength$: of(),
       showVerticalLength$: of(),
@@ -47,7 +46,6 @@ describe('ToolsService', () => {
       keyboardShortcuts$: of(),
       enableLinkedViewTool$: of(),
       featureMeasurementSummary$: of(),
-      enableRenderPDFOnCanvas$: of(),
     });
 
     translocoService = {
@@ -499,7 +497,6 @@ describe('ToolsService', () => {
   describe('getModeTools()', () => {
     it('should return all mode tools if all features are enabled', () => {
       stateService.enableLegend$ = of(true);
-      stateService.enablePolarModeTool$ = of(true);
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getModeTools();
@@ -515,7 +512,6 @@ describe('ToolsService', () => {
 
     it('should only include tools that work on detached if requested', () => {
       stateService.enableLegend$ = of(true);
-      stateService.enablePolarModeTool$ = of(true);
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getModeTools(true);
@@ -536,15 +532,6 @@ describe('ToolsService', () => {
       expect(tools).not.toContain(toolsProvider.legend);
     });
 
-    it('should not include polar tool if not enabled', () => {
-      stateService.enablePolarModeTool$ = of(false);
-
-      const tools = TestBed.inject(ToolsService).getModeTools();
-
-      expect(tools).not.toContain(toolsProvider.polar);
-      expect(tools).not.toContain(toolsProvider.togglePolarOverride);
-    });
-
     it('should not include toggle Adders/Elevations if not enabled', () => {
       stateService.enableAddersElevation$ = of(false);
 
@@ -557,7 +544,6 @@ describe('ToolsService', () => {
   describe('getShortcutTools()', () => {
     it('should return all mode tools if all features are enabled', () => {
       stateService.enableLegend$ = of(true);
-      stateService.enablePolarModeTool$ = of(true);
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getShortcutTools();
@@ -586,7 +572,6 @@ describe('ToolsService', () => {
 
     it('should only include tools that work on detached if requested', () => {
       stateService.enableLegend$ = of(true);
-      stateService.enablePolarModeTool$ = of(true);
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getShortcutTools(true);
@@ -611,15 +596,6 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getShortcutTools();
 
       expect(tools).not.toContain(toolsProvider.legend);
-    });
-
-    it('should not include polar tool if not enabled', () => {
-      stateService.enablePolarModeTool$ = of(false);
-
-      const tools = TestBed.inject(ToolsService).getShortcutTools();
-
-      expect(tools).not.toContain(toolsProvider.polar);
-      expect(tools).not.toContain(toolsProvider.togglePolarOverride);
     });
 
     it('should not include toggle Adders/Elevations if not enabled', () => {
@@ -712,18 +688,6 @@ describe('ToolsService', () => {
       stateService.enableDebugTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getDebugTools();
       expect(tools).not.toContain(toolsProvider.debugTool);
-    });
-
-    it('should include render pdf on canvas tool', () => {
-      stateService.enableRenderPDFOnCanvas$ = of(true);
-      const tools = TestBed.inject(ToolsService).getDebugTools();
-      expect(tools).toContain(toolsProvider.renderPDFOnCanvas);
-    });
-
-    it('should not include render pdf on canvas tool', () => {
-      stateService.enableRenderPDFOnCanvas$ = of(false);
-      const tools = TestBed.inject(ToolsService).getDebugTools();
-      expect(tools).not.toContain(toolsProvider.renderPDFOnCanvas);
     });
   });
 });

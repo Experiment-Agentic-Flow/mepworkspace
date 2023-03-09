@@ -16,6 +16,10 @@
     height: 48px;
   }
 
+  #wbsSection {
+    margin-top: 16px;
+  }
+
   #closePanel {
     background-color: $col_gray_light;
     padding: 8px;
@@ -43,4 +47,16 @@
 
 .template-container {
   position: relative;
+}
+
+.section-header{
+  font-weight: $font-weight-semi-bold;
+  height: 44px;
+  padding: 11px 0 0 8px;
+  background: $col_gray_half;
+  color: $col_gray_8;
+}
+
+.theme-form-grid-group {
+  margin: 0 10px;
 }

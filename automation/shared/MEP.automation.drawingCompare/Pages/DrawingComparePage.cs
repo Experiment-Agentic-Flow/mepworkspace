@@ -18,9 +18,8 @@ namespace MEP.automation.drawingCompare.Pages
     private By _byCompareToDrawingList = By.CssSelector("[class=\"dx-row dx-data-row dx-row-lines\"]");
     private By _byCopyAllAnnotationsButton = By.Id("copyAllAnnotationsButton");
     private By _byDrawingScaleDiffersOkButton = By.Id("okButton");
-    private By _byDrawingCompareSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
-    private By _byManualAlignmentButton = By.CssSelector("[class=\"t-button secondary-color manual-align-button\"]");
-    private By _byManualAlignmentNextButton = By.CssSelector("[class=\"t-button primary-button\"]");
+    private By _byManualAlignmentButton = By.Id("manualAlignButton");
+    private By _byManualAlignmentNextButton = By.Id("nextButton");
     private By _byModalCompareDrawingButton = By.Id("compareDrawingButton");
 
     #endregion
@@ -34,9 +33,7 @@ namespace MEP.automation.drawingCompare.Pages
     public void ClickManualAlignmentButton() => ActionsHelper.Click(_byManualAlignmentButton);
     public void ClickManualAlignmentNextButton() => ActionsHelper.Click(_byManualAlignmentNextButton);
     public void ClickModalCompareDrawingButton() => ActionsHelper.Click(_byModalCompareDrawingButton);
-    public void WaitForInvisibilityOfDrawingCompareSpinner() => WaitHelper.WaitUntilElementIsInvisible(_byDrawingCompareSpinner);
-    public void WaitForVisibilityOfDrawingCompareSpinner() => WaitHelper.WaitUntilElementIsVisible(_byDrawingCompareSpinner);
-
+    
     #endregion
   }
 }

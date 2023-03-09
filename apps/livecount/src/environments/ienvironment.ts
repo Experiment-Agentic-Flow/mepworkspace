@@ -54,7 +54,11 @@ export interface IEnvironment {
   readonly measurementReportURI: string;
   readonly termsCommonTag: string;
   readonly lmpURI: string;
+  readonly myTrimbleURI: string;
   readonly viewsURI: string;
+  readonly connectURI: string;
+  readonly connectLicensesURI: string;
+  readonly extendedProjectsURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -67,7 +71,6 @@ interface IEnvironmentFeatures {
   rectangularWorkspaceTool: boolean;
   showOnDrawing: boolean;
   drawingLegend: boolean;
-  polarModeSettings: boolean;
   symbolPoints: boolean;
   polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
@@ -100,6 +103,9 @@ interface IEnvironmentFeatures {
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
+  connectURI = null;
+  connectLicensesURI = null;
+  extendedProjectsURI = null;
   envType = null;
   applicationHome = null;
   applicationId = null;
@@ -143,5 +149,6 @@ export class IEnvironmentTest implements IEnvironment {
   licenseFeatures = null;
   termsCommonTag = null;
   lmpURI = null;
+  myTrimbleURI = null;
   viewsURI = null;
 }

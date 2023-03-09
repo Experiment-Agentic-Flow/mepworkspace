@@ -1,10 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import {
-  DiscountMultiplierCellTemplateComponent,
-  SourceCellTemplateComponent,
-} from '@hcworkspace/takeoff/estimate/ui';
+import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import {
   createColumnOptions,
   createCustomRule,
@@ -12,7 +9,7 @@ import {
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, take, takeUntil, takeWhile } from 'rxjs/operators';
+import { filter, takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
@@ -20,6 +17,7 @@ import {
 } from '@hcworkspace/hcui/wbs/feature';
 import { Subject } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
@@ -311,9 +309,15 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   }
 
   catalogFilterExpression(value) {
-    return value === Catalog.CustomAssembly || value === Catalog.Custom
-      ? [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]]
-      : ['Catalog', '=', value];
+    if (value === Catalog.CustomAssembly || value === Catalog.Custom) {
+      return [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]];
+    } else if (value === Catalog.Luckins) {
+      return [['Catalog', '=', Catalog.Luckins], 'or', ['Catalog', '=', Catalog.TopazComponent]];
+    } else if (value === Catalog.TopazNaElectrical) {
+      return [['Catalog', '=', Catalog.TopazNaElectrical], 'or', ['Catalog', '=', Catalog.TopazComponent]];
+    } else {
+      return ['Catalog', '=', value];
+    }
   }
 
   //returns the WorkBreakdown field with first letter lowercase: workBreakdownx

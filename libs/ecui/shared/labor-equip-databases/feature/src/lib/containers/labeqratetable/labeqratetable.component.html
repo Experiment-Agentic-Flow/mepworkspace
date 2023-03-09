@@ -98,10 +98,12 @@
             [customUnitEditor]="customUnitEditor"
             [customAutoCompleteEditor]="customAutoCompleteEditor"
             [viewState]="viewState"
+            [moreMenuVisible]="false"
             (gridSelectionChanged)="spreadSheetSelectionChanged()"
             (commandExecuted)="spreadSheetSelectionChanged()"
             [isChoosable]="isChoosable"
             (cellClicked)="gridCellClicked($event)"
+            (actionKeyPressed)="gridCellClicked($event)"
             (cellDblClicked)="gridCellDblClicked($event)"
             (rowHeaderDblClicked)="gridRowHeaderDblClicked($event)"
             (rowHeaderClicked)="gridRowHeaderClicked($event)"
@@ -129,39 +131,12 @@
               >
                 <ng-container>
                   <div *ngIf="activeSidePanelIsInfo"> 
-                    <div class="row m-0 p-0 mt-3 d-flex flex-row">
-                      <div class="col m-0 p-0">
-                        <!-- <h1 style="font-size: 20px"> -->
-                          <text-input
-                            [id]="rateTableNameInputId"
-                            #rateTableNameTextInput
-                            [textInput]="rateTableNameLogic"
-                            label="{{ tl('labEqRateTable.rateTableNameLabel') }}"
-                            [includeMagicLabel]="true"
-                            [alwaysShowLabel]="true"                            
-                            [isCssMedium]="true"
-                            [isCssNoBorder]="true"
-                            [isBubbleErrorToolTip]="true"
-                            [maxLength]="maxLengthRateTableName + 1"
-                            placeHolder="{{ tl('labEqRateTable.enterNamePlaceholder') }}"
-                            title="{{ tl('labEqRateTable.rateTableNameLabel') }}"
-                            [escapeKeyReverts]="true"
-                            [restoreFocusOnError]="false"
-                            [simulateNextInputControlOnEnter]="false"
-                            (editingComplete)="changeRateTableName()"
-                            [asterisk]="true"
-                            [disabled]="disabled"
-                          >
-                          </text-input>
-                        <!-- </h1> -->
-                      </div>
-                      <div class="col-xs-6 m-0" id="edit-btn" style="padding-top: 8px; padding-left: 3px">
-                        <i
-                          class="ticons ticons-edit estimate-settings-edit"
-                          tabindex="0" (click)="beginEditRateTableName()" click-on-enter-or-space
-                        ></i>
-                      </div>
-                    </div>                  
+                    <twineworkspace-labeq-rate-table-info
+                      [id]="'rate-table'"
+                      [labEqRateTable]="labEqRateTable"
+                      [allLabEqRateTableData]="allLabEqRateTableDtos"
+                      (updateEmitter)="updateRateTableModel()"
+                    ></twineworkspace-labeq-rate-table-info>              
                   </div>
 
                   <div *ngIf="activeSidePanelIsTradePieceList"> 
@@ -169,6 +144,7 @@
                       [tradePieceList]="tradeCheckboxes"
                       [labEqType]="labEqType"
                       [allChecked]="includeAllTrades"
+                      [isRateTable]="true"
                       (checkBoxChanged)="onTradeChecked($event)"
                     ></tradepiecelist-sidepanel>
                   </div>
@@ -205,38 +181,44 @@
                     </div>                  
                   </div>
 
-                  <div *ngIf="activeSidePanelIsUserRate"> 
-                    <div *ngFor="let userRateColumnRow of userRateColumnRows; let indexOfRow = index" class="row m-0 p-0 mt-3 d-flex flex-row">
-                      <div class="col m-0 p-0">
-                        <!-- <h1 style="font-size: 20px"> -->
-                          <twineworkspace-labeq-user-rate-column-row
-                            [allRows]="userRateColumnRows"
-                            [allBaseRateRows]="baseRateColumnRows"
-                            [isDisabled]="isDisabledUserRateRow(indexOfRow)"
-                            (rowUpdated)="updateUserRateColumnRow($event)"
-                            (rowDeleted)="deleteUserRateColumnRow($event)"
-                            [row]="userRateColumnRow"
-                          ></twineworkspace-labeq-user-rate-column-row>
-                          <!-- <text-input
-                            [id]="userRateNameInputIdPrefix + userRateColumnRow.indexOfRow"
-                            [textInput]="userRateColumnRow.nameLogic"
-                            [label]="defaultUserRateColumnName(indexOfRow) + ' - ' + userRateColumnRow.name"
-                            [includeMagicLabel]="true"
-                            [alwaysShowLabel]="true"                            
-                            [isCssMedium]="true"
-                            [isBubbleErrorToolTip]="true"
-                            placeHolder=""                            
-                            [maxLength]="userRateColumnRow.maxLengthName + 1"
-                            [escapeKeyReverts]="true"
-                            [restoreFocusOnError]="false"
-                            [simulateNextInputControlOnEnter]="false"
-                            (editingComplete)="changeUserRateColumnName(userRateColumnRow)"
-                          >
-                          </text-input> -->
-                        <!-- </h1> -->
-                      </div>
-
-                    </div>                  
+                  <div *ngIf="activeSidePanelIsUserRate">
+                    <twn-tabs tabWidth="50%" linePadding="2px" [reselectTab]="true" [forceTabActive]="setActiveTabIndex"
+                      [backgroundColor]="backgroundColor">
+                      <twn-tab id="tab1" [tabTitle]="'Column'" style="background-color:#F3F3F7">
+                        <div *ngFor="let userRateColumnRow of userRateColumnRows; let indexOfRow = index"
+                          class="row m-0 p-0 mt-3 d-flex flex-row">
+                          <div class="col m-0 p-0">
+                            <!-- <h1 style="font-size: 20px"> -->
+                            <twineworkspace-labeq-user-rate-column-row 
+                              [allRows]="userRateColumnRows"
+                              [allBaseRateRows]="baseRateColumnRows" 
+                              [isDisabled]="isDisabledUserRateRow(indexOfRow)"
+                              (rowUpdated)="updateUserRateColumnRow($event)" 
+                              (rowDeleted)="deleteUserRateColumnRow($event)"
+                              [row]="userRateColumnRow" 
+                            ></twineworkspace-labeq-user-rate-column-row>
+                          </div>
+                  
+                        </div>
+                      </twn-tab>
+                      <twn-tab id="tab2" [tabTitle]="'Cell'">
+                        <div class="row">
+                          <div class="col">
+                            <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.percentRate')" inputId="name-label"
+                              [hasValue]="true"></input-label>
+                          </div>
+                        </div>
+                        <div class="row mb-3 align-items-center justify-content-between">
+                          <div class="col">
+                            <text-input [id]="" [textInput]="valueAmountLogic" [isCssMedium]="true"
+                              label="{{ tl('estimates.createEstimate.projectSize') }}" placeHolder="" [isBubbleErrorToolTip]="true"
+                              [alwaysShowLabel]="true" placeHolder="" [escapeKeyReverts]="true" [restoreFocusOnError]="false"
+                              [simulateNextInputControlOnEnter]="false" (editingComplete)="changedValueOrAmount()">
+                            </text-input>
+                          </div>
+                        </div>
+                      </twn-tab>
+                    </twn-tabs>
                   </div>
 
                 </ng-container>
