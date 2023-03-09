@@ -1,29 +1,37 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { Observable, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProjectGuard implements CanActivate {
-  constructor(private projectsFacade: ProjectsFacade, private router: Router) {}
+  constructor(
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private projectsFacade: ProjectsFacade,
+    private router: Router
+  ) {}
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.projectsFacade.selectedProjectId$.pipe(
-      switchMap((selectedProjectId) => {
-        if (!selectedProjectId) {
+    return combineLatest([
+      this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)),
+      this.projectsFacade.selectedProjectId$.pipe(take(1)),
+    ]).pipe(
+      map(([isStandaloneBrowserApp, selectedProjectId]) => {
+        if (isStandaloneBrowserApp && !selectedProjectId) {
           return this.buildTree(route.data?.projectGuard?.redirectTo);
         }
 
-        return of(true);
+        return true;
       })
     );
   }
 
-  private buildTree(url: string): Observable<UrlTree> {
+  private buildTree(url: string): UrlTree {
     const tree: UrlTree = this.router.parseUrl(url);
-    return of(tree);
+    return tree;
   }
 }
