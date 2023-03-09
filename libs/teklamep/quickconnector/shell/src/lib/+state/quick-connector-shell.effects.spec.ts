@@ -171,6 +171,20 @@ describe('QCEffects', () => {
     );
   });
 
+  it('loadDescriptions - with pressure stage', () => {
+    actions$ = hot('-a', {
+      a: actions.loadDescriptions({ entities: StateMocks.entitiesWithPressureStage }),
+    });
+
+    expect(qcEffects.loadDescriptions$).toBeObservable(
+      hot('-a', {
+        a: actions.loadDescriptionsSuccess({
+          solutionsWithDescription: StateMocks.solutionsWithArticleDataNewDescriptionWithPressureStage,
+        }),
+      })
+    );
+  });
+
   using
     .cases(
       [actions.loadSolutions()]
