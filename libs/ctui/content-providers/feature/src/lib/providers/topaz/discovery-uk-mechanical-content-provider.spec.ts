@@ -25,7 +25,7 @@ describe('Discovery UK Mechanical Content Provider', () => {
       },
     });
 
-    TestBed.configureTestingModule({      
+    TestBed.configureTestingModule({
       providers: [
         DiscoveryUKMechanicalContentProvider,
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
