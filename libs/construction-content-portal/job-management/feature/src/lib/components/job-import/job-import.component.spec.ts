@@ -116,19 +116,20 @@ describe('JobImportComponent', () => {
     });
   });
 
-  it('open add new mfr dialog', () => {
+  it('open add new mfr dialog', fakeAsync(() => {
     spyOn(component, 'onAddNewMfrDialogOpen').and.callThrough();
     component.onAddNewMfrDialogOpen();
-    expect(component.onAddNewMfrDialogOpen).toHaveBeenCalled();
-  });
-
-  it('close add new mfr dialog', fakeAsync(() => {
-    spyOn(component, 'onJobImportDialogClose').and.callThrough();
-    component.onJobImportDialogClose();
     tick(500);
-    expect(component.onJobImportDialogClose).toHaveBeenCalled();
+    expect(component.onAddNewMfrDialogOpen).toHaveBeenCalled();
+    expect(component.closeDropdown).toBe(null);
     discardPeriodicTasks();
   }));
+
+  it('close add new mfr dialog', () => {
+    spyOn(component, 'onJobImportDialogClose').and.callThrough();
+    component.onJobImportDialogClose();
+    expect(component.onJobImportDialogClose).toHaveBeenCalled();
+  });
 
   it('Should patch row and column delimiters if file type is csv when file dropped', () => {
     let event = [{ name: 'abc.csv', size: 500001 }];
