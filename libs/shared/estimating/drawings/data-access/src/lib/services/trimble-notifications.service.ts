@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
+import { RetryRunner } from '@hcworkspace/shared/utilities/retry-strategy';
 import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
 import { Subject } from 'rxjs';
-import { filter, map, take } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
-import { RetryRunner } from './retry-runner';
 
 enum SIGNALR_COMMANDS {
   conversionError = 'conversion.error',
