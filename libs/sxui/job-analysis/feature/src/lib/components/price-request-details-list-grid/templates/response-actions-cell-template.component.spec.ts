@@ -1,13 +1,44 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ResponseActionsCellTemplateComponent } from './response-actions-cell-template.component';
+import { PriceRequestDetails } from '../../../../../../model/src/lib/models/price-request-details.model';
+import { MockService } from 'ng-mocks';
+import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
+import { EMPTY } from 'rxjs';
 
 describe('PriceRequestListGridComponent', () => {
   let component: ResponseActionsCellTemplateComponent;
   let fixture: ComponentFixture<ResponseActionsCellTemplateComponent>;
+  const crossRefereneceMockData = {
+    qty: 2314,
+    reqUpc: 119,
+    reqManufacturer: "Industry-1",
+    reqManufacturerCatalogCode: "ABCD",
+    alt: 100,
+    resUpc: 12345,
+    resManufacturer: "ArlingtonIndustries",
+    resManufacturerCatalogCode: "SG38",
+    description: "1/8 Saddle Grip",
+    price: "$54.84",
+    uom: "M",
+    matchStatus: "Main Price",
+    responseStatus: "Alternate Match"
+  } as PriceRequestDetails;
 
+  const mockRequest1 = {
+    flag: true,
+    data: crossRefereneceMockData,
+  };
   beforeEach(async () => {
+    const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
+      openCrossRefrencePopUp: () => { },
+      closeCrossRefrencePopUp: () => { },
+      crossReferencePopupData$: EMPTY,
+    })
     await TestBed.configureTestingModule({
-      declarations: [ ResponseActionsCellTemplateComponent ]
+      declarations: [ ResponseActionsCellTemplateComponent ],
+      providers: [
+        { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub }
+      ]
     })
     .compileComponents();
 
@@ -18,5 +49,14 @@ describe('PriceRequestListGridComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('onCrossReferenceClick', () => {
+    it(`should open cross reference popup`, () => {
+      const fixture = TestBed.createComponent(ResponseActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      component.onCrossReferenceClick(crossRefereneceMockData);
+    });
   });
 });
