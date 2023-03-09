@@ -33,6 +33,10 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public manufacturerName: string;
   private unsubscribe = new Subject<void>();
   public parentDialogName: string;
+  public confirmDialogObj: ConfirmationDialog = {
+    flag: false,
+    parentName: ""
+  };
 
   @ViewChild(DxPopupComponent, { static: false }) popup: DxPopupComponent;
 
@@ -174,20 +178,12 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     }
 
     setTimeout(() => {
-      let confirmDialogObj = {
-        flag: false,
-        parentName: ""
-      }
-      this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
+      this.jobManagamentFacade.handleConfirmationDialog(this.confirmDialogObj);
     }, 100);
   }
 
   public onConfirmDialogNo() {
-    let confirmDialogObj = {
-      flag: false,
-      parentName: ""
-    }
-    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
+    this.jobManagamentFacade.handleConfirmationDialog(this.confirmDialogObj);
   }
 
   public ngOnDestroy(): void {
