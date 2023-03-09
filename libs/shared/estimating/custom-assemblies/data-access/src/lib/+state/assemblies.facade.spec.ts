@@ -539,4 +539,13 @@ describe('AssembliesFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.setRootFolderId({ folderId: selectedFolderId }));
   });
+
+  it('duplicateAssembly should dispatch duplicateAssembly action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedId = '123456';
+
+    subject.duplicateAssembly(expectedId);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.duplicateAssembly({ assemblyId: '123456' }));
+  });
 });
