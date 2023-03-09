@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { TakeoffMeasureComponent, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 
@@ -18,8 +18,9 @@ import { LibraryTakeoffPanelComponent } from './library-takeoff-panel.component'
 describe('LibraryTakeoffPanelComponent', () => {
   beforeEach(waitForAsync(() => {
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { isTakeoffLoaded$: of(false) });
+    const libraryTakeoffFacade = MockService(LibraryTakeoffFacade, { takeoffComitted() {} });
     const stateService = MockService(HcuiTakeoffLibraryFeatureStateService, {
-      currency$: of("CHF")
+      currency$: of('CHF'),
     });
 
     TestBed.configureTestingModule({
@@ -33,6 +34,7 @@ describe('LibraryTakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -48,16 +50,16 @@ describe('LibraryTakeoffPanelComponent', () => {
 
   it('should set the current estimates currency as a string', () => {
     const stateService = TestBed.inject(HcuiTakeoffLibraryFeatureStateService);
-    stateService.currency$ = of("GBP");
+    stateService.currency$ = of('GBP');
     const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
     const component = fixture.componentInstance;
 
     let result;
     fixture.detectChanges();
 
-    component.ngOnInit();    
-    component.currency$.subscribe((currency) => result = currency);
-    
+    component.ngOnInit();
+    component.currency$.subscribe((currency) => (result = currency));
+
     expect(result).toEqual('GBP');
   });
 
@@ -127,6 +129,20 @@ describe('LibraryTakeoffPanelComponent', () => {
 
       let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
       expect(toggle).toBeNull();
+    });
+  });
+
+  describe('onTakeoffCommitted()', () => {
+    it('should call takeoffComitted()', () => {
+      const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const libraryFacade = TestBed.inject(LibraryTakeoffFacade);
+      const takeoffCommittedSpy = spyOn(libraryFacade, 'takeoffComitted');
+      component.onTakeoffCommitted();
+
+      expect(takeoffCommittedSpy).toHaveBeenCalled();
     });
   });
 });
