@@ -252,11 +252,11 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     if (duplicateFromRow)
       this.copyFromItemRow(newLabEqItemRow, duplicateFromRow);
     else if (tableTitle === this.rateTablesName) {
-      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: this.generateDefaultValue(this.untitled) });
+      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: this.generateDefaultValue(this.untitled, 'name') });
     } else if (tableTitle === this.crewTablesName) {
-      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "code", newValue: this.generateDefaultValue(this.crewLabel) });
+      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "code", newValue: this.generateDefaultValue(this.crewLabel, 'code') });
     } else if (tableTitle === this.laborTablesName) {
-      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: this.generateDefaultValue(this.laborDbLabel) });
+      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: this.generateDefaultValue(this.laborDbLabel, 'name') });
     }
     
     if (tableTitle !== this.rateTablesName) { 
@@ -520,12 +520,18 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     }
   }
 
-  generateDefaultValue(deafultValue: string): string {
+  generateDefaultValue(deafultValue: string, fieldName: string): string {
     let temp: string;
     for (let i = 1; ; i++) {
       temp = `${deafultValue} ${i}`;
-      if (!this.table.items.any((item) => item.code === temp)) {
-        break;
+      if (fieldName === 'code') {
+        if (!this.table.items.any((item) => item.code === temp)) {
+          break;
+        }
+      } else if (fieldName === 'name') {
+        if (!this.table.items.any((item) => item.name === temp)) {
+          break;
+        }
       }
     }
     return temp;
