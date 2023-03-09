@@ -22,7 +22,7 @@ export class LabEqUserRateColumnRowComponent {
   @Input("allBaseRateRows") set setAllBateRateColumnRows(value: BaseRateColumnRow[]) {
     if (value) {
       this.allBaseRateColumns = value.map(i=> i.baseRateColumn);
-      this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumnRows];
+      this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
     }
   }
 
@@ -32,7 +32,7 @@ export class LabEqUserRateColumnRowComponent {
       this.selectedType = value.userRateColumn.valueType === this.customRateColumnValueType[1].id ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
       this.selectedRateColumn = this.allColumns.find(i=> i.id === value.userRateColumn.applyTo);
       let allBaseRateAndCustomRateColumns = this.allColumns;
-      allBaseRateAndCustomRateColumns.remove(value);
+      allBaseRateAndCustomRateColumns.remove(value.userRateColumn);
       this.allBaseRateAndCustomRateColumns = allBaseRateAndCustomRateColumns;
       this.updateSumToColumnName(value.userRateColumn.sumTo);
     }

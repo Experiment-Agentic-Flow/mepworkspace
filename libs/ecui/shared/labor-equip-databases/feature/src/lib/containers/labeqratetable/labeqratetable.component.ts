@@ -340,12 +340,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     
     this.viewRecManager.updateRateTableMember = (row: LabEqRateTableMemberRow) => {
       if (this.labEqDbsFacade) {
+        this.addBaseRateAndCustomRateColumnId(row);
         if ( ! row.isNewItem) {
           const existingMembers = row.labEqRateTable.memberRows.filter(i=> !i.isNewItem);
           let members = existingMembers.map(row=> row.memberDto);
           this.labEqDbsFacade.updateRateTableMember(members);
         } else {
-          this.addBaseRateAndCustomRateColumnId(row);
           this.labEqDbsFacade.createRateTableMembers(row.memberDto);
           row.isNewItem = false;
         }
@@ -866,17 +866,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           console.log('updatedRateTable called', updatedRateTable);
           this.labEqDbsFacade.loadAllRateTableMembers(updatedRateTable.id);
           this.labEqDbsFacade.rateTableMembersLoaded$.pipe(take(1)).subscribe(rateTableMembersLoaded => { 
-            console.log('rateTableMembersLoaded called', updatedRateTable);
+            console.log('rateTableMembersLoaded called', rateTableMembersLoaded);
+            this.recalcOnChanges(true);
             if(rateTableMembersLoaded) {
-              this.labEqDbsFacade.allRateTableMembers$.pipe(take(1)).subscribe(allRateTableMembers => { 
-                console.log('allRateTableMembers called', updatedRateTable);
-                if(allRateTableMembers) {
-                  this.allRateTableMemberDtos = [];
-                  this.allRateTableMemberDtos = allRateTableMembers.filter(rtm => rtm.rateTableId === updatedRateTable.id);
-                  this.assignMemberRows();
-                  this.recalcOnChanges(true);
-                }
-              })
+                this.recalcOnChanges(true);
             }
           })
         }
@@ -1922,12 +1915,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     if (fieldName === FieldPath.nameof<UserRateColumnRow>("name")) {
       this.changeUserRateColumnName(userRateColumnRow);
     } else {
-      this.recalcOnChanges(true);
       this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+      this.recalcOnChanges(true);
     }
   }
 
-  recalcOnChanges(isSettingsCHanged: boolean) {
+  recalcOnChanges(isSettingsChanged: boolean) {
     const selection = this.viewState.getSelection().range;
     let sel: { rowIndex: number, columnIndex: number } = { rowIndex: 0, columnIndex: 0 };
     if (selection) {
@@ -1939,7 +1932,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     if (row?.dataItem) {
       memberItem = row.dataItem as LabEqRateTableMemberRow;
     }
-    if(memberItem) this.viewRecManager.fieldWasChanged(memberItem, undefined, undefined, ChangeMethod.Unknown, isSettingsCHanged);
+    if(memberItem) this.viewRecManager.fieldWasChanged(memberItem, undefined, undefined, ChangeMethod.Unknown, isSettingsChanged);
   }
 
   deleteUserRateColumnRow(event: { row: UserRateColumnRow }) {
