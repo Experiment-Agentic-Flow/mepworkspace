@@ -34,6 +34,7 @@
         "matchStatus":"Match Status",
         "responseStatus":"Response Status",
         "actions":"Actions",
-        "item": "item"
+        "item": "item",
+        "crossReferenceTooltip":"Cross-References"
     }
 }
