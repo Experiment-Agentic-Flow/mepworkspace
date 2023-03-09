@@ -18,7 +18,7 @@ describe('retryRequestWithIncrementalDelay operator', () => {
   it('Request is retried 5 times and finally throws error', (done) => {
     const numberOfRetries = 2;
     const successRetryIndex = 10;
-    const ceva = requestSource(successRetryIndex).pipe(
+    const request = requestSource(successRetryIndex).pipe(
       retryRequestWithIncrementalDelay(numberOfRetries, 100),
       catchError(() => {
         expect(requestCalledTimes).toBe(numberOfRetries + 1);
@@ -27,15 +27,15 @@ describe('retryRequestWithIncrementalDelay operator', () => {
       })
     );
 
-    ceva.subscribe(() => {});
+    request.subscribe(() => {});
   });
 
   it('Request is set to be retried 5 times and succeeds after 3 tries', (done) => {
     const numberOfRetries = 5;
     const successRetryIndex = 3;
-    const ceva = requestSource(successRetryIndex).pipe(retryRequestWithIncrementalDelay(numberOfRetries, 100));
+    const request = requestSource(successRetryIndex).pipe(retryRequestWithIncrementalDelay(numberOfRetries, 100));
 
-    ceva.subscribe(() => {
+    request.subscribe(() => {
       expect(requestCalledTimes).toEqual(successRetryIndex);
       done();
     });
@@ -44,9 +44,9 @@ describe('retryRequestWithIncrementalDelay operator', () => {
   it('Request succeeds on first try and never retries', (done) => {
     const numberOfRetries = 5;
     const successRetryIndex = 0;
-    const ceva = requestSource(successRetryIndex).pipe(retryRequestWithIncrementalDelay(numberOfRetries, 100));
+    const request = requestSource(successRetryIndex).pipe(retryRequestWithIncrementalDelay(numberOfRetries, 100));
 
-    ceva.subscribe(() => {
+    request.subscribe(() => {
       expect(requestCalledTimes).toEqual(1);
       done();
     });
