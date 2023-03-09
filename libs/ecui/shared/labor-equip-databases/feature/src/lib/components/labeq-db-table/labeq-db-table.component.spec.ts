@@ -341,7 +341,7 @@ describe('LabEqDbTableComponent', () => {
             expect(result).toBeInstanceOf(LabEqItemRow);
         });
         it('should create LabEqItemRow for crews', () => {
-            const result = component.createLabEqItemRow();
+            const result = component.createLabEqItemRow("Crews");
             expect(result).toBeInstanceOf(LabEqItemRow);
         });
         it('should create LabEqItemRow for databases', () => {

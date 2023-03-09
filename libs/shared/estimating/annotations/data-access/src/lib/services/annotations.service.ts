@@ -13,7 +13,6 @@ import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Observable } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
-
 const { GROUP_TYPE } = AnnotationsConstants;
 @Injectable({
   providedIn: 'root',

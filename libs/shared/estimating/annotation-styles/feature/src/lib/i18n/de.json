@@ -12,6 +12,7 @@
   },
   "style": {
     "company":"Unternehmen",
+    "job":"Auftrag",
     "createStyle": "Stil erstellen",
     "editStyle": "Stil bearbeiten",
     "duplicate": "Duplizieren",

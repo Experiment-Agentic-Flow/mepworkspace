@@ -13,5 +13,5 @@ export class DxTooltipTestDoubleComponent {
   @Input() width;
   @Input() position;
   @Input() visible;
-  @Input() closeOnOutsideClick;
+  @Input() hideOnOutsideClick;
 }

@@ -42,7 +42,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
     @Input("includeSelectAllOption") set setIncludeSelectAllOption(value: SelectAllCheckbox) {
         if(value) {
             this.selectAllItem = value;
-            if(!this.itemsSource.find(i=> i.id == value.id)) {
+            if(!this.itemsSource.find(i=> i.id == value.id) && this.itemsSource.length) {
                 this.itemsSource.splice(0, 0, this.selectAllItem);
             }
         }
