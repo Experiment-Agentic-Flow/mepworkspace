@@ -37,6 +37,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
   untitled: string;
   crewLabel: string;
+  laborDbLabel: string;
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
   validateInputField: TableValidateInputField;
@@ -53,6 +54,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   public tableDivObserver: { disconnect: () => void, observe: (HTMLElement) => void };
   rateTablesName = "Rate Tables";
   crewTablesName = "Crews";
+  laborTablesName = "Labor Databases";
 
   constructor(
     private readonly _snackbarService: SnackbarService,
@@ -74,7 +76,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
     this.untitled = this.translation.translate('labeq.rateTables.untitled');
     this.crewLabel = this.translation.translate('labeq.crews.crewCode');  
-
+    this.laborDbLabel = this.translation.translate('labeqdbs.laborDatabase');
   }
 
   initData() {
@@ -249,11 +251,13 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
     if (duplicateFromRow)
       this.copyFromItemRow(newLabEqItemRow, duplicateFromRow);
-    else if(tableTitle === this.rateTablesName){
-     this.onTextEditChanged( { row: newLabEqItemRow, fieldName: "name", newValue: this.generateRateTableEntryName() });
-    } else if(tableTitle === this.crewTablesName){
-      this.onTextEditChanged( { row: newLabEqItemRow, fieldName: "code", newValue: this.generateCrewTableEntryCode() });
-     }
+    else if (tableTitle === this.rateTablesName) {
+      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: this.generateDefaultValue(this.untitled) });
+    } else if (tableTitle === this.crewTablesName) {
+      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "code", newValue: this.generateDefaultValue(this.crewLabel) });
+    } else if (tableTitle === this.laborTablesName) {
+      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: this.generateDefaultValue(this.laborDbLabel) });
+    }
     
     if (tableTitle !== this.rateTablesName) { 
       table.items = [...table.items, newLabEqItemRow]; 
@@ -516,21 +520,10 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     }
   }
 
-  generateRateTableEntryName(): string {
+  generateDefaultValue(deafultValue: string): string {
     let temp: string;
     for (let i = 1; ; i++) {
-      temp = `${this.untitled} ${i}`;
-      if (!this.table.items.any((item) => item.name === temp)) {
-        break;
-      }
-    }
-    return temp;
-  }
-
-  generateCrewTableEntryCode(): string {
-    let temp: string;
-    for (let i = 1; ; i++) {
-      temp = `${this.crewLabel} ${i}`;
+      temp = `${deafultValue} ${i}`;
       if (!this.table.items.any((item) => item.code === temp)) {
         break;
       }
