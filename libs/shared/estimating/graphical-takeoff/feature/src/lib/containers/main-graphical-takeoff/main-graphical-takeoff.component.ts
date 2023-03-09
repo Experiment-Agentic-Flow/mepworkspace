@@ -27,6 +27,7 @@ import {
   CreateWorkspacePopupComponent,
   DataHandlerOptions,
   DrawingViewToolbarComponent,
+  SavedOverlaysService,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
@@ -62,7 +63,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -137,6 +138,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAutoCountPanelOpen = false;
   isSaveOverlaysFeatureEnabled = false;
   isDrawingComparePanelOpen = false;
+  currentDrawingOverlay: DrawingOverlay = null;
+  readonly overlayBannerText = "Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay";
+  readonly closeOverlayText = "Close Overlay";
   isDebugToolsPanelOpen = false;
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
@@ -272,7 +276,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stylesFacade: StylesFacade,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
-    public snackbarService: DrawingCanvasSnackbarService
+    public snackbarService: DrawingCanvasSnackbarService,
+    private savedOverlaysService: SavedOverlaysService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -908,6 +913,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCompareDrawingClicked() {
     this.showDrawingCompareDrawingListDialog();
+  }
+
+  onCloseCurrentOverlay() {
+    this.currentDrawingOverlay = null;
+    this.savedOverlaysService.closeOverlayClicked();
   }
 
   onFilterSelected(event) {

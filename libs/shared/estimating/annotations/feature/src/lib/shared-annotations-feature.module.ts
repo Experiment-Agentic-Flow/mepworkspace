@@ -41,6 +41,7 @@ import { AnnotationStyleInputsComponent } from './components/annotation-style-in
 import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
+import { CanvasBannerComponent } from './components/canvas-banner/canvas-banner.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
@@ -96,6 +97,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   ],
   declarations: [
     CanvasAlertComponent,
+    CanvasBannerComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
@@ -128,6 +130,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   ],
   exports: [
     CompareDrawingsBaseComponent,
+    CanvasBannerComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     DrawingViewerComponent,
