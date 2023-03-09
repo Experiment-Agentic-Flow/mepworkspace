@@ -23,7 +23,22 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
   private readonly unsubscribe = new Subject();
   savedOverlays$: Observable<DrawingOverlay[]>;
   savedOverlays: DrawingOverlay[];
-  currentOverlay: DrawingOverlay;
+
+  private _currentOverlay: DrawingOverlay;
+  @Input() set currentOverlay(value: DrawingOverlay) {
+    if(value === null) {
+      this.clearOverlayImage();
+    }
+    else {
+      this.setOverlayImage(value);
+    }
+    this._currentOverlay = value;
+    this.currentOverlayChange.emit(value);
+  }
+  get currentOverlay(): DrawingOverlay {
+    return this._currentOverlay;
+  }
+  @Output() currentOverlayChange = new EventEmitter<DrawingOverlay>();
 
   constructor(
     private stateService: StateService,
@@ -67,12 +82,18 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
   onShowOverlayClicked(e){
     const overlay = this.savedOverlays.find(x => x.id === e.overlayId)
     if (overlay && e.show === true){
-      this.canvasManager.setOverlayImage(overlay);
       this.currentOverlay = overlay;
     }
     else{
-      this.canvasManager.removeOverlayImage();
       this.currentOverlay = null;
     }
+  }
+
+  clearOverlayImage() {
+    this.canvasManager.removeOverlayImage();
+  }
+
+  setOverlayImage(overlay: DrawingOverlay) {
+    this.canvasManager.setOverlayImage(overlay);
   }
 }

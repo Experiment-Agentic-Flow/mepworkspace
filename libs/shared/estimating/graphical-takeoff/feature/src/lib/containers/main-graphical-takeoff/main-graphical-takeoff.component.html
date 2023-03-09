@@ -70,6 +70,13 @@
     'hcui-canvas-container': hasBottomPanel
   }"
 >
+  <mep-canvas-banner
+    [shown]="(currentDrawingOverlay !== null)"
+    [bannerText]="overlayBannerText"
+    [closeText]="closeOverlayText"
+    (closeButtonClicked)="onCloseCurrentOverlay()">
+  </mep-canvas-banner>
+
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
     <dx-popup
       #deleteTakeoffDialog
@@ -317,6 +324,7 @@
   [isOpen]="isDrawingComparePanelOpen"
   (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
   (compareDrawingClicked)="onCompareDrawingClicked()"
+  [(currentOverlay)]="currentDrawingOverlay"
 >
 </mep-drawing-compare-side-panel>
 

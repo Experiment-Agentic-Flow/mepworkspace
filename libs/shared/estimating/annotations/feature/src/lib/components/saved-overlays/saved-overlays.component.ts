@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { SavedOverlaysService } from '../../services/saved-overlays.service';
 
 @Component({
   selector: 'mep-saved-overlays',
@@ -21,7 +22,10 @@ export class SavedOverlaysComponent {
   currentOverlay;
   lastItemClicked;
   
-  constructor() {
+  constructor(private savedOverlaysService: SavedOverlaysService) {
+    this.savedOverlaysService.notifyOverlayClosed$.subscribe(x => {
+      this.currentOverlay.option('value',false);
+    })
   }
 
   useAsBackgroundClicked(e,itemId){

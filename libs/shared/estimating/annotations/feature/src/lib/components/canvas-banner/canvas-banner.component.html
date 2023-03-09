@@ -1,0 +1,10 @@
+<div class="canvas-banner" id="canvasBanner" *ngIf="shown">
+  <div class="canvas-banner-text">
+    <img class="warning-icon" src="assets/shared/images/warning-border.svg" alt="Warning Icon"/>
+    {{bannerText}} 
+    <!-- Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay -->
+  </div>
+  <div class="canvas-banner-button" (click)="onCloseButtonClicked()">
+    {{closeText}}
+  </div>
+</div>
