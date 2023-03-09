@@ -1910,7 +1910,8 @@
 
       "title": "nl - Crews",
       "titleForCreate": "nl - Create New Crew",
-      "titleForEdit": "nl - Edit Crew"
+      "titleForEdit": "nl - Edit Crew",
+      "crewCode": "nl - Crew Code"
     },
     "trades": {
       "emptyStateNoRowsTitle": "nl - No Trades to display",

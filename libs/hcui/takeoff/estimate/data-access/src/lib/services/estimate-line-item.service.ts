@@ -82,8 +82,7 @@ export class EstimateLineItemService {
       })),
     };
 
-    const url = `${this.takeoffConfig.estimateLineItemURIV2
-    }/assemblylineitem/calculate-pricelabor`;
+    const url = `${this.takeoffConfig.estimateLineItemURIV2}/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
@@ -123,23 +122,7 @@ export class EstimateLineItemService {
     return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`, formData);
   }
 
-  replaceEstimateLineItem(requestData) {
-    // As per HON-19355 direct state change has been fixed.
-    // The replace functionality laks state so the change is done in the service
-    //set the id of the selectedLineItem with null because because its not used for replacement on server
-    const selectedItemUpdate = { ...requestData.selectedLineItem };
-    selectedItemUpdate.id = null;
-    requestData.selectedLineItem = selectedItemUpdate;
-
-    const request = {
-      estimateId: requestData.estimateId,
-      isReplaceAllEnabled: requestData.isReplaceAllEnabled,
-      itemId: requestData.itemId,
-      itemToReplaceId: requestData.itemToReplaceId,
-      sizeString: requestData.sizeString,
-      substituteItem: requestData.selectedLineItem,
-    };
-
+  replaceEstimateLineItem(request) {
     return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records/replace`, request);
   }
 
@@ -259,9 +242,7 @@ export class EstimateLineItemService {
     );
   }
 
-  getContentItemDetails(
-    estimateLineItemCreationConfig: EstimateLineItemCreationConfig,
-  ) {
+  getContentItemDetails(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
     return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
       map((contentItem) => {
         const estimateLineItem = this.mapToEstimateLine(
@@ -295,12 +276,7 @@ export class EstimateLineItemService {
     );
   }
 
-  private mapToEstimateLine(
-    estimateId,
-    contentItem: ContentItem,
-    drawingId = null,
-    drawingName = null,
-  ) {
+  private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
