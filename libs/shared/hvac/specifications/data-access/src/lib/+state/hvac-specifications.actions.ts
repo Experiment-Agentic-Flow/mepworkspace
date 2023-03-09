@@ -34,7 +34,7 @@ export const loadMetalsFailure = createAction(
 );
 export const setSelectedMaterial = createAction(
   '[HvacSpecifications] Set Selected Material',
-  (materialId: any) => ({materialId})
+  props<({materialId: string })>()
 );
 export const shopSelectedSuccess = createAction(
   '[HvacSpecifications] Shop Selected Success',

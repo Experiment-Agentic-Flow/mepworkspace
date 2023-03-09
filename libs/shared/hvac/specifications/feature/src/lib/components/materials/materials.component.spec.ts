@@ -18,6 +18,7 @@ describe('MaterialsComponent', () => {
     hvacFacade = MockService(HvacSpecificationsFacade);
     spyOnAllFunctions(hvacFacade);
     hvacFacade.selectedShopId$ = new Observable<string>();
+    hvacFacade.selectedMaterialId$ = new Observable<string>();
     hvacFacade.metals$ = new Observable<Metal[]>();
 
     TestBed.configureTestingModule({

@@ -13,15 +13,19 @@ export class HvacSpecificationsFacade {
   selectedMaterialId$ = this.store.select(hvacSpecificationsQuery.getSelectedMaterialId);
   selectedShopId$ = this.store.select(hvacSpecificationsQuery.getSelectedShopId);
 
-  editMetal = (metalId: string, request: MetalReplaceRequest) => this.store.dispatch(editMetal({ payload: {metalId, request} }));
+  editMetal(metalId: string, request: MetalReplaceRequest) {
+    this.store.dispatch(editMetal({ payload: { metalId, request } }));
+  }
 
   initializeShop(shopName: string) {
     this.store.dispatch(initializeShop({ shopName }));
   }
 
-  loadMetals = (shopId: string) => this.store.dispatch(loadMetals({ shopId }));
+  loadMetals(shopId: string) {
+    this.store.dispatch(loadMetals({ shopId }));
+  }
 
   setSelectedMaterial(materialId: string) {
-    this.store.dispatch(setSelectedMaterial(materialId));
+    this.store.dispatch(setSelectedMaterial({materialId}));
   }
 }

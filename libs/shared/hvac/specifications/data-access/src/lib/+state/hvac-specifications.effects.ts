@@ -1,6 +1,17 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { initializeShop, createShop, shopSelectedSuccess, shopSelectedFailure, loadMetals, loadMetalsSuccess, loadMetalsFailure, editMetal, editMetalSuccess, editMetalFailure } from './hvac-specifications.actions';
+import {
+  initializeShop,
+  createShop,
+  shopSelectedSuccess,
+  shopSelectedFailure,
+  loadMetals,
+  loadMetalsSuccess,
+  loadMetalsFailure,
+  editMetal,
+  editMetalSuccess,
+  editMetalFailure,
+} from './hvac-specifications.actions';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -21,12 +32,12 @@ export class HvacSpecificationsEffects {
   createShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(createShop),
-      switchMap(action =>
-        this.hvacShopDataService.createShop({name : action.shopName}).pipe(
-          map(createShopResult => {
-            return shopSelectedSuccess({selectedShopId : createShopResult});
+      switchMap((action) =>
+        this.hvacShopDataService.createShop({ name: action.shopName }).pipe(
+          map((createShopResult) => {
+            return shopSelectedSuccess({ selectedShopId: createShopResult });
           }),
-          catchError(error => {
+          catchError((error) => {
             const innerError = this.createErrorMessage('hvacSpecifications.shops.createShopError', error);
             this.showApiError(innerError);
             return of(shopSelectedFailure(innerError));
@@ -39,15 +50,15 @@ export class HvacSpecificationsEffects {
   editMetal$ = createEffect(() =>
     this.actions$.pipe(
       ofType(editMetal),
-      switchMap(action =>
+      switchMap((action) =>
         this.hvacShopDataService.editMetal(action.payload.metalId, action.payload.request).pipe(
-          map(metal => {
-            return editMetalSuccess({payload: metal});
+          map((metal) => {
+            return editMetalSuccess({ payload: metal });
           }),
-          catchError(error => {
-            const innerError = this.createErrorMessage('hvacSpecifications.meterials.editMetalError', error);
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacSpecifications.materials.editMetalError', error);
             this.showErrorNotification(innerError);
-            return of(editMetalFailure({payload: innerError}));
+            return of(editMetalFailure({ payload: innerError }));
           })
         )
       )
@@ -59,15 +70,15 @@ export class HvacSpecificationsEffects {
       ofType(initializeShop),
       switchMap((action) =>
         this.hvacShopDataService.getShops().pipe(
-          map(allShopsResult => {
-            let selectedShop = allShopsResult.find(shop => shop.name === action.shopName);
+          map((allShopsResult) => {
+            let selectedShop = allShopsResult.find((shop) => shop.name === action.shopName);
             if (selectedShop) {
-              return shopSelectedSuccess({selectedShopId: selectedShop.shopId});
+              return shopSelectedSuccess({ selectedShopId: selectedShop.shopId });
             } else {
-              return createShop({shopName: action.shopName});
+              return createShop({ shopName: action.shopName });
             }
           }),
-          catchError(error => {
+          catchError((error) => {
             let innerError = this.createErrorMessage('hvacSpecifications.shops.getShopsError', error);
             this.showApiError(innerError);
             return of(shopSelectedFailure(innerError));
@@ -95,17 +106,17 @@ export class HvacSpecificationsEffects {
     )
   );
 
-  private createErrorMessage(key: string, error: any) : {message: string, error: any} {
+  private createErrorMessage(key: string, error: any): { message: string; error: any } {
     const message = this.translocoService.translateObject(key);
-    return {message, error};
+    return { message, error };
   }
 
-  private showApiError(error : any) : void {
+  private showApiError(error: any): void {
     this.showErrorNotification(error);
     this.router.navigate(['apiError']);
   }
 
-  private showErrorNotification(error : any) : void {
+  private showErrorNotification(error: any): void {
     console.error(error);
     this.toastService.error(error.message);
   }
