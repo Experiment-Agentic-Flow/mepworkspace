@@ -670,7 +670,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
               });
 
               if (changedSorts || changedColumns || changedConditions) {
-                this.viewInfoLoader.updateViewInfo(viewInfo);
+                if (viewInfo.type !== ViewInfoType.TrimbleSupplied)
+                  this.viewInfoLoader.updateViewInfo(viewInfo);
 
                 if (viewInfo.id === this.selectedEstimateViewId) {
                   if (changedColumns)
@@ -839,11 +840,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const wbsTypeChanged = (wbsType.id === wbsTypeId);
         const wbsHierarchyChanged = (wbsType.wbsHierarchy.id === wbsTypeId);
         if (wbsTypeChanged || wbsHierarchyChanged) {
-          // Dinesh, after making the video I changed these to be more understandable - result is the same
-          //const oldWbsHierarchyName = wbsTypeChanged ? wbsHierarchy.name : oldWbsName;
-          //const newWbsHierarchyName = wbsTypeChanged ? wbsHierarchy.name : newWbsName;
-          //const oldWbsTypeName = wbsHierarchyChanged ? wbsType.name : oldWbsName;
-          //const newWbsTypeName = wbsHierarchyChanged ? wbsType.name : newWbsName;
           const oldWbsHierarchyName = wbsHierarchyChanged ? oldWbsName : wbsHierarchy.name;
           const newWbsHierarchyName = wbsHierarchyChanged ? newWbsName : wbsHierarchy.name;
           const oldWbsTypeName = wbsTypeChanged ? oldWbsName: wbsType.name;
