@@ -28,10 +28,10 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
   private _currentOverlay: DrawingOverlay;
   @Input() set currentOverlay(value: DrawingOverlay) {
     if(value === null) {
-      this.clearOverlayImage();
+      this.canvasManager.removeOverlayImage(this.activeDrawing);
     }
     else {
-      this.setOverlayImage(value);
+      this.canvasManager.setOverlayImage(value, this.activeDrawing.id);
     }
     this._currentOverlay = value;
     this.currentOverlayChange.emit(value);
@@ -89,13 +89,5 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
     else{
       this.currentOverlay = null;
     }
-  }
-
-  clearOverlayImage() {
-    this.canvasManager.removeOverlayImage();
-  }
-
-  setOverlayImage(overlay: DrawingOverlay) {
-    this.canvasManager.setOverlayImage(overlay);
   }
 }
