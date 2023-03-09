@@ -22,7 +22,6 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
   isFilterIconVisible = false;
   isResultFilteringActive = false;
   isResultFilterApplied = false;
-  isResultFilteringEnabled = false;
 
   constructor(
     private searchFacade: SearchFacade,
@@ -34,10 +33,6 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
     this.enableAddSearchItemButton$ = this.searchFacade.selectedSearchResults$.pipe(
       map((selected) => selected.length === 1)
     );
-
-    this.searchFacade.searchTerm$.pipe(takeUntil(this.unsubscribe)).subscribe((searchTerm) => {
-      this.isResultFilteringEnabled = !!searchTerm;
-    });
 
     this.searchFacade.searchResults$
       .pipe(

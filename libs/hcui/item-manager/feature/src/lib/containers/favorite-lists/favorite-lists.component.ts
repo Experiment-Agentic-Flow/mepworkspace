@@ -56,7 +56,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   filesLoadCompleted$ = new BehaviorSubject<FavoriteViewModel[]>([]);
   menuItemDisabled$ = new BehaviorSubject(true);
   activeArea: ActiveArea;
-  improveIndustrySelectionEnabled = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -175,25 +174,17 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       },
     ];
 
-    combineLatest([this.stateService.companySettings$, this.stateService.improveIndustrySelectionEnabled$])
+    this.stateService.companySettings$
       .pipe(take(1))
-      .subscribe(([companySettings, improveIndustrySelectionEnabled]) => {
+      .subscribe((companySettings) => {
         this.companyRegion = companySettings.region;
-        this.improveIndustrySelectionEnabled = improveIndustrySelectionEnabled;
-        if (improveIndustrySelectionEnabled) {
-          for (const industry in DiscriminatorIndustry) {
-            if (companySettings.selectedIndustries.findIndex((si) => si === industry) >= 0) {
-              const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-              this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
-            }
-          }
-        } else {
-          for (const industry in DiscriminatorIndustry) {
+        this.companyIndustry = companySettings.industry;
+       
+        for (const industry in DiscriminatorIndustry) {
+          if (companySettings.selectedIndustries.findIndex((si) => si === industry) >= 0) {
             const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
             this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
           }
-
-          this.companyIndustry = companySettings.industry;
         }
       });
 
@@ -247,10 +238,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   addItem(itemType) {
     this.modalParameters = null;
     this.modalHeight = 232;
-
-    if (this.improveIndustrySelectionEnabled) {
-      this.loadPreviousIndustry();
-    }
+    this.loadPreviousIndustry();
 
     this.modalParameters = {
       action: 'create',
@@ -358,10 +346,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       favorite = this.editFavorite(data);
     } else {
       favorite = this.createFavorite(data);
-
-      if (this.improveIndustrySelectionEnabled) {
-        this.storeSelectedIndustry();
-      }
+      this.storeSelectedIndustry();
     }
     this.itemManagerFacade.addFavoriteList(favorite);
     this.modal.instance.hide();

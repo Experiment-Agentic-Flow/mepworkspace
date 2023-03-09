@@ -5,7 +5,6 @@ import {
   FolderStatusMode,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
 
@@ -17,13 +16,17 @@ describe('Assemblies Reducer', () => {
       folders: [],
       assemblyItems: [],
       selectedFolder: {} as AssemblyFolder,
+      selectedRootFolderId: undefined,
       selectedAssembly: {} as Assembly,
       error: {},
       saveFolderStatus: FolderStatusMode.None,
       topazItems: [],
       isSpinnerVisible: false,
-      isAssemblyMoved: false,
       isCreatorInitialized: false,
+      isRootFoldersLoaded: false,
+      expandedFoldersKeys: [],
+      assemblies: [],
+      assembliesLoaded: false,
     };
   });
 
@@ -265,7 +268,7 @@ describe('Assemblies Reducer', () => {
     const selectFolderItemsAction = AssembliesActions.selectFolder({ folder: expectedItem });
 
     const newState = reducer(initialState, selectFolderItemsAction);
-    expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem, isAssemblyMoved: false });
+    expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem});
   });
 
   it('selectAssembly - should set selectAssembly', () => {
@@ -542,12 +545,56 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('saveAssemblySuccess', () => {
-    it('should set selectAssembly', () => {
+    it('should set selectAssembly and update assemblies list on update action', () => {
       const expectedItem = { id: '1', path: 'path' } as Assembly;
+      const assemblies = [
+        { id: '1', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '2', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      initialState.assemblies = assemblies;
+      const state = Object.freeze({ ...initialState });
+      const expectedAssemblies = [
+        { id: '1', path: 'path' },
+        { id: '2', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
       const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
 
-      const newState = reducer(initialState, selectAssemblyAction);
-      expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem, isSpinnerVisible: false });
+      const newState = reducer(state, selectAssemblyAction);
+      expect(newState).toEqual({
+        ...state,
+        selectedAssembly: expectedItem,
+        isSpinnerVisible: false,
+        assemblies: expectedAssemblies,
+      });
+    });
+
+    it('should set selectAssembly and add new assembly in assemblies list on create action', () => {
+      const expectedItem = { id: '1', path: 'path' } as Assembly;
+      const assemblies = [
+        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      initialState.assemblies = assemblies;
+      const state = Object.freeze({ ...initialState });
+
+      const expectedAssemblies = [
+        expectedItem,
+        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
+
+      const newState = reducer(state, selectAssemblyAction);
+      expect(newState).toEqual({
+        ...state,
+        selectedAssembly: expectedItem,
+        isSpinnerVisible: false,
+        assemblies: expectedAssemblies,
+      });
     });
   });
 
@@ -657,18 +704,18 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('moveAssembly', () => {
-    it('should set isSpinnerVisible to true and isAssemblyMoved to false', () => {
+    it('should set isSpinnerVisible to true', () => {
       initialState.isSpinnerVisible = false;
+      const state = Object.freeze({ ...initialState });
       const action = AssembliesActions.moveAssembly({
         assemblyId: '1',
         destinationFolderId: '2',
       });
-      const newState = reducer(initialState, action);
+      const newState = reducer(state, action);
 
       expect(newState).toEqual({
-        ...initialState,
+        ...state,
         isSpinnerVisible: true,
-        isAssemblyMoved: false,
       });
     });
   });
@@ -676,45 +723,58 @@ describe('Assemblies Reducer', () => {
   describe('moveAssemblySuccess', () => {
     it('should set isSpinnerVisible to false', () => {
       initialState.isSpinnerVisible = true;
-      const action = AssembliesActions.moveAssemblySuccess();
-      const newState = reducer(initialState, action);
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.moveAssemblySuccess({assemblyId:'11'});
+      const newState = reducer(state, action);
 
       expect(newState.isSpinnerVisible).toBeFalse();
     });
 
-    it('should set isAssemblyMoved to true', () => {
-      initialState.isAssemblyMoved = false;
-      const action = AssembliesActions.moveAssemblySuccess();
-      const newState = reducer(initialState, action);
-
-      expect(newState.isAssemblyMoved).toBeTrue();
-    });
-
     it('should set selectedAssembly to null,', () => {
       initialState.selectedAssembly = { id: '1' } as Assembly;
-      const action = AssembliesActions.moveAssemblySuccess();
-      const newState = reducer(initialState, action);
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.moveAssemblySuccess({assemblyId:'11'});
+      const newState = reducer(state, action);
 
       expect(newState.selectedAssembly).toBeNull();
+    });
+
+    it('should update assemblies list', () => {
+      initialState.selectedAssembly = { id: '1' } as Assembly;
+      const assemblies = [
+        { id: '11', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '2345', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      initialState.assemblies = assemblies;
+      const state = Object.freeze({ ...initialState });
+      const expectedAssemblies = [{ id: '2345', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' }] as Assembly[];
+
+      const action = AssembliesActions.moveAssemblySuccess({assemblyId:'11'});
+      const newState = reducer(state, action);
+
+      expect(newState.selectedAssembly).toBeNull();
+      expect(newState.assemblies).toEqual(expectedAssemblies)
     });
   });
 
   describe('moveAssemblyFailure', () => {
-    it('should set isSpinnerVisible to false, isAssemblyMoved to false and selectedAssembly to null', () => {
+    it('should set isSpinnerVisible to false and selectedAssembly to null', () => {
       initialState.isSpinnerVisible = true;
+      const state = Object.freeze({ ...initialState });
       const action = AssembliesActions.moveAssemblyFailure();
-      const newState = reducer(initialState, action);
+      const newState = reducer(state, action);
 
       expect(newState).toEqual({
-        ...initialState,
+        ...state,
         isSpinnerVisible: false,
-        isAssemblyMoved: false,
       });
     });
   });
 
   describe('createFolderStructureSuccess', () => {
-    it('should add the created folders in state', () => {
+    it('should add the created folders in state and set is root folders loaded on true', () => {
+      const state = Object.freeze({ ...initialState });
       const expectedFolders = [
         { id: '123', path: 'Folder1' },
         { id: '1234', path: 'Folder2' },
@@ -723,10 +783,27 @@ describe('Assemblies Reducer', () => {
         folders: expectedFolders,
       });
 
-      const newState = reducer(initialState, loadFoldersAction);
-      expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+      const newState = reducer(state, loadFoldersAction);
+      expect(newState).toEqual({ ...initialState, folders: expectedFolders, isRootFoldersLoaded: true });
     });
   });
+
+  describe('getRootFoldersSuccess', () => {
+    it('should add the root folders in state and set is root folders loaded on true', () => {
+      const state = Object.freeze({ ...initialState });
+      const expectedFolders = [
+        { id: '123', path: 'Folder1' },
+        { id: '1234', path: 'Folder2' },
+      ] as AssemblyFolder[];
+      const loadFoldersAction = AssembliesActions.getRootFoldersSuccess({
+        folders: expectedFolders,
+      });
+
+      const newState = reducer(state, loadFoldersAction);
+      expect(newState).toEqual({ ...initialState, folders: expectedFolders, isRootFoldersLoaded: true });
+    });
+  });
+
   describe('moveFolderSuccess', () => {
     it('should update folder list after a folder is moved', () => {
       const folders: AssemblyFolder[] = [
@@ -1015,4 +1092,203 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+  describe('loadAssemblies', () => {
+    it('should set assembliesLoaded to false', () => {
+      initialState.assembliesLoaded = true;
+      const state = Object.freeze({ ...initialState });
+      const loadassembliesAction = AssembliesActions.loadAssemblies({ folderId: '123' });
+
+      const newState = reducer(state, loadassembliesAction);
+      expect(newState).toEqual({ ...state, assembliesLoaded: false, isSpinnerVisible: true });
+    });
+  });
+
+  describe('loadAssembliesSuccess', () => {
+    it('should set assemblies received from action', () => {
+      const state = Object.freeze({ ...initialState });
+      const expectedAssemblies = [
+        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+      const loadassembliesAction = AssembliesActions.loadAssembliesSuccess({
+        assemblies: expectedAssemblies,
+      });
+
+      const newState = reducer(state, loadassembliesAction);
+      expect(newState).toEqual({
+        ...state,
+        assemblies: expectedAssemblies,
+        assembliesLoaded: true,
+        isSpinnerVisible: false,
+      });
+    });
+
+    it('should set assembliesLoaded to true', () => {
+      const state = Object.freeze({ ...initialState });
+      const expectedAssemblies = [];
+      const loadassembliesAction = AssembliesActions.loadAssembliesSuccess({
+        assemblies: expectedAssemblies,
+      });
+
+      const newState = reducer(state, loadassembliesAction);
+      expect(newState).toEqual({ ...state, assemblies: expectedAssemblies, assembliesLoaded: true });
+    });
+
+    it('should overwrite assemblies from state with assemblies received from action', () => {
+      const expectedAssemblies = [
+        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+      initialState.assemblies = [
+        {
+          id: '514723',
+          path: 'Folder3/Duct',
+          assetName: 'Duct Assembly',
+        },
+      ] as Assembly[];
+      const state = Object.freeze({ ...initialState });
+      const loadassembliesAction = AssembliesActions.loadAssembliesSuccess({
+        assemblies: expectedAssemblies,
+      });
+
+      const newState = reducer(state, loadassembliesAction);
+      expect(newState).toEqual({ ...state, assemblies: expectedAssemblies, assembliesLoaded: true });
+    });
+  });
+
+  describe('loadAssembliesFailure', () => {
+    it('should set the error message', () => {
+      const loadAssembliesFailureAction = AssembliesActions.loadAssembliesFailure({
+        error: { error: 'error' },
+      });
+      initialState.error = null;
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, loadAssembliesFailureAction);
+      expect(newState).toEqual({
+        ...state,
+        error: { error: 'error' },
+      });
+    });
+
+    it('should set the assemblies to empty array', () => {
+      const loadAssembliesFailureAction = AssembliesActions.loadAssembliesFailure({
+        error: { error: 'error' },
+      });
+      initialState.error = null;
+      initialState.assemblies = [
+        {
+          id: '422875',
+          path: 'Folder',
+          assetName: 'New Assembly',
+        },
+        {
+          id: '367155',
+          path: 'Folder/Screw',
+          assetName: 'Screw Assembly',
+        },
+      ] as Assembly[];
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, loadAssembliesFailureAction);
+      expect(newState).toEqual({
+        ...state,
+        assemblies: [],
+        error: { error: 'error' },
+      });
+    });
+  });
+
+  describe('addExpandedFolderKey', () => {
+    it('should add expanded folder key', () => {
+      initialState.expandedFoldersKeys = ['1', '2'];
+      const expectedExpandedFoldersKeys = ['3', '1', '2'];
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, AssembliesActions.addExpandedFolderKey({ folderKey: '3' }));
+      expect(newState).toEqual({ ...state, expandedFoldersKeys: expectedExpandedFoldersKeys });
+    });
+  });
+
+  describe('removeExpandedFolderKey', () => {
+    it('should remove expanded folder key and also remove child when the parent is the key', () => {
+      initialState.expandedFoldersKeys = ['1', '2'];
+      const expectedExpandedFoldersKeys = [];
+      const initialFolders = [
+        { id: '1', path: 'Folder1', parentId: '0' },
+        { id: '2', path: 'Folder2', parentId: '1' },
+        { id: '3', path: 'Folder3', parentId: '1' },
+        { id: '4', path: 'Folder4', parentId: '2' },
+      ] as AssemblyFolder[];
+      initialState.folders = initialFolders;
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, AssembliesActions.removeExpandedFolderKey({ folderKey: '1' }));
+      expect(newState).toEqual({ ...state, expandedFoldersKeys: expectedExpandedFoldersKeys });
+    });
+  });
+
+  describe('deleteAssembly', () => {
+    it('should put isSpinnerVisible on true ', () => {
+      initialState.isSpinnerVisible = false;
+      const state = Object.freeze({ ...initialState });
+
+      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123' });
+
+      const newState = reducer(state, deleteAssemblyAction);
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
+      });
+    });
+  });
+
+  describe('deleteAssemblyFailure', () => {
+    it('should put isSpinnerVisible on false ', () => {
+      initialState.isSpinnerVisible = true;
+      const state = Object.freeze({ ...initialState });
+
+      const deleteAssemblyFailureAction = AssembliesActions.deleteAssemblyFailure();
+
+      const newState = reducer(state, deleteAssemblyFailureAction);
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('deleteAssemblySuccess', () => {
+    it('should put isSpinnerVisible on false and remove the assembly ', () => {
+      initialState.isSpinnerVisible = true;
+      const assemblies = [
+        { id: '123', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '2345', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      initialState.assemblies = assemblies;
+      const expectedAssemblies = [{ id: '2345', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' }] as Assembly[];
+      const state = Object.freeze({ ...initialState });
+
+      const deleteAssemblySuccessAction = AssembliesActions.deleteAssemblySuccess({ assemblyId: '123' });
+
+      const newState = reducer(state, deleteAssemblySuccessAction);
+      expect(newState).toEqual({
+        ...state,
+        selectedAssembly: null,
+        assemblies: expectedAssemblies,
+        isSpinnerVisible: false,
+      });
+    });
+
+    describe('setRootFolderId', () => {
+      it('should set selectedRootFolderId with received value from action', () => {
+        initialState.selectedRootFolderId = '123';
+        const state = Object.freeze({ ...initialState });
+
+        const newState = reducer(state, AssembliesActions.setRootFolderId({ folderId: '123456' }));
+        expect(newState).toEqual({ ...state, selectedRootFolderId: '123456' });
+      });
+    });
+  });
 });

@@ -327,7 +327,8 @@
       "material": "Material",
       "subcontractor": "Subcontractor",
       "other": "Other"
-    }
+    },
+    "validationError": "Unable to create Cost Type due to validation error."
   },
   "units": {
     "title": "Units System-Level Table",
@@ -1081,7 +1082,8 @@
         "close":"Close"
       },
       "deletedItemPopup":{
-       "deletedItemMessage":"The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
+       "deletedItemMessage":"The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update.",
+       "deletedLibraryMessage":"Original Cost Library unavailable or deleted."
       },
       "Takeoff2DPopup":{
         "title": "2D Takeoff Variable & Tool",
@@ -1195,7 +1197,8 @@
     "labEqRateTable": {
       "totalRate": "Totals - [[baseRateColumnName]]",
       "baseRate": "Base Rate [[index]]",
-      "userRate": "Custom Rate [[index]]"
+      "userRate": "Custom Rate [[index]]",
+      "fieldName": "memberUserRates[[[index]]].value"
     },
     "displayCategory": {
       "wbsHeader": "Work Breakdown Structures"
@@ -1350,7 +1353,7 @@
       "materialUnitCostAdjusted": "Unit Cost - Adjusted",
       "materialTotalAdjusted": "Total - Adjusted",
 
-      "equipmentCode": "Equipment",
+      "equipmentCode": "Fleet",
       "equipmentLabEqDatabaseName": "Database",
       "equipmentLabEqRateTableName": "Rate Table",
       "equipmentLabEqRateTableColumnName": "Rate Table Column",
@@ -1905,7 +1908,8 @@
 
       "title": "Rate Tables",
       "titleForCreate": "Create New Rate Table",
-      "titleForEdit": "Edit Rate Table"
+      "titleForEdit": "Edit Rate Table",
+      "untitled":"Rate Table"
     },
     "blends": {
         "emptyStateNoRowsTitle": "No Blended Rate Tables to display",
@@ -1945,6 +1949,10 @@
     "toggleCards": "Show Tables"
   },
   "labEqCrewFleet": {
+    "code": "Code",
+    "name": "Name",
+    "showRatesBasedOn": "Show Rates Based On",
+    "baseRateColumn": "Base Rate Column",
     "labor": {
       "title": "Crew",
       "checkboxListLabel": "Trades",
@@ -1986,7 +1994,10 @@
       "tradeList": {
         "itemCaption": "Trades",
         "panelTitle": "Trades",
-        "selectTradesPlaceholder": "Select the trades you would like to be included in this Crew"
+        "selectTradesPlaceholder": "Select the trades you would like to be included in this Crew.",
+        "selectTradePieceListPlaceholder": "Select the trades you would like to be included in this rate table.",
+        "emptyStateTradeText": "This database does not contain any trades. Return to the database page to create new trades.",
+        "emptyStateTradeTitle": "No Trades Created"
       },
       "pieceList": {
         "itemCaption": "Equipment",
@@ -2022,7 +2033,11 @@
     "addBaseRateColumnButton": "Add Base Rate",
     "addUserRateColumnButton": "Add Custom Rate",
     "enterNamePlaceholder": "Enter a Rate Table name",
-    "rateTableNameLabel": "Rate Table Name",
+    "rateTableNameLabel": "Name",
+    "multiplierLabel": "Multiplier",
+    "multiplierMessage": "This will multiply ALL values in the Rate Table.",
+    "notes": "Notes",
+    "currency": "Currency",
     "baseRateNameLabel":  "Base Rate Name",
     "allTrades": "All Trades",
     "allEquipment": "All Equipment",

@@ -1,19 +1,18 @@
 import { Injectable } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { catchError, map, switchMap, withLatestFrom, exhaustMap } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { of } from 'rxjs';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
-import * as ApplicationSettingsActions from './application-settings.actions';
 import { ApplicationSettingsService } from '../../services/application-settings.service';
-import * as ApplicationActions from './application-settings.actions';
-import { ApplicationSettingsFacade } from './application-settings.facade';
 import { RegionalSettingsService } from '../../services/regional-settings.service';
-import { StateService } from '../../application-services/state.service';
+import * as ApplicationActions from './application-settings.actions';
+import * as ApplicationSettingsActions from './application-settings.actions';
+import { ApplicationSettingsFacade } from './application-settings.facade';
 
 @Injectable()
 export class ApplicationSettingsEffects {
@@ -42,16 +41,11 @@ export class ApplicationSettingsEffects {
   saveApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.saveApplicationSettings),
-      withLatestFrom(this.appSettingsStateService.improveIndustrySelectionEnabled$),
-      switchMap(([action,improveIndustrySelectionEnabled]) => {
+      switchMap((action) => {
         return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
           map((applicationSettings: ApplicationSettings) => {
             if (action.applicationSettings.isEditMode) {
-              if (improveIndustrySelectionEnabled) {
-                this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
-              } else {
-                this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
-              }
+              this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
             }
             return ApplicationActions.saveApplicationSettingsSuccess({ applicationSettings: applicationSettings });
           }),
@@ -95,28 +89,6 @@ export class ApplicationSettingsEffects {
     )
   );
 
-  setDefaultMeasurementUnits$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ApplicationActions.setDefaultMeasurementUnits),
-      withLatestFrom(this.applicationSettingsFacade.applicationSettings$),
-      switchMap(([action, applicationSettings]) => {
-        const newApplicationSettings = { ...applicationSettings };
-        const newEstimationSettings = { ...newApplicationSettings.estimationSettings };
-        newEstimationSettings.defaultMeasurementUnits = action.measurementUnits;
-        newApplicationSettings.estimationSettings = newEstimationSettings;
-        return this.applicationSettingsService.saveApplicationSettings(newApplicationSettings).pipe(
-          map((applicationSettings) => {
-            return ApplicationActions.saveDefaultMeasurementUnitsSuccess({ applicationSettings: applicationSettings });
-          }),
-          catchError((error) => {
-            this.handleError('Set Default Measurement Units', error);
-            return of(ApplicationActions.applicationSettingsFailure({ error }));
-          })
-        );
-      })
-    )
-  );
-
   protected handleError(operation, error) {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
   }
@@ -128,7 +100,6 @@ export class ApplicationSettingsEffects {
     protected translocoService: TranslocoService,
     protected applicationSettingsFacade: ApplicationSettingsFacade,
     protected regionalSettingsService: RegionalSettingsService,
-    protected logsFacade: LogsFacade,
-    protected appSettingsStateService: StateService
+    protected logsFacade: LogsFacade
   ) {}
 }

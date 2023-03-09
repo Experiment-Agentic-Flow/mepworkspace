@@ -17,7 +17,7 @@ import { Component } from '@angular/core';
 })
 export class NotesCellTemplateComponent {
 
-  readonly translationBaseSelector = 'jobManagement.jobConfiguration';
+  readonly translationBaseSelector = 'jobManagement';
 
   constructor() {}
 }

@@ -1593,6 +1593,14 @@
     "summary": "Zusammenfassung",
     "projects": "Projekte",
     "pickSuppliers": "Lieferanten auswählen",
-    "priceResults": "Preisfindungsergebnisse"
+    "priceResults": "Preisfindungsergebnisse",
+    "labor": "Arbeit",
+    "rentalEquipment": "Mietausrüstung",
+    "generalExpenses": "Allgemeine Kosten",
+    "subContractors": "Subunternehmer",
+    "finalPricing": "Endgültige Preisgestaltung",
+    "directLabor": "Direkte Arbeit",
+    "breakdownFactoring": "Gruppenfaktoren",
+    "indirectLabor": "Indirekte Arbeit"
   }
 }

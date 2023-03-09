@@ -22,10 +22,8 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import {
   AdderElevationPaneComponent,
   AnnotationFiltersService,
-  CanvasCallbackHandler,
   CanvasToolbarComponent,
   CreateWorkspacePopupComponent,
-  DataHandlerOptions,
   DrawingViewToolbarComponent,
   SavedOverlaysService,
   ScalesService,
@@ -73,6 +71,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
 
@@ -178,6 +177,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ]).pipe(
     map(([selectedDrawing, loadedDrawingUrl]) => {
       const disabled =
+        !loadedDrawingUrl ||
         !selectedDrawing?.isDigitalDrawing ||
         ![selectedDrawing.imagePath, selectedDrawing.pngPath, selectedDrawing.pdfPath].includes(loadedDrawingUrl);
       return disabled;
@@ -1154,10 +1154,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           groupId = event.data.group[0].groupId;
           groupType = event.data.group[0].groupType;
         }
-        const selectedAnnotationIds = [
-          ...(event.data?.targetObject?._objects?.map((x) => x.id) || []),
-          event.data?.targetObject?.id,
-        ].filter((x) => x !== undefined);
+        const selectedGroupObjects = event.data?.targetObject?.group?._objects;
+        const selectedAnnotationIds = (
+          selectedGroupObjects ? selectedGroupObjects.map((x) => x.id) : [event.data?.targetObject?.id]
+        ).filter((x) => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
         break;
@@ -1453,7 +1453,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   activateMultiPageRun(runInfo: MultiPageRunInfo): void {
     this.activeCanvasService.setMultiPageRunInfo(runInfo);
-    this.drawingTab.openDrawingSelector();
+    if (!this.showDrawingsPanel) {
+      this.drawingTab.openDrawingSelector();
+    }
   }
 
   onMultiPageRunCancelled(): void {

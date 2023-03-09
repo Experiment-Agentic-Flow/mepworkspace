@@ -6,7 +6,7 @@ import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
-import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
+import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
 
 export enum LabEqDbsActionTypes {
@@ -134,6 +134,24 @@ export enum LabEqDbsActionTypes {
   RateTableMembersDelete = '[LabEqDbs] RateTable Members Delete',
   RateTableMembersDeleted = '[LabEqDbs] RateTable Members Deleted',
   RateTableMembersDeleteError = '[LabEqDbs] RateTable Members Delete Error',
+
+  // BaseRateColumn
+  BaseRateColumnAdd = '[LabEqDbs] Add Base Rate Column',
+  BaseRateColumnAdded = '[LabEqDbs] Base Rate Column Added',
+  BaseRateColumnAddError = '[LabEqDbs] Add Base Rate Column Error',
+
+  BaseRateColumnRemove = '[LabEqDbs] Remove Base Rate Column',
+  BaseRateColumnRemoved = '[LabEqDbs] Base Rate Column Removed',
+  BaseRateColumnRemoveError = '[LabEqDbs] Remove Base Rate Column Error',
+
+  // UserRateColumn
+  UserRateColumnAdd = '[LabEqDbs] Add User Rate Column',
+  UserRateColumnAdded = '[LabEqDbs] User Rate Column Added',
+  UserRateColumnAddError = '[LabEqDbs] Add User Rate Column Error',
+
+  UserRateColumnRemove = '[LabEqDbs] Remove User Rate Column',
+  UserRateColumnRemoved = '[LabEqDbs] User Rate Column Removed',
+  UserRateColumnRemoveError = '[LabEqDbs] Remove User Rate Column Error',
 }
 
 //Load LabEqDb
@@ -334,14 +352,34 @@ export const RateTableMemberCreated = createAction(LabEqDbsActionTypes.RateTable
 export const RateTableMemberCreateError  = createAction(LabEqDbsActionTypes.RateTableMemberCreateError , props<{ payload: LabEqRateTableMemberDto, error: any }>());
 
 /** Update RateTableMember */
-export const RateTableMemberUpdate  = createAction(LabEqDbsActionTypes.RateTableMemberUpdate , props<{ payload: LabEqRateTableMemberDto }>());
-export const RateTableMemberUpdated  = createAction(LabEqDbsActionTypes.RateTableMemberUpdated , props<{ payload: LabEqRateTableMemberDto }>());
+export const RateTableMemberUpdate  = createAction(LabEqDbsActionTypes.RateTableMemberUpdate , props<{ payload: LabEqRateTableMemberDto[] }>());
+export const RateTableMemberUpdated  = createAction(LabEqDbsActionTypes.RateTableMemberUpdated , props<{ payload: LabEqRateTableMemberDto[] }>());
 export const RateTableMemberUpdateError  = createAction(LabEqDbsActionTypes.RateTableMemberUpdateError , props<{ payload: LabEqRateTableMemberDto, error: any }>());
 
 /** Delete RateTableMembers */
 export const RateTableMembersDelete  = createAction(LabEqDbsActionTypes.RateTableMembersDelete , props<{ ids: string[] }>());
 export const RateTableMembersDeleted  = createAction(LabEqDbsActionTypes.RateTableMembersDeleted , props<{ ids: string[] }>());
 export const RateTableMembersDeleteError  = createAction(LabEqDbsActionTypes.RateTableMembersDeleteError , props<{ error: any }>());
+
+/** Add BaseRateColumn */
+export const BaseRateColumnAdd = createAction(LabEqDbsActionTypes.BaseRateColumnAdd, props<{rateTableId: string, payload: BaseRateColumn}>());
+export const BaseRateColumnAdded = createAction(LabEqDbsActionTypes.BaseRateColumnAdded, props<{payload: LabEqRateTableDto}>());
+export const BaseRateColumnAddError = createAction(LabEqDbsActionTypes.BaseRateColumnAddError, props<{ error: any }>());
+
+/** Remove BaseRateColumn */
+export const BaseRateColumnRemove = createAction(LabEqDbsActionTypes.BaseRateColumnRemove, props<{rateTableId: string, payload: BaseRateColumn}>());
+export const BaseRateColumnRemoved = createAction(LabEqDbsActionTypes.BaseRateColumnRemoved, props<{payload: LabEqRateTableDto}>());
+export const BaseRateColumnRemoveError = createAction(LabEqDbsActionTypes.BaseRateColumnRemoveError, props<{ error: any }>());
+
+/** Add UserRateColumn */
+export const UserRateColumnAdd = createAction(LabEqDbsActionTypes.UserRateColumnAdd, props<{rateTableId: string, payload: UserRateColumn}>());
+export const UserRateColumnAdded = createAction(LabEqDbsActionTypes.UserRateColumnAdded, props<{payload: LabEqRateTableDto}>());
+export const UserRateColumnAddError = createAction(LabEqDbsActionTypes.UserRateColumnAddError, props<{ error: any }>());
+
+/** Remove UserRateColumn */
+export const UserRateColumnRemove = createAction(LabEqDbsActionTypes.UserRateColumnRemove, props<{rateTableId: string, payload: UserRateColumn}>());
+export const UserRateColumnRemoved = createAction(LabEqDbsActionTypes.UserRateColumnRemoved, props<{payload: LabEqRateTableDto}>());
+export const UserRateColumnRemoveError = createAction(LabEqDbsActionTypes.UserRateColumnRemoveError, props<{ error: any }>());
 
 export type LabEqDbsAction = DuplicateLabEqDb | LabEqDbDuplicated | LabEqDbDuplicateError | ClearLabEqDbUpdateError | ClearCreatedLabEqDb |
   RestoreLabEqDb | LabEqDbRestored | LabEqDbRestoreError | LabEqDbHardDelete | LabEqDbHardDeleted | LabEqDbHardDeleteError | ClearRestoredLabEqDb | ClearDeletedLabEqDb | ClearLabEqDb | ClearDuplicatedLabEqDb | ClearUpdatedLabEqDb;
@@ -388,4 +426,8 @@ export const fromLabEqDbsActions = {
   RateTableDelete: RateTableDelete,
   RateTableDeleted: RateTableDeleted,
   RateTableDeleteError: RateTableDeleteError,
+  BaseRateColumnAdd,
+  BaseRateColumnRemove,
+  UserRateColumnAdd,
+  UserRateColumnRemove,
 };

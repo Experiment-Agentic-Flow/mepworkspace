@@ -22,9 +22,9 @@ const config: PlaywrightTestConfig<TestOptions> = {
     trace: 'off',
   },
   webServer: {
-    command: 'npm start elementselector',
+    command: `nx run elementselector:serve:${process.env.npm_lifecycle_script.match('project=([A-Za-z]*)')[1]}`,
     port: 4200,
-    timeout:  30 * 6000,
+    timeout: 30 * 6000,
   },
   projects: [
     {

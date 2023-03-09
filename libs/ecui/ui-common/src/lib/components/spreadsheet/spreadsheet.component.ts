@@ -88,6 +88,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() isChoosable: IsChoosable;
   @Input() customUnitEditor: UnitCustomEditor;
   @Input() customAutoCompleteEditor: AutoCompleteCustomEditor;
+  @Input() moreMenuVisible = true;
 
   // the spreadsaheet should be notifiing its parent, and not handle much on it's own
   @Output() cellClicked = new EventEmitter<{ event: MouseEvent, rowIndex: number, columnIndex: number}>();
@@ -99,6 +100,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   @Output() commandKeyPressed = new EventEmitter<KeyboardEvent>();
   @Output() menuItemSelected = new EventEmitter<Menu>();
   @Output() menuDropStateChange = new EventEmitter<ViewSelection>();
+  @Output() actionKeyPressed = new EventEmitter<{ event: KeyboardEvent, rowIndex: number, columnIndex: number}>();
 
   // TODO: Strange thing is More may not show up after changing view
   hoveringColumnFieldName: string;
@@ -559,6 +561,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
         sender.hide();
       }
     });
+    // MEPTW-4562 - Menu items not needed in RT
+    if (!this.moreMenuVisible) {
+        this.menu.menuItems.clear();
+    }
   }
 
   menuItemClicked(sender: Menu) {
@@ -1111,7 +1117,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
           this.commandKeyPressed.emit(event);
           break;
   
-        case KeyboardEventKey.Tab:
+        case KeyboardEventKey.Tab: {
           if (this.textEditorIsActive) {
             this.updateRegularCell();
             this.moveSelectedCellBy(0, event.shiftKey ? -1 : 1);
@@ -1120,10 +1126,14 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
             this.customEditEnded(this._customEditorRow, this._customEditorCol);
             this.moveSelectedCellBy(0, event.shiftKey ? -1 : 1);
           }
+          let rowIndex = this.getSelectedRowIndex();
+          const columnIndex = this.getSelectedColumnIndex();
+          this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
+        }
           break;
 
-        case KeyboardEventKey.ArrowUp:
-        case KeyboardEventKey.ArrowDown:
+        case KeyboardEventKey.ArrowUp: 
+        case KeyboardEventKey.ArrowDown:{
           if ( ! columnInfo) {
             return;
           }
@@ -1138,8 +1148,23 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
             this.updateRegularCell();
             this.moveSelectedCellBy(event.key == KeyboardEventKey.ArrowUp ? -1 : 1, 0);
           }
-          break;
-
+          let rowIndex = this.getSelectedRowIndex();
+          const columnIndex = this.getSelectedColumnIndex();
+          this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
+        }
+        break;
+        case KeyboardEventKey.ArrowLeft:{
+          let rowIndex = this.getSelectedRowIndex();
+          const columnIndex = this.getSelectedColumnIndex();
+          this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
+        }
+        break;
+        case KeyboardEventKey.ArrowRight:{
+          let rowIndex = this.getSelectedRowIndex();
+          const columnIndex = this.getSelectedColumnIndex();
+          this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
+        }
+        break
         case KeyboardEventKey.Enter: {
           //const isNumericKeypad = (event.location === KeyboardEvent.DOM_KEY_LOCATION_NUMPAD);
 
@@ -1167,6 +1192,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
             //   event.preventDefault();
             //   this.startEditing(this.flexGrid.selection.row, this.flexGrid.selection.col);
             // }
+            const rowIndex = this.getSelectedRowIndex();
+            const columnIndex = this.getSelectedColumnIndex();
+            this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
           }
           break;
 

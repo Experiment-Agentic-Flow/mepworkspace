@@ -36,5 +36,10 @@ describe('FabricExtensionsStickyNote', () => {
       const stickyNote = new fabric.StickyNote({ backgroundColor: 'yellow' });
       expect(stickyNote.textBackgroundColor).toBe('yellow');
     });
+
+    it('should set cursorColor', () => {
+      const stickyNote = new fabric.StickyNote();
+      expect(stickyNote.cursorColor).toBe('black');
+    });
   });
 });

@@ -20,7 +20,6 @@ export interface IFeatureToggle {
   TruEst_LC_ArrowAnnotation: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
-  TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
@@ -29,7 +28,6 @@ export interface IFeatureToggle {
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
-  TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
@@ -44,7 +42,6 @@ export interface IFeatureToggle {
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
-  TruEst_ImproveIndustrySelection: boolean;
   TruEst_HVAC: boolean;
   LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
@@ -66,13 +63,13 @@ export interface IFeatureToggle {
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_DEV_Breadcrumbs: boolean;
   TruEst_TopazDiscoveryUK: boolean;
-  TruEst_TopazDiscoveryDrilldowns: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
   TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal: boolean;
   TruEst_DEV_RefactorTakeoff: boolean;
+  TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
 }
@@ -102,7 +99,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_ArrowAnnotation: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
-  TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
@@ -111,7 +107,6 @@ export class FeatureToggleData implements IFeatureToggle {
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
-  TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
@@ -130,7 +125,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
-  TruEst_ImproveIndustrySelection: boolean;
   TruEst_HVAC: boolean;
   LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
@@ -152,7 +146,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_DEV_Breadcrumbs: boolean;
   TruEst_TopazDiscoveryUK: boolean;
-  TruEst_TopazDiscoveryDrilldowns: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
   TruEst_LC_SaveOverlays: boolean;
@@ -161,6 +154,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal: boolean;
   TruEst_DEV_RefactorTakeoff: boolean;
+  TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
 }
@@ -190,7 +184,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_ArrowAnnotation: false,
   TruEst_LC_ShowOnDrawing: false,
   TruEst_LC_DrawingLegend: false,
-  TruEst_LC_PolarMode: false,
   TruEst_LC_SymbolPoints: false,
   TruEst_LC_ManualCountAnnotation: false,
   TruEst_LC_LengthAnnotation: false,
@@ -199,7 +192,6 @@ export const initialFeatureData: FeatureToggleData = {
   CX_Distributor_Management: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_AreaAnnotation: false,
-  TruEst_TopazDiscovery: false,
   TruEst_CX_Supplier_Pricing: false,
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
@@ -218,7 +210,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CraftTableAssemblyTakeoff: false,
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
-  TruEst_ImproveIndustrySelection: false,
   TruEst_HVAC: false,
   LC_BetaTesting: false,
   Twine_Estimate: false,
@@ -240,7 +231,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CX_Supplier_Pricing_UK: false,
   TruEst_DEV_Breadcrumbs: false,
   TruEst_TopazDiscoveryUK: false,
-  TruEst_TopazDiscoveryDrilldowns: false,
   TruEst_HCUI_ClearLocalStorage: false,
   CT_Access3DViewer: false,
   TruEst_LC_SaveOverlays: false,
@@ -249,6 +239,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_AssembliesDrilldowns: false,
   SX_DistributorPortal: false,
   TruEst_DEV_RefactorTakeoff: false,
+  TruEst_DEV_RefactorAssemblyTakeoff: false,
   LC_TrimbleConnectProjects: false,
   TruEst_LC_DEV_DiffLevelsStyles: false,
 };

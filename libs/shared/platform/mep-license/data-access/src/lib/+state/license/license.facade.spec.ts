@@ -24,7 +24,7 @@ describe('LicenseFacade', () => {
       flagsLoaded: false,
       flagsByGroupLoaded: false,
       featureFlagsData: null,
-      flagEMS4: false
+      flagEMS4: false,
     };
 
     TestBed.configureTestingModule({
@@ -70,22 +70,6 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.isUkLicenseFlag$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
-
-  [true, false].forEach((value) => {
-    it('featureTopazDiscovery$ should return TruEst_TopazDiscovery FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_TopazDiscovery: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureTopazDiscovery$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });
@@ -343,7 +327,6 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
-
   it('featureAddTakeoffSaga$ should return whether the current user has the TruEst_Dev_AddTakeoff_Saga feature flag', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -430,21 +413,6 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureImproveFavorites$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureImproveIndustrySelection$ should return whether the current user has the TruEst_ImproveIndustrySelection feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_ImproveIndustrySelection: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureImproveIndustrySelection$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

@@ -18,6 +18,10 @@
   {
     // Download Active Drawing Canvas
     "toasterMessage": "The drawing has been successfully downloaded."
+  },
+  {
+    // Split annotations count end length
+    "toasterMessage": "Annotation was successfully split"
   }
 ]
 

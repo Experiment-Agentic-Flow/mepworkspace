@@ -16,7 +16,10 @@ describe('JobManagementSummaryGridComponent', () => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {}
+      handleJobConfigDialog: () => {},
+      handleJobTransformDialog: () => {},
+      handleAddNewHeaderDialog: () => {},
+      handleAddNewPropertyDialog: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -40,36 +43,121 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.getJobs).toHaveBeenCalled();
   });
 
-  it('open job import dailog', () => {
+  it('open job import dialog', () => {
     spyOn(component, 'onJobImportDialogOpen').and.callThrough();
     component.onJobImportDialogOpen();
     expect(component.onJobImportDialogOpen).toHaveBeenCalled();
   });
 
-  it('close job import dailog', () => {
+  it('close job import dialog', () => {
     spyOn(component, 'onJobImportDialogClose').and.callThrough();
     component.onJobImportDialogClose();
     expect(component.onJobImportDialogClose).toHaveBeenCalled();
   });
 
-  it('close add new mfr dailog', () => {
+  it('close add new mfr dialog', () => {
     spyOn(component, 'onAddNewMfrDialogClose').and.callThrough();
     component.onAddNewMfrDialogClose();
     expect(component.onAddNewMfrDialogClose).toHaveBeenCalled();
   });
 
-  it('open job config dailog', () => {
-    const mfrName = "Signify";
-    spyOn(component, 'onJobConfigDialogOpen').and.callThrough();
-    component.onJobConfigDialogOpen(mfrName);
-    expect(component.onJobConfigDialogOpen).toHaveBeenCalled();
+  describe('open respective dialog based on status', () => {
+    const cases: any = [
+      {
+      id: 1,
+      Head_ID: -1,
+      name: "Signify",
+      parentName: "Signify",
+      mfrName: "Signify",
+      status: "Header mapping approved",
+      priority: "High",
+      assignee: "John Doe",
+      lastUpdated: "01/01/2023"
+    },
+    {
+      id: 2,
+      Head_ID: 1,
+      name: "Signify",
+      parentName: "Signify",
+      mfrName: "Signify",
+      status: "Header mapping",
+      priority: "High",
+      assignee: "John Doe",
+      lastUpdated: "01/01/2023"
+    },
+    {
+      id: 3,
+      Head_ID: 1,
+      name: "Signify1",
+      parentName: "Signify",
+      mfrName: "Signify",
+      status: "Derived Header in progress",
+      priority: "High",
+      assignee: "John Doe",
+      lastUpdated: "01/01/2023"
+    }
+  ];
+    cases.forEach(data=> {
+      it('should open dialog', () => {
+        spyOn(component, 'onDialogOpen').and.callThrough();
+        component.onDialogOpen(data);
+        expect(component.onDialogOpen).toHaveBeenCalled();
+      })
+    })
   });
 
-  
-  it('Close job config dailog', () => {
+  describe('checking status', () => {
+    const cases: any = ["Header mapping", "Header mapping approved","Derived Header in progress"];
+    cases.forEach(data=> {
+      it('should return true/false based on status', () => {
+        spyOn(component, 'statusCheck').and.callThrough();
+        const result = component.statusCheck(data);
+        expect(result).toBeTruthy();
+      })
+    })
+  });
+
+  it('open config exists confirmation dialog', () => {
+    spyOn(component, 'onConfigExistsDialogOpen').and.callThrough();
+    component.onConfigExistsDialogOpen();
+    expect(component.onConfigExistsDialogOpen).toHaveBeenCalled();
+  });
+
+  it('close config exists confirmation dialog', () => {
+    spyOn(component, 'onConfigExistsDialogClose').and.callThrough();
+    component.onConfigExistsDialogClose();
+    expect(component.onConfigExistsDialogClose).toHaveBeenCalled();
+  });
+
+  it('close transform exists confirmation dialog', () => {
+    spyOn(component, 'onJobTransformDialogClose').and.callThrough();
+    component.onJobTransformDialogClose();
+    expect(component.onJobTransformDialogClose).toHaveBeenCalled();
+  });
+
+  it('close job config dialog', () => {
     spyOn(component, 'onJobConfigDialogClose').and.callThrough();
     component.onJobConfigDialogClose();
     expect(component.onJobConfigDialogClose).toHaveBeenCalled();
+  });
+
+  it('close add new header dialog', () => {
+    spyOn(component, 'onAddNewHeaderDialogClose').and.callThrough();
+    component.onAddNewHeaderDialogClose();
+    expect(component.onAddNewHeaderDialogClose).toHaveBeenCalled();
+  });
+
+  it('close add new property dialog', () => {
+    spyOn(component, 'onAddNewPropertyDialogClose').and.callThrough();
+    component.onAddNewPropertyDialogClose();
+    expect(component.onAddNewPropertyDialogClose).toHaveBeenCalled();
+  });
+
+  it('should display toster message', () => {
+    let data = true;
+    spyOn(component, 'isToastVisible').and.callThrough();
+    component.isToastVisible(data);
+    expect(component.isToastVisible).toHaveBeenCalled();
   });
 });
 

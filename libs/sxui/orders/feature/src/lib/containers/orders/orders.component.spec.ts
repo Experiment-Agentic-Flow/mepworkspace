@@ -175,12 +175,14 @@ describe('OrdersComponent', () => {
         },
       });
 
+      sessionStorage.setItem('displayBreadCrumbs', JSON.stringify(false));
+
       initComponent();
 
       const returnToOrders = component.ordersToolbarItems[0];
 
       expect(returnToOrders.location).toEqual('before');
-      expect(component.displayBreadcrumb).toEqual(false);
+      expect(component.displayBreadCrumbs).toEqual(false);
     });
 
     it('should navigate back from current location when clicked', () => {
@@ -195,12 +197,12 @@ describe('OrdersComponent', () => {
   });
 
   describe('Order Selection', () => {
-    const getOrderSelectionToolbarItem = () => component.ordersToolbarItems.find((x) => x.id === 'order-selection');
+    const getOrderSelectionToolbarItem = () => component.ordersToolbarItems.find((x) => x.id === 'orderSelection');
 
     it('should assign id for order selection', () => {
       initComponent();
       const orderSelectionToolbarItem = getOrderSelectionToolbarItem();
-      expect(orderSelectionToolbarItem.id).toEqual('order-selection');
+      expect(orderSelectionToolbarItem.id).toEqual('orderSelection');
     });
 
     it('should place order selection center of the toolbar', () => {
@@ -231,10 +233,10 @@ describe('OrdersComponent', () => {
   });
 
   describe('Delete Order Button', () => {
-    const getDeleteOrderToolbarItem = () => component.ordersToolbarItems.find((x) => x.id === 'delete-order');
+    const getDeleteOrderToolbarItem = () => component.ordersToolbarItems.find((x) => x.id === 'deleteOrder');
 
     it('should provide id to identify delete order toolbar item', () => {
-      expect(getDeleteOrderToolbarItem().id).toEqual('delete-order');
+      expect(getDeleteOrderToolbarItem().id).toEqual('deleteOrder');
     });
 
     it('should show tooltip when hover on the delete order toolbar item', () => {
@@ -464,15 +466,15 @@ describe('OrdersComponent', () => {
       it('should provide an id to identify save toolbar item', () => {
         initComponent();
 
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
-        expect(saveOrderToolbarItem.id).toEqual('save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
+        expect(saveOrderToolbarItem.id).toEqual('saveOrderButton');
       });
 
       it('should have translated text', () => {
         mockTranslateObject('orders.save', 'save');
         initComponent();
 
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
         expect(saveOrderToolbarItem.text).toEqual('save');
       });
 
@@ -487,7 +489,7 @@ describe('OrdersComponent', () => {
         component.onOrderLineEditingChanged(false);
 
         // Act
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
         saveOrderToolbarItem.itemClicked(null);
         fixture.detectChanges();
 
@@ -509,7 +511,7 @@ describe('OrdersComponent', () => {
         component.onOrderLineEditingChanged(true);
 
         // Act
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
         saveOrderToolbarItem.itemClicked(null);
 
         // Assert
@@ -527,7 +529,7 @@ describe('OrdersComponent', () => {
         component.onOrderLineEditingChanged(false);
 
         // Act
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
         saveOrderToolbarItem.itemClicked(null);
 
         // Assert
@@ -545,7 +547,7 @@ describe('OrdersComponent', () => {
         component.onOrderLineEditingChanged(false);
 
         // Act
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
         saveOrderToolbarItem.itemClicked(null);
 
         // Assert
@@ -565,7 +567,7 @@ describe('OrdersComponent', () => {
         component.onOrderDetailsValidationChanged({ isFormValid: true });
 
         // Act
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
         saveOrderToolbarItem.itemClicked({});
 
         // Assert
@@ -592,7 +594,7 @@ describe('OrdersComponent', () => {
         initComponent();
 
         // Act
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
         saveOrderToolbarItem.itemClicked({});
 
         // Assert
@@ -618,7 +620,7 @@ describe('OrdersComponent', () => {
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
         saveOrderToolbarItem.itemClicked({});
 
         // Act
@@ -640,7 +642,7 @@ describe('OrdersComponent', () => {
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
         saveOrderToolbarItem.itemClicked({});
 
         // Act
@@ -657,7 +659,7 @@ describe('OrdersComponent', () => {
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
         saveOrderToolbarItem.itemClicked({});
 
         saveSuccessSubject.next(true);
@@ -685,7 +687,7 @@ describe('OrdersComponent', () => {
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
         saveOrderToolbarItem.itemClicked({});
 
         // Act
@@ -707,7 +709,7 @@ describe('OrdersComponent', () => {
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
         saveOrderToolbarItem.itemClicked({});
 
         // Act
@@ -736,7 +738,7 @@ describe('OrdersComponent', () => {
       it('should configure a default custom toolbar item primary button', () => {
         const expected = {
           ...defaultCustomButtonToolbarItem,
-          id: 'send-order-button',
+          id: 'sendOrderButton',
           text: 'Send Order',
           templateCssClass: 'theme-button-primary',
         };
@@ -745,7 +747,7 @@ describe('OrdersComponent', () => {
 
         initComponent();
 
-        const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+        const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'sendOrderButton');
 
         expect(sendOrderButton).toBeDefined();
         expect(sendOrderButton.id).toEqual(expected.id);
@@ -756,7 +758,7 @@ describe('OrdersComponent', () => {
       it('should configure a default custom toolbar item primary button as confirm order when status is Change Pending', () => {
         const expected = {
           ...defaultCustomButtonToolbarItem,
-          id: 'confirm-order-button',
+          id: 'confirmOrderButton',
           text: 'Confirm Order',
           templateCssClass: 'theme-button-primary',
         };
@@ -772,7 +774,7 @@ describe('OrdersComponent', () => {
 
         initComponent();
         component.isChangePendingOrder = true;
-        const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'confirm-order-button');
+        const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'confirmOrderButton');
 
         expect(sendOrderButton).toBeDefined();
         expect(sendOrderButton.id).toEqual(expected.id);
@@ -795,7 +797,7 @@ describe('OrdersComponent', () => {
 
         component.onOrderLineEditingChanged(false);
 
-        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
         sendOrderToolbarItem.itemClicked(null);
         fixture.detectChanges();
 
@@ -824,7 +826,7 @@ describe('OrdersComponent', () => {
           // Act
           component.isOrderEmailToSupplier$.next(false);
 
-          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'sendOrderButton');
 
           let actualDisabled;
           let actualTooltip;
@@ -855,7 +857,7 @@ describe('OrdersComponent', () => {
           // Act
           component.isOrderEmailToSupplier$.next(true);
 
-          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'sendOrderButton');
 
           let actualDisabled;
           let actualTooltip;
@@ -877,7 +879,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             let emit: boolean;
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
             resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
             expect(emit).toBeTruthy();
@@ -893,7 +895,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             let emit: boolean;
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
             resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
             expect(emit).toBeFalsy();
@@ -911,7 +913,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             let emit: boolean;
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'confirm-order-button');
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'confirmOrderButton');
             resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
             expect(emit).toBeTruthy();
@@ -929,7 +931,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             let emit: boolean;
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'sendOrderButton');
             resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
             expect(emit).toBeFalsy();
@@ -947,7 +949,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             let emit: boolean;
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'save-order-button');
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'saveOrderButton');
             resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
             expect(emit).toBeFalsy();
@@ -972,7 +974,7 @@ describe('OrdersComponent', () => {
 
           orderLinesSubject.next(validOrderLines);
           component.isOrderDetailsInvalid$.next(false);
-          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'sendOrderButton');
 
           let actualDisabled;
           let actualTooltip;
@@ -994,7 +996,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             let emit: boolean;
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'sendOrderButton');
             resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
             expect(emit).toBeTruthy();
@@ -1012,7 +1014,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             let emit: boolean;
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'save-order-button');
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'saveOrderButton');
             resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
             expect(emit).toBeTruthy();
@@ -1069,7 +1071,7 @@ describe('OrdersComponent', () => {
             component.isChangePendingOrder = true;
             component.isConfirmOrderEnabled$ = of(false);
 
-            const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'confirm-order-button');
+            const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'confirmOrderButton');
 
             let actualDisabled;
             let actualTooltip;
@@ -1090,7 +1092,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             let emit: boolean;
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'confirm-order-button');
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'confirmOrderButton');
             resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
             expect(emit).toBeTruthy();
@@ -1111,7 +1113,7 @@ describe('OrdersComponent', () => {
             spyOn(ordersFacade, 'confirmOrderSuccess');
             initComponent();
 
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'confirm-order-button');
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'confirmOrderButton');
             resetStatusButton.itemClicked({});
 
             expect(ordersFacade.confirmOrderSuccess).toHaveBeenCalled();
@@ -1130,7 +1132,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             let emit: boolean;
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
             resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
             expect(emit).toBeFalsy();
@@ -1148,7 +1150,7 @@ describe('OrdersComponent', () => {
               initComponent();
 
               let emit: boolean;
-              const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+              const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
               resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
               expect(emit).toBeTruthy();
@@ -1165,7 +1167,7 @@ describe('OrdersComponent', () => {
             spyOn(ordersFacade, 'refreshStatus');
             initComponent();
 
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
             resetStatusButton.itemClicked({});
 
             expect(ordersFacade.refreshStatus).toHaveBeenCalled();
@@ -1183,7 +1185,7 @@ describe('OrdersComponent', () => {
               initComponent();
 
               let emit: boolean;
-              const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancel-order-button');
+              const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancelOrderButton');
               cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
               expect(emit).toBeFalsy();
@@ -1202,7 +1204,7 @@ describe('OrdersComponent', () => {
               initComponent();
 
               let emit: boolean;
-              const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancel-order-button');
+              const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancelOrderButton');
               cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
               expect(emit).toBeTruthy();
@@ -1218,7 +1220,7 @@ describe('OrdersComponent', () => {
           spyOn(component.orderDetailsComponent, 'submit');
 
           // Act
-          const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+          const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
           sendOrderToolbarItem.itemClicked(null);
 
           // Assert
@@ -1237,7 +1239,7 @@ describe('OrdersComponent', () => {
           spyOn(component.orderDetailsComponent, 'submit');
 
           // Act
-          const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+          const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
           sendOrderToolbarItem.itemClicked(null);
 
           expect(ordersFacade.sendOrder).toHaveBeenCalled();
@@ -1253,7 +1255,7 @@ describe('OrdersComponent', () => {
           component.onOrderLineEditingChanged(false);
 
           // Act
-          const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+          const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
           sendOrderToolbarItem.itemClicked(null);
 
           expect(ordersFacade.sendOrder).not.toHaveBeenCalled();
@@ -1269,7 +1271,7 @@ describe('OrdersComponent', () => {
           component.onOrderLineEditingChanged(true);
 
           // Act
-          const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+          const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
           sendOrderToolbarItem.itemClicked(null);
 
           expect(ordersFacade.sendOrder).not.toHaveBeenCalled();
@@ -1288,7 +1290,7 @@ describe('OrdersComponent', () => {
           component.onOrderLineEditingChanged(false);
 
           // Act
-          const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+          const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
           sendOrderToolbarItem.itemClicked(null);
 
           expect(dialogService.customDialog).toHaveBeenCalled();
@@ -1314,7 +1316,7 @@ describe('OrdersComponent', () => {
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
-        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
         sendOrderToolbarItem.itemClicked({});
 
         // Act
@@ -1336,7 +1338,7 @@ describe('OrdersComponent', () => {
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
-        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
         sendOrderToolbarItem.itemClicked({});
 
         // Act
@@ -1357,7 +1359,7 @@ describe('OrdersComponent', () => {
         component.onOrderLineEditingChanged(false);
         component.isChangePendingOrder = true;
 
-        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
         sendOrderToolbarItem.itemClicked({});
 
         // Act
@@ -1388,7 +1390,7 @@ describe('OrdersComponent', () => {
         fixture.detectChanges();
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
-        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
         sendOrderToolbarItem.itemClicked({});
 
         // Act
@@ -1416,7 +1418,7 @@ describe('OrdersComponent', () => {
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
-        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
         sendOrderToolbarItem.itemClicked({});
 
         // Act
@@ -1438,7 +1440,7 @@ describe('OrdersComponent', () => {
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
-        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
         saveOrderToolbarItem.itemClicked({});
 
         // Act
@@ -1535,6 +1537,8 @@ describe('OrdersComponent', () => {
           name: 'orders',
         },
       ]);
+
+      sessionStorage.setItem('displayBreadCrumbs', JSON.stringify(true));
 
       initComponent();
 

@@ -2,16 +2,18 @@
   <div class="measure-form-container" *transloco="let t; read: 'sharedTakeoffFeature.takeoffMeasure'">
     <div class="measure-type-div">
       <label class="theme-input-label">{{ t('itemIs') }}</label>
-      <select
-        class="custom-select mb-3"
+      <ng-select
+        id="measureType"
         formControlName="measureType"
         data-test-select="measureType"
+        [clearable]="false"
+        [searchable]="false"
         (change)="onMeasureTypeChange()"
       >
-        <option *ngFor="let measure of measureTypes" [ngValue]="measure.value">
+        <ng-option *ngFor="let measure of measureTypes" [value]="measure.value" [attr.data-test-option]="measure.value">
           {{ t(measure.value + 'Based') }}
-        </option>
-      </select>
+        </ng-option>
+      </ng-select>
     </div>
 
     <div class="count-length-div">
@@ -29,10 +31,11 @@
           data-test-input="count"
           format="#,##0.##"
           mepClearButton
+          [disabled]="isTakeoffMeasureTypeReadOnly"
         >
         </dx-number-box>
         <div
-          *ngIf="measureForm.controls.count.errors?.required && measureForm.controls.count.touched"
+          *ngIf="measureForm.controls.count.errors?.required && measureForm.controls.count.touched && isValidationEnabled"
           class="t-input-error-message"
           data-test-error="count"
         >
@@ -56,10 +59,11 @@
           data-test-input="length"
           format="#,##0.##"
           mepClearButton
+          [disabled]="isTakeoffMeasureTypeReadOnly"
         >
         </dx-number-box>
         <div
-          *ngIf="measureForm.controls.length.errors?.required && measureForm.controls.length.touched"
+          *ngIf="measureForm.controls.length.errors?.required && measureForm.controls.length.touched && isValidationEnabled"
           class="t-input-error-message"
           data-test-error="length"
         >

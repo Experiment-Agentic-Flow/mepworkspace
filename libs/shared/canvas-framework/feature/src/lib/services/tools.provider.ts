@@ -888,20 +888,6 @@ export class ToolsProvider {
     };
   }
 
-  get renderPDFOnCanvas(): CanvasCommand {
-    return {
-      id: 'renderPDFOnCanvas',
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.renderPDFOnCanvas,
-      category: TOOL_CATEGORY.debug,
-      executeImmediately: true,
-      name: 'Render PDF On Canvas',
-      cssIcon: 'ticons ticons-transfer_files',
-      enabled: true,
-      active: false,
-    };
-  }
-
   /** @return a combined tool that makes use of `CanvasCommand.commandsCombo` and `CanvasCommand.hotkeysCombo` */
   combineTools(tools: [CanvasCommand, CanvasCommand, ...CanvasCommand[]]): CanvasCommand {
     return {

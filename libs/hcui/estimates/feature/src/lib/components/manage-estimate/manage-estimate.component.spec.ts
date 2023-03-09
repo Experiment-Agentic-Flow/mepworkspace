@@ -55,11 +55,10 @@ describe('ManageEstimateComponent', () => {
     isUkLicense$: EMPTY,
     isCHLicense$: EMPTY,
     companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
-    featureFlagData$: of({ TruEst_ImproveIndustrySelection: false }),
+    featureFlagData$: of(),
     estimateWbsReferenceTrees$: EMPTY,
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
-    defaultMeasurementUnits$: of(),
     applicationId$: of(),
     resetUsedWorkBreakdowns() {},
     get allUserProjects$() {
@@ -102,19 +101,6 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    [true, false].forEach((value) => {
-      it(`should set selectIndustryEnabled to ${value} when TruEst_ImproveIndustrySelection is set to ${value} `, () => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: value });
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-
-        fixture.detectChanges();
-
-        expect(component.selectIndustryEnabled).toEqual(value);
-      });
-    });
-
     [
       { industry: DiscriminatorIndustry.Mechanical, isChLicense: false, isUKLicense: false, result: true },
       { industry: DiscriminatorIndustry.Mechanical, isChLicense: true, isUKLicense: false, result: false },
@@ -128,7 +114,6 @@ describe('ManageEstimateComponent', () => {
       it(`should set isMechanicalNA to ${value.result} when industry is ${value.industry} and isChLicense is ${value.isChLicense} and isUKLicense is ${value.isUKLicense} `, () => {
         const stateServiceStub = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: value.industry });
-        stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: value });
         stateServiceStub.isUkLicense$ = of(value.isUKLicense);
         stateServiceStub.isCHLicense$ = of(value.isChLicense);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -153,7 +138,6 @@ describe('ManageEstimateComponent', () => {
           industry: DiscriminatorIndustry.Electrical,
           selectedIndustries: value.arrayValue,
         });
-        stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: value.selectIndustryEnabled });
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.isCHLicense$ = of(false);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -195,14 +179,13 @@ describe('ManageEstimateComponent', () => {
         ],
       },
     ].forEach((value) => {
-      it(`should set availableIndustries to the industries the customer has selected as used in their organisation, if selectIndustryEnabled is true, these will appear in the order of the DiscriminatorIndustry enum`, () => {
+      it(`should set availableIndustries to the industries the customer has selected as used in their organisation, these will appear in the order of the DiscriminatorIndustry enum`, () => {
         const stateServiceStub = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{
           region: 'US',
           industry: DiscriminatorIndustry.Electrical,
           selectedIndustries: value.selectedIndustries,
         });
-        stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: true });
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.isCHLicense$ = of(false);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -221,7 +204,6 @@ describe('ManageEstimateComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
       });
-      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: true });
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -248,7 +230,6 @@ describe('ManageEstimateComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
       });
-      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: true });
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -280,7 +261,6 @@ describe('ManageEstimateComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
       });
-      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: true });
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -312,7 +292,6 @@ describe('ManageEstimateComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
       });
-      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: false });
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -578,7 +557,6 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(true);
-        stateServiceStub.defaultMeasurementUnits$ = of('MetricScale');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
@@ -617,31 +595,11 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      ['CA', 'US'].forEach((region) => {
-        it(`should set currentMeasuringUnit to the user's default value if value is present, for ${region} user`, () => {
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.isCHLicense$ = of(false);
-          stateServiceStub.isUkLicense$ = of(false);
-          stateServiceStub.companySettings$ = of(<any>{ region: region, industry: 'Mechanical' });
-          stateServiceStub.defaultMeasurementUnits$ = of('MetricScale');
-          const fixture = TestBed.createComponent(ManageEstimateComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-
-          const expectedResult = 'MetricScale';
-
-          component.setDefaultValues();
-
-          expect(component.currentMeasuringUnit).toEqual(expectedResult);
-        });
-      });
-
-      it(`should set currentMeasuringUnit to imperial for US user with no default value set`, () => {
+      it(`should set currentMeasuringUnit to imperial for US user`, () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
-        stateServiceStub.defaultMeasurementUnits$ = of(undefined);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -653,12 +611,12 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      it(`should not preselect a measurement system for CA user with no default value set`, () => {
+      
+      it(`should not preselect a measurement system for CA user`, () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
-        stateServiceStub.defaultMeasurementUnits$ = of(undefined);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -834,7 +792,6 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
-        stateServiceStub.defaultMeasurementUnits$ = of(undefined);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
@@ -1527,7 +1484,6 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
         spyOn(component, 'mapFormFieldsToViewModel');
-        stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: true });
         component.isNewEstimate = true;
         component.isOnSubmit = false;
         component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
@@ -1539,22 +1495,6 @@ describe('ManageEstimateComponent', () => {
           'lastIndustrySelected',
           JSON.stringify(component.currentIndustry)
         );
-      });
-
-      it('should not store the selected industry in local storage if selectIndustryEnabled is false', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-        spyOn(component, 'mapFormFieldsToViewModel');
-        stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: false });
-        component.isNewEstimate = true;
-        component.isOnSubmit = false;
-        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
-        fixture.detectChanges();
-
-        component.onSubmit();
-
-        expect(window.localStorage.setItem).not.toHaveBeenCalled();
       });
     });
 

@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   createToolbarItem,
@@ -9,9 +9,9 @@ import {
   defaultDeleteToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
-import { of, Subject } from 'rxjs';
+import cloneDeep from 'lodash/cloneDeep';
+import { Observable, of, Subject } from 'rxjs';
 import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
@@ -37,7 +37,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   toolbarItems = [];
   draggedRowIndex = -1;
   private folderNameItem: MEPToolbarItem;
-  assembliesLoaded = false;
+  assembliesLoaded$: Observable<boolean>;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
@@ -46,7 +46,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private assembliesService: AssembliesService,
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
-    private toastService: ToastService,
     private assembliesFacade: AssembliesFacade
   ) {
     this.setToolbarItems();
@@ -63,25 +62,43 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
       this.clearDataSource();
       this.selectedFolderId = folder?.id;
-      this.assembliesLoaded = false;
       if (folder) {
-        this.isSpinnerVisible = true;
-        this.setupDataSource(this.selectedFolderId);
+        this.assembliesFacade.loadAssemblies(this.selectedFolderId);
         this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', {
           folder: folder.folderName,
         });
       }
     });
 
-    this.assembliesFacade.isAssemblyMovedSuccessfully$.pipe(takeUntil(this.unsubscribe$)).subscribe((wasMoved) => {
-      if (wasMoved && this.draggedRowIndex >= 0) {
-        this.mepGrid.dxGrid.instance.deleteRow(this.draggedRowIndex);
-      }
-    });
-
     this.assembliesFacade.selectedAssembly$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAssembly) => {
       this.mepGrid?.dxGrid.instance.selectRows([selectedAssembly?.id], false);
       this.selectedAssemblyId = selectedAssembly?.id;
+    });
+
+    this.assembliesFacade.assemblies$
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.selectedAssembly$))
+      .subscribe(([assemblies, selectedAssembly]) => {
+        this.hasAssemblies = assemblies?.length > 0;
+        //TODO: Remove cloneDeep for grid data source
+        //Because not all actions for assemblies have state this needs to be used here to avoid immutability issues
+        //This should be removed after all actions are part of state
+        const assembliesCopy = cloneDeep(assemblies);
+        this.gridOptions.dataSource = assembliesCopy;
+        const hasSelectedKey =
+          selectedAssembly && assemblies.filter((item) => item.id === selectedAssembly.id).length > 0;
+        if (hasSelectedKey) {
+          this.gridOptions.selectedRowKeys = [selectedAssembly.id];
+        } else {
+          this.gridOptions.selectedRowKeys = [];
+          this.assembliesFacade.selectAssembly(null);
+        }
+      });
+
+    this.assembliesLoaded$ = this.assembliesFacade.assembliesLoaded$;
+    
+    this.assembliesFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSpinnerVisible) => {
+      this.isSpinnerVisible = isSpinnerVisible;
+    
     });
   }
 
@@ -92,36 +109,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       secondaryButtonText: this.translocoService.translate('assemblies.deleteCancelButtonText'),
     });
     const deleteDialog = this.mepDialog.customDialog(dialogOptions);
-
+    
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.deleteSelectedAssemblyAction(assemblyId);
+         this.assembliesFacade.deleteAssembly(assemblyId);
       }
     });
   }
 
-  deleteSelectedAssemblyAction(assemblyId: string) {
-    this.isSpinnerVisible = true;
-    this.assembliesService.deleteAssembly(assemblyId).subscribe(
-      () => {
-        const selectedRowKey = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
-        this.deleteRowFromGridDataSource(selectedRowKey);
-        this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'));
-        this.isSpinnerVisible = false;
-      },
-      () => {
-        this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDelete'));
-        this.isSpinnerVisible = false;
-      }
-    );
-  }
-
-  deleteRowFromGridDataSource(key: any) {
-    this.hasAssemblies = this.mepGrid.dxGrid.instance.getDataSource().items().length > 1;
-
-    const rowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(key);
-    this.mepGrid.dxGrid.instance.deleteRow(rowIndex);
-  }
 
   duplicateSelectedAssembly(assemblyId: string) {
     this.isSpinnerVisible = true;
@@ -144,26 +139,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.isSpinnerVisible = false;
         }
       );
-  }
-
-  setupDataSource(folderId) {
-    this.assembliesService
-      .getAssemblies(folderId)
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.selectedAssembly$))
-      .subscribe(([data, selectedAssembly]) => {
-        this.assembliesLoaded = true;
-        this.hasAssemblies = data?.length > 0;
-        this.gridOptions.dataSource = data;
-        const hasSelectedKey = selectedAssembly && data.filter((item) => item.id === selectedAssembly.id).length > 0;
-        if (hasSelectedKey) {
-          this.gridOptions.selectedRowKeys = [selectedAssembly.id];
-        } else {
-          this.gridOptions.selectedRowKeys = [];
-          this.assembliesFacade.selectAssembly(null);
-        }
-
-        this.isSpinnerVisible = false;
-      });
   }
 
   private clearDataSource() {

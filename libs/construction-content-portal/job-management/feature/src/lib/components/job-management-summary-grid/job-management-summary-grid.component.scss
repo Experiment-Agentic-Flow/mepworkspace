@@ -5,18 +5,9 @@
   background-color: $col_gray_12;
   overflow-y: auto;
 
-  .container {
-    padding: 20px;
-  }
-
-  a{
-    color: $col_blue;
-    cursor: pointer;
-  }
-
   .job-management-header {
     display: flex;
-    padding: 10px;
+    padding: 10px 10px 25px 10px;
     &-name {
       font-family: 'Open Sans';
       font-style: normal;
@@ -25,38 +16,45 @@
       line-height: 36px;
       color: $col_gray_13;
     }
-    &-search-filter {
-      .form-group{
-        margin-top: 2px;
-      }
-      .form-control {
-        font-size: 14px;
-        width: 180px;
-        input {
-          margin-top: -5px;
-          height: 40px;
-        }
-      }
-    }
-
-    button {
-      margin-left: 30px;
-    }
-    &-btns{
+    &-btns {
       display: flex;
-      flex-direction: row-reverse;
+      justify-content: flex-end;
+      .create-btn {
+        margin-left: 20px;
+      }
     }
   }
-  @media screen and (min-width: 1200px) {
-    .form-group{
-      margin-left: -30%;
-    }
-  }
+
   @media screen and (max-width: 1200px) {
-    .job-management-header-btns{
+    .job-management-header-btns {
       display: flex;
       flex-direction: unset;
       margin-left: -30px;
+    }
+  }
+
+  .scroll-view {
+    height: 100%;
+    width: 100%;
+  }
+
+  .header-name-click {
+    color: $col_trimble_blue;
+    cursor: pointer;
+  }
+}
+
+.config-exist-dialog {
+  &-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    .no-btn {
+      height: 35px;
+    }
+    .yes-btn {
+      height: 35px;
+      margin-left: 10px;
     }
   }
 }
@@ -95,31 +93,49 @@
   .dx-treelist-container .dx-sort-down::before {
     content: '\f053';
     margin-right: 10px;
-    color: #959595;;
+    color: $col_gray_14;
   }
 
   .dx-treelist-container .dx-sort-up::before {
     content: '\f054';
     margin-right: 10px;
-    color: #959595;;
+    color: $col_gray_14;
   }
 
   .dx-sort-none::before {
     content: '\f053';
     font-family: DXIcons, sans-serif;
     margin-right: 10px;
-    color: #959595;;
+    color: $col_gray_14;
   }
 
   .dx-sort-none {
     display: inline-block !important;
-    color: #959595;;
+    color: $col_gray_14;
   }
 
   .dx-treelist-table .dx-header-row td{
     background-color: #f1f6f6;
   }
 
+  .dx-toolbar-after {
+    left: 200px;
+    top: -63px;
+  }
+  .dx-toolbar-items-container {
+    height: 0;
+  }
+  .dx-icon-search {
+    display: none;
+  }
+  .dx-searchbox .dx-placeholder::before,
+  .dx-searchbox .dx-texteditor-input {
+    padding-left: 15px;
+  }
+}
+
+::ng-deep .dx-overlay-shader {
+  background-color: #00000054;
 }
 
 ::ng-deep .job-management-grid {
@@ -136,11 +152,11 @@
     border-top: none;
   }
 
-  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers{
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
     border: none !important;
   }
 
-  .dx-datagrid div.dx-datagrid-headers{
+  .dx-datagrid div.dx-datagrid-headers {
     border: none !important;
   }
 
@@ -158,5 +174,19 @@
     align-items: center;
     letter-spacing: 0.15px;
     color: $col_black;
+  }
+}
+
+::ng-deep .dx-header-filter-menu {
+  .dx-overlay-content {
+    padding-bottom: 16px;
+  }
+
+  .dx-popup-content {
+    padding: 20px 20px 16px 20px;
+  }
+
+  .dx-popup-bottom {
+    padding-top: 0px !important;
   }
 }

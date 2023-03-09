@@ -1595,6 +1595,14 @@
     "summary": "Aperçu",
     "projects": "Projets",
     "pickSuppliers": "Sélectionner les fournisseurs",
-    "priceResults": "Résultats de tarification"
+    "priceResults": "Résultats de tarification",
+    "labor": "Main d'œuvre",
+    "rentalEquipment": "Matériel de location",
+    "generalExpenses": "Frais généraux",
+    "subContractors": "Sous-traitants",
+    "finalPricing": "Prix final",
+    "directLabor": "Main d'œuvre directe",
+    "breakdownFactoring": "Facteurs de groupe",
+    "indirectLabor": "Main d'œuvre indirecte"
   }
 }

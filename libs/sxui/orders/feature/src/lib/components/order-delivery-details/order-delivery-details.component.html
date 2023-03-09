@@ -4,11 +4,17 @@
       <div class="form-group fx-flex-50">
         <label class="theme-input-label">{{t('country')}}</label>
           <dx-select-box
-            [elementAttr]="{id: isShippingForm ? 'dropDown-shipping-country' : 'dropDown-billing-country'}"
-            [inputAttr]="{id: isShippingForm ? 'input-shipping-country' : 'input-billing-country'}"
+            [elementAttr]="{id: isShippingForm ? 'dropDownShippingCountry' : 'dropDownBillingCountry'}"
+            [inputAttr]="{id: isShippingForm ? 'inputShippingCountry' : 'inputBillingCountry'}"
             [placeholder]="t('countryPlaceholder')"
+            [dataSource] = "countries"
+            [searchEnabled]="true"
             formControlName="country"
             ngDefaultControl>
+
+            <div *dxTemplate="let data of 'item'">
+              <div class="country-item" [attr.data-test-assign-project-select-item]="data">{{data}}</div>
+            </div>
           </dx-select-box>
       </div>
 
@@ -16,7 +22,7 @@
         <label class="theme-input-label">{{ t('addressLine1') }}</label>
         <input
           #addressLine1
-          id="{{ isShippingForm ? 'shipping-address-1' : 'billing-address-1' }}"
+          id="{{ isShippingForm ? 'shippingAddress1' : 'billingAddress1' }}"
           class="theme-input input-with-clear border-radius-2"
           name="addressLine1"
           formControlName="addressLine1"
@@ -27,7 +33,7 @@
         <label class="theme-input-label">{{ t('addressLine2') }}</label>
         <input
           #addressLine2
-          id="{{ isShippingForm ? 'shipping-address-2' : 'billing-address-2' }}"
+          id="{{ isShippingForm ? 'shippingAddress2' : 'billingAddress2' }}"
           class="theme-input input-with-clear border-radius-2"
           name="addressLine2"
           formControlName="addressLine2"
@@ -41,7 +47,7 @@
               <label class="theme-input-label">{{ t('city') }}</label>
               <input
                 #city
-                id="{{ isShippingForm ? 'shipping-city' : 'billing-city' }}"
+                id="{{ isShippingForm ? 'shippingCity' : 'billingCity' }}"
                 class="theme-input input-with-clear border-radius-2"
                 name="city"
                 formControlName="city"
@@ -51,13 +57,21 @@
 
           <div class="fx-flex-22">
             <div class="form-group">
-              <label class="theme-input-label">{{ t('state') }}</label>
+              <label class="theme-input-label">{{ t('stateProvince') }}</label>
                 <dx-select-box
-                  [elementAttr]="{id: isShippingForm ? 'dropDown-shipping-state' : 'dropDown-billing-state'}"
-                  [inputAttr]="{id: isShippingForm ? 'input-shipping-state' : 'input-billing-state'}"
+                  [elementAttr]="{id: isShippingForm ? 'dropDownShippingState' : 'dropDownBillingState'}"
+                  [inputAttr]="{id: isShippingForm ? 'inputShippingState' : 'inputBillingState'}"
                   [placeholder]="t('statePlaceholder')"
+                  [dataSource] = "states"
+                  [title] = "tooltipText"
+                  [searchEnabled]="true"
+                  (onSelectionChanged)="updateTextOfTooltip($event)"
                   formControlName="state"
                   ngDefaultControl>
+
+                  <div *dxTemplate="let data of 'item'">
+                    <div class="state-item" title="{{data}}" [attr.data-test-assign-project-select-item]="data">{{data}}</div>
+                  </div>
                 </dx-select-box>
             </div>
           </div>
@@ -67,7 +81,7 @@
               <label class="theme-input-label">{{ t('postalCode') }}</label>
               <input
                 #postalCode
-                id="{{ isShippingForm ? 'shipping-postal-code' : 'billing-postal-code' }}"
+                id="{{ isShippingForm ? 'shippingPostalCode' : 'billingPostalCode' }}"
                 class="theme-input input-with-clear border-radius-2"
                 name="postalCode"
                 formControlName="postalCode"

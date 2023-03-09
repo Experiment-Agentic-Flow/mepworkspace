@@ -3,7 +3,7 @@
     [width]="415"
     [height]="'auto'"
     [dragEnabled]="false"
-    [closeOnOutsideClick]="false"
+    [hideOnOutsideClick]="false"
     [(visible)]="isPopUpVisible"
     title="{{ isNewEstimate ? t('mepEstimates.estimates.createEstimate') : t('mepEstimates.estimates.editEstimate') }}"
     [tabIndex]="-1"
@@ -60,101 +60,8 @@
               mepClearButton
             />
           </div>
-          <div *ngIf="!selectIndustryEnabled">
-            <div class="form-group">
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateStatus') }}</label>
-              <ng-select
-                id="estimateStatus"
-                class="estimate-status-select"
-                [items]="statuses"
-                [(ngModel)]="currentStatus"
-                [ngModelOptions]="{ standalone: true }"
-                bindLabel="name"
-                [multiple]="false"
-                [clearable]="false"
-                [searchable]="false"
-              >
-              </ng-select>
-            </div>
 
-            <div class="form-group">
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.submitDate') }}</label>
-              <dx-date-box
-                id="submitDate"
-                name="submitDate"
-                formControlName="submitDate"
-                type="date"
-                placeholder="{{ t('mepEstimates.estimates.submitDatePlaceholder') }}"
-                [useMaskBehavior]="true"
-                displayFormat="{{ t('mepEstimates.estimates.submitDateDisplayFormat') }}"
-                pickerType="calendar"
-                applyValueMode="useButtons"
-                cancelButtonText="{{ t('cancel') }}"
-                [showClearButton]="true"
-              >
-              </dx-date-box>
-            </div>
-
-            <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.laborUnits') }}</label>
-              <ng-select
-                id="laborUnits"
-                class="estimate-laborUnits-select"
-                [items]="allowedLaborUnits"
-                name="laborUnits"
-                [(ngModel)]="currentLaborUnit"
-                [ngModelOptions]="{ standalone: true }"
-                [multiple]="false"
-                [clearable]="false"
-                [searchable]="false"
-              >
-                <ng-template ng-option-tmp let-item="item">
-                  <div class="ng-option-label">
-                    {{ getTranslatedLabor(item) }}
-                  </div>
-                </ng-template>
-                <ng-template ng-label-tmp let-item="item">
-                  <div class="estimate-laborUnits-select">
-                    {{ getTranslatedLabor(item) }}
-                  </div>
-                </ng-template>
-              </ng-select>
-              <div>
-                <label *ngIf="showWarningForInvalidMCAAToken" class="theme-input-error-message">
-                  {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart1') }}
-                  <a class="theme-input-error-message mcaa-link" routerLink="/mcaaauthentication">{{
-                    t('mepEstimates.estimates.mcaaNotSetOrExpiredPart2')
-                  }}</a>
-                  {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart3') }}
-                </label>
-              </div>
-            </div>
-
-            <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-              <label class="theme-input-label t-input-required-asterisk">{{
-                t('mepEstimates.estimates.measurementUnits')
-              }}</label>
-              <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
-                <input
-                  [id]="choice"
-                  type="radio"
-                  [value]="choice"
-                  [class.invalid]="showWarningForInvalidMeasurementUnits"
-                  formControlName="measurementUnits"
-                  [checked]="currentMeasuringUnit == choice"
-                  [attr.disabled]="isNewEstimate ? null : true"
-                />
-                <label class="theme-radio-label" [for]="choice">{{
-                  t('mepEstimates.estimates.measurementUnitTypes.' + choice)
-                }}</label>
-              </div>
-              <label class="theme-input-error-message" *ngIf="showWarningForInvalidMeasurementUnits">
-                {{ t('mepEstimates.estimates.unitsRequired') }}
-              </label>
-            </div>
-          </div>
-
-          <div *ngIf="selectIndustryEnabled">
+          <div>
             <div class="form-group">
               <label class="theme-input-label">{{ t('mepEstimates.estimates.industry') }}</label>
               <ng-select

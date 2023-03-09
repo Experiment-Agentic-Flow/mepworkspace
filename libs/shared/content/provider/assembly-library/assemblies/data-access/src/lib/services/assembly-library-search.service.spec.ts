@@ -1,13 +1,13 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
-import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { StateService } from '../application-services/state.service';
+import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
+import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 
 describe('AssemblyLibrarySearchService', () => {
   let state: StateService;
@@ -35,14 +35,14 @@ describe('AssemblyLibrarySearchService', () => {
       const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
       config.assetServiceURI = 'https://asset.com/assembly';
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    
+
       const searchString = 'test string';
       const size = 100;
       const results = [];
-      const rootFolderId = 'electricalFolderId'
+      const rootFolderId = 'electricalFolderId';
 
       state.rootFolderId$ = of(rootFolderId);
-      
+
       const serverResponse = <any>{
         files: [
           {
@@ -104,114 +104,92 @@ describe('AssemblyLibrarySearchService', () => {
   });
 
   describe('getAssemblyDetails', () => {
-    it(`should call getAssembly and return an assembly, then use the list of components to call the topaz service to get the component details 
+    it(`should call getAssembly and return an assembly, then use the list of components to call the topaz service to get the component details
      and map this to the expected output  `, () => {
       const searchService = TestBed.inject(DiscoverySearchService);
       spyOn(searchService, 'getMultipleItemsDetails').and.returnValue(
         of([
           {
-            id: 'comp1',
-            fittingEntryID: '503a3d7a-ca50-4218-b2fb-6962ff7154ec',
-            manufacturerName: 'ERICO',
-            longDescription: '1-Piece Strut Clamp - Zinc Plated',
-            size: '3/4"',
-            itemType: 'Clamps',
-            product: '1-Piece Strut Clamp - Zinc Plated',
-            measureType: 'Count',
-            productLine: 'Zinc Plated Steel Strut Clamps',
-            materialName: 'Steel',
-            usCatalogueNumber: 'SCH16B',
-            canCatalogueNumber: 'SCH16B',
-            trimbleLabor: 5.1,
-            laborUnit: 'C',
-            laborQuantity: 100,
-            usPrice: 172.62,
-            canPrice: 172.62,
-            netPrice: 172.62,
-            pricePerUnit: 'C',
-            priceQuantity: 100,
-            currency: 'USD',
-            fittingIDNumber: '',
-            productLineId: '',
-            base64Image: '',
-            textMatchScore: 0,
+            componentId: 'comp1',
+            product: {
+              name: '1-Piece Strut Clamp - Zinc Plated',
+              manufacturerName: 'ERICO',
+              description: '1-Piece Strut Clamp - Zinc Plated',
+
+              class: 'Clamps',
+              line: 'Zinc Plated Steel Strut Clamps',
+              type: 'Clamps',
+            },
+            componentName: '',
+            attributes: { measureType: 'Count', material: 'Steel' },
+            references: { catalogNumber: 'SCH16B' },
             componentGroup: 'Hangers',
-            subProductName: '',
-            manufacturerId: '',
-            fittingUnitsName: '',
-            installType: '',
             unitPrice: 0,
-            productType: 'Clamps',
+            contributors: [
+              { provider: 'accubid', data: { accubidLabor: 5.1, uom: 'C', uomQuantity: 100 } },
+              { provider: 'traser', data: { column3Price: 172.62, uom: 'C', uomQuantity: 100, currency: 'USD' } },
+            ],
           },
           {
-            id: 'comp2',
-            fittingEntryID: 'c562041d-7894-4996-bba7-8d31b3f23459',
-            manufacturerName: 'B-Line',
-            longDescription: '1-5/8" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10\' Lengths',
-            size: '1-5/8" D',
-            itemType: 'Metal Framing Channel',
-            product: '1-5/8" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10\' Lengths',
-            measureType: 'Length',
-            productLine: 'Pre-Galvanized Steel Strut & Fittings',
-            materialName: 'Steel',
-            usCatalogueNumber: 'B24-120-GLV',
-            canCatalogueNumber: 'B24-120-GLV',
-            trimbleLabor: 10.0,
-            laborUnit: 'C',
-            laborQuantity: 100,
-            usPrice: 488.0,
-            canPrice: 488.0,
-            netPrice: 488.0,
-            pricePerUnit: 'C',
-            priceQuantity: 100,
-            currency: 'USD',
-            fittingIDNumber: '',
-            productLineId: '',
-            base64Image: '',
-            textMatchScore: 0,
+            componentId: 'comp2',
+            product: {
+              name: '1-5/8" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10\' Lengths',
+              manufacturerName: 'B-Line',
+              description: '1-5/8" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10\' Lengths',
+
+              class: 'Metal Framing Channel',
+              line: 'Pre-Galvanized Steel Strut & Fittings',
+              type: 'Solid Channel',
+            },
+            componentName: 'NULL',
+            attributes: { measureType: 'Length', material: 'Steel' },
+            references: { catalogNumber: 'B24-120-GLV' } as any,
             componentGroup: 'Hardware',
-            subProductName: '',
-            manufacturerId: '',
-            fittingUnitsName: '',
-            installType: '',
-            unitPrice: 0,
-            productType: 'Solid Channel',
+            contributors: [
+              { provider: 'accubid', data: { accubidLabor: 10.0, uom: 'C', uomQuantity: 100 } },
+              { provider: 'traser', data: { column3Price: 488.0, uom: 'C', uomQuantity: 100, currency: 'USD' } },
+            ],
           },
           {
-            id: 'comp3',
-            fittingEntryID: 'ec3b6a65-903c-4461-9c46-a9989d802429',
-            manufacturerName: 'Powers Fasteners',
-            longDescription: 'Stud (Wedge) Anchor - Plated Steel',
-            size: '3/8-16 x 2-1/4"',
-            itemType: 'Anchors',
-            product: 'Stud (Wedge) Anchor - Plated Steel',
-            measureType: 'Count',
-            productLine: 'Plated Steel Anchors',
-            materialName: 'Steel',
-            usCatalogueNumber: '7410SD1',
-            canCatalogueNumber: '7410SD1',
-            trimbleLabor: 12.0,
-            laborUnit: 'C',
-            laborQuantity: 100,
-            usPrice: 53.5754,
-            canPrice: 53.5754,
-            netPrice: 53.5754,
-            pricePerUnit: 'C',
-            priceQuantity: 100,
-            currency: 'USD',
-            fittingIDNumber: '',
-            productLineId: '',
-            base64Image: '',
-            textMatchScore: 0,
+            componentId: 'comp3',
+            product: {
+              name: 'Stud (Wedge) Anchor - Plated Steel',
+              manufacturerName: 'Powers Fasteners',
+              description: 'Stud (Wedge) Anchor - Plated Steel',
+
+              class: 'Anchors',
+              line: 'Plated Steel Anchors',
+              type: 'Wedge Anchor',
+            },
+            componentName: '3/8-16 x 2-1/4"',
+            attributes: { measureType: 'Count', material: 'Steel' },
+            references: { catalogNumber: '7410SD1' } as any,
             componentGroup: 'Hardware',
-            subProductName: '',
-            manufacturerId: '',
-            fittingUnitsName: '',
-            installType: '',
-            unitPrice: 0,
-            productType: 'Wedge Anchor',
+            contributors: [
+              { provider: 'accubid', data: { accubidLabor: 12.0, uom: 'C', uomQuantity: 100 } },
+              { provider: 'traser', data: { column3Price: 53.5754, uom: 'C', uomQuantity: 100, currency: 'USD' } },
+            ],
           },
-        ] as DiscoveryItemViewModel[])
+          {
+            componentId: 'comp4',
+            product: {
+              name: 'Stud (Wedge) Anchor - Plated Steel',
+              manufacturerName: 'Powers Fasteners',
+              description: 'Stud (Wedge) Anchor - Plated Steel',
+
+              class: 'Anchors',
+              line: 'Plated Steel Anchors',
+              type: 'Wedge Anchor',
+            },
+            attributes: { measureType: 'Count', material: 'Steel' },
+            references: { catalogNumber: '7410SD1' } as any,
+            componentGroup: 'Hardware',
+            contributors: [
+              { provider: 'accubid', data: { accubidLabor: 12.0, uom: 'C', uomQuantity: 100 } },
+              { provider: 'traser', data: { column3Price: 53.5754, uom: 'C', uomQuantity: 100, currency: 'USD' } },
+            ],
+          },
+        ] as DiscoveryItemResponse[])
       );
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       spyOn(subject, 'getAssembly').and.returnValue(
@@ -234,6 +212,11 @@ describe('AssemblyLibrarySearchService', () => {
               quantity: 3,
               frequency: 1,
             },
+            {
+              componentId: 'comp4',
+              quantity: 4,
+              frequency: 1,
+            },
           ],
         })
       );
@@ -247,7 +230,7 @@ describe('AssemblyLibrarySearchService', () => {
         components: [
           {
             componentId: 'comp1',
-            componentName: '3/4"',
+            componentName: 'No Size',
             calculationType: 'Count',
             quantity: 1,
             frequency: 1,
@@ -275,7 +258,7 @@ describe('AssemblyLibrarySearchService', () => {
           },
           {
             componentId: 'comp2',
-            componentName: '1-5/8" D',
+            componentName: 'No Size',
             calculationType: 'Count',
             quantity: 2,
             frequency: 1,
@@ -329,6 +312,34 @@ describe('AssemblyLibrarySearchService', () => {
               uomQuantity: 100,
             },
           },
+          {
+            componentId: 'comp4',
+            componentName: 'No Size',
+            calculationType: 'Count',
+            quantity: 4,
+            frequency: 1,
+            catalogNumber: '7410SD1',
+            productName: 'Stud (Wedge) Anchor - Plated Steel',
+            componentGroup: 'Hardware',
+            productLine: 'Plated Steel Anchors',
+            productClass: 'Anchors',
+            productType: 'Wedge Anchor',
+            manufacturerName: 'Powers Fasteners',
+            material: 'Steel',
+            pricing: {
+              provider: 'traser',
+              list: 53.5754,
+              currency: 'USD',
+              uom: 'C',
+              uomQuantity: 100,
+            },
+            labor: {
+              provider: 'accubid',
+              value: 12.0,
+              uom: 'C',
+              uomQuantity: 100,
+            },
+          },
         ],
       });
     });
@@ -345,12 +356,16 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
 
       const result = subject.mapItemDetailsToAssemblyComponent(
-        <any>{
-          id: 'test1',
-          netPrice: 123,
-          pricePerUnit: '456',
-          priceQuantity: 789,
-          currency: 'USD',
+        {
+          componentId: 'test1',
+          attributes: { measureType: 'Length' } as any,
+          references: { catalogNumber: 'SCH16B' } as any,
+          contributors: [
+            { provider: 'traser', data: { column3Price: 123, uom: '456', uomQuantity: 789, currency: 'USD' } },
+          ] as any,
+          componentName: 'string',
+          componentGroup: '',
+          product: {} as any,
         },
         []
       );
@@ -368,11 +383,14 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
 
       const result = subject.mapItemDetailsToAssemblyComponent(
-        <any>{
-          id: 'test1',
-          trimbleLabor: 123,
-          laborUnit: '456',
-          laborQuantity: 789,
+        {
+          componentId: 'test1',
+          attributes: { measureType: 'Length' } as any,
+          references: { catalogNumber: 'SCH16B' } as any,
+          contributors: [{ provider: 'accubid', data: { accubidLabor: 123, uom: '456', uomQuantity: 789 } }] as any,
+          componentName: 'string',
+          componentGroup: '',
+          product: {} as any,
         },
         []
       );
@@ -389,12 +407,14 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
 
       const result = subject.mapItemDetailsToAssemblyComponent(
-        <any>{
-          id: 'test1',
-          trimbleLabor: 123,
-          laborUnit: '456',
-          laborQuantity: 789,
-          measureType: 'Length',
+        {
+          componentId: 'test1',
+          attributes: { measureType: 'Length' } as any,
+          references: { catalogNumber: 'SCH16B' } as any,
+          contributors: [{ provider: 'accubid', data: { accubidLabor: 123, uom: '456', uomQuantity: 789 } }] as any,
+          componentName: 'string',
+          componentGroup: '',
+          product: {} as any,
         },
         []
       );

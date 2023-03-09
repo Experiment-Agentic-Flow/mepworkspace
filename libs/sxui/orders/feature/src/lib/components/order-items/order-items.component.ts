@@ -278,7 +278,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
-        id: 'order-items-delete-item',
+        id: 'deleteItem',
         disableItem$: this.selectedRows$.asObservable().pipe(map((selectedRows) => !(selectedRows.length > 0))),
         tooltipText$: this.selectedRows$
           .asObservable()

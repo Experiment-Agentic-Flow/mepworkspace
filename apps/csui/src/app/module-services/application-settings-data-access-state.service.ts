@@ -10,7 +10,6 @@ import { map } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class ApplicationSettingsDataAccessStateService extends StateService {
-  readonly improveIndustrySelectionEnabled$: Observable<boolean>;
   readonly hvacIndustryEnabled$: Observable<boolean>;
   readonly customerName$: Observable<string>;
   readonly applicationId$: Observable<string>;
@@ -19,7 +18,6 @@ export class ApplicationSettingsDataAccessStateService extends StateService {
     super();
     this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer.accountName));
     this.applicationId$ = of(environment.applicationId);
-    this.improveIndustrySelectionEnabled$ = of(true); // TODO hardcoded - do we need this?
     this.hvacIndustryEnabled$ = of(true); // TODO hardcoded - do we need this?
   }
 

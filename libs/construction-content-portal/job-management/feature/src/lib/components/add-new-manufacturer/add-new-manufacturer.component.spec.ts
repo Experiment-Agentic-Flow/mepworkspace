@@ -4,33 +4,25 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MockService } from 'ng-mocks';
-
 import { AddNewManufacturerComponent } from './add-new-manufacturer.component';
 
 describe('AddNewManufacturerComponent', () => {
   let component: AddNewManufacturerComponent;
   let fixture: ComponentFixture<AddNewManufacturerComponent>;
 
-  beforeEach(waitForAsync (() => {
-
+  beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {}
+      handleJobConfigDialog: () => {},
+      handleAddNewHeaderDialog: () => {}
     });
 
     TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        FormsModule,
-        RouterTestingModule,
-        ReactiveFormsModule,
-        HttpClientTestingModule
-      ],
-      declarations: [ AddNewManufacturerComponent ],
-      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
-    })
-    .compileComponents();
+      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      declarations: [AddNewManufacturerComponent],
+      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(AddNewManufacturerComponent);
     component = fixture.componentInstance;

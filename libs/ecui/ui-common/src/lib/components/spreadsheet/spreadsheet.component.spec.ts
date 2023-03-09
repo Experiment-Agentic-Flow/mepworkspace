@@ -294,9 +294,11 @@ describe(SpreadsheetComponent.name, () => {
 
   it('should click menu item', () => {
     const sender = component.ctxMenu;
+    component.moreMenuVisible = false;
     component.initializeGrid();
     component.menuInit(sender);
     expect(component.menu.items).toBeTruthy();
+    expect(component.menu.menuItems).toEqual([]);
 
     component.menu.onContextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
 
@@ -442,6 +444,19 @@ describe(SpreadsheetComponent.name, () => {
         component.viewState.setSelectionToCell(0, col);
         component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[col]});
         [KeyboardEventKey.ArrowDown, KeyboardEventKey.ArrowUp]
+        .forEach(key => expect(component.onKeyDownGrid(createKeyboardEvent(key))).toBeUndefined());
+      })
+    })
+
+    it("ArrowRight/Left", () => {
+      setupViewColumns();
+      setupRows(3);
+
+      const row = component.flexGrid.rows[0] as ViewRow;
+      [1, 4].forEach(col => {
+        component.viewState.setSelectionToCell(0, col);
+        component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[col]});
+        [KeyboardEventKey.ArrowRight, KeyboardEventKey.ArrowLeft]
         .forEach(key => expect(component.onKeyDownGrid(createKeyboardEvent(key))).toBeUndefined());
       })
     })
