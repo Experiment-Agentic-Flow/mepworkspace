@@ -1552,6 +1552,7 @@ describe('OrdersComponent', () => {
           name: 'orders',
         },
         {
+          id: 'ordering',
           path: null,
           name: 'ordering',
         },
