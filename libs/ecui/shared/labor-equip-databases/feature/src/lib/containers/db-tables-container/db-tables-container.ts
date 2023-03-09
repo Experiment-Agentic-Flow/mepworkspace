@@ -183,7 +183,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
           newName = false;
         }
         if (
-          this.crews.any(p => FieldUtils.sameLocaleLowerCase(p.code.trim(), lower) && newName)
+          this.databases.any(p => FieldUtils.sameLocaleLowerCase(p.name.trim(), lower) && newName)
         ) {
           this.databaseNameLogic.errorCode = "nameAlreadyExists2";
           return false;
