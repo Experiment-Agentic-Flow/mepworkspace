@@ -19,7 +19,7 @@ export class DiscoveryUKMechanicalContentProvider implements ContentProvider {
     private discoverySearchService: DiscoverySearchService,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
   ) {
-    this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK).subscribe((config) => {
+    this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK).subscribe((config) => {
       this.contentSearchConfig = config;
     });
   }

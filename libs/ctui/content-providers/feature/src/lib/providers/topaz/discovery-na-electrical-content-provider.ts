@@ -8,7 +8,8 @@ import {
   TopazComponentProvider,
   TOPAZ_COMPONENT_PROVIDER_KEY,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../aplication-services/state.service';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
 import { ModelSourcesTemplateComponent } from '../../templates/model-sources-template.component';
 
@@ -20,23 +21,29 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
-    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory
+    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
+    private stateService: StateService
   ) {
-    this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((config) => {
-      config.components.resultsComponent.componentConfig.columnDefinitions = [
-        {
-          dataField: 'modelSources',
-          caption: '3D',
-          width: 48,
-          customCellTemplate: {
-            templateName: 'modelSourcesCell',
-            component: ModelSourcesTemplateComponent,
-          },
-        },
-        ...config.components.resultsComponent.componentConfig.columnDefinitions,
-      ];
-      this.contentSearchConfig = config;
-    });
+    this.topazComponentSearchConfigFactory
+      .getSearchConfig(TopazComponentProvider.ElectricalNA)
+      .pipe(withLatestFrom(stateService.access3DViewer$))
+      .subscribe(([config, access3DViewer]) => {
+        if (access3DViewer) {
+          config.components.resultsComponent.componentConfig.columnDefinitions = [
+            {
+              dataField: 'modelSources',
+              caption: '3D',
+              width: 48,
+              customCellTemplate: {
+                templateName: 'modelSourcesCell',
+                component: ModelSourcesTemplateComponent,
+              },
+            },
+            ...config.components.resultsComponent.componentConfig.columnDefinitions,
+          ];
+        }
+        this.contentSearchConfig = config;
+      });
   }
 
   getContentDetails(itemId: string) {

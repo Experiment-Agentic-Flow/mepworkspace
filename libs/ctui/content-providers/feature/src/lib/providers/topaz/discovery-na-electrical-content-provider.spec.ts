@@ -1,76 +1,32 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
-  DiscoverySearchAdapter,
-  DiscoverySearchAdapterFactory,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../aplication-services/state.service';
-import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ModelSourcesTemplateComponent } from '../../templates/model-sources-template.component';
-import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import {
+  TopazComponentProvider,
+  TOPAZ_COMPONENT_PROVIDER_KEY,
+} from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 
 describe('Discovery NA Electrical Content Provider', () => {
-  let translationLoaded: boolean;
-  const licenseFacade = <any>{
-    featureFlagData$: EMPTY,
-  };
-
-  const stateService = <any>{
-    access3DViewer$: EMPTY,
-  };
+  let componentSearchConfigFactory: ComponentSearchConfigFactory;
+  let stateService: StateService;
 
   beforeEach(() => {
-    translationLoaded = false;
-    const translocoServiceStub = MockService(TranslocoService, <any>{
-      selectTranslate(key) {
-        let translation: string;
+    componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
+    spyOnAllFunctions(componentSearchConfigFactory);
 
-        switch (key) {
-          case `topaz.naElectricalProviderName`:
-            translation = 'naElectricalProviderName';
-            break;
-          case `topaz.catalogNumber`:
-            translation = 'catalogNumber';
-            break;
-          case `topaz.description`:
-            translation = 'description';
-            break;
-          case `topaz.size`:
-            translation = 'size';
-            break;
-          case `topaz.itemType`:
-            translation = 'itemType';
-            break;
-          case `topaz.manufacturer`:
-            translation = 'manufacturer';
-            break;
-          case `topaz.price`:
-            translation = 'price';
-            break;
-          case `topaz.laborHours`:
-            translation = 'laborHours';
-            break;
-          case `topaz.priceUnit`:
-            translation = 'priceUnit';
-            break;
-        }
+    stateService = MockService(StateService);
+    stateService.access3DViewer$ = of(false);
 
-        return new BehaviorSubject(translation).asObservable().pipe(filter(() => translationLoaded));
-      },
-    });
-
-    const searchAdapterFactoryStub = MockService(DiscoverySearchAdapterFactory, {
-      createAdapter: () => MockService(DiscoverySearchAdapter),
-    });
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
         return EMPTY;
@@ -78,194 +34,72 @@ describe('Discovery NA Electrical Content Provider', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
       providers: [
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: StateService, useFactory: () => stateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        DiscoveryNAElectricalContentProvider,
-        { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactoryStub },
+        DiscoveryNAElectricalContentProvider,        
+        { provide: StateService, useValue: stateService },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-          },
-          multi: true,
-        },
+        { provide: ComponentSearchConfigFactory, useValue: componentSearchConfigFactory },
       ],
     });
   });
 
   it('should create', () => {
+    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
     const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
     expect(subject).toBeDefined();
   });
 
-  describe('Content Search Configuration', () => {
-    it('should configure the content provider name', () => {
-      translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+  it('should declare the provider key', () => {
+    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
+    const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+    expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
+  });
 
-      expect(subject.contentSearchConfig.providerName).toEqual('naElectricalProviderName');
-    });
-
-    it('should configure the provider key to match that of the provider', () => {
-      translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
-      expect(subject.contentSearchConfig.providerKey).toEqual(subject.providerKey);
-    });
-
-    it('should configure the content search adapter', () => {
-      translationLoaded = true;
-      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
-
-      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, [], []);
-      const searchAdapterFactorySpy = spyOn(searchAdapterFactory, 'createAdapter').and.returnValue(expectedAdapter);
-
-      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
-      expect(searchAdapterFactorySpy).toHaveBeenCalledOnceWith([
-        {
-          property: 'ContinentCode',
-          values: ['NA'],
+  it('should provide expected search configuration', () => {
+    const expectedConfig = {
+      providerName: 'na-electrical',
+      components: {
+        resultsComponent: {
+          componentConfig: {
+            columnDefinitions: [],
+          },
         },
-        {
-          property: 'TradeDisciplines',
-          values: ['Electrical'],
+      },
+    } as ContentSearchProviderConfig;
+
+    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of(expectedConfig));
+
+    const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+    expect(subject.contentSearchConfig).toEqual(expectedConfig);
+  });
+
+  it('should provide configuration with 3D column when gave FF to access3DViewer', () => {
+    const expectedConfig = {
+      providerName: 'na-electrical',
+      components: {
+        resultsComponent: {
+          componentConfig: {
+            columnDefinitions: [],
+          },
         },
-      ]);
-      expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
-    });
+      },
+    } as ContentSearchProviderConfig;
+    
+    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of(expectedConfig));
+    stateService.access3DViewer$ = of(true);
+    const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+    
+    expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions[0].dataField).toEqual('modelSources');
+    expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions[0].caption).toEqual('3D');
+  });
 
-    describe('Results Component Configuration', () => {
-      it('should display the Catalogue Number column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+  it('should be called with TopazComponentProvider.ElectricalNA search configuration', () => {
+    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'catalogNumber',
-              caption: 'catalogNumber',
-            },
-          ])
-        );
-      });
+    TestBed.inject(DiscoveryNAElectricalContentProvider);
 
-      it('should display the Description column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'itemDescription',
-              caption: 'description',
-            },
-          ])
-        );
-      });
-
-      it('should display the Size column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'size',
-              caption: 'size',
-            },
-          ])
-        );
-      });
-
-      it('should display the Item Type column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'itemType',
-              caption: 'itemType',
-            },
-          ])
-        );
-      });
-
-      it('should display the Manufacturer Name column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'manufacturerName',
-              caption: 'manufacturer',
-            },
-          ])
-        );
-      });
-
-      it('should display the Price column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'unitPrice',
-              caption: 'price',
-              cellTextAlign: 'right',
-              precision: 2,
-            },
-          ])
-        );
-      });
-
-      it('should display the Labor Hours column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'laborHours',
-              caption: 'laborHours',
-              precision: 3,
-            },
-          ])
-        );
-      });
-
-      [true, false].forEach((value) => {
-        it('should display the 3D column', () => {
-          translationLoaded = true;
-          const stateService = TestBed.inject(StateService);
-          stateService.access3DViewer$ = of(value);
-          const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-          expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-            jasmine.arrayContaining([
-              {
-                dataField: 'modelSources',
-                caption: '3D',
-                width: 48,
-                customCellTemplate: {
-                  templateName: 'modelSourcesCell',
-                  component: ModelSourcesTemplateComponent,
-                },
-                visible: value,
-              },
-            ])
-          );
-        });
-      });
-    });
+    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.ElectricalNA);
   });
 
   describe('Content Details', () => {
@@ -293,6 +127,7 @@ describe('Discovery NA Electrical Content Provider', () => {
             size: 'size-1',
             unitPrice: 1000,
           });
+        (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         let item: ContentItem;
