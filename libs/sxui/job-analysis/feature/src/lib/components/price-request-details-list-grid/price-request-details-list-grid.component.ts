@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, AfterContentChecked } from '@angular/core';
+import { Component, OnInit} from '@angular/core';
 import { PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
@@ -13,14 +13,14 @@ import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
   templateUrl: './price-request-details-list-grid.component.html',
   styleUrls: ['./price-request-details-list-grid.component.scss']
 })
-export class PriceRequestDetailsListGridComponent implements OnInit, AfterContentChecked {
+export class PriceRequestDetailsListGridComponent implements OnInit {
 
   priceRequestDetailsDataSource: DataSource;
   priceRequestDetails: PriceRequestDetails[]=mockData.priceRequestDetailMockData;
   breadcrumbList:Breadcrumb[] =  [];
   isCrossReferencePopupVisible$: Observable<boolean>;
 
-  constructor(private router: Router, private jobAnalysisFacade: JobAnalysisFacade, private cdref: ChangeDetectorRef){
+  constructor(private router: Router, private jobAnalysisFacade: JobAnalysisFacade){
     this.priceRequestDetailsDataSource=new DataSource({
       store:new ArrayStore({
         key:'qty',
@@ -36,10 +36,6 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
 
   ngOnInit(): void {
     this.isCrossReferencePopupVisible$ = this.jobAnalysisFacade.isCrossReferencePopupVisible$;
-  }
-
-  ngAfterContentChecked() {
-    this.cdref.detectChanges();
   }
 
   getTranslation(count:number){
