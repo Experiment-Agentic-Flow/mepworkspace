@@ -110,8 +110,7 @@ describe('JobManagement Reducer', () => {
     it('should open confirmation popup', () => {
       const data = {
         parentName: "Job Import",
-        flag: true,
-        message: "confirmation"
+        flag: true
       };
       const action = JobManagementActions.handleConfirmationDialog({ ConfirmationDialog: data });
 
