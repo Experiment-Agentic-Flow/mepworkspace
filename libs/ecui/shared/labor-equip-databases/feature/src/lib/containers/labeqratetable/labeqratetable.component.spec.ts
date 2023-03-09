@@ -601,7 +601,7 @@ describe(LabEqRateTableComponent.name, () => {
     const expectedUserRate = new UserRateColumn();
     expectedUserRate.id = userRateColumn.id;
     expectedUserRate.name = userRateColumn.name;
-    expectedUserRate.valueType = LabEqUserRateColumnType.Percent;
+    expectedUserRate.valueType = LabEqUserRateColumnType.Amount;
     expectedUserRate.sumTo = [];
     expectedUserRate.applyTo = '';
 
@@ -637,7 +637,7 @@ describe(LabEqRateTableComponent.name, () => {
     const expectedUserRate = new UserRateColumn();
     expectedUserRate.id = userRateColumn.id;
     expectedUserRate.name = userRateColumn.name;
-    expectedUserRate.valueType = LabEqUserRateColumnType.Percent;
+    expectedUserRate.valueType = LabEqUserRateColumnType.Amount;
     expectedUserRate.sumTo = [];
     expectedUserRate.applyTo = '';
 
