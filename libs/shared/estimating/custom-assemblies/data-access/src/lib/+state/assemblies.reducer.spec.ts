@@ -7,6 +7,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
+import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -1277,6 +1278,64 @@ describe('Assemblies Reducer', () => {
 
         const newState = reducer(state, AssembliesActions.setRootFolderId({ folderId: '123456' }));
         expect(newState).toEqual({ ...state, selectedRootFolderId: '123456' });
+      });
+    });
+  });
+
+  describe('duplicateAssembly', () => {
+    it('should put isSpinnerVisible on true ', () => {
+      initialState.isSpinnerVisible = false;
+      const state = Object.freeze({ ...initialState });
+
+      const duplicateAssemblyAction = AssembliesActions.duplicateAssembly({ assemblyId: '123' });
+
+      const newState = reducer(state, duplicateAssemblyAction);
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
+      });
+    });
+  });
+
+  describe('duplicateAssemblyFailure', () => {
+    it('should put isSpinnerVisible on false ', () => {
+      initialState.isSpinnerVisible = true;
+      const state = Object.freeze({ ...initialState });
+
+      const duplicateAssemblyFailureAction = AssembliesActions.duplicateAssemblyFailure();
+
+      const newState = reducer(state, duplicateAssemblyFailureAction);
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('duplicateAssemblySuccess', () => {
+    it('should put isSpinnerVisible on false and duplicate the assembly ', () => {
+      initialState.isSpinnerVisible = true;
+      const assemblies = [{ id: '1', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' }] as Assembly[];
+
+      initialState.assemblies = assemblies;
+      const duplicateAssembly = { id: '2', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' } as Assembly;
+      const expectedAssemblies = [
+        duplicateAssembly,
+        { id: '1', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+      ] as Assembly[];
+
+      const state = Object.freeze({ ...initialState });
+
+      const duplicateAssemblySuccessAction = AssembliesActions.duplicateAssemblySuccess({
+        assembly: duplicateAssembly,
+      });
+
+      const newState = reducer(state, duplicateAssemblySuccessAction);
+      expect(newState).toEqual({
+        ...state,
+        selectedAssembly: duplicateAssembly,
+        assemblies: expectedAssemblies,
+        isSpinnerVisible: false,
       });
     });
   });

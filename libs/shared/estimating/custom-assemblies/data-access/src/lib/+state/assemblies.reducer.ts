@@ -381,7 +381,27 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.setRootFolderId, (state, action) => ({
     ...state,
     selectedRootFolderId: action.folderId,
-  }))
+  })),
+  on(AssembliesActions.duplicateAssemblySuccess, (state, action) => {
+    let currentAssemblies = [...state.assemblies];
+
+    currentAssemblies = [action.assembly, ...currentAssemblies];
+
+    return {
+      ...state,
+      selectedAssembly: action.assembly,
+      assemblies: currentAssemblies,
+      isSpinnerVisible: false,
+    };
+  }),
+  on(AssembliesActions.duplicateAssembly, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.duplicateAssemblyFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {
