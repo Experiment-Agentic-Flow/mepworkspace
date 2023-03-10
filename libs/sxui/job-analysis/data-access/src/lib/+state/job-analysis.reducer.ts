@@ -9,8 +9,8 @@ export interface JobAnalysisState {
   selectedId?: string | number; // which JobAnalysis record has been selected
   loaded: boolean; // has the JobAnalysis list been loaded
   error?: string | null; // last known error (if any)
-  crossRefPopupVisible: boolean;
-  crossReferenecePopupData: PriceRequestDetails
+  crossReferencePopupVisible: boolean;
+  crossReferencePopupData: PriceRequestDetails
 }
 
 export interface JobAnalysisPartialState {
@@ -20,23 +20,23 @@ export interface JobAnalysisPartialState {
 export const initialJobAnalysisState: JobAnalysisState = {
   // set initial required properties
   loaded: false,
-  crossRefPopupVisible: false,
-  crossReferenecePopupData: null
+  crossReferencePopupVisible: false,
+  crossReferencePopupData: null
 };
 const reducer = createReducer(
   initialJobAnalysisState,
   on(JobAnalysisActions.openCrossReferencePopUp, (state, action) => {
     return {
       ...state,
-      crossRefPopupVisible: action.crossReferencePopUp.flag,
-      crossReferenecePopupData: action.crossReferencePopUp.data
+      crossReferencePopupVisible: action.crossReferencePopUp.flag,
+      crossReferencePopupData: action.crossReferencePopUp.data
 
     }
   }),
   on(JobAnalysisActions.closeCrossReferencePopUp, (state, action) => {
     return {
       ...state,
-      crossRefPopupVisible: action.crossReferencePopUp.flag
+      crossReferencePopupVisible: action.crossReferencePopUp.flag
     };
   }),
 );

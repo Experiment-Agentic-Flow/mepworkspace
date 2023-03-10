@@ -34,6 +34,6 @@ export class ResponseActionsCellTemplateComponent{
         data
       };
 
-      this.jobAnalysisFacade.openCrossRefrencePopUp(crossReferencePopup);
+      this.jobAnalysisFacade.openCrossReferencePopUp(crossReferencePopup);
     }
 }
