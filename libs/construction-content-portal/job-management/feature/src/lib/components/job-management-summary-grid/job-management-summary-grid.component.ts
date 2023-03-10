@@ -61,7 +61,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   }
 
   public onDialogOpen(data) {
-    this.manufacturerName = data.name;
+    this.manufacturerName = data.parentName;
     let onJobOpen;
     switch(data.status) {
       case JobManagementStatus.HeaderMapping:
@@ -109,15 +109,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     }
     this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
     this.isConfigExistsFlag = false;
-  }
-
-  public onJobTransformDialogClose() {
-    const onJobTransformDialogClose = {
-      name: "",
-      flag: false,
-      jobTransformData:[]
-    }
-    this.jobManagamentFacade.handleJobTransformDialog(onJobTransformDialogClose);
   }
 
   public onAddNewHeaderDialogClose() {
@@ -168,6 +159,13 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
           jobConfigData: []
         }
         this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogClose);
+      case DialogNameEnum.JobTransformation:
+        const onJobTransformDialogClose = {
+          name: "",
+          flag: false,
+          jobTransformData:[]
+        }
+        this.jobManagamentFacade.handleJobTransformDialog(onJobTransformDialogClose);
     }
 
     setTimeout(() => {
