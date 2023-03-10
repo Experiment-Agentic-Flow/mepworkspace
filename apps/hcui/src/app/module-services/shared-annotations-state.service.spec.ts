@@ -785,9 +785,9 @@ describe('SharedAnnotationStateService', () => {
       const spy = spyOn(drawingsFacadeStub, 'saveDrawingOverlay');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      subject.saveDrawingOverlay(overlayMock);
+      subject.saveDrawingOverlay(overlayMock, true);
 
-      expect(spy).toHaveBeenCalledOnceWith(overlayMock);
+      expect(spy).toHaveBeenCalledOnceWith(overlayMock, true);
     });
   });
 

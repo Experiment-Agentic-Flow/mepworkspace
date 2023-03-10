@@ -172,7 +172,7 @@ export class AssembliesEffects {
             this.toastService.success(
               this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
             );
-            return AssembliesActions.moveAssemblySuccess();
+            return AssembliesActions.moveAssemblySuccess({assemblyId:action.assemblyId});
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
@@ -389,6 +389,28 @@ export class AssembliesEffects {
           })
         )
       )
+    )
+  );
+
+
+  deleteAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.deleteAssembly),
+      switchMap((action) => {
+        const deleteAssemblyId = action.assemblyId;
+        return this.assembliesService.deleteAssembly(deleteAssemblyId).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesGrid.successDelete')
+            );
+            return AssembliesActions.deleteAssemblySuccess({ assemblyId: deleteAssemblyId });
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDelete'));
+            return of(AssembliesActions.deleteAssemblyFailure());
+          })
+        );
+      })
     )
   );
 }

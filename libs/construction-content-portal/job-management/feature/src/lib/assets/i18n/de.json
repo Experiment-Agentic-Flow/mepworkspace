@@ -78,7 +78,7 @@
   "select": "Select...",
   "enter": "Enter...",
   "mapTo": "Map To",
-  "seperator": "Seperator",
+  "separator": "Separator",
   "propertyValue": "Property Value(s)",
   "addHeader": "Add Header",
   "add": "Add",
@@ -89,5 +89,7 @@
   "derivedHeader": "Derived Header",
   "derivedValue": "Derived Value",
   "derivedUom": "Derived UOM",
-  "startMapping": "Start Mapping"
+  "startMapping": "Start Mapping",
+  "confirmation": "Confirmation",
+  "confirmDialogMessage": "You have selected 'Cancel', Please note, Your inputs will not be saved. Do you wish to exist without saving? Please Confirm!"
 }

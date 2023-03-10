@@ -31,4 +31,10 @@ describe('Job Management Actions', () => {
     );
   });
 
+  it('should handle confirmation dialog action', () => {
+    expect(JobManagementActions.handleConfirmationDialog.type).toEqual(
+      '[JobManagement Page] HandleConfirmationDialog'
+    );
+  });
+
 });

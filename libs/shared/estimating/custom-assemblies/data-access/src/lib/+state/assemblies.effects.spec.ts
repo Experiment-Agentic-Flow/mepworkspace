@@ -955,7 +955,7 @@ describe('AssembliesEffects', () => {
 
       expect(subject.moveAssembly$).toBeObservable(
         hot('-a', {
-          a: AssembliesActions.moveAssemblySuccess(),
+          a: AssembliesActions.moveAssemblySuccess({assemblyId: 'id'}),
         })
       );
       expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
@@ -1165,6 +1165,46 @@ describe('AssembliesEffects', () => {
       expect(subject.loadAssemblies$).toBeObservable(
         hot('-a', { a: AssembliesActions.loadAssembliesFailure({ error: errorResponse }) })
       );
+    });
+  });
+
+  describe('deleteAssembly$', () => {
+    it('should dispatch an action to deleteAssemblySuccess after assembly was deleted', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const deleteResponse = of(true);
+
+      const serviceResponse = cold('a', { a: deleteResponse });
+      const serviceSpy = spyOn(serviceStub, 'deleteAssembly').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.deleteAssembly$).toBeObservable(
+        hot('-a', { a: AssembliesActions.deleteAssemblySuccess({ assemblyId: '456' }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to deleteAssemblyFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'deleteAssembly').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.deleteAssembly$).toBeObservable(
+        hot('-a', { a: AssembliesActions.deleteAssemblyFailure() })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
     });
   });
 });

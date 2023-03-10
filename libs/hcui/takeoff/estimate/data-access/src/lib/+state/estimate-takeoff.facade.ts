@@ -22,6 +22,7 @@ export class EstimateTakeoffFacade {
   isLineItemDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionUniqueError);
   estimateItemToCreate$ = this.store.select(estimateTakeoffQuery.getEstimateItemToCreate);
   isAutoFittingsToggled$ = this.store.select(estimateTakeoffQuery.getIsAutoFittingsToggled);
+  isLineItemReplaced$ = this.store.select(estimateTakeoffQuery.getIsLineItemReplaced);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
@@ -133,5 +134,21 @@ export class EstimateTakeoffFacade {
 
   retryStateForSagaTakeoff() {
     this.store.dispatch(EstimateTakeoffActions.retryStateForSagaTakeoff());
+  }
+
+  replaceEstimateLineItem(
+    estimateId: string,
+    itemToReplace: EstimateLineItem,
+    selectedLineItem: EstimateLineItem,
+    isReplaceAllEnabled: boolean
+  ) {
+    this.store.dispatch(
+      EstimateTakeoffActions.replaceEstimateLineItem({
+        estimateId,
+        itemToReplace,
+        selectedLineItem,
+        isReplaceAllEnabled,
+      })
+    );
   }
 }

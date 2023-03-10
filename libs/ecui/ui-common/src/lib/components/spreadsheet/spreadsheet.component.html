@@ -75,6 +75,7 @@
           {{ column?.label }}
         </div>
         <div
+          *ngIf="moreMenuVisible"
           [id]="column.fieldName + 'menu'"
           style="position: absolute; width: 20px; right: 8px;"
           class="centerVertical"

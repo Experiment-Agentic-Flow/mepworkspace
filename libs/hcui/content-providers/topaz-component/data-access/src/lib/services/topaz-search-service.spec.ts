@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of, EMPTY } from 'rxjs';
-import { StateService, TopazDataAccessConfig, TopazDataFilter } from '../..';
+import { TopazDataAccessConfig, TopazDataFilter } from '../..';
 import { TopazSearchService } from './topaz-search.service';
 import { TopazItemViewModel } from '../models/topaz-item-view.model';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -51,17 +51,9 @@ describe('TopazSearchService', () => {
       laborQuantity: 100,
     };
 
-    const stateServiceStub = <any>{
-      isFeatureSplitPriceLaborUnitEnabled$: of(false),
-    };
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        TopazSearchService,
-        { provide: TopazDataAccessConfig, useFactory: () => config },
-        { provide: StateService, useFactory: () => stateServiceStub },
-      ],
+      providers: [TopazSearchService, { provide: TopazDataAccessConfig, useFactory: () => config }],
     });
   });
 

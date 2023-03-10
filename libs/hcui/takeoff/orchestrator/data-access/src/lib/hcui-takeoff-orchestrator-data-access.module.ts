@@ -1,8 +1,9 @@
-import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { StoreModule } from '@ngrx/store';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
 import { SignalREffects } from 'ngrx-signalr-core';
+import { GenerateLineItemOrchestratorEffects } from './+state/generate-lineitem/generate-lineitem-orchestrator.effect';
 import { TakeoffOrchestratorEffects } from './+state/takeoff-orchestrator.effects';
 import { takeoffOrchestratorReducer, TAKEOFFORCHESTRATOR_KEY } from './+state/takeoff-orchestrator.reducer';
 import { TakeoffOrchestratorConfig } from './config/takeoff-orchestrator.config';
@@ -11,7 +12,7 @@ import { TakeoffOrchestratorConfig } from './config/takeoff-orchestrator.config'
   imports: [
     CommonModule,
     StoreModule.forFeature(TAKEOFFORCHESTRATOR_KEY, takeoffOrchestratorReducer),
-    EffectsModule.forFeature([SignalREffects, TakeoffOrchestratorEffects]),
+    EffectsModule.forFeature([SignalREffects, TakeoffOrchestratorEffects, GenerateLineItemOrchestratorEffects]),
   ],
 })
 export class HcuiTakeoffOrchestratorDataAccessModule {

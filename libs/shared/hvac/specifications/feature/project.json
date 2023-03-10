@@ -7,7 +7,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/shared/hvac/specifications/feature/**/*.ts", "libs/shared/hvac/specifications/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/shared/hvac/specifications/feature/**/*.ts",
+          "libs/shared/hvac/specifications/feature/**/*.html"
+        ]
       }
     },
     "test": {

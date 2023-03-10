@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { delay, finalize, map, takeUntil } from 'rxjs/operators';
+import { delay, finalize, map, takeUntil, catchError } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import {
@@ -95,7 +95,6 @@ export class DistributorsGridComponent implements OnInit {
       message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),
     };
 
-
     options.remoteOperations = true;
     options.scrolling.rowRenderingMode = 'virtual';
     options.scrolling.mode = 'virtual';
@@ -110,40 +109,25 @@ export class DistributorsGridComponent implements OnInit {
     });
   }
 
-  loadDistributors = (loadOptions): Promise<any> => {
+  loadDistributors = (loadOptions): Promise<{ data: MyDistributor[], totalCount: number }> => {
     const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
     const pageSize = loadOptions['take'];
 
-    return this.distributorManagementService.getDistributors(pageNumber, pageSize).pipe(
-      map(
-        (pageResult) =>
-          <Paginated<MyDistributor>>{
-            ...pageResult,
-            items: [...pageResult?.items].map(
-              (myDistributor) => <MyDistributor>{ ...myDistributor, status: this.mapStatus(myDistributor.status.replace(/\s/g, '')) }
-            ),
+    this.distributorManagementFacade.loadMyDistributors(pageNumber, pageSize);
+
+    return new Promise((resolve, reject) => {
+      this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe))
+        .subscribe((response) => {
+          if(response) {
+            resolve({data: response.items, totalCount: response.totalItems})
           }
+        }
       ),
-      takeUntil(this.unsubscribe)
-    )
-    .toPromise()
-    .then((response: any) => {
-      return {
-        data: response.items,
-        totalCount: response.totalItems < 100 ? response.totalItems : 200 //this will be change when the backend side will be fixed.
-      };
-    })
-    .catch(() => {
-      return { data: [], totalCount: 0}
+      (error) => {
+        reject({data: [], totalCount: 0})
+      }
     });
   };
-
-  private mapStatus(status: string): string {
-    if (status.toLocaleLowerCase() === DistributorStatus.AuthorizedForApproval.toLocaleLowerCase() || status.toLocaleLowerCase() === DistributorStatus.ContractorRequested.toLocaleLowerCase()) {
-      return DistributorStatus.Submitted;
-    }
-    return status;
-  }
 
   private onDeleteDistributorClicked(relationshipId: string) {
     this.showBusy = true;

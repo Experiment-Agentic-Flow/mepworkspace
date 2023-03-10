@@ -16,7 +16,7 @@
   "createButton": "nl - Create",
   "cancel": "Annuleren",
   "cancelButton": "Annuleren",
-  "continueButton":"nl - Continue",
+  "continueButton": "nl - Continue",
   "online": "nl - Active",
   "offline": "nl - Inactive",
   "ok": "OK",
@@ -39,8 +39,8 @@
   "search": "nl -Search",
   "searchButton": "nl - Search",
   "apply": "nl - Apply",
-  "selectAll":"nl - Select All",
-  "clearAll":"nl - Clear All",
+  "selectAll": "nl - Select All",
+  "clearAll": "nl - Clear All",
   "nextButton": "nl - Next",
   "previousButton": "nl - Previous",
   "true": "nl - True",
@@ -121,7 +121,7 @@
     "title": "WBS-systeemniveautabel",
     "title-est": "nl - Estimate WBS Table",
     "emptyStateNoRowsTitle": "nl - No Wbs Items to display",
-    "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add Level 1&nbsp;&nbsp;</span> to create a new Wbs Item.",    
+    "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add Level 1&nbsp;&nbsp;</span> to create a new Wbs Item.",
     "addButton": "Niveau Toevogen {{value}}",
     "numberOfLevelsInHierarchyTitle": "Aantal niveaus in hiërarchie",
     "breadcrumbTitle": "nl - Work Breakdown Structures",
@@ -168,7 +168,7 @@
       "name": "nl - {{hierarchyAndLevelName}} Description",
       "unit": "nl - {{hierarchyAndLevelName}} Unit",
       "keyQuantityType": "nl - {{hierarchyAndLevelName}} Key Quantity Type"
-    },    
+    },
     "setting": {
       "namePlaceholder": "Voer een naam in",
       "title": "nl - WBS Table Status",
@@ -221,7 +221,7 @@
   "libraries": {
     "title": "Kostenbibliotheken en Tabellen op System",
     "costLibraries": {
-      "title": "Kostenbibliotheken",  
+      "title": "Kostenbibliotheken",
       "addButton": "Kostenbibliotheek Toevoegen",
       "view": {
         "costLibraryName": "",
@@ -327,7 +327,8 @@
       "material": "Materiaal",
       "subcontractor": "Onderaannemer",
       "other": "Overig"
-    }
+    },
+    "validationError": "nl - Unable to create Cost Type due to validation error."
   },
   "units": {
     "title": "Eenheden systeemniveautabel",
@@ -601,7 +602,7 @@
         "unit": "nl - Unit",
         "unitSelect": "nl - Choose",
         "definitionErrorLabel": "nl - Error in Formula",
-        "formula" : "nl - Formula"
+        "formula": "nl - Formula"
       },
       "assemblyEditVariable": "nl - Edit Formula Variable",
       "unitSettingsTab": "nl - Unit Settings",
@@ -620,7 +621,7 @@
       "importErrorMessage": "nl - Invalid file or no item data found. No items imported.",
       "mergeConfirmationMessage": "nl - Items Merged Successfully.",
       "mergeErrorMessage": "nl - No item data found. No items merged."
-   },
+    },
     "deleteMemberModalPopup": {
       "deleteConfirmationTitle": "nl - Confirm Delete Member",
       "deleteConfirmationDescription": "nl - Deleting the selected member will permanently delete all of the details and associated data. This operation cannot be undone."
@@ -840,24 +841,24 @@
     "referencedItemDeactivated": "nl - Referenced item deactivated",
     "unknown": "nl - Unknown"
   },
-      "takeoffCalculator": {
-        "calculating": "nl - Calculating...",
-        "loading": "nl - Loading...",
+  "takeoffCalculator": {
+    "calculating": "nl - Calculating...",
+    "loading": "nl - Loading...",
     "definitionErrorLabel": "nl - Error",
     "warningMessageLabel": "nl - Warning",
-        "unitsNotConvertible": "nl - The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
-        "memberUnitsNotConvertible": "nl - For one or more assembly members, the calculated result unit cannot be converted to the Takeoff Unit because they have different types.",
-        "failedToLoadFormulaSoLoadedAuto": "nl - Failed to find the formula assigned to the selected item '[[0]]'.  An auto-formula was loaded instead.",
-        "formulaNotFound": "nl - Failed to find the formula assigned to the selected item '[[0]]'.",
-        "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
-        "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
-        "quantityResult": "nl - Quantity Result",
-        "okButton": "OK",
-        "Takeoff2D": "nl - 2D Takeoff",
-        "pressToLink": "nl - Press to link",
-        "linked": "nl - Linked",
-        "emptyStateInnerText":"nl - Dimension variables associated with selected estimate items will be shown here."
-      },
+    "unitsNotConvertible": "nl - The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
+    "memberUnitsNotConvertible": "nl - For one or more assembly members, the calculated result unit cannot be converted to the Takeoff Unit because they have different types.",
+    "failedToLoadFormulaSoLoadedAuto": "nl - Failed to find the formula assigned to the selected item '[[0]]'.  An auto-formula was loaded instead.",
+    "formulaNotFound": "nl - Failed to find the formula assigned to the selected item '[[0]]'.",
+    "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
+    "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
+    "quantityResult": "nl - Quantity Result",
+    "okButton": "OK",
+    "Takeoff2D": "nl - 2D Takeoff",
+    "pressToLink": "nl - Press to link",
+    "linked": "nl - Linked",
+    "emptyStateInnerText": "nl - Dimension variables associated with selected estimate items will be shown here."
+  },
   "insertColumns": {
     "title": "nl - Select Fields to Insert",
     "repriceEstimateItemTitle": "nl - Update Estimate Item Fields",
@@ -1070,22 +1071,22 @@
         "cancelButton": "nl - Cancel",
         "editTableButton": "nl - Edit Table"
       },
-      "chooseCostCenterPopup":{
+      "chooseCostCenterPopup": {
         "title": "nl - Update Estimate Item Fields",
         "chooseCostCenterDescription": "nl - This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
         "costCenterDescription": "nl - Some or all of the estimate items selected can not be repriced as the associated cost center is no longer available.",
         "rememberCheckBoxDescription": "nl - Remember this choice for all items in this update",
         "costCenter": "nl - Cost Center",
         "costCenterPlaceholder": "nl - Select Cost Center",
-        "applyButton":"nl - Apply",
-        "cancelButton":"nl - Cancel",
-        "close":"nl - Close"
+        "applyButton": "nl - Apply",
+        "cancelButton": "nl - Cancel",
+        "close": "nl - Close"
       },
-      "deletedItemPopup":{
-       "deletedItemMessage":"nl - The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update.",
-       "deletedLibraryMessage":"nl - Original Cost Library unavailable or deleted."
+      "deletedItemPopup": {
+        "deletedItemMessage": "nl - The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update.",
+        "deletedLibraryMessage": "nl - Original Cost Library unavailable or deleted."
       },
-      "Takeoff2DPopup":{
+      "Takeoff2DPopup": {
         "title": "nl - 2D Takeoff Variable & Tool",
         "popupDescription": "nl - Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
         "rememberCheckBoxDescription": "nl - Remember My Choice For This Item",
@@ -1093,10 +1094,10 @@
         "dimensionVariablesPlaceholder": "nl - Select the variable you wish to takeoff",
         "takeoffTool": "nl - Takeoff Tool",
         "takeoffToolPlaceholder": "nl - Select the takeoff tool for this variable",
-        "applyButton":"nl - Continue",
-        "cancelButton":"nl - Cancel",
-        "close":"nl - Close",
-        "takeoffTools":{
+        "applyButton": "nl - Continue",
+        "cancelButton": "nl - Cancel",
+        "close": "nl - Close",
+        "takeoffTools": {
           "area": "nl - Area",
           "length": "nl - Length",
           "count": "nl - Count"
@@ -1125,7 +1126,7 @@
       "namePlaceholder": "nl - Give your imported estimate a new name",
       "titleMove": "nl - Move Estimate to Project",
       "projectMovePlaceholder": "nl - Choose the project you wish to move to",
-      "noProjects":"nl - No Projects to choose from",
+      "noProjects": "nl - No Projects to choose from",
       "okButton": "OK",
       "cancelButton": "nl - Cancel"
     },
@@ -1148,7 +1149,6 @@
       "okButton": "OK",
       "cancelButton": "nl - Cancel"
     },
-
 
     "createEstimate": {
       "title": "nl - Create New Estimate",
@@ -1192,7 +1192,6 @@
       "estimateItemAddedSuccess": "nl - {{value}} Item(s) successfully added",
       "estimateItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} items have been updated",
       "costLibraryItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} costlibrary items have been updated"
-
     }
   },
 
@@ -1202,7 +1201,7 @@
       "baseRate": "nl - Base Rate [[index]]",
       "userRate": "nl - Custom Rate [[index]]",
       "fieldName": "nl - memberUserRates[[[index]]].value"
-    },    
+    },
     "displayCategory": {
       "wbsHeader": "nl - Work Breakdown Structures"
     },
@@ -1251,7 +1250,7 @@
       "name": "nl - Name",
       "info_projectSize": "nl - Project Size",
       "info_projectUnit": "nl - Project Unit"
-    },    
+    },
     "estimateItem": {
       "id": "nl - Id",
       "parentItemId": "nl - Parent Id",
@@ -1529,7 +1528,7 @@
       "linkedView": "nl - Linked View",
       "count": "nl - Count",
       "length": "nl - Length",
-      "autoCount":"nl - Auto Count",
+      "autoCount": "nl - Auto Count",
       "activatePolarMode": "nl - Activate Polar Mode",
       "deactivatePolarMode": "nl - Deactivate Polar Mode",
       "searchResults": "nl - Search Results",
@@ -1597,7 +1596,7 @@
       "spreadsheetRowCell.ExportView": "nl - Export View",
       "spreadsheetRowCell.PrintView": "nl - Print View",
       "spreadsheetRowCell.Undo": "nl - Undo",
-      "spreadsheetRowCell.Redo": "nl - Redo" ,
+      "spreadsheetRowCell.Redo": "nl - Redo",
       "estimateItem.EstimateItemExplorer": "nl - Estimate Item Explorer",
       "estimateItem.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library",
       "estimateItem.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate",
@@ -1610,7 +1609,7 @@
       "find.FindNext": "nl - Find Next",
       "find.MatchCase": "nl - Match Case",
       "find.MatchWholeWord": "nl - Match Whole Word"
-      },
+    },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
       "estimate.AddEstimateItems": "nl - Add Items or Assemblies to Estimate",
@@ -1623,7 +1622,6 @@
       "find.notFound": "nl - Nothing was found that matched the Find criteria",
       "find.wrapAround": "nl - Wrapped around while Finding"
     }
-
   },
   "spreadsheet": {
     "columnPopup": {
@@ -1639,7 +1637,7 @@
       "formatMediumTime": "nl - Medium Time",
       "formatLongTime": "nl - Long Time",
       "formatFullTime": "nl - Full Time",
-       "formatISOTime": "nl - ISO 8601 Time",
+      "formatISOTime": "nl - ISO 8601 Time",
       "formatType": "nl - Format Type",
       "formatDecimal": "nl - Decimal Places",
       "showZeros": "nl - Show Zeroes",
@@ -1750,7 +1748,7 @@
     "restoringItem": "nl - Failed to restore item",
     "manipulateData": "nl - Failed to manipulate assembly data",
     "fileNameMax": " nl- Filename must be no more than 165 characters long",
-    "projectDetatils":"nl - Failed to get the project details"
+    "projectDetatils": "nl - Failed to get the project details"
   },
   "customer": {
     "customerSelected": "nl - Customer Selected",
@@ -1808,7 +1806,7 @@
     "calibratedScaleName": "nl - Calibrated",
     "stickyNoteText": "nl - Enter your note",
     "drawingCompare": "nl - Drawing Compare",
-    "renameDrawing":"nl - Rename Drawing",
+    "renameDrawing": "nl - Rename Drawing",
     "selection": {
       "onlyPoints": "nl - Only points can be selected",
       "onlyPointsFromSameGroup": "nl - Only points from the same run or group can be selected"
@@ -1828,13 +1826,13 @@
       "hide": "nl - Deactivate Drawing Legend",
       "header": {
         "style": "nl - Style",
-        "quantity":"nl - Quantity",
-        "description":"nl - Description",
-        "type":"nl - Type",
-        "estimator":"nl - Estimator"
+        "quantity": "nl - Quantity",
+        "description": "nl - Description",
+        "type": "nl - Type",
+        "estimator": "nl - Estimator"
       },
-      "itemCount" :"nl - Count",
-      "itemLength":"nl - Length"
+      "itemCount": "nl - Count",
+      "itemLength": "nl - Length"
     }
   },
   "leftNavigation": {
@@ -1857,7 +1855,7 @@
     },
     "companySettings": "nl - Company Settings"
   },
-  "sharedAnnotationsDataAccess":{
+  "sharedAnnotationsDataAccess": {
     "split": {
       "success": "nl - Annotation was successfully split",
       "failure": "nl - Annotation was not successfully split"
@@ -1867,6 +1865,7 @@
       "failure": "nl - Annotations were not successfully merged"
     },
     "failedSoftDeleteAnnotations": "nl - Failed to delete the annotation(s)",
+    "failedToSaveAnnotations": "nl - Failed to save the annotations",
     "drawingCompare": {
       "drawingCompareFailed": "nl - The drawing compare process was not successful. Please try again."
     }
@@ -1895,7 +1894,7 @@
       "title": "nl - Rate Tables",
       "titleForCreate": "nl - Create New Rate Table",
       "titleForEdit": "nl - Edit Rate Table",
-      "untitled":"nl - Rate Table"
+      "untitled": "nl - Rate Table"
     },
     "blends": {
       "emptyStateNoRowsTitle": "nl - No Blended Rate Tables to display",
@@ -1911,7 +1910,8 @@
 
       "title": "nl - Crews",
       "titleForCreate": "nl - Create New Crew",
-      "titleForEdit": "nl - Edit Crew"
+      "titleForEdit": "nl - Edit Crew",
+      "crewCode": "nl - Crew Code"
     },
     "trades": {
       "emptyStateNoRowsTitle": "nl - No Trades to display",
@@ -1931,8 +1931,8 @@
   "labeqdbtables": {
     "title": "nl - Labor Database Tables",
     "nameLabel": "nl - Name",
-    "enterNamePlaceholder": "nl - Enter a Database name",      
-    "toggleCards": "nl - Show Tables"    
+    "enterNamePlaceholder": "nl - Enter a Database name",
+    "toggleCards": "nl - Show Tables"
   },
   "labEqCrewFleet": {
     "code": "nl - Code",
@@ -1972,7 +1972,7 @@
       "info": {
         "itemCaption": "nl - Rate Table Info",
         "panelTitle": "nl - Rate Table  Info"
-      }, 
+      },
       "tradeList": {
         "itemCaption": "nl - Trades",
         "panelTitle": "nl - Trades",
@@ -1980,11 +1980,11 @@
         "selectTradePieceListPlaceholder": "nl - Select the trades you would like to be included in this rate table.",
         "emptyStateTradeText": "nl - This database does not contain any trades. Return to the database page to create new trades.",
         "emptyStateTradeTitle": "nl - No Trades Created"
-      }, 
+      },
       "pieceList": {
         "itemCaption": "nl - Equipment",
         "panelTitle": "nl - Equipment"
-      }, 
+      },
       "userRates": {
         "itemCaption": "nl - Custom Rates",
         "panelTitle": "nl - Custom Rate Column Settings"
@@ -2015,7 +2015,11 @@
     "addBaseRateColumnButton": "nl - Add Base Rate",
     "addUserRateColumnButton": "nl - Add Custom Rate",
     "enterNamePlaceholder": "nl - Enter a Rate Table name",       
-    "rateTableNameLabel": "nl - Rate Table Name",
+    "rateTableNameLabel": "nl -Name",
+    "multiplierLabel": "nl - Multiplier",
+    "notes": "nl - Notes",
+    "currency": "nl - Currency",
+    "multiplierMessage": "nl - This will multiply ALL values in the Rate Table.",
     "baseRateNameLabel":  "nl - Base Rate Name",
     "allTrades": "nl - All Trades",
     "allEquipment": "nl - All Equipment",
@@ -2031,8 +2035,8 @@
       "numberOfItems": "Number of Rate Tables in Database:",
       "returnToParent": "Return To Database Page",
       "changeItem": "Switch Rate Table"
-    }   
-  },  
+    }
+  },
 
   "canvasSidePanel": {
     "annotationProperties": "nl - Annotation Properties",

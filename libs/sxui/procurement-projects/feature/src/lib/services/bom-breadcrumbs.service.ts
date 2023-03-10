@@ -12,18 +12,25 @@ export class BomBreadcrumbsService {
     map(([selectedProject, selectedBom]) => {
       return [
         {
+          id: 'projects',
           name: this.translocoService.translateObject('procurementProjects.projects'),
           path: '/projects',
         },
         {
+          id: 'projectName',
           name: selectedProject.name,
           path: '/projects/' + selectedProject.id,
         },
         {
+          id: 'bomList',
           name: this.translocoService.translateObject('procurementProjects.bomList'),
           path: '/bomlist',
         },
-        { name: selectedBom.name, path: `/bom/${selectedBom.id}` },
+        {
+          id: 'bomName',
+          name: selectedBom.name,
+          path: `/bom/${selectedBom.id}`
+        },
       ];
     })
   );

@@ -748,7 +748,7 @@ describe('FolderTreeComponent', () => {
       (component.assembliesFoldersDataSource as DataSource)
         .store()
         .load()
-        .then((rows) => items.push(...rows));
+        .then((rows) => items.push(...(rows as AssemblyFolder[])));
       expect(items).toEqual(expectedFolderTreeSource);
     });
 

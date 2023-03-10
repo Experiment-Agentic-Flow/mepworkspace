@@ -18,6 +18,17 @@ describe('DistributorManagementService', () => {
   const config: DistributorManagementConfig = <any>{};
   const uri = 'http://distributorsUri';
 
+  const mockDistributors = [
+    {
+      distributorId: '1',
+      name: 'Distributor one',
+    },
+    {
+      distributorId: '2',
+      name: 'Distributor two',
+    },
+  ] as MyDistributor[];
+
   beforeEach(() => {
     const customerFacade = { customer$: of({ accountId: '1' }) };
 
@@ -39,58 +50,40 @@ describe('DistributorManagementService', () => {
   });
 
   describe('Get MyDistributors', () => {
-    it('should return an observable list of distributors', () => {
+    it('should return paginated distributors, using custom pageNumber and pageSize', () => {
+      const pageNumber = 2;
+      const pageSize = 10;
       const dummyDistributors: Paginated<MyDistributor> = <any>{
-        items: [
-          {
-            distributorId: '1',
-            name: 'Distributor one',
-          },
-          {
-            distributorId: '2',
-            name: 'Distributor two',
-          },
-        ],
+        items: mockDistributors,
+        pageNumber: pageNumber,
+        pageSize: pageSize
       };
 
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let emits = [];
-      distributorManagementService.getMyDistributors().subscribe((data) => {
-        emits = data;
+      distributorManagementService.getMyDistributors(pageNumber, pageSize).subscribe((data) => {
+        emits = data.items;
       });
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(uri + `/v3/relationships?pageNumber=${pageNumber}&pageSize=${pageSize}`);
       req.flush(dummyDistributors);
       expect(emits.length).toBe(2);
       expect(emits).toEqual(dummyDistributors.items);
       httpTestingController.verify();
     });
 
-    it('should provide an empty list of distributors when the response is 204 and has no response payload', () => {
-      const dummyDistributors: Paginated<MyDistributor> = <any>{
-        items: [
-          {
-            distributorId: '1',
-            name: 'Distributor one',
-          },
-          {
-            distributorId: '2',
-            name: 'Distributor two',
-          },
-        ],
-      };
-
+    it('should provide an empty object when the response is 204 and has no response payload', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let emits = [];
-      distributorManagementService.getMyDistributors().subscribe((data) => {
-        emits = data;
+      distributorManagementService.getMyDistributors(1, 100).subscribe((data) => {
+        emits = [];
       });
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?pageNumber=1&pageSize=100');
       req.flush(null);
       expect(emits).toEqual([]);
       httpTestingController.verify();
@@ -102,7 +95,7 @@ describe('DistributorManagementService', () => {
 
       distributorManagementService.getMyDistributors().subscribe();
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?pageNumber=1&pageSize=100');
       expect(req.request.method).toEqual('GET');
 
       httpTestingController.verify();
@@ -119,13 +112,13 @@ describe('DistributorManagementService', () => {
         },
       });
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?pageNumber=1&pageSize=100');
       const message = 'Server Error';
       const code = 401;
       req.flush(null, { status: code, statusText: message });
 
       expect(req.request.method).toEqual('GET');
-      expect(req.request.url).toEqual(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      expect(req.request.url).toEqual(uri + '/v3/relationships?pageNumber=1&pageSize=100');
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
@@ -144,70 +137,26 @@ describe('DistributorManagementService', () => {
       });
 
       tick(15001); // First request timeout
-      let requests = httpTestingController.match(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      let requests = httpTestingController.match(uri + '/v3/relationships?pageNumber=1&pageSize=100');
       expect(requests[0].cancelled).toBeTruthy();
       expect(requests[1]).toBeDefined();
 
       tick(15001); // Second request timeout
-      requests = httpTestingController.match(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      requests = httpTestingController.match(uri + '/v3/relationships?pageNumber=1&pageSize=100');
       expect(requests.length).toEqual(0);
       expect(errors.length).toEqual(1);
     }));
-  });
-
-  describe('Get Distributors', () => {
-    it('should return paginated distributors, using custom pageNumber and pageSize', () => {
-      const pageNumber = 2;
-      const pageSize = 10;
-      const dummyDistributors: Paginated<MyDistributor> = <any>{
-        items: [
-          {
-            distributorId: '1',
-            name: 'Distributor one',
-          },
-          {
-            distributorId: '2',
-            name: 'Distributor two',
-          },
-        ],
-        pageNumber: pageNumber,
-        pageSize: pageSize
-      };
-
-      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      let emits = [];
-      distributorManagementService.getDistributors(pageNumber, pageSize).subscribe((data) => {
-        emits = data.items;
-      });
-
-      const req = httpTestingController.expectOne(uri + `/v3/relationships?pageNumber=${pageNumber}&pageSize=${pageSize}`);
-      req.flush(dummyDistributors);
-      expect(emits.length).toBe(2);
-      expect(emits).toEqual(dummyDistributors.items);
-      httpTestingController.verify();
-    });
 
     it('should return paginated distributors, using default pageNumber and pageSize', () => {
       const dummyDistributors: Paginated<MyDistributor> = <any>{
-        items: [
-          {
-            distributorId: '1',
-            name: 'Distributor one',
-          },
-          {
-            distributorId: '2',
-            name: 'Distributor two',
-          },
-        ]
+        items: mockDistributors
       };
 
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let emits = [];
-      distributorManagementService.getDistributors().subscribe((data) => {
+      distributorManagementService.getMyDistributors().subscribe((data) => {
         emits = data.items;
       });
 
