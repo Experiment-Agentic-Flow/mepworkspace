@@ -274,8 +274,11 @@ describe('EstimateWbsComponent', () => {
       const wbsHierarchyName = component.estimate.wbsHierarchies.getById(wbsHierarchy.id).name;
       expect(wbsHierarchyName).toBe(wbsTypeDto.name);
       expect(wbsTypeNotifierEmitSpy).toHaveBeenCalledWith({
-        wbsTypeId: wbsTypeDto.code,
+        wbsTypeId: wbsTypeDto.id,
         changeType: ChangeType.Update,
+        fieldName: WbsType.nameof('name'),
+        oldValue: 'wt name 1',
+        newValue: wbsTypeDto.name,
       });
     });
 
@@ -308,7 +311,13 @@ describe('EstimateWbsComponent', () => {
 
       const hierarchy = component.estimate.wbsHierarchies.getById(wbsHierarchy.id);
       expect(hierarchy.wbsTypes[0].name).toBe(wbsType.name);
-      expect(wbsTypeNotifierEmitSpy).toHaveBeenCalledWith({ wbsTypeId: hierarchy.code, changeType: ChangeType.Update });
+      expect(wbsTypeNotifierEmitSpy).toHaveBeenCalledWith({
+        wbsTypeId: wbsTypeDto.id,
+        changeType: ChangeType.Update,
+        fieldName: WbsType.nameof('name'),
+        oldValue: hierarchy.name,
+        newValue: wbsTypeDto.name,
+      });
     });
   });
 });
