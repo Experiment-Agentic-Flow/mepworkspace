@@ -11,12 +11,12 @@ export class JobAnalysisFacade {
    * Combine pieces of state using createSelector,
    * and expose them as observables through the facade.
    */
-  isCrossReferencePopupVisible$ = this.store.select(JobAnalysisSelectors.isCrossRefPopupVisible);
-  crossReferencePopupData$ = this.store.select(JobAnalysisSelectors.getCrossReferencepData);
+  isCrossReferencePopupVisible$ = this.store.select(JobAnalysisSelectors.iscrossReferencePopupVisible);
+  crossReferencePopupData$ = this.store.select(JobAnalysisSelectors.getCrossReferenceData);
 
   constructor(private readonly store: Store) { };
 
-  openCrossRefrencePopUp = (crossReferencePopUp: CrossReferencePopUp) => this.store.dispatch(JobAnalysisActions.openCrossReferencePopUp({ crossReferencePopUp }));
-  closeCrossRefrencePopUp = (crossReferencePopUp: CrossReferencePopUp) => this.store.dispatch(JobAnalysisActions.closeCrossReferencePopUp({ crossReferencePopUp }));
+  openCrossReferencePopUp = (crossReferencePopUp: CrossReferencePopUp) => this.store.dispatch(JobAnalysisActions.openCrossReferencePopUp({ crossReferencePopUp }));
+  closeCrossReferencePopUp = (crossReferencePopUp: CrossReferencePopUp) => this.store.dispatch(JobAnalysisActions.closeCrossReferencePopUp({ crossReferencePopUp }));
 
 }
