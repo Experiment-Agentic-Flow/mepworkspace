@@ -9,7 +9,7 @@ import { EMPTY, of } from 'rxjs';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 
 describe('JobAnalysisFacade', () => {
-  const crossRefereneceMockData = {
+  const crossReferenceMockData = {
     qty: 2314,
     reqUpc: 119,
     reqManufacturer: "Industry-1",
@@ -73,14 +73,14 @@ describe('JobAnalysisFacade', () => {
       const store = TestBed.inject(Store);
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === JobAnalysisSelectors.getCrossReferenceData) {
-          return of(crossRefereneceMockData);
+          return of(crossReferenceMockData);
         }
         return EMPTY;
       });
       const subject = TestBed.inject(JobAnalysisFacade);
       const emits = [];
       subject.crossReferencePopUpData$.subscribe((data) => emits.push(data));
-      expect(emits[0]).toEqual(crossRefereneceMockData);
+      expect(emits[0]).toEqual(crossReferenceMockData);
     });
   });
 });
