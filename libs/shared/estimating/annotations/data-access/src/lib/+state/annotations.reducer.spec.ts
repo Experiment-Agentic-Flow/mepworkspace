@@ -2295,21 +2295,23 @@ describe('Annotations Reducer', () => {
 
   describe('automaticallyAlignDrawingsSuccess', () => {
     it('should set currentDrawingCompareMatrix', () => {
-      const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
+      const state = <any>{ ...initialState, currentDrawingCompareMatrix: null, isAutoAlignComplete: false };
       const action = annotationsActions.automaticallyAlignDrawingsSuccess([1, 2, 3, 4, 5, 6]);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b: 4, c: 2, d: 5, tx: 3, ty: 6 });
+      expect(result.isAutoAlignComplete).toBeTrue();
     });
   });
 
   describe('resetDrawingCompareMatrix', () => {
     it('should reset the DrawingCompareMatrix to null', () => {
-      const state = <any>{ ...initialState, currentDrawingCompareMatrix: { a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 } };
+      const state = <any>{ ...initialState, currentDrawingCompareMatrix: { a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 }, isAutoAlignComplete: true };
       const action = annotationsActions.resetDrawingCompareMatrix();
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.currentDrawingCompareMatrix).toBeNull();
+      expect(result.isAutoAlignComplete).toBeFalse();
     });
   });
 
