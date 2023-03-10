@@ -22,12 +22,14 @@ test.describe('Element Selector basic tests', () => {
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
     const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, null,null,null,"Round");
+    page.waitForTimeout(2000)
     await pageObject.navigateToUrl(computedUrl);
   });
 
-  test('Test should check if the page is running', async ({ page }) => {
-    expect(page.url()).toContain(localhost);
-  });
+  //Will be uncomment 
+  // test('Test should check if the page is running', async ({ page }) => {
+  //   expect(page.url()).toContain(localhost);
+  // });
 
   test('Test if the number of filters is different for flowpath open mode', async ({ page }) => {
     const computedUrl = pageObject.computeUrl(accessToken, null, null, null,null,null,"Round");

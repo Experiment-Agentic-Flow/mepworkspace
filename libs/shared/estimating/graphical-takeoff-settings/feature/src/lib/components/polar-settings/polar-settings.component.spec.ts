@@ -1,14 +1,12 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { StoreModule } from '@ngrx/store';
-import { DxTabPanelModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { StoreModule } from '@ngrx/store';
+import { DxTabPanelModule } from 'devextreme-angular';
 import { PolarSettingsComponent } from './polar-settings.component';
-import { SimpleChange } from '@angular/core';
-import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
 
 describe('PolarSettingsComponent', () => {
   let component: PolarSettingsComponent;
@@ -17,11 +15,6 @@ describe('PolarSettingsComponent', () => {
   const polarSettings = {
     polarCountEnabled: true,
     angleInterval: 45,
-  };
-  const stateServiceStub = {
-    get enablePolarModeSetrtingsfeature$() {
-      return of(true);
-    },
   };
 
   beforeEach(async () => {
@@ -40,7 +33,6 @@ describe('PolarSettingsComponent', () => {
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();

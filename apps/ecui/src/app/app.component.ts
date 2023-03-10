@@ -215,12 +215,13 @@ export class AppComponent implements OnInit {
     this.setTitleBarItem(titleBarItem);
   }    
 
-  titleBarItemNameChange(nameAndId: {id: string, name: string}) {
+  titleBarItemNameChange(nameAndId: {id: string, name: string}) : TitleBarItem{
     if (this.allTitleBarItems && nameAndId) {
       const me = this.allTitleBarItems.firstOrDefault((dto) => dto.id === nameAndId.id);
       if (me) {
         me.name = nameAndId.name;
       }
+      return me;
     }
   }
 
@@ -394,8 +395,8 @@ export class AppComponent implements OnInit {
     });
 
     this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => {
-      this.titleBarItemNameChange(nameAndId);
-      this.setTitleBarItem(nameAndId);
+      let titleBarItem = this.titleBarItemNameChange(nameAndId);
+      this.setTitleBarItem(titleBarItem);
     });
 
     this.titleBarService.titleBarItem$.pipe(takeUntil(this.unsubscribe)).subscribe((titleBarItem) => {

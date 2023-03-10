@@ -44,6 +44,9 @@ export const environment: IEnvironment = {
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  get myTrimbleURI() {
+    return 'https://sit.my.trimblecloud.com';
+  },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';
   },
@@ -57,7 +60,6 @@ export const environment: IEnvironment = {
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
     drawingLegend: true,
-    polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
     manualCountTool: true,
@@ -84,7 +86,7 @@ export const environment: IEnvironment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On
+    useLicenseV4: LicenseV4Using.On,
   },
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

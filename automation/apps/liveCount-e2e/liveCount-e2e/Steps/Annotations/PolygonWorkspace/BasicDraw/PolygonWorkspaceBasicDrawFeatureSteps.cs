@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
@@ -40,6 +41,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
 
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
@@ -52,6 +54,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       (
         CanvasLayerHelper canvasLayerHelper,
         CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+        CanvasSetupHelper canvasSetupHelper,  
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
         GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper,
@@ -63,6 +66,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     {
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper; 
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
@@ -203,9 +207,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
         xy300CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord,
         xy85CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord,
       };
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);

@@ -1,4 +1,4 @@
-import { JobConfigurationModel, JobConfigDialog, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigDialog, NewPropertyDialog, AddNewHeaderDialog, JobTransformDialog, ConfirmationDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createAction, props } from '@ngrx/store';
 
 export const handleJobImportDialog = createAction('[JobManagement Page] HandleJobImportDialog', props<{ flag: boolean }>());
@@ -7,8 +7,10 @@ export const handleAddNewMfrDialog = createAction('[JobManagement Page] HandleAd
 
 export const handleJobConfigDialog = createAction('[JobManagement Page] HandleJobConfigDialog', props<{ JobConfigDialog: JobConfigDialog }>());
 
-export const handleAddNewHeaderDialog = createAction('[JobManagement Page] HandleAddNewHeaderDialog', props<{ flag: boolean }>());
+export const handleAddNewHeaderDialog = createAction('[JobManagement Page] HandleAddNewHeaderDialog', props<{ AddNewHeaderDialog: AddNewHeaderDialog }>());
 
 export const handleAddNewPropertyDialog = createAction('[JobManagement Page] HandleAddNewPropertyDialog', props<{ NewPropertyDialog: NewPropertyDialog }>());
 
-export const addNewHeader = createAction('[JobManagement Page] AddNewHeader', props<{ AddNewHeader: JobConfigurationModel}>());
+export const handleJobTransformDialog = createAction('[JobManagement Page] HandleJobTransformDialog', props<{ JobTransformDialog: JobTransformDialog }>());
+
+export const handleConfirmationDialog = createAction('[JobManagement Page] HandleConfirmationDialog', props<{ ConfirmationDialog: ConfirmationDialog }>());
