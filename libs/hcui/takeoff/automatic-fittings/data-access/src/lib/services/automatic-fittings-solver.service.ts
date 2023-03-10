@@ -59,8 +59,8 @@ export class AutomaticFittingsSolverService {
     estimateLineItem: EstimateLineItem
   ): EstimateLineItem {
     let itemDescription = `${this.translocoService.translate(
-      'graphicalTakeoff.automaticFittings.bend'
-    )} ${bendAngle} ${this.translocoService.translate('graphicalTakeoff.automaticFittings.degree')} | ${
+      'takeoffAutomaticFittings.automaticFittings.bend'
+    )} ${bendAngle} ${this.translocoService.translate('takeoffAutomaticFittings.automaticFittings.degree')} | ${
       estimateLineItem.itemDescription
     }`;
     if (estimateLineItem.sizeString) {

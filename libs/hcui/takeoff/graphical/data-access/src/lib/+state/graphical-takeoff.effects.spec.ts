@@ -370,7 +370,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('graphicalTakeoff.takeoff.failedTakeoff')
+        .withArgs('graphicalTakeoffFeature.takeoff.failedTakeoff')
         .and.returnValue('Failed create takeoff.');
 
       actions$ = hot('a', {

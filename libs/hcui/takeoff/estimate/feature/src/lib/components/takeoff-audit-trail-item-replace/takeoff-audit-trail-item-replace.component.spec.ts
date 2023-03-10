@@ -720,7 +720,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
       const replaceLineItemSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
       spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.replaceItem.successReplace')
+        .withArgs('estimateTakeoffFeature.replaceItem.successReplace')
         .and.returnValue('Successfully replaced item(s)');
 
       const toastServiceSpy = spyOn(toastService, 'success');
@@ -798,7 +798,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
       spyOn(estimateLineItemService, 'replaceEstimateLineItem').and.returnValue(throwError('Error'));
       spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.replaceItem.failedReplace')
+        .withArgs('estimateTakeoffFeature.replaceItem.failedReplace')
         .and.returnValue('Failed to replace item(s)');
 
       const toastServiceSpy = spyOn(toastService, 'error');

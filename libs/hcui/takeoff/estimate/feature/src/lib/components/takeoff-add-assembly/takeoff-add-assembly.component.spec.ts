@@ -893,7 +893,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(component.showBusy).toBe(false);
 
       expect(createAssemblySpy).not.toHaveBeenCalled();
-      expect(toastService.error).toHaveBeenCalledWith('en.estimateTakeoff.insertItem.failedInsert');
+      expect(toastService.error).toHaveBeenCalledWith('en.estimateTakeoffFeature.insertItem.failedInsert');
     });
 
     it('should call setWbsPropertiesForLineItem with the selected wbs nodes', () => {
