@@ -21,7 +21,6 @@ export interface AssembliesState {
   saveFolderStatus: string;
   topazItems: TopazItem[];
   isSpinnerVisible: boolean;
-  isAssemblyMoved: boolean;
   isCreatorInitialized: boolean;
   isRootFoldersLoaded: boolean;
   expandedFoldersKeys: string[];
@@ -43,7 +42,6 @@ export const initialState: AssembliesState = {
   saveFolderStatus: null,
   topazItems: [],
   isSpinnerVisible: false,
-  isAssemblyMoved: false,
   isCreatorInitialized: false,
   isRootFoldersLoaded: false,
   expandedFoldersKeys: [],
@@ -73,13 +71,21 @@ function updateExpandedFoldersKeys(folderId: string, folders: AssemblyFolder[], 
   const childrenFolders = getChildren(folderId, folders);
 
   childrenFolders.forEach((childFolder) => {
-    let updatedChildFolder = { ...childFolder };
     let index = oldExpandedFoldersKeys.findIndex((item) => item === childFolder.id);
     if (index > -1) {
       oldExpandedFoldersKeys.splice(index, 1);
     }
-    return updateExpandedFoldersKeys(updatedChildFolder.id, folders, oldExpandedFoldersKeys);
+    return updateExpandedFoldersKeys(childFolder.id, folders, oldExpandedFoldersKeys);
   });
+}
+
+function removeAssemblyById(assemblies: Assembly[], id: string) {
+  const index = assemblies.findIndex((assembly) => assembly.id === id);
+
+  if (index > -1) {
+    assemblies.splice(index, 1);
+  }
+  return assemblies;
 }
 
 const assembliesReducer = createReducer(
@@ -234,7 +240,6 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.selectFolder, (state, action) => ({
     ...state,
     selectedFolder: action.folder,
-    isAssemblyMoved: false,
   })),
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
@@ -276,19 +281,15 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.saveAssemblySuccess, (state, action) => {
-    let oldAssemblies = [...state.assemblies];
-    const index = state.assemblies.findIndex((assembly) => assembly.id === action.assembly.id);
+    let currentAssemblies = [...state.assemblies];
+    currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
 
-    if (index > -1) {
-      oldAssemblies.splice(index, 1);
-    }
-
-    oldAssemblies = [action.assembly, ...oldAssemblies];
+    currentAssemblies = [action.assembly, ...currentAssemblies];
 
     return {
       ...state,
       selectedAssembly: action.assembly,
-      assemblies: oldAssemblies,
+      assemblies: currentAssemblies,
       isSpinnerVisible: false,
     };
   }),
@@ -302,19 +303,22 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.moveAssembly, (state, action) => ({
     ...state,
-    isAssemblyMoved: false,
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.moveAssemblySuccess, (state, action) => ({
-    ...state,
-    isAssemblyMoved: true,
-    isSpinnerVisible: false,
-    //destination folder for the selected dragged assembly will not be opened, selection is cancelled
-    selectedAssembly: null,
-  })),
+  on(AssembliesActions.moveAssemblySuccess, (state, action) => {
+    let currentAssemblies = [...state.assemblies];
+    currentAssemblies = removeAssemblyById(currentAssemblies, action.assemblyId);
+
+    return {
+      ...state,
+      isSpinnerVisible: false,
+      //destination folder for the selected dragged assembly will not be opened, selection is cancelled
+      selectedAssembly: null,
+      assemblies: currentAssemblies,
+    };
+  }),
   on(AssembliesActions.moveAssemblyFailure, (state, action) => ({
     ...state,
-    isAssemblyMoved: false,
     isSpinnerVisible: false,
   })),
   on(AssembliesActions.clearInMemoryDatabase, (state) => ({
@@ -342,17 +346,42 @@ const assembliesReducer = createReducer(
   }),
   on(AssembliesActions.loadAssemblies, (state, action) => ({
     ...state,
+    isSpinnerVisible: true,
     assembliesLoaded: false,
   })),
   on(AssembliesActions.loadAssembliesSuccess, (state, action) => ({
     ...state,
     assemblies: action.assemblies,
+    isSpinnerVisible: false,
     assembliesLoaded: true,
   })),
   on(AssembliesActions.loadAssembliesFailure, (state, action) => ({
     ...state,
     assemblies: [],
+    isSpinnerVisible: false,
     error: action.error,
+  })),
+  on(AssembliesActions.deleteAssembly, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.deleteAssemblySuccess, (state, action) => {
+    let currentAssemblies = [...state.assemblies];
+    const index = state.assemblies.findIndex((assembly) => assembly.id === action.assemblyId);
+
+    if (index > -1) {
+      currentAssemblies.splice(index, 1);
+    }
+    return {
+      ...state,
+      selectedAssembly: null,
+      isSpinnerVisible: false,
+      assemblies: currentAssemblies,
+    };
+  }),
+  on(AssembliesActions.deleteAssemblyFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.setRootFolderId, (state, action) => ({
     ...state,

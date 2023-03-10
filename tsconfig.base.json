@@ -361,6 +361,7 @@
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/auto-select": ["libs/shared/user-interface/auto-select/src/index.ts"],
+      "@hcworkspace/shared/user-interface/directives": ["libs/shared/user-interface/directives/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-card": ["libs/shared/user-interface/mep-card/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-chips": ["libs/shared/user-interface/mep-chips/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-dialog": ["libs/shared/user-interface/mep-dialog/src/index.ts"],
@@ -383,7 +384,9 @@
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],
+      "@hcworkspace/sxui/job-analysis/data-access": ["libs/sxui/job-analysis/data-access/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/feature": ["libs/sxui/job-analysis/feature/src/index.ts"],
+      "@hcworkspace/sxui/job-analysis/model": ["libs/sxui/job-analysis/model/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/data-access": ["libs/sxui/manage-contractors/data-access/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/feature": ["libs/sxui/manage-contractors/feature/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/model": ["libs/sxui/manage-contractors/model/src/index.ts"],

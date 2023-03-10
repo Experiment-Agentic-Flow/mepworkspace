@@ -132,7 +132,7 @@
   <dx-popup
     id="actionPopup_{{ action.id }}"
     *ngIf="action.showPopupOnClick && activeItemId === action.id"
-    [elementAttr]="{ id: 'mep-toolbar-popup' }"
+    [wrapperAttr]="{ id: 'mep-toolbar-popup' }"
     class="toolbar-popup"
     [width]="'auto'"
     [height]="'auto'"
@@ -140,7 +140,7 @@
     [dragEnabled]="false"
     [shading]="false"
     [showCloseButton]="false"
-    [closeOnOutsideClick]="true"
+    [hideOnOutsideClick]="true"
     [visible]="activeActionPopupTarget && action?.popupTemplateRef"
     (onHidden)="onActionPopupHidden($event)"
     (onShowing)="onActionPopupShowing($event)"

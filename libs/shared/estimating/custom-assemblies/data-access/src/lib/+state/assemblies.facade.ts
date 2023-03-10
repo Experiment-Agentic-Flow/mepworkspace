@@ -28,7 +28,6 @@ export class AssembliesFacade {
   saveFolderStatus$ = this.store.select(assembliesQuery.getSaveFolderStatus);
   topazItems$ = this.store.select(assembliesQuery.getTopazItems);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
-  isAssemblyMovedSuccessfully$ = this.store.select(assembliesQuery.getIsAssemblyMoved);
   isCreatorInitialized$ = this.store.select(assembliesQuery.getIsCreatorInitialized);
   expandedFoldersKeys$ = this.store.select(assembliesQuery.getExpandedFoldersKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
@@ -136,6 +135,10 @@ export class AssembliesFacade {
 
   removeExpandedFolderKey(folderKey: string) {
     this.store.dispatch(AssembliesActions.removeExpandedFolderKey({ folderKey: folderKey }));
+  }
+
+  deleteAssembly(assemblyId: string) {
+    this.store.dispatch(AssembliesActions.deleteAssembly({ assemblyId }));
   }
 
   setRootFolderId(folderId: string) {
