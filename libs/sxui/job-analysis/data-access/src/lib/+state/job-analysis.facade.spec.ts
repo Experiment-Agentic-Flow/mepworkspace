@@ -79,7 +79,7 @@ describe('JobAnalysisFacade', () => {
       });
       const subject = TestBed.inject(JobAnalysisFacade);
       const emits = [];
-      subject.crossReferencePopupData$.subscribe((data) => emits.push(data));
+      subject.crossReferencePopUpData$.subscribe((data) => emits.push(data));
       expect(emits[0]).toEqual(crossRefereneceMockData);
     });
   });

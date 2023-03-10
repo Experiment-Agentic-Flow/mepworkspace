@@ -11,19 +11,19 @@ import { takeUntil } from 'rxjs/operators';
 })
 export class CrossReferenceListGridComponent implements OnInit {
 
-  isCrossReferencePopupVisible$: Observable<boolean>;
-  crossReferencePopupData: PriceRequestDetails
+  isCrossReferencePopUpVisible$: Observable<boolean>;
+  crossReferencePopUpData: PriceRequestDetails
   private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private jobAnalysisFacade: JobAnalysisFacade) {
-    this.isCrossReferencePopupVisible$ = this.jobAnalysisFacade.isCrossReferencePopupVisible$;
+    this.isCrossReferencePopUpVisible$ = this.jobAnalysisFacade.isCrossReferencePopUpVisible$;
   }
 
   ngOnInit(): void {
-    this.jobAnalysisFacade.crossReferencePopupData$
+    this.jobAnalysisFacade.crossReferencePopUpData$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((res: PriceRequestDetails) => {
-        this.crossReferencePopupData = res;
+        this.crossReferencePopUpData = res;
       });
   }
 
