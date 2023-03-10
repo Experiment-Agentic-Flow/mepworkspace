@@ -11,7 +11,7 @@ import mockData from './../../assets/json/jobConfigurationMock1.json';
 })
 export class AddNewPropertyMapComponent implements OnInit {
   @Output() isToastVisible: EventEmitter<boolean> = new EventEmitter();
-  readonly translationBaseSelector = 'jobManagement.jobConfiguration';
+  readonly translationBaseSelector = 'jobManagement';
   public propertyGroup: string;
   public headerName: string;
   public definition: string;

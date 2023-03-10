@@ -5,27 +5,26 @@ using MEP.automation.core.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Helpers.Content
 {
   public class ContentSearchHelper
   {
-    private WebDriverManager _webDriverManager;
-    private WaitHelper _waitHelper;
     private ContentSearchPage _contentSearchPage;
-    private ScenarioContext _scenarioContext;
+
     private Spinners _spinner;
 
-    public ContentSearchHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, ScenarioContext scenarioContext, Spinners spinner)
+    private WaitHelper _waitHelper;
+
+    private WebDriverManager _webDriverManager;
+
+    public ContentSearchHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinner)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = waitHelper;
       _contentSearchPage = new ContentSearchPage(_webDriverManager);
-      _scenarioContext = scenarioContext;
       _spinner = spinner;
     }
-
     public void SearchForContent(string contentSource, string catalogNumber)
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
@@ -34,6 +33,18 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.ClickContentSourcesDropdownArrow();
       _contentSearchPage.SelectContentSource(contentSource);
       _contentSearchPage.EnterDataInContentSourceSearchTextbox(catalogNumber);
+      _contentSearchPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void SearchForAssembly(string contentSource, string searchString)
+    {
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _contentSearchPage.ClickAssembliesLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assemblies");
+      _contentSearchPage.ClickAssemblySourcesDropdownArrow();
+      _contentSearchPage.SelectAssemblySource(contentSource);
+      _contentSearchPage.EnterDataInAssemblySourceSearchTextbox(searchString);
       _contentSearchPage.ClickSearchButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -50,6 +61,7 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.ClickLibraryLink();
       _waitHelper.WaitUntilUrlContains("estimate-takeoff/search");
       _contentSearchPage.ClickContentSourcesDropdownArrow();
+
       switch (scenarioRegionIndustry)
       {
         case "USMech":
@@ -91,12 +103,13 @@ namespace hcui_e2e.Helpers.Content
     {
       CommonStepsForTakeoffContent(quantity, takeoffAssembly);
       _contentSearchPage.ClickCommitButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickColumnPicker();
       _contentSearchPage.ClickColumnPicker();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }   
+    }
 
     public void CancelTakeoffContent(string quantity, bool takeoffAssembly = false)
     {
@@ -114,7 +127,7 @@ namespace hcui_e2e.Helpers.Content
 
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickFirstDataRow();
-      _contentSearchPage.ClickTakeoffButton();      
+      _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
 
       if (takeoffAssembly == false)

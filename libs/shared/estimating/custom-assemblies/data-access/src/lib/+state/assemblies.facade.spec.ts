@@ -27,7 +27,6 @@ describe('AssembliesFacade', () => {
     saveFolderStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
-    isAssemblyMoved: false,
     isCreatorInitialized: false,
     isRootFoldersLoaded: false,
     expandedFoldersKeys: [],
@@ -366,22 +365,6 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  [true, false].forEach((value) => {
-    it(`isAssemblyMovedSuccessfully$ should return isAssemblyMoved=${value}`, () => {
-      const expected = value;
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === assembliesQuery.getIsAssemblyMoved) {
-          return of(expected);
-        }
-      });
-      const subject = TestBed.inject(AssembliesFacade);
-
-      const emits = [];
-      subject.isAssemblyMovedSuccessfully$.subscribe((wasMoved) => emits.push(wasMoved));
-      expect(emits[0]).toEqual(expected);
-    });
-  });
-
   describe('updateAssemblyItems', () => {
     it(`should dispatch an action to update items `, () => {
       const subject = TestBed.inject(AssembliesFacade);
@@ -520,6 +503,15 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expectedFolders);
   });
 
+  it('deleteAssembly should dispatch deleteAssembly action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedId = '123456';
+
+    subject.deleteAssembly(expectedId);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456' }));
+  });
+
   it('setRootFolderId should dispatch setRootFolderId action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -529,5 +521,14 @@ describe('AssembliesFacade', () => {
     subject.setRootFolderId(selectedFolderId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.setRootFolderId({ folderId: selectedFolderId }));
+  });
+
+  it('duplicateAssembly should dispatch duplicateAssembly action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedId = '123456';
+
+    subject.duplicateAssembly(expectedId);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.duplicateAssembly({ assemblyId: '123456' }));
   });
 });

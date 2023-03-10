@@ -98,6 +98,7 @@
             [customUnitEditor]="customUnitEditor"
             [customAutoCompleteEditor]="customAutoCompleteEditor"
             [viewState]="viewState"
+            [moreMenuVisible]="false"
             (gridSelectionChanged)="spreadSheetSelectionChanged()"
             (commandExecuted)="spreadSheetSelectionChanged()"
             [isChoosable]="isChoosable"
@@ -110,6 +111,7 @@
             (clipboardChanged)="gridClipboardChanged()"
             (menuItemSelected)="menuItemClicked($event)"
             (menuDropStateChange)="updateToolbarButtonTooltips($event)"
+            (refreshGrid)="refreshGrid()"
             >
             Loading Spreadsheet...
             </twine-spreadsheet>
@@ -130,39 +132,12 @@
               >
                 <ng-container>
                   <div *ngIf="activeSidePanelIsInfo"> 
-                    <div class="row m-0 p-0 mt-3 d-flex flex-row">
-                      <div class="col m-0 p-0">
-                        <!-- <h1 style="font-size: 20px"> -->
-                          <text-input
-                            [id]="rateTableNameInputId"
-                            #rateTableNameTextInput
-                            [textInput]="rateTableNameLogic"
-                            label="{{ tl('labEqRateTable.rateTableNameLabel') }}"
-                            [includeMagicLabel]="true"
-                            [alwaysShowLabel]="true"                            
-                            [isCssMedium]="true"
-                            [isCssNoBorder]="true"
-                            [isBubbleErrorToolTip]="true"
-                            [maxLength]="maxLengthRateTableName + 1"
-                            placeHolder="{{ tl('labEqRateTable.enterNamePlaceholder') }}"
-                            title="{{ tl('labEqRateTable.rateTableNameLabel') }}"
-                            [escapeKeyReverts]="true"
-                            [restoreFocusOnError]="false"
-                            [simulateNextInputControlOnEnter]="false"
-                            (editingComplete)="changeRateTableName()"
-                            [asterisk]="true"
-                            [disabled]="disabled"
-                          >
-                          </text-input>
-                        <!-- </h1> -->
-                      </div>
-                      <div class="col-xs-6 m-0" id="edit-btn" style="padding-top: 8px; padding-left: 3px">
-                        <i
-                          class="ticons ticons-edit estimate-settings-edit"
-                          tabindex="0" (click)="beginEditRateTableName()" click-on-enter-or-space
-                        ></i>
-                      </div>
-                    </div>                  
+                    <twineworkspace-labeq-rate-table-info
+                      [id]="'rate-table'"
+                      [labEqRateTable]="labEqRateTable"
+                      [allLabEqRateTableData]="allLabEqRateTableDtos"
+                      (updateEmitter)="updateRateTableModel()"
+                    ></twineworkspace-labeq-rate-table-info>              
                   </div>
 
                   <div *ngIf="activeSidePanelIsTradePieceList"> 

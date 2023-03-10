@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.DrawingCompare.Common;
 using MEP.automation.core.Helpers;
@@ -26,25 +27,28 @@ namespace liveCount_e2e.Steps.DrawingCompare
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasDrawingDropdownHelper _canvasDrawingDropdownHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private DrawingCompareHelper _drawingCompareHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
 
     public AutoAlignmentFeatureSteps
-  (
+    (
     CanvasAnnotationHelper canvasAnnotationHelper,
     CanvasDrawingDropdownPage canvasDrawingDropdownPage,
     CanvasDrawingDropdownHelper canvasDrawingDropdownHelper,
     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+    CanvasSetupHelper canvasSetupHelper,
     DrawingCompareHelper drawingCompareHelper,
     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
     WaitHelper waitHelper
-  )
+    )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasDrawingDropdownHelper = canvasDrawingDropdownHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
       _drawingCompareHelper = drawingCompareHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
@@ -53,9 +57,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     [When(@"the estimator performs a drawing compare with auto alignment")]
     public void WhenTheEstimatorPerformsADrawingCompareWithAutoAlignment()
     {
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("autoAlignment");
     }
 

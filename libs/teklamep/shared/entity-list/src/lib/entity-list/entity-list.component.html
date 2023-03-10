@@ -15,7 +15,7 @@
     [className]="propertiesVerticalView ? 'vertical' : 'horizontal'" 
     [dataSource]="isContentAvailable ? customStore : []"
     [showBorders]="false"
-    rowTemplate="rowTemplateName"
+    dataRowTemplate="rowTemplateName"
     [showRowLines]="true"
     [showColumnHeaders]="false"
     [remoteOperations]="true"
@@ -53,7 +53,7 @@
           />
         </td>
       </tr>
-      <ng-container id="container-vertical-view {{i}}" *ngIf="propertiesVerticalView">
+      <ng-container *ngIf="propertiesVerticalView">
         <ng-container *ngFor="let property of properties; let ind = index">
           <tr>
             <td>{{ t(property.labelName) }}</td>
@@ -74,7 +74,7 @@
           </tr>
         </ng-container>
       </ng-container>
-      <ng-container id="container-horizontal-view {{i}}" *ngIf="!propertiesVerticalView">
+      <ng-container *ngIf="!propertiesVerticalView">
         <ng-container *ngFor="let rowProperties of properties">
           <tr class="dx-row">
             <ng-container *ngFor="let property of rowProperties; let ind = index">

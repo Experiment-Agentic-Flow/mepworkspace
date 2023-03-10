@@ -107,7 +107,7 @@ describe('BomComponent', () => {
       initComponent();
 
       const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
-      bomBreadcrumbsService.breadcrumbs$ = of([{ name: 'selected-bom', path: '/bom' }]);
+      bomBreadcrumbsService.breadcrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
       fixture = TestBed.createComponent(BomComponent);
 
       component = fixture.componentInstance;
@@ -125,6 +125,7 @@ describe('BomComponent', () => {
         state: {
           breadCrumbs: [
             {
+              id: 'test-id',
               name: 'selected-bom',
               path: '/bom',
             },

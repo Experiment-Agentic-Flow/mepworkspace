@@ -88,6 +88,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() isChoosable: IsChoosable;
   @Input() customUnitEditor: UnitCustomEditor;
   @Input() customAutoCompleteEditor: AutoCompleteCustomEditor;
+  @Input() moreMenuVisible = true;
 
   // the spreadsaheet should be notifiing its parent, and not handle much on it's own
   @Output() cellClicked = new EventEmitter<{ event: MouseEvent, rowIndex: number, columnIndex: number}>();
@@ -100,6 +101,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   @Output() menuItemSelected = new EventEmitter<Menu>();
   @Output() menuDropStateChange = new EventEmitter<ViewSelection>();
   @Output() actionKeyPressed = new EventEmitter<{ event: KeyboardEvent, rowIndex: number, columnIndex: number}>();
+  @Output() refreshGrid = new EventEmitter();
 
   // TODO: Strange thing is More may not show up after changing view
   hoveringColumnFieldName: string;
@@ -560,6 +562,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
         sender.hide();
       }
     });
+    // MEPTW-4562 - Menu items not needed in RT
+    if (!this.moreMenuVisible) {
+        this.menu.menuItems.clear();
+    }
   }
 
   menuItemClicked(sender: Menu) {
@@ -670,6 +676,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     this.viewState.initialize(this.gridWrapper);
     this.menu.setupGrid(this.gridWrapper);
     window.addEventListener('resize', () => this.gridWrapper.resetNumberOfPaddingRows());
+    this.refreshGrid.emit();
 
     //fix for autoSizeRows event not working while refreshing the page.
     //if we get a better solution we can change this.
