@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
+import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { environment as prodEnvironment } from './environment.prod';
@@ -38,10 +38,6 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-PM-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
-  trialproductSKUs: [
-    <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] },
-  ],
   trimbleConnectEnvironment: 'prod',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
@@ -54,7 +50,6 @@ export const environment: IEnvironment = {
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
     drawingLegend: false,
-    polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
     manualCountTool: false,
@@ -129,6 +124,7 @@ export const environment: IEnvironment = {
   luckinsURIv2: 'https://services.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://services.trimbleplatform.com/mcaaweblems',
   measurementReportURI: 'https://services.trimbleplatform.com/measurementreports',
+  myTrimbleURI: 'https://my.trimble.com',
   nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   picklistURI: 'https://services.trimbleplatform.com/estimates/picklist',

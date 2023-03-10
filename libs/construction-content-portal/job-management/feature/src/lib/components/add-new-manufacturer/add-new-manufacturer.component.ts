@@ -1,6 +1,6 @@
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Component, OnInit } from '@angular/core';
-import { CountryModel, ManufacturerModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { CountryModel, ManufacturerModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import manufacturersList from './../../assets/json/manufacturersList.json';
 import countriesList from './../../assets/json/countriesList.json';
@@ -14,7 +14,7 @@ export class AddNewManufacturerComponent implements OnInit {
   public addNewMfrForm: FormGroup;
   public manufacturersList: ManufacturerModel[];
   public countries: CountryModel[];
-  readonly translationBaseSelector = 'jobManagement.addNewManufacturer';
+  readonly translationBaseSelector = 'jobManagement';
 
   constructor(private fb: FormBuilder, private jobManagamentFacade: JobManagementFacade) { }
 
@@ -39,7 +39,11 @@ export class AddNewManufacturerComponent implements OnInit {
   }
 
   public onAddNewMfrDialogClose(){
-    this.jobManagamentFacade.handleAddNewMfrDialog(false);
+    let confirmDialogObj = {
+      flag: true,
+      parentName: DialogNameEnum.AddNewMfr
+    }
+    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
 
 }

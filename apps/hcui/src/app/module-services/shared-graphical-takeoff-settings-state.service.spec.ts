@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { defaultData, KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
@@ -13,7 +13,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
     isEUContent$: of(),
-    defaultMeasurementUnits$: of(),
   };
 
   const symbolpointsFacadeStub = {
@@ -26,7 +25,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
   const applicationSettingsFacadeStub = {
     applicationSettings$: of(),
-    setDefaultMeasurementUnits() {},
   };
 
   const sharedUserSettingsDataAccessStateServiceStub = {
@@ -129,17 +127,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     );
   });
 
-  describe('enablePolarModeSettingsfeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_PolarMode: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enablePolarModeSettingsfeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableSymbolPointsFeature$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -160,17 +147,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         expect(subject.enablePerformanceFeature$).toBeObservable(hot('a', { a: value }));
       })
     );
-  });
-
-  it('should call setDefaultMeasurementUnits', () => {
-    const applicationSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
-    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
-      SharedGraphicalTakeoffSettingsStateService
-    );
-    spyOn(applicationSettingsFacadeStub, 'setDefaultMeasurementUnits').and.callThrough();
-    service.setDefaultMeasurementUnits('UsScale');
-
-    expect(applicationSettingsFacadeStub.setDefaultMeasurementUnits).toHaveBeenCalled();
   });
 
   describe('enableKeyboardShortcutsFeature$', () => {

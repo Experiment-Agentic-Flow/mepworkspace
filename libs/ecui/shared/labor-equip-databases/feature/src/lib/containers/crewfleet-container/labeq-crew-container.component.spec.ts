@@ -5,7 +5,7 @@ import { HttpClientModule } from "@angular/common/http";
 import { StoreModule } from "@ngrx/store";
 import { Store } from "@ngrx/store";
 import { of } from "rxjs";
-import { LabEqTradeDto, LabEqCrewDto, LabEqDbsFacade, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqTradeDto, LabEqCrewDto, LabEqDbsFacade, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -46,6 +46,7 @@ describe(LabEqCrewContainerComponent.name, () => {
             return of([]);
         },
         updateCrew: () => { },
+        loadAllRateTableMembers: () => { }
     };
 
     const snackBarServiceStub = <any>{
@@ -146,21 +147,24 @@ describe(LabEqCrewContainerComponent.name, () => {
     it("should crewsLoaded", () => {
       component.crew = undefined;
 
+      let rateTableMember = new LabEqRateTableMemberDto();
+      rateTableMember.id = '1';
+      rateTableMember.rateTableId = 'rateTable_1';
+      rateTableMember.tradeId = 'trade_1';
+
+      let rateTableMember_1 = new LabEqRateTableMemberDto();
+      rateTableMember_1.id = '1';
+      rateTableMember_1.rateTableId = 'rateTable_1';
+      rateTableMember_1.tradeId = 'trade_2';
+      let rateTablesMembers = [rateTableMember, rateTableMember_1];
+
       component.crewsLoaded("123", []);
       expect(component.crew).toBeUndefined();
 
-      component.crew = new LabEqCrewDto();
-      component.crew.id = "123";
-      component.crew.name = "test";
-      component.crewsLoaded("123", []);
-      expect(component.crew).toBeFalsy();
-
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const spy = spyOnProperty(labEqDbsFacade, 'allRateTableMembers$').and.returnValue(of(rateTablesMembers));
       component.ngOnInit();
       component.ngOnDestroy();
-
-      component.initData("");
-      component.initData("123");
-
 
       let crew = new LabEqCrewDto();
       crew.id = "123";
@@ -172,8 +176,9 @@ describe(LabEqCrewContainerComponent.name, () => {
       component.allRateTable = [rateTable];
       component.crewsLoaded("123", [crew]);
       expect(component.crew).toBe(crew);
-      expect(component.rateTables).toEqual([rateTable]);
-
+      expect(component.rateTables).toEqual([rateTable]);         
+      expect(spy).toHaveBeenCalled();
+      expect(component.selectedRateTableMembers.length).toBe(2);      
     });
 
     it('should load breadcrumb', () => {
@@ -220,6 +225,13 @@ describe(LabEqCrewContainerComponent.name, () => {
         component.crew = item;
         component.onUpdateCrewName('test');
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
+        expect(spy).toHaveBeenCalled();
+    });
+
+    it('on chosen the rate table', () => {
+        const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+        const spy = spyOn(labEqDbsFacade, 'loadAllRateTableMembers');
+        component.rateTableSelected('rateTable_1');
         expect(spy).toHaveBeenCalled();
     });
 });

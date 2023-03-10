@@ -2,7 +2,7 @@
   {
     // Scenario : Split Linked 3 segment length annotation on interior point - Resulting Unlinked Length
     "totalCount": "3 of 3",
-    "totalLength": "7.58 ft",
+    "totalLength": "7.67 ft",
     "totalSegments": "2 of 2"
   },
   {
@@ -14,7 +14,7 @@
   {
     // Scenario : Split Linked 3 segment length annotation on segment - Resulting Unlinked Length
     "totalCount": "3 of 3",
-    "totalLength": "3.42 ft",
+    "totalLength": "3.50 ft",
     "totalSegments": "2 of 2"
   },
   // Scenario : Split Linked 3 segment length annotation on segment - Resulting Linked Length

@@ -6,6 +6,7 @@ import {
   OrderSummary,
   OrderViewModel,
   Paginated,
+  ProjectInfo,
   ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import * as OrdersActions from './orders.actions';
@@ -85,6 +86,11 @@ describe('Orders Reducer', () => {
       uom: 1,
     },
   ] as OrderLineViewModel[];
+
+  const mockProjectInfo = {
+    id: 'test-id',
+    name: 'test-name'
+  } as ProjectInfo;
 
   describe('Create Orders', () => {
     it('should clear order id(s) when creating orders', () => {
@@ -607,6 +613,15 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.order).toEqual(mockOrder2);
+    });
+  });
+
+  describe('Load Project Info', () => {
+    it('should assign projectInfo when load projectInfo got succss', () => {
+      const action = OrdersActions.loadProjectInfo(mockProjectInfo);
+      const result = reducer(initialState, action);
+
+      expect(result.projectInfo).toEqual(mockProjectInfo);
     });
   });
 });

@@ -1,27 +1,23 @@
 using hcui_e2e.Pages.ItemLibrary;
-using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
+using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
-using System.Threading;
-using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Helpers.ItemLibrary
 {
-  [Binding]
   public class ItemLibraryHelper
   {
     private ItemLibraryPage _itemLibraryPage;
-    private ProjectsPage _projectsPage;
+    private ProjectsPage _projectsPage;    
+    private Spinners _spinner;
     private WaitHelper _waitHelper;
-    private WebDriverManager _webDriverManager;
 
-    public ItemLibraryHelper(WebDriverManager webDriverManager, ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage)
+    public ItemLibraryHelper(ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
     {
       _itemLibraryPage = itemLibraryPage;
-      _projectsPage = projectsPage;
-      _webDriverManager = webDriverManager;
-      _waitHelper = new WaitHelper(_webDriverManager);
+      _projectsPage = projectsPage;      
+      _spinner = spinner;
+      _waitHelper = waitHelper;
     }
 
     public void CreateFolder(string folderName)
@@ -66,6 +62,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _waitHelper.WaitUntilUrlContains("mycontent");
       WaitForAllThreeSpinnersToBeInvisible();
       var count = _itemLibraryPage.CountOfAllFoldersDisplayed();
+
       for (int i = 0; i < count; i++)
       {
         _itemLibraryPage.ClickFirstFolderName();
@@ -86,6 +83,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _waitHelper.WaitUntilUrlContains("mycontent");
       WaitForAllThreeSpinnersToBeInvisible();
       var count = _itemLibraryPage.CountOfAllItemListsDisplayed();
+
       for (int i = 0; i < count; i++)
       {
         _itemLibraryPage.ClickFirstItemListName();
@@ -94,7 +92,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
         _itemLibraryPage.ClickYesDeleteButton();
         _itemLibraryPage.WaitForYesDeleteButtonToBeInvisible();
       }
-
     }
 
     public void EditFolder(string folderName)
@@ -110,6 +107,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickEditNameButton();
       _itemLibraryPage.EnterUpdatedFolderName(folderName);
       _itemLibraryPage.ClickAddFolderButton();
+      _itemLibraryPage.WaitForAddFolderButtonToBeInvisible();
     }
 
     public void EditItemList(string itemListName)
@@ -127,12 +125,12 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddItemListButton();
     }
 
-      public void WaitForAllThreeSpinnersToBeInvisible()
-      {
-        _itemLibraryPage.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
-        _itemLibraryPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
-        _itemLibraryPage.WaitForTinyBlueSpinnerToBeInvisible();
-      }
+    public void WaitForAllThreeSpinnersToBeInvisible()
+    {
+      _spinner.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
   }
+}
 

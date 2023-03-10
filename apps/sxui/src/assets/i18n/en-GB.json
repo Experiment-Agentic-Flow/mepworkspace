@@ -1,5 +1,6 @@
 {
   "welcome": "Welcome to",
+  "dateTimeFormat": "dd/MM/yyyy",
   "customer": {
     "customerSelected": "Customer Selected",
     "changeSelectedCustomer": "Change Selected Customer",

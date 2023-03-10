@@ -191,4 +191,21 @@ describe('EstimateTakeoff Actions', () => {
       '[EstimateTakeoff] Retry State For Saga Takeoff'
     );
   });
+
+  it('should return replaceEstimateLineItem action', () => {
+    expect(
+      EstimateTakeoffActions.replaceEstimateLineItem({
+        estimateId: 'estimateId',
+        itemToReplace: <EstimateLineItem>{},
+        selectedLineItem: <EstimateLineItem>{},
+        isReplaceAllEnabled: true,
+      }).type
+    ).toBe('[EstimateTakeoff] Replace Estimate Line Item');
+  });
+
+  it('should return replaceEstimateLineItemSuccess action', () => {
+    expect(EstimateTakeoffActions.replaceEstimateLineItemSuccess().type).toBe(
+      '[EstimateTakeoff] Replace Estimate Line Item Success'
+    );
+  });
 });

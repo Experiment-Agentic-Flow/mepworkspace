@@ -1,14 +1,26 @@
 <div class="job-management-grid" *transloco="let t; read: translationBaseSelector">
   <div class="job-management-header row">
-    <div class="col-xl-3 job-management-header-name">{{ t('title') }}</div>
-    <div class="col-xl-3 job-management-header-search-filter">
-      <div class="form-group">
-        <input class="form-control" placeholder="Search..." />
-      </div>
-    </div>
+    <div class="col-xl-6 job-management-header-name">{{ t('title') }}</div>
     <div class="col-xl-6 job-management-header-btns">
-      <button type="submit" (click)="onJobImportDialogOpen()" class="btn btn-primary">{{ t('createJob') }}</button>
-      <button type="button" class="btn btn-primary">{{ t('save') }}</button>
+      <div>
+        <dx-button
+          class="save-btn"
+          stylingMode="contained"
+          type="default"
+          text="{{t('save')}}"
+        >
+        </dx-button>
+      </div>
+      <div>
+        <dx-button
+          class="create-btn"
+          stylingMode="contained"
+          type="default"
+          text="{{t('createJob')}}"
+          (click)="onJobImportDialogOpen()"
+        >
+        </dx-button>
+      </div>
     </div>
   </div>
 
@@ -17,31 +29,30 @@
     cssClass="jobs"
     [dataSource]="jobs"
     [rootValue]="-1"
-    keyExpr="ID"
+    keyExpr="id"
     parentIdExpr="Head_ID"
     [autoExpandAll]="false"
     [showRowLines]="true"
     [showBorders]="true"
     [hoverStateEnabled]="true"
-    [columnHidingEnabled]="true"
+    [wordWrapEnabled]="true"
   >
-    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
-    <dxo-scrolling mode="standard"></dxo-scrolling>
-    <dxo-paging [enabled]="true" [pageSize]="10"> </dxo-paging>
-    <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]" [showInfo]="true"> </dxo-pager>
+    <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
+    <dxo-scrolling mode="infinite"></dxo-scrolling>
+    <dxo-search-panel [visible]="true" [width]="200"></dxo-search-panel>
 
-    <dxi-column dataField="parentName" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate"></dxi-column>
+    <dxi-column dataField="name" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate" [minWidth]="220"></dxi-column>
+    <dxi-column dataField="priceEffectiveDate" dataType="date" [width]="200" [allowSorting]="false"></dxi-column>
     <dxi-column dataField="mfrName" caption="{{t('mfrName')}}"></dxi-column>
     <dxi-column dataField="status" caption="{{t('status')}}"></dxi-column>
-    <dxi-column dataField="priority" caption="{{t('priority')}}" cellTemplate="priorityCellTemplate"></dxi-column>
+    <dxi-column dataField="priority" caption="{{t('priority')}}" cellTemplate="priorityCellTemplate" [width]="150"></dxi-column>
     <dxi-column dataField="assignee" caption="{{t('assignee')}}" cellTemplate="assigneeCellTemplate"></dxi-column>
-    <dxi-column dataField="lastUpdated" caption="{{t('uploadedDate')}}" dataType="date"></dxi-column>
+    <dxi-column dataField="lastUpdated" caption="{{t('uploadedDate')}}" dataType="date" [width]="180"></dxi-column>
 
     <div *dxTemplate="let cell of 'jobNameCellTemplate'">
-      <div *ngIf="cell.data.status !== 'Header mapping'">{{cell.data.name}}</div>
-      <div *ngIf="cell.data.status === 'Header mapping'">
-        <a *ngIf="cell.data.Head_ID < 0" (click)="onJobConfigDialogOpen(cell.data.name)">{{cell.data.name}}</a>
-        <div *ngIf="cell.data.Head_ID > 0">{{cell.data.name}}</div>
+      <div
+        [ngClass]="statusCheck(cell.data.status) ? 'header-name-click' : 'header-name-default'"
+        (click)="onDialogOpen(cell.data)">{{cell.data.name}}
       </div>
     </div>
 
@@ -50,6 +61,7 @@
         id="assignee"
         [appendTo]="'body'"
         bindLabel="name"
+        bindValue="name"
         [items]="assigneeList"
         [(ngModel)]="cell.data.assignee"
         [multiple]="false"
@@ -75,6 +87,7 @@
     </div>
   </dx-tree-list>
 
+  <!-- Job Import Dialog -->
   <dx-popup
     [position]="'top'"
     [width]="660"
@@ -84,13 +97,14 @@
     [showTitle]="true"
     [title]="t('createJob')"
     [visible]="isJobImportDialogVisible$ | async"
-    (onHiding)="onJobImportDialogClose()"
+    [showCloseButton]="false"
   >
-  <dx-scroll-view width="100%" height="100%">
+  <dx-scroll-view class="scroll-view">
     <mep-job-import *ngIf="isJobImportDialogVisible$ | async"></mep-job-import>
   </dx-scroll-view>
   </dx-popup>
 
+  <!-- Add New Manufacturer Dailog -->
   <dx-popup
     [position]="'top'"
     [width]="450"
@@ -99,13 +113,14 @@
     [showTitle]="true"
     [title]="t('createMfr')"
     [visible]="isAddNewMfrDialogVisible$ | async"
-    (onHiding)="onAddNewMfrDialogClose()"
+    [showCloseButton]="false"
     >
-    <dx-scroll-view width="100%" height="100%">
+    <dx-scroll-view class="scroll-view">
       <mep-add-new-manufacturer *ngIf="isAddNewMfrDialogVisible$ | async"></mep-add-new-manufacturer>
     </dx-scroll-view>
   </dx-popup>
 
+  <!-- Job Configuration Dialog -->
   <dx-popup *ngIf="isJobConfigDialogVisible$ | async as jobConfig"
     [position]="'top'"
     [fullScreen]="true"
@@ -114,12 +129,108 @@
     [showTitle]="true"
     [title]="jobConfig.name + ': ' + t('jobConfiguration') "
     [visible]="jobConfig.flag"
-    (onHiding)="onJobConfigDialogClose()"
+    [showCloseButton]="false"
     [wrapperAttr]="{ class: 'job-management-grid' }"
   >
-  <dx-scroll-view width="100%" height="100%">
+  <dx-scroll-view class="scroll-view">
     <mep-job-configuration *ngIf="jobConfig.flag"></mep-job-configuration>
   </dx-scroll-view>
   </dx-popup>
 
+  <!-- Job Transformation Dialog -->
+  <dx-popup *ngIf="isJobTransformDialogVisible$ | async as jobTransform"
+    [position]="'top'"
+    [fullScreen]="true"
+    [dragEnabled]="false"
+    [height]="'auto'"
+    [showTitle]="true"
+    [title]="jobTransform.name + ': ' + t('jobTransformation') "
+    [visible]="jobTransform.flag"
+    (onHiding)="onJobTransformDialogClose()"
+    [wrapperAttr]="{ class: 'job-management-grid' }"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-job-transformation *ngIf="jobTransform.flag"></mep-job-transformation>
+  </dx-scroll-view>
+  </dx-popup>
+
+  <!-- Add New Header Dialog -->
+  <dx-popup *ngIf="isAddNewHeaderDialogVisible$ | async as newHeader"
+    [position]="'top'"
+    [width]="360"
+    [height]="'auto'"
+    [maxHeight]="600"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('addNewHeader')"
+    [visible]="newHeader.flag"
+    (onHiding)="onAddNewHeaderDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-add-new-header *ngIf="newHeader.flag"></mep-add-new-header>
+  </dx-scroll-view>
+  </dx-popup>
+
+  <!-- Add New Property Dialog -->
+  <dx-popup *ngIf="isAddNewPropertyDialogVisible$ | async as newProperty"
+    [position]="'top'"
+    [width]="360"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('addNewHeaderMap')"
+    [visible]="newProperty.flag"
+    (onHiding)="onAddNewPropertyDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-add-new-property-map (isToastVisible)="isToastVisible($event)" *ngIf="newProperty.flag"></mep-add-new-property-map>
+  </dx-scroll-view>
+  </dx-popup>
+
+  <!-- Configuration exists confirmation Dialog -->
+  <dx-popup
+    [width]="360"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('configExists')"
+    [visible]="isConfigExistsFlag"
+    (onHiding)="onConfigExistsDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <div class="config-exist-dialog">
+      <div>{{t('configExistsText')}}</div>
+      <div class="config-exist-dialog-footer">
+          <dx-button (click)="onConfigExistsDialogClose()" class="no-btn" stylingMode="outlined" type="default" text="{{t('no')}}"></dx-button>
+          <dx-button (click)="onConfigExistsDialogOpen()" class="yes-btn" stylingMode="contained" type="default" text="{{t('yes')}}"></dx-button>
+      </div>
+    </div>
+  </dx-scroll-view>
+  </dx-popup>
+
+  <!-- Common Cancel Dialog -->
+  <dx-popup *ngIf="isConfirmationDialogVisible$ | async as confirmDialog"
+    [width]="360"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('confirmation')"
+    [visible]="confirmDialog.flag"
+    [showCloseButton]="false"
+  >
+  <dx-scroll-view class="scroll-view">
+    <div *ngIf="confirmDialog.flag" class="config-exist-dialog">
+      <div>{{t('confirmDialogMessage')}}</div>
+      <div class="config-exist-dialog-footer">
+          <dx-button (click)="onConfirmDialogNo()" class="no-btn" stylingMode="outlined" type="default" text="{{t('no')}}"></dx-button>
+          <dx-button (click)="onConfirmDialogYes()" class="yes-btn" stylingMode="contained" type="default" text="{{t('yes')}}"></dx-button>
+      </div>
+    </div>
+  </dx-scroll-view>
+  </dx-popup>
+
 </div>
+
+<!-- Using static toaster until API's are ready -->
+<dx-toast [(visible)]="isToastVisibleFlag" [type]="'success'" [message]="'Request Submitted'">
+</dx-toast>

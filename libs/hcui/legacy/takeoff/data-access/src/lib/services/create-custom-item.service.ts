@@ -1,21 +1,32 @@
-import { map, filter } from 'rxjs/operators';
-import { LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { map, filter, take } from 'rxjs/operators';
+import { LuckinsSearchService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { Injectable } from '@angular/core';
 import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { TopazSearchService } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-provider/item-library/data-access';
+import { TopazSearchService } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../application-services/state.service';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CreateCustomItemService {
+
+  contentViewType: ContentViewType;
+  region: Region;
+
   constructor(
     public picklistFacade: PicklistsFacade,
     private luckinsSearchService: LuckinsSearchService,
     private topazSearchService: TopazSearchService,
-    private itemLibrarySearchService: ItemLibrarySearchService
-  ) {}
+    private itemLibrarySearchService: ItemLibrarySearchService,
+    private stateService: StateService
+  ) {
+    stateService.contentViewType$.pipe(take(1)).subscribe(res => this.contentViewType = res);
+    stateService.region$.pipe(take(1)).subscribe(res => this.region = res);
+  }
 
   createNewCustomItem(item: CreateJobItemModel) {
     item.pricePerUnit = item.pricePerUnit || '1';
@@ -23,6 +34,29 @@ export class CreateCustomItemService {
   }
 
   createCustomItemFromCatalog(itemId: string, catalogKey: string) {
+
+    if(catalogKey !== 'item-library') {
+      if(this.contentViewType === ContentViewType.UK && this.region === 'UK') {
+        catalogKey = 'luckins-uk';
+      }
+  
+      if(this.contentViewType === ContentViewType.Swiss && this.region === 'CH') {
+        catalogKey = 'luckins-igh';
+      }
+  
+      if(this.contentViewType === ContentViewType.NAElectrical && this. region === 'US') {
+        catalogKey = 'topaz-electrical-us';
+      }
+
+      if(this.contentViewType === ContentViewType.NAElectrical && this. region === 'CA') {
+        catalogKey = 'topaz-electrical-ca';
+      }
+
+      if(this.contentViewType === ContentViewType.NAMechanical && (this.region === 'US' || this.region === 'CA')) {
+        catalogKey = 'building-data';
+      }
+    }
+
     switch (catalogKey) {
       case 'building-data':
         this.createBuildingDataItem(itemId);

@@ -171,7 +171,7 @@
     "noSavedOverlays": "Keine gespeicherten Überlagerungen",
     "noSavedOverlaysPrompt": "Starten Sie den Zeichnungsvergleichsprozess, um eine neue Überlagerung zu speichern",
     "compareDrawings": "Zeichnungen vergleichen",
-    "useAsBackground": "Als Hintergrund verwenden",
+    "view": "Ansicht",
     "exportOverlay": "Überlagerung exportieren",
     "selectOverlayToDelete": "Die zu löschende Überlagerung auswählen"
   },
@@ -205,6 +205,7 @@
     "scale": "Massstab",
     "status": "Status",
     "noScale": "Kein Masstab",
+    "drawingHasAnnotations": "Diese Zeichnung enthält Stücklisten-Anmerkungen",
     "detachedWindowTooltip": "In neuem Tab öffnen"
   }
 }

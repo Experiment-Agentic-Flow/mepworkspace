@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -15,7 +13,6 @@ import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-a
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -46,13 +43,10 @@ export class SharedAnnotationStateService extends StateService {
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
-  selectedOrDefaultStyle$: Observable<CanvasStyle>;
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   isDrawingsLoaded$: Observable<boolean>;
-  selectedSubJob$: Observable<SubJob>;
-  enableDetachedWindows$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
   selectedSearchId$: Observable<string>;
   activeDrawingSearches$: Observable<SearchResult[]>;
@@ -80,20 +74,18 @@ export class SharedAnnotationStateService extends StateService {
   }
 
   constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private autocountFacade: AutocountFacade,
+    private drawingService: DrawingsService,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
-    private mepAuthenticationFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade,
-    private scalesFacade: ScalesFacade,
-    private stylesFacade: StylesFacade,
-
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
     private layersFacade: LayersFacade,
-    private autocountFacade: AutocountFacade,
-    private viewsFacade: ViewsFacade,
-    private drawingService: DrawingsService,
-    private canvasStyleMapper: CanvasStyleMapper,
-    private annotationsFacade: AnnotationsFacade
+    private licenseFacade: LicenseFacade,
+    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private scalesFacade: ScalesFacade,
+    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
+    private stylesFacade: StylesFacade,
+    private viewsFacade: ViewsFacade
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -143,18 +135,6 @@ export class SharedAnnotationStateService extends StateService {
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
-    this.selectedOrDefaultStyle$ = combineLatest([
-      this.stylesFacade.activeStyle$,
-      this.layersFacade.activeLayerId$,
-    ]).pipe(
-      map(([style, layerId]) => {
-        const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
-        return {
-          ...canvasStyle,
-          layerId,
-        };
-      })
-    );
     this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
     this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
     this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
@@ -164,9 +144,7 @@ export class SharedAnnotationStateService extends StateService {
       map((scale) => scale?.scaleType === ScaleType.NoScale)
     );
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
-    this.selectedSubJob$ = of(<any>{});
 
-    this.enableDetachedWindows$ = of(false);
     //end of constructor
   }
 
@@ -215,8 +193,8 @@ export class SharedAnnotationStateService extends StateService {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
   }
 
-  saveDrawingOverlay(overlay: DrawingOverlay) {
-    this.drawingsFacade.saveDrawingOverlay(overlay);
+  saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
+    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
   }
 
   getDrawingOverlays(estimateId: string) {

@@ -20,8 +20,7 @@ namespace ctui_e2e.Pages.Assemblies
     private By _byCreateFolderButton = By.Id("btnCreateFolder");
     private By _byCancelNewFolderButton = By.Id("btnCancelNewFolder");
     private By _byInputField = By.Id("folderName");
-    private By _byFolderName = By.ClassName("dx-treelist-text-content");
-    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
+    private By _byFolderName = By.CssSelector("[data-test-field=\"folderName\"]");
     private By _byCreateFolderDialog = By.CssSelector(".dx-popup-flex-height");
     private By _byClearButton = By.Id("folderNameClearBtn");
     private By _byNoAssemblyCard = By.Id("noAssembliesCard");
@@ -37,9 +36,8 @@ namespace ctui_e2e.Pages.Assemblies
     public void WaitUntilAddFolderButtonExists() => WaitHelper.WaitUntilElementExists(_byCreateButton);
     public void WaitUntilNoSelectedFolderCardIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoSelectedFolderCard);
     public void WaitUntilNoAssemblyCardIsVisible()  => WaitHelper.WaitUntilElementIsVisible(_byNoAssemblyCard); 
-    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
     public void WaitForCreateFolderDialogToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byCreateFolderDialog);
-    public void WaitUntilNoDataMessageIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byNoDataMessage);
+    public void WaitUntilNoDataMessageIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoDataMessage);
     public void ClickAddButton() => ActionsHelper.Click(_byCreateButton);
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);

@@ -5,7 +5,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -28,12 +28,10 @@ export class ToolsService implements OnDestroy {
   private enableAutoCountTool = false;
   private enableAreaTool = false;
   private enableLegend = false;
-  private enablePolarMode = false;
   private enableDebugTool = false;
   private enableLinkedViewTool = false;
   private enableAddersAndElevations = false;
   private isMeasurementSummary = false;
-  private enableRenderPDFOnCanvas = false;
   alive = true;
 
   constructor(
@@ -59,9 +57,6 @@ export class ToolsService implements OnDestroy {
     stateService.enableLegend$.pipe(takeWhile(() => this.alive)).subscribe((enableLegend) => {
       this.enableLegend = enableLegend;
     });
-    stateService.enablePolarModeTool$.pipe(takeWhile(() => this.alive)).subscribe((enablePolarMode) => {
-      this.enablePolarMode = enablePolarMode;
-    });
     stateService.enableDrawingCompare$.pipe(takeWhile(() => this.alive)).subscribe((enableDrawingCompare) => {
       this.enableDrawingCompare = enableDrawingCompare;
     });
@@ -86,9 +81,6 @@ export class ToolsService implements OnDestroy {
     });
     stateService.featureMeasurementSummary$.pipe(takeWhile(() => this.alive)).subscribe((featureMeasurementSummary) => {
       this.isMeasurementSummary = featureMeasurementSummary;
-    });
-    stateService.enableRenderPDFOnCanvas$.pipe(takeWhile(() => this.alive)).subscribe((enableRenderPDFOnCanvas) => {
-      this.enableRenderPDFOnCanvas = enableRenderPDFOnCanvas;
     });
   }
 
@@ -533,18 +525,6 @@ export class ToolsService implements OnDestroy {
     if (tool) {
       tool.tool.isAddition = true;
       tool.tool.groupId = obj.groupId;
-      tool.tool.style = {
-        baseFill: obj.baseFill,
-        baseStroke: obj.baseStroke,
-        strokeWidth: obj.strokeWidth,
-        linePattern: obj.linePattern,
-        circleStyle: obj.circleStyle,
-        radius: obj.radius,
-        pointText: obj.pointText,
-        layerId: obj.layerId,
-        styleId: obj.styleId,
-        opacity: obj.opacity,
-      };
     }
 
     return tool;
@@ -562,9 +542,7 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.toggleAnnotations);
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
-    if (this.enablePolarMode) {
-      tools.push(this.toolsProvider.polar);
-    }
+    tools.push(this.toolsProvider.polar);
 
     return tools;
   }
@@ -582,10 +560,8 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.disconnect);
     tools.push(this.toolsProvider.uncount);
     tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
-    if (this.enablePolarMode) {
-      tools.push(this.toolsProvider.togglePolarOverride);
-      tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
-    }
+    tools.push(this.toolsProvider.togglePolarOverride);
+    tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
     !detached && tools.push(this.toolsProvider.autoCountSearchTool);
     tools.push(this.toolsProvider.addToRun);
     !detached && tools.push(this.toolsProvider.nextDrawing);
@@ -621,9 +597,6 @@ export class ToolsService implements OnDestroy {
 
     if (this.enableDebugTool) {
       tools.push(this.toolsProvider.debugTool);
-    }
-    if (this.enableRenderPDFOnCanvas) {
-      tools.push(this.toolsProvider.renderPDFOnCanvas);
     }
 
     return tools;

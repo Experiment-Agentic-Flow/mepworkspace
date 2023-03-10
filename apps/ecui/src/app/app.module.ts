@@ -45,8 +45,6 @@ import { projectConfig } from './module-configs/project.config';
 import { unitConfig } from './module-configs/unit.config';
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 //import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.config';
-import { SharedFormulaEngineDataAccessModule } from '@hcworkspace/ecui/shared/formula-engine/data-access';
-import { SharedFormulaEngineFeatureModule } from '@hcworkspace/ecui/shared/formula-engine/feature';
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   SharedCostLibraryFeatureModule,
@@ -59,6 +57,8 @@ import {
   SharedEstimatesFeatureModule,
   StateService as EcuiSharedEstimatesStateServiceInterface,
 } from '@hcworkspace/ecui/shared/estimates/feature';
+import { SharedFormulaEngineDataAccessModule } from '@hcworkspace/ecui/shared/formula-engine/data-access';
+import { SharedFormulaEngineFeatureModule } from '@hcworkspace/ecui/shared/formula-engine/feature';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
@@ -167,6 +167,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { StateService as SharedStylesStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -207,6 +208,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './module-services/sh
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { SharedStylesStateService } from './module-services/shared-styles-state.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -267,6 +269,7 @@ const env = browserWindow['__environment'] || {};
       provide: ViewsDataAccessStateServiceInterface,
       useExisting: ViewsDataAccessStateService,
     },
+    { provide: SharedStylesStateServiceInterface, useExisting: SharedStylesStateService },
     {
       provide: EstimatesConfig,
       useValue: estimatesConfig,

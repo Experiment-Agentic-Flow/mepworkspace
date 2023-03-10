@@ -1,9 +1,9 @@
 @import '../../../../../shared/styles/colors.scss';
 
-.label_spacing {
+#label-navigation-spacing {
   padding-left: 20px;
 }
-::ng-deep.navigate_button {
+::ng-deep#navigate_button {
   height: 24px;
   width: 102px;
   background-color: #d0d0d7;
