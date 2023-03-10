@@ -557,94 +557,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     if (wbsTypeNotifier) {
       this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe((data) => {
-/*
-        this.views.forEach((viewInfo) => {
-        //  if (viewInfo.id === data.wbsTypeId) {
-            let chipSortInfos: ViewSortInfo[] = [];
-
-            if (viewInfo.id !== this.selectedEstimateViewId) {
-
-              // Filter current wbs view chip sort infos only which is not in sync
-              this.chipHelper.allViewSortInfo.forEach((chipSortInfo) => {
-                let parts = EstimateItem.getAndSplitWbsItemFieldName(chipSortInfo.fieldName);
-                if (parts) {
-                    let wbsTypeCode = parts[1];
-                    let wbsTypeCodePart = wbsTypeCode.split('#')[0];
-                    if (wbsTypeCodePart === viewInfo.id)
-                      chipSortInfos.push(chipSortInfo);
-                }
-              });
-            } else {
-              chipSortInfos = this.chipHelper.allViewSortInfo;
-            }
-
-            let notInSyncChipSortInfos = chipSortInfos.filter(
-              (chipSortInfo) =>
-                !viewInfo.sorts.find((viewSortInfo) => viewSortInfo.fieldName === chipSortInfo.fieldName)
-            );
-
-            if (notInSyncChipSortInfos.length > 0) {
-              // Sync chip sort info with updated wbs hierarchies and wbs type
-              this.estimate.wbsHierarchies.forEach((wbsHierarchy) => {
-                if (wbsHierarchy.code === data.wbsTypeId) {
-                  wbsHierarchy.wbsTypes.forEach((wbsType) => {
-                    notInSyncChipSortInfos.forEach((chipSortInfo) => {
-                      let parts = EstimateItem.getAndSplitWbsItemFieldName(chipSortInfo.fieldName);
-                      if (parts) {
-                        let wbsTypeCode = parts[1];
-                        if (wbsTypeCode === wbsType.code) {
-                          let missedViewSortInfo = this.transition.defaultTwineViews.syncFieldInfo(
-                            chipSortInfo.fieldName,
-                            wbsType
-                          );
-
-                          // To avoid duplicate
-                          if (viewInfo.sorts.indexOf(missedViewSortInfo) === -1) {
-                            viewInfo.sorts.push(missedViewSortInfo);
-                          }
-                        }
-                      }
-                    });
-                  });
-                }
-              });
-            }
-
-            // Update chip sort info and chip items as per viewInfo sorts
-            this.chipHelper.allViewSortInfo.forEach((chipSortInfo) => {
-              viewInfo.sorts.forEach((viewSortInfo) => {
-                if (chipSortInfo.fieldName === viewSortInfo.fieldName) {
-                  chipSortInfo.fieldDisplayName = viewSortInfo.fieldDisplayName;
-
-                  this.chipHelper.chipItems.forEach((chipItem) => {
-                    if (chipItem.viewSortInfo.fieldName === viewSortInfo.fieldName) {
-                      chipItem.viewSortInfo.fieldDisplayName = viewSortInfo.fieldDisplayName;
-                      chipItem.name = viewSortInfo.fieldDisplayName;
-                    }
-                  });
-                }
-              });
-            });
-
-            this.viewState.sorts = viewInfo.sorts;
-
-          this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
-
-          this.setEstimateItemFieldInfoDisplayCategories();
-
-            if (viewInfo.id === this.selectedEstimateViewId) {
-              this.viewState.setViewInfo(viewInfo);
-            }
-         // }
-        });
-      */
-
-        if (data.changeType == ChangeType.Update && data.fieldName == WbsType.nameof("name")) {
+        if (data.changeType == ChangeType.Update && data.fieldName == WbsType.nameof('name')) {
           const oldWbsName = data.oldValue;
           const newWbsName = data.newValue;
           if (oldWbsName != newWbsName) {
             let wbsHierarchy = this.estimate.wbsHierarchies.getById(data.wbsTypeId);
-            if ( ! wbsHierarchy) {
+            if (!wbsHierarchy) {
               let wbsType = this.estimate.wbsTypes.getById(data.wbsTypeId);
               wbsHierarchy = wbsType.wbsHierarchy;
             }
@@ -655,16 +573,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
               let changedSorts = false;
               let changedConditions = false;
               let changedColumns = false;
-              viewInfo.sorts.forEach(sort => {
+              viewInfo.sorts.forEach((sort) => {
                 if (this.updateWbsFieldDisplayName(sort, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
                   changedSorts = true;
               });
 
-              viewInfo.conditions.forEach(condition => {
+              viewInfo.conditions.forEach((condition) => {
                 if (this.updateWbsFieldDisplayName(condition, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
                   changedConditions = true;
               });
-              viewInfo.columns.forEach(column => {
+              viewInfo.columns.forEach((column) => {
                 if (this.updateWbsFieldDisplayName(column, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
                   changedColumns = true;
               });
@@ -674,11 +592,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
                   this.viewInfoLoader.updateViewInfo(viewInfo);
 
                 if (viewInfo.id === this.selectedEstimateViewId) {
-                  if (changedColumns)
+                  this.viewState.setViewInfo(viewInfo);
+                  if (changedColumns) 
                     this.viewState.updateColumns(viewInfo.columns);
-                  if (changedSorts)
+                  if (changedSorts) 
                     this.chipHelper.resetSorts();
-                  if (changedConditions)
+                  if (changedConditions) 
                     this.chipHelper.resetConditions();
                 }
               }
@@ -687,9 +606,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
 
             this.setEstimateItemFieldInfoDisplayCategories();
-
-            // restore views for ItemTotalsByWbs
-            //this.loadItemTotalsByWbsViews();
           }
         }
       });
