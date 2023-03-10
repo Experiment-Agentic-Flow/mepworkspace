@@ -30,6 +30,7 @@ import {
 import {
   SharedContentProviderTopazDiscoveryDataAccessModule,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import {
   AssembliesConfigService,
   AssetManagerConfig,
@@ -131,6 +132,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     CtuiContentProvidersFeatureModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedEstimatingContentProviderTopazComponentFeatureModule,
   ],
   providers: [
     {
