@@ -58,12 +58,14 @@
         </div>
 
         <div *ngIf="listOfItems" class="pl-3 pr-3 pt-2 my-2">
-          <div *ngFor="let item of listOfItems" class="row centerVertical" 
+          <div *ngFor="let item of listOfItems" class="row centerVertical"
             style="font-size: 12px; line-height: 17px; color: #262533; padding-top: 8px; padding-bottom: 8px;"
             [style.cursor]="selectedItem.id===item.id ? 'default' : 'pointer'" [tabindex]="selectedItem.id===item.id? -1 : 0"
             (click)="navigateToItem(item.id)" click-on-enter-or-space>
-            {{item.name}}
-            <div *ngIf="selectedItem.id===item.id" style="font-size: 20px; padding-left: 8px">
+            <div class="col-auto centerVertical useEllipses" style="display: inline-block; max-width: 80%;">
+              {{item.name}}
+            </div>
+            <div *ngIf="selectedItem.id===item.id" style="font-size: 20px; padding-left: 8px; float: right;">
               <i class="ticons ticons-check"></i>
             </div>
           </div>

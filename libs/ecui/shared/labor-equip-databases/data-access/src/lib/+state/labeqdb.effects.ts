@@ -403,6 +403,72 @@ export class LabEqDbsEffects {
     )
   );
 
+  // BaseRateColumn
+  addBaseRateColumn$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.BaseRateColumnAdd),
+      switchMap((_action) => {
+        return this.rateTableService.addBaseRate(_action.rateTableId, _action.payload).pipe(
+          map((data) => {
+            return LabEqActions.BaseRateColumnAdded({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.BaseRateColumnAddError(error));
+          })
+        );
+      })
+    )
+  );
+
+  removeBaseRateColumn$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.BaseRateColumnRemove),
+      switchMap((_action) => {
+        return this.rateTableService.removeBaseRate(_action.rateTableId, _action.payload).pipe(
+          map((data) => {
+            return LabEqActions.BaseRateColumnRemoved({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.BaseRateColumnRemoveError(error));
+          })
+        );
+      })
+    )
+  );
+
+  // UserRateColumn
+  addUserRateColumn$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.UserRateColumnAdd),
+      switchMap((_action) => {
+        return this.rateTableService.addUserRate(_action.rateTableId, _action.payload).pipe(
+          map((data) => {
+            return LabEqActions.UserRateColumnAdded({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.UserRateColumnAddError(error));
+          })
+        );
+      })
+    )
+  );
+
+  removeUserRateColumn$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.UserRateColumnRemove),
+      switchMap((_action) => {
+        return this.rateTableService.removeUserRate(_action.rateTableId, _action.payload).pipe(
+          map((data) => {
+            return LabEqActions.UserRateColumnRemoved({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.UserRateColumnRemoveError(error));
+          })
+        );
+      })
+    )
+  );
+
   constructor(
     private actions$: Actions,
     private databaseService: DatabaseService,

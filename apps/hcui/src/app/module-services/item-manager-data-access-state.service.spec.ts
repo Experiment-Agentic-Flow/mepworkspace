@@ -48,16 +48,4 @@ describe('ItemManagerDataAccessStateService', () => {
 
     expect(result).toEqual('US');
   });
-
-  it(`should provide the disocvery drill down flag`, () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureTopazDiscovery$ = of(true);
-
-    const subject = TestBed.inject(ItemManagerDataAccessStateService);
-
-    let result;
-    subject.isTopazDiscoveryEnabled$.subscribe((isEnabled) => (result = isEnabled));
-
-    expect(result).toBeTrue();
-  });
 });

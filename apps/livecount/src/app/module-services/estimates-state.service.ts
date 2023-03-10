@@ -9,7 +9,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -30,16 +30,18 @@ export class EstimatesStateService extends StateService {
   companySettings$: Observable<CompanySettings>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
-  selectedProjectId$ = of(null);
-  allUserProjects$: Observable<any>;
   featureCreateJobs$: Observable<boolean>;
-  selectedProject$: Observable<ProjectResponse>;
+
+  selectedProject$ = this.projectsFacade.selectedProject$;
+  selectedProjectId$ = this.projectsFacade.selectedProjectId$;
+  allUserProjects$ = this.projectsFacade.allUserProjects$;
 
   constructor(
     licenseFacade: LicenseFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
     appSettingsFacade: ApplicationSettingsFacade,
-    private drawingFacade: DrawingsFacade
+    private drawingFacade: DrawingsFacade,
+    private projectsFacade: ProjectsFacade
   ) {
     super();
     const environmentFeatures = environment.features;
@@ -58,7 +60,9 @@ export class EstimatesStateService extends StateService {
     this.applicationId$ = of(environment.applicationId);
   }
 
-  setProjectId(projectId: string) {}
+  setProjectId(projectId: string) {
+    this.projectsFacade.selectProject(projectId);
+  }
 
   resetUsedWorkBreakdowns() {}
 }

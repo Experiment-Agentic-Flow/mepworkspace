@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,
@@ -23,16 +23,15 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -46,7 +45,7 @@ describe('AnnotationEffects', () => {
 
   let annotationsService: AnnotationsService;
   let stateService: StateService;
-  let toastService: ToastService;
+  let toastService: MepToastService;
   let toolsService: ToolsService;
   let logsFacade: LogsFacade;
   let measurementReportService: MeasurementReportService;
@@ -155,7 +154,7 @@ describe('AnnotationEffects', () => {
 
     toolsService = MockService(ToolsService);
 
-    toastService = MockService(ToastService);
+    toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
     TestBed.configureTestingModule({
@@ -165,7 +164,7 @@ describe('AnnotationEffects', () => {
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: ToastService, useValue: toastService },
+        { provide: MepToastService, useValue: toastService },
         { provide: ToolsService, useValue: toolsService },
         { provide: StateService, useValue: stateService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
@@ -1363,25 +1362,34 @@ describe('AnnotationEffects', () => {
       );
     });
 
-    it('should call saveNonTakeoffAnnotationGroup() and dispatch saveNonTakeoffAnnotationsError when the service errors', () => {
-      const expected = <any>{
+    it('should call saveNonTakeoffAnnotationGroup() and dispatch saveNonTakeoffAnnotationsError when the service errors', fakeAsync(() => {
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
+
+      const annotationGroup = <AnnotationGroup>{
         id: 'test',
         user: { id: '', name: '' },
       };
 
-      actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(
-        throwError('save error')
-      );
+      annotationsService.saveNonTakeoffAnnotationGroup = jasmine
+        .createSpy('saveNonTakeoffAnnotationGroup')
+        .and.callFake(() => {
+          return throwError('annotations-saved-failed');
+        });
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      let emittedAction;
+      annotationsEffects.saveNonTakeoffAnnotations$.subscribe((action) => {
+        emittedAction = action;
+      });
 
-      expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(
-        hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsError() })
-      );
-      expect(serviceSpy).toHaveBeenCalledWith(expected);
-    });
+      actionsSubject.next(AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup));
+
+      tick(2500);
+      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedToSaveAnnotations');
+      expect(emittedAction).toEqual(AnnotationsActions.saveNonTakeoffAnnotationsError());
+    }));
   });
 
   describe('createAnnotationGroup$', () => {
@@ -2332,7 +2340,9 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(<any>[5, 6, 7, 8]);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed');
+      expect(toastService.error).toHaveBeenCalledWith(
+        'en.sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed'
+      );
     });
   });
 
@@ -2368,7 +2378,9 @@ describe('AnnotationEffects', () => {
 
       expect(serviceSpy).toHaveBeenCalledWith('a', 'b', 1, 2, null, 0);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed');
+      expect(toastService.error).toHaveBeenCalledWith(
+        'en.sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed'
+      );
     });
   });
 
@@ -2659,8 +2671,11 @@ describe('AnnotationEffects', () => {
       const estimateName = 'estimateName';
       const measurementReportRequestObject: MeasurementReportRequest = {
         estimateId: '1234',
-        drawings: { ["drawingId1"]: { name: "Drawing1", unitOfMeasure: "Feet" }, ["drawingId2"]: { name: "Drawing2", unitOfMeasure: "Metric" } },
-        layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"}
+        drawings: {
+          ['drawingId1']: { name: 'Drawing1', unitOfMeasure: 'Feet' },
+          ['drawingId2']: { name: 'Drawing2', unitOfMeasure: 'Metric' },
+        },
+        layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
       };
 
       const fakeBlob = new Blob(['TestData'], {
@@ -2670,7 +2685,9 @@ describe('AnnotationEffects', () => {
       jasmine.clock().mockDate(new Date('2022-01-01'));
       const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
 
-      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName) });
+      actions$ = hot('a', {
+        a: AnnotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName),
+      });
 
       measurementReportService = TestBed.inject(MeasurementReportService);
       const getMeasurementReportDataSpy = spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(
@@ -2692,15 +2709,19 @@ describe('AnnotationEffects', () => {
       const estimateName = 'estimateName';
       const measurementReportRequestObject: MeasurementReportRequest = {
         estimateId: '1234',
-        drawings: { ["drawingId1"]: { name: "Drawing1", unitOfMeasure: "Feet" }, ["drawingId2"]: { name: "Drawing2", unitOfMeasure: "Metric" } },
-        layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"}
+        drawings: {
+          ['drawingId1']: { name: 'Drawing1', unitOfMeasure: 'Feet' },
+          ['drawingId2']: { name: 'Drawing2', unitOfMeasure: 'Metric' },
+        },
+        layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
       };
-
 
       jasmine.clock().mockDate(new Date('2022-01-01'));
       const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
 
-      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName) });
+      actions$ = hot('a', {
+        a: AnnotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName),
+      });
       annotationsService = TestBed.inject(AnnotationsService);
 
       const translocoService = TestBed.inject(TranslocoService);
@@ -2722,8 +2743,11 @@ describe('AnnotationEffects', () => {
     it('should call getMeasurementReportData() and dispatch getMeasurementReportDataError and display an error toast message when the service errors', () => {
       const measurementReportRequestObject: MeasurementReportRequest = {
         estimateId: '1234',
-        drawings: { ["drawingId1"]: { name: "Drawing1", unitOfMeasure: "Feet" }, ["drawingId2"]: { name: "Drawing2", unitOfMeasure: "Metric" } },
-        layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
+        drawings: {
+          ['drawingId1']: { name: 'Drawing1', unitOfMeasure: 'Feet' },
+          ['drawingId2']: { name: 'Drawing2', unitOfMeasure: 'Metric' },
+        },
+        layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
       };
 
       actions$ = hot('a', {

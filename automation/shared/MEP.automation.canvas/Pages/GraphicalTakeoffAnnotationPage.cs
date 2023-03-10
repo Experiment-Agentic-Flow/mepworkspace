@@ -15,13 +15,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
-    private By _byAnnotationCanvas = By.ClassName("upper-canvas");
+    private By _byAnnotationCanvas = By.CssSelector("#annotation-canvas-container .upper-canvas");
     private By _byAreaAnnotationButton = By.Id("canvasToolArea");
     private By _byArrowAnnotationButton = By.Id("canvasToolArrow");
     private By _byAutoCountAnnotationButton = By.Id("canvasToolAutoCount");
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
     private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
+    private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
+    private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
+    private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byLengthAnnotationButton = By.Id("canvasToolLength");
     private By _byPolarModeButton = By.Id("canvasToolPolar");
     private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
@@ -33,9 +36,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
 
     #endregion
-
-    // IWebElement elements
-    //public IWebElement AnnotationCanvas => WebDriver.FindElement(_byAnnotationCanvas);
 
     #region Methods
 
@@ -107,11 +107,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
           break;
       }
     }
-
+    public void ClickDrawingDownloadButton() => ActionsHelper.Click(_byDownloadActiveDrawing);
+    public void ClickDrawingRenameCommitButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvasCommitButton);
+    public void ClickDrawingRenameButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvas);
+    public void ClickDrawingRenameTextFieldCanvas() => ActionsHelper.Click(_byDrawingRenameCanvasTextField);
     public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(_byVerticalLengthCommitButton);
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(_byVerticalLengthTextField);
+    public void SendKeysDrawingRenameTextField(string updatedDrawingName)
+    {
+      ActionsHelper.Clear(_byDrawingRenameCanvasTextField);
+      ActionsHelper.SendKeys(_byDrawingRenameCanvasTextField, updatedDrawingName);
+    }
     public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
-    public void ClickDrawingDownloadButton() => ActionsHelper.Click(_byDownloadActiveDrawing);
 
     #endregion
   }

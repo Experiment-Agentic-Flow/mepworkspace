@@ -9,11 +9,16 @@ import { EMPTY, of } from 'rxjs';
 
 import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
 import { AssembliesStateService } from './assemblies-state.service';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('AssembliesStateService', () => {
   let licenseFacade: LicenseFacade;
+  let assembliesHelper: AssembliesHelper;
 
   beforeEach(() => {
+    assembliesHelper = MockService(AssembliesHelper);
+    spyOnAllFunctions(assembliesHelper);
+
     const customerFacadeStub = {
       get selectedCustomerId$() {
         return of('accountId');
@@ -38,7 +43,8 @@ describe('AssembliesStateService', () => {
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         { provide: LicenseFacade, useValue: licenseFacade },
-      ]
+        { provide: AssembliesHelper, useValue: assembliesHelper },
+      ],
     });
   });
 
@@ -78,13 +84,40 @@ describe('AssembliesStateService', () => {
   });
 
   [
-    { featureFlag: true, feature: 'FEA-MEP-CRAFTTABLE', accessCraftTableEnabled: true },
-    { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', accessCraftTableEnabled: false },
-    { featureFlag: true, feature: 'FEA-MEP-OTHER', accessCraftTableEnabled: false },
-    { featureFlag: false, feature: 'FEA-MEP-OTHER', accessCraftTableEnabled: false },
+    {
+      featureFlag: true,
+      feature: 'FEA-MEP-CRAFTTABLE',
+      checkRegionWithIndustries: true,
+      accessCraftTableEnabled: true,
+    },
+    {
+      featureFlag: true,
+      feature: 'FEA-MEP-CRAFTTABLE',
+      checkRegionWithIndustries: false,
+      accessCraftTableEnabled: false,
+    },
+    {
+      featureFlag: false,
+      feature: 'FEA-MEP-CRAFTTABLE',
+      checkRegionWithIndustries: true,
+      accessCraftTableEnabled: false,
+    },
+    {
+      featureFlag: false,
+      feature: 'FEA-MEP-CRAFTTABLE',
+      checkRegionWithIndustries: false,
+      accessCraftTableEnabled: false,
+    },
+    { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
+    { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
+    { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
+    { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
   ].forEach((testCase) => {
     describe('accessCraftTableEnabled', () => {
-      it(`should provide value ${testCase.accessCraftTableEnabled} for accessCraftTable when feature flag is ${testCase.featureFlag} and feature is ${testCase.feature}`, (done) => {
+      it(`should provide value ${testCase.accessCraftTableEnabled} for accessCraftTable when 
+          feature flag is ${testCase.featureFlag},
+          feature is ${testCase.feature} and 
+          checkRegionWithIndustries is ${testCase.checkRegionWithIndustries}`, (done) => {
         licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
 
         const trimbleLicense = {
@@ -92,6 +125,9 @@ describe('AssembliesStateService', () => {
         } as TrimbleLicense;
 
         licenseFacade.license$ = of(trimbleLicense);
+        (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(
+          testCase.checkRegionWithIndustries
+        );
 
         const subject = TestBed.inject(AssembliesStateService);
         subject.accessCraftTableEnabled$.subscribe((accessCraftTableEnabled) => {
@@ -101,5 +137,4 @@ describe('AssembliesStateService', () => {
       });
     });
   });
-
 });

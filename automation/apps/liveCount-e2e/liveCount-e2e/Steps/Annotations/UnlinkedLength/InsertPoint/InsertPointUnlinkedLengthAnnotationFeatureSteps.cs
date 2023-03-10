@@ -1,4 +1,5 @@
 using liveCount_e2e.TestData;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -25,15 +26,18 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.InsertPoint
 
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private WaitHelper _waitHelper;
 
     public InsertPointUnlinkedLengthAnnotationFeatureSteps
       (
       CanvasContextMenuHelper canvasContextMenuHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      WaitHelper waitHelper
       )
     {
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _waitHelper = waitHelper;
     }
 
     [Then(@"the estimator inserts point to placed length run")]
@@ -46,6 +50,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.InsertPoint
       };
 
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "addPoint");
+      //small nap to allow side panel to update before validation
+      _waitHelper.PowerNap();
     }
 
     [Then(@"the estimator validates the unlinked length with inserted point by the Annotation Properties Side Panel for (.*)")]
