@@ -395,7 +395,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   onDatabaseNameChanged() {
     this.database.name = this.databaseNameLogic.value;
     this.labEqDbsFacade.updateLabEqDb(this.database);
-    this.titleBarService.setTitleBarItem(this.database);
     this.setBreadcrumbs();
   }
 
