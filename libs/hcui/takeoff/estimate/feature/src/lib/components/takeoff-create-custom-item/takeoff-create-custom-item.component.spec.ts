@@ -132,7 +132,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         translocoService.translate = jasmine
           .createSpy('translate')
           .and.returnValue('')
-          .withArgs('estimateTakeoff.customItem.customItemTitle', undefined, 'en')
+          .withArgs('estimateTakeoffFeature.customItem.customItemTitle', undefined, 'en')
           .and.returnValue('translated-title');
 
         const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
@@ -285,7 +285,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.customItem.itemIs', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.customItem.itemIs', undefined, 'en')
         .and.returnValue('translated-meature-type-title');
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);

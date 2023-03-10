@@ -1,0 +1,35 @@
+{
+  "addTakeoffButton": "Hinzufügen",
+  "drawingScale": {
+    "noScaleSet": "Kein Massstab gesetzt",
+    "isometricScaleName": "Nicht massstabsgetreu",
+    "meters": "Meter",
+    "feet": "Füße"
+  },
+  "loading": "Laden",
+  "takeoff": {
+    "failedTakeoff": "Kommentare und Offerten-Artikel konnten nicht an die Mengenermittlung übergeben werden",
+    "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
+    "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
+    "saveAnnotationsFailed": "Failed to save the annotations",
+    "updateAnnotationsFailed": "Failed to update annotations",
+    "updateTakeoffSuccess": "Takeoff successfully updated"
+  },
+  "annotationMergeToast": {
+    "toastContent": "Zusammenzuführende Anmerkung auswählen",
+    "cancelButton": "Abbrechen"
+  },
+  "annotationSplitToast": {
+    "toastContent": "Wählen Sie den Abschnitt, der mit dem Kostenvoranschlag verknüpft bleiben soll",
+    "cancelButton": "Abbrechen"
+  },
+  "split": {
+    "success": "Anmerkung wurde erfolgreich aufgeteilt",
+    "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
+  },
+  "automaticFittings": {
+    "bend": "Biegung",
+    "degree": "Grad"
+  },
+  "nextSummary": "Weiter: Zusammenfassung"
+}

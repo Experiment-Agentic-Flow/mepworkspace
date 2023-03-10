@@ -130,13 +130,13 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.selectedItem$
       .subscribe((selectedItemEvent) => {
-        
+
         if (selectedItemEvent.data == null) {
           this.estimateTakeoffFacade.setSelectedLineItem(null);
           this.enableReplaceItemButton.next(false);
           return;
         }
-        
+
         let itemId: string;
         let catalog: Catalog;
         if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
@@ -180,12 +180,12 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(
         () => {
-          this.toastService.success(this.translocoService.translate('estimateTakeoff.replaceItem.successReplace'));
+          this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.replaceItem.successReplace'));
           this.closePanel();
           this.replacementSuccess.emit();
         },
         () => {
-          this.toastService.error(this.translocoService.translate('estimateTakeoff.replaceItem.failedReplace'));
+          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.replaceItem.failedReplace'));
           this.changeDetectorRef.markForCheck();
         }
       );

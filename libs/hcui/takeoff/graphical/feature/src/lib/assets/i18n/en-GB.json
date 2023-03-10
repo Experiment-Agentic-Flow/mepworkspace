@@ -1,0 +1,35 @@
+{
+  "addTakeoffButton": "Takeoff",
+  "drawingScale": {
+    "noScaleSet": "No Scale Set",
+    "isometricScaleName": "Not To Scale",
+    "meters": "Metre",
+    "feet": "Feet"
+  },
+  "loading": "Loading",
+  "takeoff": {
+    "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
+    "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
+    "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
+    "saveAnnotationsFailed": "Failed to save the annotations",
+    "updateAnnotationsFailed": "Failed to update annotations",
+    "updateTakeoffSuccess": "Takeoff successfully updated"
+  },
+  "annotationMergeToast": {
+    "toastContent": "Select annotation to merge",
+    "cancelButton": "Cancel"
+  },
+  "annotationSplitToast": {
+    "toastContent": "Select section to keep linked to estimating",
+    "cancelButton": "Cancel"
+  },
+  "split": {
+    "success": "Annotation was successfully split",
+    "failure": "Annotation was not successfully split"
+  },
+  "automaticFittings": {
+    "bend": "Bend",
+    "degree": "degree"
+  },
+  "nextSummary": "Next: Summary"
+}

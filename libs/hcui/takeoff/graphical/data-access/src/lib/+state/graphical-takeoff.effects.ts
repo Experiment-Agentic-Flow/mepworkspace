@@ -73,7 +73,7 @@ export class GraphicalTakeoffEffects {
             }
           }),
           catchError((error) => {
-            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.saveAnnotationsFailed'));
+            this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.saveAnnotationsFailed'));
             return throwError(error);
           })
         );
@@ -84,7 +84,7 @@ export class GraphicalTakeoffEffects {
           ),
           map((val) => GraphicalTakeoffActions.saveAnnotationsSuccess({ data: val })),
           catchError((x) => {
-            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+            this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
             return of(GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }));
           })
         );
@@ -108,7 +108,7 @@ export class GraphicalTakeoffEffects {
               catchError((error) => {
                 this.toastService.error(
                   this.translocoService.translate(
-                    'graphicalTakeoff.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'
+                    'graphicalTakeoffFeature.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'
                   )
                 );
                 return throwError(error);
@@ -178,11 +178,11 @@ export class GraphicalTakeoffEffects {
         return forkJoin([concat(estimateLineItemErrorOrSuccess$, annotationGroupErrorOrSuccess$)]).pipe(
           take(1),
           switchMap((val, index) => {
-            this.toastService.success(this.translocoService.translate('graphicalTakeoff.takeoff.updateTakeoffSuccess'));
+            this.toastService.success(this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess'));
             return of(GraphicalTakeoffActions.updateAnnotationGroupSuccess());
           }),
           catchError((err) => {
-            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+            this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
             return of(GraphicalTakeoffActions.updateAnnotationGroupFailure({ message: err }));
           })
         );
@@ -233,11 +233,11 @@ export class GraphicalTakeoffEffects {
         return forkJoin([concat(estimateLineItemErrorOrSuccess$, annotationGroupErrorOrSuccess$)]).pipe(
           take(1),
           switchMap((val, index) => {
-            this.toastService.success(this.translocoService.translate('graphicalTakeoff.takeoff.updateTakeoffSuccess'));
+            this.toastService.success(this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess'));
             return of(GraphicalTakeoffActions.updateAnnotationGroupSuccess());
           }),
           catchError((err) => {
-            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+            this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
             return of(GraphicalTakeoffActions.updateAnnotationGroupFailure({ message: err }));
           })
         );
