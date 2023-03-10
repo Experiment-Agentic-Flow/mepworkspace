@@ -2,7 +2,7 @@
   <form id="dialogForm" >
     <div id="dialogBody">
       <div class="form-group">
-        <label id="dialogSubTitle" class="dialog-label theme-input-label theme-input-required-asterisk" for="dialogInput">
+        <label id="dialogSubTitle" class="dialog-label theme-input-label theme-input-required-asterisk" [ngClass]="{'error': itemName.errors?.duplicateName}" for="dialogInput">
           {{ data.label }}
         </label>
         <input
