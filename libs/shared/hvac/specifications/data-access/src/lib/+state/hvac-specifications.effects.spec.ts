@@ -1,19 +1,8 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
-import {
-  initializeShop,
-  createShop,
-  shopSelectedSuccess,
-  shopSelectedFailure,
-  loadMetals,
-  loadMetalsSuccess,
-  loadMetalsFailure,
-  editMetal,
-  editMetalFailure,
-  editMetalSuccess,
-} from './hvac-specifications.actions';
+import * as hvacSpecificationsActions from './hvac-specifications.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HvacSpecificationsEffects } from './hvac-specifications.effects';
 import { Metal, Shop } from '@hcworkspace/shared/hvac/specifications/model';
@@ -28,21 +17,21 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @Component({ template: '' })
-class FakeComponent {}
+class FakeComponent { }
 
 describe('HvacSpecificationsEffects', () => {
   let actions$;
 
   beforeEach(() => {
     const hvacShopDataService: HvacShopDataService = <any>{
-      getShops() {},
-      createShop() {},
-      getAllMetals() {},
-      editMetal() {},
+      getShops() { },
+      createShop() { },
+      getAllMetals() { },
+      editMetal() { },
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: ToastService = <any>{
-      error() {},
+      error() { },
     };
 
     TestBed.configureTestingModule({
@@ -76,7 +65,7 @@ describe('HvacSpecificationsEffects', () => {
     const request = { name: 'Metal Name 1', shopId: 'Shop Id 1' };
     const metal = { metalId: metalId, name: 'New Name' };
     it('should return editMetalSuccess with the edited metal on success', () => {
-      actions$ = hot('a', { a: editMetal({ payload: { metalId, request } }) });
+      actions$ = hot('a', { a: hvacSpecificationsActions.editMetal({ payload: { metalId, request } }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'editMetal').and.returnValue(of(metal));
@@ -85,7 +74,7 @@ describe('HvacSpecificationsEffects', () => {
 
       expect(hvacSpecificationsEffects.editMetal$).toBeObservable(
         hot('a', {
-          a: editMetalSuccess({ payload: metal }),
+          a: hvacSpecificationsActions.editMetalSuccess({ payload: metal }),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -95,7 +84,7 @@ describe('HvacSpecificationsEffects', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: editMetal({ payload: { metalId, request } }) });
+      actions$ = hot('a', { a: hvacSpecificationsActions.editMetal({ payload: { metalId, request } }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'editMetal').and.returnValue(cold('#', {}, 'error!'));
@@ -105,7 +94,7 @@ describe('HvacSpecificationsEffects', () => {
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
       expect(hvacSpecificationsEffects.editMetal$).toBeObservable(
         hot('(a)', {
-          a: editMetalFailure({payload: expectedError}),
+          a: hvacSpecificationsActions.editMetalFailure({ payload: expectedError }),
         })
       );
 
@@ -120,7 +109,7 @@ describe('HvacSpecificationsEffects', () => {
         { shopId: 'shop1Id', name: 'Shop 1' },
         { shopId: 'shop2Id', name: 'Shop 2' },
       ];
-      actions$ = hot('a', { a: initializeShop({ shopName: 'Shop 1' }) });
+      actions$ = hot('a', { a: hvacSpecificationsActions.initializeShop({ shopName: 'Shop 1' }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(of(shops));
@@ -129,7 +118,7 @@ describe('HvacSpecificationsEffects', () => {
 
       expect(hvacSpecificationsEffects.initializeShop$).toBeObservable(
         hot('a', {
-          a: shopSelectedSuccess({ selectedShopId: 'shop1Id' }),
+          a: hvacSpecificationsActions.shopSelectedSuccess({ selectedShopId: 'shop1Id' }),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -140,7 +129,7 @@ describe('HvacSpecificationsEffects', () => {
         { shopId: 'shop1Id', name: 'Shop 1' },
         { shopId: 'shop2Id', name: 'Shop 2' },
       ];
-      actions$ = hot('a', { a: initializeShop({ shopName: 'MissingShop' }) });
+      actions$ = hot('a', { a: hvacSpecificationsActions.initializeShop({ shopName: 'MissingShop' }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(of(shops));
@@ -149,7 +138,7 @@ describe('HvacSpecificationsEffects', () => {
 
       expect(hvacSpecificationsEffects.initializeShop$).toBeObservable(
         hot('a', {
-          a: createShop({ shopName: 'MissingShop' }),
+          a: hvacSpecificationsActions.createShop({ shopName: 'MissingShop' }),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -161,7 +150,7 @@ describe('HvacSpecificationsEffects', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: initializeShop({ shopName: 'DummyShopName' }) });
+      actions$ = hot('a', { a: hvacSpecificationsActions.initializeShop({ shopName: 'DummyShopName' }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(cold('#', {}, 'error!'));
@@ -171,7 +160,7 @@ describe('HvacSpecificationsEffects', () => {
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
       expect(hvacSpecificationsEffects.initializeShop$).toBeObservable(
         hot('(a)', {
-          a: shopSelectedFailure(expectedError),
+          a: hvacSpecificationsActions.shopSelectedFailure(expectedError),
         })
       );
 
@@ -183,7 +172,7 @@ describe('HvacSpecificationsEffects', () => {
 
   describe('createShop$', () => {
     it('should call shopSelectedSuccess action when createShop is successful and returns a shop id', () => {
-      actions$ = hot('a', { a: createShop({ shopName: 'DummyShopName' }) });
+      actions$ = hot('a', { a: hvacSpecificationsActions.createShop({ shopName: 'DummyShopName' }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(of('dummyShopId'));
@@ -192,7 +181,7 @@ describe('HvacSpecificationsEffects', () => {
 
       expect(hvacSpecificationsEffects.createShop$).toBeObservable(
         hot('a', {
-          a: shopSelectedSuccess({ selectedShopId: 'dummyShopId' }),
+          a: hvacSpecificationsActions.shopSelectedSuccess({ selectedShopId: 'dummyShopId' }),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -204,7 +193,7 @@ describe('HvacSpecificationsEffects', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: createShop({ shopName: 'DummyShopName' }) });
+      actions$ = hot('a', { a: hvacSpecificationsActions.createShop({ shopName: 'DummyShopName' }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(cold('#', {}, 'error!'));
@@ -214,7 +203,7 @@ describe('HvacSpecificationsEffects', () => {
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
       expect(hvacSpecificationsEffects.createShop$).toBeObservable(
         hot('(a)', {
-          a: shopSelectedFailure(expectedError),
+          a: hvacSpecificationsActions.shopSelectedFailure(expectedError),
         })
       );
 
@@ -231,14 +220,14 @@ describe('HvacSpecificationsEffects', () => {
         { metalId: 'metalId1', name: 'Metal 1' },
         { metalId: 'metalId2', name: 'Metal 2' },
       ];
-      actions$ = hot('a', { a: loadMetals({ shopId }) });
+      actions$ = hot('a', { a: hvacSpecificationsActions.loadMetals({ shopId }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getAllMetals').and.returnValue(of(metals));
 
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
 
-      expect(hvacSpecificationsEffects.loadMetals$).toBeObservable(hot('a', { a: loadMetalsSuccess({ metals }) }));
+      expect(hvacSpecificationsEffects.loadMetals$).toBeObservable(hot('a', { a: hvacSpecificationsActions.loadMetalsSuccess({ metals }) }));
       expect(serviceSpy).toHaveBeenCalled();
     });
 
@@ -248,7 +237,7 @@ describe('HvacSpecificationsEffects', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: loadMetals({ shopId: 'shopId' }) });
+      actions$ = hot('a', { a: hvacSpecificationsActions.loadMetals({ shopId: 'shopId' }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getAllMetals').and.returnValue(cold('#', {}, 'error!'));
@@ -258,7 +247,7 @@ describe('HvacSpecificationsEffects', () => {
       const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
       expect(hvacSpecificationsEffects.loadMetals$).toBeObservable(
         hot('(a)', {
-          a: loadMetalsFailure(),
+          a: hvacSpecificationsActions.loadMetalsFailure(),
         })
       );
 

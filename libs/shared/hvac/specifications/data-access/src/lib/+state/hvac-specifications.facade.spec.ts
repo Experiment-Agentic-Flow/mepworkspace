@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { HvacSpecificationsFacade } from '../..';
-import { editMetal, initializeShop, loadMetals, setSelectedMaterial } from './hvac-specifications.actions';
+import * as hvacSpecificationsActions from './hvac-specifications.actions';
 import { hvacSpecificationsQuery } from './hvac-specifications.selectors';
 import { of, EMPTY } from 'rxjs';
-import { Metal, Shop } from '@hcworkspace/shared/hvac/specifications/model';
+import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
 
 describe('HvacSpecificationsFacade', () => {
   beforeEach(() => {
@@ -26,7 +26,7 @@ describe('HvacSpecificationsFacade', () => {
 
     subject.initializeShop('DummyShopName');
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(initializeShop({ shopName: 'DummyShopName' }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacSpecificationsActions.initializeShop({ shopName: 'DummyShopName' }));
   });
 
   it('should return the selected shop id', () => {
@@ -71,7 +71,7 @@ describe('HvacSpecificationsFacade', () => {
 
     subject.setSelectedMaterial(materialId);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(setSelectedMaterial({ materialId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacSpecificationsActions.setSelectedMaterial({ materialId }));
   });
 
   it('should dispatch an action to load the metals', () => {
@@ -82,7 +82,7 @@ describe('HvacSpecificationsFacade', () => {
 
     subject.loadMetals(shopId);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(loadMetals({ shopId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacSpecificationsActions.loadMetals({ shopId }));
   });
 
   it('should dispatch an action to edit the metals', () => {
@@ -94,7 +94,7 @@ describe('HvacSpecificationsFacade', () => {
 
     subject.editMetal(metalId, request);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(editMetal({ payload: { metalId, request } }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacSpecificationsActions.editMetal({ payload: { metalId, request } }));
   });
 
   it('should return the metals', () => {

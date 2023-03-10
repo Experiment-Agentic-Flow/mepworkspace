@@ -9,6 +9,7 @@ import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-inter
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, NO_ERRORS_SCHEMA } from '@angular/core';
+import { DxTemplateModule } from 'devextreme-angular';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -33,9 +34,9 @@ describe('MaterialsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacSpecificationsFacade, useValue: hvacFacade },
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule],
       declarations: [MaterialsComponent, MepSpinnerDirectiveStub, DxPopupTestDoubleComponent],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   }));
 
@@ -50,6 +51,18 @@ describe('MaterialsComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    it('should call hvacSpecificationsFacade.setSelectedMaterial with undefined', () => {
+      const metalId = 'metalId';
+      hvacFacade.selectedMaterialId$ = of(metalId);
+      hvacFacade.setSelectedMaterial = (metalId) => { };
+      spyOn(hvacFacade, 'setSelectedMaterial');
+
+      component.ngOnInit();
+
+      expect(hvacFacade.setSelectedMaterial).toHaveBeenCalledTimes(1);
+      expect(hvacFacade.setSelectedMaterial).toHaveBeenCalledWith(undefined);
+    });
+
     it('should call hvacSpecificationsFacade.loadMetals with shopId', () => {
       const testShopId = 'shopId';
       hvacFacade.selectedShopId$ = of(testShopId);
@@ -271,6 +284,20 @@ describe('MaterialsComponent', () => {
 
         expect(component.isEditDisabled$.value).toBeFalse();
       }));
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should call hvacSpecificationsFacade.setSelectedMaterial with undefined', () => {
+      const metalId = 'metalId';
+      hvacFacade.selectedMaterialId$ = of(metalId);
+      hvacFacade.setSelectedMaterial = (metalId) => { };
+      spyOn(hvacFacade, 'setSelectedMaterial');
+
+      component.ngOnDestroy();
+
+      expect(hvacFacade.setSelectedMaterial).toHaveBeenCalledTimes(1);
+      expect(hvacFacade.setSelectedMaterial).toHaveBeenCalledWith(undefined);
     });
   });
 });

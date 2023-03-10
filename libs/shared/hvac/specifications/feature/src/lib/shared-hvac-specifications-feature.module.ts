@@ -13,7 +13,7 @@ import { ShellComponent } from './components/shell/shell.component';
 import { SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import { MaterialsComponent } from './components/materials/materials.component';
 import { AngularSplitModule } from 'angular-split';
-import { DxPopupModule } from 'devextreme-angular';
+import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { EditDialogComponent as EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
@@ -23,6 +23,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     AngularSplitModule,
     SharedPlatformProjectsFeatureModule,
     DxPopupModule,
+    DxTemplateModule,
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,

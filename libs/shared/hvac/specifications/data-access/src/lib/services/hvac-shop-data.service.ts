@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Metal, MetalReplaceRequest, Shop, ShopCreateRequest } from '@hcworkspace/shared/hvac/specifications/model';
+import { Metal, UpdateMetalRequest, Shop, CreateShopRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
 import { delay } from 'rxjs/internal/operators';
 import { concatMap } from 'rxjs/internal/operators';
@@ -14,7 +14,7 @@ export class HvacShopDataService {
     private readonly httpClient: HttpClient
   ) {}
 
-  editMockMetal(metalId: string, request: MetalReplaceRequest): Metal {
+  editMockMetal(metalId: string, request: UpdateMetalRequest): Metal {
     return {metalId: metalId, name: request.name} as Metal;
   }
 
@@ -44,7 +44,7 @@ export class HvacShopDataService {
     ];
   }
 
-  createShop(shopCreateRequest: ShopCreateRequest): Observable<string> {
+  createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
     console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'createShop start');
 
     const shopId = this.getMockShopId();
@@ -58,7 +58,7 @@ export class HvacShopDataService {
     );
   }
 
-  editMetal(metalId: string, request: MetalReplaceRequest): Observable<Metal> {
+  editMetal(metalId: string, request: UpdateMetalRequest): Observable<Metal> {
     //return this.httpClient.put<Metal>(`${this.config.hvacShopDataURI}/metals/${metal.metalId}`, metal);
 
     const mockMetal = this.editMockMetal(metalId, request);
