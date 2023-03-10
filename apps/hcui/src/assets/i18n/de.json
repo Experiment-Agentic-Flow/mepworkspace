@@ -567,6 +567,7 @@
       "failure": "Anmerkungen wurden nicht erfolgreich zusammengeführt"
     },
     "failedSoftDeleteAnnotations": "[Failed to delete the annotation(s)]",
+    "failedToSaveAnnotations": "Fehler beim Speichern der Anmerkungen",
     "drawingCompare": {
       "drawingCompareFailed": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut."
     }

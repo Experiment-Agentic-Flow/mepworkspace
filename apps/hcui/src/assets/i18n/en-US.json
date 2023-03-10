@@ -567,6 +567,7 @@
       "failure": "Annotations were not successfully merged"
     },
     "failedSoftDeleteAnnotations": "Failed to delete the annotation(s)",
+    "failedToSaveAnnotations": "Failed to save the annotations",
     "drawingCompare": {
       "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
     }

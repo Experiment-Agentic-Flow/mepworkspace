@@ -41,7 +41,7 @@
           target="#replaceItemDiv"
           position="left"
           [visible]="isTooltipVisible && !(isReplaceItemButtonEnabled$ | async) && selectedReplacementItem != null"
-          [closeOnOutsideClick]="false"
+          [hideOnOutsideClick]="false"
         >
           <div *dxTemplate="let data of 'content'">
             <p>{{ t('replaceItemTooltip') }}</p>

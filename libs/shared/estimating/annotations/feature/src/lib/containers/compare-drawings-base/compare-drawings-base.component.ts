@@ -155,6 +155,23 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       this.toggleSpinner.emit(true);
+
+      const overlay: DrawingOverlay = {
+        id: null,
+        name: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name,
+        estimateId: this.estimateId,
+        initialDrawingId: this.drawingCompareConfig.originalDrawing.id,
+        initialDrawingPath: this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,
+        initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
+        initialDrawingColor: '#A10000',
+        revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
+        revisedDrawingPath: this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,
+        revisedDrawingMatrix: this.currentMatrix,
+        revisedDrawingColor: '#012394'
+      };
+      this.stateService.saveDrawingOverlay(overlay, true);
+
+
       this.stateService.swapDrawings(originalDrawing.id, revisedDrawing.id, originalDrawingNewName, this.currentMatrix);
       this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
     }
@@ -258,7 +275,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       revisedDrawingMatrix: this.currentMatrix,
       revisedDrawingColor: '#012394'
     };
-    this.stateService.saveDrawingOverlay(overlay);
+    this.stateService.saveDrawingOverlay(overlay, false);
     this.modal.instance.hide();
   }
 

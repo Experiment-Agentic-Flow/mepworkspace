@@ -1,4 +1,3 @@
-import { skip } from 'rxjs/operators';
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -24,6 +23,28 @@ describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
   let fixture: ComponentFixture<DistributorsGridComponent>;
 
+  const mockDistributors = [
+    {
+      distributorId: '1',
+      name: 'example1',
+      status: DistributorStatus.Approved
+    },
+    {
+      distributorId: '2',
+      name: 'example2',
+      status: DistributorStatus.Submitted
+    }
+  ] as MyDistributor[];
+
+  const mockResponse = {
+    items : mockDistributors,
+    itemCount: 3,
+    totalPages: 1,
+    totalItems: 3,
+    pageNumber: 1,
+    pageSize: 1
+  } as any;
+
   beforeEach(
     waitForAsync(() => {
       const mockGridOptions = <MEPGridOptions>{
@@ -41,15 +62,14 @@ describe('DistributorsGridComponent', () => {
 
       const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
         myDistributors$: EMPTY,
-        distributors$: EMPTY,
+        approvedDistributors$: EMPTY,
         loadMyDistributors() {},
-        loadDistributors() {},
         distributorDeleted() {},
       });
 
       const distributorManagementServiceStub = MockService(DistributorManagementService, {
         deleteDistributor: () => EMPTY,
-        getDistributors: () => EMPTY
+        getMyDistributors: () => EMPTY
       });
 
       const toastServiceStub = MockService(ToastService, {
@@ -94,22 +114,19 @@ describe('DistributorsGridComponent', () => {
         let loadDistributorsSpy;
         const fixture = TestBed.createComponent(DistributorsGridComponent);
         const component = fixture.componentInstance;
-        fixture.detectChanges();
 
-        const distributorManagementService = TestBed.inject(DistributorManagementService);
+        const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
 
         if(pagination.pageNumber && pagination.pageSize) {
-          loadDistributorsSpy = spyOn(distributorManagementService, "getDistributors")
-          .withArgs(pagination.pageNumber, pagination.pageSize).and.returnValue(
-            of({} as any)
-          );
+          loadDistributorsSpy = spyOn(distributorManagementFacade, "loadMyDistributors")
+            .withArgs(pagination.pageNumber, pagination.pageSize).and.returnValue();
+          distributorManagementFacade.myDistributors$ = of(mockResponse);
 
           component.loadDistributors({skip: 0, take: pagination.pageSize} as any);
         } else {
-          loadDistributorsSpy = spyOn(distributorManagementService, "getDistributors")
-          .withArgs(1, 100).and.returnValue(
-            of({} as any)
-          );
+          loadDistributorsSpy = spyOn(distributorManagementFacade, "loadMyDistributors")
+            .withArgs(1, 100).and.returnValue();
+          distributorManagementFacade.myDistributors$ = of(mockResponse);
 
           component.loadDistributors({skip: 0, take: 100} as any);
         }
@@ -129,41 +146,19 @@ describe('DistributorsGridComponent', () => {
         fixture.detectChanges();
 
         const distributorManagementService = TestBed.inject(DistributorManagementService);
-        spyOn(distributorManagementService, "getDistributors")
+        spyOn(distributorManagementService, "getMyDistributors")
           .withArgs(1, 99).and.returnValue(
             of({
-              items: [
-                {
-                  distributorId: '1',
-                  name: '1',
-                  status: 'Approved'
-                },
-                {
-                  distributorId: '2',
-                  name: '2',
-                  status: 'Approved'
-                },
-              ],
+              items: [...mockDistributors],
               pageSize: 1,
               totalItems: 2,
-            } as any)
+            } as Paginated<MyDistributor>)
           );
 
       component.loadDistributors({skip: 0, take: 99} as any)
         .then((result) => {
           expect(result).toEqual({
-            data: [
-              {
-                distributorId: '1',
-                name: '1',
-                status: 'Approved'
-              },
-              {
-                distributorId: '2',
-                name: '2',
-                status: 'Approved'
-              },
-            ],
+            data: mockDistributors,
             totalCount: 2,
           });
         });
@@ -175,10 +170,9 @@ describe('DistributorsGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'getDistributors').and.returnValue(
-        throwError(new HttpErrorResponse({ status: 401 }))
-      );
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      spyOn(distributorManagementFacade, 'loadMyDistributors').and.returnValue();
+      distributorManagementFacade.myDistributors$ = of(null);
 
       component
         .loadDistributors({

@@ -9,12 +9,10 @@ import {
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
-import { map, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, Observable, Subject } from 'rxjs';
+import { map, switchMap, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
-import { TranslocoService } from '@ngneat/transloco';
 import { filter } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
@@ -55,10 +53,8 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
     private changeDetectorRef: ChangeDetectorRef,
-    private toastService: ToastService,
     private contentService: TakeoffContentService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private translocoService: TranslocoService
   ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
@@ -129,29 +125,29 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.selectedItem$
-      .subscribe((selectedItemEvent) => {
+    .subscribe((selectedItemEvent) => {
 
-        if (selectedItemEvent.data == null) {
-          this.estimateTakeoffFacade.setSelectedLineItem(null);
-          this.enableReplaceItemButton.next(false);
-          return;
-        }
-
-        let itemId: string;
-        let catalog: Catalog;
-        if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
-          const { source, sourceId } = selectedItemEvent.data as any;
-          itemId = sourceId;
-          catalog = source as Catalog;
-        } else {
-          itemId = selectedItemEvent.data.id;
-          catalog = selectedItemEvent.providerKey as Catalog;
-        }
-
+      if (selectedItemEvent.data == null) {
         this.estimateTakeoffFacade.setSelectedLineItem(null);
-        this.showMepBusyForSelection.next(true);
-        this.contentService.prepareContentForTakeoff(itemId, catalog);
-      });
+        this.enableReplaceItemButton.next(false);
+        return;
+      }
+
+      let itemId: string;
+      let catalog: Catalog;
+      if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
+        const { source, sourceId } = selectedItemEvent.data as any;
+        itemId = sourceId;
+        catalog = source as Catalog;
+      } else {
+        itemId = selectedItemEvent.data.id;
+        catalog = selectedItemEvent.providerKey as Catalog;
+      }
+
+      this.estimateTakeoffFacade.setSelectedLineItem(null);
+      this.showMepBusyForSelection.next(true);
+      this.contentService.prepareContentForTakeoff(itemId, catalog);
+    });
   }
 
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
@@ -166,29 +162,15 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   onReplaceItemClicked() {
-    const requestData = {
-      estimateId: this.filter.estimateId,
-      isReplaceAllEnabled: this.isReplaceOnCustomItem ? true : this.isReplaceAllEnabled,
-      itemId: this.itemToReplace.itemId,
-      itemToReplaceId: this.itemToReplace.id,
-      sizeString: this.itemToReplace.sizeString,
-      selectedLineItem: this.selectedReplacementItem,
-    };
-
-    this.estimateItemService
-      .replaceEstimateLineItem(requestData)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(
-        () => {
-          this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.replaceItem.successReplace'));
-          this.closePanel();
-          this.replacementSuccess.emit();
-        },
-        () => {
-          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.replaceItem.failedReplace'));
-          this.changeDetectorRef.markForCheck();
-        }
-      );
+    const isReplaceAllEnabled = this.isReplaceOnCustomItem ? true : this.isReplaceAllEnabled;
+    this.estimateTakeoffFacade.replaceEstimateLineItem(
+      this.filter.estimateId,
+      this.itemToReplace,
+      this.selectedReplacementItem,
+      isReplaceAllEnabled
+    );
+    this.estimateLineItemReplaceSuccess();
+    this.estimateLineItemReplaceFailure();
   }
 
   setTooltipVisibility() {
@@ -222,6 +204,29 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         this.contentSearchOptions.providers = providers
           .filter((provider) => provider.providerKey !== Catalog.Assemblies)
           .map((provider) => provider.contentSearchConfig);
+      });
+  }
+
+  private estimateLineItemReplaceSuccess() {
+    this.estimateTakeoffFacade.isLineItemReplaced$
+      .pipe(
+        filter((success) => success),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.closePanel();
+        this.replacementSuccess.emit();
+      });
+  }
+
+  private estimateLineItemReplaceFailure() {
+    this.estimateTakeoffFacade.isLineItemError$
+      .pipe(
+        filter((error) => error),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.changeDetectorRef.markForCheck();
       });
   }
 
