@@ -9,7 +9,7 @@ import { PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
 describe('CrossReferenceListGridComponent', () => {
   let component: CrossReferenceListGridComponent;
   let fixture: ComponentFixture<CrossReferenceListGridComponent>;
-  const crossRefereneceMockData = {
+  const crossReferenceMockData = {
     qty: 2314,
     reqUpc: 119,
     reqManufacturer: "Industry-1",
@@ -59,12 +59,12 @@ describe('CrossReferenceListGridComponent', () => {
 
   it('load cross refrence pop data', () => {
     const jobAnalysisFacade = TestBed.inject(JobAnalysisFacade);
-    jobAnalysisFacade.crossReferencePopUpData$ = of(crossRefereneceMockData);
+    jobAnalysisFacade.crossReferencePopUpData$ = of(crossReferenceMockData);
 
     const fixture = TestBed.createComponent(CrossReferenceListGridComponent);
     fixture.detectChanges();
     jobAnalysisFacade.crossReferencePopUpData$.subscribe((res: any) => {
-      expect(res).toEqual(crossRefereneceMockData);
+      expect(res).toEqual(crossReferenceMockData);
     });
   });
 });
