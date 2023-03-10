@@ -1407,7 +1407,6 @@ describe('CanvasManager', () => {
 
       await canvasManager.setOverlayImage(drawingOverlay, 'revised_1234');
 
-      expect(ActiveCanvas.resetTransform).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyTransform).toHaveBeenCalledWith(backgroundImage, drawingOverlay.revisedDrawingMatrix);
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('initial.image.url', { crossOrigin: 'anonymous' });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
@@ -1459,7 +1458,7 @@ describe('CanvasManager', () => {
   });
 
   describe('removeOverlayImage', () => {
-    it('should remove the overlay image from teh canvas and reset the filters on the active drawing', async () => {
+    it('should remove the overlay image from the canvas and reload the active drawing', async () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -1493,19 +1492,14 @@ describe('CanvasManager', () => {
         rotation: 25,
       };
 
+      spyOn(canvasManager,"loadDrawing");
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
       canvasManager.removeOverlayImage(activeDrawing);
 
-      expect(ActiveCanvas.resetTransform).toHaveBeenCalledWith(backgroundImage);
-      expect(ActiveCanvas.applyBackgroundImageOptions).toHaveBeenCalledWith(
-        { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
-        25
-      );
-      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.backgroundCanvas.overlayImage).toBeNull();
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(activeDrawing,true,true);
+
     });
   });
 
@@ -1764,6 +1758,36 @@ describe('CanvasManager', () => {
 
         expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
       });
+    });
+
+    it(`should call fit to viewport if fitToViewport is true regardless of if the same drawing is being loaded`, async () => {
+      const drawing = {
+        id: 'Test',
+        userId: 'Test',
+        name: 'Test',
+        originalFileName: 'Test',
+        imagePath: 'image-path',
+        thumbnailPath: 'Test',
+        estimateId: 'Test',
+        scaleId: 'Test',
+        rotation: 5,
+        drawingStatus: 'Test',
+        pageNumber: 5,
+        order: 5,
+        isConverting: false,
+        createdDate: 'Test',
+        scale: null,
+        isDigitalDrawing: false,
+        isNoDrawing: false,
+        hasAnnotations: false,
+        transformMatrix: { a: 123.45 },
+      } as Drawing;
+
+      canvasManager.loadedDrawingUrl$ = of('image-path');
+
+      await canvasManager.loadDrawing(drawing, false,true);
+
+      expect(canvasManager.fitToViewport).toHaveBeenCalledWith();
     });
 
     it(`should set drawing DPI as ${Config.PNG_IMAGE_DPI} if drawing has no imagePath`, async () => {
