@@ -29,5 +29,8 @@
     "laborUnit": "Arbeit Einheit",
     "totalLabor": "Gesamtarbeit",
     "hrs": "Std"
+  },
+  "auditTrailAttachments": {
+    "title": "Anhänge"
   }
 }

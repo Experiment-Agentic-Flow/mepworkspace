@@ -31,5 +31,10 @@
     "bend": "Coude à",
     "degree": "degrés"
   },
-  "nextSummary": "Suivant : Aperçu"
+  "nextSummary": "Suivant : Aperçu",
+  "deleteItem": {
+    "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
+    "successDeleteGeneric": "Supprimé avec succès",
+    "failureDelete": "Erreur lors de la suppression depuis l'offre"
+  }
 }

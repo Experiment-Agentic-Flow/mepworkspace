@@ -31,5 +31,10 @@
     "bend": "Bend",
     "degree": "degree"
   },
-  "nextSummary": "Next: Summary"
+  "nextSummary": "Next: Summary",
+  "deleteItem": {
+    "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
+    "successDeleteGeneric": "Successfully deleted",
+    "failureDelete": "Failed to delete from Estimate"
+  }
 }

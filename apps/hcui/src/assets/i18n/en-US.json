@@ -573,11 +573,11 @@
     }
   },
   "graphicalTakeoff": {
+    "takeoff": {
+      "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"
+    },
     "drawingScale": {
-      "noScaleSet": "No Scale Set",
-      "isometricScaleName": "Not To Scale",
-      "meters": "Meter",
-      "feet": "Feet"
+      "noScaleSet": "No Scale Set"
     },
     "annotationMergeToast": {
       "toastContent": "Select annotation to merge",
@@ -594,10 +594,8 @@
       "successDeleteGeneric": "Successfully deleted",
       "failureDelete": "Failed to delete from Estimate"
     },
-    "insertItem": {
-      "successInsert": "{{itemDescription}} successfully added to Audit Trail",
-      "failedInsert": "Failed to add to Audit Trail",
-      "automaticFittingsSuccess": "{{itemDescription}} and {{numberOfFittings}} fitting(s) successfully added to Audit Trail"
+    "grid": {
+      "noDrawing": "No drawing"
     }
   },
   "origin": {

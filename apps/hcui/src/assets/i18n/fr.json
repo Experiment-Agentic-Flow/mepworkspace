@@ -573,11 +573,11 @@
     }
   },
   "graphicalTakeoff": {
+    "takeoff": {
+      "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"
+    },
     "drawingScale": {
-      "noScaleSet": "Aucune échelle définie",
-      "isometricScaleName": "Pas à l'échelle",
-      "meters": "Mètres",
-      "feet": "Pieds"
+      "noScaleSet": "Aucune échelle définie"
     },
     "annotationMergeToast": {
       "toastContent": "Sélectionner l'annotation à fusionner",
@@ -594,10 +594,8 @@
       "successDeleteGeneric": "Supprimé avec succès",
       "failureDelete": "Erreur lors de la suppression depuis l'offre"
     },
-    "insertItem": {
-      "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
-      "failedInsert": "Erreur lors de l'ajout à la liste d'articles",
-      "automaticFittingsSuccess": "{{itemDescription}} et {{numberOfFittings}} raccord(s) ajoutés avec succès à la liste d'articles"
+    "grid": {
+      "noDrawing": "Aucun dessin"
     }
   },
   "origin": {
