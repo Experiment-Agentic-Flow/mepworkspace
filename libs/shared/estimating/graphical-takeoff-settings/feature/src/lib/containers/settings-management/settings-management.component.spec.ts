@@ -289,12 +289,21 @@ describe('SettingsManagementComponent', () => {
     it('should call setSelectedSettingLink when history.state.tabName is stylesList ', () => {
       history.pushState({ tabName: 'stylesList' }, '');
       component.settingsToolbarSections = [
-        { name: 'UserSettings', links: [{ name: 'sclaes', template: 'scales' }] },
+        { name: 'UserSettings', links: [{ name: 'scales', template: 'scales' }] },
         { name: 'UserSettings', links: [{ name: 'canvasSettings.stylesSettings', template: 'stylesList' }] },
       ];
       component.setSelectedSettingLink();
 
       expect(component.selectedSettingLink).toBe('canvasSettings.stylesSettings');
+    });
+    it('should set isJobStyleLevelVisible with the history.state.isJobStyleLevelVisible value', () => {
+      history.pushState({ tabName: 'stylesList', isJobStyleLevelVisible: true }, '');
+      component.settingsToolbarSections = [
+        { name: 'UserSettings', links: [{ name: 'scales', template: 'scales' }] },
+        { name: 'UserSettings', links: [{ name: 'canvasSettings.stylesSettings', template: 'stylesList' }] },
+      ];
+      component.setSelectedSettingLink();
+      expect(component.isJobStyleLevelVisible).toBeTruthy();
     });
   });
 

@@ -13,9 +13,6 @@ describe('MenuHomeConfig', () => {
   let licenseFacade: LicenseFacade;
 
   const menuDefinitionStub = {
-    jobs() {
-      return <Menu>{ id: 'menuJobs' };
-    },
     settings() {
       return <Menu>{ id: 'menuSettings' };
     },
@@ -48,7 +45,7 @@ describe('MenuHomeConfig', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should get the home menu with Projects and Jobs when livecount is in browser mode and feature flag for projects is on', () => {
+  it('should get the home menu with Projects when livecount is in browser mode and feature flag for projects is on', () => {
     const subject = TestBed.inject(MenuHomeConfig);
     const emissions = [];
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
@@ -61,32 +58,10 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(3);
+    expect(emissions[0].menuTop.length).toEqual(2);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
-    expect(emissions[0].menuTop[2].id).toEqual('menuJobs');
   });
-  [
-    [false, true],
-    [true, false],
-    [false, false],
-  ].forEach((values) =>
-    it(`should get the home menu with only Jobs when livecount is ${values[0]? '': 'not'} in browser mode and feature flag for projects is ${values[1]}`, () => {
-      const subject = TestBed.inject(MenuHomeConfig);
-      const emissions = [];
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.hasIdToken$ = of(values[0]);
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: values[1] } as FeatureToggleData);
-
-      const menuOptions = subject.getMenuItems();
-      menuOptions.subscribe((v) => {
-        emissions.push(v);
-      });
-
-      expect(emissions[0].menuTop.length).toEqual(1);
-      expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
-    })
-  );
+ 
 
   it('should get the home menu with settings', () => {
     const subject = TestBed.inject(MenuHomeConfig);

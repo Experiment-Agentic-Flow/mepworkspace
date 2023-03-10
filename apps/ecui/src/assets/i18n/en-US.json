@@ -16,7 +16,7 @@
   "createButton": "Create",
   "cancel": "Cancel",
   "cancelButton": "Cancel",
-  "continueButton":"Continue",
+  "continueButton": "Continue",
   "online": "Active",
   "offline": "Inactive",
   "ok": "OK",
@@ -39,8 +39,8 @@
   "search": "Search",
   "searchButton": "Search",
   "apply": "Apply",
-  "selectAll":"Select All",
-  "clearAll":"Clear All",
+  "selectAll": "Select All",
+  "clearAll": "Clear All",
   "nextButton": "Next",
   "previousButton": "Previous",
   "true": "True",
@@ -93,11 +93,11 @@
   },
   "addCostCenters": " Add New Cost Center/Location",
   "productivityUnit": {
-      "hourText": "hour",
-      "unitText": "unit",
-      "timeOverQuantity": "Time/Quantity",
-      "quantityOverTime": "Quantity/Time"
-    },
+    "hourText": "hour",
+    "unitText": "unit",
+    "timeOverQuantity": "Time/Quantity",
+    "quantityOverTime": "Quantity/Time"
+  },
   "costItems": {
     "placeHolders": {
       "labEqDatabase": "Choose",
@@ -121,7 +121,7 @@
     "title": "WBS System-Level Table",
     "title-est": "Estimate WBS Table",
     "emptyStateNoRowsTitle": "No Wbs Items to display",
-    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new Wbs Item.",    
+    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new Wbs Item.",
     "addButton": "Add Level {{value}}",
     "numberOfLevelsInHierarchyTitle": "Number of levels in Hierarchy",
     "breadcrumbTitle": "Work Breakdown Structures",
@@ -327,7 +327,8 @@
       "material": "Material",
       "subcontractor": "Subcontractor",
       "other": "Other"
-    }
+    },
+    "validationError": "Unable to create Cost Type due to validation error."
   },
   "units": {
     "title": "Units System-Level Table",
@@ -590,7 +591,7 @@
         "count": "Count",
         "variableName": "Variable Name",
         "variableNamePlaceHolder": "Enter a name (required)",
-        "note" : "Note",
+        "note": "Note",
         "notePlaceHolder": "Optional",
         "errorNotification": "See below for error details "
       },
@@ -600,7 +601,7 @@
         "unit": "Unit",
         "unitSelect": "Choose",
         "definitionErrorLabel": "Error in Formula",
-        "formula" :"Formula"
+        "formula": "Formula"
       },
       "assemblyEditVariable": "Edit Formula Variable",
       "unitSettingsTab": "Unit Settings",
@@ -839,24 +840,24 @@
     "referencedItemDeactivated": "Referenced item deactivated",
     "unknown": "Unknown"
   },
-    "takeoffCalculator": {
+  "takeoffCalculator": {
     "calculating": "Calculating...",
     "loading": "Loading...",
     "definitionErrorLabel": "Error",
     "warningMessageLabel": "Warning",
-        "unitsNotConvertible": "The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
-        "memberUnitsNotConvertible": "For one or more assembly members, the calculated result unit cannot be converted to the Takeoff Unit because they have different types.",
-        "failedToLoadFormulaSoLoadedAuto": "Failed to find the formula assigned to the selected item '[[0]]'.  An auto-formula was loaded instead.",
-        "formulaNotFound": "Failed to find the formula assigned to the selected item '[[0]]'.",
-        "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
-        "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
-        "quantityResult": "Quantity Result",
-        "okButton": "OK",
-        "Takeoff2D": "2D Takeoff",
-        "pressToLink": "Press to link",
-        "linked": "Linked",
-        "emptyStateInnerText":"Dimension variables associated with selected estimate items will be shown here."
-      },
+    "unitsNotConvertible": "The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
+    "memberUnitsNotConvertible": "For one or more assembly members, the calculated result unit cannot be converted to the Takeoff Unit because they have different types.",
+    "failedToLoadFormulaSoLoadedAuto": "Failed to find the formula assigned to the selected item '[[0]]'.  An auto-formula was loaded instead.",
+    "formulaNotFound": "Failed to find the formula assigned to the selected item '[[0]]'.",
+    "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
+    "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
+    "quantityResult": "Quantity Result",
+    "okButton": "OK",
+    "Takeoff2D": "2D Takeoff",
+    "pressToLink": "Press to link",
+    "linked": "Linked",
+    "emptyStateInnerText": "Dimension variables associated with selected estimate items will be shown here."
+  },
   "insertColumns": {
     "title": "Select Fields to Insert",
     "repriceEstimateItemTitle": "Update Estimate Item Fields",
@@ -901,7 +902,7 @@
         "duplicateItemLabel": "How many times would you like to duplicate this item?",
         "searchBarPlaceholder": "Search on Item Description, WBS Heading, Item, or Assembly # (min 3 char)",
         "assemblies": "Assemblies",
-        "items" : "Items",
+        "items": "Items",
         "browseLabel": "Browse:",
         "costLibrary": "Cost Library:",
         "organizedBy": "Organized By:",
@@ -916,7 +917,7 @@
         "defaultNameFormatsubtotal": "Subtotal [[index]]",
         "dropdown": {
           "markupOption": "Markup",
-          "subtotalOption" : "Subtotal",
+          "subtotalOption": "Subtotal",
           "spacerOption": "Spacer"
         },
         "manageButton": "Manage",
@@ -970,23 +971,23 @@
           "deleteConfirmationDescription": "Deleting the selected member will permanently delete all of the details and associated data. This operation cannot be undone."
         },
         "deleteSuccess": "successfully deleted",
-        "editMarkup":"Edit Markup",
-        "editSubtotal":"Edit Subtotal",
-        "editNetCostsTotal":"Edit Net Costs",
-        "editGrandTotal":"Edit Grand Total",
-        "editSpacer":"Edit Spacer",
+        "editMarkup": "Edit Markup",
+        "editSubtotal": "Edit Subtotal",
+        "editNetCostsTotal": "Edit Net Costs",
+        "editGrandTotal": "Edit Grand Total",
+        "editSpacer": "Edit Spacer",
         "namePlaceHolder": "Optional",
         "specifyValue": "Optional",
         "optionalPlaceHolder": "Optional",
-        "applyToPlaceholder":"Select Markup or Subtotal",
+        "applyToPlaceholder": "Select Markup or Subtotal",
         "itemType": "Item Type",
         "compoundingSubtotal": "Compounding Subtotal",
-        "simple":"Simple",
-        "compounding":"Compounding",
-        "blankRow":"Blank row after subtotal in 'Totals' view ",
+        "simple": "Simple",
+        "compounding": "Compounding",
+        "blankRow": "Blank row after subtotal in 'Totals' view ",
         "restrictTo": "Restrict to Cost Types",
         "applyTo": "Apply this Markup to",
-        "selectCostTypePlaceholder":"Select",
+        "selectCostTypePlaceholder": "Select",
         "estimateItemFilter": "Estimate Item Filters",
         "useThisFeatureTo": "Use this feature to filter what estimate items this Markup is applied to",
         "filterBy": "Filter by"
@@ -1069,22 +1070,22 @@
         "cancelButton": "Cancel",
         "editTableButton": "Edit Table"
       },
-      "chooseCostCenterPopup":{
+      "chooseCostCenterPopup": {
         "title": "Update Estimate Item Fields",
         "chooseCostCenterDescription": "This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
         "costCenterDescription": "Some or all of the estimate items selected can not be repriced as the associated cost center is no longer available.",
         "rememberCheckBoxDescription": "Remember this choice for all items in this update",
         "costCenter": "Cost Center",
         "costCenterPlaceholder": "Select Cost Center",
-        "applyButton":"Apply",
-        "cancelButton":"Cancel",
-        "close":"Close"
+        "applyButton": "Apply",
+        "cancelButton": "Cancel",
+        "close": "Close"
       },
-      "deletedItemPopup":{
-       "deletedItemMessage":"The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update.",
-       "deletedLibraryMessage":"Original Cost Library unavailable or deleted."
+      "deletedItemPopup": {
+        "deletedItemMessage": "The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update.",
+        "deletedLibraryMessage": "Original Cost Library unavailable or deleted."
       },
-      "Takeoff2DPopup":{
+      "Takeoff2DPopup": {
         "title": "2D Takeoff Variable & Tool",
         "popupDescription": "Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
         "rememberCheckBoxDescription": "Remember My Choice For This Item",
@@ -1092,10 +1093,10 @@
         "dimensionVariablesPlaceholder": "Select the variable you wish to takeoff",
         "takeoffTool": "Takeoff Tool",
         "takeoffToolPlaceholder": "Select the takeoff tool for this variable",
-        "applyButton":"Continue",
-        "cancelButton":"Cancel",
-        "close":"Close",
-        "takeoffTools":{
+        "applyButton": "Continue",
+        "cancelButton": "Cancel",
+        "close": "Close",
+        "takeoffTools": {
           "area": "Area",
           "length": "Length",
           "count": "Count"
@@ -1124,7 +1125,7 @@
       "namePlaceholder": "Give your imported estimate a new name",
       "titleMove": "Move Estimate to Project",
       "projectMovePlaceholder": "Choose the project you wish to move to",
-      "noProjects":"No Projects to choose from",
+      "noProjects": "No Projects to choose from",
       "okButton": "OK",
       "cancelButton": "Cancel"
     },
@@ -1407,7 +1408,7 @@
     "projectDate": "Project Date",
     "location": "Location",
     "locationPlaceholder": "Optional",
-    "accessDenied":"Access Denied",
+    "accessDenied": "Access Denied",
     "administration": "Administration",
     "gridView": "Grid View",
     "listView": "List View",
@@ -1527,7 +1528,7 @@
       "linkedView": "Linked View",
       "count": "Count",
       "length": "Length",
-      "autoCount":"Auto Count",
+      "autoCount": "Auto Count",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
       "searchResults": "Search Results",
@@ -1609,7 +1610,7 @@
       "find.FindNext": "Find Next",
       "find.MatchCase": "Match Case",
       "find.MatchWholeWord": "Match Whole Word"
-      },
+    },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
       "estimate.AddEstimateItems": "Add Items or Assemblies to Estimate",
@@ -1626,19 +1627,19 @@
 
   "spreadsheet": {
     "columnPopup": {
-     "formatDateType": "Date Format",
-     "formatTimeType": "Time Format",
-     "formatShortDate": "Short Date",
-     "formatMediumDate": "Medium Date",
-     "formatLongDate": "Long Date",
-     "formatFullDate": "Full Date",
-     "formatISODate": "ISO 8601 Date",
+      "formatDateType": "Date Format",
+      "formatTimeType": "Time Format",
+      "formatShortDate": "Short Date",
+      "formatMediumDate": "Medium Date",
+      "formatLongDate": "Long Date",
+      "formatFullDate": "Full Date",
+      "formatISODate": "ISO 8601 Date",
 
-     "formatShortTime": "Short Time",
-     "formatMediumTime": "Medium Time",
-     "formatLongTime": "Long Time",
-     "formatFullTime": "Full Time",
-     "formatISOTime": "ISO 8601 Time",
+      "formatShortTime": "Short Time",
+      "formatMediumTime": "Medium Time",
+      "formatLongTime": "Long Time",
+      "formatFullTime": "Full Time",
+      "formatISOTime": "ISO 8601 Time",
 
       "formatType": "Format Type",
       "formatDecimal": "Decimal Places",
@@ -1752,7 +1753,7 @@
     "restoringItem": "Failed to restore item",
     "manipulateData": "Failed to manipulate assembly data",
     "fileNameMax": " Filename must be no more than 165 characters long",
-    "projectDetatils":"Failed to get the project details"
+    "projectDetatils": "Failed to get the project details"
   },
   "customer": {
     "customerSelected": "Customer Selected",
@@ -1810,7 +1811,7 @@
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
-    "renameDrawing":"Rename Drawing",
+    "renameDrawing": "Rename Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
@@ -1830,13 +1831,13 @@
       "hide": "Deactivate Drawing Legend",
       "header": {
         "style": "Style",
-        "quantity":"Quantity",
-        "description":"Description",
-        "type":"Type",
-        "estimator":"Estimator"
+        "quantity": "Quantity",
+        "description": "Description",
+        "type": "Type",
+        "estimator": "Estimator"
       },
-      "itemCount" :"Count",
-      "itemLength":"Length"
+      "itemCount": "Count",
+      "itemLength": "Length"
     }
   },
   "leftNavigation": {
@@ -1859,7 +1860,7 @@
     },
     "companySettings": "Company Settings"
   },
-  "sharedAnnotationsDataAccess":{
+  "sharedAnnotationsDataAccess": {
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
@@ -1869,6 +1870,7 @@
       "failure": "Annotations were not successfully merged"
     },
     "failedSoftDeleteAnnotations": "Failed to delete the annotation(s)",
+    "failedToSaveAnnotations": "Failed to save the annotations",
     "drawingCompare": {
       "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
     }
@@ -1887,7 +1889,7 @@
       "labor": {
         "emptyStateNoRowsTitle": "No Labor Databases to display",
         "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Labor Database.",
-  
+
         "title": "Labor Databases",
         "titleForCreate": "Create new Labor Database",
         "titleForEdit": "Edit Labor Database"
@@ -1908,38 +1910,40 @@
       "title": "Rate Tables",
       "titleForCreate": "Create New Rate Table",
       "titleForEdit": "Edit Rate Table",
-      "untitled":"Rate Table"
+      "untitled": "Rate Table"
     },
     "blends": {
-        "emptyStateNoRowsTitle": "No Blended Rate Tables to display",
-        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Blended Rate Table.",
+      "emptyStateNoRowsTitle": "No Blended Rate Tables to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Blended Rate Table.",
 
-        "title": "Blends",
-        "titleForCreate": "Create New Blend",
-        "titleForEdit": "Edit Blend"
+      "title": "Blends",
+      "titleForCreate": "Create New Blend",
+      "titleForEdit": "Edit Blend"
     },
     "crews": {
-        "emptyStateNoRowsTitle": "No Crews to display",
-        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Crew.",
+      "emptyStateNoRowsTitle": "No Crews to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Crew.",
 
         "title": "Crews",
         "titleForCreate": "Create New Crew",
-        "titleForEdit": "Edit Crew"
+        "titleForEdit": "Edit Crew",
+        "crewCode": "Crew Code"
     },
     "trades": {
-        "emptyStateNoRowsTitle": "No Trades to display",
-        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Trade.",
+      "emptyStateNoRowsTitle": "No Trades to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Trade.",
 
-        "title": "Trades",
-        "titleForCreate": "Create New Trade",
-        "titleForEdit": "Edit Trade"
+      "title": "Trades",
+      "titleForCreate": "Create New Trade",
+      "titleForEdit": "Edit Trade"
     }
   },
   "labeqdbs": {
     "title": "Labor Databases",
     "nameLabel": "Database Name",
     "createSuccessMessage": "Labor Database successfully created",
-    "nameRequiredMessage": "Labor Database name must be entered before other changes are allowed."
+    "nameRequiredMessage": "Labor Database name must be entered before other changes are allowed.",
+    "laborDatabase": "Labor Database"
   },
   "labeqdbtables": {
     "title": "Labor Database Tables",
@@ -2021,23 +2025,23 @@
       "totalMonthly": "Total Monthly"
     },
     "customRateSidePanelLabels": {
-        "sumTo": "Sum to",
-        "allBaseRateColumns": "All Base rate columns",
-        "type": "Type",
-        "percentRate": "% Rate",
-        "applyTo": "Apply to",
-        "name": "Name",
-        "chooseRateColumns": "Choose rate columns"
+      "sumTo": "Sum to",
+      "allBaseRateColumns": "All Base rate columns",
+      "type": "Type",
+      "percentRate": "% Rate",
+      "applyTo": "Apply to",
+      "name": "Name",
+      "chooseRateColumns": "Choose rate columns"
     },
     "addBaseRateColumnButton": "Add Base Rate",
     "addUserRateColumnButton": "Add Custom Rate",
     "enterNamePlaceholder": "Enter a Rate Table name",
-    "rateTableNameLabel": "Rate Table Name",
+    "rateTableNameLabel": "Name",
     "multiplierLabel": "Multiplier",
-    "multiplierMessage": "This Will Multiply ALL Values In The Rate Table.",
+    "multiplierMessage": "This will multiply ALL values in the Rate Table.",
     "notes": "Notes",
     "currency": "Currency",
-    "baseRateNameLabel":  "Base Rate Name",
+    "baseRateNameLabel": "Base Rate Name",
     "allTrades": "All Trades",
     "allEquipment": "All Equipment",
     "title": "Labor Rate Table"
@@ -2052,7 +2056,7 @@
       "numberOfItems": "Number of Rate Tables in Database:",
       "returnToParent": "Return To Database Page",
       "changeItem": "Switch Rate Table"
-    }   
+    }
   },
 
   "canvasSidePanel": {

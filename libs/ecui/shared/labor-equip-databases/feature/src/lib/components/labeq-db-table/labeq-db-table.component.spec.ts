@@ -11,7 +11,7 @@ import { LabEqDbTableComponent } from './labeq-db-table.component';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { StateService } from 'libs/ecui/shared/components/src/application-services/state.service';
-import { LabEqDbDto, LabEqRateTableDto, LabEqTradeDto, MockLabEqRateTableDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqDbDto, LabEqDbsFacade, LabEqDbsFacadeStub, LabEqRateTableDto, LabEqTradeDto, MockLabEqRateTableDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { UserAppSettingManager, UserAppSettingsLabEqDb } from "@hcworkspace/ecui/shared/components";
 import { EventEmitter } from '@angular/core';
 import { LabEqService } from '../../utils/labeq-service';
@@ -65,7 +65,8 @@ describe('LabEqDbTableComponent', () => {
                 },
                 { provide: StateService, useFactory: () => stateServiceStub },                
                 { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-                { provide: LabEqService, useFactory: ()=> labeqServiceStub}
+                { provide: LabEqService, useFactory: ()=> labeqServiceStub},
+                LabEqDbsFacadeStub.provide(),
             ]
         }).compileComponents();
     });
@@ -340,25 +341,39 @@ describe('LabEqDbTableComponent', () => {
             expect(result).toBeInstanceOf(LabEqItemRow);
         });
         it('should create LabEqItemRow for crews', () => {
-            const result = component.createLabEqItemRow();
+            const result = component.createLabEqItemRow("Crews");
             expect(result).toBeInstanceOf(LabEqItemRow);
         });
         it('should create LabEqItemRow for databases', () => {
-            const result = component.createLabEqItemRow();
+            const translocoService = TestBed.inject(TranslocoService);
+            let laborDbLabel = translocoService.translate('labeqdbs.laborDatabase');
+            const spy = spyOn(component, "onTextEditChanged");
+            const result = component.createLabEqItemRow(component.laborTablesName);
+
             expect(result).toBeInstanceOf(LabEqItemRow);
+            expect(spy).toHaveBeenCalledWith({row:result, fieldName: "name", newValue: component.generateDefaultValue(laborDbLabel, 'name')});
         });
         it('should create LabEqItemRow for rateTables', () => {
             const spy = spyOn(component, "editLabEqItemRow");
             const textSpy = spyOn(component, "onTextEditChanged");
 
+            let labEqRateTableDto = new LabEqRateTableDto();
+            labEqRateTableDto.id = '1';
+            labEqRateTableDto.name = 'Test 1';
+    
+            let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+            spyOnProperty(labEqDbsFacade, 'getCreatedRateTable$', 'get').and.returnValue(of(labEqRateTableDto));
+
             let service = TestBed.inject(LabEqService);
             let serviceSpy = spyOn(service, "createRateTableSelected");
             const result = component.createLabEqItemRow("Rate Tables");
+            const translocoService = TestBed.inject(TranslocoService);
+            let untitled = translocoService.translate('labeq.rateTables.untitled');
 
             expect(serviceSpy).toHaveBeenCalledWith(true);
             expect(result).toBeInstanceOf(LabEqItemRow);
             expect(spy).toHaveBeenCalled();
-            expect(textSpy).toHaveBeenCalledWith({row:result, fieldName: "name", newValue: component.generateRateTableEntryName()});
+            expect(textSpy).toHaveBeenCalledWith({row:result, fieldName: "name", newValue: component.generateDefaultValue(untitled, 'name')});
             
         });
         it('should create LabEqItemRow for blends', () => {

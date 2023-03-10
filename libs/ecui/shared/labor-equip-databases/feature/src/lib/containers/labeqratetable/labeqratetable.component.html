@@ -111,6 +111,7 @@
             (clipboardChanged)="gridClipboardChanged()"
             (menuItemSelected)="menuItemClicked($event)"
             (menuDropStateChange)="updateToolbarButtonTooltips($event)"
+            (refreshGrid)="refreshGrid()"
             >
             Loading Spreadsheet...
             </twine-spreadsheet>
@@ -132,9 +133,9 @@
                 <ng-container>
                   <div *ngIf="activeSidePanelIsInfo"> 
                     <twineworkspace-labeq-rate-table-info
-                      [id] = "rate-Table"
+                      [id]="'rate-table'"
                       [labEqRateTable]="labEqRateTable"
-                      [allLabEqRateTableDtos]="allLabEqRateTableDtos"
+                      [allLabEqRateTableData]="allLabEqRateTableDtos"
                       (updateEmitter)="updateRateTableModel()"
                     ></twineworkspace-labeq-rate-table-info>              
                   </div>

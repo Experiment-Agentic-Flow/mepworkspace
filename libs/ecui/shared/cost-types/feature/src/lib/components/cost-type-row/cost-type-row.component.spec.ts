@@ -444,6 +444,12 @@ describe('CostTypeRowComponent', () => {
     component.saveOrUpdate();
     expect(component.costType.costTypeTemplate).toBeDefined();
     expect(component.costType.originalCostTypeTemplate).toBeDefined();
+
+    component.costType.isCreateSave = false;
+    const errorSpy = spyOn(component.newRowDelete,"emit");
+    newService1.and.returnValue(throwError('error') as any);
+    component.saveOrUpdate();
+    expect(errorSpy).toHaveBeenCalledWith(component.costType);
   });
   it('else part for saveOrUpdate', () => {
     const template = allCostTypeDtos.find(x => x.id === '1');
