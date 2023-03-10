@@ -76,7 +76,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
 
   onDeleteClicked(e){
     if (this.currentOverlay?.id === e.id){
-      this.canvasManager.removeOverlayImage(this.activeDrawing);
+      this.currentOverlay = null;
     }
     this.stateService.deleteDrawingOverlay(e.id);
   }
