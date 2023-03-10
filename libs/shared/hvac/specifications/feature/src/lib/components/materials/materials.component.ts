@@ -37,7 +37,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
     private readonly translocoService: TranslocoService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.isSpinnerVisible = true;
