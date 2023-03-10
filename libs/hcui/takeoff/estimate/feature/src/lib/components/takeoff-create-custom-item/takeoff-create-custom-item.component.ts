@@ -233,6 +233,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
 
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(customLineItem, wbsNodes);
+    this.currentAnnotation.description = customLineItem.itemDescription;
 
     if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
       if (!this.currentAnnotation.user) {

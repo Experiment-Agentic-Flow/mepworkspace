@@ -266,6 +266,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.showBusy = true;
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
     this.estimateLineItem.origin = Origin.Manual;
+    this.currentAnnotation.description = this.estimateLineItem.itemDescription;
 
     let wbsNodes: WbsNodeExtended[] = [];
     if (this.addTakeoffForm.value.workBreakdowns != null) {

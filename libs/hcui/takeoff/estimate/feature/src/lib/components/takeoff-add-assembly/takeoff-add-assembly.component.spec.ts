@@ -79,7 +79,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     userId$: of(undefined),
     userName$: of(undefined),
     isDevAddTakeoffSagaEnabled$: of(false),
-    currentAnnotation$: of(),
+    currentAnnotation$: of({} as AnnotationGroup),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
     saveTakeoff() {},
     initializeGraphicalTakeoffStateForSaga() {}
@@ -1032,6 +1032,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         annotations: [],
+        user: {}
       } as AnnotationGroup;
 
       const stateService: StateService = TestBed.inject(StateService);
@@ -1062,11 +1063,12 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       estimateLineItem.origin = Origin.Manual;
       estimateLineItem.annotationGroupId = 'id';
+      const expectedAnnotation = { ...annotation, description: estimateLineItem.itemDescription };
 
       component.onCommitButtonClicked();
 
       expect(saveTakeoffSpy).toHaveBeenCalledTimes(1);
-      expect(saveTakeoffSpy).toHaveBeenCalledWith([estimateLineItem], annotation);
+      expect(saveTakeoffSpy).toHaveBeenCalledWith([estimateLineItem], expectedAnnotation);
     });
 
     [
@@ -1154,6 +1156,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       const estimateLineItem = {
         id: null,
         isAssembly: true,
+        itemDescription: 'Description',
         children: [
           <any>{
             quantity: 1,
@@ -1203,6 +1206,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         origin: Origin.Manual,
         annotationGroupId: annotationGroupId,
         isAssembly: estimateLineItem.isAssembly,
+        itemDescription: estimateLineItem.itemDescription,
         children: [
           <any>{
             quantity: 1,
@@ -1218,6 +1222,7 @@ describe('TakeoffAddAssemblyComponent', () => {
           id: userId,
           name: userName,
         },
+        description: estimateLineItem.itemDescription,
       } as AnnotationGroup;
 
       expect(saveTakeoffSpy).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
@@ -1227,6 +1232,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       const estimateLineItem = {
         id: null,
         isAssembly: true,
+        itemDescription: 'Description',
         children: [
           <any>{
             quantity: 1,
@@ -1278,6 +1284,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         origin: Origin.Manual,
         annotationGroupId: annotationGroupId,
         isAssembly: estimateLineItem.isAssembly,
+        itemDescription: estimateLineItem.itemDescription,
         children: [
           <any>{
             quantity: 1,
@@ -1293,6 +1300,7 @@ describe('TakeoffAddAssemblyComponent', () => {
           id: annotation.user.id,
           name: annotation.user.name,
         },
+        description: estimateLineItem.itemDescription,
       } as AnnotationGroup;
 
       expect(saveTakeoffSpy).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);

@@ -430,7 +430,7 @@ describe('AutomaticFittingsEffects', () => {
 
     const effects = TestBed.inject(AutomaticFittingsEffects);
 
-    const estimateLineItem = <EstimateLineItem>{ id: '112' };
+    const estimateLineItem = <EstimateLineItem>{ id: '112', itemDescription: 'Description' };
     actions$ = hot('a', {
       a: AutomaticFittingsActions.generateLineItemFittings({
         automaticFittings: automaticFittings,
@@ -449,8 +449,11 @@ describe('AutomaticFittingsEffects', () => {
 
     annotation1.takeoffId = automaticFittings[0].id;
     annotation2.takeoffId = automaticFittings[1].id;
-
-    expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
+    const expectedAnnotation = <AnnotationGroup>{
+      ...currentAnnotation,
+      description: estimateLineItem.itemDescription,
+    };
+    expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(expectedAnnotation);
     expect(annotation1).toEqual(<Annotation>{ id: '123', type: 'circle', takeoffId: automaticFittings[0].id });
     expect(annotation2).toEqual(<Annotation>{ id: '124', type: 'circle', takeoffId: automaticFittings[1].id });
   });
@@ -474,13 +477,17 @@ describe('AutomaticFittingsEffects', () => {
 
     const effects = TestBed.inject(AutomaticFittingsEffects);
 
-    const estimateLineItem = <EstimateLineItem>{ id: '112' };
+    const estimateLineItem = <EstimateLineItem>{ id: '112', itemDescription: 'Description' };
     actions$ = hot('a', {
       a: AutomaticFittingsActions.generateLineItemFittings({
         automaticFittings: automaticFittings,
         estimateLineItem: estimateLineItem,
       }),
     });
+    const expectedAnnotation = <AnnotationGroup>{
+      ...currentAnnotation,
+      description: estimateLineItem.itemDescription,
+    };
 
     expect(effects.updateAnnotationGroupAndCreateFittings$).toBeObservable(
       hot('(a)', {
@@ -491,6 +498,6 @@ describe('AutomaticFittingsEffects', () => {
       })
     );
 
-    expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
+    expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(expectedAnnotation);
   });
 });
