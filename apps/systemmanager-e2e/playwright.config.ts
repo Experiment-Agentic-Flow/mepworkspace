@@ -7,7 +7,7 @@ import { TestOptions } from './playwright.base';
 
 const config: PlaywrightTestConfig<TestOptions> = {
   testDir: './src/integration',
-  timeout: 30 * 6000 ,
+  timeout: 30 * 6000,
   expect: {
     timeout: 5000,
   },
@@ -22,7 +22,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
     trace: 'off',
   },
   webServer: {
-    command: 'npm start systemmanager',
+    command: `nx run systemmanager:serve:${process.env.npm_lifecycle_script!.match('project=([A-Za-z]*)')![1]}`,
     port: 4200,
     timeout: 120 * 1000,
   },

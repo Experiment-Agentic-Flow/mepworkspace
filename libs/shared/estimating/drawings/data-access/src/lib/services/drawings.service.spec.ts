@@ -174,6 +174,36 @@ describe('DrawingService', () => {
       });
     });
 
+    describe('swapDrawingOverlay', () => {
+      it('should send a patch request to swap the ids on overlays that have either drawing id', () => {
+        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+  
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+        const overlay = <any>{
+          initialDrawingId: "1234",
+          revisedDrawingId: "5678",
+          estimateId: "Est_1234"
+        };
+
+        subject.swapDrawingOverlay(overlay).subscribe();
+
+        const expectedUrl = configStub.drawingsURI + '/overlay/swap';
+
+        const req = httpTestingController.expectOne(expectedUrl);
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual({
+          initialDrawingId: "1234",
+          revisedDrawingId: "5678",
+          estimateId: "Est_1234"
+        });
+
+        req.flush([]);
+      });
+    });
+
     describe('updateMultipleDrawingsFullScale', () => {
       it('should send a post request to update scale on multiple drawings', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

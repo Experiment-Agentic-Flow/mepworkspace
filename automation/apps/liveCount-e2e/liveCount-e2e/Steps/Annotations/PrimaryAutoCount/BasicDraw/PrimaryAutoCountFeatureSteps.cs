@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
@@ -39,6 +40,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
 
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasSnackbarPage _canvasSnackbarPage;
     private CanvasToasterPage _canvasToasterPage;
     private HeaderPage _headerPage;
@@ -54,6 +56,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       (
       CanvasLayerHelper canvasLayerHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      CanvasSetupHelper canvasSetupHelper,
       CanvasSnackbarPage canvasSnackbarPage,
       CanvasToasterPage canvasToasterPage,
       HeaderPage headerPage,
@@ -67,6 +70,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     {
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
       _canvasSnackbarPage = canvasSnackbarPage;
       _canvasToasterPage = canvasToasterPage;
       _headerPage = headerPage;
@@ -91,9 +95,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
         xy350CanvasCoordinates.yCoord
       };
 
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters("AutoCount", "newPrimarySearch",
                                        xyCoords, "A1 Original 50%", sliderConfidence.fiftyPercent, RotationOption.OriginalRotation,
                                        0, 0, 0);
@@ -134,9 +136,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
         xy350CanvasCoordinates.yCoord
       };
 
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters("AutoCount", "newPrimarySearch",
                                        xyCoords, "A1 90° Rotation 70%", sliderConfidence.seventyPercent, RotationOption.NinetyDegrees,
                                        0, 0, 0);
@@ -177,9 +177,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
         xy350CanvasCoordinates.yCoord
       };
 
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters("AutoCount", "newPrimarySearch",
                                        xyCoords, "A1 Custom Rotation 80%", sliderConfidence.eightyPercent, RotationOption.CustomRotations,
                                        endSliderHandle.oneHundredTwentyDegrees, startSliderHandle.ninetyDegrees, sliderInterval.thirtyOneDegrees);
@@ -298,9 +296,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [When(@"the estimator clicks new search button")]
     public void WhenTheEstimatorClicksNewSearchButton()
     {
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
       _graphicalTakeoffAutoCountPage.ClickNewSearchAutoCountButton();
     }
@@ -323,9 +319,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
         xy350CanvasCoordinates.yCoord
       };
 
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters("AutoCount", "newPrimarySearch",
                                        xyCoords, "A1 Original 50%", sliderConfidence.fiftyPercent, RotationOption.OriginalRotation,
                                        0, 0, 0);

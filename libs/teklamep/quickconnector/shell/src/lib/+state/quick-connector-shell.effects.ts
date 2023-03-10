@@ -119,20 +119,20 @@ export class QCEffects {
       this.stringWhiteSpace +
       ent.catalogArticleProperties['productlineName'] +
       this.stringWhiteSpace +
-      ent.catalogArticleProperties['productSeries'] +
+      ent.catalogArticleProperties['type'] +
       this.stringWhiteSpace +
+      (ent.catalogArticleProperties['pressureStage']
+        ? `PN${ent.catalogArticleProperties['pressureStage']}` + this.stringWhiteSpace
+        : this.stringEmpty) +
       (ent.catalogArticleProperties['diameter1Description']
-        ? ent.catalogArticleProperties['diameter1Description']
+        ? ent.catalogArticleProperties['diameter1Description'] + this.stringWhiteSpace
         : this.stringEmpty) +
-      this.stringWhiteSpace +
       (ent.catalogArticleProperties['diameter2Description']
-        ? ent.catalogArticleProperties['diameter2Description']
+        ? ent.catalogArticleProperties['diameter2Description'] + this.stringWhiteSpace
         : this.stringEmpty) +
-      this.stringWhiteSpace +
       (ent.catalogArticleProperties['diameter3Description']
-        ? ent.catalogArticleProperties['diameter3Description']
+        ? ent.catalogArticleProperties['diameter3Description'] + this.stringWhiteSpace
         : this.stringEmpty) +
-      this.stringWhiteSpace +
       (ent.catalogArticleProperties['diameter4Description']
         ? ent.catalogArticleProperties['diameter4Description']
         : this.stringEmpty)

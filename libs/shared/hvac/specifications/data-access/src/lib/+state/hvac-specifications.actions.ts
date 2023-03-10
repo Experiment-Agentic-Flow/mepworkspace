@@ -1,3 +1,4 @@
+import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
 import { createAction, props } from '@ngrx/store';
 
 export const initializeShop = createAction(
@@ -15,4 +16,15 @@ export const shopSelectedSuccess = createAction(
 export const shopSelectedFailure = createAction(
   '[HvacSpecifications] Shops Selected Failure',
   props<{ message: string; error: any }>()
+);
+export const loadMetals = createAction(
+  '[HvacSpecifications] Load Metals',
+  props<{ shopId: string }>()
+);
+export const loadMetalsSuccess = createAction(
+  '[HvacSpecifications] Load Metals Success',
+  props<{ metals: Metal[] }>()
+);
+export const loadMetalsFailure = createAction(
+  '[HvacSpecifications] Load Metals Failure'
 );

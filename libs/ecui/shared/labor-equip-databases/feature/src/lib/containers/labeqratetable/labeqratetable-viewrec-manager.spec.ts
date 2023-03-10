@@ -1,7 +1,7 @@
 import { ChangeMethod, ChangeType, FieldPath, TrackableChangeUpdate, UndoableChangeAddRecord, UndoableChangeDeleteRecord, UndoableChangeField, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 
 import { DataType } from "@hcworkspace/ecui/utils-common";
-import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, MemberBaseRate, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto, MockLabEqTradeDto, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqRateTable, LabEqRateTableMemberRow, LabEqRateTableViewRecManager, LabEqTypeId } from "./labeqratetable-viewrec-manager";
 import { ViewState } from "@hcworkspace/ecui/ui-common";
 
@@ -15,23 +15,46 @@ describe(LabEqRateTableViewRecManager.name, () => {
   beforeEach(() => {
     const trade1: LabEqTradeDto  = { id: "t123", code: "CARP", name: "Carpenter"} as LabEqTradeDto;
     const trade2: LabEqTradeDto  = { id: "t456", code: "ELEC", name: "Electrician"} as LabEqTradeDto;
-    const trades = [trade1, trade2];
-    const dto1: LabEqRateTableMemberDto  = { id: "m123", rateTableId: "rt123", tradeId: "t123", databaseId: "db123", } as LabEqRateTableMemberDto;
-    const dto2: LabEqRateTableMemberDto  = { id: "m456", rateTableId: "rt123", tradeId: "t456", databaseId: "db123"} as LabEqRateTableMemberDto;
-    const br1: MemberBaseRate = { totalRate: 10 } as MemberBaseRate; 
-    const br2: MemberBaseRate = { totalRate: 20 } as MemberBaseRate; 
+    const trade3: LabEqTradeDto  = { id: "t789", code: "PLUM", name: "Plumber"} as LabEqTradeDto;
+
+    const trades = [trade1, trade2, trade3];
+    const br1: MemberBaseRate = { totalRate: 10, baseRate: 10, baseRateColumnId: 'brc1' } as MemberBaseRate; 
+    const br2: MemberBaseRate = { totalRate: 20,  baseRate: 20, baseRateColumnId: 'brc2'} as MemberBaseRate; 
+    const ur1: MemberUserRate = { amount: 10, value: 10, userRateColumnId: 'urc1' } as MemberUserRate; 
+    const ur2: MemberUserRate = { amount: 20,  value: 100, userRateColumnId: 'urc2'} as MemberUserRate; 
+    const ur3: MemberUserRate = { amount: 10, value: 10, userRateColumnId: 'urc3' } as MemberUserRate; 
+    const ur4: MemberUserRate = { amount: 20,  value: 100, userRateColumnId: 'urc4'} as MemberUserRate; 
+    const dto1: LabEqRateTableMemberDto  = { id: "m123", rateTableId: "rt123", tradeId: "t123", databaseId: "db123", memberBaseRates: [br1, br2], memberUserRates:[ur1, ur2]} as LabEqRateTableMemberDto;
+    const dto2: LabEqRateTableMemberDto  = { id: "m456", rateTableId: "rt123", tradeId: "t456", databaseId: "db123", memberBaseRates: [br1], memberUserRates:[ur1]} as LabEqRateTableMemberDto;
+    const dto3: LabEqRateTableMemberDto  = { id: "m789", rateTableId: "rt123", tradeId: "t456", databaseId: "db123", memberBaseRates: [br1, br2], memberUserRates:[ur3, ur4]} as LabEqRateTableMemberDto;
+
 
     labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
     labEqRateTable.name = "Test Rate Table"
     let trade = trades.firstOrDefault(t => t.id === dto1.tradeId);
     const record1 = new LabEqRateTableMemberRow(dto1, trade);
-    record1.memberBaseRates.push(br1);
+    // record1.memberBaseRates.push(br1);
     labEqRateTable.memberRows.push(record1);
 
     trade = trades.firstOrDefault(t => t.id === dto2.tradeId);
     const record2 = new LabEqRateTableMemberRow(dto2, trade);
-    record2.memberBaseRates.push(br2);
+    // record2.memberBaseRates.push(br2);
     labEqRateTable.memberRows.push(record2);
+
+    trade = trades.firstOrDefault(t => t.id === dto3.tradeId);
+    const record3 = new LabEqRateTableMemberRow(dto3, trade);
+    labEqRateTable.memberRows.push(record3);
+
+    const urc1: UserRateColumn = { id: 'urc1', name: 'URC1', valueType: LabEqUserRateColumnType.Amount, sumTo: ['brc1'], applyTo:''} as UserRateColumn; 
+    const urc2: UserRateColumn = { id: 'urc1', name: 'URC2', valueType: LabEqUserRateColumnType.Percent, sumTo: ['brc2'], applyTo:'urc1'} as UserRateColumn; 
+    const urc3: UserRateColumn = { id: 'urc1', name: 'URC1', valueType: LabEqUserRateColumnType.Amount, sumTo: [], applyTo:''} as UserRateColumn; 
+    const urc4: UserRateColumn = { id: 'urc1', name: 'URC2', valueType: LabEqUserRateColumnType.Percent, sumTo: [], applyTo:''} as UserRateColumn; 
+    const brc1: BaseRateColumn = { id: 'brc1', name: 'BRC1'} as BaseRateColumn; 
+    const brc2: BaseRateColumn = { id: 'brc2', name: 'BRC2'} as BaseRateColumn; 
+ 
+
+    labEqRateTable.labEqRateTableDto.userRateColumns =[urc1, urc2, urc3, urc4]
+    labEqRateTable.labEqRateTableDto.baseRateColumns =[brc1, brc2]
 
     labEqRateTableViewRecManager = new LabEqRateTableViewRecManager(viewState, LabEqTypeId.RateTableMemberRowTypeId, translation, undoRedoStack);
     labEqRateTableViewRecManager.viewRecParent = labEqRateTable;
@@ -250,4 +273,34 @@ describe(LabEqRateTableViewRecManager.name, () => {
     let change = labEqRateTableViewRecManager.fieldWasChangedTrackableChange(rec, trackableChangeUpdate, undefined);
     expect(change).toBeTruthy();
   });  
+
+  it("should set and get labEqRateTableDto model values",()=>{
+    let labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
+    labEqRateTable.id = "rate table";
+    labEqRateTable.databaseId = "db1";
+    labEqRateTable.currency = "USD";
+    labEqRateTable.notes = "note";
+    labEqRateTable.multiplier = 1;
+
+    expect(labEqRateTable.labEqRateTableDto.id).toEqual("rate table");
+    expect(labEqRateTable.labEqRateTableDto.databaseId).toEqual("db1");
+    expect(labEqRateTable.labEqRateTableDto.currency).toEqual("USD");
+    expect(labEqRateTable.labEqRateTableDto.notes).toEqual("note");
+    expect(labEqRateTable.currency).toEqual("USD");
+    expect(labEqRateTable.multiplier).toEqual(1);
+    
+  })
+
+  it("should doCalculationForRateTableMembers", () => {
+    const trade1: LabEqTradeDto  = { id: "t123", code: "CARP", name: "Carpenter"} as LabEqTradeDto;
+    let memberRow = new LabEqRateTableMemberRow(labEqRateTable.memberRows[0].memberDto, trade1);
+    memberRow.labEqRateTable = labEqRateTable;
+    const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+    const item = recs[0];
+    item.doCalculationForRateTableMembers([memberRow]);
+    expect(item.memberDto.memberUserRates[0].amount).toBe(0)
+    expect(item.memberDto.memberUserRates[0].value).toBe(0)
+    expect(item.memberDto.memberUserRates[1].amount).toBe(20)
+    expect(item.memberDto.memberUserRates[1].value).toBe(100)
+  });
 });
