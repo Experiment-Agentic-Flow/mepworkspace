@@ -36,6 +36,7 @@
       class="t-button "
       (click)="beginManualAlignment()"
       [ngClass]="saveOverlaysEnabled ? 'tertiary-color' : 'secondary-color'"
+      [disabled]="!isAutoAlignComplete$ | async"
     >
       <span *ngIf="drawingCompareMode === DrawingCompareMode.auto">{{ t('manualAlignButton') }}</span>
       <span *ngIf="drawingCompareMode === DrawingCompareMode.manual">{{ t('manualAlignAgainButton') }}</span>
