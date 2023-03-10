@@ -1,6 +1,4 @@
-using analyticsPortal_e2e.Pages;
 using System.Collections.Generic;
-using System.Web;
 
 namespace analyticsPortal_e2e.TestData
 {
