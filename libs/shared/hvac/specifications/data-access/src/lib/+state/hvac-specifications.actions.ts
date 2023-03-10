@@ -1,4 +1,4 @@
-import { Metal, MetalReplaceRequest } from '@hcworkspace/shared/hvac/specifications/model';
+import { Metal, UpdateMetalRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createShop = createAction(
@@ -7,7 +7,7 @@ export const createShop = createAction(
 );
 export const editMetal = createAction(
   '[HvacSpecifications] Edit Metal',
-  props<{ payload: {metalId: string, request: MetalReplaceRequest} }>()
+  props<{ payload: {metalId: string, request: UpdateMetalRequest} }>()
 );
 export const editMetalSuccess = createAction(
   '[HvacSpecifications] Edit Metal Success',

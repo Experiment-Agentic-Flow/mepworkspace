@@ -4,8 +4,8 @@ import {
   reducer,
   initialState,
 } from './hvac-specifications.reducer';
-import { shopSelectedSuccess, loadMetalsSuccess, editMetalSuccess, setSelectedMaterial } from './hvac-specifications.actions';
-import { Metal, Shop } from '@hcworkspace/shared/hvac/specifications/model';
+import * as hvacSpecificationsActions from './hvac-specifications.actions';
+import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
 
 describe('HvacSpecifications Reducer', () => {
   it('should set selectedShopId on shopSelectedSuccess', () => {
@@ -13,7 +13,7 @@ describe('HvacSpecifications Reducer', () => {
       termsOfService: null,
     };
 
-    const action = shopSelectedSuccess({ selectedShopId: 'Shop 1' });
+    const action = hvacSpecificationsActions.shopSelectedSuccess({ selectedShopId: 'Shop 1' });
     const result: HvacSpecificationsState = hvacSpecificationsReducer(previousState, action);
 
     expect(result.selectedShopId).toEqual('Shop 1');
@@ -30,7 +30,7 @@ describe('HvacSpecifications Reducer', () => {
 
     const metal = { metalId: 'metalId1', name: 'Metal 1 Edited' };
 
-    const action = editMetalSuccess({ payload: metal });
+    const action = hvacSpecificationsActions.editMetalSuccess({ payload: metal });
     const result: HvacSpecificationsState = hvacSpecificationsReducer(previousState, action);
 
     // the state order is not necessarily preserved, so finding them by index won't work
@@ -49,7 +49,7 @@ describe('HvacSpecifications Reducer', () => {
       { metalId: 'metalId2', name: 'Metal 2' },
     ];
 
-    const action = loadMetalsSuccess({ metals });
+    const action = hvacSpecificationsActions.loadMetalsSuccess({ metals });
     const result: HvacSpecificationsState = hvacSpecificationsReducer(previousState, action);
 
     expect(result.metals[0].name).toEqual('Metal 1');
@@ -59,12 +59,12 @@ describe('HvacSpecifications Reducer', () => {
   it('should set selectedMaterialId on setSelectedMaterial', () => {
     const previousState: HvacSpecificationsState = <any>{
       termsOfService: null,
-      selectedMaterialId: null
+      selectedMaterialId: null,
     };
 
     const selectedMaterialId = 'selectedMaterialId';
 
-    const action = setSelectedMaterial({ materialId: selectedMaterialId });
+    const action = hvacSpecificationsActions.setSelectedMaterial({ materialId: selectedMaterialId });
     const result: HvacSpecificationsState = hvacSpecificationsReducer(previousState, action);
 
     expect(result.selectedMaterialId).toEqual(selectedMaterialId);

@@ -1,17 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import {
-  initializeShop,
-  createShop,
-  shopSelectedSuccess,
-  shopSelectedFailure,
-  loadMetals,
-  loadMetalsSuccess,
-  loadMetalsFailure,
-  editMetal,
-  editMetalSuccess,
-  editMetalFailure,
-} from './hvac-specifications.actions';
+import * as hvacSpecificationsActions from './hvac-specifications.actions';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -27,20 +16,20 @@ export class HvacSpecificationsEffects {
     private router: Router,
     private hvacShopDataService: HvacShopDataService,
     private toastService: ToastService
-  ) {}
+  ) { }
 
   createShop$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(createShop),
+      ofType(hvacSpecificationsActions.createShop),
       switchMap((action) =>
         this.hvacShopDataService.createShop({ name: action.shopName }).pipe(
           map((createShopResult) => {
-            return shopSelectedSuccess({ selectedShopId: createShopResult });
+            return hvacSpecificationsActions.shopSelectedSuccess({ selectedShopId: createShopResult });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacSpecifications.shops.createShopError', error);
             this.showApiError(innerError);
-            return of(shopSelectedFailure(innerError));
+            return of(hvacSpecificationsActions.shopSelectedFailure(innerError));
           })
         )
       )
@@ -49,16 +38,16 @@ export class HvacSpecificationsEffects {
 
   editMetal$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(editMetal),
+      ofType(hvacSpecificationsActions.editMetal),
       switchMap((action) =>
         this.hvacShopDataService.editMetal(action.payload.metalId, action.payload.request).pipe(
           map((metal) => {
-            return editMetalSuccess({ payload: metal });
+            return hvacSpecificationsActions.editMetalSuccess({ payload: metal });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacSpecifications.materials.editMetalError', error);
             this.showErrorNotification(innerError);
-            return of(editMetalFailure({ payload: innerError }));
+            return of(hvacSpecificationsActions.editMetalFailure({ payload: innerError }));
           })
         )
       )
@@ -67,21 +56,21 @@ export class HvacSpecificationsEffects {
 
   initializeShop$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(initializeShop),
+      ofType(hvacSpecificationsActions.initializeShop),
       switchMap((action) =>
         this.hvacShopDataService.getShops().pipe(
           map((allShopsResult) => {
             let selectedShop = allShopsResult.find((shop) => shop.name === action.shopName);
             if (selectedShop) {
-              return shopSelectedSuccess({ selectedShopId: selectedShop.shopId });
+              return hvacSpecificationsActions.shopSelectedSuccess({ selectedShopId: selectedShop.shopId });
             } else {
-              return createShop({ shopName: action.shopName });
+              return hvacSpecificationsActions.createShop({ shopName: action.shopName });
             }
           }),
           catchError((error) => {
             let innerError = this.createErrorMessage('hvacSpecifications.shops.getShopsError', error);
             this.showApiError(innerError);
-            return of(shopSelectedFailure(innerError));
+            return of(hvacSpecificationsActions.shopSelectedFailure(innerError));
           })
         )
       )
@@ -90,16 +79,16 @@ export class HvacSpecificationsEffects {
 
   loadMetals$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(loadMetals),
+      ofType(hvacSpecificationsActions.loadMetals),
       switchMap((action) => {
         return this.hvacShopDataService.getAllMetals(action.shopId).pipe(
           map((metals) => {
-            return loadMetalsSuccess({ metals });
+            return hvacSpecificationsActions.loadMetalsSuccess({ metals });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacSpecifications.materials.loadMetalsError', error);
             this.showApiError(innerError);
-            return of(loadMetalsFailure());
+            return of(hvacSpecificationsActions.loadMetalsFailure());
           })
         );
       })

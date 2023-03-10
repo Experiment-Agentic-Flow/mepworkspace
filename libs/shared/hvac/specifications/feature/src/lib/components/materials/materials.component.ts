@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
-import { Metal, MetalReplaceRequest } from '@hcworkspace/shared/hvac/specifications/model';
+import { Metal, UpdateMetalRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import {
   createToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -40,6 +40,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
+    this.hvacSpecificationsFacade.setSelectedMaterial(undefined);
     this.isSpinnerVisible = true;
     this.hvacSpecificationsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
       this.shopId = shopId;
@@ -52,7 +53,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         if (metals) {
           this.isSpinnerVisible = false;
           this.dataSource = metals.sort((a, b) => a.name.localeCompare(b.name));
-          if (selectedMaterialId) {
+          if (selectedMaterialId && this.selectedItem) {
             this.selectedItem.name = metals.find((m) => m.metalId == this.selectedItem.metalId).name;
             // TreeView doesn't show the existing selected record without this timeout
             setTimeout(() => {
@@ -134,7 +135,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   }
 
   editMetal(metalName: string): void {
-    const metalReplaceRequest = { shopId: this.shopId, name: metalName } as MetalReplaceRequest;
+    const metalReplaceRequest = { shopId: this.shopId, name: metalName } as UpdateMetalRequest;
     this.hvacSpecificationsFacade.editMetal(this.selectedItem.metalId, metalReplaceRequest);
   }
 
@@ -155,6 +156,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.hvacSpecificationsFacade.setSelectedMaterial(undefined);
     this.unsubscribe$.next();
   }
 }
