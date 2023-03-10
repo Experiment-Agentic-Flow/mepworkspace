@@ -22,8 +22,8 @@ describe('PriceRequestDetailsListGridComponent', () => {
 
   beforeEach(async () => {
     const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
-      openCrossRefrencePopUp: () => { },
-      closeCrossRefrencePopUp: () => { },
+      openCrossReferencePopUp: () => { },
+      closeCrossReferencePopUp: () => { },
       crossReferencePopupData$: EMPTY,
     })
     await TestBed.configureTestingModule({

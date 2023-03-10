@@ -44,7 +44,7 @@ describe('JobAnalysisFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(JobAnalysisFacade);
-      subject.openCrossRefrencePopUp(crossReferencePopUp);
+      subject.openCrossReferencePopUp(crossReferencePopUp);
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         JobAnalysisActions.openCrossReferencePopUp({
           crossReferencePopUp
@@ -59,7 +59,7 @@ describe('JobAnalysisFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(JobAnalysisFacade);
-      subject.closeCrossRefrencePopUp(crossReferencePopUp);
+      subject.closeCrossReferencePopUp(crossReferencePopUp);
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         JobAnalysisActions.closeCrossReferencePopUp({
           crossReferencePopUp
@@ -72,7 +72,7 @@ describe('JobAnalysisFacade', () => {
     it('should return cross reference popup data', () => {
       const store = TestBed.inject(Store);
       spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === JobAnalysisSelectors.getCrossReferencepData) {
+        if (selector === JobAnalysisSelectors.getCrossReferenceData) {
           return of(crossRefereneceMockData);
         }
         return EMPTY;

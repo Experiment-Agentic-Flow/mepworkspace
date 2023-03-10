@@ -36,6 +36,6 @@
         "actions":"Actions",
         "item": "item",
         "crossReferenceTooltip":"Cross-References",
-        "alternateItemManagementTitile":"Alternate Item Management"
+        "alternateItemManagementTitle":"Alternate Item Management"
     }
 }

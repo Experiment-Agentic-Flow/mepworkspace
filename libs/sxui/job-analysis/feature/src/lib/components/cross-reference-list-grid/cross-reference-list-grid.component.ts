@@ -37,7 +37,7 @@ export class CrossReferenceListGridComponent implements OnInit {
       flag: false,
       data: null
     };
-    this.jobAnalysisFacade.closeCrossRefrencePopUp(crossRefPopupRequest);
+    this.jobAnalysisFacade.closeCrossReferencePopUp(crossRefPopupRequest);
   }
 
 }
