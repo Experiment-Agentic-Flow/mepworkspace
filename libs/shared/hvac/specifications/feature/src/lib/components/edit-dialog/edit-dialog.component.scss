@@ -1,12 +1,5 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-// #dialogContainer .edit-dialog {
-//   max-width: 308px;
-//   & .dialog-content {
-//     border-radius: 0;
-//   }
-// }
-
 // Not using :host here because it will "box" the style into this child dialog component
 ::ng-deep .dx-edit-dialog .dx-popup-normal {
   padding: 0;
@@ -15,7 +8,6 @@
 
   & .dx-popup-content {
     padding: 16px;
-    // height: 131px !important;
   }
 
   & .dx-toolbar-before {
@@ -52,6 +44,10 @@
 
     letter-spacing: 0.005em;
     text-transform: capitalize;
+
+    &.theme-input-label.theme-input-required-asterisk.error {
+      color: $col_red;
+    }
   }
 
   & #dialogBody {
@@ -90,8 +86,6 @@
     max-width: 275px;
 
     &.input-container.error {
-      // border-bottom-width: 0.125rem;
-      // height: 2rem;
       border-bottom-color: $col_red;
     }
   }
