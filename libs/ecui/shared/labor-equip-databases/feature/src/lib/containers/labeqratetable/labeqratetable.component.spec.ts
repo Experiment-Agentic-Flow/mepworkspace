@@ -45,7 +45,8 @@ import {
   SnackbarEntryMessageType,
   TitleBarService,
   ViewRow,
-  ViewColumnInfo
+  ViewColumnInfo,
+  ViewTableRowsChangedReason
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, ColumnInfo, DataType, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -601,7 +602,7 @@ describe(LabEqRateTableComponent.name, () => {
     const expectedUserRate = new UserRateColumn();
     expectedUserRate.id = userRateColumn.id;
     expectedUserRate.name = userRateColumn.name;
-    expectedUserRate.valueType = LabEqUserRateColumnType.Percent;
+    expectedUserRate.valueType = LabEqUserRateColumnType.Amount;
     expectedUserRate.sumTo = [];
     expectedUserRate.applyTo = '';
 
@@ -637,7 +638,7 @@ describe(LabEqRateTableComponent.name, () => {
     const expectedUserRate = new UserRateColumn();
     expectedUserRate.id = userRateColumn.id;
     expectedUserRate.name = userRateColumn.name;
-    expectedUserRate.valueType = LabEqUserRateColumnType.Percent;
+    expectedUserRate.valueType = LabEqUserRateColumnType.Amount;
     expectedUserRate.sumTo = [];
     expectedUserRate.applyTo = '';
 
@@ -662,5 +663,11 @@ describe(LabEqRateTableComponent.name, () => {
     fixture.detectChanges();
 
     expect(loadAllRateTableMembersSpy).toHaveBeenCalledWith(labEqRateTableDto.id);
+  });
+
+  it('should refresh grid', () => {
+    const refreshGridSpy = spyOn(component.viewState, 'refreshGrid');
+    component.refreshGrid();
+    expect(refreshGridSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.refresh)
   });
 });

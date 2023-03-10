@@ -23,6 +23,10 @@
       "outputs": ["testreports/hcui-takeoff-automatic-fittings-data-access"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:hcui", "type:data-access"]
 }
