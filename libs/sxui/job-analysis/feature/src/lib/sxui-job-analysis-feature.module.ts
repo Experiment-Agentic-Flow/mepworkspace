@@ -10,11 +10,19 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
+import { PriceRequestDetailsListGridComponent } from './components/price-request-details-list-grid/price-request-details-list-grid.component';
+import { ResponseActionsCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-actions-cell-template.component';
+import { ResponseStatusCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-status-cell-template.component';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
     path: '',
     component: PriceRequestListGridComponent,
+  },
+  {
+    path: 'priceRequestDetail',
+    component: PriceRequestDetailsListGridComponent,
   },
 ];
 
@@ -27,12 +35,16 @@ export const JobAnalysisFeatureRoute: Route[] = [
     SharedUserInterfaceMepGridModule,
     DxButtonModule,
     SharedUserInterfaceMepChipsModule,
-    DxDataGridModule
+    DxDataGridModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule
   ],
-  declarations:[
+  declarations: [
     PriceRequestListGridComponent,
     DistributorPriceItemCellTemplateComponent,
-    DistributorPriceAltCellTemplateComponent
+    DistributorPriceAltCellTemplateComponent,
+    PriceRequestDetailsListGridComponent,
+    ResponseActionsCellTemplateComponent,
+    ResponseStatusCellTemplateComponent
   ],
   providers: [
     {
@@ -42,5 +54,4 @@ export const JobAnalysisFeatureRoute: Route[] = [
     },
   ],
 })
-
 export class SxuiJobAnalysisFeatureModule {}

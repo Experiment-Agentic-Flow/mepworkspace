@@ -27,16 +27,6 @@ export class AssembliesGridColumnDefinition {
     visible: false,
   });
 
-  createdBy = createColumnOptions({
-    dataField: 'createdBy',
-    caption: this.translocoService.translate('assemblies.assembliesGrid.createdBy'),
-    cssClass: 'read-only-cell',
-    allowSorting: false,
-    allowSearch: false,
-    allowFiltering: false,
-    visible: false,
-  });
-
   modificationDate = createColumnOptions({
     dataField: 'modifiedDate',
     caption: this.translocoService.translate('assemblies.assembliesGrid.modificationDate'),
@@ -49,13 +39,4 @@ export class AssembliesGridColumnDefinition {
     width: '50%',
   });
 
-  modifiedBy = createColumnOptions({
-    dataField: 'modifiedBy',
-    caption: this.translocoService.translate('assemblies.assembliesGrid.modifiedBy'),
-    cssClass: 'read-only-cell',
-    allowSorting: false,
-    allowSearch: false,
-    allowFiltering: false,
-    visible: false,
-  });
 }

@@ -1,20 +1,22 @@
 import { TestBed } from '@angular/core/testing';
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
-import { hot } from 'jasmine-marbles';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('EstimatesStateService', () => {
+  let projectsFacade: ProjectsFacade;
+
   beforeEach(() => {
     const appSettingsConfig: ApplicationSettingsConfig = <any>{
       applicationSettingsURI: 'https://applicationsettingsTest',
@@ -39,12 +41,11 @@ describe('EstimatesStateService', () => {
       applicationSettings$: of(),
     };
 
-    const projectsFacadeStub: ProjectsFacade = <any>{
+    projectsFacade = MockService(ProjectsFacade, {
       selectedProjectId$: of('123456'),
-      get selectedProject$() {
-        return EMPTY;
-      },
-    };
+      selectedProject$: EMPTY,
+    });
+    spyOnAllFunctions(projectsFacade);
 
     TestBed.configureTestingModule({
       providers: [
@@ -54,16 +55,18 @@ describe('EstimatesStateService', () => {
         { provide: MepAuthenticateFacade, useFactory: () => MockService(MepAuthenticateFacade) },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade) },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
-        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: ProjectsFacade, useFactory: () => projectsFacade },
       ],
     });
   });
 
-  it('should call selectProject()', () => {
-    const stateService = TestBed.inject(EstimatesStateService);
-    stateService.setProjectId('test');
+  describe('setProjectId()', () => {
+    it('should call selectProject()', () => {
+      const stateService = TestBed.inject(EstimatesStateService);
+      stateService.setProjectId('test');
 
-    expect(stateService).toBeTruthy();
+      expect(projectsFacade.selectProject).toHaveBeenCalledOnceWith('test');
+    });
   });
 
   describe('featureCreateJobs$', () => {

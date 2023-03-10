@@ -9,7 +9,7 @@
     [showTitle]="true"
     title="{{ t('newScales.createScale') }}"
     [dragEnabled]="false"
-    [closeOnOutsideClick]="false"
+    [hideOnOutsideClick]="false"
     [showCloseButton]="true"
     (onHiding)="onCreateScaleCanceled()"
     [visible]="isPopupVisible$ | async"
