@@ -93,7 +93,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly unsubscribe = new Subject();
   alive = true;
-  activeStyle: any;
   drawings$: Observable<Drawing[]>;
   allDrawingsIds: string[];
   allDrawings: Drawing[];
@@ -603,10 +602,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.isAutoCountPanelOpen = !(isAutoCountSearchPatternVisible || isAutoCountSearchResultVisible);
       });
 
-    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) => {
-      this.activeStyle = style;
-    });
-
     this.stateService.selectedSearchId$.pipe(takeWhile(() => this.alive)).subscribe((selectedSearchId) => {
       this.selectedSearchId = selectedSearchId;
     });
@@ -873,10 +868,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.tool) {
-      // set active style again because it could have been changed by add to run previously
-      command.tool.style = this.activeStyle;
-    }
     this.processCommand(command);
 
     if (command.id === 'canvasDrawingCompare' && !command.state) {
