@@ -12,6 +12,7 @@ import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
+import dxTreeView from 'devextreme/ui/tree_view';
 
 @Component({
   selector: 'mep-csui-materials',
@@ -30,6 +31,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   isSpinnerVisible = false;
   selectedItem = undefined;
   shopId: string;
+  treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
 
   constructor(
@@ -54,7 +56,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
             this.selectedItem.name = metals.find((m) => m.metalId == this.selectedItem.metalId).name;
             // TreeView doesn't show the existing selected record without this timeout
             setTimeout(() => {
-              this.mepTree.getTreeView().instance.selectItem(selectedMaterialId);
+              this.mepTree.treeView.instance.selectItem(selectedMaterialId);
             });
           }
         }
@@ -93,27 +95,28 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       label: this.translocoService.translate('hvacSpecifications.materials.editMaterialDialog.materialName'),
       cancel: this.translocoService.translate('cancelButton'),
       submit: this.translocoService.translate('saveButton'),
-      submitButtonIsEnabled: this.submitButtonIsEnabled,
+      submitButtonIsEnabled: this.isSubmitButtonEnabled,
       primaryCallback: this.dialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
       maxLength: 50,
-      list$: this.getMetals(),
-      duplicateNameErrorMessage: this.translocoService.translate('hvacSpecifications.materials.editMaterialDialog.duplicateNameMessage'),
+      list$: this.getMetalsForUniqueNameCheck(),
+      duplicateNameErrorMessage: this.translocoService.translate(
+        'hvacSpecifications.materials.editMaterialDialog.duplicateNameMessage'
+      ),
     };
     this.dialog.instance.show();
   }
 
-  submitButtonIsEnabled(input: string): boolean {
+  isSubmitButtonEnabled(input: string): boolean {
     if (!input) {
       return false;
     }
     return input.trim().length > 0;
   }
 
-  dialogCallback(metalName): void {
-    console.log("metalName", metalName);
-    this.editMetal(metalName);
-    this.dialog.instance.hide();
+  dialogCallback(metalName: string): void {
+    this.editMetal(metalName.trim());
+    this.dialogHide();
   }
 
   dialogHide(): void {
@@ -124,8 +127,10 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     this.dialogParameters.input = null;
   }
 
-  getMetals(): Observable<Metal[]> {
-    return this.hvacSpecificationsFacade.metals$.pipe(map(metals => metals.filter(metal => metal.metalId !== this.selectedItem.metalId)));
+  getMetalsForUniqueNameCheck(): Observable<Metal[]> {
+    return this.hvacSpecificationsFacade.metals$.pipe(
+      map((metals) => metals.filter((metal) => metal.metalId !== this.selectedItem.metalId))
+    );
   }
 
   editMetal(metalName: string): void {

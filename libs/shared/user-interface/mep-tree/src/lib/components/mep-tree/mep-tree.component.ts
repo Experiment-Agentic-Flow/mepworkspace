@@ -39,10 +39,6 @@ export class MepTreeComponent{
 
   constructor() {}
 
-  getTreeView(): DxTreeViewComponent {
-    return this.treeView;
-  }
-
   onSelectionChanged(e) {
     this.selectionChangedEvent.emit(e);
   }
