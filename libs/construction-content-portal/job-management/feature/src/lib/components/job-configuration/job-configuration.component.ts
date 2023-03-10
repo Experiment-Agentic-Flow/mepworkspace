@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { AddNewHeaderDialog, JobConfigurationModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AddNewHeaderDialog, JobConfigurationModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
@@ -39,12 +39,11 @@ export class JobConfigurationComponent implements OnInit {
   }
 
   public onJobConfigDialogClose(): void {
-    const onJobConfigDialogClose = {
-      name: "",
-      flag: false,
-      jobConfigData: []
+    let confirmDialogObj = {
+      flag: true,
+      parentName: DialogNameEnum.JobConfig
     }
-    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogClose);
+    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
 
   // Downloading some sample file until backend is ready

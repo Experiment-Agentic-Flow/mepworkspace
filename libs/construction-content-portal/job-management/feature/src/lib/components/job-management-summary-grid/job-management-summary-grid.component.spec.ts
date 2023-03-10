@@ -55,12 +55,6 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.onJobImportDialogOpen).toHaveBeenCalled();
   });
 
-  it('close add new mfr dialog', () => {
-    spyOn(component, 'onAddNewMfrDialogClose').and.callThrough();
-    component.onAddNewMfrDialogClose();
-    expect(component.onAddNewMfrDialogClose).toHaveBeenCalled();
-  });
-
   describe('open respective dialog based on status', () => {
     const cases: any = [
       {
@@ -135,12 +129,6 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.onJobTransformDialogClose).toHaveBeenCalled();
   });
 
-  it('close job config dialog', () => {
-    spyOn(component, 'onJobConfigDialogClose').and.callThrough();
-    component.onJobConfigDialogClose();
-    expect(component.onJobConfigDialogClose).toHaveBeenCalled();
-  });
-
   it('close add new header dialog', () => {
     spyOn(component, 'onAddNewHeaderDialogClose').and.callThrough();
     component.onAddNewHeaderDialogClose();
@@ -166,13 +154,34 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.onConfirmDialogNo).toHaveBeenCalled();
   });
 
-  it('handle confirmation dialog on button click yes', fakeAsync(() => {
-    spyOn(component, 'onConfirmDialogYes').and.callThrough();
-    component.onConfirmDialogYes();
-    tick(100);
-    expect(component.onConfirmDialogYes).toHaveBeenCalled();
-    discardPeriodicTasks();
-  }));
+  describe('handle confirmation dialog on button click yes', () => {
+    const cases: any = [
+      {
+        flag: true,
+        parentName: "Job Import"
+      },
+      {
+        flag: true,
+        parentName: "Add New MFR"
+      },
+      {
+        flag: true,
+        parentName: "Job Configuration"
+      }
+    ]
+
+    cases.forEach((data: any) => {
+      it('should close respective parent dialog', fakeAsync(() => {
+        component.isConfirmationDialogVisible$ = of(data);
+        spyOn(component, 'onConfirmDialogYes').and.callThrough();
+        component.onConfirmDialogYes();
+        tick(100);
+        expect(component.onConfirmDialogYes).toHaveBeenCalled();
+        discardPeriodicTasks();
+      }));
+    })
+
+  });
 
 });
 
