@@ -1335,6 +1335,8 @@
       "laborRateAdjusted": "Rate - Adjusted",
       "laborUnitCostAdjusted": "Unit Cost - Adjusted",
       "laborTotalAdjusted": "Total - Adjusted",
+      "laborSelectCrew": "Select Crew",
+
 
       "materialCode": "Price Link",
       "materialConversion": "Conversion",
