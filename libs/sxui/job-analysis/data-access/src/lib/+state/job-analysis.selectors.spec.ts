@@ -3,7 +3,7 @@ import { JobAnalysisPartialState, initialJobAnalysisState } from './job-analysis
 import { PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
 describe('JobAnalysis Selectors', () => {
   let state: JobAnalysisPartialState;
-  const crossRefereneceMockData = {
+  const crossReferenceMockData = {
     qty: 2314,
     reqUpc: 119,
     reqManufacturer: "Industry-1",
@@ -37,11 +37,11 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          crossReferencePopUpData: crossRefereneceMockData,
+          crossReferencePopUpData: crossReferenceMockData,
         },
       };
       const result = JobAnalysisSelectors.getCrossReferenceData(state);
-      expect(result).toEqual(crossRefereneceMockData);
+      expect(result).toEqual(crossReferenceMockData);
     });
   });
 });

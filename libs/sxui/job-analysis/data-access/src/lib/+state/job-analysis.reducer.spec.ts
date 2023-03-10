@@ -6,7 +6,7 @@ import { PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
 
 describe('JobAnalysis Reducer', () => {
 
-  const crossRefereneceMockData = {
+  const crossReferenceMockData = {
     qty: 2314,
     reqUpc: 119,
     reqManufacturer: "Industry-1",
@@ -24,7 +24,7 @@ describe('JobAnalysis Reducer', () => {
 
   const mockRequest1 = {
     flag: true,
-    data: crossRefereneceMockData,
+    data: crossReferenceMockData,
   };
 
   const mockRequest2 = {
@@ -61,7 +61,7 @@ describe('JobAnalysis Reducer', () => {
         action
       );
 
-      expect(result.crossReferencePopUpData).toEqual(crossRefereneceMockData);
+      expect(result.crossReferencePopUpData).toEqual(crossReferenceMockData);
     });
   });
 });

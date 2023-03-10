@@ -8,7 +8,7 @@ import { EMPTY } from 'rxjs';
 describe('PriceRequestListGridComponent', () => {
   let component: ResponseActionsCellTemplateComponent;
   let fixture: ComponentFixture<ResponseActionsCellTemplateComponent>;
-  const crossRefereneceMockData = {
+  const crossReferenceMockData = {
     qty: 2314,
     reqUpc: 119,
     reqManufacturer: "Industry-1",
@@ -26,7 +26,7 @@ describe('PriceRequestListGridComponent', () => {
 
   const mockRequest1 = {
     flag: true,
-    data: crossRefereneceMockData,
+    data: crossReferenceMockData,
   };
   beforeEach(async () => {
     const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
@@ -56,7 +56,7 @@ describe('PriceRequestListGridComponent', () => {
       const fixture = TestBed.createComponent(ResponseActionsCellTemplateComponent);
       const component = fixture.componentInstance;
 
-      component.onCrossReferenceClick(crossRefereneceMockData);
+      component.onCrossReferenceClick(crossReferenceMockData);
     });
   });
 });
