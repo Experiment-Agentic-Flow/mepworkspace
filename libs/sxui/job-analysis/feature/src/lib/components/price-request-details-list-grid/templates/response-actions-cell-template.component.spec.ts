@@ -32,7 +32,7 @@ describe('PriceRequestListGridComponent', () => {
     const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
       openCrossReferencePopUp: () => { },
       closeCrossReferencePopUp: () => { },
-      crossReferencePopupData$: EMPTY,
+      crossReferencePopUpData$: EMPTY,
     })
     await TestBed.configureTestingModule({
       declarations: [ ResponseActionsCellTemplateComponent ],
