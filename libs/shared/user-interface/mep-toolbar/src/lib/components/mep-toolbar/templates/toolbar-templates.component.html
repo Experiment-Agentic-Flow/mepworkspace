@@ -191,7 +191,7 @@
 
 <div *dxTemplate="let action of 'linkAction'">
   <div class="linkContainer" *ngIf="!(action.hideItem$ | async)">
-    <a class="link" id="{{ action.id }}" routerLink="{{ action.url }}"> {{ action.text }}</a>
+    <a class="link" id="{{ action.id }}" routerLink="{{ action.url }}" (click)="onItemClicked(action.id, action)"> {{ action.text }}</a>
   </div>
 </div>
 
