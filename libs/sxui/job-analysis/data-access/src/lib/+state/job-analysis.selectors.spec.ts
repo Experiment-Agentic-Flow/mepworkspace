@@ -24,10 +24,10 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          crossRefPopupVisible: true
+          crossReferencePopupVisible: true
         }
       }
-      const result = JobAnalysisSelectors.isCrossRefPopupVisible(state);
+      const result = JobAnalysisSelectors.iscrossReferencePopupVisible(state);
       expect(result).toEqual(true);
     });
   });
@@ -37,10 +37,10 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          crossReferenecePopupData: crossRefereneceMockData,
+          crossReferencePopupData: crossRefereneceMockData,
         },
       };
-      const result = JobAnalysisSelectors.getCrossReferencepData(state);
+      const result = JobAnalysisSelectors.getCrossReferenceData(state);
       expect(result).toEqual(crossRefereneceMockData);
     });
   });

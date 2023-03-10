@@ -40,14 +40,14 @@ describe('JobAnalysis Reducer', () => {
   describe('edit popup', () => {
     it('should open cross reference popup', () => {
       const action = JobAnalysisActions.openCrossReferencePopUp({ crossReferencePopUp: mockRequest2 });
-      const result = jobAnalysisReducer({ crossRefPopupVisible: true } as JobAnalysisState, action);
-      expect(result.crossRefPopupVisible).toBeTruthy();
+      const result = jobAnalysisReducer({ crossReferencePopupVisible: true } as JobAnalysisState, action);
+      expect(result.crossReferencePopupVisible).toBeTruthy();
     });
 
     it('should close cross reference popup', () => {
       const action = JobAnalysisActions.closeCrossReferencePopUp({ crossReferencePopUp: mockRequest3 });
-      const result = jobAnalysisReducer({ crossRefPopupVisible: false } as JobAnalysisState, action);
-      expect(result.crossRefPopupVisible).toBeFalsy();
+      const result = jobAnalysisReducer({ crossReferencePopupVisible: false } as JobAnalysisState, action);
+      expect(result.crossReferencePopupVisible).toBeFalsy();
     });
   });
 
@@ -57,11 +57,11 @@ describe('JobAnalysis Reducer', () => {
       const action = JobAnalysisActions.openCrossReferencePopUp({ crossReferencePopUp: mockRequest1 });
 
       const result = jobAnalysisReducer(
-        { crossRefPopupVisible: mockRequest1.flag, crossReferenecePopupData: mockRequest1.data } as JobAnalysisState,
+        { crossReferencePopupVisible: mockRequest1.flag, crossReferencePopupData: mockRequest1.data } as JobAnalysisState,
         action
       );
 
-      expect(result.crossReferenecePopupData).toEqual(crossRefereneceMockData);
+      expect(result.crossReferencePopupData).toEqual(crossRefereneceMockData);
     });
   });
 });
