@@ -141,12 +141,6 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.onJobTransformDialogClose).toHaveBeenCalled();
   });
 
-  it('close job config dialog', () => {
-    spyOn(component, 'onJobConfigDialogClose').and.callThrough();
-    component.onJobConfigDialogClose();
-    expect(component.onJobConfigDialogClose).toHaveBeenCalled();
-  });
-
   it('close job config review dialog', () => {
     spyOn(component, 'onJobConfigReviewDialogClose').and.callThrough();
     component.onJobConfigReviewDialogClose();

@@ -64,7 +64,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   }
 
   public onDialogOpen(data) {
-    this.manufacturerName = data.name;
+    this.manufacturerName = data.parentName;
     let onJobOpen;
     switch(data.status) {
       case JobManagementStatus.HeaderMapping:
