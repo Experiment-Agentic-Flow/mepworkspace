@@ -18,7 +18,7 @@ export class PriceRequestDetailsListGridComponent implements OnInit {
   priceRequestDetailsDataSource: DataSource;
   priceRequestDetails: PriceRequestDetails[]=mockData.priceRequestDetailMockData;
   breadcrumbList:Breadcrumb[] =  [];
-  isCrossReferencePopupVisible$: Observable<boolean>;
+  isCrossReferencePopUpVisible$: Observable<boolean>;
 
   constructor(private router: Router, private jobAnalysisFacade: JobAnalysisFacade){
     this.priceRequestDetailsDataSource=new DataSource({
@@ -35,7 +35,7 @@ export class PriceRequestDetailsListGridComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.isCrossReferencePopupVisible$ = this.jobAnalysisFacade.isCrossReferencePopupVisible$;
+    this.isCrossReferencePopUpVisible$ = this.jobAnalysisFacade.isCrossReferencePopUpVisible$;
   }
 
   getTranslation(count:number){

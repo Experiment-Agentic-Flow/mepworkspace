@@ -29,7 +29,7 @@ describe('CrossReferenceListGridComponent', () => {
     const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
       openCrossReferencePopUp: () => { },
       closeCrossReferencePopUp: () => { },
-      crossReferencePopupData$: EMPTY,
+      crossReferencePopUpData$: EMPTY,
     })
     await TestBed.configureTestingModule({
       declarations: [CrossReferenceListGridComponent],
@@ -59,11 +59,11 @@ describe('CrossReferenceListGridComponent', () => {
 
   it('load cross refrence pop data', () => {
     const jobAnalysisFacade = TestBed.inject(JobAnalysisFacade);
-    jobAnalysisFacade.crossReferencePopupData$ = of(crossRefereneceMockData);
+    jobAnalysisFacade.crossReferencePopUpData$ = of(crossRefereneceMockData);
 
     const fixture = TestBed.createComponent(CrossReferenceListGridComponent);
     fixture.detectChanges();
-    jobAnalysisFacade.crossReferencePopupData$.subscribe((res: any) => {
+    jobAnalysisFacade.crossReferencePopUpData$.subscribe((res: any) => {
       expect(res).toEqual(crossRefereneceMockData);
     });
   });
