@@ -63,12 +63,6 @@ describe('Content Browser Selectors', () => {
     });
 
     it(' should getSelectedFilterCategories when there are selectedFilterKeys', () => {
-      const result = contentBrowserSelectors.getSelectedFilterCategories(storeState);
-
-      expect(result).toEqual([]);
-    });
-
-    it(' should getSelectedFilterCategories when there are selectedFilterKeys', () => {
 
         const testSearchFilterCategory2: SearchFilterCategory = {
             id: 'test_id',
@@ -101,7 +95,7 @@ describe('Content Browser Selectors', () => {
         expect(result).toEqual([testSearchFilterCategory2]);
       });
 
-    it(' should getSelectedFilterCategories when there are selectedFilterKeys', () => {
+    it(" should getSelectedFilterCategories when there are selectedFilterKeys but it didn't select any filters ", () => {
       const result = contentBrowserSelectors.getSelectedFilterCategories(storeState);
 
       expect(result).toEqual([]);
