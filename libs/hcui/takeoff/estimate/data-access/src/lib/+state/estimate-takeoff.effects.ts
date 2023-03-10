@@ -203,11 +203,11 @@ export class EstimateTakeoffEffects {
 
         return this.estimateItemService.replaceEstimateLineItem(requestData).pipe(
           map(() => {
-            this.toastService.success(this.translocoService.translate('estimateTakeoff.replaceItem.successReplace'));
+            this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.replaceItem.successReplace'));
             return EstimateTakeoffActions.replaceEstimateLineItemSuccess();
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.replaceItem.failedReplace'));
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.replaceItem.failedReplace'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         );
