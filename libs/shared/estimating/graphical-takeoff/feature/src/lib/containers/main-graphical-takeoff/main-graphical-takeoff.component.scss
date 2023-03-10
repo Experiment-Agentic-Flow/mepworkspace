@@ -113,11 +113,15 @@
 
 .canvas-alert-container {
   position: absolute;
-  width: inherit;
   z-index: 1001;
   /* in front of .side-panel */
 
   padding: $spacing-02;
+}
+
+.overlay-alert-container {
+  right: 382px;
+  left: 0;
 }
 
 :host ::ng-deep .filter-panel-open .side-bar {

@@ -4,7 +4,6 @@ export * from './lib/components/annotation-flyout/annotation-flyout.component';
 export * from './lib/components/annotation-properties/annotation-properties.component';
 export * from './lib/components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 export * from './lib/components/canvas-alert/canvas-alert.component';
-export * from './lib/components/canvas-banner/canvas-banner.component';
 export * from './lib/components/canvas-toolbar/canvas-toolbar.component';
 export * from './lib/components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 export * from './lib/components/compare-drawings-list/compare-drawings-list.component';
