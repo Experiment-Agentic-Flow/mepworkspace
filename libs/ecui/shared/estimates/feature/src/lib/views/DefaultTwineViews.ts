@@ -976,16 +976,6 @@ export class DefaultTwineViews {
 
         const fieldInfo = this.findField(fieldName);
 
-        // Keep fieldInfo in sync with wbsHierarchy and wbsType names.
-        let splittedFieldDisplayName = fieldInfo.fieldDisplayName.split(': ');
-
-        let wbsHierarchyNameInSync = splittedFieldDisplayName[0] === wbsType.wbsHierarchy.name;
-        let wbsTypeNameInSync = splittedFieldDisplayName[1] === wbsType.name;
-
-        if (!wbsHierarchyNameInSync || !wbsTypeNameInSync) {
-          fieldInfo.fieldDisplayName = wbsType.wbsHierarchy.name + ": " + wbsType.name + " Code";
-        }
-
         groupSorts.push(this.createWbsSortWithHeadingTotals(fieldInfo));
       }
     });
