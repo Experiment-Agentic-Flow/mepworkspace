@@ -5,7 +5,6 @@ using MEP.automation.core.Helpers;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 using Xunit.Abstractions;
@@ -31,13 +30,13 @@ namespace analyticsPortal_e2e.Steps
     {
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
+      _waitHelper = new WaitHelper(_webDriverManager);
       _uICommonPage = new UICommonPage(_webDriverManager);
       _dataHelper = new DataHelper(output);
       _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
       _output = output;
       testRole = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       pageLoaded = new List<bool>();
-      _waitHelper = new WaitHelper(_webDriverManager);
     }
 
     [Given(@"the user '(.*)' has logged in")]
@@ -55,14 +54,6 @@ namespace analyticsPortal_e2e.Steps
       string defaultpage = _dataHelper.GetDataSetting(testRole, "DefaultPage");
       pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(defaultpage));
     }
-
-    //[Then(@"Assert that default page is displayed")]
-    //public void ThenAssertThatDefaultPageIsDisplayed()
-    //{
-    //  string defaultpage = _dataHelper.GetDataSetting(testRole, "DefaultPage");       // verify 'testRole' has landed on the specified page
-    //  bool result = _modusNavHelper.VerifyPageLoaded(defaultpage);                 
-    //  Assert.True(result);
-    //}
 
     [When(@"User navigates to (.*) page in CA")]
     public void WhenUserNavigatesToNextPageInCA(string next) 

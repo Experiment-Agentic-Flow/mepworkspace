@@ -6,9 +6,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using Xunit;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
@@ -17,30 +15,14 @@ namespace analyticsPortal_e2e.Helper
   {
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
-    private readonly UICommonPage _uICommonPage;
-    private readonly PublicHomePage _publicHomePage;
-    private readonly HomePage _homePage;
-    private readonly ReportsPage _reportsPage;
-    private readonly ContactsPage _contactsPage;
-    private readonly AlertsPage _alertsPage;
     private readonly HelpPage _helpPage;
-    private readonly TidPage _tidPage;
-    private ITestOutputHelper _output;
     private readonly DataHelper _dataHelper;
 
     public ModusPageHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
-      _uICommonPage = new UICommonPage(_webDriverManager);
-      _publicHomePage = new PublicHomePage(_webDriverManager);
-      _homePage = new HomePage(_webDriverManager);
-      _reportsPage = new ReportsPage(_webDriverManager);
-      _contactsPage = new ContactsPage(_webDriverManager);
-      _alertsPage = new AlertsPage(_webDriverManager);
       _helpPage = new HelpPage(_webDriverManager);
-      _tidPage = new TidPage(_webDriverManager);
-      _output = output;
       _dataHelper = new DataHelper(output);
     }
 
@@ -74,8 +56,7 @@ namespace analyticsPortal_e2e.Helper
       var browserTabs = _webDriverManager.WebDriver.WindowHandles;
       _webDriverManager.WebDriver.SwitchTo().Window(browserTabs[1]);
 
-      //check that correct PDF file opened
-      List<string> pdfData = _dataHelper.GetHelpPDFdata(pdfTitle);       // read in expected results from test data (JSON file)
+      List<string> pdfData = _dataHelper.GetHelpPDFdata(pdfTitle);      // read in expected results from test data (JSON file)
       string pdfUrl = _webDriverManager.WebDriver.Url;
       string pdftext = ExtractTextFromPDF(@pdfUrl);
       numPages = ExtractPageCountFromPDF(@pdfUrl);

@@ -1,5 +1,4 @@
 using analyticsPortal_e2e.TestData;
-using Dynamitey.DynamicObjects;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
