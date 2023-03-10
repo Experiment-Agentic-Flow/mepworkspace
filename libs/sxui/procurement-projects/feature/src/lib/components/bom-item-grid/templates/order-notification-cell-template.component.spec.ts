@@ -86,7 +86,7 @@ describe('OrderNotificationCellTemplateComponent', () => {
 
   it('should navigate to orders page with orderIds when click no of orders on the bomline', fakeAsync(() => {
     const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
-    bomBreadcrumbsService.breadcrumbs$ = of([{ name: 'selected-bom', path: '/bom' }]);
+    bomBreadcrumbsService.breadcrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
     const router = TestBed.inject(Router);
     const navigateSpyOn = spyOn(router, 'navigate');
 
@@ -101,7 +101,7 @@ describe('OrderNotificationCellTemplateComponent', () => {
     expect(navigateSpyOn.calls.all()[0].args[1]).toEqual({
       queryParams: { orderIds: ['1', '2'] },
       state: {
-        breadCrumbs: [{ name: 'selected-bom', path: '/bom' }],
+        breadCrumbs: [{ id: 'test-id', name: 'selected-bom', path: '/bom' }],
       },
     });
 
