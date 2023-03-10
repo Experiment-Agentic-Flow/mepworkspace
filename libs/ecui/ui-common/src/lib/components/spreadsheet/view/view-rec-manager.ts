@@ -91,15 +91,15 @@ export class EstimateItemNotifier {
 
 @Injectable({ providedIn: "root" })
 export class WbsItemNotifier {
-  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsTypeId: string}>();
+  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsTypeId: string, fieldName?: string, oldValue?: any, newValue?: any}>();
 }
 
 @Injectable({ providedIn: "root" })
 export class WbsTypeNotifier {
-  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsTypeId: string}>();
+  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsTypeId: string, fieldName?: string, oldValue?: any, newValue?: any}>();
 }
 
 @Injectable({ providedIn: "root" })
 export class WbsHierarchyNotifier {
-  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsHierarchyId: string}>();
+  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsHierarchyId: string, fieldName?: string, oldValue?: any, newValue?: any}>();
 }
