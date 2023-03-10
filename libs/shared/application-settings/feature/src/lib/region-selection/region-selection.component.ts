@@ -1,21 +1,17 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Location } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
-import { filter, take, takeUntil } from 'rxjs/operators';
-import * as cloneDeep from 'lodash/cloneDeep';
-
-import {
-  ApplicationSettingsConfig,
-  ApplicationSettingsConfigService,
-  ApplicationSettingsFacade,
-} from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
   ApplicationSettings,
   DiscriminatorIndustry,
   RegionRecord,
 } from '@hcworkspace/shared/application-settings/model';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { TranslocoService } from '@ngneat/transloco';
+import * as cloneDeep from 'lodash/cloneDeep';
+import { Observable, Subject } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
 
 import { StateService } from '../application-services/state.service';
 import { scopeName } from '../transloco.scope';
@@ -50,11 +46,11 @@ export class RegionSelectionComponent implements OnInit {
   unsubscribe$ = new Subject();
 
   constructor(
-    @Inject(ApplicationSettingsConfigService) private settingsConfig: ApplicationSettingsConfig,
     private appSettingsStateService: StateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private location: Location
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
 
@@ -181,7 +177,7 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   goToHome() {
-    this.router.navigate([this.settingsConfig.applicationHome]);
+    this.location.back();
   }
 
   ngOnDestroy(): void {

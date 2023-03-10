@@ -44,6 +44,7 @@ import {
   QueryUploadedDrawingsSuccess,
   RefreshDrawingsSuccess,
   RequestUploadDrawingBatch,
+  SaveAndSwapDrawingOverlaySuccess,
   SaveDocumentToConvert,
   SaveDocumentToConvertError,
   SaveDrawingOverlaySuccess,
@@ -1441,6 +1442,16 @@ describe('Drawings Reducer', () => {
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingOverlayList).toEqual([{ name: 'Test' } as DrawingOverlay]);
+    });
+  });
+
+  describe('SaveAndSwapDrawingOverlaySuccess', () => {
+    it('should set the list of overlays for the estimate', () => {
+      const action = new SaveAndSwapDrawingOverlaySuccess(<any>[{ id: '789456' },{ id: '56781' }]);
+      const state: DrawingsState = <DrawingsState>{ drawingOverlayList: [{id: "12345"}] };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingOverlayList).toEqual(<any>[{ id: '789456' },{ id: '56781' }]);
     });
   });
 

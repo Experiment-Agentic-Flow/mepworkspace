@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ApplicationType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -20,7 +21,6 @@ import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { NO_PROJECT } from '../../models/estimate-constants';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 
 @Component({
@@ -96,6 +96,14 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
             }
           }
           if (this.applicationId === ApplicationType.LiveCount) {
+            if (ffData.LC_TrimbleConnectProjects) {
+              if (this.projectId === NO_PROJECT) {
+                allEstimates = allEstimates.filter((e: HcuiEstimate) => !e.projectId);
+              } else {
+                allEstimates = allEstimates.filter((e: HcuiEstimate) => e.projectId === this.projectId);
+              }
+            }
+
             if (this.isCreateJobsFeatureEnabled) {
               this.hideCreateEstimateButton$.next(false);
             } else {
