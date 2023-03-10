@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
@@ -34,6 +35,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.VerticalTakeoff
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private HeaderPage _headerPage;
@@ -45,6 +47,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.VerticalTakeoff
       (
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      CanvasSetupHelper canvasSetupHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       HeaderPage headerpage,
@@ -55,6 +58,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.VerticalTakeoff
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _headerPage = headerpage;
@@ -88,9 +92,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.VerticalTakeoff
       _userSettingsHelper.UserSettingsSelectVerticalLength("elevation");
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawUnlinked3SegmentLengthWithElevationContextMenu(elevationValue, xyCoords, xyCoords1);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
@@ -120,9 +122,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.VerticalTakeoff
       _userSettingsHelper.UserSettingsSelectVerticalLength("elevation");
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawUnlinked3SegmentLengthWithVerticalShortCutKey(elevationValue, xyCoords, xyCoords1);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }

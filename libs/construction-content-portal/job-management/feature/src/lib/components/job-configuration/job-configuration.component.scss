@@ -5,7 +5,7 @@
   height: 42px;
   position: fixed;
   top: 49px;
-  z-index: 1;
+  z-index: 10000;
   width: 100%;
   @media screen and (min-width: 900px) {
     .nav-item:nth-child(1) {
@@ -20,6 +20,12 @@
       font-size: 14px;
       line-height: 21px;
       text-transform: capitalize !important;
+    }
+    .nav-link {
+      color: $col_gray_8;
+    }
+    .nav-link.active{
+      color: $col_blue;
     }
   }
 }
@@ -52,12 +58,20 @@
         line-height: 18px;
         width: 160px;
       }
+      .download-btn {
+        height: 35px;
+        width: 160px;
+      }
     }
 
     .source-file {
       margin-top: 24px;
       display: flex;
       flex-direction: row-reverse;
+      .source-btn {
+        height: 35px;
+        width: 160px;
+      }
     }
     @media screen and (min-width: 1200px) {
       .add-new-map{

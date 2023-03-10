@@ -158,7 +158,8 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
 
     component.setUserRateColumnRow = userRateColumn ;
     expect(component.userRateColumnRow).toEqual(userRateColumn);
-
+    expect(component.allBaseRateAndCustomRateColumns).not.toContain(userRateColumn);
+    
     component.updateSumToColumnName(userRateColumn.userRateColumn.sumTo);
     expect(component.checkedBaseRateColumnIds.length).toBe(1);
 

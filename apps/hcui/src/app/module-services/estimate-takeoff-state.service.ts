@@ -1,6 +1,6 @@
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable, OnDestroy } from '@angular/core';
-import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -23,6 +23,8 @@ import { filter, map, takeWhile } from 'rxjs/operators';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { environment } from '../../environments/environment';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -65,6 +67,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedProject$: Observable<ProjectResponse>;
   featureDevBreadcrumbs$: Observable<boolean>;
   featureDevRefactorTakeoff$: Observable<boolean>;
+  featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
+  companySettings$: Observable<CompanySettings>;  
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -77,7 +81,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private annotationsFacade: AnnotationsFacade,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private projectsFacade: ProjectsFacade,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade
+    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private assembliesHelper: AssembliesHelper,
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -136,11 +142,18 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
 
     this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.licenseFacade.isNALicenseFlag$,
+      this.licenseFacade.license$,
       this.estimatesFacade.selectedEstimateIndustry$,
+      featureFlagData$,
+      this.applicationSettingsFacade.applicationSettings$,
+      this.licenseFacade.isNALicenseFlag$
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([isNALicense, estimateIndustry]) => {
+      map(([license, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
+        const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
+        if (featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
+          return this.assembliesHelper.checkRegionWithIndustries(regionsIndustriesConfig, applicationSettings.region, [estimateIndustry]);
+        }
         return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       })
     );
@@ -154,7 +167,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
+
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
+    this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

@@ -12,7 +12,7 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   consumerKey: 'b020abc0-4d73-497c-bad5-9324dbe4e508',
-  hvacShopURI: '', // TODO - fill in the value when available
+  hvacShopDataURI: '', // TODO - fill in the value when available
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }], // TODO - what is the correct core feature(s)
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',

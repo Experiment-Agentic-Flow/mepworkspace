@@ -31,4 +31,8 @@ export class OrdersFeatureStateService extends StateService {
     this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
     this.isDigitalOrdersEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
   }
+
+  selectProject(projectId: string) {
+    this.projectsFacade.selectProject(projectId);
+  }
 }

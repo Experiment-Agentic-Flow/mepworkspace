@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { ImportedFileHeader } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AddNewHeaderDialog, JobConfigurationModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
-import mockData from './../../assets/json/jobConfigurationMock1.json';
 @Component({
   selector: 'mep-job-configuration',
   templateUrl: './job-configuration.component.html',
@@ -11,34 +12,38 @@ import mockData from './../../assets/json/jobConfigurationMock1.json';
 
 export class JobConfigurationComponent implements OnInit {
 
-  readonly translationBaseSelector = 'jobManagement.jobConfiguration';
-  public importedFileHeaders: ImportedFileHeader[];
+  readonly translationBaseSelector = 'jobManagement';
+  public importedFileHeaders: JobConfigurationModel[];
   public primaryKey: string;
   public userInputCount: number = 0;
   public suggestedMapCount: number = 0;
+  public tabDisabled: boolean = true;
+  private unsubscribe = new Subject<void>();
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
     this.importedFileHeaders = importedFileHeaders;
-    mockData.forEach(el=> {
-      switch(el.mapStatus) {
-        case 'User Input':
-          this.userInputCount++;
-          break;
-        case 'Suggested Map':
-          this.suggestedMapCount++;
-          break;
-      }
+    this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
+      res.jobConfigData.forEach(el=> {
+        switch(el.mapStatus) {
+          case 'User Input':
+            this.userInputCount++;
+            break;
+          case 'Suggested Map':
+            this.suggestedMapCount++;
+            break;
+        }
+      })
     })
   }
 
   public onJobConfigDialogClose(): void {
-    const onJobConfigDialogOpen = {
-      name: "",
-      flag: false
+    let confirmDialogObj = {
+      flag: true,
+      parentName: DialogNameEnum.JobConfig
     }
-    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
 
   // Downloading some sample file until backend is ready
@@ -50,5 +55,26 @@ export class JobConfigurationComponent implements OnInit {
     document.body.appendChild(link);
     link.click();
     link.remove();
+  }
+
+  public onAddNewHeaderDialogOpen() {
+    let newHeader: AddNewHeaderDialog = {
+      flag: true,
+      newHeaderData: {
+        id: null,
+        importedFileHeader: null,
+        sampleValue: null,
+        mappedTo: null,
+        businessRule: null,
+        notes: null,
+        mapStatus: null,
+        approvalStatus: false
+    }
+  };
+    this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
+  }
+
+  public ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

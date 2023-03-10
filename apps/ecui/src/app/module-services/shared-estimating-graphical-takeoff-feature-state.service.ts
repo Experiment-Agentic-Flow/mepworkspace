@@ -1,18 +1,17 @@
 import { Injectable } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { combineLatest } from 'rxjs';
+import { of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -36,6 +35,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
+  enableDetachedWindows$ = of(false);
+  enableDetachedWindowSelect$ = of(false);
   featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AnnotationProperties || environment.features.annotationProperties)
   );
@@ -48,33 +49,26 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
   selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
-  selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
-    map(([style, layerId]) => {
-      const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
-      return {
-        ...canvasStyle,
-        layerId,
-      };
-    })
-  );
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
+  selectedSubJob$ = of(<SubJob>{});
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
   updateCounts = (drawingUrl: string, counts: Count[]) => this.autocountFacade.updateCounts(drawingUrl, counts);
   updateCurrentAdderOrElevationValue = (currentAdderOrElevationValue?: number) =>
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
   updateSelectedMatches = (matchSelections: MatchSelection[]) =>
     this.autocountFacade.updateSelectedMatches(matchSelections);
+  setDrawingsListFilterText = (filteredText: string) => {
+    this.drawingsFacade.setDrawingsListFilterText(filteredText);
+  };
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private autocountFacade: AutocountFacade,
-    private canvasStyleMapper: CanvasStyleMapper,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private stylesFacade: StylesFacade
+    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService
   ) {
     super();
   }

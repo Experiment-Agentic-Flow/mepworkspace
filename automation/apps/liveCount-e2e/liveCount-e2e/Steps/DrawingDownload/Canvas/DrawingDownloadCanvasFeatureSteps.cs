@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -18,6 +19,7 @@ namespace liveCount_e2e.Steps.DrawingDownload.Canvas
     CanvasToasterMessages downloadDrawing = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[4];
 
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasToasterPage _canvasToasterPage;
     private DrawingDownloadHelper _drawingDownloadHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
@@ -27,6 +29,7 @@ namespace liveCount_e2e.Steps.DrawingDownload.Canvas
     public DrawingDownloadCanvasFeatureSteps
      (
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+     CanvasSetupHelper canvasSetupHelper,
      CanvasToasterPage canvasToasterPage,
      DrawingDownloadHelper drawingDownloadHelper,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
@@ -35,6 +38,7 @@ namespace liveCount_e2e.Steps.DrawingDownload.Canvas
      )
     {
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
       _canvasToasterPage = canvasToasterPage;
       _drawingDownloadHelper = drawingDownloadHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
@@ -45,9 +49,7 @@ namespace liveCount_e2e.Steps.DrawingDownload.Canvas
     [When(@"the estimator downloads the active drawing from the canvas")]
     public void WhenTheEstimatorDownloadsTheActiveDrawingFromTheCanvas()
     {
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationPage.ClickDrawingDownloadButton();
     }
 
@@ -61,7 +63,7 @@ namespace liveCount_e2e.Steps.DrawingDownload.Canvas
     [Then(@"the estimator validates the file is saved at location")]
     public void ThenTheEstimatorValidatesTheFileIsSavedAtLocation()
     {
-      Assert.True(_drawingDownloadHelper.CheckFileDownloaded("singlePage.pdf"));
+      Assert.True(_drawingDownloadHelper.CheckFileDownloaded("SinglePage.pdf"));
     }
   }
 }

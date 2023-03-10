@@ -1,21 +1,21 @@
-<div class="list-container" *transloco="let t">
-  <div class="filter-label">
+<div id="entity-list-container" class="list-container" *transloco="let t">
+  <div id="entity-filter-label" class="filter-label">
     {{ label }}
   </div>
   <hcworkspace-data-grid-loading-screen
+    id="entity-loading-screen"
     *ngIf="showLoadingScreen"
     class="loading-screen-container"
     [numberOfOccurences]="availableElementsDisplayedNumber"
   >
   </hcworkspace-data-grid-loading-screen>
-
   <dx-data-grid
-    [className]="propertiesVerticalView ? 'vertical' : 'horizontal'"
-    #gridContainer
-    id="gridContainer"
+    #gridContainer  
+    id="grid-container"
+    [className]="propertiesVerticalView ? 'vertical' : 'horizontal'" 
     [dataSource]="isContentAvailable ? customStore : []"
     [showBorders]="false"
-    rowTemplate="rowTemplateName"
+    dataRowTemplate="rowTemplateName"
     [showRowLines]="true"
     [showColumnHeaders]="false"
     [remoteOperations]="true"
@@ -23,7 +23,8 @@
     (onRowClick)="selectItem($event)"
     (onContentReady)="preselectElementInEditMode($event)"
   >
-    <dxi-column
+    <dxi-column 
+      id="entity-image"
       dataField="data.image"
       [allowFiltering]="false"
       [allowSorting]="false"
@@ -31,10 +32,10 @@
       cellTemplate="cellTemplate"
     >
     </dxi-column>
-    <dxi-column dataField="Property"></dxi-column>
-    <dxi-column dataField="Value"></dxi-column>
+    <dxi-column id="entity-property" dataField="Property"></dxi-column>
+    <dxi-column id="entity-value" dataField="Value"></dxi-column>
 
-    <tbody class="dx-row" *dxTemplate="let product of 'rowTemplateName'">
+    <tbody id="product-body" class="dx-row" *dxTemplate="let product of 'rowTemplateName'; let i = index">
       <tr>
         <td rowspan="5">
           <tr class="displayText" *ngIf="product.data.displayText">
@@ -43,6 +44,7 @@
             }}
           </tr>
           <img
+       
             *ngIf="!product.data.displayText"
             [style.display]="product.data.imageLoaded ? '' : 'none'"
             [src]="product.data.image"
@@ -52,10 +54,11 @@
         </td>
       </tr>
       <ng-container *ngIf="propertiesVerticalView">
-        <ng-container *ngFor="let property of properties">
+        <ng-container *ngFor="let property of properties; let ind = index">
           <tr>
             <td>{{ t(property.labelName) }}</td>
-            <td
+            <td 
+              id="product-property {{ind}}"
               class="productListDetail"
               [ngClass]="{
                 grayColor:
@@ -74,8 +77,8 @@
       <ng-container *ngIf="!propertiesVerticalView">
         <ng-container *ngFor="let rowProperties of properties">
           <tr class="dx-row">
-            <ng-container *ngFor="let property of rowProperties">
-              <td class="productListDetail">
+            <ng-container *ngFor="let property of rowProperties; let ind = index">
+              <td id="product-property {{ind}}" class="productListDetail">
                 <tr>
                   {{
                     t(property.labelName)

@@ -9,7 +9,7 @@ import * as LabEqActions from './labeqdb.actions';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
-import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
+import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
 import { of } from "rxjs";
 
@@ -228,6 +228,24 @@ export class LabEqDbsFacade {
   deleteRateTableMembersById(ids: string[]) {
     this.store.dispatch(LabEqActions.RateTableMembersDelete({ids}));
   }
+
+  // BaseRateColumn
+  addBaseRate(rateTableId: string, baseRateColumn: BaseRateColumn) {
+    this.store.dispatch(LabEqActions.BaseRateColumnAdd({ rateTableId, payload: baseRateColumn }));
+  }
+
+  removeBaseRate(rateTableId: string, baseRateColumn: BaseRateColumn) {
+    this.store.dispatch(LabEqActions.BaseRateColumnRemove({ rateTableId, payload: baseRateColumn }));
+  }
+
+  // UserRateColumn
+  addUserRate(rateTableId: string, userRateColumn: UserRateColumn) {
+    this.store.dispatch(LabEqActions.UserRateColumnAdd({ rateTableId, payload: userRateColumn }));
+  }
+
+  removeUserRate(rateTableId: string, userRateColumn: UserRateColumn) {
+    this.store.dispatch(LabEqActions.UserRateColumnRemove({ rateTableId, payload: userRateColumn }));
+  }
 }
 
 
@@ -256,6 +274,9 @@ export class LabEqDbsFacadeStub {
   get rateTableError$() { return of({}); }
   get rateTableMemberError$() { return of({}); }
   get blendedRateTableError$() { return of({}); }
+
+  get getUpdatedRateTable$() { return of({}); }
+  get getCreatedRateTable$() { return of({}); }
 
   loadAllLabEqDbs() { }
   loadAllLabEqTrades() { }
@@ -287,6 +308,12 @@ export class LabEqDbsFacadeStub {
 
   createRateTable(rateTable: LabEqRateTableDto) { }
   updateRateTable(rateTable: LabEqRateTableDto) {}
-  updateRateTableMember (member: LabEqRateTableMemberDto) {}
+  createRateTableMembers(member: LabEqRateTableMemberDto) {}
+  updateRateTableMember (member: LabEqRateTableMemberDto[]) {}
   deleteRateTableById (id: string) { }
+
+  addBaseRate(rateTableId: string, baseRateColumn: BaseRateColumn) {}
+  removeBaseRate(rateTableId: string, baseRateColumn: BaseRateColumn) {}
+  addUserRate(rateTableId: string, userRateColumn: UserRateColumn) {}
+  removeUserRate(rateTableId: string, userRateColumn: UserRateColumn) {}
 }

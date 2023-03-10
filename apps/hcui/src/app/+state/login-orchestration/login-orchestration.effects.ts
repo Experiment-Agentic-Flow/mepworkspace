@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { tap, map, switchMap, withLatestFrom, mergeMap, } from 'rxjs/operators';
+import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import {
@@ -23,8 +23,17 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AssembliesActions, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { CustomerActions, LicenseActions, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import {
+  AssembliesActions,
+  AssembliesHelper,
+  FEA_MEP_CRAFTTABLE,
+} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import {
+  CustomerActions,
+  LicenseActions,
+  CustomerFacade,
+  LicenseFacade,
+} from '@hcworkspace/shared/platform/mep-license/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
@@ -32,6 +41,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
+import { environment } from '../../../environments/environment';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
@@ -67,16 +77,14 @@ export class LoginOrchestrationEffects {
     private appSettingsFacade: ApplicationSettingsFacade,
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade,
-    private tokenParserService: TokenParserService
-  ) { }
+    private tokenParserService: TokenParserService,
+    private assembliesHelper: AssembliesHelper
+  ) {}
 
   userAccessError$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(
-          LicenseActions.loadLicenseFailure,
-          CustomerActions.LoadCustomersToSelectFailure,
-        ),
+        ofType(LicenseActions.loadLicenseFailure, CustomerActions.LoadCustomersToSelectFailure),
         tap(() => this.router.navigate(['apiError']))
       ),
     { dispatch: false }
@@ -85,7 +93,9 @@ export class LoginOrchestrationEffects {
   applicationSettingsError$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadFeatureFlagsFailure, ApplicationSettingsActionTypes.applicationSettingsFailure),
-      switchMap(() => of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))),
+      switchMap(() =>
+        of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))
+      ),
       tap(() => this.router.navigate(['apiError']))
     )
   );
@@ -137,7 +147,6 @@ export class LoginOrchestrationEffects {
     )
   );
 
-
   clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
@@ -183,15 +192,27 @@ export class LoginOrchestrationEffects {
 
   fetchFlagsByRegion$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ApplicationSettingsActionTypes.loadApplicationSettingsSuccess, ApplicationSettingsActionTypes.saveApplicationSettingsSuccess),
+      ofType(
+        ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
+        ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
+      ),
       withLatestFrom(this.licenseFacade.featureFlagData$, this.licenseFacade.license$),
       mergeMap(([action, featureFlagData, license]) => {
-        if (featureFlagData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
+        if (
+          featureFlagData.TruEst_AccessCraftTable &&
+          license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
+          this.assembliesHelper.checkRegionWithIndustries(
+            environment.workbenchRegionsIndustriesConfig.regionsIndustries,
+            action.applicationSettings.region,
+            action.applicationSettings.selectedIndustries
+          )
+        ) {
           return [
             OrchestrationActions.sendGainsightInfo(),
             LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
             ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-            AssembliesActions.createFolderStructure()];
+            AssembliesActions.createFolderStructure(),
+          ];
         } else {
           return [
             OrchestrationActions.sendGainsightInfo(),
@@ -209,7 +230,9 @@ export class LoginOrchestrationEffects {
       tap(() => {
         this.router.navigate(['projects']);
       }),
-      switchMap(() => of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false })))
+      switchMap(() =>
+        of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))
+      )
     )
   );
 

@@ -171,7 +171,7 @@
     "noSavedOverlays": "Aucune superposition enregistrée",
     "noSavedOverlaysPrompt": "Lancez le processus de comparaison des dessins pour enregistrer une nouvelle superposition",
     "compareDrawings": "Comparer les dessins",
-    "useAsBackground": "Utiliser comme arrière-plan",
+    "view": "Voir",
     "exportOverlay": "Exporter la superposition",
     "selectOverlayToDelete": "Sélectionner une superposition à supprimer"
   },
@@ -205,6 +205,7 @@
     "scale": "Échelle",
     "status": "Statut",
     "noScale": "Aucune échelle",
+    "drawingHasAnnotations": "Ce dessin contient des annotations",
     "detachedWindowTooltip": "Ouvrir dans un nouvel onglet"
   }
 }

@@ -46,8 +46,14 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         <ContentProvider>{ providerKey: 'favorites', contentSearchConfig: { providerKey: 'favorites' } },
       ]),
       contentProviders$: of([
-        <ContentProvider>{ providerKey: Catalog.BuildingData, contentSearchConfig: { providerKey: Catalog.BuildingData } },
-        <ContentProvider>{ providerKey: Catalog.ItemLibrary, contentSearchConfig: { providerKey: Catalog.ItemLibrary } },
+        <ContentProvider>{
+          providerKey: Catalog.BuildingData,
+          contentSearchConfig: { providerKey: Catalog.BuildingData },
+        },
+        <ContentProvider>{
+          providerKey: Catalog.ItemLibrary,
+          contentSearchConfig: { providerKey: Catalog.ItemLibrary },
+        },
         <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
       ]),
       selectedEstimateId$: EMPTY,
@@ -236,6 +242,23 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         .query(By.directive(ContentSearchComponent))
         .injector.get(ContentSearchComponent);
       expect(contentSearch.options.providers.map((provider) => provider.providerKey)).not.toContain(Catalog.Assemblies);
+      expect(contentSearch.options.providers.length).toEqual(2);
+    });
+
+    it('should not show assembly libraries in library search tab', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.searchClicked.emit(ToolbarOptions.Search);
+      fixture.detectChanges();
+
+      const contentSearch = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+      expect(contentSearch.options.providers.map((provider) => provider.providerKey)).not.toContain(Catalog.AssemblyLibrary);
       expect(contentSearch.options.providers.length).toEqual(2);
     });
 

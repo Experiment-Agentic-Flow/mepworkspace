@@ -18,6 +18,10 @@ const getAnnotationsSaved = createSelector(getAnnotationsState, (state: Annotati
   return state.annotationsSaved;
 });
 
+const getAnnotationsDeleted = createSelector(getAnnotationsState, (state) => {
+  return state.annotationsDeleted;
+});
+
 export const getIsAnnotationGroupUpdated = createSelector(
   getAnnotationsState,
   (state: AnnotationsState) => state.isAnnotationGroupUpdated
@@ -223,6 +227,8 @@ const getcurrentAdderOrElevationValue = createSelector(
   (state) => state.currentAdderOrElevationValue
 );
 
+const getIsAutoAlignComplete = createSelector(getAnnotationsState, (state) => state.isAutoAlignComplete);
+
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (
     selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
@@ -235,6 +241,7 @@ export const annotationsQuery = {
   getCurrentAnnotationGroup,
   getAnnotationGroups,
   getAnnotationsSaved,
+  getAnnotationsDeleted,
   getIsAnnotationGroupUpdated,
   getIsAnnotationGroupDeleted,
   getIsAnnotationGroupError,
@@ -262,5 +269,6 @@ export const annotationsQuery = {
   getShowAnnotationDetailsPanel,
   getIsEstimatingFilteringEnabled,
   getIsMeasurementReportInProgress,
-  getcurrentAdderOrElevationValue
+  getcurrentAdderOrElevationValue,
+  getIsAutoAlignComplete,
 };

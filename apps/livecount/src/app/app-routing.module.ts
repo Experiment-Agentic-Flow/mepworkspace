@@ -1,20 +1,22 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
+import { projectRoutes } from '@hcworkspace/livecount/projects/feature';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
 import {
   CustomerResolverService,
   InvalidLicenseComponent,
   MepCustomerComponent,
 } from '@hcworkspace/shared/platform/mep-license/feature';
-import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
+import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
@@ -23,6 +25,7 @@ import { NothingComponent } from './nothing/nothing.component';
 import { AccessGuard } from './services/guards/access.guard';
 import { CustomerSelectionGuard } from './services/guards/customer-selection.guard';
 import { JobsGuard } from './services/guards/jobs.guard';
+import { ProjectGuard } from './services/guards/project.guard';
 import { SetJobComponent } from './set-job/set-job.component';
 
 const routes: Routes = [
@@ -72,11 +75,22 @@ const routes: Routes = [
     },
   },
   {
-    path: ROUTE_PATHS.JOBS,
-    children: [...jobsRoutes],
+    path: ROUTE_PATHS.PROJECTS,
+    children: [...projectRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
+    resolve: { ProjectsResolverService },
     data: {
       menuType: menuType.home,
+      menuItemIds: ['menuProjects'],
+    },
+  },
+  {
+    path: ROUTE_PATHS.JOBS,
+    children: [...jobsRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard],
+    data: {
+      projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
+      menuType: menuType.projects,
       menuItemIds: ['menuJobs'],
     },
   },
@@ -177,7 +191,8 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.DRAWING_VIEWER,
-    loadChildren: () => import('@hcworkspace/shared/estimating/annotations/feature').then((m) => m.DrawingViewerModule),
+    loadChildren: () =>
+      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.DetachedGraphicalTakeoffModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,

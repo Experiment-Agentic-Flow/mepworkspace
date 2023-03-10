@@ -1,0 +1,106 @@
+<div *transloco="let t; read: translationBaseSelector">
+  <div class="tab-content">
+    <div class="tab-pane fade show active">
+      <div class="row job-transform-header">
+        <div class="col-xl-6"></div>
+        <div class="col-xl-6 source-file">
+          <dx-button
+            class="source-btn"
+            stylingMode="outlined"
+            type="default"
+            text="{{ t('sourceFile') }}"
+            icon="/assets/images/download.svg"
+            (click)="downloadSourceFile()"
+          >
+          </dx-button>
+        </div>
+      </div>
+      <div class="job-transform-grid">
+        <dx-data-grid
+          id="jobTransform"
+          [dataSource]="jobTransformData"
+          [remoteOperations]="false"
+          [allowColumnReordering]="false"
+          [rowAlternationEnabled]="false"
+          [showBorders]="false"
+          [showRowLines]="false"
+          [showColumnLines]="false"
+          [hoverStateEnabled]="true"
+          [columnMinWidth]="100"
+        >
+          <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
+          <dxo-scrolling mode="standard"></dxo-scrolling>
+
+          <dxi-column
+            [width]="300"
+            caption="{{ t('derivedHeader') }}"
+            dataField="derivedHeaderName"
+            cellTemplate="derivedHeaderTemplate"
+          ></dxi-column>
+          <dxi-column
+            [width]="300"
+            caption="{{ t('derivedValue') }}"
+            dataField="derivedValueName"
+            cellTemplate="derivedValueTemplate"
+          ></dxi-column>
+          <dxi-column
+            [width]="300"
+            caption="{{ t('derivedUom') }}"
+            dataField="derivedUomName"
+            cellTemplate="derivedUomTemplate"
+          ></dxi-column>
+          <div *dxTemplate="let cell of 'derivedHeaderTemplate'">
+            <div class="imported-header">
+              {{cell.data.derivedHeaderName}} <br>
+              <span class="imported-header-value">{{cell.data.derivedHeaderValue}}</span>
+            </div>
+          </div>
+          <div *dxTemplate="let cell of 'derivedValueTemplate'">
+            {{cell.data.derivedValue}}
+            <div class="imported-header">
+              {{cell.data.derivedValueName}} <br>
+              <span class="imported-header-value">{{cell.data.derivedSampleValue}}</span>
+            </div>
+          </div>
+          <div *dxTemplate="let cell of 'derivedUomTemplate'">
+            {{cell.data.derivedUom}}
+            <div class="imported-header">
+              {{cell.data.derivedUomName}} <br>
+              <span class="imported-header-value">{{cell.data.derivedUomValue}}</span>
+            </div>
+          </div>
+        </dx-data-grid>
+      </div>
+      <div class="job-transform-footer d-flex">
+        <div>
+          <dx-button
+            class="cancel-btn"
+            stylingMode="outlined"
+            type="default"
+            text="{{t('cancel')}}"
+            (click)="onJobTransformDialogClose()"
+          >
+          </dx-button>
+        </div>
+        <div>
+          <dx-button
+            class="save-btn"
+            stylingMode="contained"
+            type="default"
+            text="{{t('save')}}"
+          >
+          </dx-button>
+        </div>
+        <div>
+          <dx-button
+            class="submit-btn"
+            stylingMode="contained"
+            type="default"
+            text="{{t('startMapping')}}"
+          >
+          </dx-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

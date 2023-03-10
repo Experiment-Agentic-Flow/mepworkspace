@@ -853,6 +853,46 @@ describe('AssembliesEffects', () => {
       );
     });
 
+    it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit and laborUnit default to 1 if no contributors ', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            manufacturerName: 'Powers Fasteners',
+            description: 'Stud (Wedge) Anchor - Plated Steel',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware',
+        },
+      ] as DiscoveryItemResponse[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 0,
+        labor: 0,
+        priceUnit: 1,
+        laborUnit: 1,
+        measureType: 'Count',
+        hasMateria3DImage: false,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
     it('should dispatch searchForTopazItemsFailure on error', () => {
       stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(cold('#', {}, 'error'));
       actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
@@ -915,7 +955,7 @@ describe('AssembliesEffects', () => {
 
       expect(subject.moveAssembly$).toBeObservable(
         hot('-a', {
-          a: AssembliesActions.moveAssemblySuccess(),
+          a: AssembliesActions.moveAssemblySuccess({assemblyId: 'id'}),
         })
       );
       expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
@@ -1065,6 +1105,144 @@ describe('AssembliesEffects', () => {
         hot('-a-|', { a: AssembliesActions.getRootFoldersFailure({ error: 'error' }) })
       );
       expect(createToastSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('loadAssembly$', () => {
+    it('should dispatch an action to loadAssembliesSuccess after success retrieving assemblies', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const assembliesResponse = of([
+        {
+          id: '854925',
+          assetName: 'Asset',
+          createdDate: '10.02.2023',
+          createdBy: 'Anonymous',
+          modifiedBy: 'Anonymous',
+          path: 'Electrical/sub/path',
+        },
+        {
+          id: '466752',
+          assetName: 'Asset Creation ',
+          createdDate: '09.02.2023',
+          createdBy: 'The Mouse',
+          modifiedDate: '09.02.2023',
+          modifiedBy: 'The Mouse',
+          path: 'Electrical/Dimmer/Folder',
+        },
+      ]);
+      const serviceResponse = cold('a', { a: assembliesResponse });
+      const serviceSpy = spyOn(serviceStub, 'getAssemblies').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblies({
+          folderId: null,
+        }),
+      });
+
+      expect(subject.loadAssemblies$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadAssembliesSuccess({ assemblies: <any>assembliesResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to loadAssembliesFailure when there has been error retrieving assemblies', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      spyOn(serviceStub, 'getAssemblies').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblies({
+          folderId: null,
+        }),
+      });
+
+      expect(subject.loadAssemblies$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadAssembliesFailure({ error: errorResponse }) })
+      );
+    });
+  });
+
+  describe('deleteAssembly$', () => {
+    it('should dispatch an action to deleteAssemblySuccess after assembly was deleted', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const deleteResponse = of(true);
+
+      const serviceResponse = cold('a', { a: deleteResponse });
+      const serviceSpy = spyOn(serviceStub, 'deleteAssembly').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.deleteAssembly$).toBeObservable(
+        hot('-a', { a: AssembliesActions.deleteAssemblySuccess({ assemblyId: '456' }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to deleteAssemblyFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'deleteAssembly').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.deleteAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.deleteAssemblyFailure() }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('duplicateAssembly$', () => {
+    it('should dispatch an action to duplicateAssemblySuccess after assembly was duplicated', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const assembly = {
+        id: '1',
+      } as Assembly;
+
+      const serviceResponse = cold('a', { a: assembly });
+      const serviceSpy = spyOn(serviceStub, 'duplicateAssembly').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.duplicateAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.duplicateAssembly$).toBeObservable(
+        hot('-a', { a: AssembliesActions.duplicateAssemblySuccess({ assembly: assembly }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to duplicateAssemblyFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'duplicateAssembly').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.duplicateAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.duplicateAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.duplicateAssemblyFailure() }));
+      expect(serviceSpy).toHaveBeenCalled();
     });
   });
 });
