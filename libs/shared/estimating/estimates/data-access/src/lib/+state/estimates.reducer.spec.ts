@@ -47,6 +47,7 @@ describe('Estimates Reducer', () => {
       status: DRAFT,
       contentLanguage: 'en',
       isModelBased: isModelBased,
+      projectId: undefined,
     });
   });
 

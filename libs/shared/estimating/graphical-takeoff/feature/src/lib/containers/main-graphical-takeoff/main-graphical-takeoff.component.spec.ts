@@ -235,7 +235,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale') as any,
       featureAnnotationProperties$: of(false),
       featureSaveOverlays$: of(false),
-      selectedOrDefaultStyle$: of({} as CanvasStyle),
       canvasSettings$: of({
         verticalLength: 'Adder',
         adderValue: 15,
@@ -1529,41 +1528,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         })
       );
 
-      const toolCommandNames: (keyof ToolsProvider)[] = [
-        'autoCountSearchTool',
-        'circle',
-        'connectedLine',
-        'dimensionLine',
-        'dimensionLine',
-        'highlighter',
-        'highlighterLine',
-        'pan',
-        'pointGroup',
-        'polygon',
-        'polygonWorkspace',
-        'rectangle',
-        'rectangleWorkspace',
-        'select',
-        'stickyNote',
-        'zoomIn',
-        'zoomOut',
-      ];
-      toolCommandNames.forEach((toolCommandName) => {
-        it(`should set active style if command is ${toolCommandName}`, () => {
-          component.activeStyle = {
-            styleId: 'test-style-id',
-            fill: 'pink',
-          };
-
-          component.onToolSelected(toolsProvider[toolCommandName] as CanvasCommand);
-
-          const command = (component.processCommand as jasmine.Spy).calls.mostRecent().args[0];
-          expect(command.tool.style).toEqual({
-            styleId: 'test-style-id',
-            fill: 'pink',
-          });
-        });
-      });
       describe('canvasDrawingCompare command', () => {
         it('should open the drawing compare drawing list modal if command is canvasDrawingCompare and isSaveOverlaysFeatureEnabled is false ', () => {
           spyOn(component, 'showDrawingCompareDrawingListDialog');

@@ -10,9 +10,6 @@ export interface CanvasTool {
   groupId?: string;
   takeoffItem?: any;
   isAddition?: boolean;
-  activeSymbolPath?: string;
-  svgWidth?: number;
-  svgHeight?: number;
   continuedRun?: boolean;
   runInfo?: MultiPageRunInfo;
   secondarySearchArea?: SecondarySearchArea;
