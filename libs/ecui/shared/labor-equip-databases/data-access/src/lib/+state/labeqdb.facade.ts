@@ -276,6 +276,7 @@ export class LabEqDbsFacadeStub {
   get blendedRateTableError$() { return of({}); }
 
   get getUpdatedRateTable$() { return of({}); }
+  get getCreatedRateTable$() { return of({}); }
 
   loadAllLabEqDbs() { }
   loadAllLabEqTrades() { }

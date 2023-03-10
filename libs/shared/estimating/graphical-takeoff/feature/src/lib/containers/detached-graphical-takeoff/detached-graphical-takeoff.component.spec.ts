@@ -53,7 +53,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of(<any>{ id: '123' });
     stateService.allLayers$ = EMPTY;
-    stateService.selectedOrDefaultStyle$ = EMPTY;
     stateService.allScales$ = EMPTY;
     stateService.selectedSubJob$ = EMPTY;
     stateService.enableDetachedWindowSelect$ = of(true);
@@ -215,16 +214,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
           expect(takeoffMasterContainer.classes['dynamic-height']).toBeFalsy();
         }
       });
-    });
-
-    it('should set active style from state.selectedOrDefaultStyle$', () => {
-      const style = { baseFill: 'pink' } as CanvasStyle;
-      stateService.selectedOrDefaultStyle$ = of(style);
-
-      createComponent();
-      component.startSubscriptions();
-
-      expect(component.activeStyle).toEqual(style);
     });
   });
 
@@ -405,28 +394,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     it('should do nothing if command is null', () => {
       component.processCommand(null);
       expect(canvasComponent.processCommand).not.toHaveBeenCalled();
-    });
-
-    it('should set active style on command if it contains the "tool" property', () => {
-      const style = { id: 'styleId', name: 'style-name' } as Style;
-      component.activeStyle = style;
-
-      const command = { id: 'commandId', name: 'command-name', tool: {} } as CanvasCommand;
-      component.processCommand({ ...command });
-
-      const canvasCommandArgs = (canvasComponent.processCommand as jasmine.Spy).calls.mostRecent().args[0];
-      expect(canvasCommandArgs).toEqual({ ...command, tool: { style } });
-    });
-
-    it('should not set active style on canvas command', () => {
-      const style = { id: 'styleId', name: 'style-name' } as Style;
-      component.activeStyle = style;
-
-      const command = { id: 'commandId', name: 'command-name' } as CanvasCommand;
-      component.processCommand({ ...command });
-
-      const canvasCommandArgs = (canvasComponent.processCommand as jasmine.Spy).calls.mostRecent().args[0];
-      expect(canvasCommandArgs).toEqual(command);
     });
   });
 

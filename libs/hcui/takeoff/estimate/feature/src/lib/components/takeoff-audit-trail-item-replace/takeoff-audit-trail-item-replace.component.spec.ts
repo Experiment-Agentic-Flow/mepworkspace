@@ -16,7 +16,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { StateService } from '../../application-services/state.service';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
@@ -27,7 +27,6 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 
@@ -82,15 +81,13 @@ describe('TakeoffReplaceItemComponent', () => {
       },
     };
 
-    const toastServiceStub: ToastService = <any>{
-      success() {},
-      error() {},
-    };
-
     const estimateTakeoffFacadeStub: EstimateTakeoffFacade = <any>{
       selectedLineItem$: EMPTY,
       setSelectedLineItem() {},
       clearSelectedLineItem() {},
+      replaceEstimateLineItem() {},
+      isLineItemReplaced$: EMPTY,
+      isLineItemError$: EMPTY,
     };
 
     const takeoffContentServiceStub: TakeoffContentService = <any>{
@@ -116,7 +113,6 @@ describe('TakeoffReplaceItemComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
       ],
     });
@@ -622,22 +618,18 @@ describe('TakeoffReplaceItemComponent', () => {
       };
       component.selectedReplacementItem = replacementItem;
 
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.replaceEstimateLineItem = jasmine.createSpy('replaceEstimateLineItem');
       fixture.detectChanges();
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const replaceLineItemSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
 
       fixture.componentInstance.onReplaceItemClicked();
 
-      const expectedRequestData = {
-        estimateId: 'testSelectedEstimateId',
-        isReplaceAllEnabled: false,
-        itemId: '2',
-        itemToReplaceId: '123',
-        sizeString: 'x455',
-        selectedLineItem: replacementItem,
-      };
-
-      expect(replaceLineItemSpy).toHaveBeenCalledWith(expectedRequestData);
+      expect(estimateTakeoffFacade.replaceEstimateLineItem).toHaveBeenCalledOnceWith(
+        'testSelectedEstimateId',
+        component.itemToReplace,
+        component.selectedReplacementItem,
+        false
+      );
     });
 
     it('should call replaceEstimateLineItem when replace item on custom item', () => {
@@ -667,73 +659,22 @@ describe('TakeoffReplaceItemComponent', () => {
       };
       component.selectedReplacementItem = selectedReplacementItem;
       component.isReplaceOnCustomItem = true;
-      const requestData = {
-        isReplaceAllEnabled: true,
-        estimateId: 'testSelectedEstimateId',
-        itemId: '2',
-        itemToReplaceId: '1234',
-        sizeString: '1',
-        selectedLineItem: selectedReplacementItem,
-      };
 
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const replaceLineItemSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.replaceEstimateLineItem = jasmine.createSpy('replaceEstimateLineItem');
       fixture.detectChanges();
 
       fixture.componentInstance.onReplaceItemClicked();
 
-      expect(replaceLineItemSpy).toHaveBeenCalledWith(requestData);
-    });
-
-    it('should show translated message when replace line item is successfully', () => {
-      const translocoService = TestBed.inject(TranslocoService);
-      const toastService = TestBed.inject(ToastService);
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.itemToReplace = <any>{
-        id: '1234',
-        itemId: '2',
-      };
-
-      component.selectedReplacementItem = <any>{
-        id: '345667',
-        catalog: Catalog.Luckins,
-        catalogNumber: '12345',
-        discountMultiplier: 1,
-        estimateId: '1',
-        itemId: '1',
-        itemDescription: 'Test description',
-        itemType: 'itemType',
-        manufacturer: 'test manufacturer',
-        material: ' ',
-        netPrice: 0,
-        origin: Origin.Manual,
-        priceTotal: 0,
-        priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
-        sizeString: 'No Size',
-      };
-
-      const replaceLineItemSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoffFeature.replaceItem.successReplace')
-        .and.returnValue('Successfully replaced item(s)');
-
-      const toastServiceSpy = spyOn(toastService, 'success');
-      fixture.detectChanges();
-
-      fixture.componentInstance.onReplaceItemClicked();
-
-      expect(replaceLineItemSpy).toHaveBeenCalled();
-      expect(toastServiceSpy).toHaveBeenCalledWith('Successfully replaced item(s)');
+      expect(estimateTakeoffFacade.replaceEstimateLineItem).toHaveBeenCalledOnceWith(
+        'testSelectedEstimateId',
+        component.itemToReplace,
+        component.selectedReplacementItem,
+        true
+      );
     });
 
     it('should emit replacementSuccess and close the panel when replace line item is successfully', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.itemToReplace = <any>{
         id: '1234',
         itemId: '2',
@@ -757,22 +698,26 @@ describe('TakeoffReplaceItemComponent', () => {
         priceLaborUnitDisplayValue: '100',
         sizeString: 'No Size',
       };
-      spyOn(estimateLineItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemReplaced$ = of(true);
+      estimateTakeoffFacade.replaceEstimateLineItem = jasmine
+        .createSpy('replaceEstimateLineItem')
+        .and.returnValue(of({}));
+
       const replacementSuccessSpy = spyOn(component.replacementSuccess, 'emit');
       const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
 
       component.onReplaceItemClicked();
       fixture.detectChanges();
 
-      expect(replacementSuccessSpy).toHaveBeenCalled();
+      expect(replacementSuccessSpy).toHaveBeenCalledTimes(1);
       expect(sliderOpenSpy).toHaveBeenCalledWith(false);
     });
 
-    it('should show a translated error message and hide the spinner when item replacement fails', () => {
+    it('should NOT close replace slider when item replacement fails', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      const translocoService = TestBed.inject(TranslocoService);
-      const toastService = TestBed.inject(ToastService);
 
+      component.isOpen = true;
       component.itemToReplace = <any>{
         id: '1234',
         itemId: '2',
@@ -797,16 +742,20 @@ describe('TakeoffReplaceItemComponent', () => {
       };
 
       spyOn(estimateLineItemService, 'replaceEstimateLineItem').and.returnValue(throwError('Error'));
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoffFeature.replaceItem.failedReplace')
-        .and.returnValue('Failed to replace item(s)');
 
-      const toastServiceSpy = spyOn(toastService, 'error');
+      const errorMessage = { message: 'Server error' };
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      estimateTakeoffFacade.replaceEstimateLineItem = jasmine
+        .createSpy('replaceEstimateLineItem')
+        .and.returnValue(throwError(errorMessage));
+      const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
 
-      component.onReplaceItemClicked();
       fixture.detectChanges();
+      component.onReplaceItemClicked();
 
-      expect(toastServiceSpy).toHaveBeenCalledWith('Failed to replace item(s)');
+      expect(sliderOpenSpy).not.toHaveBeenCalled();
+      expect(component.isOpen).toBeTruthy();
     });
 
     it('should call getItemsCount on ngOnInit and get the count of line items except the selected one', () => {

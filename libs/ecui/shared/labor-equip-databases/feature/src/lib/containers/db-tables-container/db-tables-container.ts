@@ -199,6 +199,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     updatedItem.databaseId = this.databaseId;
 
     this.labEqDbsFacade.createCrew(updatedItem);
+    this.onCrewEditItem(updatedItem);
     this.updateLastModifiedDate();
   }
 
