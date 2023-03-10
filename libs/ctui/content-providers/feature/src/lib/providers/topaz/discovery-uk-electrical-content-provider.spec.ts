@@ -1,68 +1,25 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import {
-    DiscoverySearchAdapter,
-    DiscoverySearchAdapterFactory,
-    DiscoverySearchService
-} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
+import {
+  TopazComponentProvider,
+  TOPAZ_COMPONENT_PROVIDER_KEY,
+} from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { filter } from 'rxjs/operators';
-import { featureScopeName } from '../../transloco.scope';
+import { EMPTY, of } from 'rxjs';
 import { DiscoveryUKElectricalContentProvider } from './discovery-uk-electrical-content-provider';
 
 describe('Discovery UK Electrical Content Provider', () => {
-  let translationLoaded: boolean;
+  let componentSearchConfigFactory: ComponentSearchConfigFactory;
+
   beforeEach(() => {
-    translationLoaded = false;
-    const translocoServiceStub = MockService(TranslocoService, <any>{
-      selectTranslate(key) {
-        let translation: string;
+    componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
+    spyOnAllFunctions(componentSearchConfigFactory);
 
-        switch (key) {
-          case `topaz.ukElectricalProviderName`:
-            translation = 'ukElectricalProviderName';
-            break;
-          case `topaz.catalogNumber`:
-            translation = 'catalogNumber';
-            break;
-          case `topaz.description`:
-            translation = 'description';
-            break;
-          case `topaz.size`:
-            translation = 'size';
-            break;
-          case `topaz.itemType`:
-            translation = 'itemType';
-            break;
-          case `topaz.manufacturer`:
-            translation = 'manufacturer';
-            break;
-          case `topaz.price`:
-            translation = 'price';
-            break;
-          case `topaz.laborHours`:
-            translation = 'laborHours';
-            break;
-          case `topaz.priceUnit`:
-            translation = 'priceUnit';
-            break;
-          case `topaz.priceLaborUnit`:
-            translation = 'priceLaborUnit';
-            break;
-        }
-
-        return new BehaviorSubject(translation).asObservable().pipe(filter(() => translationLoaded));
-      },
-    });
-
-    const searchAdapterFactoryStub = MockService(DiscoverySearchAdapterFactory, {
-      createAdapter: () => MockService(DiscoverySearchAdapter),
-    });
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
         return EMPTY;
@@ -70,198 +27,41 @@ describe('Discovery UK Electrical Content Provider', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         DiscoveryUKElectricalContentProvider,
-        { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactoryStub },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-          },
-          multi: true,
-        },
+        { provide: ComponentSearchConfigFactory, useValue: componentSearchConfigFactory },
       ],
     });
   });
 
   it('should create', () => {
+    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
     const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
     expect(subject).toBeDefined();
   });
 
   it('should declare the provider key', () => {
+    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
     const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
     expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
   });
 
-  describe('Content Search Configuration', () => {
-    it('should configure the content provider name', () => {
-      translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
+  it('should provide expected search configuration', () => {
+    const expectedConfig = { providerName: 'uk-electrical' } as ContentSearchProviderConfig;
+    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of(expectedConfig));
 
-      expect(subject.contentSearchConfig.providerName).toEqual('ukElectricalProviderName');
-    });
+    const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
 
-    it('should configure the provider key to match that of the provider', () => {
-      translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-      expect(subject.contentSearchConfig.providerKey).toEqual(subject.providerKey);
-    });
-
-    it('should configure the content search adapter', () => {
-      translationLoaded = true;
-      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
-
-      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, [], []);
-      const searchAdapterFactorySpy = spyOn(searchAdapterFactory, 'createAdapter').and.returnValue(expectedAdapter);
-
-      const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-      expect(searchAdapterFactorySpy).toHaveBeenCalledOnceWith([
-        {
-          property: 'ContinentCode',
-          values: ['EU'],
-        },
-        {
-          property: 'CountryCode',
-          values: ['GB'],
-        },
-        {
-          property: 'TradeDisciplines',
-          values: ['Electrical', 'Low Voltage'],
-        },
-      ]);
-      expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
-    });
-
-    describe('Results Component Configuration', () => {
-      it('should display the Catalogue Number column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'catalogNumber',
-              caption: 'catalogNumber',
-            },
-          ])
-        );
-      });
-
-      it('should display the Description column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'itemDescription',
-              caption: 'description',
-            },
-          ])
-        );
-      });
-
-      it('should display the Size column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'size',
-              caption: 'size',
-            },
-          ])
-        );
-      });
-
-      it('should display the Item Type column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'itemType',
-              caption: 'itemType',
-            },
-          ])
-        );
-      });
-
-      it('should display the Manufacturer Name column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'manufacturerName',
-              caption: 'manufacturer',
-            },
-          ])
-        );
-      });
-
-      it('should display the Price column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'unitPrice',
-              caption: 'price',
-              cellTextAlign: 'right',
-              precision: 2,
-            },
-          ])
-        );
-      });
-
-      it('should display the Labor Hours column', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'laborHours',
-              caption: 'laborHours',
-              precision: 3,
-            },
-          ])
-        );
-      });
-    });
+    expect(subject.contentSearchConfig).toEqual(expectedConfig);
   });
 
-  describe('Result Filter Fields', () => {
-    let resultFilterFields;
-    beforeEach(() => {
-      translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-      resultFilterFields = (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).resultFilters;
-    });
+  it('should be called with TopazComponentProvider.ElectricalUK search configuration', () => {
+    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
 
-    it('should configure "Manufacturer" to filter the search results', () => {
-      expect(resultFilterFields[0].filterProperty).toEqual('manufacturerName');
-      expect(resultFilterFields[0].filterHeading).toEqual('manufacturer');
-    });
+    TestBed.inject(DiscoveryUKElectricalContentProvider);
 
-    it('should configure "Item Type" to filter the search results', () => {
-      expect(resultFilterFields[1].filterProperty).toEqual('productClass');
-      expect(resultFilterFields[1].filterHeading).toEqual('itemType');
-    });
+    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.ElectricalUK);
   });
 
   describe('Content Details', () => {
@@ -289,6 +89,7 @@ describe('Discovery UK Electrical Content Provider', () => {
             size: 'size-1',
             unitPrice: 1000,
           });
+        (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
         const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
 
         let item: ContentItem;
