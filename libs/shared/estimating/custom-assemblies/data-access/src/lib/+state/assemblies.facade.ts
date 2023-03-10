@@ -144,4 +144,8 @@ export class AssembliesFacade {
   setRootFolderId(folderId: string) {
     this.store.dispatch(AssembliesActions.setRootFolderId({ folderId }));
   }
+
+  duplicateAssembly(assemblyId: string) {
+    this.store.dispatch(AssembliesActions.duplicateAssembly({ assemblyId }));
+  }
 }

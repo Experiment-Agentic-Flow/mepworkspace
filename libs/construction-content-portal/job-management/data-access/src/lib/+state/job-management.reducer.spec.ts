@@ -106,4 +106,18 @@ describe('JobManagement Reducer', () => {
     });
   });
 
+  describe('open confirmation dialog', () => {
+    it('should open confirmation popup', () => {
+      const data = {
+        parentName: "Job Import",
+        flag: true
+      };
+      const action = JobManagementActions.handleConfirmationDialog({ ConfirmationDialog: data });
+
+      const result = jobManagementReducer({ confirmationDialog: data } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
 });

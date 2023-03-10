@@ -154,13 +154,26 @@ describe('Service: ProjectsSharedStateService', () => {
   describe('myDistributors$', () => {
     it('should provide the myDistributors$', () => {
       const distributorManagementFacadeStub = TestBed.inject(DistributorManagementFacade);
-      const distributors = <any>[{ name: 'First Distributor', distributorId: '1' }];
+      const distributors = {
+        items : [
+          {
+            distributorId: '1',
+            distributorName: 'Distributor one',
+            status: 'ContractorRequested',
+          }
+        ],
+        itemCount: 1,
+        totalPages: 1,
+        totalItems: 1,
+        pageNumber: 1,
+        pageSize: 1
+      } as any;
 
       distributorManagementFacadeStub.myDistributors$ = of(distributors);
 
       const subject = TestBed.inject(ProcurementProjectsStateService);
       const emits = [];
-      subject.myDistributors$.subscribe((e) => emits.push(e));
+      subject.myDistributors$.subscribe((result) => emits.push(result.items));
       expect(emits[0].length).toEqual(1);
     });
 

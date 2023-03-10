@@ -661,8 +661,9 @@ describe('ConnectedLineTool', () => {
       });
 
       describe('pointText', () => {
-        it('should build circles and add pointText', () => {
+        it('should add point text decoration, if active point text is defined and tool is NOT addition', () => {
           ActiveCanvas.isInAdderMode = true;
+          ActiveTool.tool.isAddition = false;
           const pointText = 'sample text';
           ActiveTool.properties.pointText = pointText;
 
@@ -689,8 +690,40 @@ describe('ConnectedLineTool', () => {
           expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
         });
 
+        it('should NOT add point text decoration, if active point text is NOT defined and tool is NOT addition', () => {
+          ActiveTool.properties.pointText = null;
+          ActiveTool.tool.isAddition = false;
+
+          connectedLineTool.onMouseMove({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+          connectedLineTool.onMouseUp({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+
+          const addedCircle = (canvas.add as jasmine.Spy).calls.first().args[0];
+
+          expect(addedCircle.pointText).toBeFalsy();
+
+          expect(Decoration.drawText).not.toHaveBeenCalled();
+          expect(addedCircle.showDecorations).not.toHaveBeenCalled();
+        });
+
+        it('should NOT add point text decoration, if active point text is defined BUT tool is addition and previous point does not have text', () => {
+          ActiveTool.properties.pointText = 'something';
+          ActiveTool.tool.isAddition = true;
+          spyResults.Selector.getObjectGroup[spyResults.Selector.getObjectGroup.length - 1].pointText = undefined;
+
+          connectedLineTool.onMouseMove({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+          connectedLineTool.onMouseUp({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+
+          const addedCircle = (canvas.add as jasmine.Spy).calls.first().args[0];
+
+          expect(addedCircle.pointText).toBeFalsy();
+
+          expect(Decoration.drawText).not.toHaveBeenCalled();
+          expect(addedCircle.showDecorations).not.toHaveBeenCalled();
+        });
+
         it('should set position of point text to top-right if not in addersAndElevationMode', () => {
           ActiveCanvas.isInAdderMode = false;
+          ActiveTool.tool.isAddition = false;
           const pointText = 'sample text';
           ActiveTool.properties.pointText = pointText;
 
@@ -726,19 +759,21 @@ describe('ConnectedLineTool', () => {
           revisionId: 'revisionId',
           drawingName: 'drawingName',
           linkPointId: 'linkPointId',
-          layerId: 'layerId',
-          styleId: 'styleId',
-          baseFill: 'baseFill',
-          baseStroke: 'baseStroke',
-          baseVertexStroke: 'baseVertexStroke',
-          strokeWidth: 3,
-          opacity: 1,
+          additionOptions: {
+            layerId: 'layerId',
+            styleId: 'styleId',
+            baseFill: 'baseFill',
+            baseStroke: 'baseStroke',
+            baseVertexStroke: 'baseVertexStroke',
+            strokeWidth: 3,
+            opacity: 1,
+            description: 'description',
+            takeoffId: 'takeoffId',
+          },
           multiPageId: 'multipagerunId',
           groupId: 'mockGroupId',
           groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           drawingCounts: mockDrawingCounts,
-          description: 'description',
-          takeoffId: 'takeoffId',
         };
 
         ActiveTool.tool.continuedRun = true;
@@ -753,23 +788,22 @@ describe('ConnectedLineTool', () => {
         expect(circleOptions).toEqual({
           groupId: 'newTestGuid',
           groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-          layer: mockRunInfo.layerId,
-          layerId: mockRunInfo.layerId,
-          styleId: mockRunInfo.styleId,
-          baseFill: mockRunInfo.baseFill,
-          baseStroke: mockRunInfo.baseStroke,
-          baseVertexStroke: mockRunInfo.baseVertexStroke,
-          strokeWidth: mockRunInfo.strokeWidth,
+          layerId: mockRunInfo.additionOptions.layerId,
+          styleId: mockRunInfo.additionOptions.styleId,
+          baseFill: mockRunInfo.additionOptions.baseFill,
+          baseStroke: mockRunInfo.additionOptions.baseStroke,
+          baseVertexStroke: mockRunInfo.additionOptions.baseVertexStroke,
+          strokeWidth: mockRunInfo.additionOptions.strokeWidth,
           ordinal: 2,
           counted: true,
           detailScaleMultiplier: undefined,
           workspaceId: '',
           elevation: 0,
-          opacity: mockRunInfo.opacity,
+          opacity: mockRunInfo.additionOptions.opacity,
           multiPageId: mockRunInfo.multiPageId,
           isIsometric: false,
-          description: mockRunInfo.description,
-          takeoffId: mockRunInfo.takeoffId,
+          description: mockRunInfo.additionOptions.description,
+          takeoffId: mockRunInfo.additionOptions.takeoffId,
         });
 
         const addedCircle = (canvas.add as jasmine.Spy).calls.first().args[0];
@@ -1018,19 +1052,21 @@ describe('ConnectedLineTool', () => {
           revisionId: 'revisionId',
           drawingName: 'drawingName',
           linkPointId: 'linkPointId',
-          layerId: 'layerId',
-          styleId: 'styleId',
-          baseFill: 'baseFill',
-          baseStroke: 'baseStroke',
-          baseVertexStroke: 'baseVertexStroke',
-          strokeWidth: 3,
-          opacity: 1,
-          description: 'description',
+          additionOptions: {
+            layerId: 'layerId',
+            styleId: 'styleId',
+            baseFill: 'baseFill',
+            baseStroke: 'baseStroke',
+            baseVertexStroke: 'baseVertexStroke',
+            strokeWidth: 3,
+            opacity: 1,
+            description: 'description',
+            takeoffId: 'test-takeoffId',
+          },
           drawingCounts: [],
           groupId: 'test-group-id',
           groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           multiPageId: 'test-multi-page-id',
-          takeoffId: 'test-takeoffId',
         };
 
         ActiveTool.tool.runInfo = mockRunInfo;
@@ -1046,6 +1082,54 @@ describe('ConnectedLineTool', () => {
 
         connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
         connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+
+        const lastLine = {
+          baseStroke: 'lastLine.baseStroke',
+          baseStrokeDashArray: 'lastLine.baseStrokeDashArray',
+          customDescription: 'last.customDescription',
+          description: 'last.description',
+          detailScaleMultiplier: 2.3,
+          elevation: 6,
+          jobId: 'last.jobId',
+          jobName: 'last.jobName',
+          layerId: 'last.layerId',
+          linePattern: 'lastLine.linePattern',
+          multiPageId: 'last.multiPageId',
+          opacity: 0.7,
+          ordinal: 2,
+          stroke: 'lastLine.baseStroke',
+          strokeDashArray: 'lastLine.baseStrokeDashArray',
+          strokeWidth: 2,
+          styleId: 'last.styleId',
+          takeoffId: 'last.takeoffId',
+          takeoffItem: null,
+        };
+        const lastPoint = {
+          baseFill: 'lastCircle.baseFill',
+          baseVertexStroke: 'lastCircle.baseVertexStroke',
+          circleStyle: 'lastCircle.circleStyle',
+          customDescription: 'last.customDescription',
+          description: 'last.description',
+          detailScaleMultiplier: 2.3,
+          elevation: 6,
+          fill: 'lastCircle.baseFill',
+          jobId: 'last.jobId',
+          jobName: 'last.jobName',
+          layerId: 'last.layerId',
+          multiPageId: 'last.multiPageId',
+          opacity: 0.7,
+          ordinal: 3,
+          pointText: 'lastCircle.pointText',
+          radius: 11,
+          styleId: 'last.styleId',
+          symbolPointId: 'lastCircle.symbolPointId',
+          takeoffId: 'last.takeoffId',
+          takeoffItem: null,
+          vertexStroke: 'lastCircle.baseVertexStroke',
+          workspaceId: 'last.workspaceId',
+        };
+        Object.assign(ActiveRun.run[ActiveRun.run.length - 2], lastLine);
+        Object.assign(ActiveRun.run[ActiveRun.run.length - 1], lastPoint);
 
         connectedLineTool.endRun({ continueRun: true });
 
@@ -1076,28 +1160,46 @@ describe('ConnectedLineTool', () => {
 
         const expectedRunInfo: MultiPageRunInfo = {
           isNew: true,
-          baseFill: 'baseFill',
-          baseStroke: 'baseStroke',
-          baseVertexStroke: 'baseVertexStroke',
+          additionOptions: {
+            baseStroke: 'lastLine.baseStroke',
+            baseStrokeDashArray: 'lastLine.baseStrokeDashArray',
+            circleStyle: 'lastCircle.circleStyle',
+            customDescription: 'last.customDescription',
+            description: 'last.description',
+            detailScaleMultiplier: 2.3,
+            elevation: 6,
+            fill: 'lastCircle.baseFill',
+            jobId: 'last.jobId',
+            jobName: 'last.jobName',
+            layerId: 'last.layerId',
+            linePattern: 'lastLine.linePattern',
+            opacity: 0.7,
+            radius: 11,
+            stroke: 'lastLine.baseStroke',
+            strokeDashArray: 'lastLine.baseStrokeDashArray',
+            strokeWidth: 2,
+            styleId: 'last.styleId',
+            symbolPointId: 'lastCircle.symbolPointId',
+            takeoffId: 'last.takeoffId',
+            vertexStroke: 'lastCircle.baseVertexStroke',
+            workspaceId: 'last.workspaceId',
+          },
           drawingCounts: allCounts,
           drawingName: undefined,
           groupId: 'newTestGuid',
           groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
-          layerId: 'layerId',
           linkPointId: 'circle-id-0',
           revisionId: undefined,
-          styleId: 'styleId',
-          takeoffId: 'test-takeoffId',
-          opacity: 1,
-          multiPageId: 'test-multi-page-id',
-          description: 'description',
-          strokeWidth: 3,
+          multiPageId: 'last.multiPageId',
         };
         expect(callbackHandlerInvokeArgs[2]).toEqual({
           name: CANVAS_CALLBACK_NAME.continueRunCallBack,
           type: 'notify',
           data: {
-            runInfo: expectedRunInfo,
+            runInfo: {
+              ...expectedRunInfo,
+              additionOptions: jasmine.objectContaining(expectedRunInfo.additionOptions),
+            },
           },
         });
 
@@ -1158,19 +1260,21 @@ describe('ConnectedLineTool', () => {
           revisionId: 'revisionId',
           drawingName: 'drawingName',
           linkPointId: 'linkPointId',
-          layerId: 'layerId',
-          styleId: 'styleId',
-          baseFill: 'baseFill',
-          baseStroke: 'baseStroke',
-          baseVertexStroke: 'baseVertexStroke',
-          strokeWidth: 3,
-          opacity: 1,
+          additionOptions: {
+            layerId: 'layerId',
+            styleId: 'styleId',
+            baseFill: 'baseFill',
+            baseStroke: 'baseStroke',
+            baseVertexStroke: 'baseVertexStroke',
+            strokeWidth: 3,
+            opacity: 1,
+            description: 'description',
+            takeoffId: '',
+          },
           drawingCounts: previousDrawingCounts,
-          description: 'description',
           groupId: 'test-group-id',
           groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           multiPageId: 'test-multi-page-id',
-          takeoffId: '',
         };
 
         ActiveTool.tool.runInfo = mockRunInfo;
@@ -1534,7 +1638,6 @@ describe('ConnectedLineTool', () => {
       expect(resetRunSpy).not.toHaveBeenCalled();
     });
 
-
     it('should cancel if last added point is reverted while adding to run', () => {
       const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
       ActiveTool.tool.isAddition = true;
@@ -1581,24 +1684,113 @@ describe('ConnectedLineTool', () => {
   });
 
   describe('moveToPointer', () => {
-    it('should have the same custom description after add to run', () => {
-      const customDescriptionValue = 'customDescription';
-      const lastPoint = {
-        customDescription: customDescriptionValue,
+    it('should retain properties after add to run', () => {
+      const lastLine = {
+        baseStroke: 'lastLine.baseStroke',
+        baseStrokeDashArray: 'lastLine.baseStrokeDashArray',
+        customDescription: 'last.customDescription',
+        description: 'last.description',
+        detailScaleMultiplier: 'last.detailScaleMultiplier',
+        elevation: 'last.elevation',
+        jobId: 'last.jobId',
+        jobName: 'last.jobName',
+        layerId: 'last.layerId',
+        linePattern: 'lastLine.linePattern',
+        multiPageId: 'last.multiPageId',
+        opacity: 'last.opacity',
+        ordinal: 2,
+        stroke: 'lastLine.baseStroke',
+        strokeDashArray: 'lastLine.baseStrokeDashArray',
+        strokeWidth: 'lastLine.strokeWidth',
+        styleId: 'last.styleId',
+        takeoffId: 'last.takeoffId',
+        takeoffItem: null,
       };
-      spyResults.Selector.getObjectGroup = [{}, lastPoint];
+      const lastPoint = {
+        baseFill: 'lastCircle.baseFill',
+        baseVertexStroke: 'lastCircle.baseVertexStroke',
+        circleStyle: 'lastCircle.circleStyle',
+        customDescription: 'last.customDescription',
+        description: 'last.description',
+        detailScaleMultiplier: 'last.detailScaleMultiplier',
+        elevation: 'last.elevation',
+        fill: 'lastCircle.baseFill',
+        jobId: 'last.jobId',
+        jobName: 'last.jobName',
+        layerId: 'last.layerId',
+        multiPageId: 'last.multiPageId',
+        opacity: 'last.opacity',
+        ordinal: 3,
+        pointText: 'lastCircle.pointText',
+        radius: 'lastCircle.radius',
+        styleId: 'last.styleId',
+        symbolPointId: 'lastCircle.symbolPointId',
+        takeoffId: 'last.takeoffId',
+        takeoffItem: null,
+        vertexStroke: 'lastCircle.baseVertexStroke',
+        workspaceId: 'last.workspaceId',
+      };
+      spyResults.Selector.getObjectGroup = [{ ordinal: 1 }, lastLine, lastPoint];
       ActiveTool.tool.isAddition = true;
+
+      (ObjectFactory.buildCircle as jasmine.Spy).and.callFake((options, left, top) => {
+        expect(options).toEqual(
+          jasmine.objectContaining({
+            circleStyle: 'lastCircle.circleStyle',
+            customDescription: 'last.customDescription',
+            description: 'last.description',
+            detailScaleMultiplier: 'last.detailScaleMultiplier',
+            elevation: 'last.elevation',
+            fill: 'lastCircle.baseFill',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            jobId: 'last.jobId',
+            jobName: 'last.jobName',
+            layerId: 'last.layerId',
+            multiPageId: 'last.multiPageId',
+            opacity: 'last.opacity',
+            ordinal: 5,
+            radius: 'lastCircle.radius',
+            styleId: 'last.styleId',
+            symbolPointId: 'lastCircle.symbolPointId',
+            takeoffId: 'last.takeoffId',
+            takeoffItem: null,
+            vertexStroke: 'lastCircle.baseVertexStroke',
+            workspaceId: 'last.workspaceId',
+          })
+        );
+        return spyResults.ObjectFactory.buildCircle;
+      });
+
+      (ObjectFactory.buildLine as jasmine.Spy).and.callFake((options, left, top) => {
+        expect(options).toEqual(
+          jasmine.objectContaining({
+            baseStroke: 'lastLine.baseStroke',
+            baseStrokeDashArray: 'lastLine.baseStrokeDashArray',
+            customDescription: 'last.customDescription',
+            description: 'last.description',
+            detailScaleMultiplier: 'last.detailScaleMultiplier',
+            elevation: 'last.elevation',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            jobId: 'last.jobId',
+            jobName: 'last.jobName',
+            layerId: 'last.layerId',
+            linePattern: 'lastLine.linePattern',
+            multiPageId: 'last.multiPageId',
+            opacity: 'last.opacity',
+            stroke: 'lastLine.baseStroke',
+            strokeDashArray: 'lastLine.baseStrokeDashArray',
+            strokeWidth: 'lastLine.strokeWidth',
+            styleId: 'last.styleId',
+            takeoffId: 'last.takeoffId',
+            takeoffItem: null,
+            workspaceId: 'last.workspaceId',
+          })
+        );
+        return spyResults.ObjectFactory.buildLine;
+      });
 
       connectedLineTool.onMouseMove({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
       connectedLineTool.onMouseUp({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
-
-      const circleOptions = getBuildCircleOptions();
-
-      expect(circleOptions).toEqual(
-        jasmine.objectContaining({
-          customDescription: 'customDescription',
-        })
-      );
     });
   });
 });

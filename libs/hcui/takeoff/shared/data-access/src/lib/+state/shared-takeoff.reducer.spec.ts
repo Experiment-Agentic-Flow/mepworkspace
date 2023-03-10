@@ -346,6 +346,14 @@ describe('SharedTakeoffReducer', () => {
     });
   });
 
+  describe('takeoffFinished', () => {
+    it('should leave state unchanged', () => {
+      const result = sharedTakeoffReducer(state, SharedTakeoffAction.takeoffFinished);
+
+      expect(result).toEqual(state);
+    });
+  });
+
   describe('Metareducer clearFeatureState', () => {
     [SharedTakeoffAction.takeoffPanelDestroyed].forEach((clearAction) => {
       it('should clear the state when a clear state action type is received', () => {

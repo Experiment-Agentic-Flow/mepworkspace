@@ -465,4 +465,49 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.retryStateForSagaTakeoff());
   });
+
+  it('replaceEstimateLineItem() should dispatch a replaceEstimateLineItem() action to replace the LineItem', () => {
+    const estimateId: string = 'estimateId';
+    const itemToReplace: EstimateLineItem = <any>{
+      estimateId: estimateId,
+      itemDescription: 'itemToReplace',
+    };
+    const selectedLineItem: EstimateLineItem = <any>{
+      estimateId: estimateId,
+      itemDescription: 'selectedLineItem',
+    };
+    const isReplaceAllEnabled: boolean = true;
+
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.replaceEstimateLineItem(estimateId, itemToReplace, selectedLineItem, isReplaceAllEnabled);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.replaceEstimateLineItem({
+        estimateId,
+        itemToReplace,
+        selectedLineItem,
+        isReplaceAllEnabled,
+      })
+    );
+  });
+
+  it('isLineItemReplaced$ should return true if estimateLineItem has been replaced', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getIsLineItemReplaced) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isLineItemReplaced$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
 });

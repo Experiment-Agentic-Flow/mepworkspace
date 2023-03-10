@@ -79,7 +79,7 @@ describe('Service: MenuDefinition', () => {
 
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.jobAnalysis();
-    expect(data.link).toEqual('/jobanalysis');
+    expect(data.link).toEqual('/jobAnalysis');
     expect(data.icon).toEqual('icon-job-analysis.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menujobAnalysis');
