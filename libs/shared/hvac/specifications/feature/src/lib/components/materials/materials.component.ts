@@ -135,7 +135,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   }
 
   editMetal(metalName: string): void {
-    const metalReplaceRequest = { shopId: this.shopId, name: metalName } as UpdateMetalRequest;
+    const metalReplaceRequest = { name: metalName } as UpdateMetalRequest;
     this.hvacSpecificationsFacade.editMetal(this.selectedItem.metalId, metalReplaceRequest);
   }
 

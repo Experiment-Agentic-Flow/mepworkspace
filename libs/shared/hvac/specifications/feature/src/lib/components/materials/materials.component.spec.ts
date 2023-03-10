@@ -232,7 +232,7 @@ describe('MaterialsComponent', () => {
         const shopId = 'shopId';
         const metalId = 'metalId';
         const metalName = 'metalName';
-        const request = { shopId: shopId, name: metalName };
+        const request = { name: metalName };
         component.shopId = shopId;
         component.selectedItem = { metalId: metalId };
 

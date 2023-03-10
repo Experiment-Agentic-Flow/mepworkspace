@@ -62,7 +62,7 @@ describe('HvacSpecificationsEffects', () => {
 
   describe('editMetal$ effect', () => {
     const metalId = 'metalId';
-    const request = { name: 'Metal Name 1', shopId: 'Shop Id 1' };
+    const request = { name: 'Metal Name 1'};
     const metal = { metalId: metalId, name: 'New Name' };
     it('should return editMetalSuccess with the edited metal on success', () => {
       actions$ = hot('a', { a: hvacSpecificationsActions.editMetal({ payload: { metalId, request } }) });

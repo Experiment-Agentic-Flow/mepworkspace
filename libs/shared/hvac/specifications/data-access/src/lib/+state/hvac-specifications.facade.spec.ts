@@ -90,7 +90,7 @@ describe('HvacSpecificationsFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacSpecificationsFacade = TestBed.inject(HvacSpecificationsFacade);
     const metalId = 'metalId';
-    const request = { name: 'Metal name', shopId: 'shopId' };
+    const request = { name: 'Metal name'};
 
     subject.editMetal(metalId, request);
 
