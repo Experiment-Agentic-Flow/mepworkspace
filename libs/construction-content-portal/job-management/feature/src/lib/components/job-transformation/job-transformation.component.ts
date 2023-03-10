@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { JobTransformationModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobTransformationModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 @Component({
@@ -26,12 +26,11 @@ export class JobTransformationComponent implements OnInit {
   }
 
   public onJobTransformDialogClose(): void {
-    const onJobTransformDialogClose = {
-      name: "",
-      flag: false,
-      jobTransformData:[]
+    let confirmDialogObj = {
+      flag: true,
+      parentName: DialogNameEnum.JobTransformation
     }
-    this.jobManagamentFacade.handleJobTransformDialog(onJobTransformDialogClose);
+    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
 
   // Downloading some sample file until backend is ready

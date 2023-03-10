@@ -146,7 +146,7 @@
     [showTitle]="true"
     [title]="jobTransform.name + ': ' + t('jobTransformation') "
     [visible]="jobTransform.flag"
-    (onHiding)="onJobTransformDialogClose()"
+    [showCloseButton]="false"
     [wrapperAttr]="{ class: 'job-management-grid' }"
   >
   <dx-scroll-view class="scroll-view">
