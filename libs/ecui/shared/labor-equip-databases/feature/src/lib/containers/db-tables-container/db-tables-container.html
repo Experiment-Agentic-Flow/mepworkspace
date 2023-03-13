@@ -1,5 +1,18 @@
-<div class="container-fluid mt-3">
+<div class="container-fluid mt-3" *transloco="let tl;">
   <breadcrumb [items]="breadcrumbItems"></breadcrumb>
+  <div class="row mt-3 bg-white">
+    <div class="col">
+      <div class="row mb-4">
+        <div class="col-6 mt-3 ml-3">
+          <label class="text-area-label" for="databaseNameTextInput"> {{ tl('labeqdbs.nameLabel') }} </label>
+          <text-input #databaseNameTextInput [id]="'databaseName-text-input'" [textInput]="databaseNameLogic" placeHolder=""
+            [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [isBubbleErrorToolTip]="true"
+            [maxLength]="databaseNameMaxLength + 1" [restoreFocusOnError]="false" [escapeKeyReverts]="false"
+            [backgroundColor]="'white'" [divWidth]="'300px'" (editingComplete)="onDatabaseNameChanged()" (initialized)="databaseNameTextInput.autoFocus(false)"></text-input>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div id="featureRateTablesAndCrewsId" *ngIf="featureRateTablesAndCrews">

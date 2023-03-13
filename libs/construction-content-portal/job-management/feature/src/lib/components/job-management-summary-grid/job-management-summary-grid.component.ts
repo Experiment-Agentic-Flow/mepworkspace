@@ -1,14 +1,13 @@
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AssigneeListModel, JobsModel, NewPropertyDialog, ConfirmationDialog, JobConfigDialog, JobTransformDialog, AddNewHeaderDialog , JobManagementStatus, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
 import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
 import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
 import jobTransformMockData from './../../assets/json/jobTransformationMock1.json';
-import { takeUntil } from 'rxjs/operators';
-import { DxPopupComponent } from 'devextreme-angular';
 @Component({
   selector: 'mep-job-management-summary-grid',
   templateUrl: './job-management-summary-grid.component.html',
@@ -38,8 +37,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     parentName: ""
   };
 
-  @ViewChild(DxPopupComponent, { static: false }) popup: DxPopupComponent;
-
   constructor( private jobManagamentFacade: JobManagementFacade) {}
 
   ngOnInit(): void {
@@ -61,10 +58,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
 
   public onJobImportDialogOpen(){
     this.jobManagamentFacade.handleJobImportDialog(true);
-  }
-
-  public onAddNewMfrDialogClose(){
-    this.jobManagamentFacade.handleAddNewMfrDialog(false);
   }
 
   public onDialogOpen(data) {
@@ -118,15 +111,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.isConfigExistsFlag = false;
   }
 
-  public onJobConfigDialogClose() {
-    const onJobConfigDialogClose = {
-      name: "",
-      flag: false,
-      jobConfigData: []
-    }
-    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogClose);
-  }
-
   public onJobTransformDialogClose() {
     const onJobTransformDialogClose = {
       name: "",
@@ -175,6 +159,15 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     switch(this.parentDialogName) {
       case DialogNameEnum.JobImport:
         this.jobManagamentFacade.handleJobImportDialog(false);
+      case DialogNameEnum.AddNewMfr:
+        this.jobManagamentFacade.handleAddNewMfrDialog(false);
+      case DialogNameEnum.JobConfig:
+        const onJobConfigDialogClose = {
+          name: "",
+          flag: false,
+          jobConfigData: []
+        }
+        this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogClose);
     }
 
     setTimeout(() => {
