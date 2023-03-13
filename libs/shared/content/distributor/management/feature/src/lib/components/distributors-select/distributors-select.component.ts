@@ -1,11 +1,11 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { map, skip, take, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { DistributorsSelectGridColumnDefinition } from './configuration/distributors-select-grid-column-defenition';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
-import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Distributor, DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { Distributor, DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
@@ -25,7 +25,7 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private gridConfig: DistributorsSelectGridConfig,
-    private distributorManagementService: DistributorManagementService
+    private distributorManagementFacade: DistributorManagementFacade,
   ) {}
 
   ngOnInit(): void {
@@ -41,31 +41,24 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
     );
   };
 
-  loadApprovedDistributors = (loadOptions): Promise<any> => {
+  loadApprovedDistributors = (loadOptions): Promise<{ data: MyDistributor[], totalCount: number }> => {
     const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
     const pageSize = loadOptions['take'];
 
-    return this.distributorManagementService.getDistributors(pageNumber, pageSize).pipe(
-      map(
-        (pageResult) =>
-          <Paginated<MyDistributor>>{
-            ...pageResult,
-            items: [...pageResult?.items].map(
-              (myDistributors) => <MyDistributor>{ ...myDistributors }
-            ),
+    this.distributorManagementFacade.loadMyDistributors(pageNumber, pageSize);
+
+    return new Promise((resolve, reject) => {
+      this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe))
+        .subscribe((response) => {
+          if(response) {
+            let approvedDistributors = response.items.filter((distributor) => distributor.status === DistributorStatus.Approved);
+            resolve({data: approvedDistributors, totalCount: response.totalItems})
           }
+        }
       ),
-      takeUntil(this.unsubscribe)
-    )
-    .toPromise()
-    .then((response: any) => {
-      return {
-        data: response.items.filter((distributor) => distributor.status === DistributorStatus.Approved),
-        totalCount: response.totalItems < 100 ? response.totalItems : 200 //this will be change when the backend side will be fixed.
-      };
-    })
-    .catch(() => {
-      return { data: [], totalCount: 0}
+      (error) => {
+        reject({data: [], totalCount: 0})
+      }
     });
   };
 
@@ -90,7 +83,7 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
     };
     options.remoteOperations = true;
     options.scrolling.rowRenderingMode = 'virtual';
-    options.scrolling.mode = 'virtual';
+    options.scrolling.mode = 'standard';
     options.paging.pageSize = 100;
 
     return options;

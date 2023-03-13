@@ -1,9 +1,8 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HvacShopDataService } from './hvac-shop-data.service';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { HttpResponse } from '@angular/common/http';
-import { Shop, ShopCreateRequest } from '@hcworkspace/shared/hvac/specifications/model';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Metal, Shop } from '@hcworkspace/shared/hvac/specifications/model';
 
 describe('HvacShopDataService', () => {
   const config: HvacSpecificationsConfig = <any>{};
@@ -114,5 +113,37 @@ describe('HvacShopDataService', () => {
 
       // expect(emissions[0]).toEqual(shopCreateRequest);
     }));
+  });
+
+  describe('getAllMetals', () => {
+    it('should get all metals', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      // mock the results so that we can test what we get back
+      const testMetals: Metal[] = [
+        { "metalId": "0", "name": "Aluminum (Mock)"},
+        { "metalId": "1", "name": "Galvanized Steel (Mock)"},
+        { "metalId": "2", "name": "Stainless Steel (Mock)"},
+        { "metalId": "3", "name": "Titanium (Mock)"},
+      ];
+      const getMetalsSpy = spyOn(service, 'getMockMetals').and.returnValue(testMetals);
+      const emissions = [];
+      service.getAllMetals(null).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(getMetalsSpy).toHaveBeenCalledTimes(1);
+      expect(emissions[0]).toEqual(testMetals);
+    }));
+  });
+
+  describe('getMockMetals', () => {
+    it('should get metals', () => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const metals = service.getMockMetals();
+      expect(metals[0].metalId).toBe("0");
+      expect(metals[0].name).toBe("Aluminum (Mock)");
+      expect(metals.length).toBe(4);
+    });
   });
 });

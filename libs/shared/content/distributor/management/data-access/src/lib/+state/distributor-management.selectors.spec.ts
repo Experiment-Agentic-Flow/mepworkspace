@@ -3,49 +3,9 @@ import { DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared
 
 describe('DistributorManagement Selectors', () => {
   let storeState: any = null;
-  beforeEach(() => {
-    storeState = {
-      distributorManagement: {
-        myDistributors: [],
-        distributors: <any>{},
-        isDeleteDistributorSuccess: false,
-        isDeleteDistributorFailed: false,
-      },
-    };
-  });
 
-  it('getDistributors() should return the distributors', () => {
-    const distributors : Paginated<MyDistributor> = <any>{
-      items: [
-        {
-          distributorId: '1',
-          name: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          name: 'Distributor two',
-        },
-      ],
-      pageNumber: 1,
-      pageSize: 1,
-      itemCount: 3,
-      totalPages: 1,
-      totalItems: 3
-    }
-
-    const result = myDistributorsQuery.getDistributors({
-      ...storeState,
-      distributorManagement: {
-        ...storeState.distributorManagement,
-        distributors: distributors,
-      },
-    });
-
-    expect(result).toEqual(distributors);
-  })
-
-  it('getApprovedDistributors() should return the approved distributors', () => {
-    const distributors = <MyDistributor[]>[
+  const mockDistributors = {
+    items: [
       {
         distributorId: '1',
         name: 'Distributor one',
@@ -61,16 +21,46 @@ describe('DistributorManagement Selectors', () => {
         distributorName: 'Distributor three',
         status: DistributorStatus.Approved,
       },
-    ];
+    ],
+    pageNumber: 1,
+    pageSize: 1,
+    itemCount: 3,
+    totalPages: 1,
+    totalItems: 3
+  } as Paginated<MyDistributor>;
 
+  beforeEach(() => {
+    storeState = {
+      distributorManagement: {
+        myDistributors: [],
+        distributors: <any>{},
+        isDeleteDistributorSuccess: false,
+        isDeleteDistributorFailed: false,
+      },
+    };
+  });
+
+  it('getMyDistributors() should return the distributors', () => {
+    const result = myDistributorsQuery.getMyDistributors({
+      ...storeState,
+      distributorManagement: {
+        ...storeState.distributorManagement,
+        myDistributors: mockDistributors,
+      },
+    });
+
+    expect(result).toEqual(mockDistributors);
+  })
+
+  it('getApprovedDistributors() should return the approved distributors', () => {
     const result = myDistributorsQuery.getApprovedDistributors({
       ...storeState,
       distributorManagement: {
         ...storeState.distributorManagement,
-        myDistributors: [...distributors],
+        myDistributors: mockDistributors,
       },
     });
 
-    expect(result).toEqual([distributors[2]]);
+    expect(result).toEqual([mockDistributors.items[2]]);
   });
 });

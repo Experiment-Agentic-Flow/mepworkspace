@@ -1,7 +1,7 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { StateService } from '../../application-services/state.service';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -19,18 +19,27 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 })
 export class StylesOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Input() set isJobStyleLevelVisible(value: boolean) {
+    if (value) {
+      this.setupStyleTabs(StyleLevel.Job);
+    }
+  }
 
   alive = true;
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
   isPopupVisible$: Observable<boolean>;
   isStyleSaving$: Observable<boolean>;
+  isIndustrySelectionEnabled$: Observable<boolean>;
 
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
   style: Style;
   styleTitle = '';
   isDuplicateStyle = false;
+  activeTab: StyleLevel;
+  tabs: any[];
+  companyLevelDataSource: Style[];
 
   constructor(
     private stylesFacade: StylesFacade,
@@ -40,6 +49,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private fabricExtensionsService: FabricExtensionsService,
     private stateService: StateService
   ) {
+    this.setupStyleTabs(StyleLevel.Company);
     this.stylesFacade.clearSelectedStyle();
     this.configureGridOptions();
     this.fabricExtensionsService.initialize();
@@ -50,8 +60,10 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
+    this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe((allStyles) => {
-      this.gridOptions.dataSource = allStyles;
+      this.companyLevelDataSource = allStyles;
+      this.setupDataSource(this.activeTab);
     });
   }
 
@@ -129,6 +141,11 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     }
   }
 
+  onTabChange(event) {
+    this.activeTab = event.detail;
+    this.setupDataSource(this.activeTab);
+  }
+
   createStyle() {
     this.style = null;
     this.isDuplicateStyle = false;
@@ -174,6 +191,49 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
           this.gridOptions.columns = this.gridOptions.columns.filter((column) => column.dataField !== 'industries');
         }
       });
+  }
+
+  private setupStyleTabs(styleLevel: StyleLevel) {
+    this.activeTab = styleLevel;
+    switch (styleLevel) {
+      case StyleLevel.Job:
+        this.tabs = [
+          {
+            id: StyleLevel.Job,
+            label: this.translocoService.translate(`${scopeName}.style.job`),
+            active: true,
+          },
+          {
+            id: StyleLevel.Company,
+            label: this.translocoService.translate(`${scopeName}.style.company`),
+          },
+        ];
+        break;
+      case StyleLevel.Company:
+        this.tabs = [
+          {
+            id: StyleLevel.Company,
+            label: this.translocoService.translate(`${scopeName}.style.company`),
+            active: true,
+          },
+        ];
+        break;
+    }
+  }
+
+  private setupDataSource(styleLevel: StyleLevel) {
+    switch (styleLevel) {
+      case StyleLevel.Job:
+        this.gridOptions.dataSource = [];
+        break;
+      case StyleLevel.Company:
+        this.gridOptions.dataSource = this.companyLevelDataSource;
+        break;
+    }
+  }
+
+  get StyleLevel() {
+    return StyleLevel;
   }
 
   ngOnDestroy() {

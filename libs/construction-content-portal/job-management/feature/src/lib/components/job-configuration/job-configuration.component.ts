@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { JobConfigurationModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AddNewHeaderDialog, JobConfigurationModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
@@ -12,7 +12,7 @@ import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json'
 
 export class JobConfigurationComponent implements OnInit {
 
-  readonly translationBaseSelector = 'jobManagement.jobConfiguration';
+  readonly translationBaseSelector = 'jobManagement';
   public importedFileHeaders: JobConfigurationModel[];
   public primaryKey: string;
   public userInputCount: number = 0;
@@ -39,12 +39,11 @@ export class JobConfigurationComponent implements OnInit {
   }
 
   public onJobConfigDialogClose(): void {
-    const onJobConfigDialogClose = {
-      name: "",
-      flag: false,
-      jobConfigData: []
+    let confirmDialogObj = {
+      flag: true,
+      parentName: DialogNameEnum.JobConfig
     }
-    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogClose);
+    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
 
   // Downloading some sample file until backend is ready
@@ -59,7 +58,20 @@ export class JobConfigurationComponent implements OnInit {
   }
 
   public onAddNewHeaderDialogOpen() {
-    this.jobManagamentFacade.handleAddNewHeaderDialog(true);
+    let newHeader: AddNewHeaderDialog = {
+      flag: true,
+      newHeaderData: {
+        id: null,
+        importedFileHeader: null,
+        sampleValue: null,
+        mappedTo: null,
+        businessRule: null,
+        notes: null,
+        mapStatus: null,
+        approvalStatus: false
+    }
+  };
+    this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
   }
 
   public ngOnDestroy(): void {

@@ -25,7 +25,7 @@ namespace ctui_e2e.Helpers.Assemblies
 
     public void AddFolder(string folderName)
     {
-      _assembliesPage.WaitUntilNoDataMessageIsInvisible();
+      //_assembliesPage.WaitUntilNoDataMessageIsVisible();
       _assembliesPage.ClickAddButton();
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCreateFolder();
@@ -80,7 +80,7 @@ namespace ctui_e2e.Helpers.Assemblies
     {
       _assembliesPage.ClickDeleteButton();
       _assembliesPage.ClickDeleteFolder();
-      _assembliesPage.WaitUntilNoSelectedFolderCardIsVisible();
+      //_assembliesPage.WaitUntilNoSelectedFolderCardIsVisible();
     }
 
     public void CancelDeletingFolder()

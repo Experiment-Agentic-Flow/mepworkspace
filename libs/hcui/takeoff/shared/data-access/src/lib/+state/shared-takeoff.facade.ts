@@ -17,6 +17,7 @@ export class SharedTakeoffFacade {
   measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
   takeoffQuantityCleared$: Observable<void>;
   takeoffCancelled$: Observable<void>;
+  takeoffFinished$: Observable<void>;
 
   // Shared Events
   takeoffContentSelected(catalog: string, itemId: string) {
@@ -39,6 +40,10 @@ export class SharedTakeoffFacade {
     );
 
     this.takeoffCancelled$ = this.actions$.pipe(ofType(TakeoffActions.takeoffPanelCancelled));
+
+    this.takeoffFinished$ = this.actions$.pipe(
+      ofType(TakeoffActions.takeoffPanelCancelled, TakeoffActions.takeoffPanelClosed, TakeoffActions.takeoffFinished)
+    );
   }
 
   updateTakeoffCount(quantity: number) {

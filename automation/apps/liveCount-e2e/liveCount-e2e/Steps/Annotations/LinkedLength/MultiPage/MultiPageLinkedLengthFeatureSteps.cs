@@ -55,6 +55,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
     private CanvasDrawingDropdownHelper _canvasDrawingDropdownHelper;
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
@@ -72,6 +73,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
         CanvasDrawingDropdownHelper canvasDrawingDropdownHelper,
         CanvasLayerHelper canvasLayerHelper,
         CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+        CanvasSetupHelper canvasSetupHelper,
         DebugToolsSidePanelHelper debugToolsSidePanelHelper,
         DrawingsHelper drawingsHelper,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
@@ -88,6 +90,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
       _canvasDrawingDropdownHelper = canvasDrawingDropdownHelper;
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
@@ -133,9 +136,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
         xy300CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord
       };
 
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoordsDrawing1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "multiPage");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);

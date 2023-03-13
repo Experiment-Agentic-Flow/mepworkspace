@@ -103,7 +103,7 @@
       "linkedView": "Linked View",
       "count": "Count",
       "length": "Length",
-      "autoCount":"Auto Count",
+      "autoCount": "Auto Count",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
       "searchResults": "Search Results",
@@ -143,9 +143,9 @@
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
-    "renameDrawing":"Rename Drawing",
-    "measurementSummary":"Measurement Summary",
-    "downloadActiveDrawing":"Download Active Drawing",
+    "renameDrawing": "Rename Drawing",
+    "measurementSummary": "Measurement Summary",
+    "downloadActiveDrawing": "Download Active Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
@@ -165,13 +165,13 @@
       "hide": "Deactivate Drawing Legend",
       "header": {
         "style": "Style",
-        "quantity":"Quantity",
-        "description":"Description",
-        "type":"Type",
-        "estimator":"Estimator"
+        "quantity": "Quantity",
+        "description": "Description",
+        "type": "Type",
+        "estimator": "Estimator"
       },
-      "itemCount" :"Count",
-      "itemLength":"Length"
+      "itemCount": "Count",
+      "itemLength": "Length"
     }
   },
   "leftNavigation": {
@@ -223,7 +223,7 @@
     "selectSubJob": "Select Sub Job",
     "continueWithMasterJob": "Continue with Master Job"
   },
-  "sharedAnnotationsDataAccess":{
+  "sharedAnnotationsDataAccess": {
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
@@ -233,6 +233,7 @@
       "failure": "Annotations were not successfully merged"
     },
     "failedSoftDeleteAnnotations": "Failed to delete the annotation(s)",
+    "failedToSaveAnnotations": "Failed to save the annotations",
     "drawingCompare": {
       "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
     }

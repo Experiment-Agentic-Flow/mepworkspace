@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { defaultData, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
@@ -18,7 +17,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   selectedSymbolPointIds$;
   enableAddersElevationFeature$: Observable<boolean>;
   enableShowOnDrawingFeature$: Observable<boolean>;
-  enablePolarModeSettingsfeature$: Observable<boolean>;
   enableSymbolPointsFeature$: Observable<boolean>;
   enablePerformanceFeature$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -30,7 +28,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
     private licenseFacade: LicenseFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
     private sharedUserSettingsDataAccessStateService: SharedUserSettingsDataAccessStateService,
     private sharedUserSettingsFacade: SharedUserSettingsFacade
   ) {
@@ -100,9 +97,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
     );
     this.enableShowOnDrawingFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ShowOnDrawing || environmentFeatures.showOnDrawing)
-    );
-    this.enablePolarModeSettingsfeature$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
     this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints)

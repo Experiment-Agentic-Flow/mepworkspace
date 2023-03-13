@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
   defaultData,
   KEY_BINDING_ACTION,
@@ -20,7 +19,6 @@ import { SharedUserSettingsDataAccessStateService } from './shared-user-settings
 describe('SharedGraphicalTakeoffSettingsStateService', () => {
   let licenseFacadeStub;
   let symbolpointsFacadeStub;
-  let applicationSettingsFacadeStub;
   let sharedUserSettingsFacadeStub;
   let sharedUserSettingsDataAccessStateServiceStub;
 
@@ -35,10 +33,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       selectedSymbolPointIds$: of(),
       loadSelectedSymbolPointIds() {},
       saveSelectedSymbolPointIds() {},
-    };
-
-    applicationSettingsFacadeStub = {
-      applicationSettings$: of(),
     };
 
     sharedUserSettingsFacadeStub = {
@@ -57,7 +51,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         SharedGraphicalTakeoffSettingsStateService,
         { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedUserSettingsFacadeStub },
         {
           provide: SharedUserSettingsDataAccessStateService,
@@ -343,17 +336,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_ShowOnDrawing: value } });
         const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
         expect(subject.enableShowOnDrawingFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enablePolarModeSettingsfeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_PolarMode: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enablePolarModeSettingsfeature$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

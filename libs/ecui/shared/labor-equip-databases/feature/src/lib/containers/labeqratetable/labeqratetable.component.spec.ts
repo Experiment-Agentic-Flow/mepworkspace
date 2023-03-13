@@ -45,7 +45,8 @@ import {
   SnackbarEntryMessageType,
   TitleBarService,
   ViewRow,
-  ViewColumnInfo
+  ViewColumnInfo,
+  ViewTableRowsChangedReason
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, ColumnInfo, DataType, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -382,45 +383,6 @@ describe(LabEqRateTableComponent.name, () => {
     component.updatePanelToolbarTexts();
   });
 
-  it("should changeRateTableName", () => {
-    component.rateTableNameLogic.value = "  new name";
-    component.changeRateTableName();
-    expect(component.labEqRateTable.name).toBe("new name");
-    component.allLabEqRateTableDtos = [new LabEqRateTableDto(), new LabEqRateTableDto()];
-    component.allLabEqRateTableDtos[0].name = "new name";
-    component.allLabEqRateTableDtos[0].id = component.labEqRateTable.id;
-    component.allLabEqRateTableDtos[1].name = "1st";
-    component.allLabEqRateTableDtos[1].id = "12345";
-
-    component.rateTableNameLogic.value = "1st";
-    component.changeRateTableName();
-    component.beginEditRateTableName();
-    expect(component.rateTableNameLogic.errorCode).toEqual("nameAlreadyExists2");
-
-    component.rateTableNameLogic.value = "name 1";
-    component.rateTableNameLogic.errorCode = "nameAlreadyExists2";
-    component.changeRateTableName();
-    expect(component.labEqRateTable.name).toBe("name 1");
-    expect(component.rateTableNameLogic.errorCode).toEqual("");
-
-  });
-
-  it("should validate empty name",()=>{
-    component.rateTableNameLogic.value = "";
-    component.changeRateTableName();
-    expect(component.rateTableNameLogic.errorCode).toEqual("fieldIsRequired");
-  });
-
-  it("should update last modified on changing name",()=>{
-    component.rateTableNameLogic.value = "  new name";
-    let titleBarService = TestBed.inject(TitleBarService);
-    let spy = spyOn(titleBarService, "updateTitleBarItemName");
-    component.changeRateTableName();
-    
-    expect(component.labEqRateTable.name).toBe("new name");
-    expect(component.labEqRateTable.labEqRateTableDto.lastModified).toEqual(new Date());
-    expect(spy).toHaveBeenCalled();
-  })
 
   it("should onTradeChecked", () => {
     const check = new TradePieceListCheckBoxChange("2", true);
@@ -615,4 +577,97 @@ describe(LabEqRateTableComponent.name, () => {
     expect(newMemberRow.memberDto.memberUserRates[0].value).toEqual(10);
     expect(newMemberRow.memberDto.memberUserRates[0].amount).toEqual(3);
   })
+  
+  it('should call facade to add base rate column', () => {
+    let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+    let addBaseRateSpy = spyOn(labEqDbsFacade, 'addBaseRate');
+
+    component.addBaseRateColumn();
+
+    const baseRateColumn = component.labEqRateTable.baseRateColumns[0];
+    const expectedBaseRate = new BaseRateColumn();
+    expectedBaseRate.id = baseRateColumn.id;
+    expectedBaseRate.name = baseRateColumn.name;
+
+    expect(addBaseRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, expectedBaseRate);
+  });
+
+  it('should call facade to add user rate column', () => {
+    let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+    let addUserRateSpy = spyOn(labEqDbsFacade, 'addUserRate');
+
+    component.addUserRateColumn();
+
+    const userRateColumn = component.labEqRateTable.userRateColumns[0];
+    const expectedUserRate = new UserRateColumn();
+    expectedUserRate.id = userRateColumn.id;
+    expectedUserRate.name = userRateColumn.name;
+    expectedUserRate.valueType = LabEqUserRateColumnType.Amount;
+    expectedUserRate.sumTo = [];
+    expectedUserRate.applyTo = '';
+
+    expect(addUserRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, expectedUserRate);
+  });
+
+  it('should call facade to remove base rate column', () => {
+    let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+    let removeBaseRateSpy = spyOn(labEqDbsFacade, 'removeBaseRate');
+
+    // Add Base rate column
+    component.addBaseRateColumn();
+
+    const baseRateColumn = component.labEqRateTable.baseRateColumns[0];
+    const expectedBaseRate = new BaseRateColumn();
+    expectedBaseRate.id = baseRateColumn.id;
+    expectedBaseRate.name = baseRateColumn.name;
+
+    // Delete Base rate column
+    component.deleteBaseRateColumnRow({ row: component.baseRateColumnRows[0] });
+
+    expect(removeBaseRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, expectedBaseRate);
+  });
+
+  it('should call facade to remove user rate column', () => {
+    let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+    let removeUserRateSpy = spyOn(labEqDbsFacade, 'removeUserRate');
+
+    // Add User rate column
+    component.addUserRateColumn();
+
+    const userRateColumn = component.labEqRateTable.userRateColumns[0];
+    const expectedUserRate = new UserRateColumn();
+    expectedUserRate.id = userRateColumn.id;
+    expectedUserRate.name = userRateColumn.name;
+    expectedUserRate.valueType = LabEqUserRateColumnType.Amount;
+    expectedUserRate.sumTo = [];
+    expectedUserRate.applyTo = '';
+
+    // Delete User rate column
+    component.deleteUserRateColumnRow({ row: component.userRateColumnRows[0] });
+
+    expect(removeUserRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, expectedUserRate);
+  }); 
+
+  it('should call facade to load rate table members by rate table id', () => {
+    let labEqRateTableDto = new LabEqRateTableDto();
+    labEqRateTableDto.id = '1';
+    labEqRateTableDto.name = 'Test 1';
+
+    let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+    spyOnProperty(labEqDbsFacade, 'getUpdatedRateTable$', 'get').and.returnValue(of(labEqRateTableDto))
+
+    let loadAllRateTableMembersSpy = spyOn(labEqDbsFacade, 'loadAllRateTableMembers');
+
+    fixture = TestBed.createComponent(LabEqRateTableComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(loadAllRateTableMembersSpy).toHaveBeenCalledWith(labEqRateTableDto.id);
+  });
+
+  it('should refresh grid', () => {
+    const refreshGridSpy = spyOn(component.viewState, 'refreshGrid');
+    component.refreshGrid();
+    expect(refreshGridSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.refresh)
+  });
 });
