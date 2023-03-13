@@ -199,33 +199,11 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.createFolder({
           newFolderName: 'new',
           parentFolderId: '456',
-          addToState: true,
         }),
       });
 
       expect(subject.createFolder$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse, addToState: true }) })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-
-    it('should dispatch an action to createFolderSuccess after success creating root level folder', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const subject = TestBed.inject(AssembliesEffects);
-      const foldersResponse = of({ id: '123', path: 'Folder' });
-
-      const folderServiceResponse = cold('a', { a: foldersResponse });
-      const serviceSpy = spyOn(serviceStub, 'addNewFolder').and.returnValue(folderServiceResponse);
-      actions$ = hot('-a', {
-        a: AssembliesActions.createFolder({
-          newFolderName: 'new',
-          parentFolderId: null,
-          addToState: true,
-        }),
-      });
-
-      expect(subject.createFolder$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse, addToState: true }) })
+        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
@@ -245,7 +223,6 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.createFolder({
           newFolderName: 'new',
           parentFolderId: null,
-          addToState: true,
         }),
       });
 

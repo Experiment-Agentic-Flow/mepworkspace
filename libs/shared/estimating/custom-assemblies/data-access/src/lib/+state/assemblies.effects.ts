@@ -76,7 +76,7 @@ export class AssembliesEffects {
             this.toastService.success(
               this.translocoService.translate('assemblies.manageFolder.createNewFolderSuccess')
             );
-            return AssembliesActions.createFolderSuccess({ newFolder: newFolder, addToState: action.addToState });
+            return AssembliesActions.createFolderSuccess({ newFolder: newFolder});
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('assemblies.manageFolder.createNewFolderFailure'));

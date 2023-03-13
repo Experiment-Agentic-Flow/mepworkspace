@@ -6,7 +6,7 @@ import {
   AssemblyItem,
   FolderStatusMode,
   MeasureType,
-  TopazItem
+  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -81,26 +81,14 @@ describe('AssembliesFacade', () => {
   });
 
   describe('createFolder', () => {
-    it('should dispatch a createFolder action with default addToState value if parameter not provided', () => {
+    it(`should dispatch a createFolder action`, () => {
       const subject = TestBed.inject(AssembliesFacade);
 
       subject.createFolder('folder', '1234');
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: true })
+        AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234' })
       );
-    });
-
-    [true, false].forEach((value) => {
-      it(`should dispatch a createFolder action with addToState value set to ${value} when provided`, () => {
-        const subject = TestBed.inject(AssembliesFacade);
-
-        subject.createFolder('folder', '1234', value);
-
-        expect(store.dispatch).toHaveBeenCalledWith(
-          AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: value })
-        );
-      });
     });
   });
 
