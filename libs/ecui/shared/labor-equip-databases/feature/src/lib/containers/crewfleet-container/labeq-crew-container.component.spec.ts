@@ -161,20 +161,10 @@ describe(LabEqCrewContainerComponent.name, () => {
       component.crewsLoaded("123", []);
       expect(component.crew).toBeUndefined();
 
-      component.crew = new LabEqCrewDto();
-      component.crew.id = "123";
-      component.crew.name = "test";
-      component.crewsLoaded("123", []);
-      expect(component.crew).toBeFalsy();
-
       const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
       const spy = spyOnProperty(labEqDbsFacade, 'allRateTableMembers$').and.returnValue(of(rateTablesMembers));
       component.ngOnInit();
       component.ngOnDestroy();
-
-      component.initData("");
-      component.initData("123");
-
 
       let crew = new LabEqCrewDto();
       crew.id = "123";

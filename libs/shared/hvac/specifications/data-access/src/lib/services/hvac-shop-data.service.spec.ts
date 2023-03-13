@@ -115,15 +115,35 @@ describe('HvacShopDataService', () => {
     }));
   });
 
+  describe('editMetal', () => {
+    it('should return an edited metal', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const name = 'New metal name';
+      const metalId = 'metalId';
+      const request = {name: 'Old metal name'};
+      const editedMetal = {name: name, metalId: metalId};
+      const editMetalSpy = spyOn(service, 'editMockMetal').and.returnValue(editedMetal);
+      const emissions = [];
+      service.editMetal(metalId, request).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(editMetalSpy).toHaveBeenCalledTimes(1);
+      expect(editMetalSpy).toHaveBeenCalledWith(metalId, request);
+      expect(emissions[0]).toEqual(editedMetal);
+    }));
+  });
+
   describe('getAllMetals', () => {
     it('should get all metals', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
       const testMetals: Metal[] = [
-        { "metalId": "0", "name": "Aluminum (Mock)"},
-        { "metalId": "1", "name": "Galvanized Steel (Mock)"},
-        { "metalId": "2", "name": "Stainless Steel (Mock)"},
-        { "metalId": "3", "name": "Titanium (Mock)"},
+        { "metalId": "Aluminum", "name": "Aluminum (Mock)"},
+        { "metalId": "GalvanizedSteel", "name": "Galvanized Steel (Mock)"},
+        { "metalId": "StainlessSteel", "name": "Stainless Steel (Mock)"},
+        { "metalId": "Titanium", "name": "Titanium (Mock)"},
       ];
       const getMetalsSpy = spyOn(service, 'getMockMetals').and.returnValue(testMetals);
       const emissions = [];
@@ -141,9 +161,22 @@ describe('HvacShopDataService', () => {
     it('should get metals', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       const metals = service.getMockMetals();
-      expect(metals[0].metalId).toBe("0");
+      expect(metals[0].metalId).toBe("Aluminum");
       expect(metals[0].name).toBe("Aluminum (Mock)");
       expect(metals.length).toBe(4);
+    });
+  });
+
+  describe('editMockMetal', () => {
+    it('should return an edited metal', () => {
+      const metalId = 'metalId';
+      const name = 'New metal name';
+      const request = {name: name, shopId: 'shopId'};
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const editedMetal = service.editMockMetal(metalId, request);
+
+      expect(editedMetal.name).toBe(name);
+      expect(editedMetal.metalId).toBe(metalId);
     });
   });
 });

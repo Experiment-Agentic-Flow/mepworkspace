@@ -1,29 +1,26 @@
-import { MockComponent, MockService, MockDirective } from 'ng-mocks';
-import { RouterTestingModule } from '@angular/router/testing';
+import { CommonModule, Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
-import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
-import {
-  ApplicationSettingsConfig,
-  ApplicationSettingsConfigService,
-  ApplicationSettingsFacade,
-} from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
-import { RegionSelectionComponent } from './region-selection.component';
 import { StateService } from '../application-services/state.service';
 import { scopeName } from '../transloco.scope';
+import { RegionSelectionComponent } from './region-selection.component';
 
 describe('RegionSelectionComponent', () => {
   let component: RegionSelectionComponent;
   let fixture: ComponentFixture<RegionSelectionComponent>;
+  let location: Location;
 
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{
@@ -46,7 +43,8 @@ describe('RegionSelectionComponent', () => {
       navigate: () => {},
     };
 
-    const configStub: ApplicationSettingsConfig = <any>{};
+    location = MockService(Location);
+    spyOnAllFunctions(location);
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule, FormsModule, CommonModule, NgSelectModule],
@@ -72,7 +70,7 @@ describe('RegionSelectionComponent', () => {
         },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
-        { provide: ApplicationSettingsConfigService, useFactory: () => configStub },
+        { provide: Location, useValue: location },
       ],
     });
   });
@@ -396,21 +394,15 @@ describe('RegionSelectionComponent', () => {
       expect(facadeSpy).toHaveBeenCalledWith(component.applicationSettingsModel);
     });
 
-    it('goToHome() should navigate to /welcome when clicking on cancel button', () => {
-      const configService = TestBed.inject(ApplicationSettingsConfigService);
-      configService.applicationHome = 'welcome';
-
+    it('goToHome() should navigate back when clicking on cancel button', () => {
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
       fixture.detectChanges();
 
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-
       component.goToHome();
 
-      expect(routerSpy).toHaveBeenCalledWith(['welcome']);
+      expect(location.back).toHaveBeenCalled();
     });
   });
 

@@ -29,6 +29,7 @@
   "yesDelete": "Oui, supprimer",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
   "cancelButton": "Annuler",
+  "saveButton": "Enregistrer",
   "calendar": {
     "today": "Aujourd'hui"
   },
