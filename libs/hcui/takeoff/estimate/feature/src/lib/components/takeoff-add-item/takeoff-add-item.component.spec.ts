@@ -4,24 +4,24 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockModule, MockPipe, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
-import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 
 @Component({
   selector: 'mep-item-quantity',
@@ -1029,7 +1029,7 @@ describe('TakeoffAddItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.setIsAutoFittingsToggled({value: true});
+    component.setIsAutoFittingsToggled({ value: true });
 
     expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });

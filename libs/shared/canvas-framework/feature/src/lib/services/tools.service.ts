@@ -5,7 +5,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -525,18 +525,6 @@ export class ToolsService implements OnDestroy {
     if (tool) {
       tool.tool.isAddition = true;
       tool.tool.groupId = obj.groupId;
-      tool.tool.style = {
-        baseFill: obj.baseFill,
-        baseStroke: obj.baseStroke,
-        strokeWidth: obj.strokeWidth,
-        linePattern: obj.linePattern,
-        circleStyle: obj.circleStyle,
-        radius: obj.radius,
-        pointText: obj.pointText,
-        layerId: obj.layerId,
-        styleId: obj.styleId,
-        opacity: obj.opacity,
-      };
     }
 
     return tool;

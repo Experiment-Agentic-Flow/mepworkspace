@@ -110,6 +110,7 @@ import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatTabsModule } from '@angular/material/tabs';
 import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
+import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -227,6 +228,7 @@ import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/fea
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SxuiManageContractorsFeatureModule,
     SxuiManageContractorsDataAccessModule,
+    SxuiJobAnalysisDataAccessModule,
     BrowserAnimationsModule,
     MatTabsModule,
     SxuiJobAnalysisFeatureModule

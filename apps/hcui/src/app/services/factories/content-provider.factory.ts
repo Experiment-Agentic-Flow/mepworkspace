@@ -76,16 +76,34 @@ export class ContentProviderFactory {
     );
 
     this.libraryTakeoffProviders$ = combineLatest([
+      this.licenseFacade.isUkLicenseFlag$,
+      this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.isCHLicenseFlag$,
+      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.licenseFacade.featureDevRefactorTakeoff$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isCHLicense, isRefactorTakeoffFeatureEnabled]) => {
-        if (isCHLicense) {
-          return isRefactorTakeoffFeatureEnabled ? [this.luckinsIghProvider, this.itemLibraryProvider] : [];
+      map(
+        ([isUKLicense, isTopazDiscoveryUKEnabled, isCHLicense, selectedEstimate, isRefactorTakeoffEnabled]: [
+          boolean,
+          boolean,
+          boolean,
+          Estimate,
+          boolean
+        ]) => {
+          if (!isRefactorTakeoffEnabled) {
+            return [];
+          }
+          return this.getContentProviders(
+            isUKLicense,
+            isTopazDiscoveryUKEnabled,
+            isCHLicense,
+            selectedEstimate.industry,
+            false,
+            false
+          );
         }
-        return isRefactorTakeoffFeatureEnabled ? [this.buildingDataProvider, this.itemLibraryProvider] : [];
-      })
+      )
     );
 
     this.assembliesContentProviders$ = combineLatest([

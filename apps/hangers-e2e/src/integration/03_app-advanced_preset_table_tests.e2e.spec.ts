@@ -273,6 +273,10 @@ test.describe('Advanced Preset Table tests: ', () => {
     await countSelectDropDownMenu_Options[1].click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
 
+    const firstElement = await checkPresetTableDiameterValues.nth(1);
+    await firstElement.hover();
+    await pageObject.page.mouse.wheel(0, 10000);
+
     /// DIN EN 1057
     /// Diameter & Maximal distance between hangers values;
     const check23rdDiameterElement = await checkPresetTableDiameterValues.nth(8);
