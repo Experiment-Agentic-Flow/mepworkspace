@@ -65,6 +65,7 @@ namespace ctui_e2e.Pages.Assemblies
     }
     public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyDescription);
 
+    public string ReturnTextForNoDataMessage() => ActionsHelper.ReturnText(_byNoDataMessage);
     #endregion
   }
 }
