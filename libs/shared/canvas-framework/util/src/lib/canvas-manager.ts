@@ -106,7 +106,7 @@ export class CanvasManager {
   private loadDrawingTimeLabel = 0;
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
-  private renderOnPdfCanvas;
+  private renderOnPdfCanvas = false;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
