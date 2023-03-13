@@ -1,6 +1,13 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 :host ::ng-deep #priceRequestDetailListGrid {
+  .action-icons-wrapper {  
+    .icon-wrapper {
+      width: 30%;
+      display: inline-block;
+      margin-left: 10px;
+    }
+  }
   .dx-treelist-headers {
     border-bottom: 0px solid #ddd;
   }
