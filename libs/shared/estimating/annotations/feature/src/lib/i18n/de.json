@@ -173,7 +173,11 @@
     "compareDrawings": "Zeichnungen vergleichen",
     "view": "Ansicht",
     "exportOverlay": "Überlagerung exportieren",
-    "selectOverlayToDelete": "Die zu löschende Überlagerung auswählen"
+    "selectOverlayToDelete": "Die zu löschende Überlagerung auswählen",
+    "overlayShownAlert": {
+      "message": "Achtung, alle vorhandenen und neuen Anmerkungen sind mit der aktiven Zeichnung und nicht mit der Zeichnungsüberlagerung verbunden",
+      "closeButton": "Überlagerung schließen"
+    }
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",
