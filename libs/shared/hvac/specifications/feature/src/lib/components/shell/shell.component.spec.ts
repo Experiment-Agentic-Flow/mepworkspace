@@ -67,6 +67,19 @@ describe('ShellComponent', () => {
       expect(component.customerAccountName).toBe('DummyAccountName');
       expect(component.isSpinnerVisible).toBe(false);
     });
+
+    [true, false].forEach((testCase) => {
+      it('should set showSiteUnderConstruction', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.featureShowSiteUnderConstruction$ = of(testCase);
+  
+        const fixture : ComponentFixture<ShellComponent> = TestBed.createComponent(ShellComponent);
+        const component : ShellComponent = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        expect(component.showSiteUnderConstruction).toEqual(testCase);
+      });
+    });
   });
 
   describe('ngOnInit', () => {
