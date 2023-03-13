@@ -6,11 +6,13 @@ import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-acce
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { zip } from 'rxjs';
 import { filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
@@ -26,7 +28,8 @@ export class GenerateLineItemOrchestratorEffects {
     private annotationsFacade: AnnotationsFacade,
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
-    private wbsFacade: WbsFacade
+    private wbsFacade: WbsFacade,
+    private takeoffWbsBuilderService: TakeoffWbsBuilderService
   ) {}
 
   /**
@@ -44,15 +47,16 @@ export class GenerateLineItemOrchestratorEffects {
           this.annotationsFacade.currentAnnotation$,
           this.drawingFacade.selectedDrawing$,
           this.estimateFacade.selectedEstimateId$,
-          this.wbsFacade.activeWbsNodes$
-          // "active" nodes are not the same as "extended nodes" which is the WBS data that is required to save against the line, all be it with additional processing.
+          this.wbsFacade.selectedNodesExtended$
+          // "active" nodes are not the same as "extended nodes", which is the WBS data that is required to save against the line,
+          // albeit with additional processing.
           // We need to also expose "extended nodes" in the WBS state so we can select it as required.
         ).pipe(
-          map(([activeTakeoff, annotationGroup, drawing, estimateId, wbsNodes]) => {
+          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended]) => {
             const estimateLineItem: EstimateLineItem = {
               ...action.estimateLineItem,
               ...this.mapToEstimateLineItem(activeTakeoff),
-              ...this.mapWbs(wbsNodes),
+              ...this.mapWbs(action.estimateLineItem, selectedNodesExtended),
               annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
               drawingId: drawing.id,
               estimateId: estimateId,
@@ -161,8 +165,8 @@ export class GenerateLineItemOrchestratorEffects {
     )
   );
 
-  // Should be a utility function within orchestrator-util lib
-  mapToEstimateLineItem(takeoff: ActiveTakeoff): Partial<EstimateLineItem> {
+  // To do: Make this into a utility function within orchestrator-util lib
+  private mapToEstimateLineItem(takeoff: ActiveTakeoff): Partial<EstimateLineItem> {
     return {
       catalog: takeoff.catalog as any,
       catalogNumber: takeoff.catalogNumber,
@@ -185,14 +189,8 @@ export class GenerateLineItemOrchestratorEffects {
     };
   }
 
-  // Preferably WBS transform would happen in real time as WBS are selected saving the transformed WBS data into state.
-  // Meaning here we can just select that data from state without having to do post processing.
-  // This would simplify the stream and have cleaner separation.
-  //
-  // Currently there is a "TakeoffWbsBuilderService" within estimate-feature lib which expects to receieve "extended" nodes which are mapped onto the line
-  // we can move that to a hcui-takeoff-shared-util lib and re-use it here.
-  mapWbs(wbsNodes) {
-    // Dummy mapping, instead builder service should be called.
-    return {};
+  private mapWbs(estimateLineItem: Partial<EstimateLineItem>, wbsNodesExtended: WbsNodeExtended[]): Partial<EstimateLineItem> {
+    this.takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem as EstimateLineItem, wbsNodesExtended);
+    return estimateLineItem;
   }
 }
