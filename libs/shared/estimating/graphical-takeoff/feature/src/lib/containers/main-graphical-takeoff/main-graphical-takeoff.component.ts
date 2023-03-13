@@ -68,7 +68,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
@@ -92,7 +92,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
 
   readonly unsubscribe = new Subject();
-  alive = true;
   drawings$: Observable<Drawing[]>;
   allDrawingsIds: string[];
   allDrawings: Drawing[];
@@ -312,7 +311,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.takeoffIdToSelect
       ?.pipe(
-        takeWhile(() => this.alive),
+        takeUntil(this.unsubscribe),
         filter((takeoffId) => takeoffId != null)
       )
       .subscribe((takeoffId) => {
@@ -329,7 +328,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.selectedDrawing$,
       this.activeCanvasService.multiPageRunInprogress$,
     ]).pipe(
-      takeWhile(() => this.alive),
+      takeUntil(this.unsubscribe),
       map(([annotations, scales, drawing, isMultiPageRun]) => {
         if ((annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) || isMultiPageRun) {
           return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
@@ -406,7 +405,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.knownLength.uom = data[0].drawingUoM;
     });
 
-    this.stateService.allLayers$.pipe(takeWhile(() => this.alive)).subscribe((layers) => {
+    this.stateService.allLayers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
       this.layers = layers;
       this.annotationFiltersService.updateAnnotationFilterCategories(
         this.annotationGroups,
@@ -417,7 +416,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedDrawing$
       .pipe(
-        takeWhile(() => this.alive),
+        takeUntil(this.unsubscribe),
         filter((drawing) => !!drawing)
       )
       .subscribe((drawing) => {
@@ -467,10 +466,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.stateService.selectedEstimateId$
-      ?.pipe(takeWhile(() => this.alive))
+      ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.annotationsFacade.takeoffActive$?.pipe(takeWhile(() => this.alive)).subscribe((isActive) => {
+    this.annotationsFacade.takeoffActive$?.pipe(takeUntil(this.unsubscribe)).subscribe((isActive) => {
       setTimeout(() => {
         this.isActiveTakeoff = isActive;
         this.setCanRotate();
@@ -479,7 +478,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$
-      ?.pipe(takeWhile(() => this.alive))
+      ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((scale) => (this.currentScale = scale));
 
     combineLatest([this.annotationsFacade.annotationGroups$, this.estimateFacade.selectedSubJob$])
@@ -519,7 +518,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.isAnnotationScaleUpdated$
       .pipe(
-        takeWhile(() => this.alive),
+        takeUntil(this.unsubscribe),
         filter((updateStatus) => !!updateStatus)
       )
       .subscribe((isAnnotationScaleUpdated) => {
@@ -532,7 +531,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.isAnnotationPanelEnabled$ = combineLatest([this.stateService.featureAnnotationProperties$]).pipe(
-      takeWhile(() => this.alive),
+      takeUntil(this.unsubscribe),
       map(([featureAnnotationProperties]) => featureAnnotationProperties)
     );
 
@@ -541,7 +540,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((featureSaveOverlaysFeature) => (this.isSaveOverlaysFeatureEnabled = featureSaveOverlaysFeature));
 
     combineLatest([this.stateService.canvasSettings$, this.stateService.currentAdderOrElevationValue$])
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe(([settings, currentAdderOrElevationValue]) => {
         this.adderElevationMode = settings.verticalLength;
         if (this.adderElevationMode === 'Adder') {
@@ -552,7 +551,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.setDefaultAddersValue();
       });
 
-    this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
+    this.activeCanvasService.activeTool$.pipe(takeUntil(this.unsubscribe)).subscribe((activeTool) => {
       this.activeTool = activeTool;
       if (
         this.activeTool == 'connectedLine' &&
@@ -580,7 +579,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.activeCanvasService.reviewOnDrawingInProgress$
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe((isReviewOnDrawingInProgress) => {
         if (isReviewOnDrawingInProgress) {
           this.isAutoCountPanelOpen = false;
@@ -594,15 +593,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     combineLatest([this.isAutoCountSearchPatternVisible$, this.isAutoCountSearchResultVisible$])
-      .pipe(
-        takeWhile(() => this.alive),
-        skip(1)
-      )
+      .pipe(takeUntil(this.unsubscribe), skip(1))
       .subscribe(([isAutoCountSearchPatternVisible, isAutoCountSearchResultVisible]) => {
         this.isAutoCountPanelOpen = !(isAutoCountSearchPatternVisible || isAutoCountSearchResultVisible);
       });
 
-    this.stateService.selectedSearchId$.pipe(takeWhile(() => this.alive)).subscribe((selectedSearchId) => {
+    this.stateService.selectedSearchId$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedSearchId) => {
       this.selectedSearchId = selectedSearchId;
     });
 
@@ -612,7 +608,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.canvasManager.loadedDrawingUrl$,
       this.annotationsFacade.annotationGroups$,
     ])
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingUrl, annotationGroups]) => {
         const isActiveDrawingLoaded = [
           this.activeDrawing?.imagePath,
@@ -732,7 +728,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   streamActiveScale() {
-    this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
+    this.stateService.activeDrawingScale$.pipe(takeUntil(this.unsubscribe)).subscribe((activeScale) => {
       this.cancelMerge();
       this.cancelSplit();
       this.isScaleSet = !!activeScale;
@@ -744,7 +740,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   streamActiveCanvasCommand() {
-    this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe((command) => {
+    this.activeCommand$.pipe(takeUntil(this.unsubscribe)).subscribe((command) => {
       if (command?.category === TOOL_CATEGORY.annotations) {
         this.cancelMerge();
         this.cancelSplit();
@@ -1396,7 +1392,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.alive = false;
     this.unsubscribe.next();
     this.cancelMerge();
     this.cancelSplit();
