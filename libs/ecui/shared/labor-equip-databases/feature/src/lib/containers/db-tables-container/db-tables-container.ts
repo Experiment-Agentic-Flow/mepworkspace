@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BaseRateColumn, LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, UserRateColumn } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { BreadcrumbItem, SnackbarService, TextInputLogic, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { BreadcrumbItem, SnackbarService, TextInputLogic, TitleBarMode } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -53,7 +53,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
-    private titleBarService: TitleBarService,
     private licenseFacade: LicenseFacade,
     private router: Router,
     private _snackbarService: SnackbarService,
@@ -116,9 +115,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   setDatabase(database: LabEqDbDto) {
     this.database = database;
     if (this.database) {
-      this.isEquipment = this.database.type === LabEqType.Equipment;      
-      this.titleBarService.titleBarMode = TitleBarMode.LabEqDatabase;
-      this.titleBarService.setTitleBarItem(this.database);
+      this.isEquipment = this.database.type === LabEqType.Equipment; 
       this.databaseNameLogic.value = this.database.name;
     }    
   }
@@ -211,8 +208,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
-    if (this.titleBarService.titleBarMode === TitleBarMode.LabEqDatabase)
-      this.titleBarService.clear();
     this.translationLanguageChanged.destroy();
   }
 
