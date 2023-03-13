@@ -247,6 +247,7 @@ export class DefaultTwineViews {
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("conversionByUnit")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("conversionUnit")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantity")), //hours
+      this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("code")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("rate")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("total")),
@@ -305,6 +306,7 @@ export class DefaultTwineViews {
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("conversionByUnit")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("conversionUnit")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantity")), //hours
+      this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("code")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("rate")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("total")),
@@ -598,6 +600,7 @@ export class DefaultTwineViews {
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("conversionByUnit")),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("conversionUnit")),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("quantity")), // hours
+      this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("code")),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("rate")),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("total")),
@@ -619,6 +622,7 @@ export class DefaultTwineViews {
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("conversionByUnit")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("conversionUnit")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("quantity")), // hours
+      this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("code")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("rate")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("total")),
@@ -698,6 +702,7 @@ export class DefaultTwineViews {
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("conversionByUnit")),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("conversionUnit")),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("quantity")), // hours
+      this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("code")),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("rate")),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("total")),
@@ -719,6 +724,7 @@ export class DefaultTwineViews {
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("conversionByUnit")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("conversionUnit")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("quantity")), // hours
+      this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("code")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("rate")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("total")),
@@ -969,16 +975,6 @@ export class DefaultTwineViews {
           fieldName = this.makeWbsFieldName(wbsType.code, FieldPath.nameof<WbsItem>("code"));
 
         const fieldInfo = this.findField(fieldName);
-
-        // Keep fieldInfo in sync with wbsHierarchy and wbsType names.
-        let splittedFieldDisplayName = fieldInfo.fieldDisplayName.split(': ');
-
-        let wbsHierarchyNameInSync = splittedFieldDisplayName[0] === wbsType.wbsHierarchy.name;
-        let wbsTypeNameInSync = splittedFieldDisplayName[1] === wbsType.name;
-
-        if (!wbsHierarchyNameInSync || !wbsTypeNameInSync) {
-          fieldInfo.fieldDisplayName = wbsType.wbsHierarchy.name + ": " + wbsType.name + " Code";
-        }
 
         groupSorts.push(this.createWbsSortWithHeadingTotals(fieldInfo));
       }

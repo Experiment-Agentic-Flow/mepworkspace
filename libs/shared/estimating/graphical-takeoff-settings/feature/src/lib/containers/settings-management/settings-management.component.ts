@@ -19,6 +19,7 @@ import { StateService } from '../../application-services/state.service';
 export class SettingsManagementComponent implements OnInit, OnDestroy {
   showuserSettings: boolean;
   alive = true;
+  isJobStyleLevelVisible = false;
   canvasSettings$: Observable<CanvasSettings>;
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
@@ -61,37 +62,36 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       this.keyboardShortcuts = userSettings?.keyboardShortcuts;
     });
 
-    combineLatest([
-      this.stateService.enableAddersElevationFeature$,
-      this.stateService.enablePolarModeSettingsfeature$,
-      this.stateService.enableShowOnDrawingFeature$,
-    ])
+    combineLatest([this.stateService.enableAddersElevationFeature$, this.stateService.enableShowOnDrawingFeature$])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([enableAddersElevationFeature, enablePolarModeSettingsfeature, enableShowOnDrawingFeature]) => {
-        if (enableAddersElevationFeature || enablePolarModeSettingsfeature || enableShowOnDrawingFeature) {
-          userSettingsSection.links.push({ template: 'canvasSettings', name: "takeoff" });
+      .subscribe(([enableAddersElevationFeature, enableShowOnDrawingFeature]) => {
+        if (enableAddersElevationFeature || enableShowOnDrawingFeature) {
+          userSettingsSection.links.push({ template: 'canvasSettings', name: 'takeoff' });
         }
       });
 
-    companySettingsSection.links.push({ template: 'scalesList', name: "scales" });
+    companySettingsSection.links.push({ template: 'scalesList', name: 'scales' });
 
-    companySettingsSection.links.push({ template: 'stylesList', name: "canvasSettings.stylesSettings" });
+    companySettingsSection.links.push({ template: 'stylesList', name: 'canvasSettings.stylesSettings' });
 
     this.enableSymbolPointsFeature$.pipe(takeWhile(() => this.alive)).subscribe((enableSymbolPointsFeature) => {
       if (enableSymbolPointsFeature) {
-        userSettingsSection.links.push({ template: 'symbolPoints', name: "canvasSettings.symbolPointsSettings" });
+        userSettingsSection.links.push({ template: 'symbolPoints', name: 'canvasSettings.symbolPointsSettings' });
       }
     });
 
     this.enableKeyboardShortcutsFeature$.pipe(takeWhile(() => this.alive)).subscribe((keyboardShortcutsFeature) => {
       if (keyboardShortcutsFeature) {
-        userSettingsSection.links.push({ template: 'keyboardShortcuts', name: "keyboardShortcutsSettings.keyboardShortcuts" });
+        userSettingsSection.links.push({
+          template: 'keyboardShortcuts',
+          name: 'keyboardShortcutsSettings.keyboardShortcuts',
+        });
       }
     });
 
     this.enablePerformanceFeature$.pipe(takeWhile(() => this.alive)).subscribe((enablePerformanceFeature) => {
       if (enablePerformanceFeature) {
-        userSettingsSection.links.push({ template: 'performance', name: "performanceSettings.performance" });
+        userSettingsSection.links.push({ template: 'performance', name: 'performanceSettings.performance' });
       }
     });
 
@@ -108,13 +108,14 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   setSelectedSettingLink() {
     let foundLink;
     if (history.state && this.settingsToolbarSections.length > 0) {
+      this.isJobStyleLevelVisible = history.state.isJobStyleLevelVisible;
       this.settingsToolbarSections.forEach((x) => {
         const link = x.links.find((link) => link.template === history.state.tabName);
         if (!!link) {
           foundLink = link.name;
         }
       });
-      this.selectedSettingLink = !!foundLink ? foundLink : "takeoff";
+      this.selectedSettingLink = !!foundLink ? foundLink : 'takeoff';
     }
   }
 

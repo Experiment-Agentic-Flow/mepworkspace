@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
-import { ViewState, ViewConditionInfo, ViewSortInfo, FilterModel, EditingViewSortInfo } from '@hcworkspace/ecui/ui-common';
+import { ViewState, ViewConditionInfo, ViewSortInfo, FilterModel, EditingViewSortInfo, ViewInfo } from '@hcworkspace/ecui/ui-common';
 import { DataType } from '@hcworkspace/ecui/utils-common';
 
 import { EstimateItem } from '../../../..';
@@ -46,4 +46,29 @@ describe('ChipHelper', () => {
         chipHelper.dropChipFilter({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<FilterModel[]>);
         expect(chipHelper.chipItemsFilter.indexOf(filter1)).toBe(1);
     });
+
+    it('should reset the chip items and view sort info chip', () => {
+      const sorts = [
+        new ViewSortInfo(EstimateItem.typeId, 'code', 'Code', DataType.String),
+        new ViewSortInfo(EstimateItem.typeId, 'description', 'Description', DataType.String)
+      ];
+      let viewInfo = new ViewInfo();
+      viewInfo.id = 'wt-code';
+      viewInfo.name = 'new wbs view';
+      viewInfo.sorts = sorts;
+
+      let viewState = new ViewState();
+      viewState.sorts = sorts;
+      let ch = new ChipHelper(viewState);
+
+      expect(ch.allViewSortInfo.length).toBe(0);
+      expect(ch.chipItems.length).toBe(0);
+
+      ch.resetSorts();
+
+      let expectedEditingViewSortInfo = EditingViewSortInfo.fromViewSortInfo(sorts[0]);
+
+      expect(ch.allViewSortInfo).toEqual(sorts);
+      expect(ch.chipItems[0]).toEqual(expectedEditingViewSortInfo);
+    })
 })

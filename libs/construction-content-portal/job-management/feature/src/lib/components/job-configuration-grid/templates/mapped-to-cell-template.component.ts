@@ -37,7 +37,7 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
 })
 export class MappedToCellTemplateComponent {
 
-  readonly translationBaseSelector = 'jobManagement.jobConfiguration';
+  readonly translationBaseSelector = 'jobManagement';
   public mappedTo: MappedToModel[];
   public closeDropdown = null;
 

@@ -8,10 +8,12 @@ import { StateService } from '@hcworkspace/takeoff/graphical/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { map, takeWhile } from 'rxjs/operators';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { environment } from '../../environments/environment';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -35,7 +37,8 @@ export class GraphicalTakeoffStateService extends StateService {
   featureDevBreadcrumbs$: Observable<boolean>;
   featureDevRefactorTakeoff$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
-
+  companySettings$: Observable<CompanySettings>;
+  
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
@@ -49,7 +52,9 @@ export class GraphicalTakeoffStateService extends StateService {
     private estimatesFacade: EstimatesFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private licenseFacade: LicenseFacade,
-    private mepAuthenticationFacade: MepAuthenticateFacade
+    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private assembliesHelper: AssembliesHelper,
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -59,11 +64,18 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.licenseFacade.isNALicenseFlag$,
+      this.licenseFacade.license$,
       this.estimatesFacade.selectedEstimateIndustry$,
+      featureFlagData$,
+      this.applicationSettingsFacade.applicationSettings$,
+      this.licenseFacade.isNALicenseFlag$
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([isNALicense, estimateIndustry]) => {
+      map(([license, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
+        const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
+        if (featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
+          return this.assembliesHelper.checkRegionWithIndustries(regionsIndustriesConfig, applicationSettings.region, [estimateIndustry]);
+        }
         return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       })
     );
