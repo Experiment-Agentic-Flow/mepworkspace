@@ -1,7 +1,60 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 :host ::ng-deep #priceRequestDetailListGrid {
-  .dx-datagrid-text-content {
+  .dx-treelist-headers {
+    border-bottom: 0px solid #ddd;
+  }
+  .dx-column-lines .alt-column {
+    .dx-template-wrapper .label {
+      padding-left: 8px;
+    }
+  }
+  .dx-column-lines[aria-expanded='true'] {
+    background-color: $col_neutral_gray_light;
+    .alt-column {
+      border-bottom: 1px solid $col_neutral_gray_light !important;
+    }
+    td {
+      border: 1px solid #ddd !important;
+    }
+  }
+  .dx-column-lines[aria-level='2'] {
+    .qty-column,
+    .req-upc-column,
+    .req-manufacturer-column,
+    .req-manufacturer-catalogCode-column,
+    .actions-column,
+    .response-status-column,
+    .match-status-column {
+      border: 0px solid #ddd;
+    }
+    .alt-column {
+      border: none;
+      border-left: 1px solid #ddd;
+      background-color: $col_neutral_gray_light;
+      border-top: 1px solid $col_neutral_gray_light;
+      .expand-collapse-btn {
+        display: none;
+      }
+    }
+    .alt-column .expand-collapse-btn {
+      display: none;
+    }
+    .actions-column {
+      .dx-template-wrapper {
+        display: none;
+      }
+    }
+  }
+  .dx-column-lines[aria-level='1'] td {
+    border-top: 1px solid #ddd !important;
+    border-bottom: 1px solid #ddd;
+  }
+  .dx-treelist-icon-container {
+    display: none !important;
+  }
+
+  .dx-header-row .dx-treelist-text-content {
     font-family: $sans-serif;
     font-style: normal !important;
     font-size: $font-size-14;
@@ -10,7 +63,7 @@
     color: $col_gray_14 !important;
   }
 
-  .dx-datagrid-column-chooser-button {
+  .dx-treelist-column-chooser-button {
     background: $col-white;
     border: none;
 
@@ -53,22 +106,37 @@
     background-color: #e0eccf !important;
     border-color: #e0eccf !important;
   }
-  
+
   .altonlyprice .colored-chip {
     color: #e49325 !important;
     background-color: #fff5e4 !important;
     border-color: #fff5e4 !important;
   }
-  
-  .nomatch .colored-chip, .nodistprice .colored-chip {
+
+  .nomatch .colored-chip,
+  .nodistprice .colored-chip {
     color: #ab1f26 !important;
     background-color: #fbd4d7 !important;
     border-color: #fbd4d7 !important;
   }
+  .expand-collapse-btn {
+    .dx-button-content {
+      padding: 0px;
+    }
+    background-color: transparent !important;
+    border: none !important;
+    height: 24px !important;
+    .dx-icon-spinright,
+    .dx-icon-spindown {
+      font-size: 24px;
+    }
+  }
+  .alt-label {
+    padding: 0px 10px;
+  }
 }
 
 :host ::ng-deep .price-request-details-outer-wrapper {
-
   .list-count {
     padding: 16px 24px;
     background-color: $col-white;
@@ -138,28 +206,12 @@
     background-color: $col_gray_12;
   }
 
-  .dx-datagrid-text-content {
-    background-color: $col_gray_12;
-    color: #464b52;
-  }
-
   .dx-datagrid tr.dx-row.dx-data-row {
     border-color: $col_gray_11;
   }
 
   .dx-column-indicators {
-    margin-top: 12px;
-    margin-right: 8px;
     color: #464b52;
-  }
-
-  .dx-datagrid-text-content {
-    font-family: $sans-serif;
-    font-style: normal !important;
-    font-size: $font-size-14;
-    font-weight: $font-weight-semi-bold;
-    line-height: 20px !important;
-    color: $col_gray_14 !important;
   }
 
   .dx-datagrid-column-chooser-button {
@@ -181,6 +233,9 @@
     color: rgb(148 148 148 / 50%) !important;
   }
 
+  .dx-datagrid .dx-master-detail-row > td {
+    padding: 0px;
+  }
 }
 
 .fx-flex-50 {
@@ -219,8 +274,14 @@
   padding: 12px 24px;
   font-size: 16px;
   background-color: $col-white;
-  .breadcrumb .breadcrumb-inactive{
-    color: #0063A3 ;
+  .breadcrumb .breadcrumb-inactive {
+    color: #0063a3;
     cursor: pointer;
+  }
+}
+
+::ng-deep #priceRequestDetailView {
+  .dx-datagrid .dx-datagrid-rowsview {
+    border: none;
   }
 }
