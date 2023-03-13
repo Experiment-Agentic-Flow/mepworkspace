@@ -3,15 +3,19 @@
     <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
   </div>
   <div id="priceRequestDetailListGrid">
-    <dx-data-grid
+    <dx-tree-list
+      #priceRequestDetailTreeListGrid
       [dataSource]="priceRequestDetailsDataSource"
       [remoteOperations]="false"
       [allowColumnReordering]="false"
       [allowColumnResizing]="true"
       [rowAlternationEnabled]="false"
+      itemsExpr="altItems"
+      dataStructure="tree"
+      [showRowLines]="true"
       [showBorders]="true"
       [columnAutoWidth]="true"
-      [showColumnLines]="true"
+      (onCellPrepared)="onCellPrepared($event)"
       [enabled]="false"
     >
       <dxo-sorting mode="multiple"></dxo-sorting>
@@ -58,6 +62,7 @@
           filterType="exclude"
           [minWidth]="100"
           [alignment]="'left'"
+          cssClass="qty-column"
         ></dxi-column>
         <dxi-column
           dataField="reqUpc"
@@ -65,6 +70,7 @@
           [allowHeaderFiltering]="false"
           filterType="exclude"
           [minWidth]="100"
+          cssClass="req-upc-column"
         ></dxi-column>
         <dxi-column
           dataField="reqManufacturer"
@@ -72,6 +78,7 @@
           [allowHeaderFiltering]="true"
           filterType="exclude"
           [minWidth]="200"
+          cssClass="req-manufacturer-column"
         ></dxi-column>
         <dxi-column
           dataField="reqManufacturerCatalogCode"
@@ -79,16 +86,20 @@
           [allowHeaderFiltering]="false"
           filterType="exclude"
           [minWidth]="250"
+          cssClass="req-manufacturer-catalogCode-column"
         ></dxi-column>
       </dxi-column>
       <dxi-column caption="{{ t('response') }}">
         <dxi-column
+          #altColumn
           dataField="alt"
           caption="{{ t('alt') }}"
           filterType="exclude"
           [allowHeaderFiltering]="false"
           [minWidth]="120"
           [alignment]="'left'"
+          cellTemplate="altTemplate"
+          cssClass="alt-column"
         ></dxi-column>
         <dxi-column
           dataField="resUpc"
@@ -146,6 +157,7 @@
           [minWidth]="150"
           [alignment]="'left'"
           cellTemplate="responseStatusCellTemplate"
+          cssClass="match-status-column"
         ></dxi-column>
         <dxi-column
           dataField="responseStatus"
@@ -154,7 +166,7 @@
           [allowHeaderFiltering]="true"
           [minWidth]="180"
           [alignment]="'left'"
-          cellTemplate="responseStatusCellTemplate"
+          cssClass="response-status-column"
         ></dxi-column>
         <dxi-column
           dataField="actions"
@@ -165,12 +177,13 @@
           [alignment]="'left'"
           cellTemplate="responseActionsCellTemplate"
           [allowSorting]="false"
+          cssClass="actions-column"
         ></dxi-column>
       </dxi-column>
+      <mep-alt-cell-template [dataGrid]="dataGrid"></mep-alt-cell-template>
       <mep-response-actions-cell-template></mep-response-actions-cell-template>
       <mep-response-status-cell-template></mep-response-status-cell-template>
-      <dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
-    </dx-data-grid>
+    </dx-tree-list>
   </div>
 </div>
 <mep-cross-reference-list-grid *ngIf="isCrossReferencePopUpVisible$ | async"></mep-cross-reference-list-grid>
