@@ -14,9 +14,10 @@ import {
 import { FieldPath, FieldUtils, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LabEqDbTableDefinition, TableType } from '../../models/tables'
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
-import { UserAppSettingManager, UserAppSettingsLabEqDb, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 import { LabEqService } from "../../utils/labeq-service";
 import { filter, takeUntil } from 'rxjs/operators';
+import { UserAppSettingManager } from 'libs/ecui/shared/components/src/user-appsettings/user-appsettings-manager';
+import { UserAppSettingsLabEqDb, UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
 
 @Component({
   selector: 'twineworkspace-labor-equipment-dbs-table',
