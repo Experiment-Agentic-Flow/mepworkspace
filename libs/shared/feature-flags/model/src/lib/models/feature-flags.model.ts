@@ -73,6 +73,7 @@ export interface IFeatureToggle {
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
+  CSUI_UnderConstruction: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -159,6 +160,7 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
+  CSUI_UnderConstruction: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -245,4 +247,5 @@ export const initialFeatureData: FeatureToggleData = {
   LC_TrimbleConnectProjects: false,
   TruEst_LC_DEV_DiffLevelsStyles: false,
   TruEst_DEV_Assemblies_UK: false,
+  CSUI_UnderConstruction: false,
 };

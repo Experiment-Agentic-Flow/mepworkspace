@@ -2,7 +2,7 @@
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="medium"
 >
-  <div class="company-settings hvac-section">
+  <div class="company-settings hvac-section" *ngIf="showSiteUnderConstruction">
     <div class="title text">{{ t('companySettings.title') }}</div>
     <div class="summary text">{{ t('companySettings.text') }}</div>
 
@@ -64,8 +64,16 @@
 
     </div>
 
-  <div class="project-settings hvac-section">
-    <div class="title text">{{ t('projectSettings.title') }}</div>
-    <div class="summary text">{{ t('projectSettings.text') }}</div>
+    <div class="project-settings hvac-section">
+      <div class="title text">{{ t('projectSettings.title') }}</div>
+      <div class="summary text">{{ t('projectSettings.text') }}</div>
+    </div>
+
   </div>
+
+  <div class="company-settings hvac-section"  *ngIf="!showSiteUnderConstruction">
+    <div class="title text">{{ t('underConstruction.title') }}</div>
+    <div class="summary text">{{ t('underConstruction.text') }}</div>
+  </div>
+
 </div>

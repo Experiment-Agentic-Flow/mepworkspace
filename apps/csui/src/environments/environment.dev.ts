@@ -32,6 +32,7 @@ export const environment: IEnvironment = {
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
+    showSiteUnderConstruction: false
   }
 };
