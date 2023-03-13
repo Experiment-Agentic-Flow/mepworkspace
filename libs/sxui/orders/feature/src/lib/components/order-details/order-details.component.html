@@ -23,6 +23,9 @@
             [searchable]="false"
             (change)="onStatusChanged($event)"
           >
+            <ng-template ng-label-tmp let-item="item">
+              <spam id="selectedStatus">{{ item.key }}</spam>
+            </ng-template>
           </ng-select>
           <ng-template #showStatusAsLabel>
             <label id="orderStatus" class="order-field-value">{{ getStatusTranslation(order.status) }}</label>
