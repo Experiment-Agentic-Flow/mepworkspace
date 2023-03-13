@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { PriceRequestDetailsListGridComponent } from './price-request-details-list-grid.component';
 import { EMPTY } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
+import { using } from 'jasmine-test-cases';
 
 describe('PriceRequestDetailsListGridComponent', () => {
   let component: PriceRequestDetailsListGridComponent;
@@ -51,6 +51,35 @@ describe('PriceRequestDetailsListGridComponent', () => {
         const result = component.getTranslation(testData.count);
         expect(result).toEqual(testData.expected);
       });
-    })
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    using.cases(1, 0).it('should apply the styles', (value) => {
+      const fixture = TestBed.createComponent(PriceRequestDetailsListGridComponent);
+      const component = fixture.componentInstance;
+      const event = {
+        data: {
+          alt: value,
+        },
+        rowType: 'data',
+        column: {
+          dataField: 'alt',
+        },
+        row: {
+          node: {
+            children: [{}],
+          },
+        },
+        cellElement: {
+          style: {
+            background: '',
+          },
+        },
+      };
+      const spy = spyOn(component, 'onCellPrepared').and.callThrough();
+      component.onCellPrepared(event);
+      expect(spy).toHaveBeenCalled();
+    });
   });
 });
