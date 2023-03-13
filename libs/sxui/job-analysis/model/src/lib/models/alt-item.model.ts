@@ -1,4 +1,4 @@
-export class AltItems {
+export class AltItem {
   resUpc!: number;
   resManufacturer!: string;
   resManufacturerCatalogCode!: string;
