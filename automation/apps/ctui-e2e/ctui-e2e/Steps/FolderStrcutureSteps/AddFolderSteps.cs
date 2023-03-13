@@ -12,6 +12,7 @@ namespace ctui_e2e
       private WebDriverManager _webDriverManager;
       private AssembliesHelper _assembliesHelper;
       public string folderName = "FolderNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+      public string noData = "No data";
       public AddFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssembliesPage assembliesPage)
       {
         _webDriverManager = webDriverManager;
@@ -40,7 +41,7 @@ namespace ctui_e2e
       [Then(@"the folder is not present in the folders structure")]
       public void ThenTheFolderIsNotPresentInTheFoldersStructure()
       {
-        _assembliesHelper.FolderIsNotPresent(folderName, 0);
+        _assembliesHelper.NoDataInFolderStructure(noData);
       }
     }
 }
