@@ -1,4 +1,9 @@
-<div class="canvas-alert-content">
-  <i class="ticons ticons-warning"></i>
-  <span>{{ message }}</span>
+<div class="canvas-alert-content" >
+  <div class="canvas-alert-text">
+    <i class="ticons ticons-warning"></i>
+    <span>{{ message }}</span>
+  </div>
+  <div *ngIf="closeButtonText" class="canvas-alert-button" (click)="onCloseButtonClicked()">
+    {{closeButtonText}}
+  </div>
 </div>
