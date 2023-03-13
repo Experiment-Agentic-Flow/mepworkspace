@@ -72,7 +72,7 @@ export class LabEqDbTableDefinition {
     else if(this.tableType !== TableType.rateTables)
       this.textInputFieldNames = [FieldPath.nameof<LabEqItemRow>("name")];
     
-    if (this.tableType === TableType.crews) {
+    if (this.tableType === TableType.crews || this.tableType === TableType.databases) {
       this.textInputFieldNames = [];
     }
     this.initializeFindState(this.findState);
