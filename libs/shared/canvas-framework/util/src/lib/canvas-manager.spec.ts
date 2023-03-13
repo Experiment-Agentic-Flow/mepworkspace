@@ -1458,7 +1458,7 @@ describe('CanvasManager', () => {
   });
 
   describe('removeOverlayImage', () => {
-    it('should remove the overlay image from the canvas and reload the active drawing', async () => {
+    it('should remove the overlay image from the canvas and reload the active drawing and call fitToViewport', async () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -1491,15 +1491,20 @@ describe('CanvasManager', () => {
         transformMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
         rotation: 25,
       };
-
-      spyOn(canvasManager,"loadDrawing");
+    
+      spyOn(canvasManager,"loadDrawing").and.callFake(() => {
+        return new Promise((resolve) => {
+          resolve();
+        });
+      });
+      spyOn(canvasManager, "fitToViewport");
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-
-      canvasManager.removeOverlayImage(activeDrawing);
+      
+      await canvasManager.removeOverlayImage(activeDrawing);
 
       expect(ActiveCanvas.backgroundCanvas.overlayImage).toBeNull();
-      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(activeDrawing,true,true);
-
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(activeDrawing,false);
+      expect(canvasManager.fitToViewport).toHaveBeenCalled();
     });
   });
 
@@ -1760,7 +1765,7 @@ describe('CanvasManager', () => {
       });
     });
 
-    it(`should call fit to viewport if fitToViewport is true regardless of if the same drawing is being loaded`, async () => {
+    it(`should set renderOnPdfCanvas to the value passed in as part of load drawing`, async () => {
       const drawing = {
         id: 'Test',
         userId: 'Test',
@@ -1785,9 +1790,13 @@ describe('CanvasManager', () => {
 
       canvasManager.loadedDrawingUrl$ = of('image-path');
 
-      await canvasManager.loadDrawing(drawing, false,true);
+      await canvasManager.loadDrawing(drawing, true);
 
-      expect(canvasManager.fitToViewport).toHaveBeenCalledWith();
+      spyOn(canvasManager,"loadDrawing");
+
+      canvasManager.removeOverlayImage(drawing);
+      
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(drawing,true);
     });
 
     it(`should set drawing DPI as ${Config.PNG_IMAGE_DPI} if drawing has no imagePath`, async () => {
