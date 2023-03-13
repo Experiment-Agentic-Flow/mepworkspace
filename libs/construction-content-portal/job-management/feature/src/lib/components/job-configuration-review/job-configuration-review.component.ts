@@ -23,6 +23,10 @@ export class JobConfigurationReviewComponent implements OnInit {
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
+    this.onJobConfigReviewPopulateData();
+  }
+
+  private onJobConfigReviewPopulateData(){
     this.jobManagamentFacade.isJobConfigReviewDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
       res.jobConfigReviewData.forEach(el=> {
         switch(el.mapStatus) {

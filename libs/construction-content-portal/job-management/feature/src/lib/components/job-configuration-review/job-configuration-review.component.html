@@ -3,11 +3,11 @@
     <li class="nav-item">
       <a
         class="nav-link active"
-        id="exampleFirstTab"
-        href="#exampleFirst"
+        id="headerMappingReviewTab"
+        href="#headerMappingReview"
         data-toggle="tab"
         role="tab"
-        aria-controls="exampleFirst"
+        aria-controls="headerMappingReview"
         aria-selected="true"
         >
         {{ t('headerMappingAndBusinessReview') }}
@@ -16,11 +16,11 @@
     <li class="nav-item">
       <a
         [ngClass]="tabDisabled ? 'nav-link' : 'nav-link disabled'"
-        id="exampleSecondTab"
-        href="#exampleSecond"
+        id="headerMappingPreviewTab"
+        href="#headerMappingPreview"
         data-toggle="tab"
         role="tab"
-        aria-controls="exampleSecond"
+        aria-controls="headerMappingPreview"
         aria-selected="false"
       >
         {{ t('jobConfigurationPreview') }}
@@ -28,9 +28,9 @@
     </li>
   </ul>
 
-  <div class="tab-content" id="exampleTabContent">
+  <div class="tab-content" id="jobConfigReviewTabContent">
     <!-- First Tab -->
-    <div class="tab-pane fade show active" id="exampleFirst" role="tabpanel" aria-labelledby="exampleFirstTab">
+    <div class="tab-pane fade show active" id="headerMappingReview" role="tabpanel" aria-labelledby="headerMappingReviewTab">
       <div class="row job-config-header">
         <div class="col-xl-2">
           <label for="Input1">{{ t('priceEffective') }}*</label>
@@ -187,7 +187,7 @@
     </div>
 
     <!-- Second Tab -->
-    <div class="tab-pane fade" id="exampleSecond" role="tabpanel" aria-labelledby="exampleSecondTab">
+    <div class="tab-pane fade" id="headerMappingPreview" role="tabpanel" aria-labelledby="headerMappingPreviewTab">
       <div class="job-config-grid">
       </div>
       <div class="job-config-footer d-flex">
