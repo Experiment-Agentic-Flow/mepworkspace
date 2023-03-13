@@ -17,6 +17,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     private JobsHelper _jobsHelper;
     private DrawingsPage _drawingsPage;
     private DrawingsHelper _drawingsHelper;
+    private ProjectsPage _projectsPage;
     private WaitHelper _waitHelper;
 
     public DrawingUploadFeatureSteps
@@ -25,12 +26,14 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       JobsHelper jobsHelper,
       DrawingsPage drawingsPage,
       DrawingsHelper drawingsHelper,
+      ProjectsPage projectsPage,
       WaitHelper waitHelper
       )
     {
       _jobsPage = jobsPage;
       _jobsHelper = jobsHelper;
       _drawingsPage = drawingsPage;
+      _projectsPage = projectsPage;
       _drawingsHelper = drawingsHelper;
       _waitHelper = waitHelper;
     }
@@ -38,6 +41,8 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     [Given(@"the estimator creates a new (.*) job")]
     public void GivenTheUserCreatesANewJob(string unitOfMeasure)
     {
+      _projectsPage.IsJobsWithoutProjectsLinkDisplayed();
+      _projectsPage.ClickJobsWithoutProjectsLink();
       _waitHelper.PowerNap("medium");
       _jobsHelper.DeleteAllJobs();
       _waitHelper.PowerNap("medium");
