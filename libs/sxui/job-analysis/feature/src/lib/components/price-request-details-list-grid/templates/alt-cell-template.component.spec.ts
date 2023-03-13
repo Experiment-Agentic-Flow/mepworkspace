@@ -21,7 +21,7 @@ describe('PriceRequestListGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('toggleMasterRow', () => {
+  describe('expand/collapse row', () => {
     const cases: any = [
       {
         isRowExpanded: true,
