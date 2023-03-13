@@ -197,8 +197,9 @@ describe('SolutionListComponent', () => {
   ].forEach((args) => {
     it('onScroll', () => {
       component.scrollCounter = args.scrollNumber;
-
-      component.onContentReady();
+      const event ={};
+      component.onContentReady(event);
+      spyOn(component as any, 'dispatchSelectedElement').and.callThrough();
 
       expect(component.scrollCounter).toEqual(args.expectedScrollNumber);
     });
