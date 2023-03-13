@@ -10,7 +10,7 @@
           <h3 id="orderDetailsHeader">{{ t('orderDetails') }}</h3>
           <ng-select
             *ngIf="!order.isDigital; else showStatusAsLabel"
-            id="orderStatus"
+            id="dropDownOrderStatus"
             class="order-status-select"
             [items]="orderStatuses"
             bindLabel="translation"
@@ -25,7 +25,7 @@
           >
           </ng-select>
           <ng-template #showStatusAsLabel>
-            <label class="order-field-value">{{ getStatusTranslation(order.status) }}</label>
+            <label id="orderStatus" class="order-field-value">{{ getStatusTranslation(order.status) }}</label>
           </ng-template>
         </div>
 
