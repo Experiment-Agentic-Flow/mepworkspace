@@ -345,8 +345,13 @@ describe('LabEqDbTableComponent', () => {
             expect(result).toBeInstanceOf(LabEqItemRow);
         });
         it('should create LabEqItemRow for databases', () => {
-            const result = component.createLabEqItemRow();
+            const translocoService = TestBed.inject(TranslocoService);
+            let laborDbLabel = translocoService.translate('labeqdbs.laborDatabase');
+            const spy = spyOn(component, "onTextEditChanged");
+            const result = component.createLabEqItemRow(component.laborTablesName);
+
             expect(result).toBeInstanceOf(LabEqItemRow);
+            expect(spy).toHaveBeenCalledWith({row:result, fieldName: "name", newValue: component.generateDefaultValue(laborDbLabel, 'name')});
         });
         it('should create LabEqItemRow for rateTables', () => {
             const spy = spyOn(component, "editLabEqItemRow");
@@ -362,11 +367,13 @@ describe('LabEqDbTableComponent', () => {
             let service = TestBed.inject(LabEqService);
             let serviceSpy = spyOn(service, "createRateTableSelected");
             const result = component.createLabEqItemRow("Rate Tables");
+            const translocoService = TestBed.inject(TranslocoService);
+            let untitled = translocoService.translate('labeq.rateTables.untitled');
 
             expect(serviceSpy).toHaveBeenCalledWith(true);
             expect(result).toBeInstanceOf(LabEqItemRow);
             expect(spy).toHaveBeenCalled();
-            expect(textSpy).toHaveBeenCalledWith({row:result, fieldName: "name", newValue: component.generateRateTableEntryName()});
+            expect(textSpy).toHaveBeenCalledWith({row:result, fieldName: "name", newValue: component.generateDefaultValue(untitled, 'name')});
             
         });
         it('should create LabEqItemRow for blends', () => {
