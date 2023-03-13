@@ -19,6 +19,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
     show: boolean,
     overlayId: string
   }>();
+  @Output() currentOverlayChange = new EventEmitter<DrawingOverlay>();
 
   private readonly unsubscribe = new Subject();
   savedOverlays$: Observable<DrawingOverlay[]>;
@@ -39,7 +40,6 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
   get currentOverlay(): DrawingOverlay {
     return this._currentOverlay;
   }
-  @Output() currentOverlayChange = new EventEmitter<DrawingOverlay>();
 
   constructor(
     private stateService: StateService,
