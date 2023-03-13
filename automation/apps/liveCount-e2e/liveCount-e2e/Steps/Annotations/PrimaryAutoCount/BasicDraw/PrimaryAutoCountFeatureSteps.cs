@@ -39,6 +39,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     ToasterSnackBarMessaging toasterMessaging = JsonConvert.DeserializeObject<List<ToasterSnackBarMessaging>>(File.ReadAllText(@"TestData/AutoCount/ToasterSnackBarMessaging.json"))[1];
     #endregion
 
+    #region Private Variables
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
@@ -51,7 +52,9 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
     private SettingsStyleHelper _settingsStyleHelper;
+    #endregion
 
+    #region Constructor
     public PrimaryAutoCountFeatureSteps
       (
       CanvasLayerHelper canvasLayerHelper,
@@ -82,6 +85,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _waitHelper = waitHelper;
       _settingsStyleHelper = settingsStyleHelper;
     }
+    #endregion
 
     [When(@"the estimator creates a new Primary AutoCount search with default layer, style and using original rotation with fifty percent confidence")]
     public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithDefaultLayerStyleAndUsingOriginalRotationWithFiftyPercentConfidence()

@@ -44,53 +44,25 @@ namespace MEP.automation.graphicalTakeoff.Helper
       LaunchPrimaryAutoCountSearch();
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
       _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(searchNameAutoCount);
-      MoveConfidenceSliderToPercentValue(confidenceSliderValue);
+      _graphicalTakeoffAutoCountPage.MoveConfidenceSliderToValue(confidenceSliderValue);
       //small nap required to allow slider to reach final position
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
       _graphicalTakeoffAutoCountPage.ClickRotationOption(rotationOption);
       if (rotationOption == "Custom Rotations")
       {
-        MoveCustomRotationEndDegreesSlideToValue(customRotationEndValue);
+        _graphicalTakeoffAutoCountPage.MoveCustomRotationEndSliderToValue(customRotationEndValue);
         //small nap required to allow slider to reach final position
         _waitHelper.PowerNap("medium");
-        MoveCustomRotationStartSliderToValue(customRotationStartValue);
+        _graphicalTakeoffAutoCountPage.MoveCustomRotationStartSliderToValue(customRotationStartValue);
         //small nap required to allow slider to reach final position
         _waitHelper.PowerNap("medium");
-        MoveIntervalDegreesSlideToValue(intervalSliderValue);
+        _graphicalTakeoffAutoCountPage.MoveIntervalDegreesSliderToValue(intervalSliderValue);
         //small nap required to allow slider to reach final position
         _waitHelper.PowerNap("medium");
       }
       _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
       }
-
-    private void MoveConfidenceSliderToPercentValue(int confidenceSliderValue)
-    {
-      var confidenceSlider = _waitHelper.WaitUntilElementIsClickable(_graphicalTakeoffAutoCountPage._byConfidenceSlider);
-      _actions.MoveToElement(confidenceSlider, 0, 14).ClickAndHold()
-        .MoveToElement(confidenceSlider, confidenceSliderValue, 14).Release().Perform();
-    }
-
-    private void MoveCustomRotationStartSliderToValue(int customRotationStartValue, double maxWaitMs = Times.MINUTE)
-    {
-      //default position for start slider handle is set at 0 degrees (value = 0)
-      var customRotationStartSlider = _waitHelper.WaitUntilElementIsClickable(_graphicalTakeoffAutoCountPage._byCustomRotationStartSlider, maxWaitMs);
-      _actions.MoveToElement(customRotationStartSlider, 0, 0).ClickAndHold()
-        .MoveToElement(customRotationStartSlider, customRotationStartValue, 0).Release().Perform();
-    }
-    private void MoveCustomRotationEndDegreesSlideToValue(int customRotationEndValue, double maxWaitMs = Times.MINUTE)
-    {
-      // default position for end slider handle is set at 90 degrees (value = 79)
-      var customRotationEndSlider = _waitHelper.WaitUntilElementIsClickable(_graphicalTakeoffAutoCountPage._byCustomRotationEndSlider, maxWaitMs);
-      _actions.MoveToElement(customRotationEndSlider, 79, 0).ClickAndHold()
-        .MoveToElement(customRotationEndSlider, customRotationEndValue, 0).Release().Perform();
-    }
-    private void MoveIntervalDegreesSlideToValue(int intervalSliderValue, double maxWaitMs = Times.MINUTE)
-    {
-      var intervalSlider = _waitHelper.WaitUntilElementIsClickable(_graphicalTakeoffAutoCountPage._byIntervalSlider, maxWaitMs);
-      _actions.MoveToElement(intervalSlider, 0, 0).ClickAndHold()
-        .MoveToElement(intervalSlider, intervalSliderValue, 0).Release().Perform();
-    }
   }
 }
 
