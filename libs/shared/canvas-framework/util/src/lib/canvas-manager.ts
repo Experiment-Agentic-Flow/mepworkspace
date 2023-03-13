@@ -106,6 +106,7 @@ export class CanvasManager {
   private loadDrawingTimeLabel = 0;
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
+  private renderOnPdfCanvas;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -577,10 +578,12 @@ export class CanvasManager {
     this.applyBackgroundImage(transformMatrix, angle, timeLabel);
   }
 
-  async loadDrawing(drawing: Drawing, renderOnPdfCanvas: boolean, fitToViewport = false) {
+  async loadDrawing(drawing: Drawing, renderOnPdfCanvas: boolean) {
     if (!drawing) {
       return;
     }
+
+    this.renderOnPdfCanvas = renderOnPdfCanvas;
 
     const timeLabel = renderOnPdfCanvas
       ? 'loadPdf' + this.loadDrawingTimeLabel++
@@ -625,7 +628,7 @@ export class CanvasManager {
       this.nextView = null;
     } else {
       const shouldChangeZoom = this.loadedDrawingUrl.value !== drawingUrl;
-      if (shouldChangeZoom || fitToViewport) {
+      if (shouldChangeZoom) {
         this.fitToViewport();
       }
     }
@@ -1999,11 +2002,12 @@ export class CanvasManager {
     ActiveCanvas.fitToViewport();
   }
 
-  removeOverlayImage(activeDrawing: Drawing) {
+  async removeOverlayImage(activeDrawing: Drawing) {
     ActiveCanvas.backgroundCanvas.overlayImage = null;   
    
     //Reload active drawing
-    this.loadDrawing(activeDrawing,true, true);
+    await this.loadDrawing(activeDrawing,this.renderOnPdfCanvas);
+    this.fitToViewport();
   }
 
   drawPaths(paths: any) {
