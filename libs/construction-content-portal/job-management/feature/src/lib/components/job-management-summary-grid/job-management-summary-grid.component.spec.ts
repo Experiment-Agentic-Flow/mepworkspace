@@ -1,11 +1,12 @@
+import { DxPopupModule } from 'devextreme-angular';
 import { JobManagementFacade } from './../../../../../data-access/src/lib/+state/job-management.facade';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementSummaryGridComponent } from './job-management-summary-grid.component';
 import { MockService } from 'ng-mocks';
-import { DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
+import { of } from 'rxjs';
 
 describe('JobManagementSummaryGridComponent', () => {
   let component: JobManagementSummaryGridComponent;
@@ -19,11 +20,16 @@ describe('JobManagementSummaryGridComponent', () => {
       handleJobConfigDialog: () => {},
       handleJobTransformDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewPropertyDialog: () => {}
+      handleAddNewPropertyDialog: () => {},
+      handleConfirmationDialog: () => {},
+      isConfirmationDialogVisible$: of({
+        flag: true,
+        parentName: "Job Import"
+      })
     });
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule, DxPopupModule, DxScrollViewModule],
+      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule, DxPopupModule ],
       declarations: [JobManagementSummaryGridComponent],
       providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
     }).compileComponents();
@@ -47,18 +53,6 @@ describe('JobManagementSummaryGridComponent', () => {
     spyOn(component, 'onJobImportDialogOpen').and.callThrough();
     component.onJobImportDialogOpen();
     expect(component.onJobImportDialogOpen).toHaveBeenCalled();
-  });
-
-  it('close job import dialog', () => {
-    spyOn(component, 'onJobImportDialogClose').and.callThrough();
-    component.onJobImportDialogClose();
-    expect(component.onJobImportDialogClose).toHaveBeenCalled();
-  });
-
-  it('close add new mfr dialog', () => {
-    spyOn(component, 'onAddNewMfrDialogClose').and.callThrough();
-    component.onAddNewMfrDialogClose();
-    expect(component.onAddNewMfrDialogClose).toHaveBeenCalled();
   });
 
   describe('open respective dialog based on status', () => {
@@ -126,19 +120,13 @@ describe('JobManagementSummaryGridComponent', () => {
   it('close config exists confirmation dialog', () => {
     spyOn(component, 'onConfigExistsDialogClose').and.callThrough();
     component.onConfigExistsDialogClose();
-    expect(component.onConfigExistsDialogClose).toHaveBeenCalled();
+    expect(component.isConfigExistsFlag).toBeFalsy();
   });
 
   it('close transform exists confirmation dialog', () => {
     spyOn(component, 'onJobTransformDialogClose').and.callThrough();
     component.onJobTransformDialogClose();
     expect(component.onJobTransformDialogClose).toHaveBeenCalled();
-  });
-
-  it('close job config dialog', () => {
-    spyOn(component, 'onJobConfigDialogClose').and.callThrough();
-    component.onJobConfigDialogClose();
-    expect(component.onJobConfigDialogClose).toHaveBeenCalled();
   });
 
   it('close add new header dialog', () => {
@@ -159,6 +147,42 @@ describe('JobManagementSummaryGridComponent', () => {
     component.isToastVisible(data);
     expect(component.isToastVisible).toHaveBeenCalled();
   });
+
+  it('handle confirmation dialog on button click no', () => {
+    spyOn(component, 'onConfirmDialogNo').and.callThrough();
+    component.onConfirmDialogNo();
+    expect(component.onConfirmDialogNo).toHaveBeenCalled();
+  });
+
+  describe('handle confirmation dialog on button click yes', () => {
+    const cases: any = [
+      {
+        flag: true,
+        parentName: "Job Import"
+      },
+      {
+        flag: true,
+        parentName: "Add New MFR"
+      },
+      {
+        flag: true,
+        parentName: "Job Configuration"
+      }
+    ]
+
+    cases.forEach((data: any) => {
+      it('should close respective parent dialog', fakeAsync(() => {
+        component.isConfirmationDialogVisible$ = of(data);
+        spyOn(component, 'onConfirmDialogYes').and.callThrough();
+        component.onConfirmDialogYes();
+        tick(100);
+        expect(component.onConfirmDialogYes).toHaveBeenCalled();
+        discardPeriodicTasks();
+      }));
+    })
+
+  });
+
 });
 
 

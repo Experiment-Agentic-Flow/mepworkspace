@@ -567,6 +567,7 @@
       "failure": "Les annotations n'ont pas été fusionnées avec succès"
     },
     "failedSoftDeleteAnnotations": "[Failed to delete the annotation(s)]",
+    "failedToSaveAnnotations": "Erreur lors de l’enregistrement des annotations",
     "drawingCompare": {
       "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
     }

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 import * as JobManagementSelectors from './job-management.selectors';
-import { JobConfigDialog, NewPropertyDialog, AddNewHeaderDialog, JobTransformDialog } from '@hcworkspace/construction-content-portal/job-management/model'
+import { JobConfigDialog, NewPropertyDialog, AddNewHeaderDialog, JobTransformDialog, ConfirmationDialog } from '@hcworkspace/construction-content-portal/job-management/model'
 
 @Injectable()
 export class JobManagementFacade {
@@ -16,6 +16,8 @@ export class JobManagementFacade {
   isAddNewHeaderDialogVisible$ = this.store.select(JobManagementSelectors.isAddNewHeaderDialogVisible);
   isAddNewPropertyDialogVisible$ = this.store.select(JobManagementSelectors.isAddNewPropertyDialogVisible);
   isJobTransformDialogVisible$ = this.store.select(JobManagementSelectors.isJobTransformDialogVisible);
+  isConfirmationDialogVisible$ = this.store.select(JobManagementSelectors.isConfirmationDialogVisible);
+
   constructor(private readonly store: Store) {}
 
   /**
@@ -29,4 +31,5 @@ export class JobManagementFacade {
   handleAddNewHeaderDialog = (AddNewHeaderDialog : AddNewHeaderDialog) => this.store.dispatch(JobManagementActions.handleAddNewHeaderDialog({AddNewHeaderDialog}));
   handleAddNewPropertyDialog = (NewPropertyDialog : NewPropertyDialog) => this.store.dispatch(JobManagementActions.handleAddNewPropertyDialog({NewPropertyDialog}));
   handleJobTransformDialog = (JobTransformDialog : JobTransformDialog) => this.store.dispatch(JobManagementActions.handleJobTransformDialog({JobTransformDialog}));
+  handleConfirmationDialog = (ConfirmationDialog : ConfirmationDialog) => this.store.dispatch(JobManagementActions.handleConfirmationDialog({ConfirmationDialog}));
 }

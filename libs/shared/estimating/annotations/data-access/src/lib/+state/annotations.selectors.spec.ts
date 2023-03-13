@@ -27,6 +27,7 @@ describe('Annotations Selectors', () => {
         isEstimatingFilteringEnabled: false,
         isMeasurementReportInProgress: false,
         currentAdderOrElevationValue: 37.25,
+        isAutoAlignComplete: false,
       } as AnnotationsState,
     };
   });
@@ -1107,5 +1108,10 @@ describe('Annotations Selectors', () => {
       const result = annotationsQuery.getSelectedAnnotationSegmentDetails(storeState);
       expect(result).toBeUndefined();
     });
+  });
+
+  it('getIsAutoAlignComplete() should return getIsAutoAlignComplete value', () => {
+      const result = annotationsQuery.getIsAutoAlignComplete(storeState);
+      expect(result).toBe(false);
   });
 });

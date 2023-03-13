@@ -1,4 +1,5 @@
 import { Component, Input, OnDestroy } from '@angular/core';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { Observable, Subject } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
@@ -19,11 +20,16 @@ export class LibraryTakeoffPanelComponent implements OnDestroy {
 
   constructor(
     private sharedTakeoffFacade: SharedTakeoffFacade,
+    private libraryFacade: LibraryTakeoffFacade,
     private stateService: HcuiTakeoffLibraryFeatureStateService
   ) {}
 
   ngOnInit() {
     this.currency$ = this.stateService.currency$;
+  }
+
+  onTakeoffCommitted() {
+    this.libraryFacade.takeoffComitted();
   }
 
   ngOnDestroy() {
