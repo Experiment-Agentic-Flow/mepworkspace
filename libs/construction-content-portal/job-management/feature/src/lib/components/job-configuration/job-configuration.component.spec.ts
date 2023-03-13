@@ -183,4 +183,40 @@ describe('JobConfigurationComponent', () => {
     component.onAddNewHeaderDialogOpen();
     expect(component.onAddNewHeaderDialogOpen).toHaveBeenCalled();
   });
+
+  it('should receive emitted flag based on mappedTo value', ()=>{
+    let data = true;
+    spyOn(component, 'receiveSubmitButtonStatus').and.callThrough();
+    component.receiveSubmitButtonStatus(data);
+    expect(component.receiveSubmitButtonStatus).toHaveBeenCalled();
+  });
+
+  describe('submit button behaviour', () => {
+    const cases: any = [
+      {
+        primaryKey: "abc",
+        priceEffectiveDate: "Group 1",
+        mappedToValueCheck: true,
+        expected: false
+      },
+      {
+        primaryKey: "abc",
+        priceEffectiveDate: "Group 1",
+        mappedToValueCheck: false,
+        expected: true
+      }
+    ]
+
+    cases.forEach(data => {
+      it('should disable/enable submit button', () => {
+        component.primaryKey = data.primaryKey;
+        component.priceEffectiveDate = data.priceEffectiveDate;
+        component.mappedToValueCheck = data.mappedToValueCheck;
+        spyOn(component, 'disabledSubmitButton').and.callThrough();
+        const result = component.disabledSubmitButton();
+        expect(result).toEqual(data.expected);
+      });
+    });
+  });
+
 });
