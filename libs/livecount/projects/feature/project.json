@@ -20,6 +20,10 @@
       "outputs": ["testreports/livecount-projects-feature"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:livecount", "type:feature"]
 }

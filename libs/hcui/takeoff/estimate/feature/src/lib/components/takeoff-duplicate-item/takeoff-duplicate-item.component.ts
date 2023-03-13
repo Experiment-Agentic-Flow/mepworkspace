@@ -1,15 +1,15 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffItemBasicDetail } from '@hcworkspace/takeoff/estimate/ui';
-import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Guid } from 'guid-typescript';
 import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
 @Component({
   selector: 'mep-takeoff-duplicate-item',

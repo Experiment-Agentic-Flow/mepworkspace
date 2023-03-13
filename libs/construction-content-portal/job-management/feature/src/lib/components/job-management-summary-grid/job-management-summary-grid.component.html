@@ -113,7 +113,7 @@
     [showTitle]="true"
     [title]="t('createMfr')"
     [visible]="isAddNewMfrDialogVisible$ | async"
-    (onHiding)="onAddNewMfrDialogClose()"
+    [showCloseButton]="false"
     >
     <dx-scroll-view class="scroll-view">
       <mep-add-new-manufacturer *ngIf="isAddNewMfrDialogVisible$ | async"></mep-add-new-manufacturer>
@@ -129,7 +129,7 @@
     [showTitle]="true"
     [title]="jobConfig.name + ': ' + t('jobConfiguration') "
     [visible]="jobConfig.flag"
-    (onHiding)="onJobConfigDialogClose()"
+    [showCloseButton]="false"
     [wrapperAttr]="{ class: 'job-management-grid' }"
   >
   <dx-scroll-view class="scroll-view">

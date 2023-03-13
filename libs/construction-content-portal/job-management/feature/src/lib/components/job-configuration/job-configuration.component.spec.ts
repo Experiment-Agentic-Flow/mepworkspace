@@ -17,6 +17,7 @@ describe('JobConfigurationComponent', () => {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
+      handleConfirmationDialog: () => {},
       isJobConfigDialogVisible$: of({
         name: "Signify",
         flag: true,
