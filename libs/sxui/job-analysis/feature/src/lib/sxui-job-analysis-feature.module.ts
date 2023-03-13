@@ -8,12 +8,13 @@ import { DistributorPriceAltCellTemplateComponent } from './components/price-req
 import { DistributorPriceItemCellTemplateComponent } from './components/price-request-list-grid/templates/distributor-price-item-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule, DxTreeListModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { PriceRequestDetailsListGridComponent } from './components/price-request-details-list-grid/price-request-details-list-grid.component';
 import { ResponseActionsCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-actions-cell-template.component';
 import { ResponseStatusCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-status-cell-template.component';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { AltCellTemplateComponent } from './components/price-request-details-list-grid/templates/alt-cell-template.component';
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
@@ -36,7 +37,8 @@ export const JobAnalysisFeatureRoute: Route[] = [
     DxButtonModule,
     SharedUserInterfaceMepChipsModule,
     DxDataGridModule,
-    SharedUserInterfaceMepNavigationBreadcrumbsModule
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    DxTreeListModule
   ],
   declarations: [
     PriceRequestListGridComponent,
@@ -44,7 +46,8 @@ export const JobAnalysisFeatureRoute: Route[] = [
     DistributorPriceAltCellTemplateComponent,
     PriceRequestDetailsListGridComponent,
     ResponseActionsCellTemplateComponent,
-    ResponseStatusCellTemplateComponent
+    ResponseStatusCellTemplateComponent,
+    AltCellTemplateComponent
   ],
   providers: [
     {
