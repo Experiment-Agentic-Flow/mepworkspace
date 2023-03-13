@@ -113,6 +113,7 @@
 
 .canvas-alert-container {
   position: absolute;
+  width: inherit;
   z-index: 1001;
   /* in front of .side-panel */
 
@@ -120,7 +121,7 @@
 }
 
 .overlay-alert-container {
-  right: 382px;
+  padding-right: 390px;
   left: 0;
 }
 

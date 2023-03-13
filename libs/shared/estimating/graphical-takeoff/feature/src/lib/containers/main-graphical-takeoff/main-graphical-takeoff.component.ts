@@ -137,8 +137,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSaveOverlaysFeatureEnabled = false;
   isDrawingComparePanelOpen = false;
   currentDrawingOverlay: DrawingOverlay = null;
-  readonly overlayBannerText = "Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay";
-  readonly closeOverlayText = "Close Overlay";
   isDebugToolsPanelOpen = false;
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;

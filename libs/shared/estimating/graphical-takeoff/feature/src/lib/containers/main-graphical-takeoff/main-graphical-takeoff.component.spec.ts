@@ -5332,4 +5332,17 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.isAutoCountSearchPopupShown).toEqual(true);
     });
   });
+
+  describe('onCloseCurrentOverlay', () => {
+    it('should set currentDrawingOverlay to null and call savedOverlaysService', () => {
+      const overlaysService = TestBed.inject(SavedOverlaysService);
+      spyOn(overlaysService, 'closeOverlayClicked');
+      component.currentDrawingOverlay = <any>{ id: 'test' };
+      
+      component.onCloseCurrentOverlay();
+
+      expect(component.currentDrawingOverlay).toBeNull();
+      expect(overlaysService.closeOverlayClicked).toHaveBeenCalled();
+    });
+  });
 });
