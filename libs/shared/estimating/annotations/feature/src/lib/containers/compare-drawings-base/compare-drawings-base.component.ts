@@ -10,8 +10,10 @@ import {
   ManualAlignStep,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { defaultDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
+import { overrideTranslations } from 'libs/shared/content-search/feature/src/lib/transloco.scope';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, skip, take, takeUntil, map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -53,7 +55,8 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    public snackbarService: DrawingCompareSnackbarService
+    public snackbarService: DrawingCompareSnackbarService,
+    private dialogService: MepDialogService
   ) {
     this.annotationsFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
@@ -63,7 +66,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     });
 
     this.undoToolAsArray.push(this.toolsProvider.undo);
-    
+
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
     });
@@ -77,7 +80,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.annotationsFacade.drawingCompareMatrix$
       .pipe(takeUntil(this.unsubscribe$), skip(1))
       .subscribe((matrix: any) => {
-        let returnedMatrix = {...matrix};
+        let returnedMatrix = { ...matrix };
         if (returnedMatrix && Object.keys(returnedMatrix).length === 0) {
           returnedMatrix = null;
         }
@@ -161,16 +164,17 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
         name: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name,
         estimateId: this.estimateId,
         initialDrawingId: this.drawingCompareConfig.originalDrawing.id,
-        initialDrawingPath: this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,
+        initialDrawingPath:
+          this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,
         initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
         initialDrawingColor: '#A10000',
         revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
-        revisedDrawingPath: this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,
+        revisedDrawingPath:
+          this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,
         revisedDrawingMatrix: this.currentMatrix,
-        revisedDrawingColor: '#012394'
+        revisedDrawingColor: '#012394',
       };
       this.stateService.saveDrawingOverlay(overlay, true);
-
 
       this.stateService.swapDrawings(originalDrawing.id, revisedDrawing.id, originalDrawingNewName, this.currentMatrix);
       this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
@@ -249,7 +253,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
       input: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name,
-      existingOverlays$: this.stateService.drawingOverlays$
+      existingOverlays$: this.stateService.drawingOverlays$,
     };
   }
 
@@ -261,22 +265,57 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   modalCallback(data) {
-    var name = data.input;
+    const name = data.input;
+    this.stateService.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
+      const overlayExists = drawingOverlays.some((overlay) => {
+        return overlay.initialDrawingId === this.drawingCompareConfig.originalDrawing.id 
+        && overlay.revisedDrawingId === this.drawingCompareConfig.revisedDrawing.id;
+      });
+
+      if (overlayExists) {
+        this.modal.instance.hide();
+        const confirmDialog = this.dialogService.customDialog({
+          ...defaultDialogOptions,
+          title: 'Save Overlay',
+          message: 'This overlay already exists and it will be deleted when this new overlay is saved',
+          primaryButtonText: 'Ok',
+          secondaryButtonText: 'Cancel',
+        });
+        confirmDialog.afterClosed$.subscribe((confirmed) => {
+          if (confirmed) {
+            this.saveOverlay(name, true);
+          }
+        });
+      } else {
+        this.saveOverlay(name, false);
+        this.modal.instance.hide();
+      }
+    });
+  }
+
+  saveOverlay(name: string, replaceExisting: boolean) {
     const overlay: DrawingOverlay = {
       id: null,
       name: name,
       estimateId: this.estimateId,
       initialDrawingId: this.drawingCompareConfig.originalDrawing.id,
-      initialDrawingPath: this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,
+      initialDrawingPath:
+        this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,
       initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
       initialDrawingColor: '#A10000',
       revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
-      revisedDrawingPath: this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,
+      revisedDrawingPath:
+        this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,
       revisedDrawingMatrix: this.currentMatrix,
-      revisedDrawingColor: '#012394'
+      revisedDrawingColor: '#012394',
     };
-    this.stateService.saveDrawingOverlay(overlay, false);
-    this.modal.instance.hide();
+
+    if (replaceExisting){
+      this.stateService.replaceDrawingOverlay(overlay);
+    }
+    else{
+      this.stateService.saveDrawingOverlay(overlay, false);
+    }
   }
 
   modalHide(data) {
@@ -311,7 +350,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.automaticallyAlignDrawings();
   }
 
-  onManualAlignCancel(){
+  onManualAlignCancel() {
     //call cancel run to make sure the run is cancelled correctly.
     //the call back will then call cancelManualAlignMode
     this.canvasManager.cancelRun(false);
@@ -322,10 +361,9 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.command === COMMAND.undo){
+    if (command.command === COMMAND.undo) {
       this.canvasManager.undo();
-    }
-    else{
+    } else {
       this.activeCommand = command;
       this.annotationsFacade.setActiveCanvasCommand(command);
     }
@@ -349,7 +387,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     }
 
     if (event?.name === CANVAS_CALLBACK_NAME.cancelRunCallBack) {
-        this.cancelManualAlignMode();
+      this.cancelManualAlignMode();
     }
 
     if (event?.name === CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack) {
@@ -359,8 +397,6 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     if (event?.name === CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack) {
       this.onManualAlignNextClick();
     }
-
-    
   }
 
   private resetManualAlignValues() {

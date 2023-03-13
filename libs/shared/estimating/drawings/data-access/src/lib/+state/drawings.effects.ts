@@ -113,7 +113,10 @@ import {
   DeleteDrawingOverlaySuccess,
   SaveAndSwapDrawingOverlay,
   SaveAndSwapDrawingOverlaySuccess,
-  SaveAndSwapDrawingOverlayError
+  SaveAndSwapDrawingOverlayError,
+  ReplaceDrawingOverlay,
+  ReplaceDrawingOverlaySuccess,
+  ReplaceDrawingOverlayError
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { DrawingsState } from './drawings.reducer';
@@ -641,6 +644,23 @@ export class DrawingsEffects implements OnInitEffects {
       })
     )
   );
+
+  replaceDrawingOverlay$ = createEffect(() => 
+  this.actions$.pipe(
+    ofType<ReplaceDrawingOverlay>(DrawingsActionTypes.ReplaceDrawingOverlay),
+    switchMap((action) => {
+      return this.drawingService.replaceDrawingOverlay(action.overlay).pipe(
+        map((data) => {
+          this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+          return new ReplaceDrawingOverlaySuccess(data)}),
+        catchError((err) => {
+          this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+          return of(new ReplaceDrawingOverlayError(err));
+        })
+      );
+    })
+  )
+);
 
   saveAndSwapDrawingOverlay$ = createEffect(() => 
   this.actions$.pipe(
