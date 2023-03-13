@@ -91,5 +91,5 @@
   "derivedUom": "Derived UOM",
   "startMapping": "Start Mapping",
   "confirmation": "Confirmation",
-  "confirmDialogMessage": "You have selected 'Cancel', Please note, Your inputs will not be saved. Do you wish to exist without saving? Please Confirm!"
+  "confirmDialogMessage": "You have selected 'Cancel', Please note, Your inputs will not be saved. Do you wish to exit without saving? Please Confirm!"
 }
