@@ -114,7 +114,7 @@ describe('QCShell reducer', () => {
     });
 
     it('getSolutions()', () => {
-      const results = QCShellReducer.getSolutions(StateMocks.storeState);
+      const results = QCShellReducer.getSolutionsWithDescriptions(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Solutions.solutions);
     });
 

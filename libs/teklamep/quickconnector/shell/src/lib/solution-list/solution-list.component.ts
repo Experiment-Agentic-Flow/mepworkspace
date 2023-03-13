@@ -19,7 +19,6 @@ import { DxDataGridComponent } from 'devextreme-angular';
   styleUrls: ['./solution-list.component.scss'],
 })
 export class SolutionListComponent implements OnInit {
-  @ViewChild(DxDataGridComponent, { static: false }) grid: DxDataGridComponent;
   public showLoadingScreen: boolean;
   public solutions: NodeSolution[]; 
   public labelText = 'availableSolutions';
@@ -59,22 +58,12 @@ export class SolutionListComponent implements OnInit {
    * Preselect element in UI for Edit Mode
    * @param event:any
    */
-  preselectSolution() {
-    let editProductIndex = this.grid.instance.getRowIndexByKey(this.solutions[0]);
-    const preselectedRow = this.grid.instance.getRowElement(editProductIndex);
-    let preselectRowData = null;
-    const items = this.grid.instance.getDataSource().items();
-
-    if (items.length > editProductIndex) {
-      preselectRowData = items[editProductIndex];
-    }
-
-    if (!preselectedRow || !preselectedRow[0]) {
-      return;
-    }
-
+  preselectSolution(grid: any) {
+    let editProductIndex = grid.getRowIndexByKey(this.solutions[0]);
+    let preselectRowData = grid.getKeyByRowIndex(0)
+    
     // add selectedItemCss class for preselect row
-    this.selectedRowItem = preselectedRow[0];
+    this.selectedRowItem = grid.getRowElement(0)[0];
     this.selectedRowItem.classList.add(selectedItemCss);
       this.solutionsStore.dispatch(
         fromQCShellAction.selectSolution({
@@ -124,10 +113,10 @@ export class SolutionListComponent implements OnInit {
   /**
    * function called when content is shown in dataGrid
    */
-  onContentReady() {
+  onContentReady(event: any) {
     if (this.scrollCounter < 1) {
       this.scrollCounter++;
     }
-    this.preselectSolution();
+    this.preselectSolution(event.component);
   }
 }

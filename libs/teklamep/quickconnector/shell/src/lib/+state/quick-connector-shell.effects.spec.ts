@@ -28,6 +28,7 @@ describe('QCEffects', () => {
   const state = {
     Solutions: {
       solutions: StateMocks.solutionsWithArticleData,
+      solutionsWithDescriptions: null,
       selectedSolution: null,
       showSolutionsLoadingScreen: true,
       error: null,
