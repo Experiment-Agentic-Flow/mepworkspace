@@ -248,7 +248,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       .pipe(
         map((breadCrumbs) => [
           ...breadCrumbs,
-          { name: this.translocoService.translateObject('orders.ordering'), path: null },
+          {
+            id: 'ordering',
+            name: this.translocoService.translateObject('orders.ordering'),
+            path: null
+          },
         ])
       )
       .subscribe((breadCrumbs) => (this.breadCrumbs = breadCrumbs));

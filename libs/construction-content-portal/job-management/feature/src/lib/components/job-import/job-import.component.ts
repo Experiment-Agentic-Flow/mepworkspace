@@ -1,12 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { ManufacturerModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { ManufacturerModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable } from 'rxjs';
 import manufacturersList from './../../assets/json/manufacturersList.json';
 import columnOptionsMock from './../../assets/json/columnOptions.json';
 import rowOptionsMock from './../../assets/json/rowOptions.json';
-import delimiterOptionsMock from './../../assets/json/delimiterList.json';
+import rowDelimiterOptionsMock from './../../assets/json/rowDelimiterList.json';
+import columnDelimiterOptionsMock from './../../assets/json/columnDelimiterList.json';
+
 @Component({
   selector: 'mep-job-import',
   templateUrl: './job-import.component.html',
@@ -24,12 +26,14 @@ export class JobImportComponent implements OnInit {
   public fileType: string;
   public columnOptions = [];
   public rowOptions = [];
-  public delimiterOptions = [];
+  public rowDelimiterOptions = [];
+  public columnDelimiterOptions = [];
   public encodingList = ['utf-8', 'ANSI'];
   public localeList = ['en-us'];
   public languageList = ['en-us'];
   public countryList = ['USA'];
   public isAddNewMfrDialogVisible$: Observable<boolean>;
+  public closeDropdown = null;
 
   constructor(private fb: FormBuilder, private jobManagamentFacade: JobManagementFacade) {}
 
@@ -48,7 +52,8 @@ export class JobImportComponent implements OnInit {
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
     this.columnOptions = columnOptionsMock;
     this.rowOptions = rowOptionsMock;
-    this.delimiterOptions = delimiterOptionsMock;
+    this.rowDelimiterOptions = rowDelimiterOptionsMock;
+    this.columnDelimiterOptions = columnDelimiterOptionsMock;
   }
 
   public clearEvent(event: any): void {
@@ -90,8 +95,8 @@ export class JobImportComponent implements OnInit {
         break;
       case 'csv':
         this.uploadedFile.push(file);
-        this.manufacturerForm.controls['rowRange'].patchValue(',');
-        this.manufacturerForm.controls['columnRange'].patchValue('New Line');
+        this.manufacturerForm.controls['rowRange'].patchValue('New Line');
+        this.manufacturerForm.controls['columnRange'].patchValue(',');
         break;
       default:
         this.fileTypeFlag = true;
@@ -121,10 +126,20 @@ export class JobImportComponent implements OnInit {
   public onAddNewMfrDialogOpen(){
     this.jobManagamentFacade.handleJobImportDialog(false);
     this.jobManagamentFacade.handleAddNewMfrDialog(true);
+    // Manually closing ng-select dropdown on button click inside dropdown
+    this.closeDropdown = false;
+    setTimeout(() => {
+    // Resetting the 'isOpen' dropdown value
+      this.closeDropdown = null;
+    }, 500);
   }
 
-  public onAddNewMfrDialogClose(): void {
-    this.jobManagamentFacade.handleJobImportDialog(false);
+  public onJobImportDialogClose(): void {
+    let confirmDialogObj = {
+      flag: true,
+      parentName: DialogNameEnum.JobImport
+    }
+    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
 
   public mousewheel(event: any) {
