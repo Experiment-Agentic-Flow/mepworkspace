@@ -1,0 +1,35 @@
+<div id="dialogContainer" *transloco="let t;">
+  <form id="dialogForm" >
+    <div id="dialogBody">
+      <div class="form-group">
+        <label id="dialogSubTitle" class="dialog-label theme-input-label theme-input-required-asterisk" [ngClass]="{'error': itemName.errors?.duplicateName}" for="dialogInput">
+          {{ data.label }}
+        </label>
+        <input
+          #itemName="ngModel"
+          id="dialogInput"
+          maxlength="{{data.maxLength}}"
+          type="text"
+          class="t-input input-container"
+          name="dataInput"
+          value="{{ data.input }}"
+          [(ngModel)]="data.input"
+          [mepUniqueItemName]="data.input"
+          [sourceListToCompare]="data.list$"
+          [ngClass]="{'error': itemName.errors?.duplicateName}"
+        />
+        <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">{{data.duplicateNameErrorMessage}}</div>
+      </div>
+
+
+    </div>
+    <div id="dialogFooter">
+      <button id="dialogCancel" type="button" class="btn btn-secondary dialog-button" (click)="data.secondaryCallback(data)">
+        {{ data.cancel }}
+      </button>
+      <button id="dialogSubmit" type="submit" class="btn btn-primary dialog-button" (click)="data.primaryCallback(data.input)" [disabled]="!data.submitButtonIsEnabled(data.input) || itemName.errors">
+        {{ data.submit }}
+      </button>
+    </div>
+  </form>
+</div>

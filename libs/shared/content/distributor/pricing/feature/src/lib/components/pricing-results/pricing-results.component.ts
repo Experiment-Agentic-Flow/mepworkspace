@@ -121,7 +121,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       {
         ...defaultCustomButtonToolbarItem,
         disableItem$: of(false),
-        id: 'select-lowest-price-button',
+        id: 'selectLowestPriceButton',
         templateCssClass: 'theme-button-outline',
         text: this.translocoService.translate('distributorPricing.priceResultsPage.selectLowestPrice'),
         itemClicked: (_: any) => {

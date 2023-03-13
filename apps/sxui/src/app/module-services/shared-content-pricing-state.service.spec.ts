@@ -64,7 +64,7 @@ describe('SharedContentPricingStateService', () => {
     subject.startingBreadcrumb$.subscribe((breadcrumb) => (emits = breadcrumb));
 
     expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual({ name: 'Bom', path: '/bom/1' });
+    expect(emits[0]).toEqual({ id: 'bom', name: 'Bom', path: '/bom/1' });
   });
 
   [true, false].forEach((testcase) => {

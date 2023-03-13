@@ -49,7 +49,7 @@ export class LabEqRateTableInfoComponent implements OnInit {
             if (this.labEqRateTable.multiplier) {
                 this.multiplierLogic.setInitialValue(this.labEqRateTable.multiplier);
             }
-            this.labEqRateTable.notes = "";
+            this.labEqRateTable.notes = this.labEqRateTable.notes ?? "";
         }
     }
 
