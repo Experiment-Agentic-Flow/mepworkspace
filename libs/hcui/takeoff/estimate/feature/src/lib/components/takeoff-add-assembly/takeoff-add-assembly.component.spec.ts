@@ -4,12 +4,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import {
-  AssemblyCalculationService,
-  EstimateLineItemService,
-  EstimateTakeoffFacade,
-} from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -19,11 +13,17 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import {
+  AssemblyCalculationService,
+  EstimateLineItemService,
+  EstimateTakeoffFacade,
+} from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockPipe, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { AssemblyLengthCountDetailsComponent } from '../assembly-length-count-details/assembly-length-count-details.component';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { TakeoffAddAssemblyComponent } from './takeoff-add-assembly.component';
@@ -58,7 +58,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     addAssemblyComponentItem() {},
     deleteAssemblyComponentItem() {},
     updateAssemblyComponentItem() {},
-    initializeStateForSagaTakeoff() {}
+    initializeStateForSagaTakeoff() {},
   });
 
   const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
@@ -82,7 +82,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     currentAnnotation$: of({} as AnnotationGroup),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
     saveTakeoff() {},
-    initializeGraphicalTakeoffStateForSaga() {}
+    initializeGraphicalTakeoffStateForSaga() {},
   });
 
   const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
@@ -855,7 +855,6 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(createAssemblySpy).toHaveBeenCalledTimes(1);
       expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
     });
-
 
     it('should display toast error and stop spinner when an error happens during commit', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
