@@ -37,12 +37,7 @@ export class SolutionListComponent implements OnInit {
     this.solutionsStore.dispatch(fromQCShellAction.loadSolutions());
     this.solutionsStore
       .pipe(select(fromQCState.getShowLoadingScreen))
-      .subscribe((value) => {
-        this.showLoadingScreen = value
-        if(this.showLoadingScreen == false){
-         
-        }
-      });
+      .subscribe((value) => (this.showLoadingScreen = value));
     this.solutionsStore.pipe(select(fromQCState.getSolutionsWithDescriptions)).subscribe((value) => {
       this.solutions = value;
       //Hide the loading wrapper if there are no descriptions to load (DirectConnection)
@@ -59,7 +54,6 @@ export class SolutionListComponent implements OnInit {
    * @param event:any
    */
   preselectSolution(grid: any) {
-    let editProductIndex = grid.getRowIndexByKey(this.solutions[0]);
     let preselectRowData = grid.getKeyByRowIndex(0)
     
     // add selectedItemCss class for preselect row
