@@ -614,8 +614,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingUrl, annotationGroups]) => {
-        const isActiveDrawingLoaded =
-          loadedDrawingUrl === this.activeDrawing?.imagePath || loadedDrawingUrl === this.activeDrawing?.pngPath;
+        const isActiveDrawingLoaded = [
+          this.activeDrawing?.imagePath,
+          this.activeDrawing?.pngPath,
+          this.activeDrawing?.pdfPath,
+        ].includes(loadedDrawingUrl);
+
         if (isActiveDrawingLoaded) {
           const allCountableAnnotations = this.annotationObjectInfo.getCountableAnnotationsForGroups(annotationGroups);
           if (isCountedUpdated) {
