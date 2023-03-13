@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BaseRateColumn, LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, UserRateColumn } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { BreadcrumbItem, SnackbarService, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { BreadcrumbItem, SnackbarService, TextInputLogic, TitleBarMode } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -19,6 +19,8 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
+ 
+  databases: LabEqDbDto[] = [];
 
   //trades$ = this.labEqDbsFacade.allTrades$;
   trades: LabEqTradeDto[] = [];
@@ -43,11 +45,14 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   database: LabEqDbDto;
   isEquipment = false;
 
+  databaseNameLogic: TextInputLogic = new TextInputLogic();
+  databaseNameMaxLength = LabEqDbDto.constraints.name.maxLength;
+  databaseNameMinLength = LabEqDbDto.constraints.name.minLength;
+
   private translationLanguageChanged: TranslationLanguageChanged;  
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
-    private titleBarService: TitleBarService,
     private licenseFacade: LicenseFacade,
     private router: Router,
     private _snackbarService: SnackbarService,
@@ -91,9 +96,16 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       this.rateTables = dtos;
     });
 
+    this.labEqDbsFacade.databases$.subscribe(dtos => {
+      this.databases = dtos;
+    });
+
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     this.languageChanged();
+
+    this.databaseNameLogic.validatorBlur = () => this.validateDatabaseNameBlur();
+    this.databaseNameLogic.validatorKey = () => this.validateDatabaseNameKey();
   }
 
   get databaseId(): string {
@@ -103,9 +115,8 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   setDatabase(database: LabEqDbDto) {
     this.database = database;
     if (this.database) {
-      this.isEquipment = this.database.type === LabEqType.Equipment;      
-      this.titleBarService.titleBarMode = TitleBarMode.LabEqDatabase;
-      this.titleBarService.setTitleBarItem(this.database);
+      this.isEquipment = this.database.type === LabEqType.Equipment; 
+      this.databaseNameLogic.value = this.database.name;
     }    
   }
 
@@ -147,10 +158,56 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     );
   }
 
+  validateDatabaseNameBlur(): boolean {
+    if (this.databaseNameLogic.hasValue) {
+      if (this.databaseNameLogic.value.length > this.databaseNameMaxLength) {
+        this.databaseNameLogic.errorCode = "fieldMustBeFewerChars";
+        this.databaseNameLogic.errorArgs = { maxLength: this.databaseNameMaxLength };
+        return false;
+      }
+
+      if (this.databaseNameLogic.value.length < this.databaseNameMinLength) {
+      this.databaseNameLogic.errorCode = "fieldMustBeMoreChars";
+      this.databaseNameLogic.errorArgs = { maxLength: this.databaseNameMaxLength };
+      return false;
+    }
+
+      if (this.databases && this.databaseNameLogic.dirty) {
+        const name = this.databaseNameLogic.value.trim();
+        const lower = FieldUtils.toLocaleLowerCase(name);
+        let newName = true;
+        if (this.database && this.database.name && FieldUtils.sameLocaleLowerCase(this.database.name.trim(), lower)) {
+          newName = false;
+        }
+        if (
+          this.databases.any(p => FieldUtils.sameLocaleLowerCase(p.name.trim(), lower) && newName)
+        ) {
+          this.databaseNameLogic.errorCode = "nameAlreadyExists2";
+          return false;
+        }
+      }
+    } else {
+      this.databaseNameLogic.errorCode = "fieldIsRequired";
+      return false;
+    }
+    this.databaseNameLogic.errorCode = "";
+    return true;
+  }
+
+  validateDatabaseNameKey(): boolean {
+    if (this.databaseNameLogic.hasValue) {
+      if (this.databaseNameLogic.value.length > this.databaseNameMaxLength) {
+        this.databaseNameLogic.errorCode = "fieldMustBeFewerChars";
+        this.databaseNameLogic.errorArgs = { maxLength: this.databaseNameMaxLength };
+        return false;
+      }
+      this.databaseNameLogic.errorCode = "";
+      return true;
+    }
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe.next();
-    if (this.titleBarService.titleBarMode === TitleBarMode.LabEqDatabase)
-      this.titleBarService.clear();
     this.translationLanguageChanged.destroy();
   }
 
@@ -329,4 +386,11 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       this.tradesTable.selectedRow = undefined
     }
   }
+
+  onDatabaseNameChanged() {
+    this.database.name = this.databaseNameLogic.value;
+    this.labEqDbsFacade.updateLabEqDb(this.database);
+    this.setBreadcrumbs();
+  }
+
 }

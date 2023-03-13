@@ -1927,7 +1927,8 @@
     "title": "nl - Labor Databases",
     "nameLabel": "nl - Database Name",
     "createSuccessMessage": "nl - Labor Database successfully created",
-    "nameRequiredMessage": "nl - Labor Database name must be entered before other changes are allowed."
+    "nameRequiredMessage": "nl - Labor Database name must be entered before other changes are allowed.",
+    "laborDatabase": "nl - Labor Database"
   },
   "labeqdbtables": {
     "title": "nl - Labor Database Tables",
