@@ -271,7 +271,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
             quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
           }
       );
-      this.currentAnnotation.description = this.estimateLineItem.itemDescription;
+      if (this.currentAnnotation) {
+        this.currentAnnotation.description = this.estimateLineItem.itemDescription;
+      }
 
       if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
         if (!this.currentAnnotation.user) {
