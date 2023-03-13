@@ -1,37 +1,35 @@
-import {
-  initialState,
-  LibraryTakeoffPartialState,
-  LibraryTakeoffState,
-  LIBRARY_TAKEOFF_FEATURE_KEY,
-} from './library-takeoff.reducer';
+import { initialState } from './library-takeoff.reducer';
 import * as LibraryTakeoffSelectors from './library-takeoff.selectors';
 
 describe('Library Takeoff Selectors', () => {
-  let rootState: LibraryTakeoffPartialState;
-  let featureState: LibraryTakeoffState;
+  let state;
   beforeEach(() => {
-    featureState = { ...initialState };
-    rootState = {
-      [LIBRARY_TAKEOFF_FEATURE_KEY]: featureState,
+    state = { 
+      libraryTakeoff: {
+        ...initialState,
+      }
     };
   });
 
   describe('getLibraryTakeoffState', () => {
     it('should return the feature state', () => {
-      const result = LibraryTakeoffSelectors.getLibraryTakeoffState(rootState);
+      const result = LibraryTakeoffSelectors.getLibraryTakeoffState(state);
 
-      expect(result).toEqual(featureState);
+      const expected = {
+        ...initialState,
+      };
+
+      expect(result).toEqual(expected);
     });
   });
 
   describe('getAvailableSizes', () => {
     it('should return availableSizes', () => {
-      const expectedSizes = ['size-a', 'size-b'];
-      featureState.availableSizes = [...expectedSizes];
+      state.libraryTakeoff.availableSizes = ['size-a', 'size-b'];
 
-      const result = LibraryTakeoffSelectors.getAvailableSizes(rootState);
+      const result = LibraryTakeoffSelectors.getAvailableSizes(state);
 
-      expect(result).toEqual(expectedSizes);
+      expect(result).toEqual(['size-a', 'size-b']);
     });
   });
 });
