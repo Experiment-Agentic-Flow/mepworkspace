@@ -24,7 +24,7 @@
             (change)="onStatusChanged($event)"
           >
             <ng-template ng-label-tmp let-item="item">
-              <spam id="selectedStatus">{{ item.key }}</spam>
+              <span id="selectedStatus">{{ item.key }}</span>
             </ng-template>
           </ng-select>
           <ng-template #showStatusAsLabel>
