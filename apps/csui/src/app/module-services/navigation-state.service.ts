@@ -40,10 +40,7 @@ export class NavigationStateService implements StateService {
     //   filter(([menuType, isLoaded]) => menuType && isLoaded),
     //   switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     // );
-    this.showMyTrimbleAccountMenuLink$ = combineLatest([
-      this.licenseFacade.featureLMP$,
-      this.applicationSettingsFacade.applicationSettings$,
-    ]).pipe(map(([featureLMP, companySettings]) => !(featureLMP && companySettings.region === 'UK')));
+    this.showMyTrimbleAccountMenuLink$ = of(true);
 
     this.myTrimbleAccountURI$ = of(environment.ampURI);
 
