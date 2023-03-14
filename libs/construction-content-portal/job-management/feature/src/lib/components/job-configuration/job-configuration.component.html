@@ -37,7 +37,7 @@
           <div class="dx-fieldset">
             <div class="dx-field">
               <div class="dx-field-value">
-                <dx-date-box type="date" [(ngModel)]="priceEffectiveDate"  placeholder="{{t('dateFormat')}}"></dx-date-box>
+                <dx-date-box type="date" [(ngModel)]="priceEffectiveDate" placeholder="{{t('dateFormat')}}"></dx-date-box>
               </div>
             </div>
             </div>
@@ -94,7 +94,7 @@
         </div>
       </div>
       <div class="job-config-grid">
-        <mep-job-configuration-grid></mep-job-configuration-grid>
+        <mep-job-configuration-grid (emitSubmitButtonStatus)="receiveSubmitButtonStatus($event)"></mep-job-configuration-grid>
       </div>
       <div class="job-config-footer d-flex">
         <div>
@@ -122,6 +122,7 @@
             stylingMode="contained"
             type="default"
             text="{{t('submit')}}"
+            [disabled]="disabledSubmitButton()"
           >
           </dx-button>
         </div>
