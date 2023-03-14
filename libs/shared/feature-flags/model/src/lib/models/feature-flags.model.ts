@@ -12,12 +12,10 @@ export interface IFeatureToggle {
   TruEst_ServerSideCalculations: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_LC_IsometricScale: boolean;
-  TruEst_LC_CopyPasteAnnotations: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_ArrowAnnotation: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
@@ -93,12 +91,10 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ServerSideCalculations: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_LC_IsometricScale: boolean;
-  TruEst_LC_CopyPasteAnnotations: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_ArrowAnnotation: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
@@ -180,12 +176,10 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ServerSideCalculations: false,
   TruEst_ImportFavourites: false,
   TruEst_LC_IsometricScale: false,
-  TruEst_LC_CopyPasteAnnotations: false,
   TruEst_DuplicateRowAuditTrail: false,
   TruEst_ProFixedWBS: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
-  TruEst_LC_ArrowAnnotation: false,
   TruEst_LC_ShowOnDrawing: false,
   TruEst_LC_DrawingLegend: false,
   TruEst_LC_SymbolPoints: false,
