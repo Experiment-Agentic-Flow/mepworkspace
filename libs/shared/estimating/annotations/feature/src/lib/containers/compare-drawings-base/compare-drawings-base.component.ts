@@ -13,9 +13,8 @@ import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/
 import { defaultDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
-import { overrideTranslations } from 'libs/shared/content-search/feature/src/lib/transloco.scope';
 import { combineLatest, Subject } from 'rxjs';
-import { filter, skip, take, takeUntil, map } from 'rxjs/operators';
+import { filter, skip, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 
@@ -157,27 +156,10 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     )}`;
 
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
-      this.toggleSpinner.emit(true);
-
-      const overlay: DrawingOverlay = {
-        id: null,
-        name: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name,
-        estimateId: this.estimateId,
-        initialDrawingId: this.drawingCompareConfig.originalDrawing.id,
-        initialDrawingPath:
-          this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,
-        initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
-        initialDrawingColor: '#A10000',
-        revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
-        revisedDrawingPath:
-          this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,
-        revisedDrawingMatrix: this.currentMatrix,
-        revisedDrawingColor: '#012394',
-      };
-      this.stateService.saveDrawingOverlay(overlay, true);
-
-      this.stateService.swapDrawings(originalDrawing.id, revisedDrawing.id, originalDrawingNewName, this.currentMatrix);
-      this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
+      const overlay = this.getOverlay(
+        this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name
+      );
+      this.copyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
     }
 
     combineLatest([
@@ -196,6 +178,51 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
         this.stateService.selectDrawing(originalDrawing.id);
         this.deactivateDrawingCompareMode(cloneUnlinkDone);
       });
+  }
+
+  copyAnnotations(newOverlay, originalDrawing, revisedDrawing, originalDrawingNewName) {
+    this.stateService.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
+      const overlayExists = drawingOverlays.some((overlay) => {
+        return overlay.initialDrawingId === originalDrawing.id || overlay.revisedDrawingId === revisedDrawing.id;
+      });
+
+      if (overlayExists) {
+        this.modal.instance.hide();
+        const confirmDialog = this.dialogService.customDialog({
+          ...defaultDialogOptions,   
+          dialogWidth: '400px',       
+          message: 
+            `${this.translocoService.translate('sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1')} 
+            "${revisedDrawing.name}" 
+            ${this.translocoService.translate('sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2')}`,
+            primaryButtonText: this.translocoService.translate('sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton'),
+            secondaryButtonText: this.translocoService.translate('sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton'),
+        });
+        confirmDialog.afterClosed$.subscribe((confirmed) => {
+          if (confirmed) {
+            this.toggleSpinner.emit(true);
+            this.stateService.saveDrawingOverlay(newOverlay, true);
+            this.stateService.swapDrawings(
+              originalDrawing.id,
+              revisedDrawing.id,
+              originalDrawingNewName,
+              this.currentMatrix
+            );
+            this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
+          }
+        });
+      } else {
+        this.toggleSpinner.emit(true);
+        this.stateService.saveDrawingOverlay(newOverlay, true);
+        this.stateService.swapDrawings(
+          originalDrawing.id,
+          revisedDrawing.id,
+          originalDrawingNewName,
+          this.currentMatrix
+        );
+        this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
+      }
+    });
   }
 
   onManualAlignmentComplete() {
@@ -266,34 +293,37 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
   modalCallback(data) {
     const name = data.input;
+    const newOverlay = this.getOverlay(name);
+
     this.stateService.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
       const overlayExists = drawingOverlays.some((overlay) => {
-        return overlay.initialDrawingId === this.drawingCompareConfig.originalDrawing.id 
-        && overlay.revisedDrawingId === this.drawingCompareConfig.revisedDrawing.id;
+        return (
+          overlay.initialDrawingId === this.drawingCompareConfig.originalDrawing.id &&
+          overlay.revisedDrawingId === this.drawingCompareConfig.revisedDrawing.id
+        );
       });
 
       if (overlayExists) {
         this.modal.instance.hide();
         const confirmDialog = this.dialogService.customDialog({
-          ...defaultDialogOptions,
-          title: 'Save Overlay',
-          message: 'This overlay already exists and it will be deleted when this new overlay is saved',
-          primaryButtonText: 'Ok',
-          secondaryButtonText: 'Cancel',
+          ...defaultDialogOptions,       
+          message: this.translocoService.translate('sharedAnnotations.drawingCompare.deleteExistingOverlayMessage'),
+          primaryButtonText: this.translocoService.translate('sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton'),
+          secondaryButtonText: this.translocoService.translate('sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton'),
         });
         confirmDialog.afterClosed$.subscribe((confirmed) => {
           if (confirmed) {
-            this.saveOverlay(name, true);
+            this.stateService.replaceDrawingOverlay(newOverlay);
           }
         });
       } else {
-        this.saveOverlay(name, false);
+        this.stateService.saveDrawingOverlay(newOverlay, false);
         this.modal.instance.hide();
       }
     });
   }
 
-  saveOverlay(name: string, replaceExisting: boolean) {
+  getOverlay(name: string) {
     const overlay: DrawingOverlay = {
       id: null,
       name: name,
@@ -310,12 +340,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       revisedDrawingColor: '#012394',
     };
 
-    if (replaceExisting){
-      this.stateService.replaceDrawingOverlay(overlay);
-    }
-    else{
-      this.stateService.saveDrawingOverlay(overlay, false);
-    }
+    return overlay;
   }
 
   modalHide(data) {
