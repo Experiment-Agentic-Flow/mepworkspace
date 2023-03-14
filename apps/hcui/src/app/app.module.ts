@@ -6,115 +6,115 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { HcuiApplicationSettingsDataAccessModule } from '@hcworkspace/hcui/application-settings/data-access';
 import {
   HcuiAttachmentsFeatureModule,
-  StateService as AttachmentsStateServiceInterface,
+  StateService as AttachmentsStateServiceInterface
 } from '@hcworkspace/hcui/attachments/feature';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import {
   CloseoutStateService as CloseoutStateServiceInterface,
-  HcuiCloseoutFeatureModule,
+  HcuiCloseoutFeatureModule
 } from '@hcworkspace/hcui/closeout/feature';
 import {
   HcuiContentProviderItemLibraryDataAccessModule,
-  StateService as ContentProvidersMyContentDataAccessStateServiceInterface,
+  StateService as ContentProvidersMyContentDataAccessStateServiceInterface
 } from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
 import {
   HcuiEstimateExportDataAccessModule,
-  StateService as EstimateExportStateService,
+  StateService as EstimateExportStateService
 } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
   HcuiEstimatesFeatureModule,
-  StateService as EstimatesStateServiceInterface,
+  StateService as EstimatesStateServiceInterface
 } from '@hcworkspace/hcui/estimates/feature';
 import {
   HcuiLegacyContentDataModule,
-  StateService as ContentDataStateServiceInterface,
+  StateService as ContentDataStateServiceInterface
 } from '@hcworkspace/hcui/legacy/content-data';
 import {
   SharedApplicationSettingsDataAccessModule,
-  StateService as AppSettingsDataAccessStateServiceInterface,
+  StateService as AppSettingsDataAccessStateServiceInterface
 } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import {
   HcuiTakeoffEstimateDataAccessModule,
-  StateService as EstimateTakeoffDataAccessStateServiceInterface,
+  StateService as EstimateTakeoffDataAccessStateServiceInterface
 } from '@hcworkspace/takeoff/estimate/data-access';
 import {
   HcuiTakeoffEstimateFeatureModule,
-  StateService as EstimateTakeoffStateServiceInterface,
+  StateService as EstimateTakeoffStateServiceInterface
 } from '@hcworkspace/takeoff/estimate/feature';
 import { itemManagerFeatureConfig } from './module-configs/item-manager-feature.config';
 
 import {
   CtuiContentProvidersFeatureModule,
-  StateService as HcuiDiscoveryNAElecticalContentProviderStateServiceInterface,
+  StateService as HcuiDiscoveryNAElecticalContentProviderStateServiceInterface
 } from '@hcworkspace/ctui/content-providers/feature';
-import {
-  HcuiAutomaticFittingsDataAccessModule,
-  StateService as AutomaticFittingsDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { HcuiContentProviderBuildingDataDataAccessModule } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { HcuiContentProviderBuildingDataFeatureModule } from '@hcworkspace/hcui/content-provider/building-data/feature';
 import {
   ContentProviderItemLibraryFeatureStateService,
-  HcuiContentProviderItemLibraryFeatureModule,
+  HcuiContentProviderItemLibraryFeatureModule
 } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import {
   SharedContentProvidersLuckinsDataAccessModule,
-  StateService as LuckinsDataAccessStateServiceInterface,
+  StateService as LuckinsDataAccessStateServiceInterface
 } from '@hcworkspace/hcui/content-provider/luckins/data-access';
+import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/content-provider/luckins/feature';
 import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import {
   HcuiItemManagerDataAccessModule,
-  StateService as ItemManagerDataAccessStateServiceInterface,
+  StateService as ItemManagerDataAccessStateServiceInterface
 } from '@hcworkspace/hcui/item-manager/data-access';
 import {
   HcuiItemManagerFeatureModule,
-  StateService as ItemManagerStateServiceInterface,
+  StateService as ItemManagerStateServiceInterface
 } from '@hcworkspace/hcui/item-manager/feature';
 import {
   HcuiLegacyLuckinsModule,
-  StateService as LuckinsStateServiceInterface,
+  StateService as LuckinsStateServiceInterface
 } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import {
   HcuiLegacyPicklistDataAccessModule,
-  StateService as PicklistStateServiceInterface,
+  StateService as PicklistStateServiceInterface
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { HcuiLegacyPicklistFeatureModule, PicklistNavigationService } from '@hcworkspace/hcui/legacy/picklist/feature';
 import {
   HcuiLegacyTakeoffDataAccessModule,
-  StateService as TakeoffStateServiceInterface,
+  StateService as TakeoffStateServiceInterface
 } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { HcuiLegacyTakeoffFeatureModule } from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import {
   HcuiMcaaFeatureModule,
-  StateService as McaaFeatureStateServiceInterface,
+  StateService as McaaFeatureStateServiceInterface
 } from '@hcworkspace/hcui/mcaa/feature';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import {
   HcuiProjectsFeatureModule,
-  StateService as ProjectsHcuiFeatureStateServiceInterface,
+  StateService as ProjectsHcuiFeatureStateServiceInterface
 } from '@hcworkspace/hcui/projects/feature';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import {
   HcuiSummaryDataAccessModule,
-  StateService as SummaryStateServiceDataAccessInterface,
+  StateService as SummaryStateServiceDataAccessInterface
 } from '@hcworkspace/hcui/summary/data-access';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
-import { StateService as TakeoffHvacStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { TakeoffAssembliesStateService as TakeoffAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
-import { TakeoffAssembliesStateService } from './module-services/assembly-takeoff-state.service';
+import {
+  HcuiAutomaticFittingsDataAccessModule,
+  StateService as AutomaticFittingsDataAccessStateServiceInterface
+} from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { StateService as TakeoffHvacStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
 import {
   HcuiWbsDataAccessModule,
-  WbsStateService as WbsStateServiceInterface,
+  WbsStateService as WbsStateServiceInterface
 } from '@hcworkspace/hcui/wbs/data-access';
 import {
   MepAuthenticateEffects,
-  SharedMepAuthenticateDataAccessModule,
+  SharedMepAuthenticateDataAccessModule
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedContactsDataAccessModule } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
@@ -124,73 +124,74 @@ import { SharedSitesFeatureModule } from '@hcworkspace/shared-platform-mep-sites
 import { StateService as LicenseStateServiceInterface } from '@hcworkspace/shared/application/guard/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
+  StateService as SharedLoginOrchestrationStateServiceInterface
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
-  SharedApplicationNavigationFeatureModule,
+  SharedApplicationNavigationFeatureModule
 } from '@hcworkspace/shared/application/navigation/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   SharedContentDistributorManagementFeatureModule,
-  StateService as DistributorManagementFeatureStateServiceInterface,
+  StateService as DistributorManagementFeatureStateServiceInterface
 } from '@hcworkspace/shared/content/distributor/management/feature';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import {
   SharedContentDistributorPricingFeatureModule,
-  StateService as SharedContentPricingStateServiceInterface,
+  StateService as SharedContentPricingStateServiceInterface
 } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import {
   SharedContentProviderAssemblyLibraryAssembliesDataAccessModule,
-  StateService as SharedAssemblyLibrarySearchStateServiceInterface,
+  StateService as SharedAssemblyLibrarySearchStateServiceInterface
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { SharedContentProviderTopazAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import {
   LayersStateService as layersStateServiceInterface,
-  SharedLayersDataAccessModule,
+  SharedLayersDataAccessModule
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { StateService as SharedStylesStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { StateService as SharedStylesStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   SharedAnnotationsDataAccessModule,
-  StateService as SharedAnnonationsDataAccessStateServiceInterface,
+  StateService as SharedAnnonationsDataAccessStateServiceInterface
 } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/util';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
+import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import {
   AssetManagerConfig,
   SharedAssembliesDataAccessModule,
-  StateService as SharedAssembliesDataAccessStateServiceInterface,
+  StateService as SharedAssembliesDataAccessStateServiceInterface
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   SharedAssembliesFeatureModule,
-  StateService as SharedAssembliesStateServiceInterface,
+  StateService as SharedAssembliesStateServiceInterface
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
   SharedViewsDataAccessModule,
-  ViewsStateService as ViewsDataAccessStateServiceInterface,
+  ViewsStateService as ViewsDataAccessStateServiceInterface
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import {
   SharedDrawingsDataAccessModule,
-  StateService as DrawingsDataAccessStateServiceInterface,
+  StateService as DrawingsDataAccessStateServiceInterface
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
-  StateService as SharedDrawingsStateServiceInterface,
+  StateService as SharedDrawingsStateServiceInterface
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import {
   EstimatesConfig,
-  StateService as SharedEstimatesDataAccessStateServiceInterface,
+  StateService as SharedEstimatesDataAccessStateServiceInterface
 } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -198,7 +199,7 @@ import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimati
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
-  SharedFeatureFlagsDataAccessModule,
+  SharedFeatureFlagsDataAccessModule
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
@@ -207,27 +208,27 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import {
   SharedLegacyUtilsCommonModule,
-  StateService as UtilsCommonStateServiceInterface,
+  StateService as UtilsCommonStateServiceInterface
 } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import {
   ProjectsConfig,
-  ProjectsStateService as ProjectsDataAccessStateServiceInterface,
+  ProjectsStateService as ProjectsDataAccessStateServiceInterface
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
-  StateService as TermsStateServiceInterface,
+  StateService as TermsStateServiceInterface
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import {
   HcuiTakeoffGraphicalDataAccessModule,
-  StateService as GraphicalTakeoffDataAccessStateServiceInterface,
+  StateService as GraphicalTakeoffDataAccessStateServiceInterface
 } from '@hcworkspace/takeoff/graphical/data-access';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/feature';
-import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { HcuiTakeoffOrchestratorDataAccessModule, TakeoffOrchestratorDataAccessStateServiceInterface } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -295,15 +296,16 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { takeoffOrchestratorConfig } from './module-configs/takeoff-orchestrator.config';
 import { takeoffConfig } from './module-configs/takeoff.config';
 import { termsConfig } from './module-configs/terms.config';
+import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { wbsConfig } from './module-configs/wbs.config';
-import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
 import { AssembliesStateService } from './module-services/assemblies-state.service';
 import { AssemblyLibrarySearchStateService } from './module-services/assembly-library-search-state.service';
+import { TakeoffAssembliesStateService } from './module-services/assembly-takeoff-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
 import { AutomaticFittingsDataAccessStateService } from './module-services/automatic-fittings-data-access-state.service';
 import { CloseoutStateApiService } from './module-services/closeout-state.service';
@@ -347,12 +349,13 @@ import { SharedEstimatesDataAccessStateService } from './module-services/shared-
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
-import { SharedStylesStateService } from './module-services/shared-styles-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
+import { SharedStylesStateService } from './module-services/shared-styles-state.service';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { TakeoffHvacStateService } from './module-services/takeoff-hvac-state.service';
 import { TakeoffLibraryStateService } from './module-services/takeoff-library-state.service';
+import { TakeoffOrchestratorDataAccessStateService } from './module-services/takeoff-orchestrator-data-access-state.service';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
@@ -361,8 +364,6 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
-import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
-import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/content-provider/luckins/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -517,6 +518,10 @@ import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/conte
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
     },
+    {
+      provide: TakeoffOrchestratorDataAccessStateServiceInterface,
+      useExisting: TakeoffOrchestratorDataAccessStateService,
+    }
   ],
   imports: [
     HcuiContentProviderLuckinsFeatureModule,
