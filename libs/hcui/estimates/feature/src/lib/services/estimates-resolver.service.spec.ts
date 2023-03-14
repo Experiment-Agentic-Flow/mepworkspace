@@ -1,16 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of } from 'rxjs';
+import { BehaviorSubject, NEVER, Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { EstimatesResolverService } from './estimates-resolver.service';
 
@@ -35,9 +35,6 @@ describe('EstimatesResolverService', () => {
     const router = MockService(Router);
     spyOnAllFunctions(router);
 
-    const stateService = MockService(StateService);
-    stateService.featureFlagData$ = EMPTY;
-
     TestBed.configureTestingModule({
       providers: [
         EstimatesResolverService,
@@ -46,7 +43,6 @@ describe('EstimatesResolverService', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: Router, useFactory: () => router },
-        { provide: StateService, useValue: stateService },
         provideMockActions(() => actions$),
       ],
     });
