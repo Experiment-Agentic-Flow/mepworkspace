@@ -84,6 +84,12 @@ export class DataEntryComponent {
         return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.CustomCheckBox;
     }
 
+    get isButton(): boolean {
+        if (!this.checkValidLogic())
+            return false;
+
+        return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.Button;
+    }
     
     get isSpacer(): boolean {
         if (!this.checkValidLogic())

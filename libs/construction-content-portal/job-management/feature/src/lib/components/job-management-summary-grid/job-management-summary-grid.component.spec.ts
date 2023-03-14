@@ -25,7 +25,8 @@ describe('JobManagementSummaryGridComponent', () => {
       isConfirmationDialogVisible$: of({
         flag: true,
         parentName: "Job Import"
-      })
+      }),
+      handleJobConfigReviewDialog: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -53,12 +54,6 @@ describe('JobManagementSummaryGridComponent', () => {
     spyOn(component, 'onJobImportDialogOpen').and.callThrough();
     component.onJobImportDialogOpen();
     expect(component.onJobImportDialogOpen).toHaveBeenCalled();
-  });
-
-  it('close add new mfr dialog', () => {
-    spyOn(component, 'onAddNewMfrDialogClose').and.callThrough();
-    component.onAddNewMfrDialogClose();
-    expect(component.onAddNewMfrDialogClose).toHaveBeenCalled();
   });
 
   describe('open respective dialog based on status', () => {
@@ -95,6 +90,17 @@ describe('JobManagementSummaryGridComponent', () => {
       priority: "High",
       assignee: "John Doe",
       lastUpdated: "01/01/2023"
+    },
+    {
+      id: 3,
+      Head_ID: 1,
+      name: "Signify1",
+      parentName: "Signify",
+      mfrName: "Signify",
+      status: "Configuration Approval Pending",
+      priority: "High",
+      assignee: "John Doe",
+      lastUpdated: "01/01/2023"
     }
   ];
     cases.forEach(data=> {
@@ -107,7 +113,7 @@ describe('JobManagementSummaryGridComponent', () => {
   });
 
   describe('checking status', () => {
-    const cases: any = ["Header mapping", "Header mapping approved","Derived Header in progress"];
+    const cases: any = ["Header mapping", "Header mapping approved","Derived Header in progress","Configuration Approval Pending"];
     cases.forEach(data=> {
       it('should return true/false based on status', () => {
         spyOn(component, 'statusCheck').and.callThrough();
@@ -129,16 +135,10 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.isConfigExistsFlag).toBeFalsy();
   });
 
-  it('close transform exists confirmation dialog', () => {
-    spyOn(component, 'onJobTransformDialogClose').and.callThrough();
-    component.onJobTransformDialogClose();
-    expect(component.onJobTransformDialogClose).toHaveBeenCalled();
-  });
-
-  it('close job config dialog', () => {
-    spyOn(component, 'onJobConfigDialogClose').and.callThrough();
-    component.onJobConfigDialogClose();
-    expect(component.onJobConfigDialogClose).toHaveBeenCalled();
+  it('close job config review dialog', () => {
+    spyOn(component, 'onJobConfigReviewDialogClose').and.callThrough();
+    component.onJobConfigReviewDialogClose();
+    expect(component.onJobConfigReviewDialogClose).toHaveBeenCalled();
   });
 
   it('close add new header dialog', () => {
@@ -166,13 +166,38 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.onConfirmDialogNo).toHaveBeenCalled();
   });
 
-  it('handle confirmation dialog on button click yes', fakeAsync(() => {
-    spyOn(component, 'onConfirmDialogYes').and.callThrough();
-    component.onConfirmDialogYes();
-    tick(100);
-    expect(component.onConfirmDialogYes).toHaveBeenCalled();
-    discardPeriodicTasks();
-  }));
+  describe('handle confirmation dialog on button click yes', () => {
+    const cases: any = [
+      {
+        flag: true,
+        parentName: "Job Import"
+      },
+      {
+        flag: true,
+        parentName: "Add New MFR"
+      },
+      {
+        flag: true,
+        parentName: "Job Configuration"
+      },
+      {
+        flag: true,
+        parentName: "Job Transformation"
+      }
+    ]
+
+    cases.forEach((data: any) => {
+      it('should close respective parent dialog', fakeAsync(() => {
+        component.isConfirmationDialogVisible$ = of(data);
+        spyOn(component, 'onConfirmDialogYes').and.callThrough();
+        component.onConfirmDialogYes();
+        tick(100);
+        expect(component.onConfirmDialogYes).toHaveBeenCalled();
+        discardPeriodicTasks();
+      }));
+    })
+
+  });
 
 });
 
