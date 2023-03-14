@@ -5,6 +5,25 @@
 import { Entity, NodeSolution } from '../util/element-model';
 
 export class StateMocks {
+
+  static get directConnectionSolution(): NodeSolution[] {
+    return [
+      {
+        nodeSolutionJson:
+          '[{"connections":[{"connectedToId":"d6c4d6e2-8472-45e0-b689-a3441e572e96","direction":{"x":-1,"y":0,"z":0},"id":"25269580-5548-4003-a541-7685e624d795","ownerId":"b4098aec-d2be-4455-bd80-9aa03e74a674"},{"connectedToId":"be9c0a0b-c689-4b21-91f3-fecbb7be3220","direction":{"x":1,"y":0,"z":0},"id":"f5c2024e-4e41-4a03-ac20-55d2c71711f0","ownerId":"b4098aec-d2be-4455-bd80-9aa03e74a674"}],"isMainElement":false,"nodeSolverArticleCategory":4,"rotation":{"m11":1,"m12":0,"m13":0,"m14":0,"m21":0,"m22":1,"m23":0,"m24":0,"m31":0,"m32":0,"m33":1,"m34":0,"m41":0,"m42":0,"m43":0,"m44":1},"trimbleId":"532c6e5f-17bc-4482-a08d-68d478c66e26","id":"b4098aec-d2be-4455-bd80-9aa03e74a674","length1":47,"length2":0,"length3":0},{"connections":[{"connectedToId":"25269580-5548-4003-a541-7685e624d795","direction":{"x":-1,"y":0,"z":0},"id":"d6c4d6e2-8472-45e0-b689-a3441e572e96","ownerId":"5da027d9-7d0b-47bc-85aa-3257f477bf78"},{"connectedToId":"2cb39aa7-fb3b-4434-882c-373582048777","direction":{"x":1,"y":0,"z":0},"id":"65777e38-c3d9-4e60-afa8-99f4c9a5cb96","ownerId":"5da027d9-7d0b-47bc-85aa-3257f477bf78"}],"isMainElement":true,"nodeSolverArticleCategory":4,"rotation":{"m11":1,"m12":0,"m13":0,"m14":0,"m21":0,"m22":1,"m23":0,"m24":0,"m31":0,"m32":0,"m33":1,"m34":0,"m41":0,"m42":0,"m43":0,"m44":1},"trimbleId":"6b8be2a9-f108-4766-80aa-8910f3ac103e","id":"5da027d9-7d0b-47bc-85aa-3257f477bf78","length1":41.5,"length2":41.5,"length3":0}]',
+        uniqueArticleData: [
+          {
+            count: 1,
+            descriptionToDisplay: 'Direct Connection',
+            category: '',
+            trimbleId: '',
+            trimbnail: ''
+          }
+        ]
+      }
+    ];
+  }
+
   static get solutions(): NodeSolution[] {
     return [
       {
@@ -162,10 +181,6 @@ export class StateMocks {
           },
           trimbnail: ''
       }];
-  }
-
-  static get noEntities(): Entity[] {
-    return [];
   }
 
   static get entitiesWithoutDiameters(): Entity[] {
