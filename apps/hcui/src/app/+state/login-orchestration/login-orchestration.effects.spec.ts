@@ -2,7 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, of } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
-import { CustomerActions, LicenseActions, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import {
+  CustomerActions,
+  LicenseActions,
+  CustomerFacade,
+  LicenseFacade,
+} from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -35,15 +40,20 @@ import { ActionWithFeatureFlag } from '../orchestration.reducer';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesActions, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Customer, TrimbleLicense, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import { MockService } from 'ng-mocks';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
+  let assembliesHelper: AssembliesHelper;
 
   beforeEach(() => {
+    assembliesHelper = MockService(AssembliesHelper);
+    spyOnAllFunctions(assembliesHelper);
+
     const router: Router = <any>{
       navigate() {},
     };
@@ -66,7 +76,7 @@ describe('LoginOrchestrationEffects', () => {
       get sku$() {
         return EMPTY;
       },
-      customer$: EMPTY
+      customer$: EMPTY,
     };
 
     const mcaaFacadeStub = {
@@ -107,6 +117,7 @@ describe('LoginOrchestrationEffects', () => {
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: TokenParserService, useFactory: () => tokenParserService },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
+        { provide: AssembliesHelper, useValue: assembliesHelper },
         provideMockActions(() => actions$),
       ],
     });
@@ -150,7 +161,9 @@ describe('LoginOrchestrationEffects', () => {
 
       const subject = TestBed.inject(LoginOrchestrationEffects);
       expect(subject.applicationSettingsError$).toBeObservable(
-        hot('a', { a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
+        hot('a', {
+          a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
+        })
       );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
@@ -163,7 +176,9 @@ describe('LoginOrchestrationEffects', () => {
 
       const subject = TestBed.inject(LoginOrchestrationEffects);
       expect(subject.applicationSettingsError$).toBeObservable(
-        hot('a', { a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
+        hot('a', {
+          a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
+        })
       );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
@@ -197,7 +212,9 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer: customer }) });
 
-    expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer: customer }) }));
+    expect(subject.customerSelection$).toBeObservable(
+      hot('a', { a: CustomerActions.CustomerSelected({ customer: customer }) })
+    );
   });
 
   it('should dispatch clearApplicationSettings on TermsActions.userHasAcceptedTerms action', () => {
@@ -208,7 +225,9 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
 
-    expect(subject.clearApplicationSettings$).toBeObservable(hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() }));
+    expect(subject.clearApplicationSettings$).toBeObservable(
+      hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
+    );
   });
 
   it('should dispatch clearApplicationSettings on TermsActions.acceptedTermsSuccess action', () => {
@@ -219,7 +238,9 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
 
-    expect(subject.clearApplicationSettings$).toBeObservable(hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() }));
+    expect(subject.clearApplicationSettings$).toBeObservable(
+      hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
+    );
   });
 
   it('should dispatch GetSession on clearApplicationSettings action', () => {
@@ -259,7 +280,14 @@ describe('LoginOrchestrationEffects', () => {
 
   describe('fetchFlagsByRegion', () => {
     describe('saveApplicationSettingsSuccess', () => {
-      it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading and createFolderStructure when have TruEst_AccessCraftTable and FEA-MEP-CRAFTTABLE', () => {
+      it(`should dispatch 
+            SendGainsightInfo, 
+            LoadFeatureFlagsByGroup, 
+            UpdateCompanySettingsLoading and 
+            createFolderStructure when have 
+              TruEst_AccessCraftTable feature flag, 
+              FEA-MEP-CRAFTTABLE feature and have 
+              correct region and industries`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
 
         const featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
@@ -271,9 +299,13 @@ describe('LoginOrchestrationEffects', () => {
 
         licenseFacade.license$ = of(trimbleLicense);
 
+        (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(true);
+
         const payload = 'UK';
         actions$ = hot('a', {
-          a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+          a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({
+            applicationSettings: { region: payload } as ApplicationSettings,
+          }),
         });
 
         const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -289,11 +321,20 @@ describe('LoginOrchestrationEffects', () => {
       });
 
       [
-        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE' },
-        { featureFlag: true, feature: 'FEA-MEP-CORE' },
-        { featureFlag: false, feature: 'FEA-MEP-CORE' },
+        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: true },
+        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: false },
+        { featureFlag: true, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
+        { featureFlag: true, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: false },
+        { featureFlag: false, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
+        { featureFlag: false, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: false },
       ].forEach((testCase) => {
-        it(`should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading when TruEst_AccessCraftTable is on ${testCase.featureFlag} and feature is ${testCase.feature}`, () => {
+        it(`should dispatch 
+          SendGainsightInfo, 
+          LoadFeatureFlagsByGroup, 
+          UpdateCompanySettingsLoading when 
+          TruEst_AccessCraftTable is on ${testCase.featureFlag},
+          feature is ${testCase.feature} and 
+          checkRegionWithIndustries is ${testCase.checkRegionWithIndustries}`, () => {
           const licenseFacade = TestBed.inject(LicenseFacade);
 
           const featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
@@ -304,9 +345,15 @@ describe('LoginOrchestrationEffects', () => {
           } as TrimbleLicense;
           licenseFacade.license$ = of(trimbleLicense);
 
+          (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(
+            testCase.checkRegionWithIndustries
+          );
+
           const payload = 'UK';
           actions$ = hot('a', {
-            a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+            a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({
+              applicationSettings: { region: payload } as ApplicationSettings,
+            }),
           });
 
           const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -315,7 +362,9 @@ describe('LoginOrchestrationEffects', () => {
             hot('(abc)', {
               a: OrchestrationActions.sendGainsightInfo(),
               b: LicenseActions.loadFeatureFlagsByGroup({ region: payload }),
-              c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+              c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({
+                isApplicationSettingsPending: true,
+              }),
             })
           );
         });
@@ -323,7 +372,14 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     describe('loadApplicationSettingsSuccess', () => {
-      it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading and createFolderStructure when TruEst_AccessCraftTable is on true and feature is FEA-MEP-CRAFTTABLE', () => {
+      it(`should dispatch 
+            SendGainsightInfo, 
+            LoadFeatureFlagsByGroup, 
+            UpdateCompanySettingsLoading and 
+            createFolderStructure when 
+              TruEst_AccessCraftTable is on true,
+              feature is FEA-MEP-CRAFTTABLE and
+              have correct region and industries `, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
 
         const featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
@@ -332,10 +388,13 @@ describe('LoginOrchestrationEffects', () => {
           features: ['FEA-MEP-CRAFTTABLE'],
         } as TrimbleLicense;
         licenseFacade.license$ = of(trimbleLicense);
+        (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(true);
 
         const payload = 'UK';
         actions$ = hot('a', {
-          a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+          a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({
+            applicationSettings: { region: payload } as ApplicationSettings,
+          }),
         });
 
         const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -351,10 +410,20 @@ describe('LoginOrchestrationEffects', () => {
       });
 
       [
-        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE' },
-        { featureFlag: true, feature: 'FEA-MEP-CORE' },
+        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: true },
+        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: false },
+        { featureFlag: true, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
+        { featureFlag: true, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: false },
+        { featureFlag: false, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
+        { featureFlag: false, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: false },
       ].forEach((testCase) => {
-        it(`should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading when TruEst_AccessCraftTable is on ${testCase.featureFlag} and feature is ${testCase.feature}`, () => {
+        it(`should dispatch 
+          SendGainsightInfo, 
+          LoadFeatureFlagsByGroup, 
+          UpdateCompanySettingsLoading when 
+            TruEst_AccessCraftTable is on ${testCase.featureFlag},
+            feature is ${testCase.feature} and 
+            checkRegionWithIndustries is ${testCase.checkRegionWithIndustries}`, () => {
           const licenseFacade = TestBed.inject(LicenseFacade);
 
           const featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
@@ -364,10 +433,15 @@ describe('LoginOrchestrationEffects', () => {
             features: [testCase.feature],
           } as TrimbleLicense;
           licenseFacade.license$ = of(trimbleLicense);
+          (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(
+            testCase.checkRegionWithIndustries
+          );
 
           const payload = 'UK';
           actions$ = hot('a', {
-            a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+            a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({
+              applicationSettings: { region: payload } as ApplicationSettings,
+            }),
           });
 
           const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -376,7 +450,9 @@ describe('LoginOrchestrationEffects', () => {
             hot('(abc)', {
               a: OrchestrationActions.sendGainsightInfo(),
               b: LicenseActions.loadFeatureFlagsByGroup({ region: payload }),
-              c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+              c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({
+                isApplicationSettingsPending: true,
+              }),
             })
           );
         });
@@ -392,14 +468,18 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
 
     expect(subject.navigateToHome$).toBeObservable(
-      hot('a', { a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
+      hot('a', {
+        a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
+      })
     );
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
   describe('featureFlagsByGroupSuccess$', () => {
     it('should dispatch loadWbsReferenceData action', () => {
-      actions$ = hot('a', { a: LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: <any>{ TruEst_FeatureFlag: true } }) });
+      actions$ = hot('a', {
+        a: LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: <any>{ TruEst_FeatureFlag: true } }),
+      });
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
@@ -426,7 +506,9 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess({ flags: <any>{} }) });
 
-    expect(subject.loadSettings$).toBeObservable(hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() }));
+    expect(subject.loadSettings$).toBeObservable(
+      hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() })
+    );
   });
 
   describe('updateSettingsWithCustomerWbsForest$', () => {
@@ -915,7 +997,7 @@ describe('LoginOrchestrationEffects', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const customer: Customer = <any>{
       accountId: '1243',
-      licenseType: LicenseType.EmsNamed
+      licenseType: LicenseType.EmsNamed,
     };
     customerFacade.customer$ = of(customer);
 

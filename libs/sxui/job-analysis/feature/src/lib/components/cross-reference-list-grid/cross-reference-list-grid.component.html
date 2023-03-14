@@ -1,0 +1,17 @@
+<div *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'">
+<dx-popup
+  [wrapperAttr]="{ class: 'cross-reference-wrapper' }"
+  [dragEnabled]="false"
+  [closeOnOutsideClick]="true"
+  [showCloseButton]="true"
+  [fullScreen]="true"
+  title="{{t('alternateItemManagementTitle')}}"
+  id="crossReferencePopup"
+  [visible]="isCrossReferencePopUpVisible$ | async"
+  contentTemplate="popup-content"
+  (onHiding)="onCrossReferencePopUpClose()"
+>
+  <div *dxTemplate="let data of 'popup-content'">
+  </div>
+</dx-popup>
+</div>
