@@ -1,0 +1,87 @@
+{
+  "name": "fmsconnect",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/fmsconnect/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/fmsconnect",
+        "index": "apps/fmsconnect/src/index.html",
+        "main": "apps/fmsconnect/src/main.ts",
+        "polyfills": "apps/fmsconnect/src/polyfills.ts",
+        "tsConfig": "apps/fmsconnect/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": ["apps/fmsconnect/src/favicon.ico", "apps/fmsconnect/src/assets"],
+        "styles": ["apps/fmsconnect/src/styles.scss"],
+        "scripts": []
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "2kb",
+              "maximumError": "4kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/fmsconnect/src/environments/environment.ts",
+              "with": "apps/fmsconnect/src/environments/environment.prod.ts"
+            }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "buildOptimizer": false,
+          "optimization": false,
+          "vendorChunk": true,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "namedChunks": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "configurations": {
+        "production": {
+          "browserTarget": "fmsconnect:build:production"
+        },
+        "development": {
+          "browserTarget": "fmsconnect:build:development"
+        }
+      },
+      "defaultConfiguration": "development"
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "browserTarget": "fmsconnect:build"
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "apps/fmsconnect/src/test.ts",
+        "tsConfig": "apps/fmsconnect/tsconfig.spec.json",
+        "karmaConfig": "apps/fmsconnect/karma.conf.js",
+        "polyfills": "apps/fmsconnect/src/polyfills.ts",
+        "styles": [],
+        "scripts": [],
+        "assets": []
+      }
+    }
+  },
+  "tags": []
+}
