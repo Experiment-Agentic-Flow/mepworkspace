@@ -20,13 +20,12 @@
       cellTemplate="importedHeaderTemplate"
     ></dxi-column>
     <dxi-column
-      [minWidth]="250"
+      [minWidth]="220"
       caption="{{ t('mapped') }}"
       dataField="mappedTo"
       cellTemplate="mappedToTemplate"
     ></dxi-column>
     <dxi-column
-      [minWidth]="230"
       caption="{{ t('businessRule') }}"
       dataField="businessRule"
       cellTemplate="businessRulesTemplate"
@@ -43,7 +42,6 @@
     ></dxi-column>
     <dxi-column
       caption="{{ t('approvalStatus') }}"
-      [allowSorting]="false"
       dataField="approvalStatus"
       cellTemplate="approvalStatusTemplate"
     ></dxi-column>
