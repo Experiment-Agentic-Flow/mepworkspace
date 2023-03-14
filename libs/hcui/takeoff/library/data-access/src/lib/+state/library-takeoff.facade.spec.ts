@@ -1,26 +1,26 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import cloneDeep from 'lodash/cloneDeep';
 import { ReplaySubject } from 'rxjs';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { LibraryTakeoffFacade } from './library-takeoff.facade';
-import { initialState } from './library-takeoff.reducer';
+import { LibraryTakeoffState } from './library-takeoff.reducer';
 import * as LibraryTakeoffSelector from './library-takeoff.selectors';
 
 describe('LibraryTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
+  const initialState: LibraryTakeoffState = {
+    material: undefined,
+    itemSize: undefined,
+    availableSizes: [],
+  };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [LibraryTakeoffFacade, provideMockStore(cloneDeep(initialState)), provideMockActions(() => actions$)],
+      providers: [LibraryTakeoffFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
-  });
-
-  afterEach(() => {
-    TestBed.inject(MockStore).resetSelectors();
   });
 
   describe('availableSizes$', () => {
