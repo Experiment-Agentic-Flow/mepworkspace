@@ -58,7 +58,7 @@ export class GenerateLineItemOrchestratorEffects {
               ...this.mapToEstimateLineItem(activeTakeoff),
               ...this.mapWbs(action.estimateLineItem, selectedNodesExtended),
               annotationGroupId: annotationGroup?.id,
-              drawingId: drawing.id,
+              drawingId: drawing?.id,
               estimateId: estimateId,
             } as EstimateLineItem;
             return lineItemGenerated({ estimateLineItem: estimateLineItem });
