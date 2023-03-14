@@ -102,7 +102,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
       BreadcrumbItem.createRouteItem(this.translation.translate(this.database?.name), routeToTables+'/'+ this.crew?.databaseId)
       );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createLabelItem(this.translation.translate(this.crew.code))
+      BreadcrumbItem.createLabelItem(this.translation.translate(this.crew?.code))
     );
     this.breadcrumbItems = [...this.breadcrumbItems];
   }
