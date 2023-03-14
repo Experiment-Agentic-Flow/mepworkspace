@@ -55,11 +55,11 @@ describe('TakeoffPanelComponent', () => {
     it('should return the priceLaborDetails template', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      component.mepTemplateDirectives = <any>[<any>{templateName: "priceLaborDetails"}]
+      component.mepTemplateDirectives = <any>[<any>{ templateName: 'priceLaborDetails' }];
 
-      const template = component.priceLaborDetailsTemplate
+      const template = component.priceLaborDetailsTemplate;
 
-      expect(template).toEqual(<any>{templateName: "priceLaborDetails"});
+      expect(template).toEqual(<any>{ templateName: 'priceLaborDetails' });
     });
   });
 
@@ -67,11 +67,11 @@ describe('TakeoffPanelComponent', () => {
     it('should return the details template', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      component.mepTemplateDirectives = <any>[<any>{templateName: "details"}]
+      component.mepTemplateDirectives = <any>[<any>{ templateName: 'details' }];
 
-      const template = component.detailsTemplate
+      const template = component.detailsTemplate;
 
-      expect(template).toEqual(<any>{templateName: "details"});
+      expect(template).toEqual(<any>{ templateName: 'details' });
     });
   });
   describe('WBS', () => {
@@ -185,14 +185,14 @@ describe('TakeoffPanelComponent', () => {
   });
 
   describe('onFormSubmit', () => {
-    it('should log form submitted to the console ', () => {
+    it('should log form submitted to the console', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(console, 'log');
+      spyOn(component.committed, 'emit');
 
       component.onFormSubmit();
 
-      expect(console.log).toHaveBeenCalledWith('Form Submitted');
+      expect(component.committed.emit).toHaveBeenCalled();
     });
   });
 });

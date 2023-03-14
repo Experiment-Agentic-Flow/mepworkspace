@@ -35,17 +35,19 @@
     [showRowLines]="true"
     [showBorders]="true"
     [hoverStateEnabled]="true"
+    [wordWrapEnabled]="true"
   >
     <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
     <dxo-scrolling mode="infinite"></dxo-scrolling>
     <dxo-search-panel [visible]="true" [width]="200"></dxo-search-panel>
 
-    <dxi-column dataField="name" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate" [minWidth]="260"></dxi-column>
+    <dxi-column dataField="name" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate" [minWidth]="220"></dxi-column>
+    <dxi-column dataField="priceEffectiveDate" dataType="date" [width]="200" [allowSorting]="false"></dxi-column>
     <dxi-column dataField="mfrName" caption="{{t('mfrName')}}"></dxi-column>
-    <dxi-column dataField="status" caption="{{t('status')}}" [minWidth]="220"></dxi-column>
-    <dxi-column dataField="priority" caption="{{t('priority')}}" cellTemplate="priorityCellTemplate"></dxi-column>
+    <dxi-column dataField="status" caption="{{t('status')}}"></dxi-column>
+    <dxi-column dataField="priority" caption="{{t('priority')}}" cellTemplate="priorityCellTemplate" [width]="150"></dxi-column>
     <dxi-column dataField="assignee" caption="{{t('assignee')}}" cellTemplate="assigneeCellTemplate"></dxi-column>
-    <dxi-column dataField="lastUpdated" caption="{{t('uploadedDate')}}" dataType="date"></dxi-column>
+    <dxi-column dataField="lastUpdated" caption="{{t('uploadedDate')}}" dataType="date" [width]="180"></dxi-column>
 
     <div *dxTemplate="let cell of 'jobNameCellTemplate'">
       <div
@@ -95,7 +97,7 @@
     [showTitle]="true"
     [title]="t('createJob')"
     [visible]="isJobImportDialogVisible$ | async"
-    (onHiding)="onJobImportDialogClose()"
+    [showCloseButton]="false"
   >
   <dx-scroll-view class="scroll-view">
     <mep-job-import *ngIf="isJobImportDialogVisible$ | async"></mep-job-import>
@@ -111,7 +113,7 @@
     [showTitle]="true"
     [title]="t('createMfr')"
     [visible]="isAddNewMfrDialogVisible$ | async"
-    (onHiding)="onAddNewMfrDialogClose()"
+    [showCloseButton]="false"
     >
     <dx-scroll-view class="scroll-view">
       <mep-add-new-manufacturer *ngIf="isAddNewMfrDialogVisible$ | async"></mep-add-new-manufacturer>
@@ -127,11 +129,28 @@
     [showTitle]="true"
     [title]="jobConfig.name + ': ' + t('jobConfiguration') "
     [visible]="jobConfig.flag"
-    (onHiding)="onJobConfigDialogClose()"
+    [showCloseButton]="false"
     [wrapperAttr]="{ class: 'job-management-grid' }"
   >
   <dx-scroll-view class="scroll-view">
     <mep-job-configuration *ngIf="jobConfig.flag"></mep-job-configuration>
+  </dx-scroll-view>
+  </dx-popup>
+
+  <!-- Job Configuration Review Dialog -->
+  <dx-popup *ngIf="isJobConfigReviewDialogVisible$ | async as jobConfigReview"
+    [position]="'top'"
+    [fullScreen]="true"
+    [dragEnabled]="false"
+    [height]="'auto'"
+    [showTitle]="true"
+    [title]="jobConfigReview.name + ': ' + t('jobConfigurationReview') "
+    [visible]="jobConfigReview.flag"
+    (onHiding)="onJobConfigReviewDialogClose()"
+    [wrapperAttr]="{ class: 'job-management-grid' }"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-job-configuration-review *ngIf="jobConfigReview.flag"></mep-job-configuration-review>
   </dx-scroll-view>
   </dx-popup>
 
@@ -144,7 +163,7 @@
     [showTitle]="true"
     [title]="jobTransform.name + ': ' + t('jobTransformation') "
     [visible]="jobTransform.flag"
-    (onHiding)="onJobTransformDialogClose()"
+    [showCloseButton]="false"
     [wrapperAttr]="{ class: 'job-management-grid' }"
   >
   <dx-scroll-view class="scroll-view">
@@ -201,6 +220,27 @@
       <div class="config-exist-dialog-footer">
           <dx-button (click)="onConfigExistsDialogClose()" class="no-btn" stylingMode="outlined" type="default" text="{{t('no')}}"></dx-button>
           <dx-button (click)="onConfigExistsDialogOpen()" class="yes-btn" stylingMode="contained" type="default" text="{{t('yes')}}"></dx-button>
+      </div>
+    </div>
+  </dx-scroll-view>
+  </dx-popup>
+
+  <!-- Common Cancel Dialog -->
+  <dx-popup *ngIf="isConfirmationDialogVisible$ | async as confirmDialog"
+    [width]="360"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('confirmation')"
+    [visible]="confirmDialog.flag"
+    [showCloseButton]="false"
+  >
+  <dx-scroll-view class="scroll-view">
+    <div *ngIf="confirmDialog.flag" class="config-exist-dialog">
+      <div>{{t('confirmDialogMessage')}}</div>
+      <div class="config-exist-dialog-footer">
+          <dx-button (click)="onConfirmDialogNo()" class="no-btn" stylingMode="outlined" type="default" text="{{t('no')}}"></dx-button>
+          <dx-button (click)="onConfirmDialogYes()" class="yes-btn" stylingMode="contained" type="default" text="{{t('yes')}}"></dx-button>
       </div>
     </div>
   </dx-scroll-view>

@@ -368,7 +368,7 @@
           <div *ngIf="showNewTakeoffForm" id="sizeWarningVisible">
             <dx-tooltip
               container="#gridTakeOffSizeContainer"
-              [closeOnOutsideClick]="!sizeWarningVisible"
+              [hideOnOutsideClick]="!sizeWarningVisible"
               (onHidden)="sizeWarningVisible = false"
               [visible]="sizeWarningVisible"
               position="top"

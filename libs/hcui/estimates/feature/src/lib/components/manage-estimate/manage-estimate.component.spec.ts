@@ -9,7 +9,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
@@ -17,7 +17,6 @@ import { using } from 'jasmine-test-cases';
 import { MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { NO_PROJECT } from '../../models/estimate-constants';
 import { ManageEstimateComponent } from './manage-estimate.component';
 
 describe('ManageEstimateComponent', () => {
@@ -611,7 +610,6 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      
       it(`should not preselect a measurement system for CA user`, () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);

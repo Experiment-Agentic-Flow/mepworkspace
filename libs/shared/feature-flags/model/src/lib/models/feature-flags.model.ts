@@ -72,6 +72,8 @@ export interface IFeatureToggle {
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
+  TruEst_DEV_Assemblies_UK: boolean;
+  TruEst_DEV_TopazDiscoveryNAMech: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -157,6 +159,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
+  TruEst_DEV_Assemblies_UK: boolean;
+  TruEst_DEV_TopazDiscoveryNAMech: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -242,4 +246,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_RefactorAssemblyTakeoff: false,
   LC_TrimbleConnectProjects: false,
   TruEst_LC_DEV_DiffLevelsStyles: false,
+  TruEst_DEV_Assemblies_UK: false,
+  TruEst_DEV_TopazDiscoveryNAMech: false,
 };

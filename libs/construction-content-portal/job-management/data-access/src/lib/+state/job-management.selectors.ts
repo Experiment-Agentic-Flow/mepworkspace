@@ -15,3 +15,7 @@ export const isAddNewHeaderDialogVisible = createSelector(getJobManagementState,
 export const isAddNewPropertyDialogVisible = createSelector(getJobManagementState, (state) => state.addNewPropertyDialog);
 
 export const isJobTransformDialogVisible = createSelector(getJobManagementState, (state) => state.jobTransformDialog);
+
+export const isConfirmationDialogVisible = createSelector(getJobManagementState, (state) => state.confirmationDialog);
+
+export const isJobConfigReviewDialogVisible = createSelector(getJobManagementState, (state) => state.jobConfigReviewDialog);
