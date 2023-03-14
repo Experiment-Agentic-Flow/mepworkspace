@@ -47,6 +47,7 @@ describe('CBShell Reducer', () => {
   describe('Tree view ', () => {
     it('undefined tree view state', () => {
       const result = reducerTreeView(undefined, {} as any);
+
       expect(result).toEqual(initialTreeViewState);
     });
 
@@ -54,7 +55,9 @@ describe('CBShell Reducer', () => {
       const action = CBActions.updateSelectedFilters({
         selection: newValue,
       });
+
       const result = reducerTreeView(initialTreeViewState, action);
+
       expect(result.selectedFilterKeys).toEqual(newArrayValue);
     });
 
@@ -62,7 +65,9 @@ describe('CBShell Reducer', () => {
       const action = CBActions.loadFilterCategoriesSuccess({
         selectionElementChildren: [testSearchFilterCategory],
       });
+
       const result = reducerTreeView(initialTreeViewState, action);
+
       expect(result.filterCategories).toEqual([testSearchFilterCategory]);
     });
 
@@ -70,7 +75,6 @@ describe('CBShell Reducer', () => {
       const action = CBActions.loadFilterCategoriesSuccess({
         selectionElementChildren: [testSearchFilterCategory],
       });
-
       storeState.treeView = {
         ...initialTreeViewState,
         selectedFilterKeys: newArrayValue,
@@ -84,6 +88,7 @@ describe('CBShell Reducer', () => {
       };
 
       const result = reducerTreeView(storeState.treeView, action);
+
       expect(result.filterCategories[0].children).toEqual([testSearchFilterCategory]);
     });
 
@@ -91,7 +96,6 @@ describe('CBShell Reducer', () => {
       const action = CBActions.loadFilterCategoriesSuccess({
         selectionElementChildren: [testSearchFilterCategory],
       });
-
       const testSearchFilterCategory2: SearchFilterCategory = {
         id: 'test_id2',
         filterKey: undefined,
@@ -111,7 +115,6 @@ describe('CBShell Reducer', () => {
           },
         ],
       };
-
       storeState.treeView = {
         ...initialTreeViewState,
         selectedFilterKeys: newArrayValue,
@@ -120,6 +123,7 @@ describe('CBShell Reducer', () => {
 
       const result = reducerTreeView(storeState.treeView, action);
       testSearchFilterCategory.id = 'e';
+
       expect(result.filterCategories[0].children[0]).toEqual(testSearchFilterCategory);
     });
 
@@ -127,7 +131,9 @@ describe('CBShell Reducer', () => {
       const action = CBActions.loadFilterCategoriesForDirectRoutingSuccess({
         selectionElementChildren: [testSearchFilterCategory],
       });
+
       const result = reducerTreeView(initialTreeViewState, action);
+
       expect(result.filterCategories).toEqual([testSearchFilterCategory]);
     });
 
@@ -135,7 +141,9 @@ describe('CBShell Reducer', () => {
       const action = CBActions.updateFilterLoading({
         loadingState: true,
       });
+
       const result = reducerTreeView(initialTreeViewState, action);
+
       expect(result.isLoadingFilters).toEqual(true);
     });
   });
@@ -143,6 +151,7 @@ describe('CBShell Reducer', () => {
   describe('Entity reducer', () => {
     it('undefined entity state', () => {
       const result = reducerEntity(undefined, {} as any);
+
       expect(result).toEqual(initialEntityState);
     });
 
@@ -150,7 +159,9 @@ describe('CBShell Reducer', () => {
       const action = CBActions.changeEditEntity({
         editEntity: newValue,
       });
+
       const result = reducerEntity(initialEntityState, action);
+
       expect(result.editEntity).toEqual(newValue);
     });
 
@@ -158,19 +169,25 @@ describe('CBShell Reducer', () => {
       const action = CBActions.changeSelectedEntity({
         selectedEntity: newValue,
       });
+
       const result = reducerEntity(initialEntityState, action);
+
       expect(result.selectedEntity).toEqual(newValue);
     });
 
     it('create view  with success', () => {
       const action = CBActions.createViewSuccess();
+
       const result = reducerEntity(initialEntityState, action);
+
       expect(result.isViewCreated).toEqual(true);
     });
 
     it('change selected discipline or discipline with success', () => {
       const action = CBActions.changeSelectedManufacturerOrDiscipline();
+
       const result = reducerEntity(initialEntityState, action);
+
       expect(result.filters).toEqual(initialEntityState.filters);
     });
 
@@ -178,7 +195,9 @@ describe('CBShell Reducer', () => {
       const action = CBActions.changeSelectedDiscipline({
         selected: newValue,
       });
+
       const result = reducerEntity(initialEntityState, action);
+
       expect(result.filters.discipline).toEqual(newValue);
     });
 
@@ -186,7 +205,9 @@ describe('CBShell Reducer', () => {
       const action = CBActions.changeSelectedManufacturer({
         selected: newArrayValue,
       });
+
       const result = reducerEntity(initialEntityState, action);
+
       expect(result.filters.manufacturers).toEqual(newArrayValue);
     });
 
@@ -194,7 +215,9 @@ describe('CBShell Reducer', () => {
       const action = CBActions.changeSelectedComponentGroup({
         selected: newValue,
       });
+
       const result = reducerEntity(initialEntityState, action);
+
       expect(result.filters.componentGroup).toEqual(newValue);
     });
 
@@ -202,7 +225,9 @@ describe('CBShell Reducer', () => {
       const action = CBActions.changeSelectedProductType({
         selected: newValue,
       });
+
       const result = reducerEntity(initialEntityState, action);
+
       expect(result.filters.productType).toEqual(newValue);
     });
 
@@ -210,7 +235,9 @@ describe('CBShell Reducer', () => {
       const action = CBActions.changeFilterProperties({
         filters: storeState.entityState.filters,
       });
+
       const result = reducerEntity(initialEntityState, action);
+
       expect(result.filters).toEqual(storeState.entityState.filters);
     });
 
@@ -218,13 +245,17 @@ describe('CBShell Reducer', () => {
       const action = CBActions.changeFilterPropertiesForDirectRouting({
         filters: storeState.entityState.filters,
       });
+
       const result = reducerEntity(initialEntityState, action);
+
       expect(result.filters).toEqual(storeState.entityState.filters);
     });
 
     it('reset details filters with success', () => {
       const action = CBActions.resetDetailsFilters();
+
       const result = reducerEntity(initialEntityState, action);
+
       expect(result.filters.discipline).toEqual(empty);
       expect(result.filters.componentGroup).toEqual(empty);
       expect(result.filters.productType).toEqual(empty);
