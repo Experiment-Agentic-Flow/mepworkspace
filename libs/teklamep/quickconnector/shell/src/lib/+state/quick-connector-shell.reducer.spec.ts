@@ -89,6 +89,7 @@ describe('QCShell reducer', () => {
           }),
           {
             solutions: QCShellReducer.initialSolutionsState.solutions,
+            solutionsWithDescriptions: QCShellReducer.initialSolutionsState.solutions,
             selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
             showRetrievingSolutionsLoading: false,
           },

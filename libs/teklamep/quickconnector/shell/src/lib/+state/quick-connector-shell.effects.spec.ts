@@ -126,6 +126,21 @@ describe('QCEffects', () => {
     );
   });
 
+  it('loadEntities - direct connection', () => {
+    const store = TestBed.inject<Store<SolutionsState>>(Store);
+    const spyDispatch = spyOn(store, 'dispatch');
+
+    actions$ = hot('-a', {
+      a: actions.loadSuccess({ solutions: StateMocks.directConnectionSolution }),
+    });
+
+    qcEffects.retrievingSolutionsHideLoading$.subscribe(() =>
+      expect(spyDispatch).toHaveBeenCalledWith(
+        actions.loadDescriptionsSuccess({solutionsWithDescription: StateMocks.directConnectionSolution})
+      )
+    );
+  });
+
   it('loadEntitites throw error', () => {
     actions$ = hot('-a', {
       a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData }),
