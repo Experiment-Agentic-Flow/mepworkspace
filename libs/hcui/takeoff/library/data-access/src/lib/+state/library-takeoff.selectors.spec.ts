@@ -6,7 +6,9 @@ describe('Library Takeoff Selectors', () => {
   beforeEach(() => {
     state = { 
       libraryTakeoff: {
-        ...initialState,
+        material: "copper",
+        itemSize: "1234 * 5678",
+        availableSizes: ['size-a', 'size-b'],
       }
     };
   });
@@ -16,7 +18,9 @@ describe('Library Takeoff Selectors', () => {
       const result = LibraryTakeoffSelectors.getLibraryTakeoffState(state);
 
       const expected = {
-        ...initialState,
+        material: "copper",
+        itemSize: "1234 * 5678",
+        availableSizes: ['size-a', 'size-b'],
       };
 
       expect(result).toEqual(expected);
@@ -25,8 +29,6 @@ describe('Library Takeoff Selectors', () => {
 
   describe('getAvailableSizes', () => {
     it('should return availableSizes', () => {
-      state.libraryTakeoff.availableSizes = ['size-a', 'size-b'];
-
       const result = LibraryTakeoffSelectors.getAvailableSizes(state);
 
       expect(result).toEqual(['size-a', 'size-b']);
