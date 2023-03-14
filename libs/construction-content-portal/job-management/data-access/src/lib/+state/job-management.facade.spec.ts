@@ -68,7 +68,7 @@ describe('JobManagementFacade', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }]
       },
       {
@@ -82,7 +82,7 @@ describe('JobManagementFacade', () => {
           businessRule: 'Rule 1',
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: false
+          approvalStatus: "Not Approved"
         }]
       }
     ]
@@ -140,10 +140,10 @@ describe('JobManagementFacade', () => {
         it('should dispatch an action to open/close job config review dialog and name', () => {
           const storeMock = TestBed.inject(Store);
           storeMock.dispatch = jasmine.createSpy('dispatch');
-    
+
           const subject = TestBed.inject(JobManagementFacade);
           subject.handleJobConfigReviewDialog(data);
-    
+
           expect(storeMock.dispatch).toHaveBeenCalledWith(
             JobManagementActions.handleJobConfigReviewDialog({
               JobConfigReviewDialog: data,
@@ -211,7 +211,7 @@ describe('JobManagementFacade', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }
       },
       {
@@ -224,7 +224,7 @@ describe('JobManagementFacade', () => {
           businessRule: 'Rule 1',
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: false
+          approvalStatus: "Not Approved"
         }
       }
     ]
