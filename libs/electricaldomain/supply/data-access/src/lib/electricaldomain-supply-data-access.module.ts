@@ -6,12 +6,16 @@ import * as fromSupply from './+state/supply.reducer';
 import { SupplyEffects } from './+state/supply.effects';
 import { SupplyFacade } from './+state/supply.facade';
 import { SupplyDataAccessConfig } from './config/supply.config';
+import { BrowserModule } from '@angular/platform-browser';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
 
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(fromSupply.SUPPLY_FEATURE_KEY, fromSupply.supplyReducer),
     EffectsModule.forFeature([SupplyEffects]),
+    BrowserModule,
+    HttpClientModule
   ],
   providers: [SupplyFacade],
 })

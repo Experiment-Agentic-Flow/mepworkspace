@@ -17,8 +17,8 @@ export const supplyRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,  
-    RouterModule.forChild(supplyRoutes),    
-  ],
+    RouterModule.forChild(supplyRoutes),   
+      ],
   declarations: [
     SupplyComponent
   ],
