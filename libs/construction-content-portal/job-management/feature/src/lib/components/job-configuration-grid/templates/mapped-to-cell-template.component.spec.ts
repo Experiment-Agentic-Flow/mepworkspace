@@ -89,4 +89,14 @@ describe('MappedToCellTemplateComponent', ()=> {
     discardPeriodicTasks();
   }));
 
+  it('should emit the mappedTo value', () => {
+    const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
+    const component = fixture.componentInstance;
+    const spy = spyOn(component.emitMappedToValue, 'emit');
+    spyOn(component, 'updateMappedToColumn').and.callThrough();
+    component.updateMappedToColumn();
+    expect(spy).toHaveBeenCalled();
+    expect(component.updateMappedToColumn).toHaveBeenCalled();
+  });
+
 });
