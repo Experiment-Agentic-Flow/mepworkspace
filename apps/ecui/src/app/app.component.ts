@@ -394,9 +394,12 @@ export class AppComponent implements OnInit {
       this.allTitleBarItems = allTitleBarItems;
     });
 
-    this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => {
-      let titleBarItem = this.titleBarItemNameChange(nameAndId);
-      this.setTitleBarItem(titleBarItem);
+    this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => {    
+      // Commenting the below code for MEPTW-4604  
+      // let titleBarItem = this.titleBarItemNameChange(nameAndId);
+      // this.setTitleBarItem(titleBarItem);
+      this.titleBarItemNameChange(nameAndId);
+      this.setTitleBarItem(nameAndId);
     });
 
     this.titleBarService.titleBarItem$.pipe(takeUntil(this.unsubscribe)).subscribe((titleBarItem) => {

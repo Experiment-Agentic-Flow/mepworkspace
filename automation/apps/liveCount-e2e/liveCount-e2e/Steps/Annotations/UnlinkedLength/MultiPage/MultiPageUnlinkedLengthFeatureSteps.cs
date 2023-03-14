@@ -12,6 +12,7 @@ using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -109,6 +110,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.MultiPage
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoordsDrawing1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "multiPage");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      Thread.Sleep(2000);
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsDrawing2);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }

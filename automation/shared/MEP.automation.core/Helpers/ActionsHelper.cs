@@ -259,7 +259,7 @@ namespace MEP.automation.core.Helpers
     {
       try
       {
-        _waitHelper.WaitUntilTextToBePresentInElementValue(locator, text, maxWaitMs);
+        _waitHelper.WaitUntilTextIsPresentInElementLocated(locator, text, maxWaitMs);
         return true;
       }
       catch (Exception)

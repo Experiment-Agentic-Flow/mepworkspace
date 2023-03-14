@@ -46,6 +46,31 @@ describe('JobManagement Reducer', () => {
     });
   });
 
+  describe('open job config review dialog', () => {
+    it('should open job config review dialog', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        jobConfigReviewData: [{
+          id: 1,
+          propertyGroup:null,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: true
+        }]
+      };
+      const action = JobManagementActions.handleJobConfigReviewDialog({ JobConfigReviewDialog: data });
+
+      const result = jobManagementReducer({ jobConfigReviewDialog: { name: '', flag: true } } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
   describe('open job transform dialog', () => {
     it('should open job transform dialog', () => {
       const data = {
@@ -101,6 +126,20 @@ describe('JobManagement Reducer', () => {
       const action = JobManagementActions.handleAddNewPropertyDialog({ NewPropertyDialog: data });
 
       const result = jobManagementReducer({ addNewPropertyDialog: data } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('open confirmation dialog', () => {
+    it('should open confirmation popup', () => {
+      const data = {
+        parentName: "Job Import",
+        flag: true
+      };
+      const action = JobManagementActions.handleConfirmationDialog({ ConfirmationDialog: data });
+
+      const result = jobManagementReducer({ confirmationDialog: data } as JobManagementState, action);
 
       expect(result).toBeTruthy();
     });

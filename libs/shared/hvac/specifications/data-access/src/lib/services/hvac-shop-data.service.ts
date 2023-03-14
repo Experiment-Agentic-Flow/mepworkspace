@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Metal, Shop, ShopCreateRequest } from '@hcworkspace/shared/hvac/specifications/model';
+import { Metal, UpdateMetalRequest, Shop, CreateShopRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
 import { delay } from 'rxjs/internal/operators';
 import { concatMap } from 'rxjs/internal/operators';
@@ -14,14 +14,24 @@ export class HvacShopDataService {
     private readonly httpClient: HttpClient
   ) {}
 
+  editMockMetal(metalId: string, request: UpdateMetalRequest): Metal {
+    return {metalId: metalId, name: request.name} as Metal;
+  }
+
   getMockMetals(): Metal[] {
     const metals: Metal[] = [
-      { "metalId": "0", "name": "Aluminum (Mock)"},
-      { "metalId": "1", "name": "Galvanized Steel (Mock)"},
-      { "metalId": "2", "name": "Stainless Steel (Mock)"},
-      { "metalId": "3", "name": "Titanium (Mock)"},
+      { "metalId": "Aluminum", "name": "Aluminum (Mock)"},
+      { "metalId": "GalvanizedSteel", "name": "Galvanized Steel (Mock)"},
+      { "metalId": "StainlessSteel", "name": "Stainless Steel (Mock)"},
+      { "metalId": "Titanium", "name": "Titanium (Mock)"},
     ];
     return metals;
+  }
+
+  getMockShopId(): string {
+    //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest); //TODO enable when the service is running
+
+    return 'dummyShopId';
   }
 
   // extracted logic for mocking purposes
@@ -34,27 +44,7 @@ export class HvacShopDataService {
     ];
   }
 
-  getShops(): Observable<Shop[]> {
-    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getShops start');
-
-    const availableShops : Shop[] = this.getMockShops();
-
-    return of(availableShops).pipe(
-      delay(1500),
-      concatMap( item => {
-        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shops retrieved:', availableShops);
-        return of(item);
-      })
-    );
-  }
-
-  getMockShopId(): string {
-    //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest); //TODO enable when the service is running
-
-    return 'dummyShopId';
-  }
-
-  createShop(shopCreateRequest: ShopCreateRequest): Observable<string> {
+  createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
     console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'createShop start');
 
     const shopId = this.getMockShopId();
@@ -64,6 +54,20 @@ export class HvacShopDataService {
       concatMap( item => {
         console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shop created with id: ', shopId);
         return of(item);
+      })
+    );
+  }
+
+  editMetal(metalId: string, request: UpdateMetalRequest): Observable<Metal> {
+    //return this.httpClient.put<Metal>(`${this.config.hvacShopDataURI}/metals/${metal.metalId}`, metal);
+
+    const mockMetal = this.editMockMetal(metalId, request);
+
+    return of(mockMetal).pipe(
+      delay(1500),
+      concatMap( metal => {
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Metal edited:', mockMetal);
+        return of(metal);
       })
     );
   }
@@ -78,6 +82,20 @@ export class HvacShopDataService {
       concatMap( metals => {
         console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Metals loaded:', mockMetals);
         return of(metals);
+      })
+    );
+  }
+
+  getShops(): Observable<Shop[]> {
+    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getShops start');
+
+    const availableShops : Shop[] = this.getMockShops();
+
+    return of(availableShops).pipe(
+      delay(1500),
+      concatMap( item => {
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shops retrieved:', availableShops);
+        return of(item);
       })
     );
   }
