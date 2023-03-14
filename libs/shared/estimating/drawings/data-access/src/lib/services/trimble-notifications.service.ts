@@ -77,7 +77,6 @@ export class TrimbleNotificationsService {
         skipNegotiation: true,
         transport: HttpTransportType.WebSockets,
       })
-      //.withUrl(`${this.drawingsConfig.trimbleNotificationsURI}/notification?userId=${userId}&authToken=${authToken}`)
       .configureLogging(LogLevel.Information)
       .build();
 
