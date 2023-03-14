@@ -10,7 +10,6 @@ import {
 import {
   CanvasCallback,
   CanvasCommand,
-  CanvasStyle,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   CANVAS_OBJECT_GROUP_TYPE,
@@ -103,7 +102,11 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { CanvasCallbackHandler, DataHandlerOptions, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
+import {
+  CanvasCallbackHandler,
+  DataHandlerOptions,
+  NotifyHandlerOptions,
+} from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
@@ -249,7 +252,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       setDrawingsListFilterText: jasmine.createSpy('setDrawingsListFilterText') as any,
       enableDetachedWindowSelect$: of(false),
       featureFlagData$: EMPTY,
-      selectedSubJob$: EMPTY
+      selectedSubJob$: EMPTY,
     } as StateService;
 
     canvasStateService = <any>{
@@ -3219,33 +3222,34 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('allLayers$ subscribe in ngOnInit', () => {
-    it('should set value for layers when alive is true', () => {
+    it('should set value for layers', () => {
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
-      component.alive = true;
 
       component.ngOnInit();
 
       expect(component.layers).toBe(layers);
     });
 
-    it('should not set value for layers when alive is false', () => {
-      const layers = new Object() as LayerNode[];
-      stateService.allLayers$ = of(layers);
-      component.alive = false;
+    it('should not set value for layers when unsubscribe to observable', () => {
+      const layers = [{}, {}] as LayerNode[];
+      const allLayersSubject = new Subject<LayerNode[]>();
+      stateService.allLayers$ = allLayersSubject.asObservable();
 
       component.ngOnInit();
+
+      component.unsubscribe.next();
+      allLayersSubject.next(layers);
 
       expect(component.layers.length).toBe(0);
     });
 
-    it('should call updateAnnotationFilterCategories when alive is true', () => {
+    it('should call updateAnnotationFilterCategories', () => {
       const annotationGroups = [
         { id: '1', user: { id: 'a1', name: 'Test' }, annotations: [{ layerId: 'a1', hidden: false }] },
       ] as AnnotationGroup[];
       component.annotationGroups = annotationGroups;
 
-      component.alive = true;
       component.drawingChanged = false;
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
@@ -3259,15 +3263,18 @@ describe('MainGraphicalTakeoffComponent', () => {
       );
     });
 
-    it('should not call updateAnnotationFilterCategories when alive is false', () => {
+    it('should not call updateAnnotationFilterCategories when unsubscribe to layers collection', () => {
       const updateAnnotationFilterCategories = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
       updateAnnotationFilterCategories.calls.reset();
 
-      component.alive = false;
-      const layers = new Object() as LayerNode[];
-      stateService.allLayers$ = of(layers);
+      const layers = [] as LayerNode[];
+      const allLayersSubject = new Subject<LayerNode[]>();
+      stateService.allLayers$ = allLayersSubject.asObservable();
 
       component.ngOnInit();
+
+      component.unsubscribe.next();
+      allLayersSubject.next(layers);
 
       expect(annotationFiltersService.updateAnnotationFilterCategories).not.toHaveBeenCalled();
     });
@@ -3345,7 +3352,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       const annotationGroups = [
         { id: '1', user: { id: 'a1', name: 'Test' }, annotations: [{ layerId: 'a1', hidden: false }] },
       ] as AnnotationGroup[];
-      component.alive = false;
       component.annotationGroups = annotationGroups;
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
@@ -3686,7 +3692,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should isMultiPageRunDrawingChanged true when drawing changed', () => {
       component.isMultiPageRunDrawingChanged = false;
-      component.alive = true;
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' });
       const selectedDrawingSubject = new BehaviorSubject(<any>{ id: 'some-id' });
       stateService.selectedDrawing$ = selectedDrawingSubject.asObservable();
@@ -3701,7 +3706,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should isMultiPageRunDrawingChanged false when drawing changed and it is same as previous', () => {
       component.isMultiPageRunDrawingChanged = true;
-      component.alive = true;
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id' });
       stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
 
@@ -4974,15 +4978,13 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('should set alive to false and cancel any pending Merges', () => {
-      component.alive = true;
+    it('should cancel any pending Merges', () => {
       spyOn(component, 'cancelMerge');
       spyOn(component, 'cancelSplit');
       component.ngOnDestroy();
 
       expect(component.cancelMerge).toHaveBeenCalled();
       expect(component.cancelSplit).toHaveBeenCalled();
-      expect(component.alive).toEqual(false);
     });
   });
 
