@@ -6,7 +6,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   styleUrls: ['./alternate-list-grid.component.scss']
 })
 export class AlternateListGridComponent {
-
+  
   @Input() crossReferencePopUpData:any;
   @Output() showAddItemView=new EventEmitter();
 
