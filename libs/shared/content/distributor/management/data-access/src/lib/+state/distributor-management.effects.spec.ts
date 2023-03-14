@@ -129,5 +129,52 @@ describe('DistributorManagementEffects', () => {
       expect(mapSpy).toHaveBeenCalledWith('AuthorizedforApproval');
       expect(mapSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('should set status from SubmittedToDistributor to Submitted', () => {
+      const dummyDistributors = {
+        items : [
+          {
+            distributorId: '1',
+            distributorName: 'Distributor one',
+            status: 'SubmittedToDistributor',
+          }
+        ],
+        itemCount: 3,
+        totalPages: 1,
+        totalItems: 3,
+        pageNumber: 1,
+        pageSize: 1
+      } as any;
+
+      const dummyDistributorsReturn = {
+        items : [
+          {
+            distributorId: '1',
+            distributorName: 'Distributor one',
+            status: 'Submitted',
+          }
+        ],
+        itemCount: 3,
+        totalPages: 1,
+        totalItems: 3,
+        pageNumber: 1,
+        pageSize: 1
+      } as any;
+
+      actions$.next(DistributorManagementActions.loadMyDistributors({pageNumber: 1, pageSize: 1}));
+
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(of(dummyDistributors));
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const emits = [];
+      effects.loadMyDistributors$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(
+        DistributorManagementActions.loadMyDistributorsSuccess({
+          payload: dummyDistributorsReturn as any,
+        })
+      );
+
+    });
   })
 });
