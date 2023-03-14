@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
@@ -13,7 +11,7 @@ import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { combineLatest, of } from 'rxjs';
+import { of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -51,15 +49,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
   selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
-  selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
-    map(([style, layerId]) => {
-      const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
-      return {
-        ...canvasStyle,
-        layerId,
-      };
-    })
-  );
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
   selectedSubJob$ = of(<SubJob>{});
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
@@ -75,13 +64,11 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private autocountFacade: AutocountFacade,
-    private canvasStyleMapper: CanvasStyleMapper,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private stylesFacade: StylesFacade
+    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService
   ) {
     super();
   }

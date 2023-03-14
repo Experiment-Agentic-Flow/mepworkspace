@@ -153,6 +153,14 @@ describe(TitleBarDropdownComponent.name, () => {
     expect(component.focused).toBeTruthy();
   });
 
+  it('navback to parent', () => {
+    const dropdownList = document.createElement('ul');
+    dropdownList.classList.add('show');
+    const dropdownSpy = spyOn(document, 'getElementById').withArgs(component.id + 'List').and.returnValue(dropdownList as any);
+    component.navigateBack();
+    expect(dropdownSpy).toHaveBeenCalled();
+  });
+
   function getSectionTitle() {
     return document.getElementById(ViewInfoType.TrimbleSupplied + '-view');
   }

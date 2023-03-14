@@ -64,11 +64,7 @@ import {
   SharedContentProvidersLuckinsDataAccessModule,
   StateService as LuckinsDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/content-provider/luckins/data-access';
-import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/content-provider/luckins/feature';
-import {
-  HcuiContentProvidersTopazComponentDataAccessModule,
-  StateService as TopazDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
+import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import {
   HcuiItemManagerDataAccessModule,
   StateService as ItemManagerDataAccessStateServiceInterface,
@@ -299,10 +295,10 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { takeoffOrchestratorConfig } from './module-configs/takeoff-orchestrator.config';
 import { takeoffConfig } from './module-configs/takeoff.config';
 import { termsConfig } from './module-configs/terms.config';
-import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { wbsConfig } from './module-configs/wbs.config';
+import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
@@ -359,7 +355,6 @@ import { TakeoffHvacStateService } from './module-services/takeoff-hvac-state.se
 import { TakeoffLibraryStateService } from './module-services/takeoff-library-state.service';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
-import { TopazDataAccessStateService } from './module-services/topaz-data-access-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
@@ -367,6 +362,7 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
 import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
+import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/content-provider/luckins/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -422,10 +418,6 @@ import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hc
     {
       provide: LuckinsDataAccessStateServiceInterface,
       useExisting: LuckinsDataAccessStateService,
-    },
-    {
-      provide: TopazDataAccessStateServiceInterface,
-      useExisting: TopazDataAccessStateService,
     },
     {
       provide: PicklistNavigationService,
@@ -546,7 +538,6 @@ import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hc
     HcuiItemManagerFeatureModule.forRoot(itemManagerFeatureConfig),
     HcuiLegacyLuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
-    HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     HcuiContentProviderItemLibraryDataAccessModule.forRoot(myContentDataAccessConfig),
     HcuiContentProviderBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
@@ -556,6 +547,7 @@ import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hc
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
+    HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     HcuiEstimatesDataAccessModule,
     HcuiLegacyPicklistFeatureModule,
     HcuiProjectsDataAccessModule,

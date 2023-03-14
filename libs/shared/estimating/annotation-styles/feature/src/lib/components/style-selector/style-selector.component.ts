@@ -39,7 +39,7 @@ export class StyleSelectorComponent implements OnChanges {
   }
 
   onManageStyleClicked() {
-    this.router.navigate(['/settings'], { state: { tabName: 'stylesList' } });
+    this.router.navigate(['/settings'], { state: { tabName: 'stylesList', isJobStyleLevelVisible: true } });
   }
 
   onStyleClosed() {

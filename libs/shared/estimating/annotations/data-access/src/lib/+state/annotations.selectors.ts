@@ -227,6 +227,8 @@ const getcurrentAdderOrElevationValue = createSelector(
   (state) => state.currentAdderOrElevationValue
 );
 
+const getIsAutoAlignComplete = createSelector(getAnnotationsState, (state) => state.isAutoAlignComplete);
+
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (
     selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
@@ -268,4 +270,5 @@ export const annotationsQuery = {
   getIsEstimatingFilteringEnabled,
   getIsMeasurementReportInProgress,
   getcurrentAdderOrElevationValue,
+  getIsAutoAlignComplete,
 };

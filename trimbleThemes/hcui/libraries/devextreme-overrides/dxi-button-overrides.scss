@@ -69,26 +69,26 @@
     color: $col_white;
 
     &.dx-state-hover {
-      background-color: $col_blue_dark;
+      background-color: $col_blue_light;
     }
 
     &.dx-state-focused {
-      background-color: $col_blue_dark;
+      background-color: $col_trimble_brand_blue_dark;
     }
 
   }
 
   //Secondary button
   &.btn-secondary {
-    background-color: $col_gray_1;
-    color: $col_trimble_gray;
+    background-color:$col_neutral_gray_1;
+    color: $col_trimble_brand_neutral_gray;
 
     &.dx-state-hover {
-      background-color: $col_gray_2;
+      background-color: $col_neutral_gray_0;
     }
 
     &.dx-state-focused {
-      background-color: $col_gray_2;
+      background-color: $col_neutral_gray_2;
     }
   }
 }

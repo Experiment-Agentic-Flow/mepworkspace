@@ -216,6 +216,10 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
       this.initialize();
   }
 
+  public static defaultFieldDisplayName(wbsHierachyName: string, fieldName: string): string {
+    return wbsHierachyName + ": " + fieldName;
+  }
+
   get isLowestLevel(): boolean {
     return this.wbsHierarchy?.wbsTypes.last() == this;
   }

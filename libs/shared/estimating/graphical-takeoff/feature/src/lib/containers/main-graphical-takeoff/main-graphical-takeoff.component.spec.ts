@@ -45,6 +45,7 @@ import {
   LinkTakeoffComponent,
   QuantityPopupComponent,
   RenameDrawingComponent,
+  SavedOverlaysService,
   ScaleChangeNotificationPopUpComponent,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -131,6 +132,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let multiWindowService: MultiWindowService;
   let annotationsService: AnnotationsService;
+  let savedOverlaysService: SavedOverlaysService
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -233,7 +235,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale') as any,
       featureAnnotationProperties$: of(false),
       featureSaveOverlays$: of(false),
-      selectedOrDefaultStyle$: of({} as CanvasStyle),
       canvasSettings$: of({
         verticalLength: 'Adder',
         adderValue: 15,
@@ -337,6 +338,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     annotationsService = MockService(AnnotationsService);
 
+    savedOverlaysService = MockService(SavedOverlaysService);
+
     await TestBed.configureTestingModule({
       declarations: [
         MainGraphicalTakeoffComponent,
@@ -393,6 +396,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: AnnotationsService, useFactory: () => annotationsService },
+        { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
       ],
     }).compileComponents();
 
@@ -1524,41 +1528,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         })
       );
 
-      const toolCommandNames: (keyof ToolsProvider)[] = [
-        'autoCountSearchTool',
-        'circle',
-        'connectedLine',
-        'dimensionLine',
-        'dimensionLine',
-        'highlighter',
-        'highlighterLine',
-        'pan',
-        'pointGroup',
-        'polygon',
-        'polygonWorkspace',
-        'rectangle',
-        'rectangleWorkspace',
-        'select',
-        'stickyNote',
-        'zoomIn',
-        'zoomOut',
-      ];
-      toolCommandNames.forEach((toolCommandName) => {
-        it(`should set active style if command is ${toolCommandName}`, () => {
-          component.activeStyle = {
-            styleId: 'test-style-id',
-            fill: 'pink',
-          };
-
-          component.onToolSelected(toolsProvider[toolCommandName] as CanvasCommand);
-
-          const command = (component.processCommand as jasmine.Spy).calls.mostRecent().args[0];
-          expect(command.tool.style).toEqual({
-            styleId: 'test-style-id',
-            fill: 'pink',
-          });
-        });
-      });
       describe('canvasDrawingCompare command', () => {
         it('should open the drawing compare drawing list modal if command is canvasDrawingCompare and isSaveOverlaysFeatureEnabled is false ', () => {
           spyOn(component, 'showDrawingCompareDrawingListDialog');
@@ -5361,6 +5330,19 @@ describe('MainGraphicalTakeoffComponent', () => {
       popup.onShown.emit();
 
       expect(component.isAutoCountSearchPopupShown).toEqual(true);
+    });
+  });
+
+  describe('onCloseCurrentOverlay', () => {
+    it('should set currentDrawingOverlay to null and call savedOverlaysService', () => {
+      const overlaysService = TestBed.inject(SavedOverlaysService);
+      spyOn(overlaysService, 'closeOverlayClicked');
+      component.currentDrawingOverlay = <any>{ id: 'test' };
+      
+      component.onCloseCurrentOverlay();
+
+      expect(component.currentDrawingOverlay).toBeNull();
+      expect(overlaysService.closeOverlayClicked).toHaveBeenCalled();
     });
   });
 });
