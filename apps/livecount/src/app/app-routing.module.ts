@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
-import { ProjectModalsComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
+import { SetProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
@@ -86,7 +86,7 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.SET_PROJECT,
-    component: ProjectModalsComponent,
+    component: SetProjectComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       topBarElements: <TopBarElements>{

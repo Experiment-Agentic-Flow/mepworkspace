@@ -4,15 +4,15 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import { combineLatest, Subject } from 'rxjs';
-import { skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-project-modals',
-  templateUrl: './project-modals.component.html',
-  styleUrls: ['./project-modals.component.scss'],
+  selector: 'mep-set-project',
+  templateUrl: './set-project.component.html',
+  styleUrls: ['./set-project.component.scss'],
 })
-export class ProjectModalsComponent implements OnDestroy {
+export class SetProjectComponent implements OnDestroy {
   private existingProjects: ProjectResponse[];
   private selectedEstimate: Estimate;
   private unsubscribe = new Subject();

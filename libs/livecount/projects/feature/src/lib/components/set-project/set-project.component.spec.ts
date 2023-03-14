@@ -9,15 +9,15 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ProjectModalsComponent } from './project-modals.component';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { SetProjectComponent } from './set-project.component';
 
-describe('ProjectModalsComponent', () => {
-  let component: ProjectModalsComponent;
-  let fixture: ComponentFixture<ProjectModalsComponent>;
+describe('SetProjectComponent', () => {
+  let component: SetProjectComponent;
+  let fixture: ComponentFixture<SetProjectComponent>;
   let projectsFacade: ProjectsFacade;
   let estimatesFacade: EstimatesFacade;
   let router: Router;
@@ -39,7 +39,7 @@ describe('ProjectModalsComponent', () => {
     spyOnAllFunctions(estimatesFacade);
 
     await TestBed.configureTestingModule({
-      declarations: [ProjectModalsComponent, MockComponent(ManageProjectComponent)],
+      declarations: [SetProjectComponent, MockComponent(ManageProjectComponent)],
       imports: [RouterTestingModule, TranslocoTestingModule, DxPopupModule, ScrollingModule, FormsModule],
       providers: [
         { provide: ProjectsFacade, useValue: projectsFacade },
@@ -50,7 +50,7 @@ describe('ProjectModalsComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ProjectModalsComponent);
+    fixture = TestBed.createComponent(SetProjectComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -117,7 +117,7 @@ describe('ProjectModalsComponent', () => {
       ] as ProjectResponse[];
       projectsFacade.allUserProjects$ = of(projectsList);
 
-      fixture = TestBed.createComponent(ProjectModalsComponent);
+      fixture = TestBed.createComponent(SetProjectComponent);
       component = fixture.componentInstance;
       component.handleProjectSearch(filterText);
 
@@ -183,7 +183,7 @@ describe('ProjectModalsComponent', () => {
       const estimate = { id: 'estimate-id', projectId: null } as Estimate;
       estimatesFacade.selectedEstimate$ = of(estimate);
 
-      fixture = TestBed.createComponent(ProjectModalsComponent);
+      fixture = TestBed.createComponent(SetProjectComponent);
       component = fixture.componentInstance;
 
       component.selectProject();
@@ -202,7 +202,7 @@ describe('ProjectModalsComponent', () => {
     projectsFacade.selectedProjectId$ = selectedProjectIdSubject.asObservable();
     estimatesFacade.selectedEstimate$ = selectedEstimateSubject.asObservable();
 
-    fixture = TestBed.createComponent(ProjectModalsComponent);
+    fixture = TestBed.createComponent(SetProjectComponent);
     component = fixture.componentInstance;
 
     projectStatusSubject.next(ProjectStatus.CreateProjectPending);
