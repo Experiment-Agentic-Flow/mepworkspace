@@ -45,6 +45,7 @@ import {
   LinkTakeoffComponent,
   QuantityPopupComponent,
   RenameDrawingComponent,
+  SavedOverlaysService,
   ScaleChangeNotificationPopUpComponent,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -131,6 +132,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let multiWindowService: MultiWindowService;
   let annotationsService: AnnotationsService;
+  let savedOverlaysService: SavedOverlaysService
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -336,6 +338,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     annotationsService = MockService(AnnotationsService);
 
+    savedOverlaysService = MockService(SavedOverlaysService);
+
     await TestBed.configureTestingModule({
       declarations: [
         MainGraphicalTakeoffComponent,
@@ -392,6 +396,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: AnnotationsService, useFactory: () => annotationsService },
+        { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
       ],
     }).compileComponents();
 
@@ -5325,6 +5330,19 @@ describe('MainGraphicalTakeoffComponent', () => {
       popup.onShown.emit();
 
       expect(component.isAutoCountSearchPopupShown).toEqual(true);
+    });
+  });
+
+  describe('onCloseCurrentOverlay', () => {
+    it('should set currentDrawingOverlay to null and call savedOverlaysService', () => {
+      const overlaysService = TestBed.inject(SavedOverlaysService);
+      spyOn(overlaysService, 'closeOverlayClicked');
+      component.currentDrawingOverlay = <any>{ id: 'test' };
+      
+      component.onCloseCurrentOverlay();
+
+      expect(component.currentDrawingOverlay).toBeNull();
+      expect(overlaysService.closeOverlayClicked).toHaveBeenCalled();
     });
   });
 });

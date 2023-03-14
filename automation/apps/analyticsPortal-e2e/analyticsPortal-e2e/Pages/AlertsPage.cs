@@ -1,27 +1,39 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
+using SeleniumExtras.WaitHelpers;
+using System;
 
 namespace analyticsPortal_e2e.Pages
 {
   class AlertsPage : BasePageModel
   {
+    private WebDriverManager _webDriverManager;
     public AlertsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
+      _webDriverManager = webDriverManager;
     }
 
-    //  Elements
-    private By _byLoadingAlertsModal = By.CssSelector("div.modal-content > app-spinner");
-    private By _byAlertsPageTitleTextMFG = By.CssSelector("div > h4");                        // element locator for MFG user
-    private By _byAlertsPageTitleTextMFGbasic = By.CssSelector("div > h1");                   // element locator for MFGbasic user
+    #region By Locators
 
-    private IWebElement AlertsPageTitleTextMFG => WebDriver.FindElement(_byAlertsPageTitleTextMFG);
-    private IWebElement AlertsPageTitleTextMFGbasic => WebDriver.FindElement(_byAlertsPageTitleTextMFGbasic);
+    private By _byGettingAlertsModal = By.CssSelector("div.progress-container > img[alt='Loading Animation']");
+    private By _byAlertsPageTitleTextMFG = By.CssSelector("div > h4");                        
+    private By _byAlertsPageTitleTextMFGbasic = By.CssSelector("div > h1");                   
+    private By _byAlertsRightPanelTitle = By.CssSelector("#default-content > h1");     
 
+    #endregion
 
-    // Methods to access Elements
-    public bool WaitForGettingAlertsModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingAlertsModal);
+    #region Methods
+    public void WaitForGettingAlertsModalToOpen() => ActionsHelper.IsElementVisible(_byGettingAlertsModal);
+    public void WaitForGettingAlertsModalToClose() => ActionsHelper.IsElementInvisible(_byGettingAlertsModal);
 
-    public bool IsAlertsPageDisplayed(string user)
+    public void AlertsPageClickableWait()
+    {
+      var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(60));
+      wait.Until(ExpectedConditions.ElementToBeClickable(_byAlertsRightPanelTitle));          // text:  Alerts Setup
+    }
+
+    public bool IsAlertsPageDisplayed(string user)   
     {
       bool isDisplayed = false;
 
@@ -29,11 +41,12 @@ namespace analyticsPortal_e2e.Pages
       {
         if (user == "AlertsMFG")
         {
-          isDisplayed = ActionsHelper.IsElementTextPresent(AlertsPageTitleTextMFG, "Alerts");
+          AlertsPageClickableWait();
+          isDisplayed = ActionsHelper.IsElementTextPresent(_byAlertsPageTitleTextMFG, "Alerts");
         }
         else if (user == "AlertsMFGbasic")
         {
-          isDisplayed = ActionsHelper.IsElementTextPresent(AlertsPageTitleTextMFGbasic, "Alerts");
+          isDisplayed = ActionsHelper.IsElementTextPresent(_byAlertsPageTitleTextMFGbasic, "Alerts");
         }
       }
       catch
@@ -42,5 +55,7 @@ namespace analyticsPortal_e2e.Pages
       }
       return isDisplayed;
     }
+
+    #endregion
   }
 }
