@@ -1,0 +1,40 @@
+<dx-popup
+    #exportOverlayDialog
+    [height]="'464px'"
+    [width]="'400px'"
+    [showTitle]="true"
+    title="Export Overlays"
+    [dragEnabled]="false"
+    [shading]="true"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    [(visible)]="isOpen"
+    (onHidden)="cancel()"
+    [wrapperAttr]="{ id: 'exportOverlayDialog', class: 'drawing-compare-dialog graphical-takeoff-dialog' }"
+    *transloco="let d; read: 'sharedAnnotations.drawingCompare.exportOverlayPopup'"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <div class="export-overlay-description">
+        {{ d('description')}}
+      </div>
+      <div class="overlay-list">
+        <div *ngFor="let overlay of overlays" class="overlay-item" (click)="onClickOverlay(overlay)">
+          <input type="checkbox" id="overlay-{{overlay.id}}" [checked]="selectedOverlays.has(overlay.id)" />
+          <label>{{overlay.name}}</label>
+        </div>
+      </div>
+      <div id="cancelExportOverlayDialogButton" class="dialog-buttons">
+        <button id="buttonCancel" class="t-button secondary-color" (click)="cancel()">
+          {{ d('cancelButton') }}
+        </button>
+        <button
+          id="exportOverlayButton"
+          class="t-button primary-button"
+          (click)="exportOverlay()"
+          [disabled]="selectedOverlays.size < 1"
+        >
+          {{ d('exportButton') }}
+        </button>
+      </div>
+    </div>
+  </dx-popup>
