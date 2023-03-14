@@ -29,6 +29,7 @@
   "yesDelete": "Yes, Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "cancelButton": "Cancel",
+  "saveButton": "Save",
   "calendar": {
     "today": "Today"
   },

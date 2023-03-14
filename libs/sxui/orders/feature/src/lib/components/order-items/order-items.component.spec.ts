@@ -1942,4 +1942,26 @@ describe('OrderItemsComponent', () => {
       });
     });
   });
+
+  describe('onCellPrepared', () => {
+     ['costCode', 'quantity'].forEach((columnName) => {
+      it(`should set the id of input for column = ${columnName}`, () => {
+        const fakeElement = <any>{
+          column: { dataField: columnName },
+          cellElement: {
+            querySelector: () => {},
+            querySelectorAll: () => {}
+          }
+        };
+        const inputElement = { id: '', name: 'test-input' };
+
+        columnName === 'costCode' ? fakeElement.cellElement.querySelector = () => inputElement :
+          fakeElement.cellElement.querySelectorAll = () => [inputElement, inputElement];
+        component.gridOptions.onCellPrepared(fakeElement);
+
+        let expectedResponse = `input${columnName.charAt(0).toUpperCase() + columnName.slice(1)}`;
+        expect(inputElement.id).toEqual(expectedResponse);
+      });
+    });
+  });
 });

@@ -1,5 +1,6 @@
 export enum JobManagementStatus {
   HeaderMapping = 'Header mapping',
   HeaderMappingApproved = 'Header mapping approved',
-  DerivedHeaderInProgress = 'Derived Header in progress'
+  DerivedHeaderInProgress = 'Derived Header in progress',
+  ConfigurationApprovalPending = 'Configuration Approval Pending',
 }

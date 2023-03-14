@@ -1,0 +1,24 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { SavedOverlaysService } from './saved-overlays.service';
+
+describe('SavedOverlaysService', () => {
+  let savedOverlaysService;
+
+  beforeEach(async () => {
+    savedOverlaysService = TestBed.inject(SavedOverlaysService);
+  });
+
+
+  it('should create', () => {
+    expect(savedOverlaysService).toBeTruthy();
+  });
+
+  it('closeOverlayClicked should emit up', () => {
+    spyOn(savedOverlaysService.notifyOverlayClosed$, 'next');
+
+    savedOverlaysService.closeOverlayClicked();
+
+    expect(savedOverlaysService.notifyOverlayClosed$.next).toHaveBeenCalled();
+  });
+});
