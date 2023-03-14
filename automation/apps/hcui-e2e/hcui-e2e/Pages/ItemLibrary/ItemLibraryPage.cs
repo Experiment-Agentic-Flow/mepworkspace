@@ -20,14 +20,10 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byAddNewItemList = By.Id("addNewItemListOption");
     private By _byAllFolderNames = By.CssSelector("[class=\"folder list-item\"]");
     private By _byAllItemListNames = By.CssSelector("[class=\"list list-item\"]");
-    private By _byCatalogueNumber = By.Id("txtCatalogNumber");
-    private By _byCreateItemButton = By.Id("createButton");
-    private By _byCreateNewCustomItembutton = By.Id("btnCreateNewCustomItem");
     private By _byDeleteButton = By.Id("deleteButton");
     private By _byEditNameButton = By.Id("editNameButton");
     private By _byFirstFolder = By.CssSelector("[class=\"folder-text sort-order-1\"]");
     private By _byFolderTextbox = By.Id("itemMgrInput");
-    private By _byItemDescription = By.Id("txtItemDescription");
     private By _byItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-1\"]");
     private By _byMenuMyContent = By.Id("menuMycontent");
     private By _byMenuProjects = By.Id("menuProjects");
@@ -50,9 +46,6 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void ClickFirstItemListName() => ActionsHelper.Click(_byAllItemListNames);
     public void ClickFolderDisplayed() => ActionsHelper.Click(_byFirstFolder);
     public void ClickItemListDisplayed() => ActionsHelper.Click(_byItemListNameDisplayed);
-    public void ClickAddNewCustomItemButton() => ActionsHelper.Click(_byCreateNewCustomItembutton);
-    public void DoubleClickItemListDisplayed() => ActionsHelper.DoubleClick(_byItemListNameDisplayed);
-    public void ClickCreateItemButton() => ActionsHelper.Click(_byCreateItemButton);
     public void ClickMenuMyContent() => ActionsHelper.Click(_byMenuMyContent);
     public void ClickMenuProjects() => ActionsHelper.Click(_byMenuProjects);
     public void ClickYesDeleteButton() => ActionsHelper.Click(_byYesDeleteButton);
@@ -63,22 +56,11 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.Clear(_byFolderTextbox);
       ActionsHelper.SendKeys(_byFolderTextbox, folderName);
     }
+
     public void EnterItemListName(string itemListName)
     {
       ActionsHelper.Clear(_byFolderTextbox);
       ActionsHelper.SendKeys(_byFolderTextbox, itemListName);
-    }
-
-    public void EnterItemDescription(string itemDescription)
-    {
-      ActionsHelper.Clear(_byItemDescription);
-      ActionsHelper.SendKeys(_byItemDescription, itemDescription);
-    }
-
-    public void EnterCatalogueNumber(string catalogueNumber)
-    {
-      ActionsHelper.Clear(_byCatalogueNumber);
-      ActionsHelper.SendKeys(_byCatalogueNumber, catalogueNumber);
     }
 
     public void EnterUpdatedFolderName(string folderName)

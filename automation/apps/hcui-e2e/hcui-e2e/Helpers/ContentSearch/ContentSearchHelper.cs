@@ -37,7 +37,7 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void SearchForItemLibrary(string contentSource, string catalogNumber)
+    public void SearchForItemLibrary(string contentSource)
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickLibraryLink();
@@ -114,19 +114,6 @@ namespace hcui_e2e.Helpers.Content
     public void TakeoffContent(string quantity, bool takeoffAssembly = false)
     {
       CommonStepsForTakeoffContent(quantity, takeoffAssembly);
-      _contentSearchPage.ClickCommitButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickAuditTrailLink();
-      _waitHelper.WaitUntilUrlContains("audit-trail");
-      _contentSearchPage.ClickColumnPicker();
-      _contentSearchPage.ClickColumnPicker();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
-    public void TakeoffItemList(string quantity, bool takeoffAssembly = false)
-    {
-      CommonStepsForTakeoffContent(quantity, takeoffAssembly);
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickCommitButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
