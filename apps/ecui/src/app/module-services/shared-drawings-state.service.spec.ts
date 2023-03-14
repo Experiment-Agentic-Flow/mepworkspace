@@ -154,6 +154,17 @@ describe('SharedDrawingsStateService', () => {
     expect(emits[0]).toEqual('Estimate Id 1');
   });
 
+  describe('setProjectOnJobRoute', () => {
+    [null, 'set-project'].forEach((value) => {
+      it(`should return ${value} if ${value ? 'has' : 'has NOT'} redirect route to set project page`, () => {
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        subject.setProjectOnJobRoute = value;
+
+        expect(subject.setProjectOnJobRoute).toEqual(value);
+      });
+    });
+  });
+
   describe('isometricScale$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

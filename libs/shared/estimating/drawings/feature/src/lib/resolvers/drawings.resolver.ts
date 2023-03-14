@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { of, throwError, merge, zip, combineLatest, race } from 'rxjs';
-import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { ActivatedRouteSnapshot, Resolve, Router, RouterStateSnapshot } from '@angular/router';
+import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Actions, ofType } from '@ngrx/effects';
-import { mapTo, switchMapTo, filter, switchMap, take, map } from 'rxjs/operators';
+import { combineLatest, merge, of, throwError, zip } from 'rxjs';
+import { filter, map, mapTo, switchMap, switchMapTo, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
@@ -19,11 +21,28 @@ export class DrawingsResolver implements Resolve<boolean> {
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     let selectedEstimateId;
+    let selectedEstimate: Estimate;
+    let redirectRoute = '';
+    let featureFlagData: FeatureToggleData;
 
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
       selectedEstimateId = estimateId;
       this.drawingsFacade.loadAll(estimateId);
     });
+
+    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
+      selectedEstimate = estimate;
+    });
+
+    this.stateService.featureFlags$.pipe(take(1)).subscribe((featureFlags) => {
+      featureFlagData = featureFlags;
+    });
+
+    redirectRoute = this.stateService.setProjectOnJobRoute;
+
+    if (!selectedEstimate?.projectId && redirectRoute && featureFlagData?.LC_TrimbleConnectProjects) {
+      this.router.navigate([redirectRoute]);
+    }
 
     this.drawingsFacade.loaded$
       .pipe(

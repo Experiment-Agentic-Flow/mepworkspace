@@ -1,20 +1,24 @@
-import { TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { DrawingsResolver } from './drawings.resolver';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { EMPTY, Observable, of } from 'rxjs';
-import { hot } from 'jasmine-marbles';
 import {
+  DrawingScalesLoaded,
   DrawingsFacade,
   DrawingsLoaded,
   DrawingsLoadError,
-  DrawingScalesLoaded,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
+import { DrawingsResolver } from './drawings.resolver';
 
 describe('DrawingsResolverService', () => {
   let subject: DrawingsResolver;
   let actions$: Observable<any> = <any>{};
+  let stateService: StateService;
 
   beforeEach(() => {
     const drawingsFacade: DrawingsFacade = <any>{
@@ -33,16 +37,20 @@ describe('DrawingsResolverService', () => {
     };
     const router: Router = <any>{ navigate() {}, getCurrentNavigation() {} };
 
-    const stateServiceStub = {
+    stateService = MockService(StateService, {
       selectedEstimateId$: EMPTY,
-    };
+      selectedEstimate$: EMPTY,
+      featureFlags$: EMPTY,
+      setProjectOnJobRoute: '',
+    });
+    spyOnAllFunctions(stateService);
 
     TestBed.configureTestingModule({
       providers: [
         DrawingsResolver,
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: Router, useFactory: () => router },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useValue: stateService },
         provideMockActions(() => actions$),
       ],
     });
@@ -199,5 +207,66 @@ describe('DrawingsResolverService', () => {
     const expected$ = hot('------(e|)', { e: true }); // only output should be true at frame 60 based on the composition of the stream (emits at the same time as drawings)
 
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+  });
+
+  it('should redirect to set project page if current estimate does NOT have project linked and have redirect route set for application and have LC_TrimbleConnectProjects feature flag assigned', () => {
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    const router = TestBed.inject(Router);
+    const route: ActivatedRouteSnapshot = <any>{};
+    spyOn(router, 'navigate');
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
+    stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+    stateService.setProjectOnJobRoute = 'set-project';
+
+    subject.resolve(route, <any>{});
+
+    expect(router.navigate).toHaveBeenCalledWith(['set-project']);
+  });
+
+  it('should NOT redirect to set project page if current estimate does have project linked', () => {
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    const router = TestBed.inject(Router);
+    const route: ActivatedRouteSnapshot = <any>{};
+    spyOn(router, 'navigate');
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
+    stateService.selectedEstimate$ = of({ projectId: 'projectId' } as Estimate);
+    stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+    stateService.setProjectOnJobRoute = 'set-project';
+
+    subject.resolve(route, <any>{});
+
+    expect(router.navigate).not.toHaveBeenCalledWith(['set-project']);
+  });
+
+  it('should NOT redirect to set project page if current estimate does NOT have redirect route set for application', () => {
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    const router = TestBed.inject(Router);
+    const route: ActivatedRouteSnapshot = <any>{};
+    spyOn(router, 'navigate');
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
+    stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+    stateService.setProjectOnJobRoute = '';
+
+    subject.resolve(route, <any>{});
+
+    expect(router.navigate).not.toHaveBeenCalledWith(['set-project']);
+  });
+
+  it('should NOT redirect to set project page if current estimate does NOT have LC_TrimbleConnectProjects feature flag assigned', () => {
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    const router = TestBed.inject(Router);
+    const route: ActivatedRouteSnapshot = <any>{};
+    spyOn(router, 'navigate');
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
+    stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: false } as FeatureToggleData);
+    stateService.setProjectOnJobRoute = 'set-project';
+
+    subject.resolve(route, <any>{});
+
+    expect(router.navigate).not.toHaveBeenCalledWith(['set-project']);
   });
 });
