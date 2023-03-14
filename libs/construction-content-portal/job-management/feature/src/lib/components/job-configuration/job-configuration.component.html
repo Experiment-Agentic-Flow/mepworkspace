@@ -3,11 +3,11 @@
     <li class="nav-item">
       <a
         class="nav-link active"
-        id="exampleFirstTab"
-        href="#exampleFirst"
+        id="jobConfigDefaultTab"
+        href="#jobConfigDefault"
         data-toggle="tab"
         role="tab"
-        aria-controls="exampleFirst"
+        aria-controls="jobConfigDefault"
         aria-selected="true"
         >
         {{ t('jobConfiguration') }}
@@ -16,11 +16,11 @@
     <li class="nav-item">
       <a
         [ngClass]="tabDisabled ? 'nav-link' : 'nav-link disabled'"
-        id="exampleSecondTab"
-        href="#exampleSecond"
+        id="jobConfigPreviewTab"
+        href="#jobConfigPreview"
         data-toggle="tab"
         role="tab"
-        aria-controls="exampleSecond"
+        aria-controls="jobConfigPreview"
         aria-selected="false"
       >
         {{ t('jobConfigurationPreview') }}
@@ -28,16 +28,16 @@
     </li>
   </ul>
 
-  <div class="tab-content" id="exampleTabContent">
+  <div class="tab-content" id="jobConfigTabContent">
     <!-- First Tab -->
-    <div class="tab-pane fade show active" id="exampleFirst" role="tabpanel" aria-labelledby="exampleFirstTab">
+    <div class="tab-pane fade show active" id="jobConfigDefault" role="tabpanel" aria-labelledby="jobConfigDefaultTab">
       <div class="row job-config-header">
         <div class="col-xl-2">
           <label for="Input1">{{ t('priceEffective') }}*</label>
           <div class="dx-fieldset">
             <div class="dx-field">
               <div class="dx-field-value">
-                <dx-date-box type="date" placeholder="{{t('dateFormat')}}"></dx-date-box>
+                <dx-date-box type="date" [(ngModel)]="priceEffectiveDate" placeholder="{{t('dateFormat')}}"></dx-date-box>
               </div>
             </div>
             </div>
@@ -94,7 +94,7 @@
         </div>
       </div>
       <div class="job-config-grid">
-        <mep-job-configuration-grid></mep-job-configuration-grid>
+        <mep-job-configuration-grid (emitSubmitButtonStatus)="receiveSubmitButtonStatus($event)"></mep-job-configuration-grid>
       </div>
       <div class="job-config-footer d-flex">
         <div>
@@ -122,6 +122,7 @@
             stylingMode="contained"
             type="default"
             text="{{t('submit')}}"
+            [disabled]="disabledSubmitButton()"
           >
           </dx-button>
         </div>
@@ -129,7 +130,7 @@
     </div>
 
     <!-- Second Tab -->
-    <div class="tab-pane fade" id="exampleSecond" role="tabpanel" aria-labelledby="exampleSecondTab">
+    <div class="tab-pane fade" id="jobConfigPreview" role="tabpanel" aria-labelledby="jobConfigPreviewTab">
       <div class="job-config-grid">
         <mep-job-configuration-grid></mep-job-configuration-grid>
       </div>
@@ -165,6 +166,4 @@
       </div>
     </div>
   </div>
-
 </div>
-
