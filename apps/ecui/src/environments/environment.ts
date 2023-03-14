@@ -106,7 +106,6 @@ export const environment = {
     polygonWorkspaceTool: false,
     manualCountTool: true,
     lengthTool: true,
-    annotationProperties: false,
     drawingExport: false,
     autoCountTool: false,
     createJobs: false,

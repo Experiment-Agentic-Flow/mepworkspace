@@ -349,17 +349,6 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
-  describe('featureAnnotationProperties$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AnnotationProperties: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.featureAnnotationProperties$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableDetachedWindowSelect$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

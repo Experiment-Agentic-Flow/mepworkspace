@@ -78,7 +78,6 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       text: [''],
     });
 
-    this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
     this.annotationLength$ = this.annotationsFacade.annotationLength$;
   }
 

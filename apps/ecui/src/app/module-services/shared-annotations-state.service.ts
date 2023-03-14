@@ -38,7 +38,6 @@ export class SharedAnnotationStateService extends StateService {
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   enableAddersElevation$: Observable<boolean>;
   enableUnlinkedFeature$: Observable<boolean>;
-  featureAnnotationProperties$: Observable<boolean>;
   featureSaveOverlays$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
@@ -117,9 +116,6 @@ export class SharedAnnotationStateService extends StateService {
           data.TruEst_LC_LengthAnnotation ||
           environmentFeatures.lengthTool
       )
-    );
-    this.featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties)
     );
     this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
     this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(

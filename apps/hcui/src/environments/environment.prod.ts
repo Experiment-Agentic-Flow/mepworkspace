@@ -55,7 +55,6 @@ export const environment: IEnvironment = {
     polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    annotationProperties: false,
     drawingExport: false,
     autoCountTool: false,
     areaTool: false,
