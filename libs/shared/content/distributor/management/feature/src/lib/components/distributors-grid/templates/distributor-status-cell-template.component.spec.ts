@@ -75,6 +75,10 @@ describe('DistributorStatusCellTemplateComponent', () => {
         status: DistributorStatus.Available,
         expectedBackgroundColor: '#E2E2E7',
       },
+      {
+        status: DistributorStatus.Failed,
+        expectedBackgroundColor: '#C81922',
+      },
     ];
 
     cases.forEach((testData) => {
@@ -107,6 +111,10 @@ describe('DistributorStatusCellTemplateComponent', () => {
         status: DistributorStatus.Available,
         expectedColor: 'black',
       },
+      {
+        status: DistributorStatus.Failed,
+        expectedColor: 'white',
+      }
     ];
 
     cases.forEach((testData) => {

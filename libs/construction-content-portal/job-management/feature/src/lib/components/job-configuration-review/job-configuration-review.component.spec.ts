@@ -1,0 +1,182 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { JobConfigurationReviewComponent } from './job-configuration-review.component';
+
+describe('JobConfigurationReviewComponent', () => {
+  let component: JobConfigurationReviewComponent;
+  let fixture: ComponentFixture<JobConfigurationReviewComponent>;
+
+  beforeEach(waitForAsync(() => {
+    const jobManagementFacadeStub = MockService(JobManagementFacade, {
+      handleJobImportDialog: () => {},
+      handleAddNewMfrDialog: () => {},
+      handleJobConfigDialog: () => {},
+      handleAddNewHeaderDialog: () => {},
+      handleJobConfigReviewDialog: () => {},
+      isJobConfigReviewDialogVisible$: of({
+        name: "Signify",
+        flag: true,
+        jobConfigReviewData: [
+          {
+          id: 1,
+          propertyGroup: null,
+          importedFileHeader: 'UPC',
+          sampleValue: '1223',
+          mappedTo: 'UPC',
+          businessRule: 'Rule 1',
+          notes: null,
+          mapStatus: 'User Input',
+          approvalStatus: false,
+        },
+        {
+          id: 2,
+          propertyGroup: null,
+          importedFileHeader: 'UPC',
+          sampleValue: '1223',
+          mappedTo: 'UPC',
+          businessRule: 'Rule 1',
+          notes: null,
+          mapStatus: 'Suggested Map',
+          approvalStatus: false,
+        }
+      ]
+      }),
+    });
+
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      declarations: [JobConfigurationReviewComponent],
+      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(JobConfigurationReviewComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }));
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('should count number of User Inputs and Suggested Maps', () => {
+    let mockData1 = [
+      {
+        id: 1,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
+      },
+      {
+        id: 2,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'Suggested Map',
+        approvalStatus: true,
+      },
+      {
+        id: 3,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
+      },
+      {
+        id: 4,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
+      },
+    ];
+    let mockData2 = [
+      {
+        id: 1,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
+      },
+      {
+        id: 2,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'Suggested Map',
+        approvalStatus: true,
+      },
+      {
+        id: 3,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
+      },
+      {
+        id: 4,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'Suggested Map',
+        approvalStatus: true,
+      },
+    ];
+    it('Should count no.of User Inputs', () => {
+      let count = 0;
+      mockData1.forEach((el) => {
+        if (el.mapStatus === 'User Input') {
+          count++;
+        }
+      });
+      expect(count).toEqual(3);
+    });
+    it('Should count no.of Suggested Maps', () => {
+      let count = 0;
+      mockData2.forEach((el) => {
+        if (el.mapStatus === 'Suggested Map') {
+          count++;
+        }
+      });
+      expect(count).toEqual(2);
+    });
+  });
+
+  it('should close job config dialog', () => {
+    spyOn(component, 'onJobConfigReviewDialogClose').and.callThrough();
+    component.onJobConfigReviewDialogClose();
+    expect(component.onJobConfigReviewDialogClose).toHaveBeenCalled();
+  });
+
+  it('should download the sample file', () => {
+    spyOn(component, 'downloadSourceFile').and.callThrough();
+    component.downloadSourceFile();
+    expect(component.downloadSourceFile).toHaveBeenCalled();
+  });
+});

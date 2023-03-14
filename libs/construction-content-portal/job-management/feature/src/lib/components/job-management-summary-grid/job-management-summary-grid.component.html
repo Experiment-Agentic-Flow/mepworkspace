@@ -137,6 +137,23 @@
   </dx-scroll-view>
   </dx-popup>
 
+  <!-- Job Configuration Review Dialog -->
+  <dx-popup *ngIf="isJobConfigReviewDialogVisible$ | async as jobConfigReview"
+    [position]="'top'"
+    [fullScreen]="true"
+    [dragEnabled]="false"
+    [height]="'auto'"
+    [showTitle]="true"
+    [title]="jobConfigReview.name + ': ' + t('jobConfigurationReview') "
+    [visible]="jobConfigReview.flag"
+    (onHiding)="onJobConfigReviewDialogClose()"
+    [wrapperAttr]="{ class: 'job-management-grid' }"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-job-configuration-review *ngIf="jobConfigReview.flag"></mep-job-configuration-review>
+  </dx-scroll-view>
+  </dx-popup>
+
   <!-- Job Transformation Dialog -->
   <dx-popup *ngIf="isJobTransformDialogVisible$ | async as jobTransform"
     [position]="'top'"
@@ -146,7 +163,7 @@
     [showTitle]="true"
     [title]="jobTransform.name + ': ' + t('jobTransformation') "
     [visible]="jobTransform.flag"
-    (onHiding)="onJobTransformDialogClose()"
+    [showCloseButton]="false"
     [wrapperAttr]="{ class: 'job-management-grid' }"
   >
   <dx-scroll-view class="scroll-view">
