@@ -31,7 +31,7 @@ export class UserConfig {
   private static accessToken = UserConfig.stringEmpty;
   private static featureFlags: Record<string, boolean> = {};
   private static commonProperties: Record<string, string> = {};
-  private static inputObjectName = 'inputDataBoundObject';
+  private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
   private static isDisciplineGiven = false;
   private static isShapeGiven = false;
@@ -199,9 +199,9 @@ export class UserConfig {
     const editmode = 'editmode';
     const clearCache = 'clearcache';
 
-    // this.inputObjectName = params.searchParams.get(inputObjectParameter)
-    //   ? params.searchParams.get(inputObjectParameter)
-    //   : UserConfig.stringEmpty;
+    this.inputObjectName = params.searchParams.get(inputObjectParameter)
+      ? params.searchParams.get(inputObjectParameter)
+      : UserConfig.stringEmpty;
 
     this.openMode = params.searchParams.get(openMode)
       ? (params.searchParams.get(openMode).toString().toLowerCase() as OpenMode)
