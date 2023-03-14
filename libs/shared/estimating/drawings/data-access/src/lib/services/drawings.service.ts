@@ -203,4 +203,8 @@ export class DrawingsService {
   deleteDrawingOverlay(drawingOverlayId: string) {
     return this.httpClient.delete(`${this.drawingsConfig.drawingsURI}/overlay/${drawingOverlayId}`);
   }
+
+  deleteAllAssociatedOverlaysForDrawing(drawingId: string) {
+    return this.httpClient.delete(`${this.drawingsConfig.drawingsURI}/overlay/drawing/${drawingId}`);
+  }
 }
