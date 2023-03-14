@@ -33,7 +33,7 @@ export class CrossReferenceListGridComponent implements OnInit {
     this.unsubscribe$.next();
   }
 
-  showAddItemView(){
+  showAddItemView(value: boolean): void {
     this.isAddItemView=true;
   }
 
@@ -44,5 +44,4 @@ export class CrossReferenceListGridComponent implements OnInit {
     };
     this.jobAnalysisFacade.closeCrossReferencePopUp(crossRefPopupRequest);
   }
-
 }
