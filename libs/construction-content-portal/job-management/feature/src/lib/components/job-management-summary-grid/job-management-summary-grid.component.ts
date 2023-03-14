@@ -144,7 +144,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         businessRule: null,
         notes: null,
         mapStatus: null,
-        approvalStatus: false
+        approvalStatus: "Not Approved"
     }
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);

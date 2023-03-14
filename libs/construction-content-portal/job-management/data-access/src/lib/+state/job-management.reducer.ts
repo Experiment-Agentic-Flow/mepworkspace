@@ -35,7 +35,7 @@ export const initialJobManagementState: JobManagementState = {
       businessRule: null,
       notes: null,
       mapStatus: null,
-      approvalStatus: false
+      approvalStatus: null
     }
   },
   addNewPropertyDialog: {
@@ -53,7 +53,7 @@ export const initialJobManagementState: JobManagementState = {
       businessRule: null,
       notes: null,
       mapStatus: null,
-      approvalStatus: false
+      approvalStatus: null
     }]
   },
   jobTransformDialog: {
@@ -64,9 +64,9 @@ export const initialJobManagementState: JobManagementState = {
       derivedHeaderName: null,
       derivedHeaderValue: null,
       derivedValueName: null,
-      derivedSampleValue:null,
+      derivedSampleValue: null,
       derivedUomName: null,
-      derivedUomValue:null
+      derivedUomValue: null
     }]
   },
   confirmationDialog: {
