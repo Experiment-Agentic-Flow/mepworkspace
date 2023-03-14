@@ -71,11 +71,19 @@ describe('PriceRequestListGridComponent', () => {
   });
 
   describe('onCrossReferenceClick', () => {
+    
     it(`should open cross reference popup`, () => {
       const fixture = TestBed.createComponent(ResponseActionsCellTemplateComponent);
       const component = fixture.componentInstance;
 
       component.onCrossReferenceClick(crossReferenceMockData,altItemsMockData);
+    });
+
+    it(`should open cross reference popup with add alternate Item screen`, () => {
+      const fixture = TestBed.createComponent(ResponseActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      component.onCrossReferenceClick(crossReferenceMockData,[]);
     });
   });
 });
