@@ -63,37 +63,35 @@ describe('Content Browser Selectors', () => {
     });
 
     it(' should getSelectedFilterCategories when there are selectedFilterKeys', () => {
-
-        const testSearchFilterCategory2: SearchFilterCategory = {
-            id: 'test_id',
+      const testSearchFilterCategory2: SearchFilterCategory = {
+        id: 'test_id',
+        filterKey: undefined,
+        filterHeading: undefined,
+        filterValue: undefined,
+        expanded: false,
+        hasChildren: false,
+        children: [
+          {
+            id: 'e',
             filterKey: undefined,
             filterHeading: undefined,
             filterValue: undefined,
             expanded: false,
             hasChildren: false,
-            children: [
-              {
-                id: 'e',
-                filterKey: undefined,
-                filterHeading: undefined,
-                filterValue: undefined,
-                expanded: false,
-                hasChildren: false,
-                children: [],
-              },
-            ],
-          };
+            children: [],
+          },
+        ],
+      };
+      storeState.TreeView = {
+        ...storeState.TreeView,
+        selectedFilterKeys: newArrayValue,
+        filterCategories: [testSearchFilterCategory2],
+      };
 
-        storeState.TreeView = {
-          ...storeState.TreeView,
-          selectedFilterKeys: newArrayValue,
-          filterCategories: [testSearchFilterCategory2],
-          };
+      const result = contentBrowserSelectors.getSelectedFilterCategories(storeState);
 
-        const result = contentBrowserSelectors.getSelectedFilterCategories(storeState);
-
-        expect(result).toEqual([testSearchFilterCategory2]);
-      });
+      expect(result).toEqual([testSearchFilterCategory2]);
+    });
 
     it(" should getSelectedFilterCategories when there are selectedFilterKeys but it didn't select any filters ", () => {
       const result = contentBrowserSelectors.getSelectedFilterCategories(storeState);
