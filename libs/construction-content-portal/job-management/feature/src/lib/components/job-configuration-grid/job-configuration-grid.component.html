@@ -9,46 +9,41 @@
     [showRowLines]="false"
     [showColumnLines]="false"
     [hoverStateEnabled]="true"
-    [columnMinWidth]="100"
   >
     <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
     <dxo-scrolling mode="standard"></dxo-scrolling>
 
     <dxi-column
-      [width]="270"
+      [minWidth]="270"
       caption="{{ t('importedFile') }} ({{ importedHeadersCount }})"
       dataField="importedFileHeader"
       cellTemplate="importedHeaderTemplate"
     ></dxi-column>
     <dxi-column
-      [width]="260"
+      [minWidth]="250"
       caption="{{ t('mapped') }}"
       dataField="mappedTo"
       cellTemplate="mappedToTemplate"
     ></dxi-column>
     <dxi-column
-      [width]="240"
+      [minWidth]="230"
       caption="{{ t('businessRule') }}"
       dataField="businessRule"
       cellTemplate="businessRulesTemplate"
     ></dxi-column>
     <dxi-column
-      [width]="190"
       caption="{{ t('notes') }}"
       dataField="notes"
       cellTemplate="notesTemplate"
     ></dxi-column>
     <dxi-column
-      [width]="190"
       caption="{{ t('mapStatus') }}"
       dataField="mapStatus"
       cellTemplate="mapStatusTemplate"
     ></dxi-column>
     <dxi-column
-      [width]="140"
       caption="{{ t('approvalStatus') }}"
       [allowSorting]="false"
-      [allowHeaderFiltering]="false"
       dataField="approvalStatus"
       cellTemplate="approvalStatusTemplate"
     ></dxi-column>
