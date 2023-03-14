@@ -21,7 +21,7 @@ describe('AlternateListGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit true when click on add Items button', () => {
+  it('should emit true when click on add items button', () => {
     fixture = TestBed.createComponent(AlternateListGridComponent);
     component = fixture.componentInstance;
     const emitSpy = spyOn(component.showAddItemView, 'emit');

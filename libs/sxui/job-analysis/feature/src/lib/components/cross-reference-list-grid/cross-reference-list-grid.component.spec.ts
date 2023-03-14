@@ -68,7 +68,7 @@ describe('CrossReferenceListGridComponent', () => {
     });
   });
   
-  it('should show Add Alternate Items Component', () => {
+  it('should show add alternate items Component', () => {
     const fixture = TestBed.createComponent(CrossReferenceListGridComponent);
     const component = fixture.componentInstance;
     component.showAddItemView(true);
