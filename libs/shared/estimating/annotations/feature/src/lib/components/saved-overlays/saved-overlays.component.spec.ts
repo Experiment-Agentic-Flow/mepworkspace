@@ -6,13 +6,20 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { Subject } from 'rxjs';
+import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { SavedOverlaysComponent } from './saved-overlays.component';
 
 describe('SavedOverlaysComponent', () => {
   let component: SavedOverlaysComponent;
   let fixture: ComponentFixture<SavedOverlaysComponent>;
+  let savedOverlaysService;
 
   beforeEach(async () => {
+    savedOverlaysService = {
+      notifyOverlayClosed$: new Subject()
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
@@ -25,7 +32,10 @@ describe('SavedOverlaysComponent', () => {
         DevextremeTestDoublesModule
       ],
       declarations: [SavedOverlaysComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: SavedOverlaysService, useFactory: () => savedOverlaysService }
+      ],
     }).compileComponents();
   });
 
@@ -178,7 +188,7 @@ describe('SavedOverlaysComponent', () => {
     it('should reset the current overlay use as background value to false if there is a current overlay and it is not the overlay in the event', () => {
       component.toggleInProgress = true;
       component.currentOverlay = {component: {id: "5678"}}
-      let previousOverlayValue = true
+      let previousOverlayValue = true;
       const event = {component: {id: "1234"}};
 
       component.currentOverlay = {
@@ -194,7 +204,7 @@ describe('SavedOverlaysComponent', () => {
 
     it('should not reset the current overlay use as background value to false if there is a current overlay and it is the overlay in the event', () => {
       component.toggleInProgress = true;
-      let previousOverlayValue = true
+      let previousOverlayValue = true;
       const currentOverlay =  {
         option(property,value){
           previousOverlayValue = value;
@@ -268,6 +278,24 @@ describe('SavedOverlaysComponent', () => {
       const exportOverlayButton = fixture.debugElement.query(By.css('#exportOverlayButton')).nativeElement as HTMLButtonElement
 
       expect(exportOverlayButton.disabled).toBeFalse();
+    });
+  });
+
+  describe('saved overlays service', () => {
+    it('should update current overlay if notifyOverlayClosed$ emits', () => {
+      const overlaysService = TestBed.inject(SavedOverlaysService);
+
+      let previousOverlayValue = true;
+
+      component.currentOverlay = {
+        option(property,value){
+          previousOverlayValue = value;
+        }
+      };
+     
+      overlaysService.notifyOverlayClosed$.next();
+
+      expect(previousOverlayValue).toEqual(false);
     });
   });
 });

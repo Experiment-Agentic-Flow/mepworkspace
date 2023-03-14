@@ -7,7 +7,7 @@ import {
   ItemCatalogDescriptionComponent,
   ItemDetailsComponent,
   ItemQuantityComponent,
-  PricingLaborComponent
+  PricingLaborComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -19,11 +19,11 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   SliderPanelComponent,
-  SliderPanelTestDoubleComponent
+  SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
 
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
@@ -44,7 +44,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       isDevAddTakeoffSagaEnabled$: of(false),
       currentAnnotation$: of(),
       saveTakeoff() {},
-      initializeGraphicalTakeoffStateForSaga() {}
+      initializeGraphicalTakeoffStateForSaga() {},
     });
     const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
       isLineItemDescriptionUniqueError$: EMPTY,
@@ -55,7 +55,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         return of(false);
       },
       retryStateForSagaTakeoff() {},
-      initializeStateForSagaTakeoff() {}
+      initializeStateForSagaTakeoff() {},
     });
     const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
       setWbsPropertiesForLineItem: () => {},
@@ -855,7 +855,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.setAutoFittingsToggleValue({value: true});
+    component.setAutoFittingsToggleValue({ value: true });
 
     expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });
