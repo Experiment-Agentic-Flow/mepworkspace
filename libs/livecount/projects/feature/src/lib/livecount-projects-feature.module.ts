@@ -17,7 +17,7 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { DxPopupModule } from 'devextreme-angular';
-import { ProjectModalsComponent } from './components/project-modals/project-modals.component';
+import { SetProjectComponent } from './components/set-project/set-project.component';
 import { ProjectsComponent } from './components/projects/projects.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
@@ -36,7 +36,7 @@ export const projectRoutes: Route[] = [{ path: '', component: ProjectsComponent,
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, reducer, { initialState: initialState }),
     EffectsModule.forFeature([ProjectsEffects]),
   ],
-  declarations: [ProjectsComponent, ProjectModalsComponent],
+  declarations: [ProjectsComponent, SetProjectComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

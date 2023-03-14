@@ -69,7 +69,7 @@
           (ngModelChange)="handleProjectSearch($event)"
         />
       </div>
-      <div id="drawings-list-virtual-scroll">
+      <div id="projects-list-virtual-scroll">
         <cdk-virtual-scroll-viewport itemSize="25" class="projects-list">
           <div
             *cdkVirtualFor="let project of filteredProjects"

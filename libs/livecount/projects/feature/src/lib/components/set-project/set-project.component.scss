@@ -35,7 +35,6 @@
 .existing-projects-filter {
   #txtSearch {
     margin-top: 20px;
-    border-color: $col_neutral_gray_0;
   }
 
   .t-input-icon {
@@ -70,7 +69,7 @@
   background-color: #dcedf9;
 }
 
-#drawings-list-virtual-scroll {
+#projects-list-virtual-scroll {
   height: 300px;
 
   ::-webkit-scrollbar {

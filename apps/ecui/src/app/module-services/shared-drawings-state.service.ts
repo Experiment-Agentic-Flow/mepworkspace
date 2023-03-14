@@ -30,7 +30,7 @@ export class SharedDrawingsStateService extends StateService {
   isMetric$: Observable<boolean>;
   enableDetachedWindows$: Observable<boolean>;
   drawingExportDisabled$: Observable<boolean>;
-  setProjectOnJobRoute = null;
+  setProjectOnEstimateRoute = null;
 
   constructor(
     // private takeoffService: TakeoffService,

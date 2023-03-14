@@ -41,7 +41,7 @@ describe('DrawingsResolverService', () => {
       selectedEstimateId$: EMPTY,
       selectedEstimate$: EMPTY,
       featureFlags$: EMPTY,
-      setProjectOnJobRoute: '',
+      setProjectOnEstimateRoute: '',
     });
     spyOnAllFunctions(stateService);
 
@@ -217,7 +217,7 @@ describe('DrawingsResolverService', () => {
     spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
     stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
-    stateService.setProjectOnJobRoute = 'set-project';
+    stateService.setProjectOnEstimateRoute = 'set-project';
 
     subject.resolve(route, <any>{});
 
@@ -233,7 +233,7 @@ describe('DrawingsResolverService', () => {
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
     stateService.selectedEstimate$ = of({ projectId: 'projectId' } as Estimate);
     stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
-    stateService.setProjectOnJobRoute = 'set-project';
+    stateService.setProjectOnEstimateRoute = 'set-project';
 
     subject.resolve(route, <any>{});
 
@@ -248,7 +248,7 @@ describe('DrawingsResolverService', () => {
     spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
     stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
-    stateService.setProjectOnJobRoute = '';
+    stateService.setProjectOnEstimateRoute = '';
 
     subject.resolve(route, <any>{});
 
@@ -263,7 +263,7 @@ describe('DrawingsResolverService', () => {
     spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
     stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: false } as FeatureToggleData);
-    stateService.setProjectOnJobRoute = 'set-project';
+    stateService.setProjectOnEstimateRoute = 'set-project';
 
     subject.resolve(route, <any>{});
 

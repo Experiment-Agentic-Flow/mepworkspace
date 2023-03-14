@@ -21,27 +21,26 @@ export class DrawingsResolver implements Resolve<boolean> {
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     let selectedEstimateId;
-    let selectedEstimate: Estimate;
-    let redirectRoute = '';
-    let featureFlagData: FeatureToggleData;
 
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
       selectedEstimateId = estimateId;
       this.drawingsFacade.loadAll(estimateId);
     });
 
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
-      selectedEstimate = estimate;
-    });
-
+    let featureFlagData: FeatureToggleData;
     this.stateService.featureFlags$.pipe(take(1)).subscribe((featureFlags) => {
       featureFlagData = featureFlags;
     });
 
-    redirectRoute = this.stateService.setProjectOnJobRoute;
+    if (featureFlagData?.LC_TrimbleConnectProjects && this.stateService.setProjectOnEstimateRoute) {
+      let selectedEstimate: Estimate;
+      this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
+        selectedEstimate = estimate;
+      });
 
-    if (!selectedEstimate?.projectId && redirectRoute && featureFlagData?.LC_TrimbleConnectProjects) {
-      this.router.navigate([redirectRoute]);
+      if (!selectedEstimate?.projectId) {
+        this.router.navigate([this.stateService.setProjectOnEstimateRoute]);
+      }
     }
 
     this.drawingsFacade.loaded$
