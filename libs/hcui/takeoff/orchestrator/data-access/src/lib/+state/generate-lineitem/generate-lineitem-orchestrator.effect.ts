@@ -149,16 +149,14 @@ export class GenerateLineItemOrchestratorEffects {
 
   /**
    * 3.
-   * This effect receives line item created/error actions.
+   * This effect receives line item created actions.
    * The responsibility of the effect is to dispatch an action to notify that takeoff is complete regardless of the status.
    **/
   takeoffFinished$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
         TakeoffOrchestratorAction.takeoffCreated,
-        TakeoffOrchestratorAction.takeoffError,
         EstimateTakeoffAction.createLineItemSuccess,
-        EstimateTakeoffAction.estimateTakeoffError
       ),
       map(() => SharedTakeoffAction.takeoffFinished()),
       tap(() => console.log('ORCHESTRATOR: TAKEOFF FINISHED'))

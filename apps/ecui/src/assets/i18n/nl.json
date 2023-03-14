@@ -1338,6 +1338,7 @@
       "laborRateAdjusted": "nl - Rate - Adjusted",
       "laborUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "laborTotalAdjusted": "nl - Total - Adjusted",
+      "laborSelectCrew": "nl - Select Crew",
 
       "materialCode": "nl - Price Link",
       "materialConversion": "nl - Conversion",
