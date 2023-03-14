@@ -36,7 +36,6 @@ describe('PriceRequestListGridComponent', () => {
         "uom": "M"
     }
   ] as AltItem[];
-
   beforeEach(async () => {
     const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
       openCrossReferencePopUp: () => { },
