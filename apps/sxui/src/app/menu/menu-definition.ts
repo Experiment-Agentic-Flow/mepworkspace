@@ -53,7 +53,7 @@ export class MenuDefinition {
     return {
       id: 'menujobAnalysis',
       text: this.translocoService.translate('leftNavigation.jobAnalysis'),
-      link: '/jobanalysis',
+      link: '/jobAnalysis',
       icon: 'icon-job-analysis.svg',
       items: [],
     };

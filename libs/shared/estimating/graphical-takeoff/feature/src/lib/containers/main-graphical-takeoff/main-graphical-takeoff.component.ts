@@ -25,6 +25,7 @@ import {
   CanvasToolbarComponent,
   CreateWorkspacePopupComponent,
   DrawingViewToolbarComponent,
+  SavedOverlaysService,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
@@ -60,7 +61,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -93,7 +94,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly unsubscribe = new Subject();
   alive = true;
-  activeStyle: any;
   drawings$: Observable<Drawing[]>;
   allDrawingsIds: string[];
   allDrawings: Drawing[];
@@ -136,6 +136,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAutoCountPanelOpen = false;
   isSaveOverlaysFeatureEnabled = false;
   isDrawingComparePanelOpen = false;
+  currentDrawingOverlay: DrawingOverlay = null;
   isDebugToolsPanelOpen = false;
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
@@ -272,7 +273,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stylesFacade: StylesFacade,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
-    public snackbarService: DrawingCanvasSnackbarService
+    public snackbarService: DrawingCanvasSnackbarService,
+    private savedOverlaysService: SavedOverlaysService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -603,10 +605,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.isAutoCountPanelOpen = !(isAutoCountSearchPatternVisible || isAutoCountSearchResultVisible);
       });
 
-    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) => {
-      this.activeStyle = style;
-    });
-
     this.stateService.selectedSearchId$.pipe(takeWhile(() => this.alive)).subscribe((selectedSearchId) => {
       this.selectedSearchId = selectedSearchId;
     });
@@ -873,10 +871,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.tool) {
-      // set active style again because it could have been changed by add to run previously
-      command.tool.style = this.activeStyle;
-    }
     this.processCommand(command);
 
     if (command.id === 'canvasDrawingCompare' && !command.state) {
@@ -908,6 +902,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCompareDrawingClicked() {
     this.showDrawingCompareDrawingListDialog();
+  }
+
+  onCloseCurrentOverlay() {
+    this.currentDrawingOverlay = null;
+    this.savedOverlaysService.closeOverlayClicked();
   }
 
   onFilterSelected(event) {

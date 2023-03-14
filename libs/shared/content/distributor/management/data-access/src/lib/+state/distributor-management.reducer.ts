@@ -6,8 +6,8 @@ import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributo
 export const DISTRIBUTOR_MANAGEMENT_FEATURE_KEY = 'distributorManagement';
 
 export interface MyDistributorsState {
-  myDistributors: MyDistributor[];
-  distributors: Paginated<MyDistributor>;
+  distributors: MyDistributor[];
+  myDistributors: Paginated<MyDistributor>;
 }
 
 export interface DistributorManagementPartialState {
@@ -15,8 +15,8 @@ export interface DistributorManagementPartialState {
 }
 
 export const initialState: MyDistributorsState = {
-  myDistributors: [],
-  distributors: undefined
+  distributors: [],
+  myDistributors: undefined
 };
 
 const reducer = createReducer(
@@ -24,20 +24,13 @@ const reducer = createReducer(
   on(DistributorManagementActions.loadMyDistributors, (state, action) => ({
     ...initialState,
   })),
-  on(DistributorManagementActions.loadDistributors, (state, action) => ({
-    ...initialState,
-  })),
   on(DistributorManagementActions.loadMyDistributorsSuccess, (state, action) => ({
     ...state,
     myDistributors: action.payload,
   })),
-  on(DistributorManagementActions.loadDistributorsSuccess, (state, action) => ({
-    ...state,
-    distributors: action.payload,
-  })),
   on(DistributorManagementActions.distributorDeleted, (state, action) => ({
     ...state,
-    myDistributors: state.myDistributors.filter((distributor) => distributor.relationshipId !== action.relationshipId),
+    distributors: state.myDistributors.items.filter((distributor) => distributor.relationshipId !== action.relationshipId),
   })),
 );
 

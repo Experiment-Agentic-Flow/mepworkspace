@@ -5,7 +5,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { MockComponent, MockService } from 'ng-mocks';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DistributorManagementConfig, DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { DistributorManagementConfig, DistributorManagementFacade, DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { DistributorsSelectComponent } from './distributors-select.component';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
 import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
@@ -39,6 +39,15 @@ describe('DistributorsSelectComponent', () => {
     },
   ] as MyDistributor[];
 
+  const mockResponse = {
+    items : mockApprovedDistributor,
+    itemCount: 4,
+    totalPages: 1,
+    totalItems: 4,
+    pageNumber: 1,
+    pageSize: 1
+  } as any;
+
   beforeEach(
     waitForAsync(() => {
       const mockGridOptions = <MEPGridOptions>{
@@ -52,8 +61,9 @@ describe('DistributorsSelectComponent', () => {
         },
       });
 
-      const distributorManagementServiceStub = MockService(DistributorManagementService, {
-        getDistributors: () => EMPTY
+      const distributorManagementFacade = MockService(DistributorManagementFacade, {
+        loadMyDistributors: () => EMPTY,
+        myDistributors$: EMPTY
       });
 
       TestBed.configureTestingModule({
@@ -66,7 +76,7 @@ describe('DistributorsSelectComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: DistributorManagementConfig, useFactory: () => config },
           { provide: DistributorsSelectGridConfig, useFactory: () => gridConfigStub },
-          { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub }
+          { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacade }
         ],
       }).compileComponents();
 
@@ -97,15 +107,9 @@ describe('DistributorsSelectComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-        spyOn(distributorManagementService, "getDistributors")
-          .withArgs(1, 20).and.returnValue(
-            of({
-              items: [...mockApprovedDistributor],
-              pageSize: 1,
-              totalItems: 4,
-            } as any)
-          );
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      spyOn(distributorManagementFacade, 'loadMyDistributors').withArgs(1, 20).and.returnValue();
+      distributorManagementFacade.myDistributors$ = of(mockResponse);
 
       const approvedDistributors = <any>[
         { distributorId: '1', name: 'example1', status: DistributorStatus.Approved },
@@ -134,10 +138,9 @@ describe('DistributorsSelectComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'getDistributors').and.returnValue(
-        throwError(new HttpErrorResponse({ status: 401 }))
-      );
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      spyOn(distributorManagementFacade, 'loadMyDistributors').and.returnValue();
+      distributorManagementFacade.myDistributors$ = of(null);
 
       component
         .loadApprovedDistributors({

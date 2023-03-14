@@ -171,9 +171,13 @@
     "noSavedOverlays": "Aucune superposition enregistrée",
     "noSavedOverlaysPrompt": "Lancez le processus de comparaison des dessins pour enregistrer une nouvelle superposition",
     "compareDrawings": "Comparer les dessins",
-    "useAsBackground": "Utiliser comme arrière-plan",
+    "view": "Voir",
     "exportOverlay": "Exporter la superposition",
-    "selectOverlayToDelete": "Sélectionner une superposition à supprimer"
+    "selectOverlayToDelete": "Sélectionner une superposition à supprimer",
+    "overlayShownAlert": {
+      "message": "Attention, toutes les annotations nouvelles et existantes sont associées au dessin actif et non à la superposition de dessin.",
+      "closeButton": "Fermer la superposition"
+    }
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",

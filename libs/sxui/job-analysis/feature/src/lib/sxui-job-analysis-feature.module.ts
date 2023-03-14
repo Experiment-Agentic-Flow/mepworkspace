@@ -8,13 +8,22 @@ import { DistributorPriceAltCellTemplateComponent } from './components/price-req
 import { DistributorPriceItemCellTemplateComponent } from './components/price-request-list-grid/templates/distributor-price-item-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
+import { PriceRequestDetailsListGridComponent } from './components/price-request-details-list-grid/price-request-details-list-grid.component';
+import { ResponseActionsCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-actions-cell-template.component';
+import { ResponseStatusCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-status-cell-template.component';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { CrossReferenceListGridComponent } from './components/cross-reference-list-grid/cross-reference-list-grid.component';
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
     path: '',
     component: PriceRequestListGridComponent,
+  },
+  {
+    path: 'priceRequestDetail',
+    component: PriceRequestDetailsListGridComponent,
   },
 ];
 
@@ -27,12 +36,19 @@ export const JobAnalysisFeatureRoute: Route[] = [
     SharedUserInterfaceMepGridModule,
     DxButtonModule,
     SharedUserInterfaceMepChipsModule,
-    DxDataGridModule
+    DxDataGridModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    DxPopupModule,
+    DxTooltipModule
   ],
-  declarations:[
+  declarations: [
     PriceRequestListGridComponent,
     DistributorPriceItemCellTemplateComponent,
-    DistributorPriceAltCellTemplateComponent
+    DistributorPriceAltCellTemplateComponent,
+    PriceRequestDetailsListGridComponent,
+    ResponseActionsCellTemplateComponent,
+    ResponseStatusCellTemplateComponent,
+    CrossReferenceListGridComponent
   ],
   providers: [
     {
@@ -42,5 +58,4 @@ export const JobAnalysisFeatureRoute: Route[] = [
     },
   ],
 })
-
 export class SxuiJobAnalysisFeatureModule {}

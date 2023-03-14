@@ -171,9 +171,13 @@
     "noSavedOverlays": "Keine gespeicherten Überlagerungen",
     "noSavedOverlaysPrompt": "Starten Sie den Zeichnungsvergleichsprozess, um eine neue Überlagerung zu speichern",
     "compareDrawings": "Zeichnungen vergleichen",
-    "useAsBackground": "Als Hintergrund verwenden",
+    "view": "Ansicht",
     "exportOverlay": "Überlagerung exportieren",
-    "selectOverlayToDelete": "Die zu löschende Überlagerung auswählen"
+    "selectOverlayToDelete": "Die zu löschende Überlagerung auswählen",
+    "overlayShownAlert": {
+      "message": "Achtung, alle vorhandenen und neuen Anmerkungen sind mit der aktiven Zeichnung und nicht mit der Zeichnungsüberlagerung verbunden",
+      "closeButton": "Überlagerung schließen"
+    }
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",

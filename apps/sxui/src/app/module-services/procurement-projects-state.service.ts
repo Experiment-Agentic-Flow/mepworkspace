@@ -23,7 +23,7 @@ export class ProcurementProjectsStateService extends StateService {
   license$: Observable<TrimbleLicense>;
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
-  myDistributors$: Observable<MyDistributor[]>;
+  myDistributors$: Observable<Paginated<MyDistributor>>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
   isCreateOrdersSuccess$: Observable<any>;

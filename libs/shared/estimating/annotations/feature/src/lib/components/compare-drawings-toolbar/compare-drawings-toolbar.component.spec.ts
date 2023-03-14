@@ -1,19 +1,29 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { CompareDrawingsToolbarComponent } from './compare-drawings-toolbar.component';
 
 describe('CompareDrawingsToolbarComponent', () => {
   let component: CompareDrawingsToolbarComponent;
   let fixture: ComponentFixture<CompareDrawingsToolbarComponent>;
 
+  let annotationsFacade = MockService(AnnotationsFacade, {
+    isAutoAlignComplete$: of(false),
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [CompareDrawingsToolbarComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+      ],
     }).compileComponents();
   });
 
@@ -228,7 +238,7 @@ describe('CompareDrawingsToolbarComponent', () => {
       const component = fixture.componentInstance;
       component.isInManualAlignMode = false;
       component.saveOverlaysEnabled = true;
-      component.drawingNamesText = "Test Text";
+      component.drawingNamesText = 'Test Text';
 
       fixture.detectChanges();
 
@@ -241,7 +251,7 @@ describe('CompareDrawingsToolbarComponent', () => {
       const component = fixture.componentInstance;
       component.isInManualAlignMode = false;
       component.saveOverlaysEnabled = false;
-      component.drawingNamesText = "Test Text";
+      component.drawingNamesText = 'Test Text';
 
       fixture.detectChanges();
 
@@ -254,7 +264,7 @@ describe('CompareDrawingsToolbarComponent', () => {
       const component = fixture.componentInstance;
       component.isInManualAlignMode = true;
       component.saveOverlaysEnabled = true;
-      component.drawingNamesText = "Test Text";
+      component.drawingNamesText = 'Test Text';
 
       fixture.detectChanges();
 
@@ -267,7 +277,7 @@ describe('CompareDrawingsToolbarComponent', () => {
     it('should not show the manualAlign button if in manual align mode', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
-      component.isInManualAlignMode = true;      
+      component.isInManualAlignMode = true;
       fixture.detectChanges();
 
       const element = fixture.debugElement.query(By.css('#manualAlignButton'));
@@ -282,8 +292,8 @@ describe('CompareDrawingsToolbarComponent', () => {
 
       fixture.detectChanges();
 
-      const element = fixture.debugElement.query(By.css('#manualAlignButton'));   
-      expect(element).toBeTruthy();   
+      const element = fixture.debugElement.query(By.css('#manualAlignButton'));
+      expect(element).toBeTruthy();
       expect(element.classes['tertiary-color']).toBeTruthy();
       expect(element.classes['secondary-color']).toBeFalsy();
     });
@@ -296,8 +306,8 @@ describe('CompareDrawingsToolbarComponent', () => {
 
       fixture.detectChanges();
 
-      const element = fixture.debugElement.query(By.css('#manualAlignButton'));    
-      expect(element).toBeTruthy();      
+      const element = fixture.debugElement.query(By.css('#manualAlignButton'));
+      expect(element).toBeTruthy();
       expect(element.classes['tertiary-color']).toBeFalsy();
       expect(element.classes['secondary-color']).toBeTruthy();
     });
@@ -347,7 +357,7 @@ describe('CompareDrawingsToolbarComponent', () => {
       const component = fixture.componentInstance;
       component.isInManualAlignMode = false;
       component.saveOverlaysEnabled = false;
-      component.drawingNamesText = "Test Text";
+      component.drawingNamesText = 'Test Text';
 
       fixture.detectChanges();
 
@@ -360,7 +370,7 @@ describe('CompareDrawingsToolbarComponent', () => {
       const component = fixture.componentInstance;
       component.isInManualAlignMode = false;
       component.saveOverlaysEnabled = true;
-      component.drawingNamesText = "Test Text";
+      component.drawingNamesText = 'Test Text';
 
       fixture.detectChanges();
 
@@ -373,7 +383,7 @@ describe('CompareDrawingsToolbarComponent', () => {
       const component = fixture.componentInstance;
       component.isInManualAlignMode = true;
       component.saveOverlaysEnabled = false;
-      component.drawingNamesText = "Test Text";
+      component.drawingNamesText = 'Test Text';
 
       fixture.detectChanges();
 
@@ -381,5 +391,4 @@ describe('CompareDrawingsToolbarComponent', () => {
       expect(element).toBeFalsy();
     });
   });
-
 });
