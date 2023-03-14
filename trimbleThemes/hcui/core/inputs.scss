@@ -65,8 +65,17 @@ button.t-input-icon {
   outline: none;
 
   &:hover {
-    color: $col_gray_dark_3;
-    background-color: $col_gray_1;
+    color: $col_neutral_gray_7;
+    background-color: $col_neutral_gray_0;
+  }
+
+  &:focus {
+    color: $col_neutral_gray_7;
+    background-color: $col_neutral_gray_1;
+  }
+
+  &:disabled {
+    color: $col_neutral_gray_0;
   }
 
   &.clear {
@@ -75,8 +84,8 @@ button.t-input-icon {
   }
 
   &.selected {
-    color: $col_gray_dark_3;
-    background-color: $col_gray_1;
+    color: $col_neutral_gray_7;
+    background-color: $col_neutral_gray_0;
   }
 }
 
@@ -171,18 +180,30 @@ button.theme-input-icon {
   padding: 0;
   background: transparent;
   outline: none;
+  color: $col_neutral_gray_6;
 
   &:hover {
-    color: $col_gray_dark_3;
-    background-color: $col_gray_1;
+    color: $col_neutral_gray_7;
+    background-color: $col_neutral_gray_0;
   }
+
+  &:focus {
+    color: $col_neutral_gray_7;
+    background-color: $col_neutral_gray_1;
+  }
+
+  &:disabled {
+    color: $col_neutral_gray_0;
+  }
+
   &.clear {
     left: unset;
     right: 5px;
   }
+
   &.selected {
-    color: $col_gray_dark_3;
-    background-color: $col_gray_1;
+    color: $col_neutral_gray_7;
+    background-color: $col_neutral_gray_0;
   }
 }
 

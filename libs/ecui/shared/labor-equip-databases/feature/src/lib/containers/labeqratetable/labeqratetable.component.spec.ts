@@ -45,7 +45,8 @@ import {
   SnackbarEntryMessageType,
   TitleBarService,
   ViewRow,
-  ViewColumnInfo
+  ViewColumnInfo,
+  ViewTableRowsChangedReason
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, ColumnInfo, DataType, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -382,47 +383,6 @@ describe(LabEqRateTableComponent.name, () => {
     component.updatePanelToolbarTexts();
   });
 
-  it("should changeRateTableName", () => {
-    component.rateTableNameLogic.value = "  new name";
-    component.changeRateTableName();
-    expect(component.labEqRateTable.name).toBe("new name");
-    component.allLabEqRateTableDtos = [new LabEqRateTableDto(), new LabEqRateTableDto()];
-    component.allLabEqRateTableDtos[0].name = "new name";
-    component.allLabEqRateTableDtos[0].id = component.labEqRateTable.id;
-    component.allLabEqRateTableDtos[1].name = "1st";
-    component.allLabEqRateTableDtos[1].id = "12345";
-
-    component.rateTableNameLogic.value = "1st";
-    component.changeRateTableName();
-    component.beginEditRateTableName();
-    expect(component.rateTableNameLogic.errorCode).toEqual("nameAlreadyExists2");
-
-    component.rateTableNameLogic.value = "name 1";
-    component.rateTableNameLogic.errorCode = "nameAlreadyExists2";
-    component.changeRateTableName();
-    expect(component.labEqRateTable.name).toBe("name 1");
-    expect(component.rateTableNameLogic.errorCode).toEqual("");
-
-  });
-
-  it("should validate empty name",()=>{
-    component.rateTableNameLogic.value = "";
-    component.rateTableNameLogic.validateBlur();
-    expect(component.rateTableNameLogic.errorCode).toEqual("fieldIsRequired");
-  });
-
-  it("should update last modified on changing name",()=>{
-    component.rateTableNameLogic.value = "  new name";
-    let titleBarService = TestBed.inject(TitleBarService);
-    let spy = spyOn(titleBarService, "updateTitleBarItemName");
-    component.changeRateTableName();
-    
-    expect(component.labEqRateTable.name).toBe("new name");
-    // TODO fix: Random failure
-    // Error: Expected Date(Wed Mar 01 2023 12:34:23 GMT+0530 (India Standard Time)) to equal Date(Wed Mar 01 2023 12:34:23 GMT+0530 (India Standard Time)).
-    //expect(component.labEqRateTable.labEqRateTableDto.lastModified).toEqual(new Date());
-    expect(spy).toHaveBeenCalled();
-  })
 
   it("should onTradeChecked", () => {
     const check = new TradePieceListCheckBoxChange("2", true);
@@ -550,13 +510,24 @@ describe(LabEqRateTableComponent.name, () => {
     component.baseRateColumnRows = [new BaseRateColumnRow(tbls[0].baseRateColumns[0]), new BaseRateColumnRow(tbls[0].baseRateColumns[1])];
     component.userRateColumnRows = [new UserRateColumnRow(tbls[0].userRateColumns[0]), new UserRateColumnRow(tbls[0].userRateColumns[1])];
     let memberDto = new LabEqRateTableMemberDto();
+    memberDto.rateTableId = tbls[0].id;
     let member = new LabEqRateTableMemberRow(memberDto, trades[0]);
     member.memberDto.memberBaseRates[0] = new MemberBaseRate();
     member.memberDto.memberBaseRates[0].baseRate = 10;
+    member.memberDto.memberBaseRates[0].baseRateColumnId = tbls[0].baseRateColumns[0].id;
+    member.memberDto.memberBaseRates[1] = new MemberBaseRate();
+    member.memberDto.memberBaseRates[1].baseRate = 0;
+
+    member.memberDto.memberUserRates[0] = new MemberUserRate();
+    member.memberDto.memberUserRates[0].amount = 10;
+    member.memberDto.memberUserRates[0].value = 100;
+    member.memberDto.memberUserRates[0].userRateColumnId = tbls[0].userRateColumns[1].id;
+
     component.addBaseRateAndCustomRateColumnId(member);
     expect(memberDto.memberBaseRates[0].baseRate).toEqual(10);
     expect(memberDto.memberBaseRates.length).toBe(2);
     expect(memberDto.memberUserRates.length).toBe(2);
+    expect(member.memberDto.memberBaseRates[1].baseRateColumnId).toEqual(tbls[0].baseRateColumns[1].id)
   });
 
   it('should add ratetable column ids to member user rates and cutom rates', () => {
@@ -642,7 +613,7 @@ describe(LabEqRateTableComponent.name, () => {
     const expectedUserRate = new UserRateColumn();
     expectedUserRate.id = userRateColumn.id;
     expectedUserRate.name = userRateColumn.name;
-    expectedUserRate.valueType = LabEqUserRateColumnType.Percent;
+    expectedUserRate.valueType = LabEqUserRateColumnType.Amount;
     expectedUserRate.sumTo = [];
     expectedUserRate.applyTo = '';
 
@@ -678,7 +649,7 @@ describe(LabEqRateTableComponent.name, () => {
     const expectedUserRate = new UserRateColumn();
     expectedUserRate.id = userRateColumn.id;
     expectedUserRate.name = userRateColumn.name;
-    expectedUserRate.valueType = LabEqUserRateColumnType.Percent;
+    expectedUserRate.valueType = LabEqUserRateColumnType.Amount;
     expectedUserRate.sumTo = [];
     expectedUserRate.applyTo = '';
 
@@ -703,5 +674,11 @@ describe(LabEqRateTableComponent.name, () => {
     fixture.detectChanges();
 
     expect(loadAllRateTableMembersSpy).toHaveBeenCalledWith(labEqRateTableDto.id);
+  });
+
+  it('should refresh grid', () => {
+    const refreshGridSpy = spyOn(component.viewState, 'refreshGrid');
+    component.refreshGrid();
+    expect(refreshGridSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.refresh)
   });
 });

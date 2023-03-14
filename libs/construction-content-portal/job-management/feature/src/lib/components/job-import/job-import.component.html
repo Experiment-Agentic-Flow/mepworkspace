@@ -16,6 +16,7 @@
                   [appendTo]="'body'"
                   formControlName="selectMfr"
                   placeholder="{{ t('selectMfr') }}"
+                  [isOpen]="closeDropdown"
                   >
                   <ng-template ng-footer-tmp>
                     <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewMfrDialogOpen()">
@@ -84,7 +85,7 @@
               <div class="form-group row-column-txt-row">
                 <label>{{t('rowDelimeter')}}*</label>
                 <dx-select-box
-                  [dataSource]="delimiterOptions"
+                  [dataSource]="rowDelimiterOptions"
                   [searchEnabled]="false"
                   displayExpr="name"
                   valueExpr="name"
@@ -94,7 +95,7 @@
               <div class="form-group row-column-txt-column">
                 <label>{{t('columnDelimeter')}}*</label>
                 <dx-select-box
-                  [dataSource]="delimiterOptions"
+                  [dataSource]="columnDelimiterOptions"
                   [searchEnabled]="false"
                   displayExpr="name"
                   valueExpr="name"
@@ -114,7 +115,7 @@
               <div class="form-group row-column-csv-row">
                 <label>{{t('rowDelimeter')}}*</label>
                 <dx-select-box
-                  [dataSource]="delimiterOptions"
+                  [dataSource]="rowDelimiterOptions"
                   [searchEnabled]="false"
                   displayExpr="name"
                   valueExpr="name"
@@ -124,7 +125,7 @@
               <div class="form-group row-column-csv-column">
                 <label>{{t('columnDelimeter')}}*</label>
                 <dx-select-box
-                  [dataSource]="delimiterOptions"
+                  [dataSource]="columnDelimiterOptions"
                   [searchEnabled]="false"
                   displayExpr="name"
                   valueExpr="name"
@@ -175,7 +176,7 @@
 
           <!-- Footer -->
           <div class="upload-container-btns">
-              <button type="submit" (click)="onAddNewMfrDialogClose()" class="btn btn-outline-dark">{{t('cancel')}}</button>
+              <button type="submit" (click)="onJobImportDialogClose()" class="btn btn-outline-dark">{{t('cancel')}}</button>
               <button id="uploadJob" type="submit" [disabled]="!manufacturerForm.valid || !enableUpload" class="btn btn-primary">
                 {{t('uploadJob')}}
               </button>
