@@ -64,8 +64,8 @@ export class GenerateLineItemOrchestratorEffects {
               ...action.estimateLineItem,
               ...this.mapToEstimateLineItem(activeTakeoff),
               ...this.mapWbs(action.estimateLineItem, selectedNodesExtended),
-              annotationGroupId: annotationGroup?.id,
-              drawingId: drawing.id,
+              annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
+              drawingId: drawing?.id,
               estimateId: estimateId,
             } as EstimateLineItem;
             return lineItemGenerated({ estimateLineItem: estimateLineItem });
@@ -114,7 +114,7 @@ export class GenerateLineItemOrchestratorEffects {
       filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
       map(([action, _]) => action),
 
-      filter((action) => !action.estimateLineItem.annotationId),
+      filter((action) => !action.estimateLineItem.annotationGroupId),
       // Want to bring responsbility to save takeoff into single location.
       // Prefer to update the actual orchestrator to accept a request without annotations.
       // For now we can from this effect call the existing createLineItem Action within the EstimateTakeoff lib.
@@ -141,7 +141,7 @@ export class GenerateLineItemOrchestratorEffects {
         this.automaticFittingsFacade.isFittingGenerationEnabled$
       ),
       filter(
-        ([action, annotations, isAutoFittingsEnabled]) => action.estimateLineItem.annotationId && !isAutoFittingsEnabled
+        ([action, annotations, isAutoFittingsEnabled]) => action.estimateLineItem.annotationGroupId && !isAutoFittingsEnabled
       ),
       map(([action, annotations]) =>
         TakeoffOrchestratorAction.saveTakeoff({ lineItems: [action.estimateLineItem], annotationGroup: annotations })

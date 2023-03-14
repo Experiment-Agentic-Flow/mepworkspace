@@ -97,8 +97,8 @@ import { PdfManager } from './utils/pdf-manager';
   providedIn: 'root',
 })
 export class CanvasManager {
-  private loadedDrawingUrl = new BehaviorSubject<string>(null);
-  loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
+  private loadedDrawingUrlBehaviorSubject = new BehaviorSubject<string>(null);
+  loadedDrawingUrl$ = this.loadedDrawingUrlBehaviorSubject.asObservable();
 
   private pasteInProgress = false;
   private copyInProgress = false;
@@ -423,7 +423,7 @@ export class CanvasManager {
   teardown() {
     this.activeCanvasService.toggleIsCanvasViewportSet(false);
     this.activeCanvasService.resetInitializedCanvasManager();
-    this.loadedDrawingUrl.next(null);
+    this.loadedDrawingUrlBehaviorSubject.next(null);
 
     this.activeCanvasService.setAnyAnnotationsLoaded(false);
 
@@ -624,13 +624,13 @@ export class CanvasManager {
       this.setView(this.nextView);
       this.nextView = null;
     } else {
-      const shouldChangeZoom = this.loadedDrawingUrl.value !== drawingUrl;
+      const shouldChangeZoom = this.loadedDrawingUrlBehaviorSubject.value !== drawingUrl;
       if (shouldChangeZoom) {
         this.fitToViewport();
       }
     }
 
-    this.loadedDrawingUrl.next(drawingUrl);
+    this.loadedDrawingUrlBehaviorSubject.next(drawingUrl);
 
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
   }
