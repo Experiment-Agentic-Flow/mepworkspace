@@ -42,6 +42,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Given(@"the estimator creates an item list after login")]
     public void GivenTheEstimatorCreatesAnItemListAfterLogin()
     {
+      _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
       _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
       _createItemPage.DoubleClickItemListDisplayed();
@@ -69,8 +70,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.SearchForItemLibrary(naElecItem.Source);
     }
 
-    [Then(@"the item list is displayed in the audit trail")]
-    public void ThenTheItemListIsDisplayedInTheAuditTrail()
+    [Then(@"the item is displayed in the audit trail")]
+    public void ThenTheItemIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 

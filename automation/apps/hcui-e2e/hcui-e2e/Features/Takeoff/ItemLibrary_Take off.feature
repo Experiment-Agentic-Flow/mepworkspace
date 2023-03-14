@@ -10,8 +10,8 @@ Scenario: Take off an item from ItemLibrary's item list
   And the estimator has created an estimate in a project
   When the estimator selects an option to continue without drawing
   And the estimator selects for Item Library
-  And the estimator take off the item list
-  Then the item list is displayed in the audit trail  
+  And the estimator take off the item
+  Then the item is displayed in the audit trail  
 
 Examples:
   | regionIndustry |
