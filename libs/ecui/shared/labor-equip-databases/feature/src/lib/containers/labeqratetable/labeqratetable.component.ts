@@ -341,12 +341,17 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     
     this.viewRecManager.updateRateTableMember = (row: LabEqRateTableMemberRow) => {
       if (this.labEqDbsFacade) {
-        this.addBaseRateAndCustomRateColumnId(row);
         if ( ! row.isNewItem) {
           const existingMembers = row.labEqRateTable.memberRows.filter(i=> !i.isNewItem);
           let members = existingMembers.map(row=> row.memberDto);
+          existingMembers.forEach(row=> {
+            if(row) {
+              this.addBaseRateAndCustomRateColumnId(row)
+            }
+          })
           this.labEqDbsFacade.updateRateTableMember(members);
         } else {
+          this.addBaseRateAndCustomRateColumnId(row);
           this.labEqDbsFacade.createRateTableMembers(row.memberDto);
           row.isNewItem = false;
         }
@@ -418,7 +423,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   addBaseRateAndCustomRateColumnId(row: LabEqRateTableMemberRow) {
     for (let i = 0; i < this.baseRateColumnRows.length; i++) {
-      if (row.memberDto.memberBaseRates[i] && row.memberDto.memberBaseRates[i].baseRate) {
+      if (row && row.memberDto && row.memberDto.memberBaseRates[i] && (row.memberDto.memberBaseRates[i].baseRate || row.memberDto.memberBaseRates[i].totalRate)) {
         if(row.memberDto.memberBaseRates[i].baseRateColumnId) {
           row.memberDto.memberBaseRates[i].baseRateColumnId = row.memberDto.memberBaseRates[i].baseRateColumnId;
         } else {
