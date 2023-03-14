@@ -92,7 +92,7 @@ describe('CBShell Reducer', () => {
       expect(result.filterCategories[0].children).toEqual([testSearchFilterCategory]);
     });
 
-    fit('load filter categories when are filter keys and no parentFilterIndex with success', () => {
+    it('load filter categories when are filter keys and no parentFilterIndex with success', () => {
       const action = CBActions.loadFilterCategoriesSuccess({
         selectionElementChildren: [testSearchFilterCategory],
       });
