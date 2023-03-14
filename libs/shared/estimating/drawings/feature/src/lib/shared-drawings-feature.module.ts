@@ -1,49 +1,41 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Route, RouterModule } from '@angular/router';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SharedDrawingsUiModule } from '@hcworkspace/shared/estimating/drawings/ui';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
+import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import {
-  DxFileUploaderModule,
-  DxLoadIndicatorModule,
-  DxTemplateModule,
-  DxPopupModule,
-  DxScrollViewModule,
-  DxListModule,
-  DxSelectBoxModule,
-  DxButtonModule,
-  DxTextBoxModule,
-  DxTooltipModule,
-  DxCheckBoxModule,
-  DxContextMenuModule,
+  DxButtonModule, DxCheckBoxModule,
+  DxContextMenuModule, DxDataGridModule, DxFileUploaderModule, DxListModule, DxLoadIndicatorModule, DxPopupModule,
+  DxScrollViewModule, DxSelectBoxModule, DxTemplateModule, DxTextBoxModule,
+  DxTooltipModule
 } from 'devextreme-angular';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
-import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
-import { FormsModule } from '@angular/forms';
-import { FileUploadServerlessComponent } from './components/file-upload-serverless/file-upload-serverless.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
 import { DrawingListActionsComponent } from './components/drawing-list-actions/drawing-list-actions.component';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
-import { DxDataGridModule } from 'devextreme-angular';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
-import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { SharedDrawingsUiModule } from '@hcworkspace/shared/estimating/drawings/ui';
+import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
+import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
+import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
-import { DrawingComponent } from './containers/drawing/drawing.component';
-import { Route, RouterModule } from '@angular/router';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
+import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
+import { FileUploadServerlessComponent } from './components/file-upload-serverless/file-upload-serverless.component';
 import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
-import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
+import { DrawingComponent } from './containers/drawing/drawing.component';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -75,6 +67,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedDrawingsUiModule,
     SharedLegacyUiModule,
     DxContextMenuModule,
+    SharedUserInterfaceDirectivesModule,
   ],
   declarations: [
     DrawingScaleComponent,
