@@ -1,13 +1,22 @@
 <p>Selected Supply</p>
-Id: <span class="id">{{selectedSupply?.id}}</span>, 
-      Name: <span class="name">{{selectedSupply?.name}}</span>
+Id: <span class="id">{{selectedSupply?.supplyId}}</span>, 
+      Name: <span class="name">{{selectedSupply?.name}}</span>,
+      ProjectId:
 <ul>
 <li *ngFor="let supply of supplies">
-      Id: <span class="id">{{supply.id}}</span>, 
+      Id: <span class="id">{{supply.supplyId}}</span>, 
       Name: <span class="name">{{supply.name}}</span>
-      <button (click)="selectSupply(supply.id)">Select</button>
+      Phase: <span class="name">{{supply.options}}</span>
+      <!-- Name: <span class="name">{{supply.name}}</span>
+      Name: <span class="name">{{supply.name}}</span>
+      Name: <span class="name">{{supply.name}}</span> -->
+      <button (click)="selectSupply(supply.supplyId)">Select</button>
   </li>
 </ul>
-<input type="text" #newSupplyId />
-<input type="text" #newSupplyName />
-<button type="button" (click)="addSupply(newSupplyId.value,newSupplyName.value)">Add New</button>
+<input type="text" #newSupplyId value="d789d500-2706-465d-9336-7e05be763699" />
+<input type="text" #newSupplyName value="DefaultValue" />
+<input type="text" #projectId value="a6192697-0d6a-4b2d-9b99-67555569f0c0"/>
+<!-- <button type="button" (click)="addSupply(projectId.value, newSupplyId.value)">Add New</button>
+<button type="button" (click)="deleteSupply(newSupplyId.value)">Delete</button> -->
+<button type="button" (click)="initializeSupply(projectId.value, newSupplyId.value)">Get Supply</button>
+<button type="button" (click)="saveSupply(projectId.value, newSupplyId.value, newSupplyName.value)">Save</button>

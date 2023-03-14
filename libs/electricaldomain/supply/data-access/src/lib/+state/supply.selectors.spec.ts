@@ -4,11 +4,11 @@ import * as SupplySelectors from './supply.selectors';
 
 describe('Supply Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getSupplyId = (it: SupplyEntity) => it.id;
-  const createSupplyEntity = (id: string, name = '') =>
+  const getSupplyId = (it: SupplyEntity) => it.supplyId;
+  const createSupplyEntity = (supplyId: string, name = '') =>
     ({
-      id,
-      name: name || `name-${id}`,
+      supplyId,
+      name: name || `name-${supplyId}`,
     } as SupplyEntity);
 
   let state: SupplyPartialState;
