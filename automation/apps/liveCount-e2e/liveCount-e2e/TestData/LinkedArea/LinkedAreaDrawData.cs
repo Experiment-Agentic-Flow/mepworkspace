@@ -10,25 +10,22 @@ namespace liveCount_e2e.TestData.LinkedArea
 
     public static LinkedAreaDrawData GetAnnotationPropertiesImperialLinkedArea()
     {
+      return new LinkedAreaDrawData
       {
-        var imperialData = GetAnnotationPropertiesGeneralImperialMetricLinkedArea();
-        imperialData.Area = "131.77 ft";
-        imperialData.Perimeter = "46.67 ft";
-        return imperialData;
+        Area = "53.97 ft",
+        Perimeter = "29.87 ft",
       };
     }
 
     public static LinkedAreaDrawData GetAnnotationPropertiesMetriclLinkedArea()
     {
+      return new LinkedAreaDrawData
       {
-        var metricData = GetAnnotationPropertiesGeneralImperialMetricLinkedArea();
-        metricData.Area = "332.08 m";
-        metricData.Perimeter = "74.08 m";
-        return metricData;
+        Area = "136.02 m",
+        Perimeter = "47.41 m",
       };
     }
     
-
     public static LinkedAreaDrawData GetAnnotationPropertiesGeneralImperialMetricLinkedArea()
     {
       return new LinkedAreaDrawData

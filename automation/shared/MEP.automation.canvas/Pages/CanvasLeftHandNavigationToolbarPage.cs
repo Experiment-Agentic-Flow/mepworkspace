@@ -13,7 +13,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
-    private By _byActualSizeButton = By.Id("canvasToolZoomActualSize");
+    private By _byActualSizeButton = By.CssSelector("#sidePanelToolbar .side-bar:not(.toolbar-disabled) #canvasToolZoomActualSize");
     private By _byFitToWindowButton = By.Id("canvasToolFitToWindow");
     private By _byDisabledLeftHandNavigationToolBar = By.CssSelector("[class=\"side-bar toolbar-disabled vertical-center\"]");
 
