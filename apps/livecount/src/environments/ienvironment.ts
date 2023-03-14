@@ -75,7 +75,6 @@ interface IEnvironmentFeatures {
   polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
-  annotationProperties: boolean;
   drawingExport: boolean;
   autoCountTool: boolean;
   areaTool: boolean;

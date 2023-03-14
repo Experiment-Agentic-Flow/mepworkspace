@@ -18,7 +18,6 @@ describe('AnnotationDetailsComponent', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
 
   const stateServiceStub = {
-    featureAnnotationProperties$: of(),
     selectedDrawing$: of(),
     isCurrentDrawingScaleIsometric$: of(),
   };
