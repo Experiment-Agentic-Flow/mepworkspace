@@ -71,7 +71,7 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.SearchForAssembly(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
     }
 
-    [When(@"the estimator take off the item list")]
+    [When(@"the estimator take off the item")]
     [When(@"the estimator takes off the content")]
     public void WhenTheEstimatorTakesOffTheContent()
     {
