@@ -12,6 +12,8 @@
   (onHiding)="onCrossReferencePopUpClose()"
 >
   <div *dxTemplate="let data of 'popup-content'">
+      <mep-alternate-list-grid *ngIf="!isAddItemView" (showAddItemView)="showAddItemView()" [crossReferencePopUpData]="crossReferencePopUpData"></mep-alternate-list-grid>
+      <mep-add-alternate-item *ngIf="isAddItemView"></mep-add-alternate-item>
   </div>
 </dx-popup>
 </div>

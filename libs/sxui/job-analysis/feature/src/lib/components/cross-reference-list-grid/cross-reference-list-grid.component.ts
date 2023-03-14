@@ -3,6 +3,7 @@ import { Observable, Subject } from 'rxjs';
 import { JobAnalysisFacade } from '../../../../../data-access/src/lib/+state/job-analysis.facade';
 import { PriceRequestDetails, CrossReferencePopUp } from '@hcworkspace/sxui/job-analysis/model';
 import { takeUntil } from 'rxjs/operators';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Component({
   selector: 'mep-cross-reference-list-grid',
@@ -14,6 +15,7 @@ export class CrossReferenceListGridComponent implements OnInit {
   isCrossReferencePopUpVisible$: Observable<boolean>;
   crossReferencePopUpData: PriceRequestDetails
   private readonly unsubscribe$ = new Subject<void>();
+  isAddItemView:boolean = false;
 
   constructor(private jobAnalysisFacade: JobAnalysisFacade) {
     this.isCrossReferencePopUpVisible$ = this.jobAnalysisFacade.isCrossReferencePopUpVisible$;
@@ -31,6 +33,9 @@ export class CrossReferenceListGridComponent implements OnInit {
     this.unsubscribe$.next();
   }
 
+  showAddItemView(){
+    this.isAddItemView=true;
+  }
 
   onCrossReferencePopUpClose() {
     const crossRefPopupRequest: CrossReferencePopUp = {

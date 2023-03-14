@@ -36,6 +36,15 @@
         "actions":"Actions",
         "item": "item",
         "crossReferenceTooltip":"Cross-References",
-        "alternateItemManagementTitle":"Alternate Item Management"
+        "alternateItemManagementTitle":"Alternate Item Management",
+        "zeroItems":"Items Found",
+        "noItemsFound":"There Are No Items to Display !",
+        "addItems":"Add Items",
+        "searchIcon":"Search Icon",
+        "filterIcon":"Filter Icon",
+        "searchItems":"Enter Part number to Search Items",
+        "add":"Add",
+        "noItems":"No Items Svg",
+        "distributorCrossReference":"Distributor Cross-Reference"
     }
 }
