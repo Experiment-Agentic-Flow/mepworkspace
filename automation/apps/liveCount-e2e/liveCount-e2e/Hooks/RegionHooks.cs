@@ -82,7 +82,7 @@ namespace liveCount_e2e.Hooks
         var _jobsPage = new JobsPage(webDriverManager);
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
         WaitHelper waitHelper = new WaitHelper(webDriverManager);
-        // waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
+       // waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
         _jobsPage.IsCreateJobButtonDisplayed();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
