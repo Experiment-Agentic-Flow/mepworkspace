@@ -510,13 +510,24 @@ describe(LabEqRateTableComponent.name, () => {
     component.baseRateColumnRows = [new BaseRateColumnRow(tbls[0].baseRateColumns[0]), new BaseRateColumnRow(tbls[0].baseRateColumns[1])];
     component.userRateColumnRows = [new UserRateColumnRow(tbls[0].userRateColumns[0]), new UserRateColumnRow(tbls[0].userRateColumns[1])];
     let memberDto = new LabEqRateTableMemberDto();
+    memberDto.rateTableId = tbls[0].id;
     let member = new LabEqRateTableMemberRow(memberDto, trades[0]);
     member.memberDto.memberBaseRates[0] = new MemberBaseRate();
     member.memberDto.memberBaseRates[0].baseRate = 10;
+    member.memberDto.memberBaseRates[0].baseRateColumnId = tbls[0].baseRateColumns[0].id;
+    member.memberDto.memberBaseRates[1] = new MemberBaseRate();
+    member.memberDto.memberBaseRates[1].baseRate = 0;
+
+    member.memberDto.memberUserRates[0] = new MemberUserRate();
+    member.memberDto.memberUserRates[0].amount = 10;
+    member.memberDto.memberUserRates[0].value = 100;
+    member.memberDto.memberUserRates[0].userRateColumnId = tbls[0].userRateColumns[1].id;
+
     component.addBaseRateAndCustomRateColumnId(member);
     expect(memberDto.memberBaseRates[0].baseRate).toEqual(10);
     expect(memberDto.memberBaseRates.length).toBe(2);
     expect(memberDto.memberUserRates.length).toBe(2);
+    expect(member.memberDto.memberBaseRates[1].baseRateColumnId).toEqual(tbls[0].baseRateColumns[1].id)
   });
 
   it('should add ratetable column ids to member user rates and cutom rates', () => {

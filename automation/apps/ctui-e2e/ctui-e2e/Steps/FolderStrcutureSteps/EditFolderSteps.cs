@@ -52,7 +52,8 @@ namespace ctui_e2e
       public void ThenTheEditedFolderIsNotPresentInTheFoldersStructure()
       {
         _assembliesHelper.FolderIsNotPresent(folderNameEdited, 0);
-        _assembliesHelper.DeleteFolder();
+      _assembliesHelper.SelectFolder(0);
+      _assembliesHelper.DeleteFolder();
     }
   }
 }
