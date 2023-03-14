@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 export class FabricExtensionsRect {
   initializeExtension() {
     fabric.Rect.prototype.isValidSize = function (this: fabric.Rect) {
-      const minSize = this.strokeWidth * 2;
+      const minSize = (this.strokeWidth || 1) * 2;
       return this.width > minSize && this.height > minSize;
     };
   }
