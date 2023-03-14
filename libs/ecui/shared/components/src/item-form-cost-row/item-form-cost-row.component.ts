@@ -183,7 +183,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
             //const formatExtras = ":S+:Z+"; // show seps, show 0
             const formatExtras = ":S+:Z-"; // show seps, no 0
             this.columnInfos.forEach(columnInfo => {
-                const entry = new DataEntryInfo(columnInfo.dataEntryMode, columnInfo.fieldName, columnInfo.dataType, columnInfo.fieldDisplayName, columnInfo.width, columnInfo.align, columnInfo.format + formatExtras, columnInfo.rules);
+                const entry = new DataEntryInfo(columnInfo.dataEntryMode, columnInfo.fieldName, columnInfo.dataType, columnInfo.fieldDisplayName, columnInfo.width, columnInfo.align, columnInfo.format + formatExtras, columnInfo.rules, columnInfo.isReadOnly);
                 entries.push(entry);
             });
 
@@ -298,7 +298,11 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
       if (! logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("code")) {
         const codeLogic = logic ?? this.dataEntryLogics.firstOrDefault(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("code"));
         const crewsOrFleets = isLabEqLabor ? this.itemRow.collections.labEqCrews : this.itemRow.collections.labEqFleets;
-        const crewsOrFleetsThisDb = labEqDatabaseId ? crewsOrFleets.filter(cf => cf.databaseId === labEqDatabaseId) : [{id: "", code: "", name: ""} ];
+        const crewsOrFleetsThisDb = labEqDatabaseId ? crewsOrFleets.filter(cf => cf.databaseId === labEqDatabaseId) : [];
+        // if(isLabEqLabor){
+        //     //set labor crew field read only
+        //     codeLogic.dataEntryInfo.isReadOnly = true;
+        // }
         codeLogic.setUpCrews(crewsOrFleetsThisDb);
       }
 
@@ -348,7 +352,6 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
           else if (fieldName === FieldPath.nameof<EstimateCostItem>("code") && typeof(newValue) === "object")
             newValue = newValue["code"];
         }
-
         let oldValue = FieldUtils.getFieldValue(this.costItem, fieldName);
         if (oldValue === undefined)
             oldValue = DataTypeUtils.defaultValueFromDataType(dataType);
@@ -610,7 +613,7 @@ class ItemFormCostRowColumns {
     static genericColInfosCostLibLabor = [
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversionByUnit"), "dataType": DataType.Number, "format": "V8", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversionUnit"), "dataType": DataType.String, format: "", align: "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("code"), "dataType": DataType.String, format: "", align: "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("code"), "dataType": DataType.String, format: "", align: "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput, "isReadOnly" : true },
         { "fieldDisplayName": "", "fieldName": "SelectCrew", align: "right", "width": 115, "height": 37, "dataEntryMode": DataEntryMode.Button },
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("rate"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, align: "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
