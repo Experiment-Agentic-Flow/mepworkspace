@@ -40,7 +40,7 @@
         [ngClass]="{ 'drawing-option-selected': item.id == selectedDrawing.id, 'no-drawing': item.isDigitalDrawing }"
       >
         <div class="drawing-option-namescale">
-          <div class="drawing-option-name" title="{{ item.name }}">
+          <div class="drawing-option-name" mepEllipsify>
             {{ item.name }}
           </div>
           <div class="drawing-option-scale">
