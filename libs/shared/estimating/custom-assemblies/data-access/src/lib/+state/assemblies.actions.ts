@@ -16,11 +16,11 @@ export const loadFoldersFailure = createAction('[Assemblies] Load Folders Failur
 
 export const createFolder = createAction(
   '[Assemblies] Create Folder',
-  props<{ newFolderName: string; parentFolderId: string; addToState: boolean }>()
+  props<{ newFolderName: string; parentFolderId: string; }>()
 );
 export const createFolderSuccess = createAction(
   '[Assemblies] Create Folder Success',
-  props<{ newFolder: AssemblyFolder; addToState: boolean }>()
+  props<{ newFolder: AssemblyFolder; }>()
 );
 export const createFolderFailure = createAction('[Assemblies] Create Folder Failure', props<{ error: any }>());
 
