@@ -21,6 +21,7 @@ export class SavedOverlaysComponent {
   toggleInProgress = false;
   currentOverlay;
   lastItemClicked;
+  isExportOverlayPopupOpen = false;
   
   constructor(private savedOverlaysService: SavedOverlaysService) {
     this.savedOverlaysService.notifyOverlayClosed$.subscribe(x => {
@@ -79,7 +80,13 @@ export class SavedOverlaysComponent {
     this.deleteClicked.emit(this.selectedKeys[0]);
   }
 
-  onExportOverlayClicked() {}
+  onExportOverlayClicked() {
+    this.isExportOverlayPopupOpen = true;
+  }
+
+  onCloseExportOverlayClicked() {
+    this.isExportOverlayPopupOpen = false;
+  }
 
   onCompareDrawingsButtonClicked() {
     this.compareDrawingClicked.emit();
