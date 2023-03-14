@@ -12,7 +12,6 @@ using MEP.automation.core.Values;
 using TechTalk.SpecFlow.Infrastructure;
 using OpenQA.Selenium;
 using System.IO;
-//using MEP.automation.project.Pages;
 
 namespace liveCount_e2e.Hooks
 {
@@ -56,8 +55,7 @@ namespace liveCount_e2e.Hooks
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
-        //var _jobsPage = new JobsPage(webDriverManager);
-        var _projectsPage = new ProjectsPage(webDriverManager);
+        var _jobsPage = new JobsPage(webDriverManager);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
@@ -68,31 +66,24 @@ namespace liveCount_e2e.Hooks
           new LoginHelper(webDriverManager).LoginToSite(
           login.UserName,
           login.Password);
-          //_jobsPage.IsCreateJobButtonDisplayed();
-          //_projectsPage.IsJobsWithoutProjectsLinkDisplayed();
+          _jobsPage.IsCreateJobButtonDisplayed();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else
         {
           ActionsHelper actionsHelper = new ActionsHelper(webDriverManager);
-          //webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
-          //_jobsPage.IsCreateJobButtonDisplayed();
-          //_projectsPage.IsJobsWithoutProjectsLinkDisplayed();
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
+          _jobsPage.IsCreateJobButtonDisplayed();
         }
       }
 
-      //if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs")
-      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects")
+      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs")
       {
-        //var _jobsPage = new JobsPage(webDriverManager);
-        var _projectsPage = new ProjectsPage(webDriverManager);
-        //webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+        var _jobsPage = new JobsPage(webDriverManager);
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
         WaitHelper waitHelper = new WaitHelper(webDriverManager);
-        // waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
-        //_jobsPage.IsCreateJobButtonDisplayed();
-        //_projectsPage.IsJobsWithoutProjectsLinkDisplayed();
+         waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
+        _jobsPage.IsCreateJobButtonDisplayed();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
