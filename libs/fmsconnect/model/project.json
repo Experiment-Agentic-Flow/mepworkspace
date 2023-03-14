@@ -1,0 +1,18 @@
+{
+  "name": "fmsconnect-models",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/fmsconnect/models/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/fmsconnect/models/src/test.ts",
+        "tsConfig": "libs/fmsconnect/models/tsconfig.spec.json",
+        "karmaConfig": "libs/fmsconnect/models/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:fmsconnect", "type:model"]
+}
