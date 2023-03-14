@@ -101,7 +101,6 @@ import {
   MockLabEqDbDto,
   LabEqDbDto,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import {
   LabEqRateTable,
   LabEqRateTableMemberRow,
@@ -114,6 +113,8 @@ import {
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { runInThisContext } from "vm";
 import { LabEqService } from '../../utils/labeq-service';
+import { UserAppSettingManager } from 'libs/ecui/shared/components/src/user-appsettings/user-appsettings-manager';
+import { UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
 //import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
 //import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 
@@ -340,12 +341,17 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     
     this.viewRecManager.updateRateTableMember = (row: LabEqRateTableMemberRow) => {
       if (this.labEqDbsFacade) {
-        this.addBaseRateAndCustomRateColumnId(row);
         if ( ! row.isNewItem) {
           const existingMembers = row.labEqRateTable.memberRows.filter(i=> !i.isNewItem);
           let members = existingMembers.map(row=> row.memberDto);
+          existingMembers.forEach(row=> {
+            if(row) {
+              this.addBaseRateAndCustomRateColumnId(row)
+            }
+          })
           this.labEqDbsFacade.updateRateTableMember(members);
         } else {
+          this.addBaseRateAndCustomRateColumnId(row);
           this.labEqDbsFacade.createRateTableMembers(row.memberDto);
           row.isNewItem = false;
         }
@@ -417,7 +423,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   addBaseRateAndCustomRateColumnId(row: LabEqRateTableMemberRow) {
     for (let i = 0; i < this.baseRateColumnRows.length; i++) {
-      if (row.memberDto.memberBaseRates[i] && row.memberDto.memberBaseRates[i].baseRate) {
+      if (row && row.memberDto && row.memberDto.memberBaseRates[i] && (row.memberDto.memberBaseRates[i].baseRate || row.memberDto.memberBaseRates[i].totalRate)) {
         if(row.memberDto.memberBaseRates[i].baseRateColumnId) {
           row.memberDto.memberBaseRates[i].baseRateColumnId = row.memberDto.memberBaseRates[i].baseRateColumnId;
         } else {

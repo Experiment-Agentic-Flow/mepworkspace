@@ -53,6 +53,8 @@ import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateAutoCompleteCustomEditor } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/estimate-autocomplete-custom-editor";
 import { UserAppSettingsGridSettings } from 'libs/ecui/shared/components/src/models/user-app-data-model';
+import { EffectsModule } from '@ngrx/effects';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 
 class TestItem {
@@ -123,6 +125,7 @@ describe(SpreadsheetComponent.name, () => {
         RouterTestingModule,
         UiCommonModule,
         StoreModule.forRoot({}),
+        EffectsModule.forRoot([]),
         TranslocoTestingModule,
         HttpClientModule,
         FormulasModule
@@ -152,6 +155,7 @@ describe(SpreadsheetComponent.name, () => {
         { provide: FormulaService, useFactory: () => formulaServiceStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+        { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
       ]
     }).compileComponents();
   });

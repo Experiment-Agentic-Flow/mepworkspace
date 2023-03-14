@@ -1,19 +1,31 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { HvacSpecificationsPartialState } from './hvac-specifications.reducer';
-import { initializeShop, loadMetals } from './hvac-specifications.actions';
+import * as hvacSpecificationsActions from './hvac-specifications.actions';
 import { hvacSpecificationsQuery } from './hvac-specifications.selectors';
+import { UpdateMetalRequest } from '@hcworkspace/shared/hvac/specifications/model';
 
 @Injectable({ providedIn: 'root' })
 export class HvacSpecificationsFacade {
-  constructor(private store: Store<HvacSpecificationsPartialState>) {}
+  constructor(private store: Store<HvacSpecificationsPartialState>) { }
 
-  selectedShopId$ = this.store.select(hvacSpecificationsQuery.getSelectedShopId);
   metals$ = this.store.select(hvacSpecificationsQuery.getMetals);
+  selectedMaterialId$ = this.store.select(hvacSpecificationsQuery.getSelectedMaterialId);
+  selectedShopId$ = this.store.select(hvacSpecificationsQuery.getSelectedShopId);
 
-  initializeShop(shopName: string) {
-    this.store.dispatch(initializeShop({shopName}));
+  editMetal(metalId: string, request: UpdateMetalRequest) {
+    this.store.dispatch(hvacSpecificationsActions.editMetal({ payload: { metalId, request } }));
   }
 
-  loadMetals = (shopId: string) => this.store.dispatch(loadMetals({ shopId }));
+  initializeShop(shopName: string) {
+    this.store.dispatch(hvacSpecificationsActions.initializeShop({ shopName }));
+  }
+
+  loadMetals(shopId: string) {
+    this.store.dispatch(hvacSpecificationsActions.loadMetals({ shopId }));
+  }
+
+  setSelectedMaterial(materialId: string) {
+    this.store.dispatch(hvacSpecificationsActions.setSelectedMaterial({ materialId }));
+  }
 }

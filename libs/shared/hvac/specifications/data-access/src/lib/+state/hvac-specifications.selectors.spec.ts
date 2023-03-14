@@ -17,6 +17,20 @@ describe('Hvac specifications Selectors', () => {
       });
   });
 
+  describe('getSelectedMaterialId', () => {
+    using
+      .cases(['MaterialId1', 'MaterialId2'])
+      .it('should return the selected material id', (expectedResult) => {
+        const storeState = {
+          'hvac-specifications': {
+            selectedMaterialId: expectedResult
+          }
+        };
+        const result : string = hvacSpecificationsQuery.getSelectedMaterialId(storeState);
+        expect(result).toEqual(expectedResult);
+      });
+  });
+
   describe('getMetals', () => {
     it('should return the metals', () => {
       const metals: Metal[] = [
