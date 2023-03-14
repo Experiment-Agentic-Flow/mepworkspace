@@ -63,9 +63,9 @@ describe('Assemblies Reducer', () => {
     initialState.isSpinnerVisible = false;
     const state = Object.freeze({ ...initialState });
 
-    const duplicateAssemblyAction = AssembliesActions.loadFolders({ parentFolderId: '123' });
+    const loadFoldersAction = AssembliesActions.loadFolders({ parentFolderId: '123' });
 
-    const newState = reducer(state, duplicateAssemblyAction);
+    const newState = reducer(state, loadFoldersAction);
     expect(newState).toEqual({
       ...state,
       isSpinnerVisible: true,
@@ -76,9 +76,9 @@ describe('Assemblies Reducer', () => {
     initialState.isSpinnerVisible = true;
     const state = Object.freeze({ ...initialState });
 
-    const duplicateAssemblyFailureAction = AssembliesActions.loadFoldersFailure({ error: 'error}' });
+    const loadFoldersActionFailureAction = AssembliesActions.loadFoldersFailure({ error: 'error}' });
 
-    const newState = reducer(state, duplicateAssemblyFailureAction);
+    const newState = reducer(state, loadFoldersActionFailureAction);
     expect(newState).toEqual({
       ...state,
       isSpinnerVisible: false,
