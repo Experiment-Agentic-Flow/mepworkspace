@@ -30,7 +30,6 @@ export abstract class StateService {
   abstract selectedDrawing$: Observable<Drawing>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
-  abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
   abstract selectedSearchId$: Observable<string>;
   abstract selectedSubJob$: Observable<SubJob>;
   abstract setDrawingsListFilterText(filteredText: string);

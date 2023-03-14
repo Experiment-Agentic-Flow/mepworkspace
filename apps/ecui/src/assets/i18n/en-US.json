@@ -1335,6 +1335,8 @@
       "laborRateAdjusted": "Rate - Adjusted",
       "laborUnitCostAdjusted": "Unit Cost - Adjusted",
       "laborTotalAdjusted": "Total - Adjusted",
+      "laborSelectCrew": "Select Crew",
+
 
       "materialCode": "Price Link",
       "materialConversion": "Conversion",
@@ -1942,7 +1944,8 @@
     "title": "Labor Databases",
     "nameLabel": "Database Name",
     "createSuccessMessage": "Labor Database successfully created",
-    "nameRequiredMessage": "Labor Database name must be entered before other changes are allowed."
+    "nameRequiredMessage": "Labor Database name must be entered before other changes are allowed.",
+    "laborDatabase": "Labor Database"
   },
   "labeqdbtables": {
     "title": "Labor Database Tables",

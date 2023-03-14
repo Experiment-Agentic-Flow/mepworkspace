@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PriceRequestDetailsListGridComponent } from './price-request-details-list-grid.component';
+import { EMPTY } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 
 describe('PriceRequestDetailsListGridComponent', () => {
   let component: PriceRequestDetailsListGridComponent;
@@ -18,8 +21,16 @@ describe('PriceRequestDetailsListGridComponent', () => {
   ];
 
   beforeEach(async () => {
+    const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
+      openCrossReferencePopUp: () => { },
+      closeCrossReferencePopUp: () => { },
+      crossReferencePopUpData$: EMPTY,
+    })
     await TestBed.configureTestingModule({
       declarations: [PriceRequestDetailsListGridComponent],
+      providers: [
+        { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(PriceRequestDetailsListGridComponent);

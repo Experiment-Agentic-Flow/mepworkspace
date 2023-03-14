@@ -9,24 +9,34 @@ export interface HvacSpecificationsPartialState {
 }
 
 export interface HvacSpecificationsState {
-  selectedShopId: string;
   metals: Metal[];
+  selectedMaterialId: string;
+  selectedShopId: string;
 }
 
 export const initialState: HvacSpecificationsState = {
+  metals: null,
+  selectedMaterialId: null,
   selectedShopId: null,
-  metals: null
 };
 
 export const hvacSpecificationsReducer = createReducer(
   initialState,
-  on(hvacSpecificationsActions.shopSelectedSuccess, (state, updatedValue) => ({
+  on(hvacSpecificationsActions.editMetalSuccess, (state, action) => ({
     ...state,
-    selectedShopId: updatedValue.selectedShopId
+    metals: [...state.metals.filter((metal) => metal.metalId !== action.payload.metalId), action.payload],
   })),
   on(hvacSpecificationsActions.loadMetalsSuccess, (state, action) => ({
     ...state,
-    metals: action.metals
+    metals: action.metals,
+  })),
+  on(hvacSpecificationsActions.setSelectedMaterial, (state, action) => ({
+    ...state,
+    selectedMaterialId: action.materialId,
+  })),
+  on(hvacSpecificationsActions.shopSelectedSuccess, (state, updatedValue) => ({
+    ...state,
+    selectedShopId: updatedValue.selectedShopId,
   }))
 );
 
