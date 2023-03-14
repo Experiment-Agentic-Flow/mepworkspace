@@ -41,6 +41,7 @@ describe('RectangleTool', () => {
         spyResult.ObjectFactory.buildRectangle.left = left;
         spyResult.ObjectFactory.buildRectangle.width = width;
         spyResult.ObjectFactory.buildRectangle.height = height;
+        spyResult.ObjectFactory.buildRectangle.isValidSize = jasmine.createSpy('obj.isValidSize');
 
         return spyResult.ObjectFactory.buildRectangle;
       }
@@ -109,15 +110,19 @@ describe('RectangleTool', () => {
   describe('onMouseUp', () => {
     it('should remove the object if the pointer did not move', () => {
       rectangleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
-      rectangleTool.onMouseUp({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
+
+      (spyResult.ObjectFactory.buildRectangle.isValidSize as jasmine.Spy).and.returnValue(false);
+      rectangleTool.onMouseUp();
 
       const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
       expect(canvas.remove).toHaveBeenCalledWith(rectangle);
     });
 
-    it('should run with the object scaled if the pointer moved', () => {
+    it('should fire "newObjectAdded" with the object scaled if the pointer moved', () => {
       rectangleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
-      rectangleTool.onMouseUp({ e: new MouseEvent('test', { clientX: 70, clientY: 250 }) });
+
+      (spyResult.ObjectFactory.buildRectangle.isValidSize as jasmine.Spy).and.returnValue(true);
+      rectangleTool.onMouseUp();
 
       const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
 
