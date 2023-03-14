@@ -81,11 +81,7 @@ export class JobConfigurationComponent implements OnInit {
   }
 
   public disabledSubmitButton() {
-    if(this.priceEffectiveDate && this.primaryKey && this.mappedToValueCheck){
-      return false
-    } else {
-      return true
-    }
+   return this.priceEffectiveDate && this.primaryKey && this.mappedToValueCheck ? false : true;
   }
 
   public receiveSubmitButtonStatus(event: boolean){

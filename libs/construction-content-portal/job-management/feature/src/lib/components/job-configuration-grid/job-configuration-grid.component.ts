@@ -24,13 +24,6 @@ export class JobConfigurationGridComponent implements OnInit {
     this.receiveMappedToValue();
   }
 
-  private loadJobsData() {
-    this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-      this.jobConfigData = res.jobConfigData;
-      this.importedHeadersCount = res.jobConfigData.length;
-    });
-  }
-
   public ngOnDestroy(): void {
     this.unsubscribe.next();
   }
@@ -44,6 +37,13 @@ export class JobConfigurationGridComponent implements OnInit {
       }
     })
     this.emitSubmitButtonStatus.emit(mappedToValueStatus);
+  }
+
+  private loadJobsData() {
+    this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
+      this.jobConfigData = res.jobConfigData;
+      this.importedHeadersCount = res.jobConfigData.length;
+    });
   }
 
 }
