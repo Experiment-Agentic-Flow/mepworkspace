@@ -3,6 +3,7 @@ import { Observable, Subject } from 'rxjs';
 import { JobAnalysisFacade } from '../../../../../data-access/src/lib/+state/job-analysis.facade';
 import { PriceRequestDetails, CrossReferencePopUp } from '@hcworkspace/sxui/job-analysis/model';
 import { takeUntil } from 'rxjs/operators';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Component({
   selector: 'mep-cross-reference-list-grid',
