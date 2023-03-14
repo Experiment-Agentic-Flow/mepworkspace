@@ -24,6 +24,25 @@ describe('PriceRequestListGridComponent', () => {
     responseStatus: "Alternate Match"
   } as PriceRequestDetails;
 
+  const altItemsMockData= [
+    {
+        "id": 11,
+        "qty": null,
+        "reqUpc": null,
+        "reqManufacturer": "",
+        "reqManufacturerCatalogCode": "",
+        "alt": null,
+        "resUpc": 12345,
+        "resManufacturer": "ArlingtonIndustries",
+        "resManufacturerCatalogCode": "SG38",
+        "description": "1/8 Saddle Grip",
+        "price": "$54.84",
+        "uom": "M",
+        "matchStatus": "",
+        "responseStatus": ""
+    }
+  ]
+
   const mockRequest1 = {
     flag: true,
     data: crossReferenceMockData,
@@ -56,7 +75,7 @@ describe('PriceRequestListGridComponent', () => {
       const fixture = TestBed.createComponent(ResponseActionsCellTemplateComponent);
       const component = fixture.componentInstance;
 
-      component.onCrossReferenceClick(crossReferenceMockData);
+      component.onCrossReferenceClick(crossReferenceMockData,altItemsMockData);
     });
   });
 });
