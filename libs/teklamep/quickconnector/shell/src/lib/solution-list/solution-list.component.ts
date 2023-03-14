@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterContentInit, AfterViewChecked, AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 
 import { NodeSolution, selectedItemCss } from '../util/element-model';
@@ -10,7 +10,6 @@ import * as fromQCState from '../+state/quick-connector-shell.reducer';
 import * as fromQCShellAction from './../+state/quick-connector-shell.actions';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
-import { DxDataGridComponent } from 'devextreme-angular';
 
 
 @Component({
@@ -20,11 +19,12 @@ import { DxDataGridComponent } from 'devextreme-angular';
 })
 export class SolutionListComponent implements OnInit {
   public showLoadingScreen: boolean;
-  public solutions: NodeSolution[]; 
+  public solutions: NodeSolution[] = []; 
   public labelText = 'availableSolutions';
   public loadingMessage = 'loading';
   public noDataText = 'noDataToDisplay';
   public scrollCounter = 0;
+  public preselectedSolution : boolean = false;
 
   selectedRowItem: any;
 
@@ -54,16 +54,22 @@ export class SolutionListComponent implements OnInit {
    * @param event:any
    */
   preselectSolution(grid: any) {
+
     let preselectRowData = grid.getKeyByRowIndex(0)
-    
+
+    if(preselectRowData === undefined){
+      return;
+    }
+
     // add selectedItemCss class for preselect row
     this.selectedRowItem = grid.getRowElement(0)[0];
+    this.preselectedSolution = true;
     this.selectedRowItem.classList.add(selectedItemCss);
       this.solutionsStore.dispatch(
         fromQCShellAction.selectSolution({
           selectedSolution: preselectRowData
         })
-      );
+    );
   }
  
   selectItem(event: any) {
@@ -111,6 +117,9 @@ export class SolutionListComponent implements OnInit {
     if (this.scrollCounter < 1) {
       this.scrollCounter++;
     }
-    this.preselectSolution(event.component);
+    
+    if(!this.preselectedSolution){
+      this.preselectSolution(event.component);
+    }
   }
 }
