@@ -10,7 +10,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TakeoffOrchestratorAction, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -20,6 +20,10 @@ import { GenerateLineItemOrchestratorEffects } from './generate-lineitem-orchest
 
 describe('GenerateLineItemOrchestratorEffects', () => {
   let actions$: ReplaySubject<Action>;
+
+  const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
+    setWbsPropertiesForLineItem: () => {},
+  });
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -54,7 +58,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     } as any;
 
     let wbsFacadeStub = {
-      activeWbsNodes$: of([]),
+      selectedNodesExtended$: of([]),
     } as any;
 
     TestBed.configureTestingModule({
@@ -69,6 +73,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           useFactory: () => MockService(AutomaticFittingsFacade, automaticFittingsFacadeStub),
         },
         { provide: WbsFacade, useFactory: () => MockService(WbsFacade, wbsFacadeStub) },
+        { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         provideMockActions(() => actions$),
         provideMockStore({}),
       ],

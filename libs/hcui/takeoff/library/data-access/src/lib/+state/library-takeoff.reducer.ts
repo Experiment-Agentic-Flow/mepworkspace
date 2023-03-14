@@ -4,7 +4,7 @@ import { availableSizesLoaded, sizeSelected } from './library-takeoff.actions';
 export const LIBRARY_TAKEOFF_FEATURE_KEY = 'libraryTakeoff';
 
 export interface LibraryTakeoffState {
-  material: string;
+  material: string | undefined;
   itemSize: string | undefined;
   availableSizes: any[];
 }
