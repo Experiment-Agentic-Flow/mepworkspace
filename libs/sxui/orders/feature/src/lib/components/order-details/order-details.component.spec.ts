@@ -245,7 +245,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: 'vendorCode-test',
     });
 
-    const statusElement = fixture.debugElement.query(By.css('#orderStatus'));
+    const statusElement = fixture.debugElement.query(By.css('#dropDownOrderStatus'));
     expect(statusElement).toBeDefined();
 
     expect(fixture.componentInstance.orderForm.patchValue).toHaveBeenCalledWith(
@@ -380,7 +380,7 @@ describe('OrderDetailsComponent', () => {
     it('should reset submitted as false', () => {
       component.isSubmitted = true;
 
-      const statusComponent = fixture.debugElement.query(By.css('#orderStatus')).injector.get(NgSelectComponent);
+      const statusComponent = fixture.debugElement.query(By.css('#dropDownOrderStatus')).injector.get(NgSelectComponent);
       statusComponent.changeEvent.emit({});
 
       expect(component.isSubmitted).toBeFalsy();
@@ -389,7 +389,7 @@ describe('OrderDetailsComponent', () => {
     it('should reset sync submitted as false', () => {
       component.isSyncSubmitted = true;
 
-      const statusComponent = fixture.debugElement.query(By.css('#orderStatus')).injector.get(NgSelectComponent);
+      const statusComponent = fixture.debugElement.query(By.css('#dropDownOrderStatus')).injector.get(NgSelectComponent);
       statusComponent.changeEvent.emit({});
 
       expect(component.isSyncSubmitted).toBeFalsy();
@@ -398,7 +398,7 @@ describe('OrderDetailsComponent', () => {
     it('should validate contact emails', () => {
       spyOn(component.contactEmailsControl, 'updateValueAndValidity');
 
-      const statusComponent = fixture.debugElement.query(By.css('#orderStatus')).injector.get(NgSelectComponent);
+      const statusComponent = fixture.debugElement.query(By.css('#dropDownOrderStatus')).injector.get(NgSelectComponent);
       statusComponent.changeEvent.emit({});
 
       expect(component.contactEmailsControl.updateValueAndValidity).toHaveBeenCalled();
@@ -407,7 +407,7 @@ describe('OrderDetailsComponent', () => {
     it('should validate required by date', () => {
       spyOn(component.requiredByDateControl, 'updateValueAndValidity');
 
-      const statusComponent = fixture.debugElement.query(By.css('#orderStatus')).injector.get(NgSelectComponent);
+      const statusComponent = fixture.debugElement.query(By.css('#dropDownOrderStatus')).injector.get(NgSelectComponent);
       statusComponent.changeEvent.emit({});
 
       expect(component.requiredByDateControl.updateValueAndValidity).toHaveBeenCalled();
@@ -416,7 +416,7 @@ describe('OrderDetailsComponent', () => {
     it('should validate shipping address', () => {
       spyOn(component.shippingAddressControl, 'updateValueAndValidity');
 
-      const statusComponent = fixture.debugElement.query(By.css('#orderStatus')).injector.get(NgSelectComponent);
+      const statusComponent = fixture.debugElement.query(By.css('#dropDownOrderStatus')).injector.get(NgSelectComponent);
       statusComponent.changeEvent.emit({});
 
       expect(component.shippingAddressControl.updateValueAndValidity).toHaveBeenCalled();
@@ -425,7 +425,7 @@ describe('OrderDetailsComponent', () => {
     it('should validate billing address', () => {
       spyOn(component.billingAddressControl, 'updateValueAndValidity');
 
-      const statusComponent = fixture.debugElement.query(By.css('#orderStatus')).injector.get(NgSelectComponent);
+      const statusComponent = fixture.debugElement.query(By.css('#dropDownOrderStatus')).injector.get(NgSelectComponent);
       statusComponent.changeEvent.emit({});
 
       expect(component.billingAddressControl.updateValueAndValidity).toHaveBeenCalled();
@@ -434,7 +434,7 @@ describe('OrderDetailsComponent', () => {
     it('should validate erp job code', () => {
       spyOn(component.erpJobCodeControl, 'updateValueAndValidity');
 
-      const statusComponent = fixture.debugElement.query(By.css('#orderStatus')).injector.get(NgSelectComponent);
+      const statusComponent = fixture.debugElement.query(By.css('#dropDownOrderStatus')).injector.get(NgSelectComponent);
       statusComponent.changeEvent.emit({});
 
       expect(component.erpJobCodeControl.updateValueAndValidity).toHaveBeenCalled();
@@ -443,7 +443,7 @@ describe('OrderDetailsComponent', () => {
     it('should validate gl code', () => {
       spyOn(component.glCodeControl, 'updateValueAndValidity');
 
-      const statusComponent = fixture.debugElement.query(By.css('#orderStatus')).injector.get(NgSelectComponent);
+      const statusComponent = fixture.debugElement.query(By.css('#dropDownOrderStatus')).injector.get(NgSelectComponent);
       statusComponent.changeEvent.emit({});
 
       expect(component.glCodeControl.updateValueAndValidity).toHaveBeenCalled();
@@ -452,7 +452,7 @@ describe('OrderDetailsComponent', () => {
     it('should validate vendor code', () => {
       spyOn(component.vendorCodeControl, 'updateValueAndValidity');
 
-      const statusComponent = fixture.debugElement.query(By.css('#orderStatus')).injector.get(NgSelectComponent);
+      const statusComponent = fixture.debugElement.query(By.css('#dropDownOrderStatus')).injector.get(NgSelectComponent);
       statusComponent.changeEvent.emit({});
 
       expect(component.vendorCodeControl.updateValueAndValidity).toHaveBeenCalled();
@@ -461,7 +461,7 @@ describe('OrderDetailsComponent', () => {
     it('should emit sync order validation changed', () => {
       spyOn(component.syncOrderValidationChnaged, 'emit');
 
-      const statusComponent = fixture.debugElement.query(By.css('#orderStatus')).injector.get(NgSelectComponent);
+      const statusComponent = fixture.debugElement.query(By.css('#dropDownOrderStatus')).injector.get(NgSelectComponent);
       statusComponent.changeEvent.emit({});
 
       expect(component.syncOrderValidationChnaged.emit).toHaveBeenCalledWith(false);

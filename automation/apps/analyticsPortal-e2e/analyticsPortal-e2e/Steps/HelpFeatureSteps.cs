@@ -5,7 +5,6 @@ using MEP.automation.core.Helpers;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 using Xunit.Abstractions;
@@ -20,37 +19,34 @@ namespace analyticsPortal_e2e.Steps
     private WebDriverManager _webDriverManager;
     private readonly ModusNavHelper _modusNavHelper;
     private readonly DataHelper _dataHelper;
-    private readonly UICommonPage _uICommonPage;
     private readonly ModusPageHelper _modusPageHelper;
     private readonly HelpPage _helpPage;
-    string testRole;
-    List<bool> pageLoaded;
-    List<string> tileElement;
-    List<string> titleElement;
-    List<string> paragraphElement;
-    List<string> pageTitles;
-    List<string> pageText;
+    private string testRole;
+    private List<bool> pageLoaded;
+    private List<string> pageTitles;
+    private List<string> pageText;
     private string modalOpened;
-    List<string> modalText;
+    private List<string> modalText;
     private WaitHelper _waitHelper;
+    private bool pdfValidated;
 
     public HelpFeatureSteps(WebDriverManager webDriverManager, ScenarioContext scenarioContext, ITestOutputHelper output)
     {
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
-      _uICommonPage = new UICommonPage(_webDriverManager);
+      _waitHelper = new WaitHelper(_webDriverManager);
       _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
       _modusPageHelper = new ModusPageHelper(_webDriverManager, output);
       _helpPage = new HelpPage(_webDriverManager);
       _dataHelper = new DataHelper(output);
       _output = output;
+      modalOpened = "";
+      modalText = new List<string>();
       pageLoaded = new List<bool>();
       pageTitles = new List<string>();
       pageText = new List<string>();
-      modalOpened = "";
-      modalText = new List<string>();
+      pdfValidated = false;
       testRole = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      _waitHelper = new WaitHelper(_webDriverManager);
     }
 
     [Given(@"User opens the Help page")]
@@ -118,7 +114,7 @@ namespace analyticsPortal_e2e.Steps
       if (modalOpened == "ContactInformation")
       {
         modalResult = _modusPageHelper.IsContactInfoModalOpen();    // check if modal is open, check title of modal
-        modalText = _modusPageHelper.GetAllContactInfoLinks();      // capture text of Links on Contact Info modal, check they match expected 
+        modalText = _modusPageHelper.GetAllContactInfoLinks();      // capture text from Links on Contact Info modal, check they match expected 
         foreach (var contact in modalText)
         {
           _output.WriteLine("## contact link: " + contact);
@@ -127,7 +123,7 @@ namespace analyticsPortal_e2e.Steps
         modalLinks = modalText.ToHashSet().SetEquals(modalData);
         _helpPage.ClickContactInfoCloseButton();
       }
- 
+
       Assert.True(modalLinks);
       Assert.True(modalResult);
       _waitHelper.PowerNap("medium");
@@ -150,5 +146,37 @@ namespace analyticsPortal_e2e.Steps
     {
       throw new PendingStepException();
     }
+
+    [When(@"Click button: Manufacturer - Open User Guide PDF")]
+    public void WhenClickButtonManufacturer_OpenUserGuidePDF()
+    {
+      _helpPage.ClickManufUserGuideButton();
+      _waitHelper.PowerNap("medium");
+      pdfValidated = _modusPageHelper.IsPdfOpenedInNewBrowserTab("ManufacturerUserGuidePDF");
+    }
+
+    [When(@"Click button: Contractor - Open Overview PDF")]
+    public void WhenClickButtonContractor_OpenOverviewPDF()
+    {
+      _helpPage.ClickContractorOverviewButton();
+      _waitHelper.PowerNap("medium");
+      pdfValidated = _modusPageHelper.IsPdfOpenedInNewBrowserTab("ContractorOverviewPDF");
+    }
+
+    [When(@"Click button: Analytics Score Overview - Open PDF")]
+    public void WhenClickButtonAnalyticsScoreOverview_OpenPDF()
+    {
+      _helpPage.ClickAnalyticsScoreOverviewButton();
+      _waitHelper.PowerNap("medium"); 
+      pdfValidated = _modusPageHelper.IsPdfOpenedInNewBrowserTab("AnalyticsScoreOverviewPDF");
+    }
+
+    [Then(@"Verify the expected PDF file opens")]
+    public void ThenVerifyTheExpectedPDFFileOpens()
+    {
+      _output.WriteLine("  ---- assert the expected PDF has been validated"); 
+      Assert.True(pdfValidated);
+    }
+
   }
 }

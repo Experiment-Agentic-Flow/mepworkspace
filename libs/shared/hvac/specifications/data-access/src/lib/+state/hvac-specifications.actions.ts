@@ -1,21 +1,25 @@
-import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
+import { Metal, UpdateMetalRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { createAction, props } from '@ngrx/store';
 
-export const initializeShop = createAction(
-  '[HvacSpecifications] Initialize Shop',
-  props<{ shopName: string }>()
-);
 export const createShop = createAction(
   '[HvacSpecifications] Create Shop',
   props<{ shopName: string }>()
 );
-export const shopSelectedSuccess = createAction(
-  '[HvacSpecifications] Shop Selected Success',
-  props<{ selectedShopId: string }>()
+export const editMetal = createAction(
+  '[HvacSpecifications] Edit Metal',
+  props<{ payload: {metalId: string, request: UpdateMetalRequest} }>()
 );
-export const shopSelectedFailure = createAction(
-  '[HvacSpecifications] Shops Selected Failure',
-  props<{ message: string; error: any }>()
+export const editMetalSuccess = createAction(
+  '[HvacSpecifications] Edit Metal Success',
+  props<{ payload: Metal }>()
+);
+export const editMetalFailure = createAction(
+  '[HvacSpecifications] Edit Metal Failure',
+  props<{ payload: any }>()
+);
+export const initializeShop = createAction(
+  '[HvacSpecifications] Initialize Shop',
+  props<{ shopName: string }>()
 );
 export const loadMetals = createAction(
   '[HvacSpecifications] Load Metals',
@@ -27,4 +31,16 @@ export const loadMetalsSuccess = createAction(
 );
 export const loadMetalsFailure = createAction(
   '[HvacSpecifications] Load Metals Failure'
+);
+export const setSelectedMaterial = createAction(
+  '[HvacSpecifications] Set Selected Material',
+  props<({materialId: string })>()
+);
+export const shopSelectedSuccess = createAction(
+  '[HvacSpecifications] Shop Selected Success',
+  props<{ selectedShopId: string }>()
+);
+export const shopSelectedFailure = createAction(
+  '[HvacSpecifications] Shops Selected Failure',
+  props<{ message: string; error: any }>()
 );

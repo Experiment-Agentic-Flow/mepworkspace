@@ -113,7 +113,7 @@
     [showTitle]="true"
     [title]="t('createMfr')"
     [visible]="isAddNewMfrDialogVisible$ | async"
-    (onHiding)="onAddNewMfrDialogClose()"
+    [showCloseButton]="false"
     >
     <dx-scroll-view class="scroll-view">
       <mep-add-new-manufacturer *ngIf="isAddNewMfrDialogVisible$ | async"></mep-add-new-manufacturer>
@@ -129,11 +129,28 @@
     [showTitle]="true"
     [title]="jobConfig.name + ': ' + t('jobConfiguration') "
     [visible]="jobConfig.flag"
-    (onHiding)="onJobConfigDialogClose()"
+    [showCloseButton]="false"
     [wrapperAttr]="{ class: 'job-management-grid' }"
   >
   <dx-scroll-view class="scroll-view">
     <mep-job-configuration *ngIf="jobConfig.flag"></mep-job-configuration>
+  </dx-scroll-view>
+  </dx-popup>
+
+  <!-- Job Configuration Review Dialog -->
+  <dx-popup *ngIf="isJobConfigReviewDialogVisible$ | async as jobConfigReview"
+    [position]="'top'"
+    [fullScreen]="true"
+    [dragEnabled]="false"
+    [height]="'auto'"
+    [showTitle]="true"
+    [title]="jobConfigReview.name + ': ' + t('jobConfigurationReview') "
+    [visible]="jobConfigReview.flag"
+    (onHiding)="onJobConfigReviewDialogClose()"
+    [wrapperAttr]="{ class: 'job-management-grid' }"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-job-configuration-review *ngIf="jobConfigReview.flag"></mep-job-configuration-review>
   </dx-scroll-view>
   </dx-popup>
 
