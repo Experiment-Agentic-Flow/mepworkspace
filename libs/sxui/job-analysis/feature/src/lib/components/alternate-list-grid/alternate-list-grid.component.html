@@ -1,0 +1,34 @@
+<div *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'" class="alternate-list-container">
+  <div class="row alternate-list-top-container">
+    <div class="col-2">
+      <label class="data-detail-label">{{ t('upc') }}</label>
+      <div class="data-detail-value">{{ crossReferencePopUpData.resUpc }}</div>
+    </div>
+    <div class="col-2">
+      <label class="data-detail-label">{{ t('manufacturer') }}</label>
+      <div class="data-detail-value">{{ crossReferencePopUpData.resManufacturer }}</div>
+    </div>
+    <div class="col-2">
+      <label class="data-detail-label">{{ t('manufacturerCatalogCode') }}</label>
+      <div class="data-detail-value">{{ crossReferencePopUpData.resManufacturerCatalogCode }}</div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-12">
+      <h3 class="disctributor-title">
+        {{t('distributorCrossReference')}}
+      </h3>
+    </div>
+  </div>
+  <div class="row">
+      <div class="Items-count">{{crossReferencePopUpData?.altItems.length}} {{t('zeroItems')}}</div>
+  </div>
+  <div class="alternate-list-add-items">
+    <div>
+      <img src="/assets/images/sad.svg" alt="{{t('noItems')}}">
+      <h3>{{t('noItemsFound')}}</h3>
+      <dx-button (onClick)="onAddItemClick()" icon="/assets/icons/add.svg" stylingMode="contained" text="{{t('addItems')}}" type="default">
+      </dx-button>
+    </div>
+  </div>
+</div>
