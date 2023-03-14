@@ -24,7 +24,7 @@ const initialState = {
   },
 };
 
-fdescribe('SolutionListComponent', () => {
+describe('SolutionListComponent', () => {
   let component: SolutionListComponent;
   let fixture: ComponentFixture<SolutionListComponent>;
 

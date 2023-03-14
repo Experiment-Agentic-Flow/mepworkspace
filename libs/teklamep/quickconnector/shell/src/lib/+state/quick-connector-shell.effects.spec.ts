@@ -118,11 +118,11 @@ describe('QCEffects', () => {
     const service = TestBed.inject(DiscoveryService);
 
     spyOn(service, 'getComponents').and.returnValue(cold('b|', { b: DataProviderMock.noEntities }));
-
+    
     expect(qcEffects.loadEntities$).toBeObservable(
       hot('-a', {
-        a: actions.loadDescriptions({
-          entities: StateMocks.noEntities,
+        a: actions.loadDescriptionsSuccess({
+          solutionsWithDescription: []
         }),
       })
     );
