@@ -123,6 +123,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   ],
   exports: [
     CompareDrawingsBaseComponent,
+    CanvasAlertComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     AdderElevationPaneComponent,

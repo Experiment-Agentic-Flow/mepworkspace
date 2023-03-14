@@ -26,6 +26,7 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { DataEntryMode, DataType, FieldPath, FormatParse } from '@hcworkspace/ecui/utils-common';
 import { DataEntryInfo, DataEntryLogic, SnackbarService, TextInputLogic, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
 import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
@@ -46,6 +47,7 @@ describe(ItemFormCostRowComponent.name, () => {
         { provide: Store },
         { provide: ItemFormCostRowComponent, useFactory: () => createComponentStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
+        { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
       ],
     }).compileComponents();
   });

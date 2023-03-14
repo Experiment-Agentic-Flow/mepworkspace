@@ -10,7 +10,7 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <div id="modalContainer" class="mapped-to" *transloco="let t; read: translationBaseSelector">
+      <div class="mapped-to" *transloco="let t; read: translationBaseSelector">
           <ng-select
             class="mapped-to-dropdown"
             [items]="mappedTo"
