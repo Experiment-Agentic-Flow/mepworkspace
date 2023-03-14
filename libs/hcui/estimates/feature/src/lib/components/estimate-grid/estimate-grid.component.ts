@@ -80,7 +80,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
           this.stateService.selectedProjectId$,
           this.stateService.featureFlagData$
         ),
-        filter(([, , selectedProjectId]) => selectedProjectId !== undefined),
+        filter(
+          ([, , selectedProjectId, featureFlagData]) =>
+            (this.applicationId === ApplicationType.LiveCount && !featureFlagData.LC_TrimbleConnectProjects) ||
+            selectedProjectId !== undefined
+        ),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([allEstimates, loaded, projectId, ffData]) => {
