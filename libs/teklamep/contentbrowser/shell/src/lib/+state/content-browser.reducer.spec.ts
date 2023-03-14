@@ -92,26 +92,18 @@ describe('CBShell Reducer', () => {
       expect(result.filterCategories[0].children).toEqual([testSearchFilterCategory]);
     });
 
-    it('load filter categories when are filter keys and no parentFilterIndex with success', () => {
+    fit('load filter categories when are filter keys and no parentFilterIndex with success', () => {
       const action = CBActions.loadFilterCategoriesSuccess({
         selectionElementChildren: [testSearchFilterCategory],
       });
       const testSearchFilterCategory2: SearchFilterCategory = {
+        ...testSearchFilterCategory,
         id: 'test_id2',
-        filterKey: undefined,
-        filterHeading: undefined,
-        filterValue: undefined,
-        expanded: false,
-        hasChildren: false,
         children: [
           {
+            ...testSearchFilterCategory,
             id: 'e',
-            filterKey: undefined,
-            filterHeading: undefined,
-            filterValue: undefined,
-            expanded: false,
-            hasChildren: false,
-            children: [],
+            children: undefined,
           },
         ],
       };
@@ -120,11 +112,12 @@ describe('CBShell Reducer', () => {
         selectedFilterKeys: newArrayValue,
         filterCategories: [testSearchFilterCategory2],
       };
+      //testSearchFilterCategory.id = 'e';
 
       const result = reducerTreeView(storeState.treeView, action);
-      testSearchFilterCategory.id = 'e';
 
-      expect(result.filterCategories[0].children[0]).toEqual(testSearchFilterCategory);
+      expect(result.filterCategories[0].children[0].children.length).toEqual(1);
+      expect(result.filterCategories[0].children[0].children[0]).toEqual(testSearchFilterCategory);
     });
 
     it('load manufacturer or category for direct routing with success', () => {

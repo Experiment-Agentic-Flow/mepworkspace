@@ -194,7 +194,7 @@ function updateFilterWithsubcategories(
   const parentFilterIndex = categoryFilters.findIndex((filter) => filter.id === parentFilterId);
 
   if (parentFilterIndex > -1) {
-    if (!categoryFilters[parentFilterIndex].children) {
+    if (!categoryFilters[parentFilterIndex].children?.length) {
       categoryFilters[parentFilterIndex].children = children;
     }
   } else {
