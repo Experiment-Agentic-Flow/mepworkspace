@@ -299,10 +299,6 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
         const codeLogic = logic ?? this.dataEntryLogics.firstOrDefault(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("code"));
         const crewsOrFleets = isLabEqLabor ? this.itemRow.collections.labEqCrews : this.itemRow.collections.labEqFleets;
         const crewsOrFleetsThisDb = labEqDatabaseId ? crewsOrFleets.filter(cf => cf.databaseId === labEqDatabaseId) : [];
-        // if(isLabEqLabor){
-        //     //set labor crew field read only
-        //     codeLogic.dataEntryInfo.isReadOnly = true;
-        // }
         codeLogic.setUpCrews(crewsOrFleetsThisDb);
       }
 
@@ -352,6 +348,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
           else if (fieldName === FieldPath.nameof<EstimateCostItem>("code") && typeof(newValue) === "object")
             newValue = newValue["code"];
         }
+
         let oldValue = FieldUtils.getFieldValue(this.costItem, fieldName);
         if (oldValue === undefined)
             oldValue = DataTypeUtils.defaultValueFromDataType(dataType);
