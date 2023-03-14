@@ -169,6 +169,7 @@ describe('DistributorManagementEffects', () => {
 
       const emits = [];
       effects.loadMyDistributors$.subscribe((result) => emits.push(result));
+      
       expect(emits[0]).toEqual(
         DistributorManagementActions.loadMyDistributorsSuccess({
           payload: dummyDistributorsReturn as any,
