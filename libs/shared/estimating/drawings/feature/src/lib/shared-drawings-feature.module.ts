@@ -15,10 +15,19 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import {
-  DxButtonModule, DxCheckBoxModule,
-  DxContextMenuModule, DxDataGridModule, DxFileUploaderModule, DxListModule, DxLoadIndicatorModule, DxPopupModule,
-  DxScrollViewModule, DxSelectBoxModule, DxTemplateModule, DxTextBoxModule,
-  DxTooltipModule
+  DxButtonModule,
+  DxCheckBoxModule,
+  DxContextMenuModule,
+  DxDataGridModule,
+  DxFileUploaderModule,
+  DxListModule,
+  DxLoadIndicatorModule,
+  DxPopupModule,
+  DxScrollViewModule,
+  DxSelectBoxModule,
+  DxTemplateModule,
+  DxTextBoxModule,
+  DxTooltipModule,
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
