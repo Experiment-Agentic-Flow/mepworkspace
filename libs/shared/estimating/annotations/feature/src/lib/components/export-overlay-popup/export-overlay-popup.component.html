@@ -1,9 +1,10 @@
-<dx-popup
+
+  <dx-popup
     #exportOverlayDialog
     [height]="'464px'"
     [width]="'400px'"
     [showTitle]="true"
-    title="Export Overlays"
+    title="{{d('title')}}"
     [dragEnabled]="false"
     [shading]="true"
     [hideOnOutsideClick]="false"
@@ -24,12 +25,12 @@
         </div>
       </div>
       <div id="cancelExportOverlayDialogButton" class="dialog-buttons">
-        <button id="buttonCancel" class="t-button secondary-color" (click)="cancel()">
+        <button id="buttonCancel" class="t-button secondary-color --small" (click)="cancel()">
           {{ d('cancelButton') }}
         </button>
         <button
           id="exportOverlayButton"
-          class="t-button primary-button"
+          class="t-button primary-button --small"
           (click)="exportOverlay()"
           [disabled]="selectedOverlays.size < 1"
         >
