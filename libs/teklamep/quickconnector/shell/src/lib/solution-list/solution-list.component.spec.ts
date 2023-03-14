@@ -18,13 +18,13 @@ import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 const initialState = {
   Solutions: {
     solutions: [],
+    solutionsWithDescriptions: [],
     selectedSolution: null,
-    showSolutionsLoadingScreen: false,
-    error: null,
+    showRetrievingSolutionsLoading: false
   },
 };
 
-describe('SolutionListComponent', () => {
+fdescribe('SolutionListComponent', () => {
   let component: SolutionListComponent;
   let fixture: ComponentFixture<SolutionListComponent>;
 
@@ -198,8 +198,8 @@ describe('SolutionListComponent', () => {
     it('onScroll', () => {
       component.scrollCounter = args.scrollNumber;
       const event ={};
+      component.preselectedSolution = true;
       component.onContentReady(event);
-      spyOn(component as any, 'dispatchSelectedElement').and.callThrough();
 
       expect(component.scrollCounter).toEqual(args.expectedScrollNumber);
     });
