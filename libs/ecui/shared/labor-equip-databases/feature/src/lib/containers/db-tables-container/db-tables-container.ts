@@ -168,7 +168,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
       if (this.databaseNameLogic.value.length < this.databaseNameMinLength) {
       this.databaseNameLogic.errorCode = "fieldMustBeMoreChars";
-      this.databaseNameLogic.errorArgs = { maxLength: this.databaseNameMaxLength };
+      this.databaseNameLogic.errorArgs = { minLength: this.databaseNameMinLength };
       return false;
     }
 
