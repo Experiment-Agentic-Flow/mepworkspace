@@ -28,9 +28,8 @@ import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 export class ResponseActionsCellTemplateComponent{
     constructor(private jobAnalysisFacade: JobAnalysisFacade) {};
 
-    onCrossReferenceClick(data: PriceRequestDetails, cell:AltItem[]) {
-      const altItems = cell.length ? cell.map((res:any)=>res.data) : [];
-      data['altItems'] = altItems;
+    onCrossReferenceClick(data: PriceRequestDetails, altItems:AltItem[]) {
+      data['altItems']  = altItems.length ? altItems.map((res:any)=>res.data) : [];
       if(data.altItems.length===0) {
         const crossReferencePopup: CrossReferencePopUp = {
           flag: true,
