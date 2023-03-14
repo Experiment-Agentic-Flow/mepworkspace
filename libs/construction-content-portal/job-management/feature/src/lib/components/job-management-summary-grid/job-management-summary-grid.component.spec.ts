@@ -135,12 +135,6 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.isConfigExistsFlag).toBeFalsy();
   });
 
-  it('close transform exists confirmation dialog', () => {
-    spyOn(component, 'onJobTransformDialogClose').and.callThrough();
-    component.onJobTransformDialogClose();
-    expect(component.onJobTransformDialogClose).toHaveBeenCalled();
-  });
-
   it('close job config review dialog', () => {
     spyOn(component, 'onJobConfigReviewDialogClose').and.callThrough();
     component.onJobConfigReviewDialogClose();
@@ -185,6 +179,10 @@ describe('JobManagementSummaryGridComponent', () => {
       {
         flag: true,
         parentName: "Job Configuration"
+      },
+      {
+        flag: true,
+        parentName: "Job Transformation"
       }
     ]
 
