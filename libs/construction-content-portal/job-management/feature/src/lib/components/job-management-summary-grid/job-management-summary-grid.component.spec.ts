@@ -25,7 +25,8 @@ describe('JobManagementSummaryGridComponent', () => {
       isConfirmationDialogVisible$: of({
         flag: true,
         parentName: "Job Import"
-      })
+      }),
+      handleJobConfigReviewDialog: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -89,6 +90,17 @@ describe('JobManagementSummaryGridComponent', () => {
       priority: "High",
       assignee: "John Doe",
       lastUpdated: "01/01/2023"
+    },
+    {
+      id: 3,
+      Head_ID: 1,
+      name: "Signify1",
+      parentName: "Signify",
+      mfrName: "Signify",
+      status: "Configuration Approval Pending",
+      priority: "High",
+      assignee: "John Doe",
+      lastUpdated: "01/01/2023"
     }
   ];
     cases.forEach(data=> {
@@ -101,7 +113,7 @@ describe('JobManagementSummaryGridComponent', () => {
   });
 
   describe('checking status', () => {
-    const cases: any = ["Header mapping", "Header mapping approved","Derived Header in progress"];
+    const cases: any = ["Header mapping", "Header mapping approved","Derived Header in progress","Configuration Approval Pending"];
     cases.forEach(data=> {
       it('should return true/false based on status', () => {
         spyOn(component, 'statusCheck').and.callThrough();
@@ -123,10 +135,10 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.isConfigExistsFlag).toBeFalsy();
   });
 
-  it('close transform exists confirmation dialog', () => {
-    spyOn(component, 'onJobTransformDialogClose').and.callThrough();
-    component.onJobTransformDialogClose();
-    expect(component.onJobTransformDialogClose).toHaveBeenCalled();
+  it('close job config review dialog', () => {
+    spyOn(component, 'onJobConfigReviewDialogClose').and.callThrough();
+    component.onJobConfigReviewDialogClose();
+    expect(component.onJobConfigReviewDialogClose).toHaveBeenCalled();
   });
 
   it('close add new header dialog', () => {
@@ -167,6 +179,10 @@ describe('JobManagementSummaryGridComponent', () => {
       {
         flag: true,
         parentName: "Job Configuration"
+      },
+      {
+        flag: true,
+        parentName: "Job Transformation"
       }
     ]
 
