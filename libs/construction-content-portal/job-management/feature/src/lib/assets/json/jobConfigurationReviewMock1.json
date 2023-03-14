@@ -1,0 +1,112 @@
+[
+  {
+    "id": 1,
+    "propertyGroup":null,
+    "importedFileHeader": "U.P.C",
+    "sampleValue": "44624619834",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": true
+  },
+  {
+    "id": 2,
+    "propertyGroup":null,
+    "importedFileHeader": "GTIN",
+    "sampleValue": "00724619834",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "Suggested Map",
+    "approvalStatus": false
+  },
+  {
+    "id": 3,
+    "propertyGroup":null,
+    "importedFileHeader": "Price Field",
+    "sampleValue": "$98.45, $46.54",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": false
+  },
+  {
+    "id": 4,
+    "propertyGroup":null,
+    "importedFileHeader": "Field Example",
+    "sampleValue": "Example..",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": true
+  },
+  {
+    "id": 5,
+    "propertyGroup":null,
+    "importedFileHeader": "Inner Quality",
+    "sampleValue": "2017-21, 460.198",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": false
+  },
+  {
+    "id": 6,
+    "propertyGroup":null,
+    "importedFileHeader": "U.P.C",
+    "sampleValue": "44624619834",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": true
+  },
+  {
+    "id": 7,
+    "propertyGroup":null,
+    "importedFileHeader": "GTIN",
+    "sampleValue": "00724619834",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "Suggested Map",
+    "approvalStatus": false
+  },
+  {
+    "id": 8,
+    "propertyGroup":null,
+    "importedFileHeader": "Price Field",
+    "sampleValue": "$98.45, $46.54",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": false
+  },
+  {
+    "id": 9,
+    "propertyGroup":null,
+    "importedFileHeader": "Field Example",
+    "sampleValue": "Example..",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": true
+  },
+  {
+    "id": 10,
+    "propertyGroup":null,
+    "importedFileHeader": "Inner Quality",
+    "sampleValue": "2017-21, 460.198",
+    "mappedTo": null,
+    "businessRule": null,
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": true
+  }
+]
