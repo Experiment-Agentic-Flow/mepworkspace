@@ -37,7 +37,7 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   tpassUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_dev&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_workbench_dev&response_type=code&redirect_uri=',
   type: 'dev',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
