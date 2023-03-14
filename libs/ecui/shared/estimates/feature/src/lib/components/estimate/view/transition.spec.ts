@@ -18,6 +18,9 @@ import { TypeId } from "../../../data/TypeId";
 import { MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
 import { StateService } from "../../../application-services/state.service";
 import { UserAppSettingManager } from "@hcworkspace/ecui/shared/components";
+import { StoreModule } from "@ngrx/store";
+import { EffectsModule } from "@ngrx/effects";
+import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 describe('transition', () => {
     let estimate: Estimate;
@@ -54,13 +57,14 @@ describe('transition', () => {
 
     beforeEach(async() => {
         await TestBed.configureTestingModule({
-            imports: [RouterTestingModule, TranslocoTestingModule, FormulasModule],
+            imports: [RouterTestingModule, TranslocoTestingModule, FormulasModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
             providers: [
                 TranslocoHelper.provide(),
                 { provide: FormulaService, useFactory: () => formulaServiceStub },
                 { provide: StateService, useFactory: () => stateServiceStub },
                 { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
                 { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+                { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
             ]
         }).compileComponents();
     });
