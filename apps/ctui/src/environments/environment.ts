@@ -22,7 +22,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   loggerURI: '',
   logRocketKey: 'nrtgow/crafttabledev',
-  productId: '59c0c302-2454-4b4c-b7e4-fabdd1ea4e41',
+  productId: 'fb745104-af85-4a3c-bfc6-41e4a29ae070',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
@@ -37,7 +37,7 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices';
   tpassUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%2mep_workbench_local&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_workbench_local&response_type=code&redirect_uri=',
   type: 'dev',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
