@@ -25,11 +25,11 @@ namespace ctui_e2e.Helpers.Assemblies
 
     public void AddFolder(string folderName)
     {
-      //_assembliesPage.WaitUntilNoDataMessageIsVisible();
       _assembliesPage.ClickAddButton();
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCreateFolder();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _assembliesPage.WaitUntilNoSelectedFolderCardIsVisible();
     }
 
     public void CancelAddFolder(string folderName)
@@ -80,13 +80,14 @@ namespace ctui_e2e.Helpers.Assemblies
     {
       _assembliesPage.ClickDeleteButton();
       _assembliesPage.ClickDeleteFolder();
-      //_assembliesPage.WaitUntilNoSelectedFolderCardIsVisible();
+      _assembliesPage.WaitUntilNoDataMessageIsVisible();
     }
 
     public void CancelDeletingFolder()
     {
       _assembliesPage.ClickDeleteButton();
       _assembliesPage.ClickCancelDeleteFolder();
+      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
     }
 
     public void AddAssembly(int index)
@@ -99,6 +100,11 @@ namespace ctui_e2e.Helpers.Assemblies
     public void AssemblyIsPresent(string assemblyName)
     {
       Assert.Equal(assemblyName, _assembliesPage.ReturnTextForAssemblyName());
+    }
+
+    public void NoDataInFolderStructure(string noData)
+    {
+      Assert.Equal(noData, _assembliesPage.ReturnTextForNoDataMessage());
     }
   }
 }
