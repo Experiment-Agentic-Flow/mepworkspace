@@ -67,4 +67,11 @@ describe('CrossReferenceListGridComponent', () => {
       expect(res).toEqual(crossReferenceMockData);
     });
   });
+  
+  it('should show Add Alternate Items Component', () => {
+    const fixture = TestBed.createComponent(CrossReferenceListGridComponent);
+    const component = fixture.componentInstance;
+    component.showAddItemView(true);
+    expect(component.isAddItemView).toEqual(true); 
+  });
 });
