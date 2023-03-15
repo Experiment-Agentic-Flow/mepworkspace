@@ -24,17 +24,10 @@ export class AltCellTemplateComponent {
   constructor() {}
 
   toggleMasterRow(rowKey: number) {
-    if (this.dataGrid.instance.isRowExpanded(rowKey)) {
-      this.dataGrid.instance.collapseRow(rowKey);
-    } else {
-      this.dataGrid.instance.expandRow(rowKey);
-    }
+    return this.dataGrid.instance.isRowExpanded(rowKey) ? this.dataGrid.instance.collapseRow(rowKey) : this.dataGrid.instance.expandRow(rowKey);
   }
 
   getIconName(rowKey: number) {
-    if (this.dataGrid.instance.isRowExpanded(rowKey)) {
-      return 'spindown';
-    }
-    return 'spinright';
+    return this.dataGrid.instance.isRowExpanded(rowKey) ? 'spindown' : 'spinright';
   }
 }

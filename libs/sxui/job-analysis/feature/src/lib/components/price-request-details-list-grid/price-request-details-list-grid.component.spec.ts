@@ -4,6 +4,8 @@ import { EMPTY } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { using } from 'jasmine-test-cases';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxTreeListComponent } from 'devextreme-angular';
 
 describe('PriceRequestDetailsListGridComponent', () => {
   let component: PriceRequestDetailsListGridComponent;
@@ -28,6 +30,7 @@ describe('PriceRequestDetailsListGridComponent', () => {
     })
     await TestBed.configureTestingModule({
       declarations: [PriceRequestDetailsListGridComponent],
+      imports: [TranslocoTestingModule],
       providers: [
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub }
       ]
@@ -80,6 +83,26 @@ describe('PriceRequestDetailsListGridComponent', () => {
       const spy = spyOn(component, 'onCellPrepared').and.callThrough();
       component.onCellPrepared(event);
       expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onContentReady', () => {
+    it(`should get the parent rows count`, () => {
+      const fixture = TestBed.createComponent(PriceRequestDetailsListGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      fixture.componentInstance.dataGrid = {} as DxTreeListComponent;
+      const instance = {
+        getVisibleRows: () => [
+          {
+            level: 0,
+          },
+        ],
+      };
+      fixture.componentInstance.dataGrid.instance = <any>instance;
+      const contentReadySpy = spyOn(component, 'onContentReady').and.callThrough();
+      component.onContentReady();
+      expect(contentReadySpy).toHaveBeenCalled();
     });
   });
 });

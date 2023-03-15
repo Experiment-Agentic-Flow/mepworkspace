@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild} from '@angular/core';
+import { AfterContentChecked, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
@@ -8,23 +8,28 @@ import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { DxTreeListComponent } from 'devextreme-angular';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-price-request-details-list-grid',
   templateUrl: './price-request-details-list-grid.component.html',
   styleUrls: ['./price-request-details-list-grid.component.scss'],
 })
-export class PriceRequestDetailsListGridComponent implements OnInit {
-
+export class PriceRequestDetailsListGridComponent implements OnInit, AfterContentChecked {
+ 
   priceRequestDetailsDataSource: DataSource;
   priceRequestDetails: PriceRequestDetails[] = mockData.priceRequestDetailMockData;
   breadcrumbList: Breadcrumb[] = [];
   isCrossReferencePopUpVisible$: Observable<boolean>;
   @ViewChild('priceRequestDetailTreeListGrid', { static: false }) dataGrid: DxTreeListComponent;
+  parentRowsCountLabel: string = '0';
 
   constructor(
     private router: Router,
-    private jobAnalysisFacade: JobAnalysisFacade) {
+    private jobAnalysisFacade: JobAnalysisFacade,
+    private cdref: ChangeDetectorRef,
+    private translocoService: TranslocoService
+  ) {
     this.priceRequestDetailsDataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -50,5 +55,24 @@ export class PriceRequestDetailsListGridComponent implements OnInit {
     if (e.rowType === 'data' && e.column.dataField === 'alt' && e.row.node.children.length > 0) {
       e.cellElement.style.background = e.data.alt > 0 ? '#F1F1F6' : '#fff';
     }
+  }
+
+  getParentRowsCount() {
+    if (this.dataGrid) {
+      const visibleRows = this.dataGrid.instance.getVisibleRows();
+      const count = visibleRows.filter((row) => row.level === 0).length;
+      const translation = this.translocoService.translate(
+        `jobAnalysis.jobAnalysisListGrid.${this.getTranslation(count)}`
+      );
+      this.parentRowsCountLabel = `${count} ${translation}`;
+    }
+  }
+
+  onContentReady() {
+    this.getParentRowsCount();
+  }
+
+  ngAfterContentChecked() {
+    this.cdref.detectChanges();
   }
 }

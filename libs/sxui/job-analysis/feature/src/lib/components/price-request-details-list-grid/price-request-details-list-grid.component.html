@@ -15,6 +15,7 @@
       [showRowLines]="true"
       [showBorders]="true"
       [columnAutoWidth]="true"
+      (onContentReady)="onContentReady()"
       (onCellPrepared)="onCellPrepared($event)"
       [enabled]="false"
     >
@@ -30,8 +31,7 @@
           [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
         ></dxi-item>
         <dxi-item location="before" cssClass="list-count" name="listCount">
-          {{ priceRequestDetailsDataSource.totalCount() }}
-          {{ t(getTranslation(priceRequestDetailsDataSource.totalCount())) }}
+          {{ parentRowsCountLabel }}
         </dxi-item>
         <dxi-item location="after">
           <dx-button
