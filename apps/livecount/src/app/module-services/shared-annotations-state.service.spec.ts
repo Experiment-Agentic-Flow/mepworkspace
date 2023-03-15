@@ -566,6 +566,20 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
+  describe('replaceDrawingOverlay', () => {
+    it('should call replaceDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacadeStub, 'replaceDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.replaceDrawingOverlay(overlayMock);
+
+      expect(drawingsFacadeStub.replaceDrawingOverlay).toHaveBeenCalled();
+    });
+  });
+
   describe('getDrawingOverlays', () => {
     it('should call getDrawingOverlays from DrawingsFacade', () => {
       const estimateId = 'estimateId';

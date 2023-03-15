@@ -96,6 +96,8 @@ import {
   SaveAndSwapDrawingOverlay,
   SaveAndSwapDrawingOverlaySuccess,
   SaveAndSwapDrawingOverlayError,
+  ReplaceDrawingOverlay,
+  ReplaceDrawingOverlayError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { ExportService } from '../services/export.service';
@@ -377,6 +379,7 @@ describe('DrawingsEffects', () => {
     it('should emit success if successfully saved the overlay and swapped the drawing ids', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      spyOn(drawingsServiceStub, 'deleteAllAssociatedOverlaysForDrawing').and.returnValue(cold('a|', {}));
       spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
       spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(
         cold('-a|', { a: [{id: 'abc123'  }] })
@@ -391,10 +394,27 @@ describe('DrawingsEffects', () => {
       );
     });
 
+    it('should emit error if it fails to delete associated overlays for the drawing', () => {
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      spyOn(drawingsServiceStub, 'deleteAllAssociatedOverlaysForDrawing').and.returnValue(cold('-#', {}, '😢'));
+      spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
+      spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(
+        cold('-a|', { a: [{id: 'abc123'  }] })
+      );
+
+      actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay)});
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.saveAndSwapDrawingOverlay$).toBeObservable(
+        hot('--a', { a: new SaveAndSwapDrawingOverlayError('😢') })
+      );
+    });
+
     it('should emit error if it fails to save the drawing overlay', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
-
+      spyOn(drawingsServiceStub, 'deleteAllAssociatedOverlaysForDrawing').and.returnValue(cold('a|', {}));
       spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('-#', {}, '😢'));
       spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(
         cold('-a|', { a: [{id: 'abc123'  }] })
@@ -411,6 +431,7 @@ describe('DrawingsEffects', () => {
     it('should emit error if it fails to swap the drawing ids', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      spyOn(drawingsServiceStub, 'deleteAllAssociatedOverlaysForDrawing').and.returnValue(cold('a|', {}));
       spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
       spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(cold('-#', {}, '😢'));
 
@@ -1593,6 +1614,35 @@ describe('DrawingsEffects', () => {
 
       expect(subject.saveDrawingOverlay$).toBeObservable(
         hot('a', { a: new SaveDrawingOverlayError(expected) })
+      );
+    });
+  });
+
+  describe('replaceDrawingOverlay$', () => {
+    it('should call replaceDrawingOverlay()', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      const saveSpy = spyOn(drawingService, 'replaceDrawingOverlay').and.returnValue(cold('a|', {}));
+      actions$ = hot('a', { a: new ReplaceDrawingOverlay(mockOverlay) });
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.replaceDrawingOverlay$.subscribe();
+      getTestScheduler().flush();
+
+      expect(saveSpy).toHaveBeenCalledWith(mockOverlay);
+      expect(subject.replaceDrawingOverlay$).toBeObservable(hot('-'));
+    });
+
+    it('should handle errors by returning a ReplaceDrawingOverlayError action and notify the user', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      const expected = 'error saving drawing scales';
+      drawingService.replaceDrawingOverlay = () => throwError(expected);
+
+      actions$ = hot('a', { a: new ReplaceDrawingOverlay(mockOverlay) });
+
+      expect(subject.replaceDrawingOverlay$).toBeObservable(
+        hot('a', { a: new ReplaceDrawingOverlayError(expected) })
       );
     });
   });

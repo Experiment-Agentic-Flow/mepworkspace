@@ -180,14 +180,13 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       });
   }
 
-  copyAnnotations(newOverlay, originalDrawing, revisedDrawing, originalDrawingNewName) {
+  private copyAnnotations(newOverlay, originalDrawing, revisedDrawing, originalDrawingNewName) {
     this.stateService.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
       const overlayExists = drawingOverlays.some((overlay) => {
-        return overlay.initialDrawingId === originalDrawing.id || overlay.revisedDrawingId === revisedDrawing.id;
+        return overlay.initialDrawingId === revisedDrawing.id || overlay.revisedDrawingId === revisedDrawing.id;
       });
 
       if (overlayExists) {
-        this.modal.instance.hide();
         const confirmDialog = this.dialogService.customDialog({
           ...defaultDialogOptions,   
           dialogWidth: '400px',       
@@ -200,29 +199,25 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
         });
         confirmDialog.afterClosed$.subscribe((confirmed) => {
           if (confirmed) {
-            this.toggleSpinner.emit(true);
-            this.stateService.saveDrawingOverlay(newOverlay, true);
-            this.stateService.swapDrawings(
-              originalDrawing.id,
-              revisedDrawing.id,
-              originalDrawingNewName,
-              this.currentMatrix
-            );
-            this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
+            this.copyAnnotationsSaveOverlayAndSwapAnnotations(originalDrawing,revisedDrawing,originalDrawingNewName,newOverlay);
           }
         });
       } else {
-        this.toggleSpinner.emit(true);
-        this.stateService.saveDrawingOverlay(newOverlay, true);
-        this.stateService.swapDrawings(
-          originalDrawing.id,
-          revisedDrawing.id,
-          originalDrawingNewName,
-          this.currentMatrix
-        );
-        this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
+        this.copyAnnotationsSaveOverlayAndSwapAnnotations(originalDrawing,revisedDrawing,originalDrawingNewName,newOverlay);
       }
     });
+  }
+
+  private copyAnnotationsSaveOverlayAndSwapAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName,newOverlay){
+    this.toggleSpinner.emit(true);
+    this.stateService.saveDrawingOverlay(newOverlay, true);
+    this.stateService.swapDrawings(
+      originalDrawing.id,
+      revisedDrawing.id,
+      originalDrawingNewName,
+      this.currentMatrix
+    );
+    this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
   }
 
   onManualAlignmentComplete() {
@@ -323,7 +318,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     });
   }
 
-  getOverlay(name: string) {
+  private getOverlay(name: string) {
     const overlay: DrawingOverlay = {
       id: null,
       name: name,
