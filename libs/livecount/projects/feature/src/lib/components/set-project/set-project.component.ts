@@ -92,6 +92,8 @@ export class SetProjectComponent implements OnDestroy {
     this.isSelectExistingProjectPopupVisible = false;
     this.isSelectProjectButtonEnabled = false;
     this.selectedExistingProjectId = '';
+    this.filteredProjects = this.existingProjects;
+
   }
 
   selectProject() {
