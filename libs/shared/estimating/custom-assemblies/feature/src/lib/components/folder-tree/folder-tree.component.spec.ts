@@ -433,15 +433,6 @@ describe('FolderTreeComponent', () => {
         folderName: 'New',
       };
       component.rootValue = '1';
-      const selectedFolderDataMock = {
-        id: '123',
-        path: 'path',
-        parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
-      };
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(selectedFolderDataMock);
-
       component.onFolderAdded(newFolderDataMock);
 
       expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '1');
