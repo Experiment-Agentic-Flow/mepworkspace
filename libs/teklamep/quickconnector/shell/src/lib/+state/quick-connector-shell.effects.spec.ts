@@ -112,33 +112,40 @@ describe('QCEffects', () => {
   });
 
   it('loadEntities - no solutions', () => {
-    const store = TestBed.inject<Store<SolutionsState>>(Store);
-    const spyDispatch = spyOn(store, 'dispatch');
-
     actions$ = hot('-a', {
       a: actions.loadSuccess({ solutions: StateMocks.noSolutions }),
     });
 
-    qcEffects.retrievingSolutionsHideLoading$.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(
-        actions.loadDescriptionsSuccess({solutionsWithDescription: []})
-      )
+    const service = TestBed.inject(DiscoveryService);
+
+    spyOn(service, 'getComponents').and.returnValue(cold('b|', { b: [] }));
+
+    expect(qcEffects.loadEntities$).toBeObservable(
+      hot('-a', {
+        a: actions.loadDescriptions({
+          entities: [],
+        }),
+      })
     );
   });
 
   it('loadEntities - direct connection', () => {
-    const store = TestBed.inject<Store<SolutionsState>>(Store);
-    const spyDispatch = spyOn(store, 'dispatch');
-
     actions$ = hot('-a', {
       a: actions.loadSuccess({ solutions: StateMocks.directConnectionSolution }),
     });
+    
+    const service = TestBed.inject(DiscoveryService);
 
-    qcEffects.retrievingSolutionsHideLoading$.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(
-        actions.loadDescriptionsSuccess({solutionsWithDescription: StateMocks.directConnectionSolution})
-      )
+    spyOn(service, 'getComponents').and.returnValue(cold('b|', { b: [] }));
+
+    expect(qcEffects.loadEntities$).toBeObservable(
+      hot('-a', {
+        a: actions.loadDescriptions({
+          entities: [],
+        }),
+      })
     );
+  
   });
 
   it('loadEntitites throw error', () => {
