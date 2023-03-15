@@ -1,0 +1,15 @@
+{
+  "columns": {
+    "catalogueNumber": "Référence Catalogue",
+    "description": "Description de l'article",
+    "manufacturer": "Fabricant",
+    "finish": "Matériel",
+    "price": "Prix (£)",
+    "per": "Unité de prix",
+    "size": "Dimension"
+  },
+  "providers": {
+    "luckins": "Luckins",
+    "luckinsIGH": "IGH"
+  }
+}

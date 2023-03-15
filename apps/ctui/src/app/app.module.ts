@@ -30,6 +30,7 @@ import {
 import {
   SharedContentProviderTopazDiscoveryDataAccessModule,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import {
   AssembliesConfigService,
   AssetManagerConfig,
@@ -131,6 +132,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     CtuiContentProvidersFeatureModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedEstimatingContentProviderTopazComponentFeatureModule,
   ],
   providers: [
     {
@@ -158,7 +160,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     {
       provide: AssetManagerConfig,
       useFactory: () =>
-        new AssetManager(env.environment.assetURI, env.environment.topazURI.replace('/consumer/v3', '')),
+        new AssetManager(env.environment.assetURI, env.environment.topazDiscoveryURI),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },

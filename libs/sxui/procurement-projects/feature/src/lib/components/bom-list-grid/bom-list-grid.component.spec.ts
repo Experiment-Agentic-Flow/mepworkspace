@@ -69,7 +69,7 @@ describe('BomListGridComponent', () => {
     fixture.detectChanges();
 
     createBomToolbarItem = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
-      (i) => i.id === "create-new-bom"
+      (i) => i.id === "createNewBom"
     )
   });
 

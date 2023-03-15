@@ -46,8 +46,14 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         <ContentProvider>{ providerKey: 'favorites', contentSearchConfig: { providerKey: 'favorites' } },
       ]),
       contentProviders$: of([
-        <ContentProvider>{ providerKey: Catalog.BuildingData, contentSearchConfig: { providerKey: Catalog.BuildingData } },
-        <ContentProvider>{ providerKey: Catalog.ItemLibrary, contentSearchConfig: { providerKey: Catalog.ItemLibrary } },
+        <ContentProvider>{
+          providerKey: Catalog.BuildingData,
+          contentSearchConfig: { providerKey: Catalog.BuildingData },
+        },
+        <ContentProvider>{
+          providerKey: Catalog.ItemLibrary,
+          contentSearchConfig: { providerKey: Catalog.ItemLibrary },
+        },
         <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
       ]),
       selectedEstimateId$: EMPTY,
@@ -239,6 +245,23 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       expect(contentSearch.options.providers.length).toEqual(2);
     });
 
+    it('should not show assembly libraries in library search tab', () => {
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      fixture.detectChanges();
+
+      const takeoffToolbar = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      takeoffToolbar.searchClicked.emit(ToolbarOptions.Search);
+      fixture.detectChanges();
+
+      const contentSearch = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+      expect(contentSearch.options.providers.map((provider) => provider.providerKey)).not.toContain(Catalog.AssemblyLibrary);
+      expect(contentSearch.options.providers.length).toEqual(2);
+    });
+
     it('should show custom item list when custom items tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
       fixture.detectChanges();
@@ -331,7 +354,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           .injector.get(ContentSearchComponent);
         contentSearchComponent.searchReady.emit(options);
         spyOn(translocoService, 'translate')
-          .withArgs('estimateTakeoff.addItem.assemblyAddItemSuccess')
+          .withArgs('estimateTakeoffFeature.addItem.assemblyAddItemSuccess')
           .and.returnValue('Successfully added item to the assembly');
         addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
         fixture.detectChanges();
@@ -409,7 +432,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           .injector.get(ContentSearchComponent);
         contentSearchComponent.searchReady.emit(options);
         spyOn(translocoService, 'translate')
-          .withArgs('estimateTakeoff.addItem.assemblyAddItemSuccess')
+          .withArgs('estimateTakeoffFeature.addItem.assemblyAddItemSuccess')
           .and.returnValue('Successfully added item to the assembly');
         addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
         fixture.detectChanges();
@@ -457,7 +480,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       );
       const errorSpy = spyOn(toastService, 'error');
       spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.addItem.assemblyAddItemFailure')
+        .withArgs('estimateTakeoffFeature.addItem.assemblyAddItemFailure')
         .and.returnValue('Failed to add item to the assembly');
       const contentSearchComponent = fixture.debugElement
         .query(By.directive(ContentSearchComponent))
@@ -726,7 +749,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       contentSearchComponent.searchReady.emit(options);
 
       spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.addItem.assemblyAddItemSuccess')
+        .withArgs('estimateTakeoffFeature.addItem.assemblyAddItemSuccess')
         .and.returnValue('Successfully added item to the assembly');
       addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
 
@@ -776,7 +799,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const addSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(throwError(response));
       const errorSpy = spyOn(toastService, 'error');
       spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.addItem.assemblyAddItemFailure')
+        .withArgs('estimateTakeoffFeature.addItem.assemblyAddItemFailure')
         .and.returnValue('Failed to add item to the assembly');
 
       const contentSearchComponent = fixture.debugElement

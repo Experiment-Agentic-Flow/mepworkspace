@@ -173,9 +173,19 @@
     "noSavedOverlays": "No Saved Overlays",
     "noSavedOverlaysPrompt": "Start the drawing compare process to save a new overlay",
     "compareDrawings": "Compare Drawings",
-    "useAsBackground": "Use as Background",
+    "view": "View",
     "exportOverlay": "Export Overlay",
-    "selectOverlayToDelete": "Select overlay to delete"
+    "selectOverlayToDelete": "Select overlay to delete",
+    "overlayShownAlert": {
+      "message": "Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay",
+      "closeButton": "Close Overlay"
+    },
+    "exportOverlayPopup": {
+      "title": "Export Overlay",
+      "description": "Below is a list of ALL overlays contained within this job, select one or multiple to export.",
+      "exportButton": "Export",
+      "cancelButton": "Cancel"
+    }
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",
@@ -207,6 +217,7 @@
     "scale": "Scale",
     "status": "Status",
     "noScale": "No Scale",
+    "drawingHasAnnotations": "This drawing contains takeoff annotations",
     "detachedWindowTooltip": "Open in new tab"
   }
 }

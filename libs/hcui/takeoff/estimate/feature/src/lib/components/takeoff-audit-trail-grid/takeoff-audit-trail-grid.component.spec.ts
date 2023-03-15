@@ -400,7 +400,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should prepare no data text on content ready', fakeAsync(() => {
       const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('estimateTakeoff.grid.noDataText').and.returnValue('noDataText');
+      translateSpy.withArgs('estimateTakeoffFeature.grid.noDataText').and.returnValue('noDataText');
       translateSpy.and.callThrough();
 
       const grid = document.createElement('div');
@@ -555,7 +555,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should prepare no data text on window resize', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('estimateTakeoff.grid.noDataText').and.returnValue('noDataText');
+      translateSpy.withArgs('estimateTakeoffFeature.grid.noDataText').and.returnValue('noDataText');
       translateSpy.and.callThrough();
 
       const grid = document.createElement('div');
@@ -799,7 +799,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
       fixture.detectChanges();
 
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.deleteButtonTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.deleteButtonTooltip');
     });
 
     it('should provide a translated tooltip of delete button while list has more than one item and one is selected', () => {
@@ -815,7 +815,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
       fixture.detectChanges();
 
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.selectItemToDeleteAuditTrailButtonTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.selectItemToDeleteAuditTrailButtonTooltip');
     });
   });
 
@@ -853,7 +853,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
       fixture.detectChanges();
 
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.duplicateButtonTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.duplicateButtonTooltip');
     });
 
     it('should provide a translated tooltip of delete button while no items selected', () => {
@@ -869,7 +869,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
       fixture.detectChanges();
 
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.DisabledDuplicateButtonTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.DisabledDuplicateButtonTooltip');
     });
 
     it('should be visible while isDuplicateRowAuditTrailEnabled is enabled', () => {
@@ -1024,7 +1024,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
       fixture.detectChanges();
 
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.attachmentsButtonTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.attachmentsButtonTooltip');
     });
 
     it('should provide a translated tooltip of delete button while no items selected', () => {
@@ -1057,7 +1057,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
       fixture.detectChanges();
 
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.disabledAttachmentsButtonTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.disabledAttachmentsButtonTooltip');
     });
 
     it('should be visible while isLineItemAttachmentsEnabled is true', () => {
@@ -1265,16 +1265,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
   describe('replace audit trail item button', () => {
     [
       {
-        tooltip: 'estimateTakeoff.disabledReplaceAssemblyTooltip',
+        tooltip: 'estimateTakeoffFeature.disabledReplaceAssemblyTooltip',
         state: 'disabled',
         selectedRowsData: [{ id: '1', isAssembly: true }],
       },
       {
-        tooltip: 'estimateTakeoff.enabledReplaceButtonTooltip',
+        tooltip: 'estimateTakeoffFeature.enabledReplaceButtonTooltip',
         state: 'enabled',
         selectedRowsData: [{ id: '1', isAssembly: false }],
       },
-      { tooltip: 'estimateTakeoff.disabledReplaceButtonTooltip', state: 'disabled', selectedRowsData: [] },
+      { tooltip: 'estimateTakeoffFeature.disabledReplaceButtonTooltip', state: 'disabled', selectedRowsData: [] },
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);

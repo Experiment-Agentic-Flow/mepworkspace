@@ -1,8 +1,7 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
   defaultAddToolbarItem,
@@ -15,7 +14,7 @@ import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
@@ -57,13 +56,9 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isSpinnerVisible = true;
     this.noDataText = this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
 
-    this.assembliesFacade.rootFolders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
-      if (!this.rootValue) {
-        this.rootValue = folders.find(
-          (item) => item.folderName.toLowerCase() === DiscriminatorIndustry.Electrical.toLowerCase()
-        ).id;
-        this.assembliesFacade.loadFolders(this.rootValue);
-      }
+    this.assembliesFacade.selectedRootFolderId$.pipe(takeUntil(this.unsubscribe$)).subscribe((rootFolderId) => {
+      this.rootValue = rootFolderId;
+      this.assembliesFacade.loadFolders(this.rootValue);
     });
 
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
@@ -91,6 +86,20 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         filter((selectedAssembly) => Boolean(selectedAssembly))
       )
       .subscribe((selectedAssembly) => (this.selectedAssemblyId = selectedAssembly.id));
+
+    this.assembliesFacade.expandedFoldersKeys$.pipe(takeUntil(this.unsubscribe$)).subscribe((expandedFoldersKeys) => {
+      this.folderIdsToExpand = expandedFoldersKeys;
+    });
+
+    combineLatest([this.assembliesFacade.saveFolderStatus$, this.assembliesFacade.selectedFolder$])
+      .pipe(
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([status, selectedFolder]) => {
+        if (status === FolderStatusMode.Done && selectedFolder && !this.treeList.instance.isRowExpanded(selectedFolder.id)) {
+          this.onRowExpanding({ key: selectedFolder.id });
+        }
+      });
   }
 
   ngAfterViewInit() {
@@ -133,6 +142,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowCollapsed(e) {
+    this.assembliesFacade.removeExpandedFolderKey(e.key);
     const selectedRowData = this.treeList.instance.getSelectedRowsData();
     if (selectedRowData[0]) {
       if (selectedRowData[0].id === e.key) {
@@ -209,15 +219,14 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onRowExpanding(treeFolder) {
     this.assembliesFacade.loadFolders(treeFolder.key);
+    this.assembliesFacade.addExpandedFolderKey(treeFolder.key);
   }
 
   onFolderAdded(newFolderData) {
-    let addToState = false;
     if (newFolderData.topLevelFolder) {
       this.assembliesFacade.createFolder(newFolderData.folderName, this.rootValue);
     } else {
-      addToState = this.treeList.instance.isRowExpanded(this.selectedFolder.id);
-      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.id, addToState);
+      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.id);
     }
   }
 

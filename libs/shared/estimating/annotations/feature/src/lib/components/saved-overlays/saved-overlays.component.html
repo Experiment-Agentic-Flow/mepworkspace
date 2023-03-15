@@ -1,11 +1,12 @@
 <div id="overlayContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
   <div class="header-row">
     <div id="nameHeader" class="list-header">{{ t('name') }}</div>
-    <div id="useAsBackgroundHeader" class="list-header">{{ t('useAsBackground') }}</div>
+    <div id="useAsBackgroundHeader" class="list-header">{{ t('view') }}</div>
   </div>
 
   <div class="list-container" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
-    <dx-list #savedOverlaysList
+    <dx-list
+      #savedOverlaysList
       [dataSource]="savedOverlays"
       (onSelectionChanged)="onSelectionChanged($event)"
       [selectionMode]="single"
@@ -17,7 +18,7 @@
         <div class="saved-overlay">
           <div>{{ item.name }}</div>
           <mep-toggle-button
-            id="{{'savedOverlayToggle_' + item.id }}"
+            id="{{ 'savedOverlayToggle_' + item.id }}"
             class="overlay-toggle-button"
             [value]="item.useAsBackground"
             (valueChanged)="useAsBackgroundClicked($event, item.id)"
@@ -38,20 +39,30 @@
     ></button>
 
     <div class="text-buttons">
-      <button 
+      <button
         id="exportOverlayButton"
         [disabled]="selectedKeys.length < 1"
-        class="t-button secondary-color overlay-buttons" 
-        (click)="onExportOverlayClicked()">
+        class="t-button secondary-color overlay-buttons"
+        mepEllipsify
+        (click)="onExportOverlayClicked()"
+      >
         <span>{{ t('exportOverlay') }}</span>
       </button>
 
-      <button 
-        id="compareDrawingsButton" 
-        class="t-button primary-button overlay-buttons"  
-        (click)="onCompareDrawingsButtonClicked()">
+      <button
+        id="compareDrawingsButton"
+        class="t-button primary-button overlay-buttons"
+        mepEllipsify
+        (click)="onCompareDrawingsButtonClicked()"
+      >
         <span>{{ t('compareDrawings') }}</span>
       </button>
     </div>
   </div>
+</div>
+
+
+
+<div id="exportOverlaysDialogContainer" *transloco="let d; read: 'sharedAnnotations.exportOverlays'">
+  <mep-export-overlay-popup [overlays]="savedOverlays" [isOpen]="isExportOverlayPopupOpen" (closeClicked)="onCloseExportOverlayClicked()"></mep-export-overlay-popup>
 </div>

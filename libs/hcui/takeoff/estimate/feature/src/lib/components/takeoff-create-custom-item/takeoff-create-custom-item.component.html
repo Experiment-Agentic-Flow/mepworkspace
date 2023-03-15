@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; read: 'estimateTakeoff.customItem'">
+<ng-container *transloco="let t; read: 'estimateTakeoffFeature.customItem'">
   <mep-slider-panel
     id="customItemSidePanel"
     direction="right"
@@ -47,7 +47,7 @@
             (quantityCleared)="onQuantityCleared()"
           ></mep-item-quantity>
         </div>
-        <div class="row" *transloco="let tr; read: 'estimateTakeoff'">
+        <div *transloco="let tr; read: 'estimateTakeoffFeature'">
           <div class="col-12 col-md-12">
             <mep-toggle-button
               id="automaticFittingsToggle"

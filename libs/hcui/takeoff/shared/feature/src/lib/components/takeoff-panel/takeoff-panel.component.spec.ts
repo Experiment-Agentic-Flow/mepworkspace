@@ -3,6 +3,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -30,6 +31,7 @@ describe('TakeoffPanelComponent', () => {
         MockComponent(TakeoffMeasureComponent),
         MockDirective(CdkTrapFocus),
         MockDirective(SpinnerDirective),
+        MockComponent(WbsExtendedSelectionComponent),
         FormGroupDirective,
       ],
       providers: [
@@ -49,10 +51,51 @@ describe('TakeoffPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('priceLaborDetailsTemplate', () => {
+    it('should return the priceLaborDetails template', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.mepTemplateDirectives = <any>[<any>{ templateName: 'priceLaborDetails' }];
+
+      const template = component.priceLaborDetailsTemplate;
+
+      expect(template).toEqual(<any>{ templateName: 'priceLaborDetails' });
+    });
+  });
+
+  describe('detailsTemplate', () => {
+    it('should return the details template', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.mepTemplateDirectives = <any>[<any>{ templateName: 'details' }];
+
+      const template = component.detailsTemplate;
+
+      expect(template).toEqual(<any>{ templateName: 'details' });
+    });
+  });
+  describe('WBS', () => {
+    let fixture;
+    const setupFixture = () => {
+      fixture = TestBed.createComponent(TakeoffPanelComponent);
+      fixture.detectChanges();
+    };
+
+    describe('Selection', () => {
+      it('should show WBS extended selection dropdown', () => {
+        setupFixture();
+
+        const wbsExtendedSelection = fixture.debugElement.query(By.directive(WbsExtendedSelectionComponent));
+
+        expect(wbsExtendedSelection).not.toBeNull();
+      });
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should publish an action that the panel has been destroyed', () => {
       const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-      const panelDestroyedSpy = spyOn(takeoffPanelFacade, 'takeoffPanelDestroyed')
+      const panelDestroyedSpy = spyOn(takeoffPanelFacade, 'takeoffPanelDestroyed');
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
 
       fixture.destroy();
@@ -108,7 +151,9 @@ describe('TakeoffPanelComponent', () => {
       component.showBusy = true;
       fixture.detectChanges();
 
-      const sharedPanel = fixture.debugElement.query(By.directive(SliderPanelComponent)).injector.get(SliderPanelComponent);;
+      const sharedPanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
       sharedPanel.close.emit();
 
       component.onPanelCloseClicked();
@@ -129,7 +174,7 @@ describe('TakeoffPanelComponent', () => {
       component.isOpen = true;
       component.showBusy = false;
       fixture.detectChanges();
-      
+
       const cancelButton = fixture.debugElement.query(By.css('#cancelButton')).nativeElement as HTMLButtonElement;
       cancelButton.click();
 
@@ -140,14 +185,14 @@ describe('TakeoffPanelComponent', () => {
   });
 
   describe('onFormSubmit', () => {
-    it('should log form submitted to the console ', () => {
+    it('should log form submitted to the console', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(console, 'log');
+      spyOn(component.committed, 'emit');
 
       component.onFormSubmit();
 
-      expect(console.log).toHaveBeenCalledWith('Form Submitted');
+      expect(component.committed.emit).toHaveBeenCalled();
     });
   });
 });

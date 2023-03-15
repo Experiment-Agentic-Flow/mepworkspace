@@ -37,8 +37,7 @@ namespace sxui_e2e.Hooks
 
     public enum User
     {
-      ProjectOwner,
-      ProjectOwner2
+      ProjectOwner
     }
 
     [AfterStep()]
@@ -91,7 +90,6 @@ namespace sxui_e2e.Hooks
 
       if (_webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects")
       {
-        //var _projectsPage = new ProjectsPage(_webDriverManager);
         _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");        
         _waitHelper.WaitUntilUrlContains("projects");
         _projectsPage.WaitUntilCreateButtonVisible();
@@ -112,8 +110,8 @@ namespace sxui_e2e.Hooks
         _specFlowOutputHelper.AddAttachment(fileName);
         _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
         _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
-      }      
-    }      
+      }
+    }
 
     [AfterTestRun]
     public static void AfterTestRun()

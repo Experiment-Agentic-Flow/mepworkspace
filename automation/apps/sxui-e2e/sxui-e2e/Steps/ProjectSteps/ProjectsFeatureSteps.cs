@@ -1,3 +1,4 @@
+using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Newtonsoft.Json;
@@ -19,6 +20,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
+    private Spinners _spinner;
 
     private static string _timeStamp = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
     public string CreateProjectName = $"CreateProject_{_timeStamp}";
@@ -26,13 +28,15 @@ namespace sxui_e2e.Steps.ProjectSteps
     public string EditProjectName = $"EditProject_{_timeStamp}";
     public string NewEditProjectName = $"NewEditProject_{_timeStamp}";
 
-    public ProjectsFeatureSteps(EditProjectPopUpPage editProjectPopUpPage, ProjectDetailPage projectDetailPage, ProjectFields projectFields, ProjectHelper projectHelper, ProjectsPage projectsPage)
+    public ProjectsFeatureSteps(EditProjectPopUpPage editProjectPopUpPage, ProjectDetailPage projectDetailPage, ProjectFields projectFields,
+      ProjectHelper projectHelper, ProjectsPage projectsPage, Spinners spinner)
     {     
       _editProjectPopUpPage = editProjectPopUpPage;
       _projectDetailPage = projectDetailPage;
       _projectFields = projectFields;
       _projectHelper = projectHelper;
       _projectsPage = projectsPage;
+      _spinner = spinner;
       InitializeProjectClass(0);
     }
 
@@ -58,7 +62,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     {
       SetUpProject(DeleteProjectName, _projectFields);
       _projectHelper.DeleteAllProjects();
-      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
     }
 
     [Then(@"all the projects are deleted")]
@@ -75,7 +79,7 @@ namespace sxui_e2e.Steps.ProjectSteps
       InitializeProjectClass(1);
       _projectHelper.NavigateToProjects();
       _projectHelper.EditProject(EditProjectName, NewEditProjectName, _projectFields);
-      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _projectsPage.ClickOnProjectName(NewEditProjectName);
       _projectsPage.ClickEditIcon();
       _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
@@ -122,7 +126,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     private void SetUpProject(string projectName, ProjectFields projectFields)
     {
       _projectHelper.CreateProject(projectName, projectFields);
-      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();
     }
   }

@@ -1,0 +1,13 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep #assemblySearchAndTakeoffContainer #assemblyTakeoffSearch {
+  #header-container {
+    border-left: 1px solid $col_gray_2;
+    border-right: 1px solid $col_gray_2;
+    max-height: 48px;
+  }
+  #searchPanelView,
+  #action-panel-view {
+    padding: 8px;
+  }
+}

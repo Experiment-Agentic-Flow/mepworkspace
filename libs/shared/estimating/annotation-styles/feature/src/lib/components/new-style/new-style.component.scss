@@ -122,3 +122,7 @@ input[type='number'] {
   margin-top: 3px;
   margin-left: -10px;
 }
+
+:host ::ng-deep .dx-texteditor.dx-editor-outlined {
+  border-radius: 0px;
+}

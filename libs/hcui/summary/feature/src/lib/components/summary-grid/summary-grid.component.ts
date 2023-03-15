@@ -17,7 +17,6 @@ import {
   greenCellNotificationOption,
   MEPGridComponent,
   MEPGridOptions,
-  CustomizeExcelCellOptions,
   createScrollOptions,
   addOrRemoveReadOnlyCSS,
   createMEPCellNotification,
@@ -62,6 +61,12 @@ import { DialogService } from '@ngneat/dialog';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { SendToProcurementComponent } from '../send-to-procurement/send-to-procurement.component';
+import { exportDataGrid } from 'devextreme/excel_exporter';
+import { Workbook } from 'exceljs';
+import saveAs from 'file-saver';
+
+type fileSaverType = { saveAs: Function };
+type excelExporterType = { exportDataGrid };
 
 @Component({
   selector: 'mep-summary-grid',
@@ -128,6 +133,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     })
   );
   hideNotificationsFilteredLabel$ = this.notificationFilteredLabel$.pipe(map((filteredLabel) => !filteredLabel));
+  fileSaver: fileSaverType = { saveAs };
+  excelExporter: excelExporterType = { exportDataGrid };
 
   private estimate: Estimate;
   private applicationId = 'mep'; // Need to inject this as a token
@@ -263,7 +270,37 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private downloadBom() {
-    this.mepGrid.dxGrid.instance.exportToExcel(this.selectedRows$.value.length > 0);
+    this.exportDataGrid(this.selectedRows$.value.length > 0);
+  }
+
+  exportDataGrid(areSelectedRows: boolean) {
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet();
+    // outlineLevelRow = 1 -> groups are collapsed
+    // outlineLevelRow = 2 -> groups are expanded
+    worksheet.properties.outlineLevelRow = 2;
+
+    this.excelExporter
+      .exportDataGrid({
+        component: this.mepGrid.dxGrid.instance,
+        worksheet,
+        customizeCell: (options) => {
+          this.customizeExcelCell(options);
+        },
+        selectedRowsOnly: areSelectedRows,
+      })
+      .then(() => {
+        workbook.xlsx.writeBuffer().then((buffer) => {
+          this.fileSaver.saveAs(
+            new Blob([buffer], { type: 'application/octet-stream' }),
+            `${this.translocoService.translate('summary.grid.pricedItems')} ${formatDate(
+              new Date(),
+              'yyyy-MM-dd-HH-mm',
+              'en'
+            )}.xlsx`
+          );
+        });
+      });
   }
 
   private reloadGridData() {
@@ -311,14 +348,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private onContentReady = (event) => {
     this.addNoDataText(event);
-  };
-
-  private onGridExporting = (event) => {
-    event.fileName = `${this.translocoService.translate('summary.grid.pricedItems')} ${formatDate(
-      new Date(),
-      'yyyy-MM-dd-HH-mm',
-      'en'
-    )}`;
   };
 
   private onEditorPreparing = (event) => {
@@ -489,12 +518,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       loadCellLookupData: this.loadCellLookupData,
     });
     this.gridOptions.summary = this.setupSummaryTotals();
-    this.gridOptions.export = { customizeExcelCell: (options) => this.customizeExcelCell(options) };
 
     // event handlers
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onEditorPreparing = this.onEditorPreparing;
-    this.gridOptions.onExporting = this.onGridExporting;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
@@ -596,7 +623,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       width: 350,
       closeButton: false,
       enableClose: false,
-      windowClass: 'select-project-dialog'
+      windowClass: 'select-project-dialog',
     });
     dialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
@@ -677,14 +704,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     return pricingItem;
   }
 
-  customizeExcelCell(options: CustomizeExcelCellOptions): any {
+  customizeExcelCell(options): any {
     if (options.gridCell.rowType === 'data') {
       switch (options.gridCell.column.dataField) {
         case 'discountMultiplier':
           if (options.gridCell.data.unitPrice === 0) {
-            options.value = null;
+            options.excelCell.value = null;
           }
-          options.numberFormat = '0.000';
+          options.excelCell.numFmt = '0.000';
           break;
       }
     } else if (options.gridCell.rowType === 'group') {
@@ -695,9 +722,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
           if (!drawingDetails.drawingName || drawingDetails.estimateId === drawingId) {
             const noDrawingTranslation = this.translocoService.translate('summary.grouping.noDrawing');
-            options.value = `${options.gridCell.column.caption}: ${noDrawingTranslation}`;
+            options.excelCell.value = `${options.gridCell.column.caption}: ${noDrawingTranslation}`;
           } else {
-            options.value = `${options.gridCell.column.caption}: ${drawingDetails.drawingName}`;
+            options.excelCell.value = `${options.gridCell.column.caption}: ${drawingDetails.drawingName}`;
           }
           break;
       }

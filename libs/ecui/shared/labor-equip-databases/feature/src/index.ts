@@ -27,3 +27,4 @@ export * from './lib/containers/tradepiecelist-sidepanel/tradepiecelist-sidepane
 export * from './lib/containers/labeqratetable/labeqratetable-viewrec-manager';
 export * from './lib/resolvers/database.resolver';
 export * from './lib/utils/labeq-utils';
+export * from './lib/containers/labeqratetable/labeq-rate-table-info/labeq-rate-table-info-component';
