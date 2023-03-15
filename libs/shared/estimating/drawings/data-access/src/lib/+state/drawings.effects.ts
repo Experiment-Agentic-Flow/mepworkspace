@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DrawingOverlay, Page } from '@hcworkspace/shared/estimating/drawings/model';
+import { Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
@@ -668,23 +668,48 @@ export class DrawingsEffects implements OnInitEffects {
   saveAndSwapDrawingOverlay$ = createEffect(() =>
     this.actions$.pipe(
       ofType<SaveAndSwapDrawingOverlay>(DrawingsActionTypes.SaveAndSwapDrawingOverlay),
+      withLatestFrom(this.drawingFacade.drawingOverlays$),
       concatMap((action) => {
-        return this.drawingService.deleteAllAssociatedOverlaysForDrawing(action.overlay.revisedDrawingId).pipe(
-          switchMap(() => {
-            return this.drawingService.saveDrawingOverlay(action.overlay);
-          }),
-          switchMap(() => {
-            return this.drawingService.swapDrawingOverlay(action.overlay);
-          }),
-          map((data) => {
-            this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
-            return new SaveAndSwapDrawingOverlaySuccess(data);
-          }),
-          catchError((err) => {
-            this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
-            return of(new SaveAndSwapDrawingOverlayError(err));
-          })
-        );
+        const overlayExists = action[1].some((overlay) => {
+          return overlay.initialDrawingId === action[0].overlay.revisedDrawingId || overlay.revisedDrawingId === action[0].overlay.revisedDrawingId;
+        });
+
+        if (overlayExists){
+          return this.drawingService.deleteAllAssociatedOverlaysForDrawing(action[0].overlay.revisedDrawingId).pipe(
+            switchMap(() => {
+              return this.drawingService.saveDrawingOverlay(action[0].overlay);
+            }),
+            switchMap(() => {
+              return this.drawingService.swapDrawingOverlay(action[0].overlay);
+            }),
+            map((data) => {
+              this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+              return new SaveAndSwapDrawingOverlaySuccess(data);
+            }),
+            catchError((err) => {
+              this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+              return of(new SaveAndSwapDrawingOverlayError(err));
+            })
+          );
+        }
+        else{
+          return this.drawingService.saveDrawingOverlay(action[0].overlay).pipe( 
+            switchMap(() => {
+              return this.drawingService.saveDrawingOverlay(action[0].overlay);
+            }),
+            switchMap(() => {
+              return this.drawingService.swapDrawingOverlay(action[0].overlay);
+            }),
+            map((data) => {
+              this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+              return new SaveAndSwapDrawingOverlaySuccess(data);
+            }),
+            catchError((err) => {
+              this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+              return of(new SaveAndSwapDrawingOverlayError(err));
+            })
+          );
+        }
       })
     )
   );
