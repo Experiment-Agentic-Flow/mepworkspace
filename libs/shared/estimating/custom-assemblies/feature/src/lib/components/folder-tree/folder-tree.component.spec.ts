@@ -732,7 +732,7 @@ describe('FolderTreeComponent', () => {
       expect(component.folderIdsToExpand).toEqual(mockExpandedFoldersKeys);
     });
 
-    it('should call onRowExpanding when the folder is created with success and the row is not expanded', () => {
+    it('should call onRowExpanding when the folder is created with success and the row is not expanded and selectedFolder has value', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedFolder$ = of({ id: '1', path: '' } as AssemblyFolder);
 
