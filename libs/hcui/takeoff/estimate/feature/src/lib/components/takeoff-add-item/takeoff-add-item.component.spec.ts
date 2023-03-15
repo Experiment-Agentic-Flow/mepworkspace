@@ -54,7 +54,7 @@ describe('TakeoffAddItemComponent', () => {
         return of(false);
       },
       isDevAddTakeoffSagaEnabled$: of(false),
-      currentAnnotation$: of(),
+      currentAnnotation$: of({} as AnnotationGroup),
       saveTakeoff() {},
       initializeGraphicalTakeoffStateForSaga() {},
     });
@@ -1364,18 +1364,20 @@ describe('TakeoffAddItemComponent', () => {
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       annotations: [],
+      user: {}
     } as AnnotationGroup;
 
     component.isDevAddTakeoffSagaEnabled = true;
     component.generateAutomaticFittings = false;
     component.annotationGroupId = 'id';
     component.currentAnnotation = annotation;
+    const expectedAnnotation = { ...annotation, description: estimateLineItem.itemDescription };
 
     // Button click
     const commitButton = fixture.debugElement.query(By.css('#submitButton'));
     commitButton.nativeElement.click(new Event('click'));
     expect(stateService.saveTakeoff).toHaveBeenCalledTimes(1);
-    expect(stateService.saveTakeoff).toHaveBeenCalledWith([estimateLineItem], annotation);
+    expect(stateService.saveTakeoff).toHaveBeenCalledWith([estimateLineItem], expectedAnnotation);
   });
 
   [false, true].forEach((isDevAddTakeoffSagaEnabled) => {
@@ -1587,7 +1589,7 @@ describe('TakeoffAddItemComponent', () => {
   it('should set the userId and userName on currentAnnotation if isDevAddTakeoffSagaEnabled is true and the current line item has annotations', () => {
     const estimateLineItem = {
       id: null,
-      isAssembly: true,
+      isAssembly: false,
     } as EstimateLineItem;
     const annotation = {
       drawingId: 'drawingId',
@@ -1634,13 +1636,12 @@ describe('TakeoffAddItemComponent', () => {
     } as EstimateLineItem;
 
     const expectedAnnotation = {
-      drawingId: annotation.drawingId,
-      estimateId: annotation.estimateId,
-      annotations: [],
+      ...annotation,
       user: {
         id: userId,
         name: userName,
       },
+      description: estimateLineItem.itemDescription,
     } as AnnotationGroup;
 
     expect(stateService.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
@@ -1649,7 +1650,7 @@ describe('TakeoffAddItemComponent', () => {
   it('should not set the userId and userName on currentAnnotation if are already set', () => {
     const estimateLineItem = {
       id: null,
-      isAssembly: true,
+      isAssembly: false,
     } as EstimateLineItem;
     const annotation = {
       drawingId: 'drawingId',
@@ -1698,13 +1699,8 @@ describe('TakeoffAddItemComponent', () => {
     } as EstimateLineItem;
 
     const expectedAnnotation = {
-      drawingId: annotation.drawingId,
-      estimateId: annotation.estimateId,
-      annotations: [],
-      user: {
-        id: annotation.user.id,
-        name: annotation.user.name,
-      },
+      ...annotation,
+      description: estimateLineItem.itemDescription,
     } as AnnotationGroup;
 
     expect(stateService.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);

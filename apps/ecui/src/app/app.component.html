@@ -137,7 +137,7 @@
             id="{{ item.id }}"
             [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
             routerLink="{{ item.link }}"
-            (click)="clickMenu(item.text)"
+            (click)="clickMenu(item.text, item.link)"
             tabindex="0"
             (keyup)="onKeyMenu($event, item.text, item.link)"
             [title]="isMenuExpanded ? '' : item.text"

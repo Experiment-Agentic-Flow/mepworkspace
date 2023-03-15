@@ -12,7 +12,7 @@ import {
   defaultData,
   KeyboardShortcuts,
   PolarSettings,
-  SegmentLengths
+  SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
@@ -24,9 +24,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
   providedIn: 'root',
 })
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
-  enableCopyPasteAnnotations$: Observable<boolean>;
   enableMergeSplitAnnotations$: Observable<boolean>;
-  enableArrowTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
   enableManualLinkedCountTool$: Observable<boolean> = of(false);
   enableManualLinkedLengthTool$: Observable<boolean> = of(false);
@@ -64,17 +62,11 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     const environmentFeatures = environment.features;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
 
-    this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
-    );
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
     );
     this.enableDrawingCompare$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
-    );
-    this.enableArrowTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_ArrowAnnotation || environmentFeatures.arrowTool)
     );
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)

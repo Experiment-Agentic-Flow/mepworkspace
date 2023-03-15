@@ -29,6 +29,7 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
   TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-takeoff-create-custom-item',
@@ -166,7 +167,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
 
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+      .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
 
     this.stateService.userId$.pipe(take(1)).subscribe((result) => (this.userId = result));
     this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
@@ -233,6 +234,9 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
 
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(customLineItem, wbsNodes);
+    if (this.currentAnnotation) {
+      this.currentAnnotation.description = customLineItem.itemDescription;
+    }
 
     if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
       if (!this.currentAnnotation.user) {

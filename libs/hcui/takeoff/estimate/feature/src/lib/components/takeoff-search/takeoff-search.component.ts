@@ -55,7 +55,7 @@ export class TakeoffSearchComponent implements OnInit {
 
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text =
-      this.translocoService.translateObject('takeoff.addTakeoffButton');
+      this.translocoService.translateObject('estimateTakeoffFeature.addTakeoffButton');
     this.stateService.libraryContentProviders$
       .pipe(take(1))
       .subscribe((providers) => {
