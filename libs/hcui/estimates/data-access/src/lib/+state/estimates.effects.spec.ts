@@ -1,6 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -11,8 +12,6 @@ import { EMPTY, Observable, of } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { StateService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -34,10 +33,6 @@ describe('HcuiEstimatesEffects', () => {
       langChanges$: of(),
     };
 
-    const stateServiceStub: StateService = <any>{
-      featureBetaTesting$: of(false),
-    };
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, TranslocoTestingModule],
       providers: [
@@ -49,7 +44,6 @@ describe('HcuiEstimatesEffects', () => {
         { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },
         { provide: ToastService, useFactory: () => MockService(ToastService, { success() {}, error() {} }) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useFactor: () => stateServiceStub },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         {
           provide: HcuiEstimatesFacade,
