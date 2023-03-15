@@ -76,7 +76,7 @@ export class AssembliesEffects {
             this.toastService.success(
               this.translocoService.translate('assemblies.manageFolder.createNewFolderSuccess')
             );
-            return AssembliesActions.createFolderSuccess({ newFolder: newFolder, addToState: action.addToState });
+            return AssembliesActions.createFolderSuccess({ newFolder: newFolder});
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('assemblies.manageFolder.createNewFolderFailure'));
@@ -172,7 +172,7 @@ export class AssembliesEffects {
             this.toastService.success(
               this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
             );
-            return AssembliesActions.moveAssemblySuccess();
+            return AssembliesActions.moveAssemblySuccess({assemblyId:action.assemblyId});
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
@@ -392,7 +392,6 @@ export class AssembliesEffects {
     )
   );
 
-
   deleteAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.deleteAssembly),
@@ -400,9 +399,7 @@ export class AssembliesEffects {
         const deleteAssemblyId = action.assemblyId;
         return this.assembliesService.deleteAssembly(deleteAssemblyId).pipe(
           map(() => {
-            this.toastService.success(
-              this.translocoService.translate('assemblies.assembliesGrid.successDelete')
-            );
+            this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'));
             return AssembliesActions.deleteAssemblySuccess({ assemblyId: deleteAssemblyId });
           }),
           catchError(() => {
@@ -411,6 +408,22 @@ export class AssembliesEffects {
           })
         );
       })
+    )
+  );
+
+  duplicateAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.duplicateAssembly),
+      concatMap((action) =>
+        this.assembliesService.duplicateAssembly(action.assemblyId).pipe(
+          map((item) => {
+            return AssembliesActions.duplicateAssemblySuccess({ assembly: item });
+          }),
+          catchError(() => {
+            return of(AssembliesActions.duplicateAssemblyFailure());
+          })
+        )
+      )
     )
   );
 }

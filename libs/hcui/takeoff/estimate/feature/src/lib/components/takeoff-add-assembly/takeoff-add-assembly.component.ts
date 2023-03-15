@@ -1,25 +1,25 @@
-import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyCalculationService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
-import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
-import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
-import { StateService } from '../../application-services/state.service';
 import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { AssemblyCalculationService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import cloneDeep from 'lodash/cloneDeep';
+import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
   TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
-import cloneDeep from 'lodash/cloneDeep';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -271,6 +271,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
             quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
           }
       );
+      if (this.currentAnnotation) {
+        this.currentAnnotation.description = this.estimateLineItem.itemDescription;
+      }
 
       if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
         if (!this.currentAnnotation.user) {
@@ -295,7 +298,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.startAssemblyCommitFailureStream();
     } catch (error) {
       this.showBusy = false;
-      this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+      this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
     }
   }
 

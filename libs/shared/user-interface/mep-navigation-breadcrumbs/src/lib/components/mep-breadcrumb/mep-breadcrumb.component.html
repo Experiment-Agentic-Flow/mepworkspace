@@ -2,14 +2,14 @@
 <div *ngIf="breadcrumbList && maxItemsShown >= breadcrumbList.length" class="navigation-breadcrumbs">
   <div class="breadcrumb" *ngFor="let crumb of breadcrumbList; let i = index">
     <div *ngIf="i < breadcrumbList.length - 1" class="breadcrumb-inactive">
-      <a (click)="itemClicked(i)">{{ crumb.name }}</a>
+      <a id="{{ crumb.id }}" (click)="itemClicked(i)">{{ crumb.name }}</a>
       <div class="breadcrumb-separator">
         <i class="ticons ticons-chevron_right"></i>
       </div>
     </div>
 
     <div *ngIf="i === breadcrumbList.length - 1" class="breadcrumb-active">
-      {{ crumb.name }}
+      <span id="{{ crumb.id }}">{{ crumb.name }}</span>
     </div>
   </div>
 </div>
@@ -21,7 +21,7 @@
       *ngIf="i === 0 || (i > breadcrumbList.length - maxItemsShown && i != breadcrumbList.length - 1)"
       class="breadcrumb-inactive"
     >
-      <a (click)="itemClicked(i)">{{ crumb.name }}</a>
+      <a id="{{ crumb.id }}" (click)="itemClicked(i)">{{ crumb.name }}</a>
       <div class="breadcrumb-separator">
         <i class="ticons ticons-chevron_right"></i>
       </div>
@@ -50,7 +50,7 @@
     </div>
 
     <div *ngIf="i === breadcrumbList.length - 1" class="breadcrumb-active">
-      {{ crumb.name }}
+      <span id="{{ crumb.id }}">{{ crumb.name }}</span>
     </div>
   </div>
 </div>

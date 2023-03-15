@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { AddNewHeaderDialog, JobConfigurationModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AddNewHeaderDialog, JobConfigurationModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
@@ -15,6 +15,8 @@ export class JobConfigurationComponent implements OnInit {
   readonly translationBaseSelector = 'jobManagement';
   public importedFileHeaders: JobConfigurationModel[];
   public primaryKey: string;
+  public priceEffectiveDate: Date;
+  public mappedToValueCheck: boolean;
   public userInputCount: number = 0;
   public suggestedMapCount: number = 0;
   public tabDisabled: boolean = true;
@@ -23,28 +25,16 @@ export class JobConfigurationComponent implements OnInit {
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
+    this.onJobConfigPopulateData();
     this.importedFileHeaders = importedFileHeaders;
-    this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-      res.jobConfigData.forEach(el=> {
-        switch(el.mapStatus) {
-          case 'User Input':
-            this.userInputCount++;
-            break;
-          case 'Suggested Map':
-            this.suggestedMapCount++;
-            break;
-        }
-      })
-    })
   }
 
   public onJobConfigDialogClose(): void {
-    const onJobConfigDialogClose = {
-      name: "",
-      flag: false,
-      jobConfigData: []
+    let confirmDialogObj = {
+      flag: true,
+      parentName: DialogNameEnum.JobConfig
     }
-    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogClose);
+    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
 
   // Downloading some sample file until backend is ready
@@ -69,7 +59,7 @@ export class JobConfigurationComponent implements OnInit {
         businessRule: null,
         notes: null,
         mapStatus: null,
-        approvalStatus: false
+        approvalStatus: "Not Approved"
     }
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
@@ -77,5 +67,28 @@ export class JobConfigurationComponent implements OnInit {
 
   public ngOnDestroy(): void {
     this.unsubscribe.next();
+  }
+
+  public disabledSubmitButton() {
+   return this.priceEffectiveDate && this.primaryKey && this.mappedToValueCheck ? false : true;
+  }
+
+  public receiveSubmitButtonStatus(event: boolean){
+    this.mappedToValueCheck = event;
+  }
+
+  private onJobConfigPopulateData() {
+    this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
+      res.jobConfigData.forEach(el=> {
+        switch(el.mapStatus) {
+          case 'User Input':
+            this.userInputCount++;
+            break;
+          case 'Suggested Map':
+            this.suggestedMapCount++;
+            break;
+        }
+      })
+    })
   }
 }

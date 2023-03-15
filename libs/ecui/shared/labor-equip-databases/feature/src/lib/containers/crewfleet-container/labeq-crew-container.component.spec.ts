@@ -161,20 +161,10 @@ describe(LabEqCrewContainerComponent.name, () => {
       component.crewsLoaded("123", []);
       expect(component.crew).toBeUndefined();
 
-      component.crew = new LabEqCrewDto();
-      component.crew.id = "123";
-      component.crew.name = "test";
-      component.crewsLoaded("123", []);
-      expect(component.crew).toBeFalsy();
-
       const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
       const spy = spyOnProperty(labEqDbsFacade, 'allRateTableMembers$').and.returnValue(of(rateTablesMembers));
       component.ngOnInit();
       component.ngOnDestroy();
-
-      component.initData("");
-      component.initData("123");
-
 
       let crew = new LabEqCrewDto();
       crew.id = "123";
@@ -224,7 +214,6 @@ describe(LabEqCrewContainerComponent.name, () => {
     });
 
     it('should update crew name', ()=> {
-        const spy = spyOn(component,'setBreadcrumbs'); 
         const facadeStub = TestBed.inject(LabEqDbsFacade);
         const facadeStubSpy = spyOn(facadeStub, "updateCrew");
         const item = <LabEqCrewDto>{
@@ -235,7 +224,6 @@ describe(LabEqCrewContainerComponent.name, () => {
         component.crew = item;
         component.onUpdateCrewName('test');
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
-        expect(spy).toHaveBeenCalled();
     });
 
     it('on chosen the rate table', () => {

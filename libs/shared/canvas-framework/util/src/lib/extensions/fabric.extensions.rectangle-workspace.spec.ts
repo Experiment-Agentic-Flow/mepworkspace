@@ -82,7 +82,7 @@ describe('FabricExtensionsRectangleWorkspace', () => {
   });
 
   describe('_render()', () => {
-    it('should render label text', () => {
+    it('if size is valid, it should render label text', () => {
       const obj = new fabric.RectangleWorkspace({
         fontWeight: 'bold',
         fontSize: 16,
@@ -91,6 +91,7 @@ describe('FabricExtensionsRectangleWorkspace', () => {
         label: 'My Workspace',
       });
       spyOn(obj, 'callSuper');
+      obj.isValidSize = () => true;
       obj.width = 100;
       obj.height = 400;
       const ctx = {
@@ -104,8 +105,9 @@ describe('FabricExtensionsRectangleWorkspace', () => {
       expect(ctx.fillText).toHaveBeenCalledWith('My Workspace', -45, -179);
     });
 
-    it('should call super _render() before rendering text', () => {
+    it('if size is valid, it should call super _render() before rendering text', () => {
       const obj = new fabric.RectangleWorkspace({});
+      obj.isValidSize = () => true;
       spyOn(obj, 'callSuper');
       const ctx = {
         fillText: jasmine.createSpy('ctx.fillText') as any,
@@ -115,6 +117,20 @@ describe('FabricExtensionsRectangleWorkspace', () => {
 
       expect(obj.callSuper).toHaveBeenCalledBefore(ctx.fillText as jasmine.Spy);
       expect(obj.callSuper).toHaveBeenCalledWith('_render', ctx);
+    });
+
+    it('if size is NOT valid, it should only call super _render() but NOT render text', () => {
+      const obj = new fabric.RectangleWorkspace({});
+      obj.isValidSize = () => false;
+      spyOn(obj, 'callSuper');
+      const ctx = {
+        fillText: jasmine.createSpy('ctx.fillText') as any,
+      } as CanvasRenderingContext2D;
+
+      obj._render(ctx);
+
+      expect(obj.callSuper).toHaveBeenCalledWith('_render', ctx);
+      expect(ctx.fillText).not.toHaveBeenCalled();
     });
   });
 });

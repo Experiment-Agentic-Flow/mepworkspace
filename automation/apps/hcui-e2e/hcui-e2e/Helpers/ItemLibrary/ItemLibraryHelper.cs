@@ -52,6 +52,16 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.WaitForItemListToBeVisible();
     }
 
+    public void CreateItemListFromFolder(string itemListName)
+    {
+      _waitHelper.PowerNap("medium");
+      _itemLibraryPage.ClickAddNewButton();
+      _itemLibraryPage.ClickAddNewItemList();
+      _itemLibraryPage.EnterItemListName(itemListName);
+      _itemLibraryPage.ClickAddItemListButton();
+      _itemLibraryPage.WaitForItemListToBeVisible();
+    }
+
     public void DeleteAllFolders()
     {
       WaitForAllThreeSpinnersToBeInvisible();

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import {
   DiscoverySearchService
@@ -12,12 +12,12 @@ import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryUKElectricalContentProvider implements ContentProvider {
-  providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
+  providerKey = TOPAZ_COMPONENT_PROVIDER_KEY; 
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
-    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
+    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory
   ) {
     this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK).subscribe((config) => {
       this.contentSearchConfig = config;
