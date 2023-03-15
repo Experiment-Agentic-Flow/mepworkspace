@@ -27,7 +27,7 @@ export class EstimateTakeoffAssembliesEffects {
           map((assembly) => {
             const itemDescription = assembly.itemDescription;
             this.toastService.success(
-              this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
+              this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', { itemDescription })
             );
             return EstimateTakeoffActions.createAssemblySuccess({ assembly });
           }),
@@ -35,7 +35,7 @@ export class EstimateTakeoffAssembliesEffects {
             if (err.status === 409) {
               return of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
             } else {
-              this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+              this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
               return of(EstimateTakeoffActions.estimateTakeoffError());
             }
           })
@@ -91,7 +91,7 @@ export class EstimateTakeoffAssembliesEffects {
             }),
             catchError(() => {
               this.toastService.error(
-                this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
+                this.translocoService.translate('estimateTakeoffFeature.addItem.assemblyPriceLaborCalculationError')
               );
               return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
             })
