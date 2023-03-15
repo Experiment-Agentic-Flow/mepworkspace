@@ -25,19 +25,8 @@ export class JobConfigurationComponent implements OnInit {
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
+    this.onJobConfigPopulateData();
     this.importedFileHeaders = importedFileHeaders;
-    this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-      res.jobConfigData.forEach(el=> {
-        switch(el.mapStatus) {
-          case 'User Input':
-            this.userInputCount++;
-            break;
-          case 'Suggested Map':
-            this.suggestedMapCount++;
-            break;
-        }
-      })
-    })
   }
 
   public onJobConfigDialogClose(): void {
@@ -70,7 +59,7 @@ export class JobConfigurationComponent implements OnInit {
         businessRule: null,
         notes: null,
         mapStatus: null,
-        approvalStatus: false
+        approvalStatus: "Not Approved"
     }
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
@@ -86,5 +75,20 @@ export class JobConfigurationComponent implements OnInit {
 
   public receiveSubmitButtonStatus(event: boolean){
     this.mappedToValueCheck = event;
+  }
+
+  private onJobConfigPopulateData() {
+    this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
+      res.jobConfigData.forEach(el=> {
+        switch(el.mapStatus) {
+          case 'User Input':
+            this.userInputCount++;
+            break;
+          case 'Suggested Map':
+            this.suggestedMapCount++;
+            break;
+        }
+      })
+    })
   }
 }

@@ -5,7 +5,7 @@ import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/share
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { defaultLinkToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { featureScopeName } from '../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-estimation-projects',
