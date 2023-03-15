@@ -660,6 +660,16 @@ describe('TakeoffCreateCustomItemComponent', () => {
         });
       });
 
+      it(`submit button should call onSubmit()`, () => {
+        setupFixture();
+        const onSubmitSpy = spyOn(component, 'onSubmit');
+
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        expect(onSubmitSpy).toHaveBeenCalledTimes(1);
+      });
+
       it('should call generateAutoFittingsWithLineItems when generateAutomaticFittings is true and current line item has annotations', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         estimateTakeoffFacade.generateAutoFittingsWithLineItems = jasmine.createSpy(
