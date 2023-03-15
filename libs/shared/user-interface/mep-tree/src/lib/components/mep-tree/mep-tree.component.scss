@@ -32,19 +32,47 @@
       background-color: $col_neutral_gray_0;
     }
 
-    &.dx-state-focused .dx-item.dx-treeview-item{
+    &.dx-state-selected .dx-item.dx-treeview-item,.dx-state-focused .dx-item.dx-treeview-item {
       background-color: $col_blue_pale;
     }
   }
 }
 
-:host ::ng-deep .dx-treeview .dx-treeview-item .dx-item-content.dx-treeview-item-content {
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap;
-  padding-right: 8px;
-  padding-top: 2px;
-  & span {
-    vertical-align: bottom;
+:host ::ng-deep .dx-treeview .dx-item.dx-treeview-item {
+
+  background-color: inherit;
+
+  & .dx-item-content.dx-treeview-item-content {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    padding-right: 8px;
+    padding-top: 2px;
+    & span {
+      vertical-align: bottom;
+    }
   }
+}
+
+::ng-deep .dx-item.dx-toolbar-item.dx-toolbar-button {
+    &.dx-state-hover button:hover {
+      background-color: #d6d5db;
+      color: $col_gray_13;
+    }
+
+    & .dx-item-content button.action-icon {
+      color: $col_gray_13;
+      &.btn-disabled {
+        color: #bec0c1;
+      }
+      &:hover {
+        background-color: #d6d5db;
+      }
+      &:active {
+        background-color: $col_blue_pale;
+      }
+      &.action-icon:focus {
+        border: none;
+      }
+    }
 }

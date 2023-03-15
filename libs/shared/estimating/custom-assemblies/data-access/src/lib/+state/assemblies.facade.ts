@@ -37,8 +37,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
   }
 
-  createFolder(newFolderName: string, parentFolderId: string, addToState = true) {
-    this.store.dispatch(AssembliesActions.createFolder({ newFolderName, parentFolderId, addToState }));
+  createFolder(newFolderName: string, parentFolderId: string) {
+    this.store.dispatch(AssembliesActions.createFolder({ newFolderName, parentFolderId }));
   }
 
   editFolder(selectedFolder, newFolderName) {
@@ -143,5 +143,9 @@ export class AssembliesFacade {
 
   setRootFolderId(folderId: string) {
     this.store.dispatch(AssembliesActions.setRootFolderId({ folderId }));
+  }
+
+  duplicateAssembly(assemblyId: string) {
+    this.store.dispatch(AssembliesActions.duplicateAssembly({ assemblyId }));
   }
 }

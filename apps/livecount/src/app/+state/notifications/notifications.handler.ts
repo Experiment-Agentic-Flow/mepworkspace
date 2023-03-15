@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { ActiveCanvasService, CanvasManager, CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -28,7 +28,6 @@ export class NotificationsHandler {
     private activeCanvasService: ActiveCanvasService,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
-    private canvasStyleMapper: CanvasStyleMapper,
     private customerFacade: CustomerFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
@@ -362,19 +361,7 @@ export class NotificationsHandler {
     this.layersFacade.setActiveLayer(layer.id);
 
     if (layer.metadata?.styleReferenceId) {
-      this.stylesFacade.activeStyleId$.pipe(take(1)).subscribe((activeStyleId) => {
-        const forceChangeStyle = activeStyleId === layer.metadata.styleReferenceId;
-
-        this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
-
-        // it is possible that properties from ActiveTool.properties to be changed by properties of 'Add to Run' action
-        if (forceChangeStyle) {
-          this.stylesFacade.activeStyle$.pipe(take(1)).subscribe((currentStyle) => {
-            const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(currentStyle);
-            this.canvasManager.changeToolProperties(canvasStyle);
-          });
-        }
-      });
+      this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
     }
   }
 

@@ -4,7 +4,7 @@ import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
@@ -474,6 +474,89 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(createToastSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('replaceEstimateLineItem$', () => {
+    it('should call replaceEstimateLineItem() method and dispatch replaceEstimateLineItemSuccess() action when service result is valid', () => {
+      const estimateId: string = 'estimateId';
+      const itemToReplace: EstimateLineItem = <any>{
+        estimateId: estimateId,
+        itemDescription: 'itemToReplace',
+      };
+      const selectedLineItem: EstimateLineItem = <any>{
+        estimateId: estimateId,
+        itemDescription: 'selectedLineItem',
+      };
+      const isReplaceAllEnabled: boolean = true;
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of(true));
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoff.replaceItem.successReplace')
+        .and.returnValue('Successfully replaced item(s)');
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const successToastSpy = spyOn(toastServiceStub, 'success');
+      actions$.next(
+        EstimateTakeoffActions.replaceEstimateLineItem({
+          estimateId,
+          itemToReplace,
+          selectedLineItem,
+          isReplaceAllEnabled,
+        })
+      );
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.replaceEstimateLineItem$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.replaceEstimateLineItemSuccess());
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(successToastSpy).toHaveBeenCalledOnceWith('Successfully replaced item(s)');
+    });
+
+    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.replaceEstimateLineItem()', () => {
+      const estimateId: string = 'estimateId';
+      const itemToReplace: EstimateLineItem = <any>{
+        estimateId: estimateId,
+        itemDescription: 'itemToReplace',
+      };
+      const selectedLineItem: EstimateLineItem = <any>{
+        estimateId: estimateId,
+        itemDescription: 'selectedLineItem',
+      };
+      const isReplaceAllEnabled: boolean = true;
+      actions$.next(
+        EstimateTakeoffActions.replaceEstimateLineItem({
+          estimateId,
+          itemToReplace,
+          selectedLineItem,
+          isReplaceAllEnabled,
+        })
+      );
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+
+      const errorMessage = { message: '500 Server error', status: 500 };
+      spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(throwError(errorMessage));
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoff.replaceItem.failedReplace')
+        .and.returnValue('Failed to replace item(s)');
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.replaceEstimateLineItem$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(toastSpy).toHaveBeenCalledOnceWith('Failed to replace item(s)');
     });
   });
 });

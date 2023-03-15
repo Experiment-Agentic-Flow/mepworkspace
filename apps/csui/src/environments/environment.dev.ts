@@ -3,6 +3,7 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  ampURI: 'https://ecom-stg.trimblepaas.com/account',
   applicationHome: '',
   applicationId: 'csui',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
@@ -16,12 +17,12 @@ export const environment: IEnvironment = {
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: '',
-  loggerURI: '', 
+  loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/csui',
   productId: 'ef52986c-a476-4473-a742-1228c056d946',
   production: false,
-  redirectUrl: 'https://dev-csui.trimbleplatform.ninja/login', 
+  redirectUrl: 'https://dev-csui.trimbleplatform.ninja/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',

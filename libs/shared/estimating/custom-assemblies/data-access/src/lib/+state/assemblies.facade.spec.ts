@@ -81,26 +81,14 @@ describe('AssembliesFacade', () => {
   });
 
   describe('createFolder', () => {
-    it('should dispatch a createFolder action with default addToState value if parameter not provided', () => {
+    it(`should dispatch a createFolder action`, () => {
       const subject = TestBed.inject(AssembliesFacade);
 
       subject.createFolder('folder', '1234');
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: true })
+        AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234' })
       );
-    });
-
-    [true, false].forEach((value) => {
-      it(`should dispatch a createFolder action with addToState value set to ${value} when provided`, () => {
-        const subject = TestBed.inject(AssembliesFacade);
-
-        subject.createFolder('folder', '1234', value);
-
-        expect(store.dispatch).toHaveBeenCalledWith(
-          AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: value })
-        );
-      });
     });
   });
 
@@ -524,5 +512,14 @@ describe('AssembliesFacade', () => {
     subject.setRootFolderId(selectedFolderId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.setRootFolderId({ folderId: selectedFolderId }));
+  });
+
+  it('duplicateAssembly should dispatch duplicateAssembly action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedId = '123456';
+
+    subject.duplicateAssembly(expectedId);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.duplicateAssembly({ assemblyId: '123456' }));
   });
 });

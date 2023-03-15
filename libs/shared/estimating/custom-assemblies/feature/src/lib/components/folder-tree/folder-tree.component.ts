@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
@@ -92,6 +92,12 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.assembliesFacade.expandedFoldersKeys$.pipe(takeUntil(this.unsubscribe$)).subscribe((expandedFoldersKeys) => {
       this.folderIdsToExpand = expandedFoldersKeys;
+    });
+
+    this.assembliesFacade.saveFolderStatus$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
+      if (status === FolderStatusMode.Done && !this.treeList.instance.isRowExpanded(this.selectedFolder.id)) {
+        this.onRowExpanding({ key: this.selectedFolder.id });
+      }
     });
   }
 
@@ -218,13 +224,11 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onFolderAdded(newFolderData) {
-    let addToState = false;
+    let parentFolderId = this.selectedFolder.id;
     if (newFolderData.topLevelFolder) {
-      this.assembliesFacade.createFolder(newFolderData.folderName, this.rootValue);
-    } else {
-      addToState = this.treeList.instance.isRowExpanded(this.selectedFolder.id);
-      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.id, addToState);
+      parentFolderId = this.rootValue;
     }
+    this.assembliesFacade.createFolder(newFolderData.folderName, parentFolderId);
   }
 
   onDragChange(e) {

@@ -9,7 +9,8 @@ export class ToastService {
     message: '',
     type: '',
     displayTime: 2000,
-    elementAttr: {id: ''}
+    wrapperAttr: {id: ''},
+    width: 'auto'
 }
   constructor() { }
 
@@ -39,7 +40,7 @@ export class ToastService {
   info(msg: string, id: string = 'toastInfo', duration: number = 2000) {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'info';
-    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.wrapperAttr.id = id;
     this.messageOptions.displayTime = duration;
     console.log(msg);
   }
@@ -47,7 +48,7 @@ export class ToastService {
   error(msg: string, id: string = 'toastInfo', duration: number = 2000) {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'error';
-    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.wrapperAttr.id = id;
     this.messageOptions.displayTime = duration;
     console.error(msg);
   }
@@ -55,7 +56,7 @@ export class ToastService {
   success(msg: string, id: string = 'toastSuccess', duration: number = 2000) {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'success';
-    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.wrapperAttr.id = id;
     this.messageOptions.displayTime = duration;
     console.log(msg);
   }
@@ -63,7 +64,7 @@ export class ToastService {
   warning(msg: string, id: string = 'toastWarning', duration: number = 2000) {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'warning';
-    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.wrapperAttr.id = id;
     this.messageOptions.displayTime = duration;
     console.warn(msg);
   }
@@ -71,7 +72,7 @@ export class ToastService {
   custom(msg: string, id: string = 'toastCustom', duration: number = 2000) {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'custom';
-    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.wrapperAttr.id = id;
     this.messageOptions.displayTime = duration;
     console.warn(msg);
   }

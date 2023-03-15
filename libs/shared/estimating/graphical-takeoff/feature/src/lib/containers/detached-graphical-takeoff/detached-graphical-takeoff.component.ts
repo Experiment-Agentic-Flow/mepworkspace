@@ -53,7 +53,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject();
   displayCanvasToolbar = false;
   isScaleNotSetOrIso = true;
-  activeStyle: any;
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -75,10 +74,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   startSubscriptions() {
-    this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe)).subscribe((activeStyle) => {
-      this.activeStyle = activeStyle;
-    });
-
     this.stateService.enableDetachedWindowSelect$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((enableDetachedWindowSelect) => {
@@ -200,10 +195,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   processCommand(command: CanvasCommand) {
     if (!command) {
       return;
-    }
-
-    if (command.tool) {
-      command.tool.style = this.activeStyle;
     }
 
     this.canvasComponent.processCommand(command);
