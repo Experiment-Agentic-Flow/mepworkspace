@@ -14,10 +14,6 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
     </div>
   `,
 })
-export class GaugeCellTemplateComponent  {
-
-
-  constructor() {  }
-
- 
+export class GaugeCellTemplateComponent {
+  constructor() {} 
 }

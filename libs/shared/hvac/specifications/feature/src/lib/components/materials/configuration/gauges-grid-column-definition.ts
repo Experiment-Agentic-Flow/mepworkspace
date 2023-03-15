@@ -1,27 +1,24 @@
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
-import mockData from '../../../assets/json/gaugeMock.json';
 import { GaugeCellTemplateComponent } from '../templates/gauge-cell-template.component';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
-@Injectable()
-export class TestConfigurationGridColumnDefinition {
-  
-  isMetric: boolean = false; // AC 3
 
-  public importedHeadersCount: number;
-  constructor(private translocoService: TranslocoService) {
-    this.importedHeadersCount = mockData.length;
-  }
+@Injectable()
+export class GaugesGridColumnDefinition {
+  
+  isMetric: boolean = false; // AC 3 TODO
+
+  constructor(private translocoService: TranslocoService) {}
 
   get gauge() {
     return createColumnOptions({
       allowResizing: true,
       allowReordering: false,
       allowEditing: false,
-      caption: 'Gauge',
+      caption: 'Gauge', //TODO translation
       cssClass: 'right-align',
-      dataField: 'gauge',
+      dataField: 'gaugeNumber',
       name: 'gauge',
       customCellTemplate : {
         templateName: 'gaugeTemplate',
@@ -35,7 +32,7 @@ export class TestConfigurationGridColumnDefinition {
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
-      caption: this.getWeightsCaption(),// AC 3
+      caption: this.getWeightsCaption(),// AC 3 //TODO translation
       cssClass: 'right-align',
       dataField: 'weight',
       name: 'weight',
@@ -46,30 +43,17 @@ export class TestConfigurationGridColumnDefinition {
     })
   }
 
-  get flatSheetLength() {
-    return createColumnOptions({
-      allowResizing: true,
-      allowReordering: false,
-      allowEditing: true,
-      caption: 'Flat Sheet Length',
-      cssClass: 'right-align',
-      dataField: 'flatSheetLength',
-      name: 'flatSheetLength',  
-      // width: '80%', // use as example for AC 4
-    })
-  }
-
   get flatSheetPrice() {
     return createColumnOptions({
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
-      caption: 'Flat Sheet Price',
+      caption: 'Flat Sheet Price', //TODO currency //TODO translation
       cssClass: 'right-align',
-      dataField: 'flatSheetPrice',
-      name: 'flatSheetPrice',
+      dataField: 'cost',
+      name: 'cost',
       // customCellTemplate : {
-      //   templateName: 'flatSheetPriceTemplate',
+      //   templateName: 'flatSheetPriceTemplate', //TODO - needed?
       //   component: ???CellTemplateComponent
       // },
     })
@@ -77,7 +61,6 @@ export class TestConfigurationGridColumnDefinition {
 
   // AC 3
   getWeightsCaption() { 
-    return 'Weight ' + (this.isMetric ? '(kg/sqm)' : '(lb/sqft)');
+    return 'Weight ' + (this.isMetric ? '(kg/sqm)' : '(lb/sqft)'); //TODO
   }
-
 }
