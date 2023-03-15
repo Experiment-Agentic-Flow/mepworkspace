@@ -25,12 +25,12 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byCountTxtBox = By.CssSelector("#countInput > div > div.dx-texteditor-input-container > input");
     private By _byEstimateTakeoffAuditTrail = By.Id("estimateTakeoffAuditTrail");
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row=\"0\"]");
+    private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byPriceField = By.CssSelector("[data-test-field=\"price\"]");
     private By _byQuantityTextbox = By.CssSelector("#quantityInput > div > div.dx-texteditor-input-container > input");
     private By _bySearchButton = By.Id("btnSearch");
-    private By _bySpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("add-search-item");
 
@@ -63,7 +63,7 @@ namespace hcui_e2e.Pages.ContentSearch
     public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
     public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data);
     public void SelectContentSource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllContentSourcesDisplayed, contentSource);
-    public void WaitForSpinnerIconToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySpinner);
+    public void ClickFirstItemListName() => ActionsHelper.Click(_byFirstItemListName);
     public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.FIVE_SECONDS);
 
     #endregion

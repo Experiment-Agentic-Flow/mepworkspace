@@ -26,11 +26,11 @@ describe('JobConfigurationGridComponent', () => {
           id: 1,
           importedFileHeader: 'UPC',
           sampleValue: '1223',
-          mappedTo: 'UPC',
+          mappedTo: '',
           businessRule: 'Rule 1',
           notes: null,
           mapStatus: 'User Created',
-          approvalStatus: false,
+          approvalStatus: "Not Approved",
         }]
       }),
     });
@@ -58,6 +58,14 @@ describe('JobConfigurationGridComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should return flag based on mappedTo value', ()=>{
+    const spy = spyOn(component.emitSubmitButtonStatus, 'emit');
+    spyOn(component, 'receiveMappedToValue').and.callThrough();
+    component.receiveMappedToValue();
+    expect(component.receiveMappedToValue).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
   });
 
 });

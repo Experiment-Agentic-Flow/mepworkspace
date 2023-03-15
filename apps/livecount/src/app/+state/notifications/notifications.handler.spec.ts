@@ -3,16 +3,10 @@ import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasStyle, linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  CanvasStyleMapper,
-  NextTakeoff,
-} from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -31,7 +25,6 @@ describe('NotificationsHandler', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
-  let canvasStyleMapper: CanvasStyleMapper;
   let customerFacade: CustomerFacade;
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
@@ -53,29 +46,6 @@ describe('NotificationsHandler', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-
-    canvasStyleMapper = MockService(CanvasStyleMapper);
-    spyOnAllFunctions(canvasStyleMapper);
-    (canvasStyleMapper.mapToCanvasProperties as jasmine.Spy).and.callFake(() => {
-      const canvasStyle: CanvasStyle = {
-        baseFill: 'baseFill',
-        baseStroke: 'baseStroke',
-        baseVertexStroke: 'baseVertexStroke',
-        linePattern: linePatternMap[LinePatternType.Solid],
-        strokeWidth: 7,
-        styleId: 'styleId',
-        circleStyle: 'circle',
-        highlighterColor: 'highlighterColor',
-        highlighterWidth: 8,
-        opacity: 0.8,
-        pointText: 'pointText',
-        radius: 3,
-        symbolPointId: undefined,
-        transparency: 0.2,
-      };
-
-      return canvasStyle;
-    });
 
     customerFacade = MockService(CustomerFacade);
     spyOnAllFunctions(customerFacade);
@@ -129,10 +99,6 @@ describe('NotificationsHandler', () => {
         {
           provide: CanvasManager,
           useValue: canvasManager,
-        },
-        {
-          provide: CanvasStyleMapper,
-          useValue: canvasStyleMapper,
         },
         {
           provide: CustomerFacade,
@@ -339,52 +305,6 @@ describe('NotificationsHandler', () => {
 
           expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
           expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId');
-        });
-
-        it('should force set active tool properties', () => {
-          const layerName = 'layerName';
-          const layerId = 'layerId';
-          const styleId = 'styleId';
-          layersFacade.layers$ = of([
-            { id: layerId, nodeName: layerName, metadata: { styleReferenceId: styleId } } as LayerNode,
-          ]);
-
-          stylesFacade.activeStyleId$ = of(styleId);
-          stylesFacade.activeStyle$ = of({
-            id: styleId,
-          } as Style);
-
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.addTakeoff,
-            actionParams: {
-              takeoffId: 'test-takeoffId',
-              takeoffMode: 'Count',
-              drawingId: 'test-drawingId',
-              systemId: 'test-layerId',
-              systemName: layerName,
-            },
-          });
-
-          expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
-          expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith(styleId);
-
-          expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith({ id: styleId } as Style);
-          expect(canvasManager.changeToolProperties).toHaveBeenCalledWith({
-            baseFill: 'baseFill',
-            baseStroke: 'baseStroke',
-            baseVertexStroke: 'baseVertexStroke',
-            linePattern: linePatternMap[LinePatternType.Solid],
-            strokeWidth: 7,
-            styleId: 'styleId',
-            circleStyle: 'circle',
-            highlighterColor: 'highlighterColor',
-            highlighterWidth: 8,
-            opacity: 0.8,
-            pointText: 'pointText',
-            radius: 3,
-            symbolPointId: undefined,
-            transparency: 0.2,
-          });
         });
 
         describe('createLayer()', () => {

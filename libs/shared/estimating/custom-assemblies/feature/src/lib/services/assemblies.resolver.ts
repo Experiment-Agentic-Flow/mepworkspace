@@ -4,7 +4,7 @@ import { combineLatest, Observable, of, throwError } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
 import { AssembliesActions, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { merge } from 'rxjs';
-import { filter, map, switchMap, switchMapTo, take, withLatestFrom } from 'rxjs/operators';
+import { filter, map, switchMap, switchMapTo, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({

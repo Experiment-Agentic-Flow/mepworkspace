@@ -10,9 +10,8 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
-import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { map, take, takeUntil } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -43,10 +42,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   @Input() dragAndDropGroup = 'none';
   constructor(
     private gridConfig: AssembliesGridConfig,
-    private assembliesService: AssembliesService,
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
-    private assembliesFacade: AssembliesFacade
+    private assembliesFacade: AssembliesFacade,
+    private assembliesService: AssembliesService,
   ) {
     this.setToolbarItems();
   }
@@ -74,27 +73,21 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       }
     });
 
-    this.assembliesFacade.selectedAssembly$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAssembly) => {
-      this.mepGrid?.dxGrid.instance.selectRows([selectedAssembly?.id], false);
-      this.selectedAssemblyId = selectedAssembly?.id;
-    });
-
-    this.assembliesFacade.assemblies$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.selectedAssembly$))
+    combineLatest([this.assembliesFacade.assemblies$, this.assembliesFacade.selectedAssembly$])
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([assemblies, selectedAssembly]) => {
-        this.hasAssemblies = assemblies?.length > 0;
-        //TODO: Remove cloneDeep for grid data source
-        //Because not all actions for assemblies have state this needs to be used here to avoid immutability issues
-        //This should be removed after all actions are part of state
-        const assembliesCopy = cloneDeep(assemblies);
-        this.gridOptions.dataSource = assembliesCopy;
+        this.selectedAssemblyId = selectedAssembly?.id;
+        this.hasAssemblies = assemblies.length > 0;
+
+        this.gridOptions.dataSource = assemblies;
         const hasSelectedKey =
-          selectedAssembly && assemblies.filter((item) => item.id === selectedAssembly.id).length > 0;
+          this.selectedAssemblyId && assemblies.filter((item) => item.id === this.selectedAssemblyId).length > 0;
+
         if (hasSelectedKey) {
-          this.gridOptions.selectedRowKeys = [selectedAssembly.id];
-        } else {
-          this.gridOptions.selectedRowKeys = [];
-          this.assembliesFacade.selectAssembly(null);
+          this.gridOptions.selectedRowKeys = [this.selectedAssemblyId];
+          setTimeout(() => {
+            this.mepGrid?.dxGrid.instance.selectRows([this.selectedAssemblyId], false);
+          }, 500);
         }
       });
 
@@ -192,7 +185,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           )
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.duplicateSelectedAssembly(this.selectedAssemblyId);
+          this.assembliesFacade.duplicateAssembly(this.selectedAssemblyId);
         },
         id: 'duplicateAssembly',
         templateCssClass: 't-input-icon ticons ticons-content_copy action-icon',
@@ -240,7 +233,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   };
 
   onSelectionChanged(e) {
-    this.assembliesFacade.selectAssembly(e.selectedRowsData ? e.selectedRowsData[0] : null);
+    if (e.selectedRowsData && e.selectedRowsData[0]) {
+      this.assembliesFacade.selectAssembly(e.selectedRowsData[0]);
+    }
   }
 
   onDragStart = (e) => {

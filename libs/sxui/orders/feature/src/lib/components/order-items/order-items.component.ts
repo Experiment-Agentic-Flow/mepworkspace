@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
-import { filter, map, mergeMap, reduce, switchMap, take, takeUntil } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { Column, RowPreparedEvent } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
@@ -121,6 +121,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.height = '500px';
     this.gridOptions.selection.showRowSelector = true;
@@ -139,7 +140,30 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
     this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
     this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
-    this.gridOptions.onCellClick = this.onCellClick.bind(this);
+    this.gridOptions.onCellClick = this.onCellClick.bind(this)
+  }
+
+  onCellPrepared(e) {
+    let inputElement: any;
+    let columnName = e.column.dataField;
+
+    switch(columnName) {
+      case 'costCode':
+        inputElement = e.cellElement.querySelector('input');
+        this.setInputId(inputElement, columnName);
+        break;
+
+      case 'quantity':
+        inputElement = e.cellElement.querySelectorAll('input');
+        this.setInputId(inputElement[1], columnName);
+        break;
+    }
+  }
+
+  setInputId(inputElement: any, columnName: any) {
+    if(inputElement) {
+      inputElement.id = `input${columnName.charAt(0).toUpperCase() + columnName.slice(1)}`;
+    }
   }
 
   setupDatasource(): void {

@@ -9,3 +9,12 @@
         </span>
     </div>
 </div>
+<twineworkspace-bs-component-modal [id]="'choose-crew-dialog'" [backgroundColor]="'#F3F3F7'"
+[style]="chooseCrewDialogStyle" #chooseCrewDialog>
+<twineworkspace-choose-crew 
+  #chooseCrewComponent 
+  [id]="'choose-crew-dialog'" 
+  (onClickOK)="assignChosenCrew($event)" 
+  (onClickCancel)="hideChooseCrew()"
+></twineworkspace-choose-crew>
+</twineworkspace-bs-component-modal>

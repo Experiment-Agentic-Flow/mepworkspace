@@ -267,6 +267,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       spyOn(stateService,"deleteDrawingOverlay");
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
+      component.activeDrawing = <any>{id: "123"};
       component.currentOverlay = <any>{id: "456"};
       spyOn(canvasManager,"removeOverlayImage");
 
