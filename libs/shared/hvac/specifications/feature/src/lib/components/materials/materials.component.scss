@@ -29,7 +29,7 @@
   }
 }
 
-::ng-deep #testGrid .grid-column-header {
+::ng-deep #gauges-grid .grid-column-header {
   font-family: 'Open Sans';
   font-style: normal;
   font-weight: 400;
@@ -40,14 +40,14 @@
   background-color: $col_gray_neutral_light;
 }
 
-::ng-deep #testGrid .dx-header-row td {
+::ng-deep #gauges-grid .dx-header-row td {
   background-color: $col_gray_neutral_light !important;
   & .dx-datagrid-text-content {
     background-color: $col_gray_neutral_light !important;
   }
 }
 
-::ng-deep #testGrid .right-align {
+::ng-deep #gauges-grid .right-align {
    text-align: right !important; 
    & .grid-column-header {
     text-align: right !important;

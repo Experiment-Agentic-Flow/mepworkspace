@@ -17,16 +17,29 @@
     </as-split-area>
 
     <as-split-area size="*">
-      <div
-        class="test-grid-container mep-grid mep-grid-compact"
-        [mepSpinner]="isBusy"
-        mepSpinnerSize="large"
-        mepSpinnerPosition="centre"
-      >
-        <div>
-          <mep-grid id="testGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+      <div *ngIf="gaugesDataSource?.length > 0; else gaugesNotLoaded">
+        <div
+          class="gauges-grid-container mep-grid mep-grid-compact"
+          [mepSpinner]="isBusy"
+          mepSpinnerSize="medium"
+          mepSpinnerPosition="centre"
+        >
+          <div>
+            <mep-grid id="gauges-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+          </div>
         </div>
       </div>
+
+      <ng-template #gaugesNotLoaded>
+        <div id="noItemsCardContainer">
+          <div id="noItemsCard">
+            <div id="noItemsMessage">
+              <div id="noItemsTitle">{{ t('selectAMaterial') }}</div>
+              <div id="noItemsBody">{{ t('noItemsBody') }}</div>
+            </div>
+          </div>
+        </div>
+      </ng-template>
     </as-split-area>
   </as-split>
 
