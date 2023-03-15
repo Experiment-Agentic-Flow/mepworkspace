@@ -11,7 +11,6 @@ import * as fromQCShellAction from './../+state/quick-connector-shell.actions';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
-
 @Component({
   selector: 'hcworkspace-solution-list',
   templateUrl: './solution-list.component.html',
@@ -55,7 +54,7 @@ export class SolutionListComponent implements OnInit {
    */
   preselectSolution(grid: any) {
 
-    let preselectRowData = grid.getKeyByRowIndex(0)
+    let preselectRowData = grid.getKeyByRowIndex(0);
 
     if(preselectRowData === undefined){
       return;

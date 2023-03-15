@@ -53,7 +53,7 @@ export class QCEffects {
 
         //No solutions to load description -> close loading screen
         if(ids.length == 0){
-          this.store$.dispatch(actions.loadDescriptionsSuccess({ solutionsWithDescription: action.solutions ? action.solutions : [] }));
+          this.store$.dispatch(actions.loadDescriptionsSuccess({ solutionsWithDescription: action.solutions}));
         }
 
         return this.discoveryService.getComponents(ids).pipe(
