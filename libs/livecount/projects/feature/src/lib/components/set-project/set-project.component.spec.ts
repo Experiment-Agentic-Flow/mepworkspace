@@ -90,11 +90,31 @@ describe('SetProjectComponent', () => {
 
   describe('cancel', () => {
     it(`should close the 'Select Existing Project' modal and disable the 'Select Project' button`, () => {
+      const projectsList = [
+        {
+          id: 'project-id-1',
+          name: 'project-name-1',
+        },
+        {
+          id: 'project-id-1-1',
+          name: 'project-name-1-1',
+        },
+        {
+          id: 'project-id-2',
+          name: 'project-name-2',
+        },
+      ] as ProjectResponse[];
+      projectsFacade.allUserProjects$ = of(projectsList);
+
+      fixture = TestBed.createComponent(SetProjectComponent);
+      component = fixture.componentInstance;
       component.cancel();
 
       expect(component.isSelectProjectPopupVisible).toEqual(true);
       expect(component.isSelectExistingProjectPopupVisible).toEqual(false);
       expect(component.isSelectProjectButtonEnabled).toEqual(false);
+      expect(component.selectedExistingProjectId).toEqual('');
+      expect(component.filteredProjects).toEqual(projectsList);
     });
   });
 
