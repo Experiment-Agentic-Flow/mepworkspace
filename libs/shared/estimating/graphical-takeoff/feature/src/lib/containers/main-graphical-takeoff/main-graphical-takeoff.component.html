@@ -306,7 +306,6 @@
 
 <mep-annotation-properties
   *ngIf="isAnnotationPropertiesVisible"
-  [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block' : 'none'"
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
