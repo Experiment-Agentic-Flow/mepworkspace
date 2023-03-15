@@ -39,7 +39,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
       ?.filter((category) => !!category.filterValue)
       .map((category) => ({
         property: category.filterKey,
-        values: category.filterValue,
+        values: this.cleanupFilters(category.filterValue),
       }));
 
     let getAssemblies: Observable<SearchResponse<LengthCountAssemblyDetail>>;
@@ -89,7 +89,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
         filterValue: undefined,
         id: Guid.create().toString(),
         hasChildren: true,
-      }
+      },
     ];
     return of(drilldownFilters);
   }
@@ -150,5 +150,15 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
         text: searchText,
       },
     } as AssemblySearchFilter;
+  }
+
+  private cleanupFilters(filters: string[]) {
+    let updatedFilters: string[] = [];
+    filters.forEach((filter) => {
+      const updatedFilter = JSON.stringify(filter).replace(/\\\"/g, String.raw`\\\"`);
+      updatedFilters.push(JSON.parse(updatedFilter));
+    });
+
+    return updatedFilters;
   }
 }
