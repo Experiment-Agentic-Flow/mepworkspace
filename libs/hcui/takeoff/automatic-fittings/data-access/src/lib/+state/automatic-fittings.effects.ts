@@ -153,6 +153,7 @@ export class AutomaticFittingsEffects {
       withLatestFrom(this.annotationsFacade.currentAnnotation$),
       map(([action, currentAnnotation]) => {
         const currentAnnotationCopy: AnnotationGroup = cloneDeep(currentAnnotation);
+        currentAnnotationCopy.description = action.estimateLineItem.itemDescription;
         action.automaticFittings.forEach((eli) => {
           const annotationToBeMapped = currentAnnotationCopy.annotations.find(
             (annotation) => annotation.id === eli.annotationId
