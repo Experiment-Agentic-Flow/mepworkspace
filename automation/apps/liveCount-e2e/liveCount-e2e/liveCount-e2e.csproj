@@ -493,6 +493,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Features\Annotations\AutoCount\RepeatPrimaryAutoCountSearch\" />
     <Folder Include="Features\Annotations\Dimension\Modify\" />
     <Folder Include="Features\Annotations\LinkedArea\CopyPaste\" />
     <Folder Include="Features\DrawingRename\Canvas\" />

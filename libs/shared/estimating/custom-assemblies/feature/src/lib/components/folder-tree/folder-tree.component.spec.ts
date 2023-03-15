@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import {
@@ -35,6 +35,8 @@ describe('FolderTreeComponent', () => {
     assembliesFacade.selectedFolder$ = new Subject<AssemblyFolder>();
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     assembliesFacade.expandedFoldersKeys$ = new Subject<string[]>();
+    assembliesFacade.saveFolderStatus$ = new Subject<FolderStatusMode>();
+
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
@@ -423,76 +425,6 @@ describe('FolderTreeComponent', () => {
   });
 
   describe('onFolderAdded', () => {
-    it('should set addToState to true if a folder is selected and open', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      initializeComponent();
-      const newFolderDataMock = {
-        topLevelFolder: false,
-        folderName: 'New',
-      };
-      const selectedFolderDataMock = {
-        id: '123',
-        path: 'path',
-        parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
-      };
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(selectedFolderDataMock);
-
-      component.treeList = <any>{
-        instance: <any>{
-          isRowExpanded() {
-            return true;
-          },
-        },
-      };
-
-      component.onFolderAdded(newFolderDataMock);
-
-      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '123', true);
-    });
-
-    it('should set addToState to false if a folder is selected and closed', () => {
-      initializeComponent();
-      const newFolderDataMock = {
-        topLevelFolder: false,
-        folderName: 'New',
-      };
-      const selectedFolderDataMock = {
-        id: '123',
-        path: 'path',
-        parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
-      };
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(selectedFolderDataMock);
-
-      component.treeList = <any>{
-        instance: <any>{
-          isRowExpanded() {
-            return false;
-          },
-        },
-      };
-
-      component.onFolderAdded(newFolderDataMock);
-
-      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '123', false);
-    });
-
-    it('should let addToState to undefined if a folder is not selected', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      initializeComponent();
-      const newFolderDataMock = {
-        topLevelFolder: true,
-        folderName: 'New',
-      };
-
-      component.onFolderAdded(newFolderDataMock);
-
-      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '');
-    });
-
     it('should call createFolder with folder name and root value when creating folder at root level', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
@@ -501,7 +433,6 @@ describe('FolderTreeComponent', () => {
         folderName: 'New',
       };
       component.rootValue = '1';
-
       component.onFolderAdded(newFolderDataMock);
 
       expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '1');
@@ -533,7 +464,7 @@ describe('FolderTreeComponent', () => {
 
       component.onFolderAdded(newFolderDataMock);
 
-      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '123', true);
+      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '123');
     });
   });
 
@@ -799,6 +730,25 @@ describe('FolderTreeComponent', () => {
       (assembliesFacade.expandedFoldersKeys$ as Subject<string[]>).next(mockExpandedFoldersKeys);
 
       expect(component.folderIdsToExpand).toEqual(mockExpandedFoldersKeys);
+    });
+
+    it('should call onRowExpanding when the folder is created with success and the row is not expanded and selectedFolder has value', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedFolder$ = of({ id: '1', path: '' } as AssemblyFolder);
+
+      initializeComponent();
+      component.treeList = <any>{
+        instance: <any>{
+          isRowExpanded() {
+            return false;
+          },
+        },
+      };
+
+      const onRowExpandingSpy = spyOn(component, 'onRowExpanding');
+      (assembliesFacade.saveFolderStatus$ as Subject<FolderStatusMode>).next(FolderStatusMode.Done);
+
+      expect(onRowExpandingSpy).toHaveBeenCalledWith({ key: '1' });
     });
   });
 
