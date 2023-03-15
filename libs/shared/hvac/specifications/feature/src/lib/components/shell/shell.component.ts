@@ -26,7 +26,9 @@ export class ShellComponent implements OnInit, OnDestroy {
         this.customerAccountName = customer.accountName
       );
 
-    this.stateService.featureShowSiteUnderConstruction$.pipe(takeUntil(this.unsubscribe$)).subscribe((showSiteUnderConstruction: boolean) => {
+    this.stateService.featureShowSiteUnderConstruction$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((showSiteUnderConstruction: boolean) => {
         this.showSiteUnderConstruction = showSiteUnderConstruction;
     });
   }

@@ -8,8 +8,8 @@ export abstract class StateService {
   abstract applicationSettings$: Observable<ApplicationSettings>;
 
   abstract applicationName: string;
-  abstract license$: Observable<any>;
-  abstract userId$: Observable<string>;
+  //abstract license$: Observable<any>;
+  //abstract userId$: Observable<string>;
   abstract sessionToken$: Observable<SessionToken>;
   abstract featureShowSiteUnderConstruction$: Observable<boolean>;
 };
