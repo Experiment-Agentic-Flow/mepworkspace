@@ -35,12 +35,37 @@ describe('JobManagement Reducer', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Appoved"
         }]
       };
       const action = JobManagementActions.handleJobConfigDialog({ JobConfigDialog: data });
 
       const result = jobManagementReducer({ jobConfigDialog: { name: '', flag: true } } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('open job config review dialog', () => {
+    it('should open job config review dialog', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        jobConfigReviewData: [{
+          id: 1,
+          propertyGroup:null,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: "Approved"
+        }]
+      };
+      const action = JobManagementActions.handleJobConfigReviewDialog({ JobConfigReviewDialog: data });
+
+      const result = jobManagementReducer({ jobConfigReviewDialog: { name: '', flag: true } } as JobManagementState, action);
 
       expect(result).toBeTruthy();
     });
@@ -81,7 +106,7 @@ describe('JobManagement Reducer', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }
       }
       const action = JobManagementActions.handleAddNewHeaderDialog({ AddNewHeaderDialog: data });

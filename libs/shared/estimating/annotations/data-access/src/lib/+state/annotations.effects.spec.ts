@@ -1386,7 +1386,7 @@ describe('AnnotationEffects', () => {
 
       actionsSubject.next(AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup));
 
-      tick(2500);
+      tick(8000);
       expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedToSaveAnnotations');
       expect(emittedAction).toEqual(AnnotationsActions.saveNonTakeoffAnnotationsError());
     }));
