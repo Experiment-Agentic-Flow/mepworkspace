@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -45,7 +45,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
     private assembliesFacade: AssembliesFacade,
-    private assembliesService: AssembliesService,
   ) {
     this.setToolbarItems();
   }
@@ -111,29 +110,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.assembliesFacade.deleteAssembly(assemblyId);
       }
     });
-  }
-
-  duplicateSelectedAssembly(assemblyId: string) {
-    this.isSpinnerVisible = true;
-    this.assembliesService
-      .duplicateAssembly(assemblyId)
-      .pipe(take(1))
-      .subscribe(
-        (item) => {
-          let assembliesOld = this.mepGrid.dxGrid.instance.getDataSource().items();
-          let assembliesNew = [item];
-          let assembliesDataSource = assembliesNew.concat(assembliesOld);
-          this.gridOptions.dataSource = assembliesDataSource;
-          setTimeout(() => {
-            this.mepGrid.dxGrid.instance.selectRows([item.id], false);
-          }, 500);
-
-          this.isSpinnerVisible = false;
-        },
-        () => {
-          this.isSpinnerVisible = false;
-        }
-      );
   }
 
   private clearDataSource() {
