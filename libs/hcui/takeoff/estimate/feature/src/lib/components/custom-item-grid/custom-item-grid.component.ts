@@ -94,8 +94,8 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
           .pipe(
             map((rows) =>
               rows?.length > 0
-                ? this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
-                : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
+                ? this.translocoService.translate('estimateTakeoffFeature.enabledReplaceButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledReplaceButtonTooltip')
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -106,13 +106,13 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultSecondaryButtonToolbarItem,
-        text: this.translocoService.translate('estimateTakeoff.customItem.createItem'),
+        text: this.translocoService.translate('estimateTakeoffFeature.customItem.createItem'),
         itemClicked: (_) => this.createCustomItem.emit(),
       },
       {
         ...defaultCreateToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
-        text: this.translocoService.translate('estimateTakeoff.customItem.takeoff'),
+        text: this.translocoService.translate('estimateTakeoffFeature.customItem.takeoff'),
         itemClicked: (_) => {
           const selectedCustomItem = this.selectedRows.value[0];
           this.takeoffSelectedCustomItem.emit(selectedCustomItem);
