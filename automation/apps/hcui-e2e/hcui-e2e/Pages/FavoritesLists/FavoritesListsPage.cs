@@ -77,13 +77,13 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public void ClickFavoritesListsLink() 
     {
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
-      _spinner.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigOrangerSpinnerToBeInvisible();
       WaitHelper.WaitUntilElementExists(_byFavoritesLists);
       ActionsHelper.MoveToElement(_byFavoritesLists);
       NavigationHelper.ClickOnNavigationLink(_byFavoritesLists);
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
-      _spinner.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigOrangerSpinnerToBeInvisible();
       WaitHelper.WaitUntilUrlContains("favorites");
     }
 

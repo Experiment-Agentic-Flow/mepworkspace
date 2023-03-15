@@ -25,7 +25,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [When(@"the estimator clicks on Create Project button")]
     public void WhenTheEstimatorClicksOnCreateProjectButton()
     {
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _createProjectPopUpPage.WaitUntilCancelButtonIsVisible();
