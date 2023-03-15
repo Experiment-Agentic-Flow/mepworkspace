@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Metal, UpdateMetalRequest, Shop, CreateShopRequest } from '@hcworkspace/shared/hvac/specifications/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
 import { delay } from 'rxjs/internal/operators';
 import { concatMap } from 'rxjs/internal/operators';
@@ -36,16 +36,35 @@ export class HvacShopDataService {
 
   // extracted logic for mocking purposes
   getMockShops(): Shop[] {
-    //return this.httpClient.get<Shop[]>(this.config.hvacShopDataURI + '/shops'); //TODO enable when the service is running
-
     return [
       { 'shopId': 'shop1Id', 'name': 'Shop 1' },
       { 'shopId': 'shop2Id', 'name': 'Shop 2' },
     ];
   }
 
+  // extracted logic for mocking purposes
+  getMockGauges(metalId: string): Gauge[] {
+    const mockGauges : Gauge[] = [
+      { 'gaugeId': 'gauge1Id', 'metalId': 'Aluminum', 'imperialThickness': 1, 'metricThickness': 1, 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+      { 'gaugeId': 'gauge2Id', 'metalId': 'Aluminum', 'imperialThickness': 2, 'metricThickness': 2, 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+      { 'gaugeId': 'gauge3Id', 'metalId': 'Aluminum', 'imperialThickness': 3, 'metricThickness': 3, 'gaugeNumber': 'gaugeNumber3', 'cost': 3.00, 'weight': 3.00, },
+      { 'gaugeId': 'gauge4Id', 'metalId': 'Aluminum', 'imperialThickness': 4, 'metricThickness': 4, 'gaugeNumber': 'gaugeNumber4', 'cost': 4.00, 'weight': 4.00, },
+      { 'gaugeId': 'gauge5Id', 'metalId': 'GalvanizedSteel', 'imperialThickness': 5, 'metricThickness': 5, 'gaugeNumber': 'gaugeNumber5', 'cost': 5.00, 'weight': 5.00, },
+      { 'gaugeId': 'gauge6Id', 'metalId': 'GalvanizedSteel', 'imperialThickness': 6, 'metricThickness': 6, 'gaugeNumber': 'gaugeNumber6', 'cost': 6.00, 'weight': 6.00, },
+      { 'gaugeId': 'gauge7Id', 'metalId': 'GalvanizedSteel', 'imperialThickness': 7, 'metricThickness': 7, 'gaugeNumber': 'gaugeNumber7', 'cost': 7.00, 'weight': 7.00, },
+      { 'gaugeId': 'gauge8Id', 'metalId': 'StainlessSteel', 'imperialThickness': 8, 'metricThickness': 8, 'gaugeNumber': 'gaugeNumber8', 'cost': 8.00, 'weight': 8.00, },
+      { 'gaugeId': 'gauge9Id', 'metalId': 'StainlessSteel', 'imperialThickness': 9, 'metricThickness': 9, 'gaugeNumber': 'gaugeNumber9', 'cost': 9.00, 'weight': 9.00, },
+      { 'gaugeId': 'gauge10Id', 'metalId': 'StainlessSteel', 'imperialThickness': 10, 'metricThickness': 10, 'gaugeNumber': 'gaugeNumber10', 'cost': 10.00, 'weight': 10.00, },
+      { 'gaugeId': 'gauge11Id', 'metalId': 'StainlessSteel', 'imperialThickness': 11, 'metricThickness': 11, 'gaugeNumber': 'gaugeNumber11', 'cost': 11.00, 'weight': 11.00, },
+      { 'gaugeId': 'gauge12Id', 'metalId': 'Titanium', 'imperialThickness': 12, 'metricThickness': 12, 'gaugeNumber': 'gaugeNumber12', 'cost': 12.00, 'weight': 12.00, },
+      { 'gaugeId': 'gauge13Id', 'metalId': 'Titanium', 'imperialThickness': 13, 'metricThickness': 13, 'gaugeNumber': 'gaugeNumber13', 'cost': 13.00, 'weight': 13.00, },
+      { 'gaugeId': 'gauge14Id', 'metalId': 'Titanium', 'imperialThickness': 14, 'metricThickness': 14, 'gaugeNumber': 'gaugeNumber14', 'cost': 14.00, 'weight': 14.00, },
+    ];
+    return mockGauges.filter(gauge => gauge.metalId == metalId);
+  }
+
   createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
-    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'createShop start');
+    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'createShop start'); // TODO remove logging
 
     const shopId = this.getMockShopId();
 
@@ -66,7 +85,7 @@ export class HvacShopDataService {
     return of(mockMetal).pipe(
       delay(1500),
       concatMap( metal => {
-        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Metal edited:', mockMetal);
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Metal edited:', mockMetal); // TODO remove logging
         return of(metal);
       })
     );
@@ -80,21 +99,37 @@ export class HvacShopDataService {
     return of(mockMetals).pipe(
       delay(1500),
       concatMap( metals => {
-        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Metals loaded:', mockMetals);
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Metals loaded:', mockMetals); // TODO remove logging
         return of(metals);
       })
     );
   }
 
   getShops(): Observable<Shop[]> {
-    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getShops start');
+    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getShops start'); // TODO remove logging
+    //return this.httpClient.get<Shop[]>(this.config.hvacShopDataURI + '/shops'); //TODO enable when the service is running
 
     const availableShops : Shop[] = this.getMockShops();
 
     return of(availableShops).pipe(
       delay(1500),
       concatMap( item => {
-        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shops retrieved:', availableShops);
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shops retrieved:', availableShops); // TODO remove logging
+        return of(item);
+      })
+    );
+  }
+
+  getGauges(metalId: string): Observable<Gauge[]> {
+    console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getGauges start'); // TODO remove logging
+    //return this.httpClient.get<Gauge[]>(`${this.config.hvacShopDataURI}/gauges/${metalId}`); //TODO enable when the service is running
+
+    const availableGauges : Gauge[] = this.getMockGauges(metalId);
+
+    return of(availableGauges).pipe(
+      delay(1500),
+      concatMap( item => {
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Gauges retrieved:', availableGauges); // TODO remove logging
         return of(item);
       })
     );

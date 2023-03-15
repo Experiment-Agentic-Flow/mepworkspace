@@ -24,6 +24,6 @@ export class WeightCellTemplateComponent extends BaseCellTemplateComponent {
 
   public formatWeight = (value) => {
     const converted = Number(value);
-    return Number.isNaN(converted) ? value : this.translocoLocaleService.localizeNumber(converted, 'decimal');
+    return Number.isNaN(converted) ? value : this.translocoLocaleService.localizeNumber(converted, 'decimal'); //TODO format and unit conversion
   };
 }

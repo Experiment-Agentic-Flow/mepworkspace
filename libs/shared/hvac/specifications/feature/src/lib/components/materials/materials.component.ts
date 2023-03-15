@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
-import { Metal, UpdateMetalRequest } from '@hcworkspace/shared/hvac/specifications/model';
+import { Gauge, Metal, UpdateMetalRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import {
   createToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -14,15 +14,14 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TestConfigurationGridColumnDefinition } from './configuration/test-configuration-grid-column-definition';
-import { TestConfigurationGridConfig } from './configuration/test-configuration-grid-config';
-import mockData from './../../assets/json/gaugeMock.json';
+import { GaugesGridColumnDefinition } from './configuration/gauges-grid-column-definition';
+import { GaugesGridConfig } from './configuration/gauges-grid-config';
 
 @Component({
   selector: 'mep-csui-materials',
   templateUrl: './materials.component.html',
   styleUrls: ['./materials.component.scss'],
-  providers: [TestConfigurationGridConfig, TestConfigurationGridColumnDefinition]
+  providers: [GaugesGridConfig, GaugesGridColumnDefinition]
 })
 export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('editDialog') dialog: DxPopupComponent;
@@ -30,12 +29,13 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('selectMaterial', { static: true }) selectMaterial: TemplateRef<any>;
   private readonly unsubscribe$ = new Subject();
   // update this to include non-metal materials as necessary
-  dataSource: Metal[];
+  materialsDataSource: Metal[];
+  gaugesDataSource: Gauge[];
   dialogParameters = undefined;
   toolbarItems = [];
   isSpinnerVisible = false;
   selectedItem = undefined;
-  shopId: string;
+  shopId: string; //TODO - why is this needed?
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
   public gridOptions: MEPGridOptions = defaultMEPGridOptions;
@@ -43,8 +43,8 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
     private readonly translocoService: TranslocoService,
-    private gridConfig: TestConfigurationGridConfig
-  ) { }
+    private gridConfig: GaugesGridConfig
+  ) {}
 
   ngOnInit(): void {
     this.hvacSpecificationsFacade.setSelectedMaterial(undefined);
@@ -59,7 +59,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       .subscribe(([metals, selectedMaterialId]) => {
         if (metals) {
           this.isSpinnerVisible = false;
-          this.dataSource = metals.sort((a, b) => a.name.localeCompare(b.name));
+          this.materialsDataSource = metals.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedMaterialId && this.selectedItem) {
             this.selectedItem.name = metals.find((m) => m.metalId == this.selectedItem.metalId).name;
             // TreeView doesn't show the existing selected record without this timeout
@@ -67,6 +67,20 @@ export class MaterialsComponent implements OnInit, OnDestroy {
               this.mepTree.treeView.instance.selectItem(selectedMaterialId);
             });
           }
+        }
+      });
+
+    this.hvacSpecificationsFacade.gauges$
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacSpecificationsFacade.selectedMaterialId$))
+      .subscribe(([gauges, selectedMaterialId]) => {
+        this.isSpinnerVisible = false;
+
+        console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'hvacSpecificationsFacade.gauges$', 'selectedMaterialId:', 
+          selectedMaterialId, 'this.selectedItem: ', this.selectedItem, 'gauges:', gauges); // TODO remove logging
+
+        if (selectedMaterialId && this.selectedItem) {
+          this.gaugesDataSource = gauges.sort((a, b) => a.gaugeNumber.localeCompare(b.gaugeNumber)); //TODO sort
+          this.gridOptions.dataSource = this.gaugesDataSource;
         }
       });
 
@@ -160,6 +174,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       this.selectedItem = event.itemData;
       this.hvacSpecificationsFacade.setSelectedMaterial(this.selectedItem.metalId);
       this.isEditDisabled$.next(false);
+      this.isSpinnerVisible = true;
     });
   }
 
@@ -170,7 +185,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     this.gridOptions.height = '100%';
     this.gridOptions.width = '100%';
     this.gridOptions['scrolling'].showScrollbar = 'onHover';
-    this.gridOptions.dataSource = mockData;
+    this.gridOptions.dataSource = this.gaugesDataSource;
     this.gridOptions.showBorders = true;
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.showColumnLines = true;

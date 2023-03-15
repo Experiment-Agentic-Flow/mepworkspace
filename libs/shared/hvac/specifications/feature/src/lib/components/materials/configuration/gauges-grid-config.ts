@@ -1,13 +1,13 @@
 import { Injectable } from "@angular/core";
 import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from "@ngneat/transloco";
-import { TestConfigurationGridColumnDefinition } from "./test-configuration-grid-column-definition";
+import { GaugesGridColumnDefinition } from "./gauges-grid-column-definition";
 
 @Injectable()
-export class TestConfigurationGridConfig {
+export class GaugesGridConfig {
   constructor(
     public translocoService: TranslocoService,
-    public columnDefinitions: TestConfigurationGridColumnDefinition
+    public columnDefinitions: GaugesGridColumnDefinition
     ) { }
 
   getGridOptions = (): MEPGridOptions =>
@@ -19,7 +19,6 @@ export class TestConfigurationGridConfig {
     return [
       this.columnDefinitions.gauge,
       this.columnDefinitions.weight,
-      this.columnDefinitions.flatSheetLength,
       this.columnDefinitions.flatSheetPrice,
     ];
   }
