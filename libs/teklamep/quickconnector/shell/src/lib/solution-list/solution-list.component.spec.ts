@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxDataGridModule, DxLoadPanelModule } from 'devextreme-angular';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { StoreModule } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -14,6 +14,8 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { SolutionListComponent } from './solution-list.component';
 import { SolutionListMocks } from './solution-list.mocks';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { selectSolution } from '../+state/quick-connector-shell.actions';
+import { NodeSolution } from '../util/element-model';
 
 const initialState = {
   Solutions: {
@@ -204,4 +206,50 @@ describe('SolutionListComponent', () => {
       expect(component.scrollCounter).toEqual(args.expectedScrollNumber);
     });
   });
+
+  it('onContentReady - no row data', () => {
+    const event ={
+        component: {
+          getKeyByRowIndex(key: any) {
+            return undefined;
+          }        
+        }
+    };
+
+    component.preselectedSolution = false;
+    component.onContentReady(event);
+
+    expect(component.preselectedSolution).toBe(false);
+  });
+
+  it('onContentReady', () => {
+
+    const store = TestBed.inject(Store);
+    const dispatchSpy = spyOn(store, 'dispatch');
+
+    const selectedSolution : NodeSolution = {
+      nodeSolutionJson: 'dummy-node',
+      uniqueArticleData: undefined
+    }
+
+    const event ={
+        component: {
+          getKeyByRowIndex(key: any) {
+            return selectedSolution;
+          },
+          getRowElement(index: number) {
+            return [{ classList: { add(cssClass: string) {} } }];
+          }      
+        }
+    };
+
+    component.preselectedSolution = false;
+    component.onContentReady(event);
+
+    expect(component.preselectedSolution).toBe(true);
+    expect(dispatchSpy).toHaveBeenCalledWith(selectSolution({
+      selectedSolution: selectedSolution
+    }))
+  });
+
 });
