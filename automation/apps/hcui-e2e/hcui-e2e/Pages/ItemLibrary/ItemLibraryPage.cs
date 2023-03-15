@@ -56,11 +56,13 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.Clear(_byFolderTextbox);
       ActionsHelper.SendKeys(_byFolderTextbox, folderName);
     }
+
     public void EnterItemListName(string itemListName)
     {
       ActionsHelper.Clear(_byFolderTextbox);
       ActionsHelper.SendKeys(_byFolderTextbox, itemListName);
     }
+
     public void EnterUpdatedFolderName(string folderName)
     {
       ActionsHelper.Clear(_byFolderTextbox);
