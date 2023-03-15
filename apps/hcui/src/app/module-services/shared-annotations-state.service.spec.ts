@@ -75,6 +75,7 @@ describe('SharedAnnotationStateService', () => {
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
     deleteDrawingOverlay() {},
+    replaceDrawingOverlay() {},
   };
 
   const scalesFacadeStub = {
@@ -638,6 +639,20 @@ describe('SharedAnnotationStateService', () => {
       subject.saveDrawingOverlay(overlayMock, true);
 
       expect(spy).toHaveBeenCalledOnceWith(overlayMock, true);
+    });
+  });
+
+  describe('replaceDrawingOverlay', () => {
+    it('should call replaceDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacadeStub, 'replaceDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.replaceDrawingOverlay(overlayMock);
+
+      expect(drawingsFacadeStub.replaceDrawingOverlay).toHaveBeenCalled();
     });
   });
 
