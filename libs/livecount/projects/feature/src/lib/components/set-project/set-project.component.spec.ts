@@ -1,7 +1,11 @@
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ManageProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
@@ -9,10 +13,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ScrollingModule } from '@angular/cdk/scrolling';
-import { FormsModule } from '@angular/forms';
-import { By } from '@angular/platform-browser';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SetProjectComponent } from './set-project.component';
 
 describe('SetProjectComponent', () => {
