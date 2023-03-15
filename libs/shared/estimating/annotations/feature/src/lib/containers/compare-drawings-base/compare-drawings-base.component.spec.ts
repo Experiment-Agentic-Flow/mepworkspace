@@ -23,7 +23,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
 
-fdescribe('CompareDrawingsBaseComponent', () => {
+describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
   let fixture: ComponentFixture<CompareDrawingsBaseComponent>;
   let canvasManager: CanvasManager;
