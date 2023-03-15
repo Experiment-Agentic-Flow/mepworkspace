@@ -1,9 +1,8 @@
 using hcui_e2e.Helpers.Content;
-using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.Pages.Estimates;
-using hcui_e2e.Pages.ItemLibrary;
+using hcui_e2e.Pages.TakeoffOptions;
+using hcui_e2e.Steps.EstimatesSteps;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -17,57 +16,35 @@ namespace hcui_e2e.Steps.TakeOffSteps
   public class ItemLibrary_Take_off_Steps
   {
     private AuditTrailPage _auditTrailPage;
+    private TakeoffOptionsPage _takeoffOptionsPage;
     private ContentSearchHelper _contentSearchHelper;
-    private CreateItemPage _createItemPage;
+    private EstimateFeatureSteps _estimateFeatureSteps;
     private ItemLibraryHelper _itemLibraryHelper;
-    private ItemHelper _itemHelper;
     private ProjectHelper _projectHelper;
 
     private int index = 0;
-
-    private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
-
+    private string quantity = "10";
+    
     ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
 
-    public ItemLibrary_Take_off_Steps(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CreateItemPage createItemPage, EstimateHelper estimateHelper, EstimatesPage estimatesPage, ItemHelper itemHelper, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper)
+    public ItemLibrary_Take_off_Steps(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, EstimateFeatureSteps estimateFeatureSteps, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
-      _createItemPage = createItemPage;
+      _estimateFeatureSteps = estimateFeatureSteps;
       _itemLibraryHelper = itemLibraryHelper;
-      _itemHelper = itemHelper;
       _projectHelper = projectHelper;
+      _takeoffOptionsPage = takeoffOptionsPage;   
     }
 
-    [Given(@"the estimator creates an item list after login")]
-    public void GivenTheEstimatorCreatesAnItemListAfterLogin()
+    [When(@"the estmator take off an item without drawing")]
+    public void WhenTheEstmatorTakeOffAnItemWithoutDrawing()
     {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
-      _createItemPage.DoubleClickItemListDisplayed();
-      _createItemPage.ClickCreateItemButton();
-    }
-
-    [Given(@"the estimator adds an item to the item list")]
-    public void GivenTheEstimatorAddsAnItemToTheItemList()
-    {
-      _itemHelper.CreateItem(naElecItem);
-
-    }
-
-    [Given(@"the item is added to the item list")]
-    public void GivenTheItemIsAddedToTheItemList()
-    {
-      _createItemPage.ClickAddNewCustomItemButton();
       _projectHelper.NavigateToProjects();
-    }
-
-    [When(@"the estimator selects for Item Library")]
-    public void WhenTheEstimatorSelectsForItemLibrary()
-    {
-
+      _estimateFeatureSteps.GivenTheEstimatorHasCreatedAnEstimateInAProject();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
       _contentSearchHelper.SearchForItemLibrary(naElecItem.Source);
+      _contentSearchHelper.TakeoffContent(quantity);
     }
 
     [Then(@"the item is displayed in the audit trail")]
@@ -78,6 +55,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
       Assertions(naElecItem);
 
       _projectHelper.DeleteAllProjects();
+      _itemLibraryHelper.DeleteAllItemLists();
+
     }
 
 

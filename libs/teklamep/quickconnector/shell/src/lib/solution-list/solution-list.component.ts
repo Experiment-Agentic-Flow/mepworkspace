@@ -10,8 +10,6 @@ import * as fromQCState from '../+state/quick-connector-shell.reducer';
 import * as fromQCShellAction from './../+state/quick-connector-shell.actions';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
-import { TranslocoService } from '@ngneat/transloco';
-
 
 @Component({
   selector: 'hcworkspace-solution-list',
@@ -20,26 +18,27 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class SolutionListComponent implements OnInit {
   public showLoadingScreen: boolean;
-  public solutions: NodeSolution[];
+  public solutions: NodeSolution[] = []; 
   public labelText = 'availableSolutions';
   public loadingMessage = 'loading';
   public noDataText = 'noDataToDisplay';
   public scrollCounter = 0;
+  public preselectedSolution : boolean = false;
+
   selectedRowItem: any;
 
   constructor(
     private readonly solutionsStore: Store<fromQCState.SolutionsState>,
     private readonly aptrinsicService: AptrinsicService,
   ) { }
-
+ 
   ngOnInit() {
     this.solutionsStore.dispatch(fromQCShellAction.loadSolutions());
     this.solutionsStore
       .pipe(select(fromQCState.getShowLoadingScreen))
       .subscribe((value) => (this.showLoadingScreen = value));
-    this.solutionsStore.pipe(select(fromQCState.getSolutions)).subscribe((value) => {
+    this.solutionsStore.pipe(select(fromQCState.getSolutionsWithDescriptions)).subscribe((value) => {
       this.solutions = value;
-      
       //Hide the loading wrapper if there are no descriptions to load (DirectConnection)
       if (this.solutions.length == 1) {
         if (this.solutions[0].uniqueArticleData[0].count == 0) {
@@ -49,6 +48,29 @@ export class SolutionListComponent implements OnInit {
     });
   }
 
+  /**
+   * Preselect element in UI for Edit Mode
+   * @param event:any
+   */
+  preselectSolution(grid: any) {
+
+    let preselectRowData = grid.getKeyByRowIndex(0);
+
+    if(preselectRowData === undefined){
+      return;
+    }
+
+    // add selectedItemCss class for preselect row
+    this.selectedRowItem = grid.getRowElement(0)[0];
+    this.preselectedSolution = true;
+    this.selectedRowItem.classList.add(selectedItemCss);
+      this.solutionsStore.dispatch(
+        fromQCShellAction.selectSolution({
+          selectedSolution: preselectRowData
+        })
+    );
+  }
+ 
   selectItem(event: any) {
     if (this.selectedRowItem && event.rowElement === this.selectedRowItem) {
       this.selectedRowItem.classList.remove(selectedItemCss);
@@ -90,9 +112,13 @@ export class SolutionListComponent implements OnInit {
   /**
    * function called when content is shown in dataGrid
    */
-  onContentReady() {
+  onContentReady(event: any) {
     if (this.scrollCounter < 1) {
       this.scrollCounter++;
+    }
+    
+    if(!this.preselectedSolution){
+      this.preselectSolution(event.component);
     }
   }
 }
