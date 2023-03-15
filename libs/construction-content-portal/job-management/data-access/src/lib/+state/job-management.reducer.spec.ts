@@ -35,7 +35,7 @@ describe('JobManagement Reducer', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Appoved"
         }]
       };
       const action = JobManagementActions.handleJobConfigDialog({ JobConfigDialog: data });
@@ -106,7 +106,7 @@ describe('JobManagement Reducer', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }
       }
       const action = JobManagementActions.handleAddNewHeaderDialog({ AddNewHeaderDialog: data });

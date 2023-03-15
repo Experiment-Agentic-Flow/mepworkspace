@@ -53,7 +53,7 @@ export class AddNewHeaderComponent implements OnInit, OnDestroy {
         businessRule: null,
         notes: null,
         mapStatus: null,
-        approvalStatus: false
+        approvalStatus: ""
       }
     };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
@@ -90,7 +90,7 @@ export class AddNewHeaderComponent implements OnInit, OnDestroy {
         businessRule: null,
         notes: null,
         mapStatus: 'User Created',
-        approvalStatus: false
+        approvalStatus: ""
       },
       flag: false,
     };
