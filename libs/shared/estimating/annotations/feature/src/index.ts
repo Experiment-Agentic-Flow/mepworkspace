@@ -10,6 +10,7 @@ export * from './lib/components/compare-drawings-list/compare-drawings-list.comp
 export * from './lib/components/create-workspace-popup/create-workspace-popup.component';
 export * from './lib/components/debug-tools-panel/debug-tools-panel.component';
 export * from './lib/components/drawing-view-toolbar/drawing-view-toolbar.component';
+export * from './lib/components/export-overlay-popup/export-overlay-popup.component';
 export * from './lib/components/link-takeoff/link-takeoff.component';
 export * from './lib/components/quantity-popup/quantity-popup.component';
 export * from './lib/components/rename-drawing/rename-drawing.component';
@@ -17,6 +18,7 @@ export * from './lib/components/scale-change-notification-pop-up/scale-change-no
 export * from './lib/services/annotation-filters.service';
 export * from './lib/services/detached-window.service';
 export * from './lib/services/notify-detached-window.service';
+export * from './lib/services/saved-overlays.service';
 export * from './lib/services/scales.service';
 export * from './lib/shared-annotations-feature.module';
 export * from './lib/services/annotation-filters.service';

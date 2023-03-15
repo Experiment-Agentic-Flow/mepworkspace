@@ -1304,11 +1304,13 @@ describe('CanvasManager', () => {
         height: 2880,
         top: 75,
         left: 150,
+        scaleX: 1.25,
+        scaleY: 1.25,
       } as fabric.Image;
 
       canvasManager.setActualSize();
 
-      const expectedPosition: PositionSettings = { scale: 1, x: 1866, y: 1365 };
+      const expectedPosition: PositionSettings = { scale: 1, x: 2370, y: 1725 };
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedPosition);
     });
 
@@ -1405,7 +1407,6 @@ describe('CanvasManager', () => {
 
       await canvasManager.setOverlayImage(drawingOverlay, 'revised_1234');
 
-      expect(ActiveCanvas.resetTransform).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyTransform).toHaveBeenCalledWith(backgroundImage, drawingOverlay.revisedDrawingMatrix);
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('initial.image.url', { crossOrigin: 'anonymous' });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
@@ -1457,7 +1458,7 @@ describe('CanvasManager', () => {
   });
 
   describe('removeOverlayImage', () => {
-    it('should remove the overlay image from teh canvas and reset the filters on the active drawing', async () => {
+    it('should remove the overlay image from the canvas and reload the active drawing and call fitToViewport', async () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -1490,20 +1491,20 @@ describe('CanvasManager', () => {
         transformMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
         rotation: 25,
       };
-
+    
+      spyOn(canvasManager,"loadDrawing").and.callFake(() => {
+        return new Promise((resolve) => {
+          resolve();
+        });
+      });
+      spyOn(canvasManager, "fitToViewport");
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+      
+      await canvasManager.removeOverlayImage(activeDrawing);
 
-      canvasManager.removeOverlayImage(activeDrawing);
-
-      expect(ActiveCanvas.resetTransform).toHaveBeenCalledWith(backgroundImage);
-      expect(ActiveCanvas.applyBackgroundImageOptions).toHaveBeenCalledWith(
-        { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
-        25
-      );
-      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.backgroundCanvas.overlayImage).toBeNull();
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(activeDrawing,false);
+      expect(canvasManager.fitToViewport).toHaveBeenCalled();
     });
   });
 
@@ -1762,6 +1763,40 @@ describe('CanvasManager', () => {
 
         expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
       });
+    });
+
+    it(`should set renderOnPdfCanvas to the value passed in as part of load drawing`, async () => {
+      const drawing = {
+        id: 'Test',
+        userId: 'Test',
+        name: 'Test',
+        originalFileName: 'Test',
+        imagePath: 'image-path',
+        thumbnailPath: 'Test',
+        estimateId: 'Test',
+        scaleId: 'Test',
+        rotation: 5,
+        drawingStatus: 'Test',
+        pageNumber: 5,
+        order: 5,
+        isConverting: false,
+        createdDate: 'Test',
+        scale: null,
+        isDigitalDrawing: false,
+        isNoDrawing: false,
+        hasAnnotations: false,
+        transformMatrix: { a: 123.45 },
+      } as Drawing;
+
+      canvasManager.loadedDrawingUrl$ = of('image-path');
+
+      await canvasManager.loadDrawing(drawing, true);
+
+      spyOn(canvasManager,"loadDrawing");
+
+      canvasManager.removeOverlayImage(drawing);
+      
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(drawing,true);
     });
 
     it(`should set drawing DPI as ${Config.PNG_IMAGE_DPI} if drawing has no imagePath`, async () => {
@@ -4476,12 +4511,14 @@ describe('CanvasManager', () => {
         top: 5,
         height: 50,
         width: 30,
+        scaleX: 1.25,
+        scaleY: 1.25,
       } as fabric.Image;
 
       ActiveCanvas.backgroundCanvas.backgroundImage = fabricImage;
 
       const leftTop = canvasManager.getBackgroundCanvasTopLeft();
-      expect(leftTop).toEqual({ left: 5, top: 20 });
+      expect(leftTop).toEqual({ left: 8.75, top: 26.25 });
     });
   });
 

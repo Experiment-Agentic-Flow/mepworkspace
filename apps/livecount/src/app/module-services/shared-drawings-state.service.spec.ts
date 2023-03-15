@@ -166,6 +166,17 @@ describe('SharedDrawingsStateService', () => {
     expect(emits[0]).toEqual('Estimate Id 1');
   });
 
+  describe('setProjectOnEstimateRoute', () => {
+    [null, 'set-project'].forEach((value) => {
+      it(`should return ${value} if ${value ? 'has' : 'has NOT'} redirect route to set project page`, () => {
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        subject.setProjectOnEstimateRoute = value;
+
+        expect(subject.setProjectOnEstimateRoute).toEqual(value);
+      });
+    });
+  });
+
   it('should saveEstimate', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');

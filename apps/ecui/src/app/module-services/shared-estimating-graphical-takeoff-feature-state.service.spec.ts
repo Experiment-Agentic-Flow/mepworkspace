@@ -1,17 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { ToolStyle } from '@hcworkspace/shared/canvas-framework/model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
@@ -25,7 +20,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   beforeEach(() => {
     const annotationsFacade = MockService(AnnotationsFacade);
     const autocountFacade = MockService(AutocountFacade);
-    const canvasStyleMapper = MockService(CanvasStyleMapper);
     const drawingFacade = MockService(DrawingsFacade, {
       activeDrawingScale$: of(),
       drawingsListFilterText$: of(),
@@ -42,8 +36,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       featureFlagData$: of(),
     });
 
-    const stylesFacade = MockService(StylesFacade);
-
     const sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {
       userSettings$: of(),
     });
@@ -53,7 +45,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AutocountFacade, useValue: autocountFacade },
-        { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: DrawingsFacade, useValue: drawingFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LayersFacade, useValue: layersFacade },
@@ -62,7 +53,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
-        { provide: StylesFacade, useValue: stylesFacade },
       ],
     });
   });
@@ -159,18 +149,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  describe('featureAnnotationProperties$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AnnotationProperties: value } });
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-        expect(service.featureAnnotationProperties$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('featureSaveOverlays$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -181,150 +159,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         expect(service.featureSaveOverlays$).toBeObservable(hot('a', { a: value }));
       })
     );
-  });
-
-  describe('selectedOrDefaultStyle$', () => {
-    it('should return selected style and layer based on activeStyleId and layerId', () => {
-      const style = {
-        id: '1',
-        name: 'style1',
-        pointStyle: 'arrow',
-        strokeWidth: 1,
-        highlighterWidth: 2,
-        linePattern: LinePatternType.DashDot,
-        pointSize: 3,
-        lineColor: 'blue',
-        highlighterColor: 'yellow',
-        pointText: 'text1',
-        transparency: 0.5,
-        pointColor: 'green',
-        fillColor: 'red',
-        opacity: 1,
-        symbolPointId: 'id1',
-      };
-
-      const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
-      spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-        baseFill: 'red',
-        baseStroke: 'blue',
-        strokeWidth: 1,
-        baseVertexStroke: 'green',
-        highlighterColor: 'yellow',
-        highlighterWidth: 2,
-        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-        styleId: '1',
-        circleStyle: 'arrow',
-        radius: 3,
-        transparency: 0.5,
-        pointText: 'text1',
-        opacity: 1,
-        symbolPointId: 'id1',
-      });
-
-      const layersFacadeStub = TestBed.inject(LayersFacade);
-      layersFacadeStub.activeLayerId$ = of('layerId-1');
-
-      const stylesFacadeStub = TestBed.inject(StylesFacade);
-      stylesFacadeStub.activeStyle$ = of(style);
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
-
-      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      const emits: Partial<ToolStyle>[] = [];
-      service.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
-
-      expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
-      expect(emits[0]).toEqual({
-        baseFill: 'red',
-        baseStroke: 'blue',
-        strokeWidth: 1,
-        baseVertexStroke: 'green',
-        highlighterColor: 'yellow',
-        highlighterWidth: 2,
-        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-        styleId: '1',
-        circleStyle: 'arrow',
-        radius: 3,
-        transparency: 0.5,
-        pointText: 'text1',
-        opacity: 1,
-        symbolPointId: 'id1',
-        layerId: 'layerId-1',
-      });
-    });
-
-    it('should return selected style', () => {
-      const style = {
-        id: '1',
-        name: 'style1',
-        pointStyle: 'arrow',
-        strokeWidth: 1,
-        highlighterWidth: 2,
-        linePattern: LinePatternType.DashDot,
-        pointSize: 3,
-        lineColor: 'blue',
-        highlighterColor: 'yellow',
-        pointText: 'text1',
-        transparency: 0.5,
-        pointColor: 'green',
-        fillColor: 'red',
-        opacity: 1,
-        symbolPointId: 'id1',
-      };
-
-      const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
-      spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-        baseFill: 'red',
-        baseStroke: 'blue',
-        strokeWidth: 1,
-        baseVertexStroke: 'green',
-        highlighterColor: 'yellow',
-        highlighterWidth: 2,
-        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-        styleId: '1',
-        circleStyle: 'arrow',
-        radius: 3,
-        transparency: 0.5,
-        pointText: 'text1',
-        opacity: 1,
-        symbolPointId: 'id1',
-      });
-
-      const layersFacadeStub = TestBed.inject(LayersFacade);
-      layersFacadeStub.activeLayerId$ = of('layerId-1');
-
-      const stylesFacadeStub = TestBed.inject(StylesFacade);
-      stylesFacadeStub.activeStyle$ = of(style);
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
-
-      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      const emits: Partial<ToolStyle>[] = [];
-      service.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
-
-      expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
-      expect(emits[0]).toEqual({
-        baseFill: 'red',
-        baseStroke: 'blue',
-        strokeWidth: 1,
-        baseVertexStroke: 'green',
-        highlighterColor: 'yellow',
-        highlighterWidth: 2,
-        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-        styleId: '1',
-        circleStyle: 'arrow',
-        radius: 3,
-        transparency: 0.5,
-        pointText: 'text1',
-        opacity: 1,
-        symbolPointId: 'id1',
-        layerId: 'layerId-1',
-      });
-    });
   });
 
   describe('AutocountFacade', () => {

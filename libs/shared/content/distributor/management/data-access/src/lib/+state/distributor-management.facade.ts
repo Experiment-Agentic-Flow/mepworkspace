@@ -8,17 +8,12 @@ import * as DistributorManagementActions from './distributor-management.actions'
 @Injectable()
 export class DistributorManagementFacade {
   myDistributors$ = this.store.select(myDistributorsQuery.getMyDistributors);
-  distributors$ = this.store.select(myDistributorsQuery.getDistributors);
   approvedDistributors$ = this.store.select(myDistributorsQuery.getApprovedDistributors);
 
   constructor(private store: Store<DistributorManagementPartialState>) {}
 
-  loadMyDistributors() {
-    this.store.dispatch(DistributorManagementActions.loadMyDistributors());
-  }
-
-  loadDistributors(pageNumber = 1, pageSize= 100) {
-    this.store.dispatch(DistributorManagementActions.loadDistributors({ pageNumber, pageSize }));
+  loadMyDistributors(pageNumber = 1, pageSize= 100) {
+    this.store.dispatch(DistributorManagementActions.loadMyDistributors({ pageNumber, pageSize }));
   }
 
   distributorDeleted(relationshipId: string) {

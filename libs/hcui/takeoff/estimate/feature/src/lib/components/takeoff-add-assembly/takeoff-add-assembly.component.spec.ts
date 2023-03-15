@@ -4,12 +4,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import {
-  AssemblyCalculationService,
-  EstimateLineItemService,
-  EstimateTakeoffFacade,
-} from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -19,11 +13,17 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import {
+  AssemblyCalculationService,
+  EstimateLineItemService,
+  EstimateTakeoffFacade,
+} from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockPipe, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { AssemblyLengthCountDetailsComponent } from '../assembly-length-count-details/assembly-length-count-details.component';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { TakeoffAddAssemblyComponent } from './takeoff-add-assembly.component';
@@ -58,7 +58,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     addAssemblyComponentItem() {},
     deleteAssemblyComponentItem() {},
     updateAssemblyComponentItem() {},
-    initializeStateForSagaTakeoff() {}
+    initializeStateForSagaTakeoff() {},
   });
 
   const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
@@ -79,10 +79,10 @@ describe('TakeoffAddAssemblyComponent', () => {
     userId$: of(undefined),
     userName$: of(undefined),
     isDevAddTakeoffSagaEnabled$: of(false),
-    currentAnnotation$: of(),
+    currentAnnotation$: of({} as AnnotationGroup),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
     saveTakeoff() {},
-    initializeGraphicalTakeoffStateForSaga() {}
+    initializeGraphicalTakeoffStateForSaga() {},
   });
 
   const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
@@ -856,7 +856,6 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
     });
 
-
     it('should display toast error and stop spinner when an error happens during commit', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemCreated$ = of(false);
@@ -893,7 +892,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(component.showBusy).toBe(false);
 
       expect(createAssemblySpy).not.toHaveBeenCalled();
-      expect(toastService.error).toHaveBeenCalledWith('en.estimateTakeoff.insertItem.failedInsert');
+      expect(toastService.error).toHaveBeenCalledWith('en.estimateTakeoffFeature.insertItem.failedInsert');
     });
 
     it('should call setWbsPropertiesForLineItem with the selected wbs nodes', () => {
@@ -1032,6 +1031,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         annotations: [],
+        user: {}
       } as AnnotationGroup;
 
       const stateService: StateService = TestBed.inject(StateService);
@@ -1062,11 +1062,12 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       estimateLineItem.origin = Origin.Manual;
       estimateLineItem.annotationGroupId = 'id';
+      const expectedAnnotation = { ...annotation, description: estimateLineItem.itemDescription };
 
       component.onCommitButtonClicked();
 
       expect(saveTakeoffSpy).toHaveBeenCalledTimes(1);
-      expect(saveTakeoffSpy).toHaveBeenCalledWith([estimateLineItem], annotation);
+      expect(saveTakeoffSpy).toHaveBeenCalledWith([estimateLineItem], expectedAnnotation);
     });
 
     [
@@ -1154,6 +1155,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       const estimateLineItem = {
         id: null,
         isAssembly: true,
+        itemDescription: 'Description',
         children: [
           <any>{
             quantity: 1,
@@ -1203,6 +1205,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         origin: Origin.Manual,
         annotationGroupId: annotationGroupId,
         isAssembly: estimateLineItem.isAssembly,
+        itemDescription: estimateLineItem.itemDescription,
         children: [
           <any>{
             quantity: 1,
@@ -1218,6 +1221,7 @@ describe('TakeoffAddAssemblyComponent', () => {
           id: userId,
           name: userName,
         },
+        description: estimateLineItem.itemDescription,
       } as AnnotationGroup;
 
       expect(saveTakeoffSpy).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
@@ -1227,6 +1231,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       const estimateLineItem = {
         id: null,
         isAssembly: true,
+        itemDescription: 'Description',
         children: [
           <any>{
             quantity: 1,
@@ -1278,6 +1283,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         origin: Origin.Manual,
         annotationGroupId: annotationGroupId,
         isAssembly: estimateLineItem.isAssembly,
+        itemDescription: estimateLineItem.itemDescription,
         children: [
           <any>{
             quantity: 1,
@@ -1293,6 +1299,7 @@ describe('TakeoffAddAssemblyComponent', () => {
           id: annotation.user.id,
           name: annotation.user.name,
         },
+        description: estimateLineItem.itemDescription,
       } as AnnotationGroup;
 
       expect(saveTakeoffSpy).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);

@@ -120,6 +120,11 @@
   padding: $spacing-02;
 }
 
+.overlay-alert-container {
+  padding-right: 390px;
+  left: 0;
+}
+
 :host ::ng-deep .filter-panel-open .side-bar {
   left: 225px;
 }

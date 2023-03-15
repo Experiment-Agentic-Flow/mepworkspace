@@ -1,4 +1,3 @@
-import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -21,7 +20,6 @@ export abstract class StateService {
   abstract enableAddersElevation$: Observable<boolean>;
   abstract enableDetachedWindows$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
-  abstract featureAnnotationProperties$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract loadAllScales();
@@ -30,7 +28,6 @@ export abstract class StateService {
   abstract selectedDrawing$: Observable<Drawing>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
-  abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
   abstract selectedSearchId$: Observable<string>;
   abstract selectedSubJob$: Observable<SubJob>;
   abstract setDrawingsListFilterText(filteredText: string);

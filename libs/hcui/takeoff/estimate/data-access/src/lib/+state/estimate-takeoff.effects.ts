@@ -25,12 +25,12 @@ export class EstimateTakeoffEffects {
           map((item) => {
             const itemDescription = item.itemDescription;
             this.toastService.success(
-              this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
+              this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', { itemDescription })
             );
             return EstimateTakeoffActions.createLineItemSuccess({ item });
           }),
           catchError((err) => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
             if (action.item.isAssembly) {
               return of(EstimateTakeoffActions.estimateTakeoffError());
             }
@@ -50,7 +50,7 @@ export class EstimateTakeoffEffects {
         this.estimateItemService.duplicateEstimateLineItem(action.lineItem).pipe(
           map((duplicateItem) => {
             this.toastService.success(
-              this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', {
+              this.translocoService.translate('estimateTakeoffFeature.duplicateItem.successDuplicate', {
                 itemDescription: duplicateItem.itemDescription,
               })
             );
@@ -58,7 +58,7 @@ export class EstimateTakeoffEffects {
           }),
           catchError(() => {
             this.toastService.error(
-              this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', {
+              this.translocoService.translate('estimateTakeoffFeature.duplicateItem.failureDuplicate', {
                 itemDescription: action.lineItem.itemDescription,
               })
             );
@@ -78,7 +78,7 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.updateLineItemQuantitySuccess();
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.updateItem.failedUpdate'));
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.updateItem.failedUpdate'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
@@ -95,7 +95,7 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.updateLineItemQuantitiesSuccess();
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.updateItem.failedUpdate'));
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.updateItem.failedUpdate'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
@@ -112,7 +112,7 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.deleteLineItemSuccess();
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
@@ -131,7 +131,7 @@ export class EstimateTakeoffEffects {
             });
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
@@ -146,12 +146,12 @@ export class EstimateTakeoffEffects {
         this.estimateItemService.deleteEstimateLineItems(action.itemIds).pipe(
           map(() => {
             this.toastService.success(
-              this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric')
+              this.translocoService.translate('estimateTakeoffFeature.deleteItem.successDeleteGeneric')
             );
             return EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: action.fittingId });
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
@@ -168,7 +168,7 @@ export class EstimateTakeoffEffects {
             const itemDescription = items[0].itemDescription;
             const numberOfFittings = items.length - 1;
             this.toastService.success(
-              this.translocoService.translate('estimateTakeoff.insertItem.automaticFittingsSuccess', {
+              this.translocoService.translate('estimateTakeoffFeature.insertItem.automaticFittingsSuccess', {
                 itemDescription,
                 numberOfFittings,
               })
@@ -176,11 +176,42 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.createLineItemsSuccess({ lineItems: items });
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
       )
+    )
+  );
+
+  replaceEstimateLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.replaceEstimateLineItem),
+      concatMap((action) => {
+        //set the id of the selectedLineItem with null because because its not used for replacement on server
+        const selectedItemUpdate = { ...action.selectedLineItem };
+        selectedItemUpdate.id = null;
+
+        const requestData = {
+          estimateId: action.estimateId,
+          isReplaceAllEnabled: action.isReplaceAllEnabled,
+          itemId: action.itemToReplace.itemId,
+          itemToReplaceId: action.itemToReplace.id,
+          sizeString: action.itemToReplace.sizeString,
+          substituteItem: selectedItemUpdate,
+        };
+
+        return this.estimateItemService.replaceEstimateLineItem(requestData).pipe(
+          map(() => {
+            this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.replaceItem.successReplace'));
+            return EstimateTakeoffActions.replaceEstimateLineItemSuccess();
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.replaceItem.failedReplace'));
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        );
+      })
     )
   );
 }
