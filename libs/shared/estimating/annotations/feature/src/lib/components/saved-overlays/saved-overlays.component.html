@@ -60,3 +60,9 @@
     </div>
   </div>
 </div>
+
+
+
+<div id="exportOverlaysDialogContainer" *transloco="let d; read: 'sharedAnnotations.exportOverlays'">
+  <mep-export-overlay-popup [overlays]="savedOverlays" [isOpen]="isExportOverlayPopupOpen" (closeClicked)="onCloseExportOverlayClicked()"></mep-export-overlay-popup>
+</div>

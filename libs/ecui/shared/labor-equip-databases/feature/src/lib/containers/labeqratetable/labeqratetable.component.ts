@@ -885,6 +885,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           this.labEqDbsFacade.loadAllRateTableMembers(updatedRateTable.id);
           this.labEqDbsFacade.rateTableMembersLoaded$.pipe(take(1)).subscribe(rateTableMembersLoaded => { 
             this.recalcOnChanges(true);
+            this.gotLaborRateTableData();
           })
         }
       });
@@ -1973,7 +1974,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     const columnIndex = this.numberOfTradeColumns + this.baseRateColumnRows.length * 2 + index;
     this.viewState.viewStateColumns.removeColumn(columnIndex);
-    // this.recalcOnChanges();
+    this.userRateColumnRows.forEach(i=> i.isExpanded = false);
   }
 
   changeUserRateColumnName(userRateColumnRow: UserRateColumnRow) {
@@ -1995,6 +1996,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.viewState.updateColumns(this.viewState.columns);
 
       this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+      this.userRateColumnRows.forEach(i=> i.isExpanded = false);
+      this.userRateColumnRows[index].isExpanded = true;
     }
   }
 
