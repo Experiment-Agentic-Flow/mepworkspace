@@ -60,7 +60,7 @@
           {{ annotationCount.counted }} {{ t('of') }} {{ annotationCount.totalCount }}
         </span>
       </div>
-      <div *ngIf="canDisplayAreaAndPerimeter()">
+      <div *ngIf="canDisplayAreaAndPerimeter">
         <div class="annotation-details" *ngIf="annotationGroupDetails.annotations[0].area">
           <label>{{ t('area') }}: </label>
           <span class="annotation-detail-value">
@@ -74,7 +74,7 @@
           >
         </div>
       </div>
-      <div class="annotation-details" *ngIf="annotationSegmentsCount.totalCount > 0">
+      <div class="annotation-details" *ngIf="annotationSegmentsCount?.totalCount > 0">
         <label>{{ t('totalSegments') }}: </label>
         <span class="annotation-detail-value">
           {{ annotationSegmentsCount.countedSegments }} {{ t('of') }} {{ annotationSegmentsCount.totalCount }}
