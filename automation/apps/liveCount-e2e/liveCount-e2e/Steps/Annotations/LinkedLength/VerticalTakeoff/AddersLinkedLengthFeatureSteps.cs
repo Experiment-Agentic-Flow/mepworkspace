@@ -43,6 +43,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
 
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
@@ -56,6 +57,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
     (
     CanvasAnnotationHelper canvasAnnotationHelper,
     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+    CanvasSetupHelper canvasSetupHelper,
     DebugToolsSidePanelHelper debugToolsSidePanelHelper,
     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
@@ -68,6 +70,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
@@ -103,9 +106,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
       _userSettingsHelper.UserSettingsSelectVerticalLength("adders");
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawLinked3SegmentLengthWithVerticalContextMenu("adders", adderValue, xyCoords, xyCoords1);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
@@ -135,9 +136,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
       _userSettingsHelper.UserSettingsSelectVerticalLength("adders");
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawLinked3SegmentLengthWithVerticalShortCutKey(adderValue, xyCoords, xyCoords1);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }

@@ -20,21 +20,17 @@ export class DistributorManagementService {
     this.distributorManagementURI = env.distributorManagementURI + '/v3';
   }
 
-  getDistributors(pageNumber = 1, pageSize = 100): Observable<Paginated<MyDistributor>> {
+  getMyDistributors(pageNumber = 1, pageSize = 100): Observable<Paginated<MyDistributor>> {
     const queryParams: string[] = [];
     queryParams.push(`pageNumber=${pageNumber}`);
     queryParams.push(`pageSize=${pageSize}`);
 
-    const url = `${this.distributorManagementURI}/relationships?${queryParams.join('&')}`;
-    return this.httpClient.get<Paginated<MyDistributor>>(url);
-  }
-
-  getMyDistributors(): Observable<MyDistributor[]> {
+    let timeoutRetried = false;
     const timeoutErrorName = 'TimeoutError';
     const timeoutMS = 15000;
-    let timeoutRetried = false;
-    return this.httpClient
-      .get<Paginated<MyDistributor>>(this.distributorManagementURI + '/relationships?PageNumber=1&PageSize=100')
+
+    const url = `${this.distributorManagementURI}/relationships?${queryParams.join('&')}`;
+    return this.httpClient.get<Paginated<MyDistributor>>(url)
       .pipe(
         timeout(timeoutMS),
         retryWhen((errors) =>
@@ -45,12 +41,11 @@ export class DistributorManagementService {
                 return of(error);
               } else {
                 return throwError(error);
-              }
-            })
-          )
-        ),
-        map((pagedDistributorResponse) => pagedDistributorResponse?.items || [])
-      );
+            }
+          })
+        )
+      )
+    );
   }
 
   searchDistributors(

@@ -6,13 +6,13 @@
   {
     // Scenario : Uncount 1 segment in a 3 Segment Run - Imperial
     "totalCount": "4 of 4",
-    "totalLength": "5.42 ft",
+    "totalLength": "3.47 ft",
     "totalSegments": "2 of 3"
   },
   {
     // Scenario : Uncount all points in a 3 Segment Run - Imperial
     "totalCount": "0 of 4",
-    "totalLength": "13.75 ft",
+    "totalLength": "8.8 ft",
     "totalSegments": "3 of 3"
 
   }

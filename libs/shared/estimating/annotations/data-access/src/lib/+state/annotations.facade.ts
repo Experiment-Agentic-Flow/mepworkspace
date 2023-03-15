@@ -30,6 +30,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
 export class AnnotationsFacade {
   annotationGroups$ = this.store.select(annotationsQuery.getAnnotationGroups);
   annotationsSaved$ = this.store.select(annotationsQuery.getAnnotationsSaved);
+  annotationsDeleted$ = this.store.select(annotationsQuery.getAnnotationsDeleted);
 
   /**
    * Emits when annotation groups are saved and quantities or linked/unlinked status changed.
@@ -153,6 +154,7 @@ export class AnnotationsFacade {
   isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(annotationsQuery.getIsEstimatingFilteringEnabled);
   isMeasurementReportInProgress$ = this.store.select(annotationsQuery.getIsMeasurementReportInProgress);
+  isAutoAlignComplete$ = this.store.select(annotationsQuery.getIsAutoAlignComplete);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,

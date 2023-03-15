@@ -6,7 +6,6 @@ import {
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesPartialState, initialState } from './assemblies.reducer';
-
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
@@ -136,17 +135,6 @@ describe('Assemblies Selectors', () => {
     expect(result).toEqual(expectedItem);
   });
 
-  [true, false].forEach((value) => {
-    it(`getIsAssemblyMoved should return the 'isAssemblyMoved' set to ${value}`, () => {
-      const expectedItem = value;
-      storeState.assemblies.isAssemblyMoved = value;
-
-      const result = assembliesQuery.getIsAssemblyMoved(storeState);
-
-      expect(result).toEqual(expectedItem);
-    });
-  });
-
   describe('getRootFolders', () => {
     it('should get only root folders (folders without parent)', () => {
       const allFolders = [
@@ -181,5 +169,62 @@ describe('Assemblies Selectors', () => {
         expect(result).toEqual(value);
       });
     });
+  });
+
+  describe('getExpandedFoldersKeys ', () => {
+    it('should get expanded folders keys', () => {
+      const expandedFoldersKeys = ['1', '2', '3'];
+      storeState.assemblies.expandedFoldersKeys = expandedFoldersKeys;
+
+      const result = assembliesQuery.getExpandedFoldersKeys(storeState);
+      expect(result).toEqual(expandedFoldersKeys);
+    });
+  });
+
+  describe('getAllAssemblies()', () => {
+    it("should return the initial 'assemblies' array", () => {
+      const expectedAssemblies = [];
+
+      const result = assembliesQuery.getAllAssemblies(storeState);
+
+      expect(result).toEqual(expectedAssemblies);
+    });
+
+    it("should return the 'assemblies' array", () => {
+      const expectedAssemblies = [
+        { id: '851826', path: 'Folder/Drummer', assetName: 'Drum Assembly' },
+        { id: '476952', path: 'electrical/Cable', assetName: 'Cable Assembly' },
+      ] as Assembly[];
+      storeState.assemblies.assemblies = expectedAssemblies;
+      const result = assembliesQuery.getAllAssemblies(storeState);
+
+      expect(result).toEqual(expectedAssemblies);
+    });
+  });
+
+  describe('getAssembliesLoadedStatus()', () => {
+    it("should return the initial 'getAssembliesLoadedStatus' status", () => {
+      const result = assembliesQuery.getAssembliesLoadedStatus(storeState);
+
+      expect(result).toBeFalsy();
+    });
+
+    [true, false].forEach((value) => {
+      it("should return the 'assemblies' array", () => {
+        storeState.assemblies.assembliesLoaded = value;
+        const result = assembliesQuery.getAssembliesLoadedStatus(storeState);
+
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
+  it("getSelectedRootFolderId should return the 'selectedRootFolderId'", () => {
+    const expectedItem = '123456';
+    storeState.assemblies.selectedRootFolderId = expectedItem;
+
+    const result = assembliesQuery.getSelectedRootFolderId(storeState);
+
+    expect(result).toEqual(expectedItem);
   });
 });

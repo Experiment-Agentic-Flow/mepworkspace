@@ -9,8 +9,11 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { MockService } from 'ng-mocks';
 
 describe('ItemManagerStateService', () => {
+  let assembliesHelper: AssembliesHelper;
   const mepAuthenticateFacadeStub = <any>{ token$: EMPTY };
 
   const licenseFacade = {
@@ -34,6 +37,9 @@ describe('ItemManagerStateService', () => {
   };
 
   beforeEach(() => {
+    assembliesHelper = MockService(AssembliesHelper);
+    spyOnAllFunctions(assembliesHelper);
+
     TestBed.configureTestingModule({
       providers: [
         ItemManagerStateService,
@@ -43,6 +49,7 @@ describe('ItemManagerStateService', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacade },
+        { provide: AssembliesHelper, useValue: assembliesHelper },
       ],
     });
   });
@@ -91,12 +98,40 @@ describe('ItemManagerStateService', () => {
 
   describe('accessCraftTableEnabled$', () => {
     [
-      { featureFlag: true, feature: 'FEA-MEP-CRAFTTABLE', expected: true },
-      { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', expected: false },
-      { featureFlag: true, feature: 'FEA-MEP-CORE', expected: false },
-      { featureFlag: false, feature: 'FEA-MEP-CORE', expected: false },
-    ].forEach((testCase) =>
-      it(`should be ${testCase.expected} based on feature flag ${testCase.featureFlag} and feature ${testCase.feature}`, (done) => {
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        checkRegionWithIndustries: true,
+        accessCraftTableEnabled: true,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        checkRegionWithIndustries: false,
+        accessCraftTableEnabled: false,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        checkRegionWithIndustries: true,
+        accessCraftTableEnabled: false,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        checkRegionWithIndustries: false,
+        accessCraftTableEnabled: false,
+      },
+      { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
+      { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
+      { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
+      { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
+      ].forEach((testCase) =>
+      it(`should provide value ${testCase.accessCraftTableEnabled} for accessCraftTable when 
+        feature flag is ${testCase.featureFlag},
+        feature is ${testCase.feature} and 
+        checkRegionWithIndustries is ${testCase.checkRegionWithIndustries}`, (done) => {
+
         const trimbleLicense = {
           features: [testCase.feature],
         } as TrimbleLicense;
@@ -104,9 +139,13 @@ describe('ItemManagerStateService', () => {
         licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
         licenseFacade.license$ = of(trimbleLicense);
 
+        (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(
+          testCase.checkRegionWithIndustries
+        );
+
         const subject = TestBed.inject(ItemManagerStateService);
         subject.accessCraftTableEnabled$.subscribe((result) => {
-          expect(result).toBe(testCase.expected);
+          expect(result).toBe(testCase.accessCraftTableEnabled);
           done();
         });
       })

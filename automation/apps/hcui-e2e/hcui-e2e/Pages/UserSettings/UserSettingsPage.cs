@@ -1,24 +1,30 @@
-using MEP.automation.core.Helpers;
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System.Linq;
-using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Pages.UserSettings
 {
-  [Binding]
+
   public class UserSettingsPage : BasePageModel
   {
-    private IWebElement userSettings => WebDriver.FindElement(By.Id("userSettings"));
-    private IWebElement signOutButton => WebDriver.FindElement(By.Id("signOut"));
-    private IWebElement signOutPromptSignoutButton => WebDriver.FindElements(By.CssSelector(".dx-button-content")).Last();
-    private IWebElement signOutPromptCancelButton => WebDriver.FindElement(By.CssSelector("[aria-label=\"Cancel\"]"));
     public UserSettingsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
-    public void ClickUserSettings() => ActionsHelper.Click(userSettings);
-    public void ClickSignOutButton() => ActionsHelper.Click(signOutButton);
-    public void ClickConfirmSignOutButton() => ActionsHelper.Click(signOutPromptSignoutButton);
-    public void ClickCancelSignOutButton() => ActionsHelper.Click(signOutPromptCancelButton);
+
+    #region By locators
+
+    private By _bySignOutButton => By.Id("signOut");
+    private By _bySignOutPromptCancelButton => By.CssSelector("[aria-label=\"Cancel\"]");
+    private By _bySignOutPromptSignoutButton => By.CssSelector("div[aria - label = 'Sign Out'] div[class='dx-button-content']");
+    private By _byUserSettings => By.Id("userSettings");
+    #endregion
+
+    
+    #region Methods 
+    public void ClickUserSettings() => ActionsHelper.Click(_byUserSettings);
+    public void ClickSignOutButton() => ActionsHelper.Click(_bySignOutButton);
+    public void ClickConfirmSignOutButton() => ActionsHelper.Click(_bySignOutPromptSignoutButton);
+    public void ClickCancelSignOutButton() => ActionsHelper.Click(_bySignOutPromptCancelButton);
+    #endregion
   }
 }

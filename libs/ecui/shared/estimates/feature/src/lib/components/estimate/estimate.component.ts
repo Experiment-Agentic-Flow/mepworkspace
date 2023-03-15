@@ -67,10 +67,12 @@ import {
   FieldUtils,
   TwineException,
   CanvasLink,
+  FieldInfoBase,
 } from '@hcworkspace/ecui/utils-common';
 import {
   BsSimpleModalComponent,
   ChooseBoxComponent,
+  EditingViewSortInfo,
   FindCommandExecuter,
   FindCommandNames,
   FindState,
@@ -79,6 +81,7 @@ import {
   TitleBarMode,
   TitleBarService,
   ViewGroupRow,
+  WbsTypeNotifier,
 } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
 import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/shared/projects/data-access';
@@ -129,7 +132,7 @@ import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-a
 import { Estimate, EstInfo } from '../../data/Estimate';
 import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
 import { TotalsPageItem } from '../../data/totalspageitem';
-import { ViewColumnInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
+import { ViewColumnInfo, ViewSortInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
 import {
@@ -401,6 +404,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private undoRedoActiveEntryChangedSubject: Subscription;
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
+  private wbsTypeChangedSubscription: Subscription;
 
   takeoffQuantityResultKey = "takeoffQuantityResult";
   variableKey = "variable";
@@ -474,6 +478,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public transition: Transition,
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
     private wbsItemNotifier: WbsItemNotifier,
+    private wbsTypeNotifier: WbsTypeNotifier,
     private licenseFacade: LicenseFacade,
     private sharedEstimateService: SharedEstimateService,
     private titleBarService: TitleBarService,    
@@ -550,6 +555,62 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     }
 
+    if (wbsTypeNotifier) {
+      this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe((data) => {
+        if (data.changeType == ChangeType.Update && data.fieldName == WbsType.nameof('name')) {
+          const oldWbsName = data.oldValue;
+          const newWbsName = data.newValue;
+          if (oldWbsName != newWbsName) {
+            let wbsHierarchy = this.estimate.wbsHierarchies.getById(data.wbsTypeId);
+            if (!wbsHierarchy) {
+              let wbsType = this.estimate.wbsTypes.getById(data.wbsTypeId);
+              wbsHierarchy = wbsType.wbsHierarchy;
+            }
+
+            this.wbsHierarchiesChanged();
+
+            this.views.forEach((viewInfo) => {
+              let changedSorts = false;
+              let changedConditions = false;
+              let changedColumns = false;
+              viewInfo.sorts.forEach((sort) => {
+                if (this.updateWbsFieldDisplayName(sort, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
+                  changedSorts = true;
+              });
+
+              viewInfo.conditions.forEach((condition) => {
+                if (this.updateWbsFieldDisplayName(condition, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
+                  changedConditions = true;
+              });
+              viewInfo.columns.forEach((column) => {
+                if (this.updateWbsFieldDisplayName(column, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
+                  changedColumns = true;
+              });
+
+              if (changedSorts || changedColumns || changedConditions) {
+                if (viewInfo.type !== ViewInfoType.TrimbleSupplied)
+                  this.viewInfoLoader.updateViewInfo(viewInfo);
+
+                if (viewInfo.id === this.selectedEstimateViewId) {
+                  this.viewState.setViewInfo(viewInfo);
+                  if (changedColumns) 
+                    this.viewState.updateColumns(viewInfo.columns);
+                  if (changedSorts) 
+                    this.chipHelper.resetSorts();
+                  if (changedConditions) 
+                    this.chipHelper.resetConditions();
+                }
+              }
+            });
+
+            this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
+
+            this.setEstimateItemFieldInfoDisplayCategories();
+          }
+        }
+      });
+    }
+    
     /* Commented out to avoid adding more code. Since changeTimerId will get change notifications from time to time, this and that will result in
        duplicate rows in change UI, which requires extra code to create TrackableChange w/ id before sending to backend
     */
@@ -684,6 +745,41 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.statusbarEntries = this.estimateStatusBar.statusbarEntries;
     this.languageChanged();
   }
+
+  updateWbsFieldDisplayName(fieldInfo: FieldInfoBase, wbsTypeId: string, wbsHierarchy: WbsHierarchy, oldWbsName: string, newWbsName: string): boolean {
+    let changed = false;
+    let parts = EstimateItem.getAndSplitWbsItemFieldName(fieldInfo.fieldName);
+    if (parts) {
+      const wbsTypeCode = parts[1];
+      const wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.code === wbsTypeCode);
+      if (wbsType) {
+        const wbsTypeChanged = (wbsType.id === wbsTypeId);
+        const wbsHierarchyChanged = (wbsType.wbsHierarchy.id === wbsTypeId);
+        if (wbsTypeChanged || wbsHierarchyChanged) {
+          const oldWbsHierarchyName = wbsHierarchyChanged ? oldWbsName : wbsHierarchy.name;
+          const newWbsHierarchyName = wbsHierarchyChanged ? newWbsName : wbsHierarchy.name;
+          const oldWbsTypeName = wbsTypeChanged ? oldWbsName: wbsType.name;
+          const newWbsTypeName = wbsTypeChanged ? newWbsName : wbsType.name;
+
+          const transLocoKey = "fieldDisplayNames.estimateItem.wbsItem_" + parts[2];
+          const fieldDisplayName = this.translation.translate(transLocoKey);
+          const oldFieldDisplayName = WbsType.defaultFieldDisplayName(oldWbsHierarchyName, fieldDisplayName.replace("[[wbsTypeName]]", oldWbsTypeName));
+          const newFieldDisplayName = WbsType.defaultFieldDisplayName(newWbsHierarchyName, fieldDisplayName.replace("[[wbsTypeName]]", newWbsTypeName));
+          if (fieldInfo.fieldDisplayName === oldFieldDisplayName) {
+            fieldInfo.fieldDisplayName = newFieldDisplayName;
+            changed = true;
+          }
+          if (fieldInfo instanceof ViewColumnInfo && fieldInfo.label === oldFieldDisplayName) {
+            fieldInfo.label = newFieldDisplayName;
+            changed = true;
+          }
+        }
+      }
+
+      return changed;
+    }
+  }
+
 
   get displayingSpreadsheetAndToolbarAndSidePanel() {
     return !this.deleted && !this.showManageTotalsPage && !this.editingWbsInEstimateWbsTypeId;
@@ -847,15 +943,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       fieldName == FieldPath.nameof<EstimateItem>("formulaId") ||
       fieldName == FieldPath.nameof<EstimateItem>("formulaName")
     ) {
-      this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
       this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
     } else if (fieldName == FieldPath.nameof<EstimateItem>("takeoffUnit") && this.takeoffCalculatorEstimateItem) {
       if (this.takeoffCalculatorEstimateItem.id === id) {
-        this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
         if (this.takeoffCalculator.isAutoFormulaLoaded()) {
           this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
         }
       }
+    }
+    
+    if (!fieldName.startsWith(FieldPath.nameof<EstimateItem>("costItemsByCode")) && !fieldName.startsWith(FieldPath.nameof<EstimateItem>("wbsItemsByCode"))) {
+      this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
+      this.sendMessage('estimateItemSelected', this.takeoffCalculatorEstimateItem);
     }
   }
 
@@ -1045,12 +1144,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.loadItemTotalsByWbsViews();
 
     // Double check defaultViewId
-    this.selectedEstimateViewId = this.viewInfoLoader.getDefaultViewId();
-    const found = this.views.firstOrDefault((vi) => vi.id === this.selectedEstimateViewId);
-    if (!found) {
-      this.selectedEstimateViewId = ViewInfoKeys.Takeoff;
-      this.viewInfoLoader.setDefaultViewId(this.selectedEstimateViewId);
-    }
+    this.checkDefaultViewId();    
 
     //console.log("------------------------------- this.selectedEstimateView:",   this.selectedEstimateViewId);
 
@@ -1058,6 +1152,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change
     // if (this.selectedEstimateView)
     //   this.changeView(this.selectedEstimateView);
+  }
+
+  checkDefaultViewId() {
+    this.selectedEstimateViewId = this.viewInfoLoader.getDefaultViewId();
+    const found = this.views.firstOrDefault((vi) => vi.id === this.selectedEstimateViewId);
+    if (!found) {
+      this.selectedEstimateViewId = ViewInfoKeys.Takeoff;
+      this.viewInfoLoader.setDefaultViewId(this.selectedEstimateViewId);
+    }
   }
 
   ngOnInit() {
@@ -1072,6 +1175,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.estimate.wbsTypes.forEach((wt) => {
           if (wt && wt.wbsHierarchyId === wbsTypeId) {
             this.estimate.wbsTypes.removeById(wt.id);
+            if(wt.wbsHierarchy?.code === this.selectedEstimateViewId) {
+              this.checkDefaultViewId(); 
+              this.changeView(this.selectedEstimateViewId);
+            }
           }
         });
         this.systemWbsesFacade.clearDeletedWbsType();
@@ -1816,6 +1923,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.wbsHierarchyChangedSubscription) {
       this.wbsHierarchyChangedSubscription.unsubscribe();
       this.wbsHierarchyChangedSubscription = undefined;
+    }
+
+    if (this.wbsTypeChangedSubscription) {
+      this.wbsTypeChangedSubscription.unsubscribe();
+      this.wbsTypeChangedSubscription = undefined;
     }
 
     if (this.changeSubject) {
@@ -3434,7 +3546,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         if (isLaborCrewField) {
           if (this.chooseCrewComponent && this.chooseCrewComponent.select) {
-            this.chooseCrewComponent.select(cit.costItem.code, cit.costItem.labEqDatabaseId, cit.costItem.labEqRateTableName, cit.costItem.labEqRateTableColumnName);
+            this.chooseCrewComponent.select(cit.costItem?.code, cit.costItem?.labEqDatabaseId, cit.costItem?.labEqRateTableName, cit.costItem?.labEqRateTableColumnName);
           }
           this.chooseCrewDialog.show();
         }
@@ -3726,7 +3838,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
       localStorage.setItem("estimateId",this.estimate.id);
       localStorage.setItem(this.estimate.id+"-parentTabId", this.multiWindowService.id);
-      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], { queryParams: { estimateId: this.estimate.id } }));
       window.open(url, "_blank");
     }
   }

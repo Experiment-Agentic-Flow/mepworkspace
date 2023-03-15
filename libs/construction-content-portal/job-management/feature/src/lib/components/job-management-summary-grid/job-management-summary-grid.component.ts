@@ -1,25 +1,43 @@
-import { JobConfigDialog } from './../../../../../model/src/lib/models/job-config-dialog.model';
-import { JobManagementFacade } from './../../../../../data-access/src/lib/+state/job-management.facade';
-import { Component, OnInit } from '@angular/core';
-import { AssigneeListModel, JobsModel } from '@hcworkspace/construction-content-portal/job-management/model';
-import { Observable } from 'rxjs';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AssigneeListModel, JobsModel, NewPropertyDialog, ConfirmationDialog, JobConfigDialog, JobTransformDialog, AddNewHeaderDialog , JobManagementStatus, DialogNameEnum, JobConfigReviewDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Observable, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
+import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
+import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
+import jobConfigReviewMock1 from './../../assets/json/jobConfigurationReviewMock1.json';
+import jobTransformMockData from './../../assets/json/jobTransformationMock1.json';
 @Component({
   selector: 'mep-job-management-summary-grid',
   templateUrl: './job-management-summary-grid.component.html',
   styleUrls: ['./job-management-summary-grid.component.scss'],
 })
-export class JobManagementSummaryGridComponent implements OnInit {
-  readonly translationBaseSelector = 'jobManagement.jobManagementSummary';
+
+export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
+
+  readonly translationBaseSelector = 'jobManagement';
   public prioritiesList = ['High', 'Low', 'Medium'];
   public assigneeList: AssigneeListModel[];
   public jobs: JobsModel[];
   public isJobImportDialogVisible$: Observable<boolean>;
   public isAddNewMfrDialogVisible$: Observable<boolean>;
+  public isConfirmationDialogVisible$: Observable<ConfirmationDialog>;
   public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
-  public jobConfigDialogName: string;
-  public jobConfigDialogFlag: boolean;
+  public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
+  public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
+  public isJobTransformDialogVisible$: Observable<JobTransformDialog>;
+  public isJobConfigReviewDialogVisible$: Observable<JobConfigReviewDialog>;
+  public isToastVisibleFlag = false;
+  public isConfigExistsFlag = false;
+  public manufacturerName: string;
+  private unsubscribe = new Subject<void>();
+  public parentDialogName: string;
+  public confirmDialogObj: ConfirmationDialog = {
+    flag: false,
+    parentName: ""
+  };
 
   constructor( private jobManagamentFacade: JobManagementFacade) {}
 
@@ -28,6 +46,11 @@ export class JobManagementSummaryGridComponent implements OnInit {
     this.isJobImportDialogVisible$ = this.jobManagamentFacade.isJobImportDialogVisible$;
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
     this.isJobConfigDialogVisible$ = this.jobManagamentFacade.isJobConfigDialogVisible$;
+    this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
+    this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
+    this.isJobTransformDialogVisible$ = this.jobManagamentFacade.isJobTransformDialogVisible$;
+    this.isConfirmationDialogVisible$ = this.jobManagamentFacade.isConfirmationDialogVisible$;
+    this.isJobConfigReviewDialogVisible$ = this.jobManagamentFacade.isJobConfigReviewDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -40,27 +63,141 @@ export class JobManagementSummaryGridComponent implements OnInit {
     this.jobManagamentFacade.handleJobImportDialog(true);
   }
 
-  public onJobImportDialogClose() {
-    this.jobManagamentFacade.handleJobImportDialog(false);
+  public onDialogOpen(data) {
+    this.manufacturerName = data.parentName;
+    let onJobOpen;
+    switch(data.status) {
+      case JobManagementStatus.HeaderMapping:
+        onJobOpen = {
+          name: data.name,
+          flag: true,
+          jobConfigData: jobConfigMock1
+        }
+        this.jobManagamentFacade.handleJobConfigDialog(onJobOpen);
+        break;
+      case JobManagementStatus.HeaderMappingApproved:
+        this.isConfigExistsFlag = true
+        break;
+      case JobManagementStatus.DerivedHeaderInProgress:
+        onJobOpen = {
+          name: this.manufacturerName,
+          flag: true,
+          jobTransformData:jobTransformMockData
+        }
+        this.jobManagamentFacade.handleJobTransformDialog(onJobOpen);
+        break;
+      case JobManagementStatus.ConfigurationApprovalPending:
+        onJobOpen = {
+          name: data.name,
+          flag: true,
+          jobConfigReviewData: jobConfigReviewMock1
+        }
+        this.jobManagamentFacade.handleJobConfigReviewDialog(onJobOpen);
+        break;
+    }
   }
 
-  public onAddNewMfrDialogClose(){
-    this.jobManagamentFacade.handleAddNewMfrDialog(false);
+  public statusCheck(status: string){
+    switch(status) {
+      case JobManagementStatus.HeaderMapping:
+        return true;
+      case JobManagementStatus.HeaderMappingApproved:
+        return true;
+      case JobManagementStatus.DerivedHeaderInProgress:
+        return true;
+      case JobManagementStatus.ConfigurationApprovalPending:
+        return true;
+    }
   }
 
-  public onJobConfigDialogOpen(mfrName: string) {
+  public onConfigExistsDialogClose() {
+    this.isConfigExistsFlag = false;
+  }
+
+  public onConfigExistsDialogOpen() {
     const onJobConfigDialogOpen = {
-      name: mfrName,
-      flag: true
+      name: this.manufacturerName,
+      flag: true,
+      jobConfigData: jobConfigMock2
     }
     this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+    this.isConfigExistsFlag = false;
   }
 
-  public onJobConfigDialogClose() {
-    const onJobConfigDialogOpen = {
-      name: "",
+  public onAddNewHeaderDialogClose() {
+    let newHeader: AddNewHeaderDialog = {
+      flag: false,
+      newHeaderData: {
+        id: null,
+        importedFileHeader: null,
+        sampleValue: null,
+        mappedTo: null,
+        businessRule: null,
+        notes: null,
+        mapStatus: null,
+        approvalStatus: "Not Approved"
+    }
+  };
+    this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
+  }
+
+  public onAddNewPropertyDialogClose() {
+    let newPropertyDialog = {
+      selectedIndex: null,
       flag: false
     }
-    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+    this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
+  }
+
+  // Using static toaster until API's are ready
+  public isToastVisible(eve: boolean) {
+    this.isToastVisibleFlag = eve;
+  }
+
+  public onConfirmDialogYes() {
+
+    this.isConfirmationDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
+      this.parentDialogName = res.parentName;
+    })
+
+    switch(this.parentDialogName) {
+      case DialogNameEnum.JobImport:
+        this.jobManagamentFacade.handleJobImportDialog(false);
+      case DialogNameEnum.AddNewMfr:
+        this.jobManagamentFacade.handleAddNewMfrDialog(false);
+      case DialogNameEnum.JobConfig:
+        const onJobConfigDialogClose = {
+          name: "",
+          flag: false,
+          jobConfigData: []
+        }
+        this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogClose);
+      case DialogNameEnum.JobTransformation:
+        const onJobTransformDialogClose = {
+          name: "",
+          flag: false,
+          jobTransformData:[]
+        }
+        this.jobManagamentFacade.handleJobTransformDialog(onJobTransformDialogClose);
+      case DialogNameEnum.JobConfigurationReview:
+        const onJobConfigReviewDialogClose = {
+          name: "",
+          flag: false,
+          jobConfigReviewData: []
+        }
+        this.jobManagamentFacade.handleJobConfigReviewDialog(onJobConfigReviewDialogClose);
+    }
+
+    setTimeout(() => {
+      this.jobManagamentFacade.handleConfirmationDialog(this.confirmDialogObj);
+    }, 100);
+  }
+
+  public onConfirmDialogNo() {
+    this.jobManagamentFacade.handleConfirmationDialog(this.confirmDialogObj);
+  }
+
+  public ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

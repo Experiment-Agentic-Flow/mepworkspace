@@ -9,7 +9,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
@@ -17,7 +17,6 @@ import { using } from 'jasmine-test-cases';
 import { MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { NO_PROJECT } from '../../models/estimate-constants';
 import { ManageEstimateComponent } from './manage-estimate.component';
 
 describe('ManageEstimateComponent', () => {
@@ -59,7 +58,6 @@ describe('ManageEstimateComponent', () => {
     estimateWbsReferenceTrees$: EMPTY,
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
-    defaultMeasurementUnits$: of(),
     applicationId$: of(),
     resetUsedWorkBreakdowns() {},
     get allUserProjects$() {
@@ -558,7 +556,6 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(true);
-        stateServiceStub.defaultMeasurementUnits$ = of('MetricScale');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
@@ -597,31 +594,11 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      ['CA', 'US'].forEach((region) => {
-        it(`should set currentMeasuringUnit to the user's default value if value is present, for ${region} user`, () => {
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.isCHLicense$ = of(false);
-          stateServiceStub.isUkLicense$ = of(false);
-          stateServiceStub.companySettings$ = of(<any>{ region: region, industry: 'Mechanical' });
-          stateServiceStub.defaultMeasurementUnits$ = of('MetricScale');
-          const fixture = TestBed.createComponent(ManageEstimateComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-
-          const expectedResult = 'MetricScale';
-
-          component.setDefaultValues();
-
-          expect(component.currentMeasuringUnit).toEqual(expectedResult);
-        });
-      });
-
-      it(`should set currentMeasuringUnit to imperial for US user with no default value set`, () => {
+      it(`should set currentMeasuringUnit to imperial for US user`, () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
-        stateServiceStub.defaultMeasurementUnits$ = of(undefined);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -633,12 +610,11 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      it(`should not preselect a measurement system for CA user with no default value set`, () => {
+      it(`should not preselect a measurement system for CA user`, () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
-        stateServiceStub.defaultMeasurementUnits$ = of(undefined);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -814,7 +790,6 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
-        stateServiceStub.defaultMeasurementUnits$ = of(undefined);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {

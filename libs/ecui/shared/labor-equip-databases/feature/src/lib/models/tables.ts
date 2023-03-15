@@ -30,7 +30,7 @@ export class LabEqDbTableDefinition {
   columnInfos: SimpleColumnInfo[];
   moreMenuItems: DropdownItem[] = [];
   emptyStateData: EmptyStateData;
-  textInputFieldNames: string[] = [FieldPath.nameof<LabEqItemRow>("name")];
+  textInputFieldNames: string[] = [];
 
   initialSortFieldName: string;
   hasCodeField: boolean;
@@ -69,6 +69,12 @@ export class LabEqDbTableDefinition {
     this.initialSortFieldName = this.columnInfos[0].fieldName;
     if (this.hasCodeField)
       this.textInputFieldNames = [FieldPath.nameof<LabEqItemRow>("code"), FieldPath.nameof<LabEqItemRow>("name")];
+    else if(this.tableType !== TableType.rateTables)
+      this.textInputFieldNames = [FieldPath.nameof<LabEqItemRow>("name")];
+    
+    if (this.tableType === TableType.crews || this.tableType === TableType.databases) {
+      this.textInputFieldNames = [];
+    }
     this.initializeFindState(this.findState);
     this.initializeEmptyState();
 
