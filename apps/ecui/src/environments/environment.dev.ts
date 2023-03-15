@@ -97,7 +97,6 @@ export const environment = {
     symbolPoints: false,
     manualCountTool: true,
     lengthTool: true,
-    annotationProperties: false,
     drawingExport: false,
     autoCountTool: false,
     createJobs: false,
