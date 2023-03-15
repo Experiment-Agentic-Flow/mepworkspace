@@ -30,7 +30,7 @@ describe('ApprovalStatusCellTemplateComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [ 
+      imports: [
         DxDataGridModule,
         DxTemplateModule,
         DevExtremeModule
@@ -74,14 +74,25 @@ describe('ApprovalStatusCellTemplateComponent', ()=> {
     }).compileComponents();
   }));
 
-  it('should change the approval status', () => {
-    let cell = {data: {approvalStatus: true}}
-    const fixture = TestBed.createComponent(ApprovalStatusCellTemplateComponent);
-    const component = fixture.componentInstance;
+  describe('should toggle approval status', () => {
+    const cases = [
+      {
+        data: {approvalStatus: "Approved"}
+      },
+      {
+        data: {approvalStatus: "Not Approved"}
+      },
+    ];
+    cases.forEach(data=>{
+      it('should change the approval status', () => {
+        const fixture = TestBed.createComponent(ApprovalStatusCellTemplateComponent);
+        const component = fixture.componentInstance;
 
-    spyOn(component, 'approvalStatus').and.callThrough();
-    component.approvalStatus(cell);
-    expect(component.approvalStatus).toHaveBeenCalled();
+        spyOn(component, 'approvalStatus').and.callThrough();
+        component.approvalStatus(data);
+        expect(component.approvalStatus).toHaveBeenCalled();
+      });
+    });
   });
 
 });
