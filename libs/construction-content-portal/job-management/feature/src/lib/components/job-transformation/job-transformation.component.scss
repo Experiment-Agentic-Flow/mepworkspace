@@ -8,23 +8,7 @@
     margin-top: 35px;
   }
 
-  .imported-header{
-    font-family: 'Open Sans';
-    font-style: normal;
-    font-weight: 600;
-    font-size: 14px;
-    line-height: 21px;
-    align-items: center;
-    color: $col_gray_14;
-    &-value {
-      font-family: 'Open Sans';
-      font-style: normal;
-      font-weight: 400;
-      font-size: 12px;
-      line-height: 15px;
-      color: $col_gray_16;
-    }
-  }
+  
 
   .job-transform-header{
     label{
@@ -95,9 +79,11 @@
   }
 
   .job-transform-grid{
-    margin-top: 10px;
-    margin-bottom: 13px;
+    margin-bottom: 3%;
     margin-left: 3%;
+  }
+  .mlNegetive {
+    margin-left: -7%;;
   }
 
   .status-count {
@@ -159,6 +145,24 @@
 
 }
 
+::ng-deep .imported-header{
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 21px;
+  align-items: center;
+  color: $col_gray_14;
+  &-value {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 15px;
+    color: $col_gray_16;
+  }
+}
+
 ::ng-deep .primary-key.ng-dropdown-panel:not(.ignore-overrides) {
   margin-top: 4px;
   border-radius: 0px;
@@ -193,7 +197,7 @@
   min-height: 36px !important;
   border-radius: 0px !important;
 }
-::ng-deep #jobTransform {
+::ng-deep #jobTransformDerivedHeader, ::ng-deep #jobTransformDerivedValue,::ng-deep #jobTransformDerivedUom  {
   .dx-datagrid-table .dx-sort-down::before {
     content: '\f053';
     margin-right: 10px;
