@@ -141,14 +141,13 @@ export class GenerateLineItemOrchestratorEffects {
         this.automaticFittingsFacade.isFittingGenerationEnabled$
       ),
       filter(
-        ([action,, isAutoFittingsEnabled]) =>
-          action.estimateLineItem.annotationGroupId && !isAutoFittingsEnabled
+        ([action, , isAutoFittingsEnabled]) => action.estimateLineItem.annotationGroupId && !isAutoFittingsEnabled
       ),
-      map(([action, annotations]) => 
-         TakeoffOrchestratorAction.saveTakeoff({
+      map(([action, annotations]) =>
+        TakeoffOrchestratorAction.saveTakeoff({
           lineItems: [action.estimateLineItem],
           annotationGroup: annotations,
-         })
+        })
       ),
       tap(() => console.log('ORCHESTRATOR: AUTO FITTINGS DISABLED... SAVING TAKEOFF WITH ANNOTATIONS'))
     )
@@ -169,7 +168,7 @@ export class GenerateLineItemOrchestratorEffects {
         this.annotationsFacade.currentAnnotation$,
         this.automaticFittingsFacade.isFittingGenerationEnabled$
       ),
-      filter(([[,],, isAutoFittingsEnabled]) => !!isAutoFittingsEnabled),
+      filter(([[], , isAutoFittingsEnabled]) => !!isAutoFittingsEnabled),
       map(([[action], annotations]) =>
         TakeoffOrchestratorAction.saveTakeoff({
           lineItems: [action.estimateLineItem, ...action.automaticFittings],
