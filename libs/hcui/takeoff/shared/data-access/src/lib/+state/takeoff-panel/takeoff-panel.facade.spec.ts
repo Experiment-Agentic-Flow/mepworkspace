@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import * as TakeoffActions from '../shared-takeoff.actions';
 import { SharedTakeoffState } from '../shared-takeoff.reducer';
 import { getIsTakeoffPanelOpen } from '../shared-takeoff.selectors';
@@ -12,7 +12,7 @@ describe('SharedTakeoffPanelFacade', () => {
   let actions$: ReplaySubject<any>;
   const initialState: SharedTakeoffState = {
     activeTakeoff: undefined,
-    isTakeoffQuantityReadOnly: false,
+    isTakeoffMeasureTypeReadOnly: false,
     isTakeoffPanelOpen: false,
     isLoaded: false,
   };

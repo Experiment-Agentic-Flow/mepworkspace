@@ -9,7 +9,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { of } from 'rxjs';
 import { catchError, filter, map, mergeMap, skipUntil, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
-import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
+import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
@@ -17,7 +17,7 @@ import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-acce
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   BuildingDataSearchService,
-  UpdateFittingItemLaborViewModel
+  UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
@@ -25,7 +25,7 @@ import { CustomSizeAdded, PicklistsActionTypes } from '@hcworkspace/hcui/legacy/
 import {
   CollapseTicksheetPanel,
   TakeoffActionTypes,
-  TakeoffSetCustomSize
+  TakeoffSetCustomSize,
 } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
@@ -33,7 +33,7 @@ import {
   ApplyPricingUpdateSuccess,
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
-  SummaryActionTypes
+  SummaryActionTypes,
 } from '@hcworkspace/hcui/summary/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
@@ -49,6 +49,7 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -247,12 +248,13 @@ export class OrchestrationEffects {
     )
   );
 
-  selectOrCreateEstimate$ = createEffect(() =>
+  selectEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
+      ofType(EstimateActions.selectEstimate),
       mergeMap((action) => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        ItemManagerActions.clearSelectedFavorite()
       ])
     )
   );

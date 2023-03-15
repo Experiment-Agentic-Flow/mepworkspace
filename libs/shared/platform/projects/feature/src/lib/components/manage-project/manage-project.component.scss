@@ -30,7 +30,6 @@ textarea {
 
 #projectDescription {
   height: 62px;
-  width: 300px;
 }
 
 ::ng-deep .manage-project-dialog {
@@ -54,6 +53,7 @@ textarea {
     margin: 7px 8px 7px 8px;
   }
   .col {
+    width: 300px;
     padding: 7px 8px 7px 8px;
   }
 }

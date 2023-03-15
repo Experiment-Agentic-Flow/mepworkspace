@@ -108,8 +108,13 @@ export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, O
   }
 
   navigateBack() {
-    if (this.backSelected)
+    if (this.backSelected) {
       this.backSelected.emit();
+      const dropdown = document.getElementById(this.id + "List");
+      if (dropdown && dropdown.classList.contains('show')) {
+          dropdown.classList.remove('show');
+      }
+    }
   }
 
   toggleHeaderDropdown() {

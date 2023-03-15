@@ -116,6 +116,9 @@ export enum DrawingsActionTypes {
   GetDrawingsWithAnnotationsSuccess = '[Drawings] Get Drawings With Annotations Success',
   GetDrawingsWithAnnotationsError = '[Drawings] Get Drawings With Annotations Error',
 
+  SetDrawingHasAnnotations = '[Drawings] Set Drawing Has Annotations',
+  SetDrawingHasNoAnnotations = '[Drawings] Set Drawing Has No Annotations',
+
   DownloadDrawings = '[Drawings] Download Drawings',
   DownloadDrawingsSuccess = '[Drawings] Download Drawings Success',
   DownloadDrawingsError = '[Drawings] Download Drawings Error',
@@ -130,6 +133,10 @@ export enum DrawingsActionTypes {
   SaveDrawingOverlay = '[Drawings] Save Drawing Overlay',
   SaveDrawingOverlaySuccess = '[Drawings] Save Drawing Overlay Success',
   SaveDrawingOverlayError = '[Drawings] Save Drawing Overlay Error',
+
+  SaveAndSwapDrawingOverlay = '[Drawings] Copy Annotations Save Drawing Overlay',
+  SaveAndSwapDrawingOverlaySuccess = '[Drawings] Copy Annotations Save Drawing Overlay Success',
+  SaveAndSwapDrawingOverlayError = '[Drawings] Copy Annotations Save Drawing Overlay Error',
 
   GetDrawingOverlays = '[Drawings] Get Drawing Overlays',
   GetDrawingOverlaysSuccess = '[Drawings] Get Drawing Overlays Success',
@@ -206,7 +213,17 @@ export class GetDrawingsWithAnnotations implements Action {
 }
 export class GetDrawingsWithAnnotationsSuccess implements Action {
   readonly type = DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess;
-  constructor(public payload: string[]) {}
+  constructor(public drawingIds: string[]) {}
+}
+
+export class SetDrawingHasAnnotations implements Action {
+  readonly type = DrawingsActionTypes.SetDrawingHasAnnotations;
+  constructor(public drawingId: string) {}
+}
+
+export class SetDrawingHasNoAnnotations implements Action {
+  readonly type = DrawingsActionTypes.SetDrawingHasNoAnnotations;
+  constructor(public drawingId: string) {}
 }
 
 export class GetDrawingsWithAnnotationsError implements Action {
@@ -598,6 +615,21 @@ export class SaveDrawingOverlayError implements Action {
   constructor(public error) {}
 }
 
+export class SaveAndSwapDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.SaveAndSwapDrawingOverlay;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class SaveAndSwapDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.SaveAndSwapDrawingOverlaySuccess;
+  constructor(public overlays: DrawingOverlay[]) {}
+}
+
+export class SaveAndSwapDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.SaveAndSwapDrawingOverlayError;
+  constructor(public error) {}
+}
+
 export class GetDrawingOverlays implements Action {
   readonly type = DrawingsActionTypes.GetDrawingOverlays;
   constructor(public estimateId: string) {}
@@ -688,6 +720,8 @@ export type DrawingsAction =
   | GetDrawingsWithAnnotations
   | GetDrawingsWithAnnotationsSuccess
   | GetDrawingsWithAnnotationsError
+  | SetDrawingHasAnnotations
+  | SetDrawingHasNoAnnotations
   | QueryUploadedDrawings
   | QueryUploadedDrawingsError
   | QueryUploadedDrawingsSuccess
@@ -720,6 +754,9 @@ export type DrawingsAction =
   | SaveDrawingOverlay
   | SaveDrawingOverlaySuccess
   | SaveDrawingOverlayError
+  | SaveAndSwapDrawingOverlay
+  | SaveAndSwapDrawingOverlaySuccess
+  | SaveAndSwapDrawingOverlayError
   | GetDrawingOverlays
   | GetDrawingOverlaysSuccess
   | GetDrawingOverlaysError

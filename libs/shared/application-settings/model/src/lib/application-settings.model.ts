@@ -18,7 +18,6 @@ export type MeasurementUnits = 'UsScale' | 'MetricScale';
 export class RegionalSettings {}
 export class EstimationSettings {
   wbsForestId: string;
-  defaultMeasurementUnits?: MeasurementUnits;
 }
 
 export class EUSettings extends RegionalSettings {

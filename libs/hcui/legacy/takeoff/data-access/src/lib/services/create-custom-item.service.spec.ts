@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CreateCustomItemService } from './create-custom-item.service';
 import { StateService } from '../application-services/state.service';
-import { LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsSearchService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { of } from 'rxjs';
 import { CreateJobItemModel, PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import {
@@ -13,6 +13,8 @@ import {
   ItemLibrarySearchResultsViewModel,
   ItemLibrarySearchService,
 } from '@hcworkspace/hcui/content-provider/item-library/data-access';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('CreateCustomItemService', () => {
   beforeEach(() => {
@@ -34,24 +36,38 @@ describe('CreateCustomItemService', () => {
   });
 
   it('should be created', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+    stateService.region$ = of('US');
+    
     const subject = TestBed.inject(CreateCustomItemService);
     expect(subject).toBeTruthy();
   });
 
   describe('createCustomItemFromCatalog', () => {
-    it('should create a custom item for the specified item id when the catalog key is "building-data" catalog', () => {
-      const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
-      picklistFacade.createNewBDItem = jasmine.createSpy('createNewBDItem');
+    [{ region: 'US' }, { region: 'CA' }].forEach((testCase) => {
+      it(`should create a custom item for the specified item id when content type is NA mechanical and region is "${testCase.region}"`, () => {
+        const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
+        picklistFacade.createNewBDItem = jasmine.createSpy('createNewBDItem');
 
-      const subject = TestBed.inject(CreateCustomItemService);
-      subject.createCustomItemFromCatalog('1', 'building-data');
+        const stateService = TestBed.inject(StateService);
+        stateService.contentViewType$ = of(ContentViewType.NAMechanical);
+        stateService.region$ = of(testCase.region as Region);
 
-      expect(picklistFacade.createNewBDItem).toHaveBeenCalledWith('1');
+        const subject = TestBed.inject(CreateCustomItemService);
+        subject.createCustomItemFromCatalog('1', 'building-data');
+
+        expect(picklistFacade.createNewBDItem).toHaveBeenCalledWith('1');
+      });
     });
 
     it('should create a custom item with details from item library when the item orignates from "item-library" catalog', () => {
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.region$ = of('US');
 
       const itemLibrarySearchService = TestBed.inject(ItemLibrarySearchService);
       itemLibrarySearchService.getItemDetails = () =>
@@ -93,9 +109,13 @@ describe('CreateCustomItemService', () => {
       } as CreateJobItemModel);
     });
 
-    it('should create a custom item with details from Luckins including additional product information when the item orignates from "luckins-uk" catalog', () => {
+    it('should create a custom item with details from Luckins including additional product information when ContentType is UK and region is UK', () => {
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
+      
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      stateService.region$ = of('UK');
 
       const luckinsSearchService = TestBed.inject(LuckinsSearchService);
       luckinsSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
@@ -128,9 +148,13 @@ describe('CreateCustomItemService', () => {
       } as CreateJobItemModel);
     });
 
-    it('should create a custom item with details from Luckins when the item orignates from "luckins-uk" catalog', () => {
+    it('should create a custom item with details from Luckins when ContentType is UK and region is UK', () => {
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      stateService.region$ = of('UK');
 
       const luckinsSearchService = TestBed.inject(LuckinsSearchService);
       luckinsSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
@@ -159,9 +183,13 @@ describe('CreateCustomItemService', () => {
       } as CreateJobItemModel);
     });
 
-    it('should create a custom item with details from Luckins when the item orignates from "luckins-igh" catalog', () => {
+    it('should create a custom item with details from Luckins when ContentType is Swiss and region is CH', () => {
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.Swiss);
+      stateService.region$ = of('CH');
 
       const luckinsSearchService = TestBed.inject(LuckinsSearchService);
       luckinsSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
@@ -189,46 +217,49 @@ describe('CreateCustomItemService', () => {
       } as any);
     });
 
-    [{ catalogKey: 'topaz-electrical-us' }, { catalogKey: 'topaz-electrical-ca' }].forEach((testCase) => {
-      it(`should create a custom item with details from Topaz when the item orignates from "${testCase.catalogKey}" catalog`, () => {
-        const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
-        picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
+    
+    it(`should create a custom item with details from Topaz when ContentType is NA Electrical and region is US`, () => {
+      const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
+      picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
 
-        const topazSearchService = TestBed.inject(TopazSearchService);
-        topazSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-          of({
-            fittingEntryID: '12344567',
-            manufacturerName: 'test manufacturer',
-            longDescription: 'Test description',
-            size: 'No Size',
-            usCatalogueNumber: '123446556',
-            usPrice: 123.89,
-            trimbleLabor: 1,
-            measureType: 'Length',
-            product: 'Test Type',
-            pricePerUnit: '100',
-          } as TopazItemViewModel)
-        );
-        const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.region$ = of('US');
 
-        // Act
-        subject.createCustomItemFromCatalog('12344567', testCase.catalogKey);
-
-        // Assert
-        expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
-          itemName: 'Test description',
+      const topazSearchService = TestBed.inject(TopazSearchService);
+      topazSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
+        of({
+          fittingEntryID: '12344567',
+          manufacturerName: 'test manufacturer',
+          longDescription: 'Test description',
           size: 'No Size',
-          shortDescription: 'Length',
-          laborHours: 1,
-          unitPrice: 123.89,
-          fittingEntryId: '12344567',
-          luckinsManufacturerName: 'test manufacturer',
-          catalogueNumber: '123446556',
-          catalog: Catalog.Topaz,
+          usCatalogueNumber: '123446556',
+          usPrice: 123.89,
+          trimbleLabor: 1,
+          measureType: 'Length',
           product: 'Test Type',
           pricePerUnit: '100',
-        } as CreateJobItemModel);
-      });
+        } as TopazItemViewModel)
+      );
+      const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
+
+      // Act
+      subject.createCustomItemFromCatalog('12344567', "orice");
+
+      // Assert
+      expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
+        itemName: 'Test description',
+        size: 'No Size',
+        shortDescription: 'Length',
+        laborHours: 1,
+        unitPrice: 123.89,
+        fittingEntryId: '12344567',
+        luckinsManufacturerName: 'test manufacturer',
+        catalogueNumber: '123446556',
+        catalog: Catalog.Topaz,
+        product: 'Test Type',
+        pricePerUnit: '100',
+      } as CreateJobItemModel);
     });
   });
 
@@ -236,6 +267,11 @@ describe('CreateCustomItemService', () => {
     it('should create the item using the specified item details', () => {
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.region$ = of('US');
+
       const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 
       // Act
@@ -259,6 +295,11 @@ describe('CreateCustomItemService', () => {
     it('should create the item with a priceUnit value of "1" when no value is specified', () => {
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.region$ = of('US');
+
       const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 
       // Act

@@ -1,0 +1,32 @@
+{
+  "name": "hcui-content-provider-luckins-feature",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/content-provider/luckins/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/content-provider/luckins/feature/**/*.ts",
+          "libs/hcui/content-provider/luckins/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/content-provider/luckins/feature/src/test.ts",
+        "tsConfig": "libs/hcui/content-provider/luckins/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/content-provider/luckins/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-content-provider-luckins-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}

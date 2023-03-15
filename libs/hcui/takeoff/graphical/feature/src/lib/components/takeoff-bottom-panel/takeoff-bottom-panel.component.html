@@ -8,12 +8,11 @@
   [panelTopPosition]="null"
 >
   <ng-template #panelContent>
-    <div id="favoritesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Favorites">
+    <div id="favoritesTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Favorites">
       <mep-favorites-takeoff
         [alwaysShowClearButtonOnQuantity]="true"
         [annotationGroupId]="annotationGroupId"
         [panelHeight]="'100%'"
-        [panelTopPosition]="sliderPanelTopPosition"
         [showAutomaticFittings]="true"
         (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
         (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
@@ -23,15 +22,16 @@
         (takeoffCancelled)="onTakeoffCancelled()"
       ></mep-favorites-takeoff>
     </div>
-    <div id="hvacTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.HVAC">
-      <mep-hvac-takeoff [panelHeight]="'100%'" [panelTopPosition]="sliderPanelTopPosition"></mep-hvac-takeoff>
+
+    <div id="hvacTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.HVAC">
+      <mep-hvac-takeoff [panelHeight]="'100%'"></mep-hvac-takeoff>
     </div>
-    <div id="assembliesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Assemblies">
+
+    <div id="oldAssembliesTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Assemblies && !featureDevRefactorAssemblyTakeoff">
       <mep-assemblies-takeoff
         [alwaysShowClearButtonOnQuantity]="true"
         [annotationGroupId]="annotationGroupId"
         [panelHeight]="'100%'"
-        [panelTopPosition]="sliderPanelTopPosition"
         [showAutomaticFittings]="true"
         [isQuantityReadOnly]="isQuantityReadOnly"
         (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
@@ -42,13 +42,18 @@
         (takeoffCancelled)="onTakeoffCancelled()"
       ></mep-assemblies-takeoff>
     </div>
+    <div id="assembliesTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Assemblies && featureDevRefactorAssemblyTakeoff">
+      <mep-assembly-takeoff
+        [panelHeight]="'100%'"
+        [panelTopPosition]="sliderPanelTopPosition"
+      ></mep-assembly-takeoff>
+    </div>
 
-    <div id="contentSearchContainer" *ngIf="activePanel === takeoffBottomPanelType.Library && !featureDevRefactorTakeoff">
+    <div id="oldContentSearchContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Library && !featureDevRefactorTakeoff">
       <mep-takeoff-search
         [alwaysShowClearButtonOnQuantity]="true"
         [annotationGroupId]="annotationGroupId"
         [panelHeight]="'100%'"
-        [panelTopPosition]="sliderPanelTopPosition"
         [showAutomaticFittings]="true"
         [isQuantityReadOnly]="isQuantityReadOnly"
         (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
@@ -59,11 +64,11 @@
         (takeoffCancelled)="onTakeoffCancelled()"
       ></mep-takeoff-search>
     </div>
-
-    <div id="contentSearchContainer" *ngIf="activePanel === takeoffBottomPanelType.Library && featureDevRefactorTakeoff">
+    <div id="contentSearchContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Library && featureDevRefactorTakeoff">
       <mep-library-takeoff
         [panelHeight]="'100%'"
         [panelTopPosition]="sliderPanelTopPosition"
+        [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"
       ></mep-library-takeoff>
     </div>
 
@@ -73,7 +78,6 @@
         [annotationGroupId]="annotationGroupId"
         [gridStoreKey]="customItemGridStoreKey"
         [panelHeight]="'100%'"
-        [panelTopPosition]="sliderPanelTopPosition"
         [showAutomaticFittings]="true"
         [isQuantityReadOnly]="isQuantityReadOnly"
         (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
@@ -93,7 +97,7 @@
         (duplicateItemPanelOpenChange)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
         [gridStoreKey]="auditTrailGridStoreKey"
         [hasGraphicalTakeoff]="true"
-        [panelTopPosition]="sliderPanelTopPosition"
+        [duplicatePanelTopPosition]="'40px'"
       ></mep-takeoff-audit-trail>
     </div>
   </ng-template>

@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -134,10 +134,11 @@ describe('AnnotationFlyoutComponent', () => {
     });
   });
 
-  describe('canDisplay()', () => {
+  describe('setCanDisplayFlyoutForCurrentRunGroupType()', () => {
     [
       { groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine, expected: true },
       { groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup, expected: true },
+      { groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults, expected: true },
       { groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace, expected: false },
       { groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace, expected: false },
       { groupType: CANVAS_OBJECT_GROUP_TYPE.areaAnnotation, expected: false },
@@ -154,7 +155,6 @@ describe('AnnotationFlyoutComponent', () => {
       { groupType: CANVAS_OBJECT_GROUP_TYPE.searchBox, expected: false },
       { groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote, expected: false },
       { groupType: CANVAS_OBJECT_GROUP_TYPE.legend, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults, expected: false },
       { groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspaceCircle, expected: false },
       { groupType: CANVAS_OBJECT_GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
       { groupType: CANVAS_OBJECT_GROUP_TYPE.drawReviewResult, expected: false },
@@ -166,7 +166,7 @@ describe('AnnotationFlyoutComponent', () => {
 
         createComponent();
 
-        expect(component.canDisplay()).toEqual(testCase.expected);
+        expect(component.canDisplayFlyoutForCurrentRunGroupType).toEqual(testCase.expected);
       });
     });
   });

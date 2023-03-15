@@ -1,10 +1,8 @@
-import {
-  Component,
-  Input,
-  OnDestroy,
-} from '@angular/core';
+import { Component, Input, OnDestroy } from '@angular/core';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
+import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-libary-takeoff-panel',
@@ -14,13 +12,25 @@ import { Subject } from 'rxjs';
 export class LibraryTakeoffPanelComponent implements OnDestroy {
   @Input() panelHeight = 'calc(100vh - 86px)';
   @Input() panelTopPosition: string = '39px';
+  @Input() isAutoFittingsEnabled = false;
 
   unsubscribe$ = new Subject();
   isTakeoffLoaded$ = this.sharedTakeoffFacade.isTakeoffLoaded$;
+  currency$: Observable<string>;
 
-  constructor(private sharedTakeoffFacade: SharedTakeoffFacade) {}
+  constructor(
+    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private libraryFacade: LibraryTakeoffFacade,
+    private stateService: HcuiTakeoffLibraryFeatureStateService
+  ) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.currency$ = this.stateService.currency$;
+  }
+
+  onTakeoffCommitted() {
+    this.libraryFacade.takeoffComitted();
+  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();

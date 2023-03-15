@@ -2,6 +2,7 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -13,7 +14,7 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
-  consumerKey: '9eb2b003-271e-4a33-a81e-38ace55de9ae',
+  consumerKey: '90c049cb-d65c-4cd0-b08f-8ebe9eb9d9b9',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CRAFTTABLE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
@@ -21,7 +22,7 @@ export const environment: IEnvironment = {
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/crafttablestg',
-  productId: 'c15509fe-8cfd-44f5-a7df-ea045a3e26dc',
+  productId: '7bb35220-3e73-4762-a406-a80db6f2c543',
   production: true,
   redirectUrl: 'https://stg-ctui.trimbleplatform.ninja/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
@@ -35,10 +36,10 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   tpassUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_stg&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_workbench_stg&response_type=code&redirect_uri=',
   type: 'stg',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
-  topazDiscoveryURI: 'https://stg-topaz.mepdevelopment.net/discovery/v3',
+  topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
   features: {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On

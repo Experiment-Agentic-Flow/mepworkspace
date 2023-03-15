@@ -38,6 +38,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Disconnected
     MetricLinkedDisconnected metricLinkedDisconnected2Segment = JsonConvert.DeserializeObject<List<MetricLinkedDisconnected>>(File.ReadAllText(@"TestData/LinkedLength/DisconnectedTakeoff/metric.json"))[3];
 
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
@@ -47,6 +48,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Disconnected
     public DisconnectedUnlinkedLengthAnnotationFeatureSteps
     (
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      CanvasSetupHelper canvasSetupHelper,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
@@ -55,6 +57,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Disconnected
     )
     {
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
@@ -75,9 +78,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Disconnected
         xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
         xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
       };
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawBasicDisconnectedUnlinkedLength(xyCoords1, xyCoords2);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }

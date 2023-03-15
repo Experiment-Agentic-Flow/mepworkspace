@@ -28,7 +28,7 @@ export class UnauthenticatedHeaderComponent implements OnInit {
     }
     if(sessionStorage.getItem(LogoutReasons.logoutReason) === LogoutReasons.distributor) {
       // eslint-disable-next-line max-len
-      this.toastService.error('Distributor users not supported.');
+      this.toastService.error('Distributor users are not currently supported.');
     }
   }
 
