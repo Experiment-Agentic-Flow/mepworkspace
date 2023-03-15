@@ -14,8 +14,8 @@ export class HvacSpecificationsFeatureStateService extends StateService {
   applicationSettings$: Observable<ApplicationSettings>;
   readonly applicationId$: Observable<string>;
   applicationName: string;
-  license$: Observable<any>;
-  userId$: Observable<string>;
+  // license$: Observable<any>;
+  // userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
   featureShowSiteUnderConstruction$: Observable<boolean>;
   showSiteUnderConstruction: boolean;
@@ -23,14 +23,16 @@ export class HvacSpecificationsFeatureStateService extends StateService {
   
   constructor(
     private customerFacade: CustomerFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
-    protected stateService: StateService
+    private applicationSettingsFacade: ApplicationSettingsFacade
+    //,    protected stateService: StateService
   ) {
     super();
 
     this.customer$ = this.customerFacade.customer$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$; // TODO Might be needed for the region (for showing the currency)
-    this.stateService.featureShowSiteUnderConstruction$.pipe(takeUntil(this.unsubscribe$)).subscribe((showSiteUnderConstruction: boolean) => {
+    this.featureShowSiteUnderConstruction$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((showSiteUnderConstruction: boolean) => {
       this.showSiteUnderConstruction = showSiteUnderConstruction;
     });
   }
