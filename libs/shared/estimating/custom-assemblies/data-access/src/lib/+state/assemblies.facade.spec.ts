@@ -6,7 +6,7 @@ import {
   AssemblyItem,
   FolderStatusMode,
   MeasureType,
-  TopazItem
+  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -20,7 +20,6 @@ describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
     folders: [],
     assemblyItems: [],
-    selectedFolder: undefined,
     selectedRootFolderId: undefined,
     selectedAssembly: undefined,
     error: null,
@@ -32,6 +31,7 @@ describe('AssembliesFacade', () => {
     expandedFoldersKeys: [],
     assemblies: [],
     assembliesLoaded: false,
+    selectedFolders: {},
   };
 
   const router: Router = {
@@ -171,10 +171,13 @@ describe('AssembliesFacade', () => {
   it('selectedFolderChanged should dispatch a selectFolder action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedAssemblyFolder = { id: '123456', path: 'Folder1' } as AssemblyFolder;
+    const rootFolderId = 'Electrical';
 
-    subject.selectedFolderChanged(expectedAssemblyFolder);
+    subject.selectedFolderChanged(expectedAssemblyFolder, rootFolderId);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.selectFolder({ folder: expectedAssemblyFolder }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.selectFolder({ selectedFolder: expectedAssemblyFolder, rootFolderId })
+    );
   });
 
   it('getError$ should return  error', () => {

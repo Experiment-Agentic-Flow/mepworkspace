@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
-import { Observable, of, Subject } from 'rxjs';
+import { combineLatest, Observable, of, Subject } from 'rxjs';
 import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
@@ -53,11 +53,15 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   ngOnInit(): void {
     this.setupGridOptions();
-    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
-      const countWithoutDefaultFolders = folders.filter((e) => e.parentId !== null).length;
+    combineLatest([this.assembliesFacade.folders$, this.assembliesFacade.selectedRootFolderId$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([folders, selectedRootFolderId]) => {
+        const countWithoutDefaultFolders = folders.filter(
+          (e) => e.parentId !== null && e.parentId === selectedRootFolderId
+        ).length;
 
-      this.hasNoFolders = countWithoutDefaultFolders === 0;
-    });
+        this.hasNoFolders = countWithoutDefaultFolders === 0;
+      });
 
     this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
       this.clearDataSource();
@@ -95,10 +99,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       });
 
     this.assembliesLoaded$ = this.assembliesFacade.assembliesLoaded$;
-    
+
     this.assembliesFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSpinnerVisible) => {
       this.isSpinnerVisible = isSpinnerVisible;
-    
     });
   }
 
@@ -109,14 +112,13 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       secondaryButtonText: this.translocoService.translate('assemblies.deleteCancelButtonText'),
     });
     const deleteDialog = this.mepDialog.customDialog(dialogOptions);
-    
+
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-         this.assembliesFacade.deleteAssembly(assemblyId);
+        this.assembliesFacade.deleteAssembly(assemblyId);
       }
     });
   }
-
 
   duplicateSelectedAssembly(assemblyId: string) {
     this.isSpinnerVisible = true;

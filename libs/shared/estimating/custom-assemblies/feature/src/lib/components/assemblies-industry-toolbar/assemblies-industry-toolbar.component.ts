@@ -1,5 +1,9 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Subject } from 'rxjs';
+import { takeUntil, withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-assemblies-industry-toolbar',
@@ -12,30 +16,33 @@ export class AssembliesIndustryToolbarComponent implements OnInit {
   @Output() industryTabClicked: EventEmitter<DiscriminatorIndustry> = new EventEmitter<DiscriminatorIndustry>();
 
   activeAssembliesIndustryTab: DiscriminatorIndustry;
+  private unsubscribe$ = new Subject<void>();
+  private rootFolders: AssemblyFolder[];
 
-  constructor() {}
+  constructor(private assembliesFacade: AssembliesFacade) {}
 
   ngOnInit() {
-    if (this.industries.includes(DiscriminatorIndustry.Electrical)) {
-      this.onToolbarItemClick(DiscriminatorIndustry.Electrical);
+    this.assembliesFacade.selectedRootFolderId$
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.rootFolders$))
+      .subscribe(([selectedRootFolderId, rootFolders]) => {
+        this.rootFolders = rootFolders;
+        this.selectIndustryTab(selectedRootFolderId, this.rootFolders);
+      });
+  }
+  selectIndustryTab(selectedRootFolderId: string, rootFolders: AssemblyFolder[]) {
+    if (selectedRootFolderId) {
+      const folderName = rootFolders.find((item) => item.id === selectedRootFolderId).folderName;
+      this.activeAssembliesIndustryTab = folderName as DiscriminatorIndustry;
+    } else {
+      const firstPrefferedIndustry = this.industries[0];
+      this.activeAssembliesIndustryTab = firstPrefferedIndustry;
+      this.setRootFolderId(this.activeAssembliesIndustryTab);
     }
   }
 
   onToolbarItemClick(toolbarSelection: DiscriminatorIndustry) {
-    switch (toolbarSelection) {
-      case DiscriminatorIndustry.Electrical:
-        this.activeAssembliesIndustryTab = DiscriminatorIndustry.Electrical;
-        break;
-      case DiscriminatorIndustry.Mechanical:
-        this.activeAssembliesIndustryTab = DiscriminatorIndustry.Mechanical;
-        break;
-      case DiscriminatorIndustry.HVAC:
-        this.activeAssembliesIndustryTab = DiscriminatorIndustry.HVAC;
-        console.error('HVAC tab NOT SUPPORTED yet!');
-        break;
-    }
-
-    this.industryTabClicked.emit(this.activeAssembliesIndustryTab);
+    this.activeAssembliesIndustryTab = toolbarSelection;
+    this.setRootFolderId(this.activeAssembliesIndustryTab);
   }
 
   get discriminatorIndustries() {
@@ -44,5 +51,16 @@ export class AssembliesIndustryToolbarComponent implements OnInit {
 
   getImageSource(industry: string) {
     return '/assets/shared/images/' + industry.toLowerCase() + '.svg';
+  }
+
+  private setRootFolderId(selectedIndustry: DiscriminatorIndustry) {
+    const industryFolderId = this.rootFolders.find(
+      (folder) => folder.folderName.toLowerCase() === selectedIndustry.toLowerCase()
+    ).id;
+    this.assembliesFacade.setRootFolderId(industryFolderId);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
