@@ -1,4 +1,5 @@
 import { FabricExtensionsObject } from './fabric.extensions.object';
+import { FabricExtensionsRect } from './fabric.extensions.rect';
 import { FabricExtensionsRectangleWorkspace } from './fabric.extensions.rectangle-workspace';
 
 describe('FabricExtensionsObject', () => {
@@ -35,6 +36,7 @@ describe('FabricExtensionsObject', () => {
           height = 2.5,
           scaleMultiplier = 3,
           strokeWidth = 4;
+        new FabricExtensionsRect().initializeExtension();
         const rect = new fabric.Rect({
           width,
           height,
@@ -58,6 +60,7 @@ describe('FabricExtensionsObject', () => {
           height = 2.5,
           scaleMultiplier = 3,
           strokeWidth = 4;
+        new FabricExtensionsRect().initializeExtension();
         FabricExtensionsRectangleWorkspace.initialize(true);
         const rectangleWorkspace = new fabric.RectangleWorkspace({
           width,

@@ -189,6 +189,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.resetError, (state) => ({
     ...state,
     error: null,
+    saveFolderStatus: FolderStatusMode.None,
   })),
   on(AssembliesActions.loadAssemblyItems, (state) => ({
     ...state,

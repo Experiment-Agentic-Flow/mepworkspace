@@ -90,7 +90,7 @@ describe('TakeoffOrchestratorEffects', () => {
           })
         );
         expect(toastService.success).toHaveBeenCalledTimes(1);
-        expect(toastService.success).toHaveBeenCalledWith('en.estimateTakeoff.insertItem.successInsert');
+        expect(toastService.success).toHaveBeenCalledWith('en.estimateTakeoffFeature.insertItem.successInsert');
       });
     });
 
@@ -148,7 +148,7 @@ describe('TakeoffOrchestratorEffects', () => {
           })
         );
         expect(toastService.success).toHaveBeenCalledTimes(1);
-        expect(toastService.success).toHaveBeenCalledWith('en.estimateTakeoff.insertItem.automaticFittingsSuccess');
+        expect(toastService.success).toHaveBeenCalledWith('en.estimateTakeoffFeature.insertItem.automaticFittingsSuccess');
       });
     });
 

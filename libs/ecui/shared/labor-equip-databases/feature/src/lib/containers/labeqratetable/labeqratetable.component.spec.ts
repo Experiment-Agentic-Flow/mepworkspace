@@ -454,7 +454,7 @@ describe(LabEqRateTableComponent.name, () => {
     component.updateUserRateColumnRow({row: component.userRateColumnRows[0], fieldName: 'name'});
     component.changeUserRateColumnName(component.userRateColumnRows[0]);
     expect(component.userRateColumnRows[0].name).toBe("hello");
-
+    expect(component.userRateColumnRows[0].isExpanded).toBe(true);
 
     let ur = new UserRateColumn();
     ur.id = '123';

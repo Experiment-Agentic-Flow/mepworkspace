@@ -4,7 +4,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -21,9 +21,7 @@ describe('ToolsService', () => {
 
   beforeEach(() => {
     stateService = MockService(StateService, {
-      enableCopyPasteAnnotations$: of(true),
       enableMergeSplitAnnotations$: of(true),
-      enableArrowTool$: of(true),
       enableAreaTool$: of(true),
       enableDrawingCompare$: of(true),
       enableManualCountTool$: of(true),
@@ -246,7 +244,6 @@ describe('ToolsService', () => {
 
   describe('getNonTakeoffTools()', () => {
     it('should return all non takeoff tools if all features are enabled', () => {
-      stateService.enableArrowTool$ = of(true);
       stateService.enableLinkedViewTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
@@ -265,7 +262,6 @@ describe('ToolsService', () => {
     });
 
     it('should only include tools that work on detached if requested', () => {
-      stateService.enableArrowTool$ = of(true);
       stateService.enableLinkedViewTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
@@ -279,12 +275,6 @@ describe('ToolsService', () => {
         toolsProvider.highlighterLine,
         toolsProvider.highlighter,
       ]);
-    });
-
-    it('should not include arrow if not enabled', () => {
-      stateService.enableArrowTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.arrow);
     });
 
     it('should not include linkedView if not enabled', () => {
