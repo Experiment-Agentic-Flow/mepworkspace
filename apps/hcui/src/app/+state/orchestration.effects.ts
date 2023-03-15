@@ -254,7 +254,7 @@ export class OrchestrationEffects {
       mergeMap((action) => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-        ItemManagerActions.clearSelectedFavorite()
+        ItemManagerActions.clearSelectedFavorite(),
       ])
     )
   );
@@ -317,9 +317,13 @@ export class OrchestrationEffects {
       withLatestFrom(
         this.licenseFacade.featureAutomaticFittings$,
         this.licenseFacade.featureDevAddTakeoffSaga$,
-        this.annotationsFacade.currentAnnotation$
+        this.annotationsFacade.currentAnnotation$,
+        this.licenseFacade.featureDevRefactorTakeoff$
       ),
-      filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
+      filter(
+        ([_, featureAutomaticFittings, annotations, isDevTakeoffRefactor]) =>
+          featureAutomaticFittings === true && !isDevTakeoffRefactor
+      ),
       map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
         if (isAddTakeoffSagaEnabled) {
