@@ -3,9 +3,6 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffItemBasicDetailComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
@@ -14,14 +11,17 @@ import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   SliderPanelComponent,
-  SliderPanelTestDoubleComponent,
+  SliderPanelTestDoubleComponent
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffItemBasicDetailComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
+import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { TakeoffDuplicateAssemblyItemComponent } from './takeoff-duplicate-assembly-item.component';
 
 @Component({

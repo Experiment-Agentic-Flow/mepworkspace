@@ -3,35 +3,31 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
 
 // this is a class to simplify subscribing to language changes.
-// simply create a new TranslationLanguageChanged in your constructor, passing in the 
+// simply create a new TranslationLanguageChanged in your constructor, passing in the
 // TranslocoService and a callback function.  Your function will be called when language change happens.
 // when you are done (for example, on ngOnDestroy()) call the destroy() method to unsubscribe
 //
 // Note that the languageChanged() callback has an optional argument which allows, if you so desired, to distinguish
-// between simply a langChanges$ language change (undefined arg) vs a events$ language load event (LoadedEvent arg).  
-// You have to decide if you will want to distinguish between theses two events.  It appears that when you 
+// between simply a langChanges$ language change (undefined arg) vs a events$ language load event (LoadedEvent arg).
+// You have to decide if you will want to distinguish between theses two events.  It appears that when you
 // first invoke a language change via the UI, the langChanges$ event happens first, and if the language has not already
-// been loaded, this will be followed by a events$ LoadedEvent which indicates the language has loaded.  The next time you 
+// been loaded, this will be followed by a events$ LoadedEvent which indicates the language has loaded.  The next time you
 // switch to that language, the langChanges$ will happen but the events$ LoadedEvent will not happen, because the load does
 // not need to happen again.
 
 export class TranslationLanguageChanged {
-
   private unsubscribe = new Subject<void>();
 
   constructor(private translation: TranslocoService, private languageChanged: (event?: TranslocoEvents) => void) {
-  
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      if (this.languageChanged)
-        this.languageChanged();
+      if (this.languageChanged) this.languageChanged();
     });
 
     this.translation.events$
-      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(filter((e) => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((e) => {
-        if (this.languageChanged)
-          this.languageChanged(e);
+        if (this.languageChanged) this.languageChanged(e);
       });
   }
 
@@ -42,74 +38,119 @@ export class TranslationLanguageChanged {
       this.unsubscribe = undefined;
     }
   }
-
 }
 
 export class TranslationUtils {
-   static compareLanguages(lang1: {key: string, value: object}, lang2: {key: string, value: object}) {
-    let lang1Keys = Object.keys(lang1.value).sort((a,b) => a < b ? -1 : (a > b ? 1 : 0));
+  static compareLanguages(lang1: { key: string; value: object }, lang2: { key: string; value: object }) {
+    let lang1Keys = Object.keys(lang1.value).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     const errors: string[] = [];
     const warnings: string[] = [];
-    const lang1Name = lang1.key
-    const lang2Name = lang2.key
-    const prefix = lang2Name + " - ";
-    
-    const skipThese = ["drawingsFeature.", "canvas.", "autoCount.", "sharedAnnotations.", "layersFeature.", "mepGrid.", "stylesFeature.", "sharedUi.", "sharedViews."];
+    const lang1Name = lang1.key;
+    const lang2Name = lang2.key;
+    const prefix = lang2Name + ' - ';
+
+    const skipThese = [
+      'drawingsFeature.',
+      'canvas.',
+      'autoCount.',
+      'sharedAnnotations.',
+      'layersFeature.',
+      'layersDataAccess.',
+      'mepGrid.',
+      'stylesFeature.',
+      'sharedUi.',
+      'sharedViews.',
+    ];
 
     let lang1Value: string;
     let lang2Value: string;
     let currentKey: string;
 
     try {
-      lang1Keys.forEach(key => {
-          const skip = skipThese.any(prefix => key.startsWith(prefix));
-          if ( ! skip) {
-            currentKey = key;
-            lang1Value = lang1.value[key];
-            lang2Value = lang2.value[key];
-            const outNames = "<" + lang1Name + ">/<" + lang2Name + ">";
-            if (lang1Value && !lang2Value) {
-              errors.push("Translation file error: " + outNames + " - transloco key '" + key + "' is not in other language");
-            } else if (lang1Value == lang2Value) {
-              warnings.push("Translation file warning: " + outNames + " transloco key '" + key + "' has identical value ('" + lang2Value + "'). This might not be a problem.");
-            } else if (typeof(lang2Value) === "string" && lang2Value.startsWith(prefix)) {
-              let clipped = lang2Value.substring(prefix.length);
-              if (clipped != lang1Value)
-                warnings.push("Translation file warning: " + outNames + " transloco key '" + key + "' has diff lang-dash-prefixed value ('" + lang2Value + "'). This might not be a problem.");
-            }
+      lang1Keys.forEach((key) => {
+        const skip = skipThese.any((prefix) => key.startsWith(prefix));
+        if (!skip) {
+          currentKey = key;
+          lang1Value = lang1.value[key];
+          lang2Value = lang2.value[key];
+          const outNames = '<' + lang1Name + '>/<' + lang2Name + '>';
+          if (lang1Value && !lang2Value) {
+            errors.push(
+              'Translation file error: ' + outNames + " - transloco key '" + key + "' is not in other language"
+            );
+          } else if (lang1Value == lang2Value) {
+            warnings.push(
+              'Translation file warning: ' +
+                outNames +
+                " transloco key '" +
+                key +
+                "' has identical value ('" +
+                lang2Value +
+                "'). This might not be a problem."
+            );
+          } else if (typeof lang2Value === 'string' && lang2Value.startsWith(prefix)) {
+            let clipped = lang2Value.substring(prefix.length);
+            if (clipped != lang1Value)
+              warnings.push(
+                'Translation file warning: ' +
+                  outNames +
+                  " transloco key '" +
+                  key +
+                  "' has diff lang-dash-prefixed value ('" +
+                  lang2Value +
+                  "'). This might not be a problem."
+              );
           }
+        }
       });
     } catch (error) {
-      console.log("Error: " + JSON.stringify(error));
+      console.log('Error: ' + JSON.stringify(error));
     }
 
-    console.log("");
-    console.log("-----------------------------------------------------------------------------------------------------------------");
-    console.log("---------------------------------------  Start Translation Issues -----------------------------------------------");
-    
-    console.log("------ Checking between: " + lang1Name + " and  " + lang2Name + " --- Errors: " + errors.length + "  Warnings: " + warnings.length);
+    console.log('');
+    console.log(
+      '-----------------------------------------------------------------------------------------------------------------'
+    );
+    console.log(
+      '---------------------------------------  Start Translation Issues -----------------------------------------------'
+    );
+
+    console.log(
+      '------ Checking between: ' +
+        lang1Name +
+        ' and  ' +
+        lang2Name +
+        ' --- Errors: ' +
+        errors.length +
+        '  Warnings: ' +
+        warnings.length
+    );
 
     errors.sort();
     warnings.sort();
     let last: string;
 
-    errors.forEach(error => {
-        if (error != last) {
-          console.log(error);
-          last = error;
-        }
+    errors.forEach((error) => {
+      if (error != last) {
+        console.log(error);
+        last = error;
+      }
     });
-    
+
     last = undefined;
-    warnings.forEach(warning => {
+    warnings.forEach((warning) => {
       if (warning != last) {
         console.log(warning);
         last = warning;
       }
     });
 
-    console.log("-----------------------------------------  End Translation Issues -----------------------------------------------");
-    console.log("-----------------------------------------------------------------------------------------------------------------");
-    console.log("");
+    console.log(
+      '-----------------------------------------  End Translation Issues -----------------------------------------------'
+    );
+    console.log(
+      '-----------------------------------------------------------------------------------------------------------------'
+    );
+    console.log('');
   }
 }

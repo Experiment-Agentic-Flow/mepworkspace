@@ -199,33 +199,11 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.createFolder({
           newFolderName: 'new',
           parentFolderId: '456',
-          addToState: true,
         }),
       });
 
       expect(subject.createFolder$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse, addToState: true }) })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-
-    it('should dispatch an action to createFolderSuccess after success creating root level folder', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const subject = TestBed.inject(AssembliesEffects);
-      const foldersResponse = of({ id: '123', path: 'Folder' });
-
-      const folderServiceResponse = cold('a', { a: foldersResponse });
-      const serviceSpy = spyOn(serviceStub, 'addNewFolder').and.returnValue(folderServiceResponse);
-      actions$ = hot('-a', {
-        a: AssembliesActions.createFolder({
-          newFolderName: 'new',
-          parentFolderId: null,
-          addToState: true,
-        }),
-      });
-
-      expect(subject.createFolder$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse, addToState: true }) })
+        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
@@ -245,7 +223,6 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.createFolder({
           newFolderName: 'new',
           parentFolderId: null,
-          addToState: true,
         }),
       });
 
@@ -867,7 +844,7 @@ describe('AssembliesEffects', () => {
           componentName: '3/8-16 x 2-1/4"',
           attributes: { measureType: 'Count', material: 'Steel' },
           references: { catalogNumber: '7410SD1', internalSources: [] } as any,
-          componentGroup: 'Hardware'
+          componentGroup: 'Hardware',
         },
       ] as DiscoveryItemResponse[];
 
@@ -955,7 +932,7 @@ describe('AssembliesEffects', () => {
 
       expect(subject.moveAssembly$).toBeObservable(
         hot('-a', {
-          a: AssembliesActions.moveAssemblySuccess(),
+          a: AssembliesActions.moveAssemblySuccess({assemblyId: 'id'}),
         })
       );
       expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
@@ -1119,7 +1096,7 @@ describe('AssembliesEffects', () => {
           createdDate: '10.02.2023',
           createdBy: 'Anonymous',
           modifiedBy: 'Anonymous',
-          path: 'Electrical/sub/path'
+          path: 'Electrical/sub/path',
         },
         {
           id: '466752',
@@ -1128,8 +1105,8 @@ describe('AssembliesEffects', () => {
           createdBy: 'The Mouse',
           modifiedDate: '09.02.2023',
           modifiedBy: 'The Mouse',
-          path: 'Electrical/Dimmer/Folder'
-        }
+          path: 'Electrical/Dimmer/Folder',
+        },
       ]);
       const serviceResponse = cold('a', { a: assembliesResponse });
       const serviceSpy = spyOn(serviceStub, 'getAssemblies').and.returnValue(serviceResponse);
@@ -1201,9 +1178,47 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.deleteAssembly({ assemblyId: '456' }),
       });
 
-      expect(subject.deleteAssembly$).toBeObservable(
-        hot('-a', { a: AssembliesActions.deleteAssemblyFailure() })
+      expect(subject.deleteAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.deleteAssemblyFailure() }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('duplicateAssembly$', () => {
+    it('should dispatch an action to duplicateAssemblySuccess after assembly was duplicated', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const assembly = {
+        id: '1',
+      } as Assembly;
+
+      const serviceResponse = cold('a', { a: assembly });
+      const serviceSpy = spyOn(serviceStub, 'duplicateAssembly').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.duplicateAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.duplicateAssembly$).toBeObservable(
+        hot('-a', { a: AssembliesActions.duplicateAssemblySuccess({ assembly: assembly }) })
       );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to duplicateAssemblyFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'duplicateAssembly').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.duplicateAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.duplicateAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.duplicateAssemblyFailure() }));
       expect(serviceSpy).toHaveBeenCalled();
     });
   });

@@ -19,6 +19,7 @@ import {
    */
   export interface SolutionsState {
     solutions: NodeSolution[];
+    solutionsWithDescriptions: NodeSolution[];
     selectedSolution: NodeSolution;
     showRetrievingSolutionsLoading: boolean;
   }
@@ -51,6 +52,7 @@ import {
    */
   export const initialSolutionsState: SolutionsState = {
     solutions: [],
+    solutionsWithDescriptions: [],
     selectedSolution: null,
     showRetrievingSolutionsLoading: false
   };
@@ -87,7 +89,7 @@ import {
       QCActions.loadDescriptionsSuccess,
       (state, { solutionsWithDescription }): SolutionsState => ({
         ...state,
-        solutions: solutionsWithDescription
+        solutionsWithDescriptions: solutionsWithDescription
       })
     ),
     on(
@@ -157,11 +159,11 @@ import {
   /**
    * solutions selector
    */
-  export const getSolutions = createSelector(
+  export const getSolutionsWithDescriptions = createSelector(
     getSolutionsState,
-    (state: SolutionsState) => state.solutions
+    (state: SolutionsState) => state.solutionsWithDescriptions
   );
-  
+
   /**
    * show loading screen selector
    */

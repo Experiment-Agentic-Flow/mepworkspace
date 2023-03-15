@@ -3,7 +3,7 @@ import * as WbsActions from './wbs.actions';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { Tier, WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 
 describe('Wbs Reducer', () => {
   it('should set customerForest with forestId and the additionalTreesToCreate on createCustomerForestWbsSuccess', () => {
@@ -617,5 +617,17 @@ describe('Wbs Reducer', () => {
     const newState = wbsReducer(initialState, action);
 
     expect(newState.lastUsedWorkBreakdowns).toEqual([]);
+  });
+
+  it('setSelectedNodesExtended action should set selectedNodesExtended in state', () => {
+    const initialState: WbsState = {
+      selectedNodesExtended: [],
+    } as any;
+    const newNodesExtended: WbsNodeExtended[] = [{ id: '10' }, { id: '20' }] as WbsNodeExtended[];
+
+    const action = WbsActions.setSelectedNodesExtended({ wbsNodesExtended: newNodesExtended });
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.selectedNodesExtended).toEqual(newNodesExtended);
   });
 });

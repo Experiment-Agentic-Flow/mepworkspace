@@ -25,14 +25,12 @@ import { FormsModule } from '@angular/forms';
 import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { StateService } from '../../application-services/state.service';
 import { Component, Input } from '@angular/core';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { ItemManagerFeatureConfig } from '../../config/item-manager-feature.config';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Component({ selector: 'mep-slider-panel', template: '' })
 class SliderPanelStub {
@@ -80,25 +78,6 @@ describe('ItemManagerComponent', () => {
       region$: of(),
     };
 
-    const itemManagerFeatureConfig: ItemManagerFeatureConfig = {
-      regionsIndustriesConfig: <RegionsIndustriesConfig>{
-        regionsIndustries: [
-          { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-          { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
-          {
-            region: Discriminator.UK,
-            industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
-          },
-        ],
-      },
-    };
-
-    const assembliesHelperMock = {
-      checkRegionWithIndustries() {
-        return false;
-      },
-    };
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
@@ -131,8 +110,6 @@ describe('ItemManagerComponent', () => {
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub },
-        { provide: ItemManagerFeatureConfig, useFactory: () => itemManagerFeatureConfig },
-        { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
       ],
     }).compileComponents();
   });
@@ -161,6 +138,10 @@ describe('ItemManagerComponent', () => {
       it('should be shown', () => {
         const fixture = TestBed.createComponent(ItemManagerComponent);
         const component = fixture.componentInstance;
+
+        const stateService = TestBed.inject(StateService);
+        stateService.accessCraftTableEnabled$ = of(false);
+
         component.header$ = of('');
         fixture.detectChanges();
 
@@ -172,56 +153,18 @@ describe('ItemManagerComponent', () => {
       [
         {
           expected: true,
-          region: Discriminator.US,
-          industry: DiscriminatorIndustry.Electrical,
-          accessCraftTableEnabled: true,
-        },
-        {
-          expected: true,
-          region: Discriminator.CA,
-          industry: DiscriminatorIndustry.Electrical,
           accessCraftTableEnabled: true,
         },
         {
           expected: false,
-          region: Discriminator.CA,
-          industry: DiscriminatorIndustry.Electrical,
           accessCraftTableEnabled: false,
-        },
-        {
-          expected: false,
-          region: Discriminator.UK,
-          industry: DiscriminatorIndustry.Electrical,
-          accessCraftTableEnabled: true,
-        },
-        {
-          expected: false,
-          region: Discriminator.CA,
-          industry: DiscriminatorIndustry.Mechanical,
-          accessCraftTableEnabled: true,
         },
       ].forEach((testCase) =>
         it('should be added assemblies link when accessCraftTableEnabled is true region is US or CA and industry is Electrical', () => {
           const fixture = TestBed.createComponent(ItemManagerComponent);
           const component = fixture.componentInstance;
           const stateService = TestBed.inject(StateService);
-          stateService.companySettings$ = of({
-            region: testCase.region,
-            industry: testCase.industry,
-            selectedIndustries: [testCase.industry],
-          } as CompanySettings);
           stateService.accessCraftTableEnabled$ = of(testCase.accessCraftTableEnabled);
-
-          const config: ItemManagerFeatureConfig = TestBed.inject(ItemManagerFeatureConfig);
-          config.regionsIndustriesConfig = <RegionsIndustriesConfig>{
-            regionsIndustries: [
-              { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-              { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
-            ],
-          };
-
-          const assembliesHelper = TestBed.inject(AssembliesHelper);
-          spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(testCase.expected);
 
           component.header$ = of('');
           fixture.detectChanges();
@@ -399,17 +342,6 @@ describe('ItemManagerComponent', () => {
       } as CompanySettings);
       stateService.accessCraftTableEnabled$ = of(true);
 
-      const config: ItemManagerFeatureConfig = TestBed.inject(ItemManagerFeatureConfig);
-      config.regionsIndustriesConfig = <RegionsIndustriesConfig>{
-        regionsIndustries: [
-          { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-          { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
-        ],
-      };
-
-      const assembliesHelper = TestBed.inject(AssembliesHelper);
-      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(true);
-
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.header$ = of('');
@@ -441,17 +373,6 @@ describe('ItemManagerComponent', () => {
         selectedIndustries: [DiscriminatorIndustry.Electrical],
       } as CompanySettings);
       stateService.accessCraftTableEnabled$ = of(true);
-
-      const config: ItemManagerFeatureConfig = TestBed.inject(ItemManagerFeatureConfig);
-      config.regionsIndustriesConfig = <RegionsIndustriesConfig>{
-        regionsIndustries: [
-          { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-          { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
-        ],
-      };
-
-      const assembliesHelper = TestBed.inject(AssembliesHelper);
-      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(true);
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -618,7 +539,7 @@ describe('ItemManagerComponent', () => {
       expect(deleteSpy).toHaveBeenCalled();
     });
 
-    it('should call importFiles in the activecomponent  if action is importList', () => {
+    it('should call importFiles in the active component  if action is importList', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{ importFiles() {} };
