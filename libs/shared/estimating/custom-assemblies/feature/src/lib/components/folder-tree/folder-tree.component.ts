@@ -219,11 +219,11 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onFolderAdded(newFolderData) {
-    let parentFolderId = this.selectedFolder.id;
     if (newFolderData.topLevelFolder) {
-      parentFolderId = this.rootValue;
+      this.assembliesFacade.createFolder(newFolderData.folderName, this.rootValue);
+    } else {
+      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.id);
     }
-    this.assembliesFacade.createFolder(newFolderData.folderName, parentFolderId);
   }
 
   onDragChange(e) {
