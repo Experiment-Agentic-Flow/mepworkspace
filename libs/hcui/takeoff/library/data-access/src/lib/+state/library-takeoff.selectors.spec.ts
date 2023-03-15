@@ -1,34 +1,37 @@
-import {
-  initialState,
-  LibraryTakeoffPartialState
-} from './library-takeoff.reducer';
+import { initialState } from './library-takeoff.reducer';
 import * as LibraryTakeoffSelectors from './library-takeoff.selectors';
 
 describe('Library Takeoff Selectors', () => {
-  let storeState: LibraryTakeoffPartialState;
-
+  let state;
   beforeEach(() => {
-    storeState = {
-      libraryTakeoff: { ...initialState },
+    state = { 
+      libraryTakeoff: {
+        material: "copper",
+        itemSize: "1234 * 5678",
+        availableSizes: ['size-a', 'size-b'],
+      }
     };
   });
 
   describe('getLibraryTakeoffState', () => {
     it('should return the feature state', () => {
-      const result = LibraryTakeoffSelectors.getLibraryTakeoffState(storeState);
+      const result = LibraryTakeoffSelectors.getLibraryTakeoffState(state);
 
-      expect(result).toEqual(storeState.libraryTakeoff);
+      const expected = {
+        material: "copper",
+        itemSize: "1234 * 5678",
+        availableSizes: ['size-a', 'size-b'],
+      };
+
+      expect(result).toEqual(expected);
     });
   });
 
   describe('getAvailableSizes', () => {
     it('should return availableSizes', () => {
-      const expectedSizes = ['size-a', 'size-b'];
-      storeState.libraryTakeoff.availableSizes = [...expectedSizes];
+      const result = LibraryTakeoffSelectors.getAvailableSizes(state);
 
-      const result = LibraryTakeoffSelectors.getAvailableSizes(storeState);
-
-      expect(result).toEqual(expectedSizes);
+      expect(result).toEqual(['size-a', 'size-b']);
     });
   });
 });
