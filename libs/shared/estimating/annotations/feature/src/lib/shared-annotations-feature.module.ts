@@ -58,6 +58,7 @@ import { SavedOverlaysComponent } from './components/saved-overlays/saved-overla
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { ExportOverlayPopupComponent } from './components/export-overlay-popup/export-overlay-popup.component';
 
 @NgModule({
   imports: [
@@ -120,6 +121,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DrawingCompareSidePanelComponent,
     SavedOverlaysComponent,
     SaveOverlayModalComponent,
+    ExportOverlayPopupComponent,
   ],
   exports: [
     CompareDrawingsBaseComponent,
