@@ -225,7 +225,10 @@ import {
   StateService as GraphicalTakeoffDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/graphical/data-access';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/feature';
-import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/takeoff/orchestrator/data-access';
+import {
+  HcuiTakeoffOrchestratorDataAccessModule,
+  TakeoffOrchestratorDataAccessStateServiceInterface,
+} from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -351,6 +354,7 @@ import { SharedStylesStateService } from './module-services/shared-styles-state.
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { TakeoffHvacStateService } from './module-services/takeoff-hvac-state.service';
 import { TakeoffLibraryStateService } from './module-services/takeoff-library-state.service';
+import { TakeoffOrchestratorDataAccessStateService } from './module-services/takeoff-orchestrator-data-access-state.service';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
@@ -511,6 +515,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
+    },
+    {
+      provide: TakeoffOrchestratorDataAccessStateServiceInterface,
+      useExisting: TakeoffOrchestratorDataAccessStateService,
     },
   ],
   imports: [

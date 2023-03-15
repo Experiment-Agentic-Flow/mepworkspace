@@ -30,7 +30,7 @@ describe('JobConfigurationComponent', () => {
           businessRule: 'Rule 1',
           notes: null,
           mapStatus: 'User Input',
-          approvalStatus: false,
+          approvalStatus: "Not Approved",
         },
         {
           id: 2,
@@ -40,7 +40,7 @@ describe('JobConfigurationComponent', () => {
           businessRule: 'Rule 1',
           notes: null,
           mapStatus: 'Suggested Map',
-          approvalStatus: false,
+          approvalStatus: "Not Approved",
         }
       ]
       }),
