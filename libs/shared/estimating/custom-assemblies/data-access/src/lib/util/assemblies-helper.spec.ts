@@ -1,5 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesHelper } from './assemblies-helper';
 
 describe('Service: AssembliesHelper', () => {
@@ -74,4 +75,22 @@ describe('Service: AssembliesHelper', () => {
       expect(result).toEqual(testCase.expected);
     })
   );
+
+  it('getOrderedRegionIndustries should return the region industries in the preffered order', () => {
+    const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+    const expectedIndustries: DiscriminatorIndustry[] = [
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.Mechanical,
+    ];
+    const regionsIndustries: RegionIndustries[] = [
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical] },
+    ];
+    const industries: DiscriminatorIndustry[] = [
+      DiscriminatorIndustry.HVAC,
+      DiscriminatorIndustry.Mechanical,
+      DiscriminatorIndustry.Electrical,
+    ];
+    const result = assembliesHelper.getOrderedRegionIndustries(regionsIndustries, Discriminator.UK, industries);
+    expect(result).toEqual(expectedIndustries);
+  });
 });

@@ -44,6 +44,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.selectedFolder$ = EMPTY;
+    assembliesFacade.selectedRootFolderId$ = EMPTY;
     assembliesFacade.folders$ = of([]);
     assembliesFacade.assemblies$ = of([]);
     assembliesFacade.selectedAssembly$ = EMPTY;
@@ -97,12 +98,13 @@ describe('AssembliesGridComponent', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const folders = [];
       assembliesFacade.folders$ = of(folders);
+      assembliesFacade.selectedRootFolderId$ = of('rootId');
       initializeComponent();
 
       expect(component.hasNoFolders).toEqual(true);
     });
 
-    it('should set hasNoFolders on true if there are no folders in the tree', () => {
+    it('should set hasNoFolders on true if there are folders in the tree, but they have a different parentId then the selectedRootFolderId', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const folders = [
         {
@@ -115,13 +117,36 @@ describe('AssembliesGridComponent', () => {
         {
           id: '2',
           path: 'path2',
-          parentId: 'id2',
+          parentId: 'id1',
           folderName: 'Folder2',
           hasItems: true,
         },
       ];
       assembliesFacade.folders$ = of(folders);
+      assembliesFacade.selectedRootFolderId$ = of('rootId');
       initializeComponent();
+
+      expect(component.hasNoFolders).toEqual(true);
+    });
+
+    it('should set hasNoFolders on false if there are folders in the tree with same parentId as selectedRootFolderId ', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const folders = [
+        {
+          id: '1',
+          path: 'path1',
+          parentId: 'rootId',
+          folderName: 'Folder1',
+          hasItems: true,
+        },
+      ];
+      assembliesFacade.folders$ = of(folders);
+      assembliesFacade.selectedRootFolderId$ = of('rootId');
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.ngOnInit();
 
       expect(component.hasNoFolders).toEqual(false);
     });
@@ -138,6 +163,7 @@ describe('AssembliesGridComponent', () => {
         },
       ];
       assembliesFacade.folders$ = of(folders);
+      assembliesFacade.selectedRootFolderId$ = of('rootId');
       initializeComponent();
 
       expect(component.hasNoFolders).toEqual(true);
@@ -713,9 +739,8 @@ describe('AssembliesGridComponent', () => {
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys');
       component.deleteSelectedAssembly('1');
-      
+
       expect(assembliesFacade.deleteAssembly).toHaveBeenCalledWith('1');
-      
     });
 
     it('should correctly configure the delete dialog', () => {

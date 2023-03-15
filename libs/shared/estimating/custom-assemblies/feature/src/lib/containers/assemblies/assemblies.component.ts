@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { AssembliesFeatureConfig } from '../../config/assemblies-feature.config';
 
 @Component({
   selector: 'mep-assemblies',
@@ -13,24 +14,19 @@ export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
 
   selectedIndustries: DiscriminatorIndustry[] = [];
-  private rootFolders: AssemblyFolder[] = [];
 
-  constructor(private assembliesFacade: AssembliesFacade, private assembliesHelper: AssembliesHelper) {
-    this.selectedIndustries = this.assembliesHelper.availableIndustries;
-
-    this.assembliesFacade.rootFolders$.pipe(take(1)).subscribe((rootFolders) => {
-      this.rootFolders = rootFolders;
+  constructor(
+    private stateService: StateService,
+    private assembliesHelper: AssembliesHelper,
+    @Inject(AssembliesFeatureConfig) private assembliesFeatureConfig: AssembliesFeatureConfig
+  ) {
+    this.stateService.applicationSettings$.pipe(take(1)).subscribe((settings) => {
+      const regionsIndustriesConfig = this.assembliesFeatureConfig.regionsIndustriesConfig.regionsIndustries;
+      this.selectedIndustries = this.assembliesHelper.getOrderedRegionIndustries(
+        regionsIndustriesConfig,
+        settings.region,
+        settings.selectedIndustries
+      );
     });
-  }
-
-  get discriminatorIndustries() {
-    return DiscriminatorIndustry;
-  }
-
-  onIndustryChanged(selectedIndustry: DiscriminatorIndustry) {
-    const industryFolderId = this.rootFolders.find(
-      (folder) => folder.folderName.toLowerCase() === selectedIndustry.toLowerCase()
-    ).id;
-    this.assembliesFacade.setRootFolderId(industryFolderId);
   }
 }

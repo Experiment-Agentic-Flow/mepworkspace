@@ -82,7 +82,10 @@ export const deleteFolder = createAction('[Assemblies] Delete Folder', props<{ f
 export const deleteFolderSuccess = createAction('[Assemblies] Delete Folder Success', props<{ folderId: string }>());
 export const deleteFolderFailure = createAction('[Assemblies] Delete Folder Failure', props<{ error: any }>());
 
-export const selectFolder = createAction('[Assemblies] Select Folder', props<{ folder: AssemblyFolder }>());
+export const selectFolder = createAction(
+  '[Assemblies] Select Folder',
+  props<{ selectedFolder: AssemblyFolder; rootFolderId: string }>()
+);
 
 export const resetError = createAction('[Assemblies] Reset error');
 
@@ -169,6 +172,9 @@ export const loadAssembliesSuccess = createAction(
 export const loadAssembliesFailure = createAction('[Assemblies] Load Assemblies Failure', props<{ error: any }>());
 
 export const deleteAssembly = createAction('[Assemblies] Delete Assembly', props<{ assemblyId: string }>());
-export const deleteAssemblySuccess = createAction('[Assemblies] Delete Assembly Success', props<{ assemblyId: string }>());
+export const deleteAssemblySuccess = createAction(
+  '[Assemblies] Delete Assembly Success',
+  props<{ assemblyId: string }>()
+);
 export const deleteAssemblyFailure = createAction('[Assemblies] Delete Assembly Failure');
 export const setRootFolderId = createAction('[Assemblies] Set Root Folder Id', props<{ folderId: string }>());

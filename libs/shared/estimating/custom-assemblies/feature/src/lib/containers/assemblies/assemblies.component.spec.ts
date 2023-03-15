@@ -1,26 +1,43 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import {
+  ApplicationSettings,
+  Discriminator,
+  DiscriminatorIndustry,
+} from '@hcworkspace/shared/application-settings/model';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import {
+  AssemblyFolder,
+  RegionIndustries,
+  RegionsIndustriesConfig,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { AssembliesFeatureConfig } from '../../config/assemblies-feature.config';
 import { AssembliesComponent } from './assemblies.component';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
   let fixture: ComponentFixture<AssembliesComponent>;
   let stateService: StateService;
-  let assembliesFacade: AssembliesFacade;
 
   beforeEach(() => {
     stateService = MockService(StateService, {
       applicationSettings$: EMPTY,
     });
-    assembliesFacade = MockService(AssembliesFacade);
-    spyOnAllFunctions(assembliesFacade);
-    assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
+
+    const config: AssembliesFeatureConfig = {
+      regionsIndustriesConfig: <RegionsIndustriesConfig>{
+        regionsIndustries: [],
+      },
+    };
+
+    const assembliesHelperMock = {
+      getOrderedRegionIndustries() {
+        return [];
+      },
+    };
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -30,10 +47,8 @@ describe('AssembliesComponent', () => {
           provide: StateService,
           useValue: stateService,
         },
-        {
-          provide: AssembliesFacade,
-          useValue: assembliesFacade,
-        },
+        { provide: AssembliesFeatureConfig, useValue: () => config },
+        { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
       ],
     }).compileComponents();
   });
@@ -56,32 +71,24 @@ describe('AssembliesComponent', () => {
     expect(component.assembliesDragAndDropGroup).toEqual('AssembliesDragAndDropGroup');
   });
 
-  describe('discriminatorIndustries', () => {
-    it('should return a list with DiscriminatorIndustry items ', () => {
-      initComponent();
+  it('should set selectedIndustries', () => {
+    const expectedIndustries = [
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.Mechanical,
+    ] as DiscriminatorIndustry[];
+    const assembliesHelper = TestBed.inject(AssembliesHelper);
+    const spyAssembliesHelper = spyOn(assembliesHelper, 'getOrderedRegionIndustries').and.returnValue(
+      expectedIndustries
+    );
+    const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
+    assembliesFeatureConfig.regionsIndustriesConfig = {
+      regionsIndustries: [] as RegionIndustries[],
+    };
+    stateService.applicationSettings$ = of({} as ApplicationSettings);
 
-      expect(component.discriminatorIndustries).toEqual(DiscriminatorIndustry);
-    });
-  });
+    initComponent();
 
-  describe('onIndustryChanged', () => {
-    [
-      { id: '1', folderName: 'electrical', industry: DiscriminatorIndustry.Electrical },
-      { id: '2', folderName: 'mechanical', industry: DiscriminatorIndustry.Mechanical },
-      { id: '3', folderName: 'hvac', industry: DiscriminatorIndustry.HVAC },
-    ].forEach((testData) => {
-      it('should call selectedRootFolderChanged with correct rootFolderId for received industry', () => {
-        const mockFolders = [
-          { id: '1', folderName: 'electrical', path: 'customer/assemblies' },
-          { id: '2', folderName: 'Mechanical', path: 'customer/assemblies' },
-          { id: '3', folderName: 'HVAC', path: 'customer/assemblies' },
-        ] as AssemblyFolder[];
-        assembliesFacade.rootFolders$ = of(mockFolders);
-        initComponent();
-        component.onIndustryChanged(testData.industry);
-
-        expect(assembliesFacade.setRootFolderId).toHaveBeenCalledWith(testData.id);
-      });
-    });
+    expect(component.selectedIndustries).toEqual(expectedIndustries);
+    expect(spyAssembliesHelper).toHaveBeenCalled();
   });
 });

@@ -418,7 +418,7 @@ describe('FolderTreeComponent', () => {
       const folders = [
         { id: '1', folderName: 'Electrical', parentId: null },
         { id: '2', folderName: 'Mechanical', parentId: null },
-        { id: '567', folderName: '123', parentId: '1' }
+        { id: '567', folderName: '123', parentId: '1' },
       ] as AssemblyFolder[];
       component.folders = folders;
       fixture.detectChanges();
@@ -729,14 +729,9 @@ describe('FolderTreeComponent', () => {
     it(`should call loadFolders when selectedRootFolderId$ emits and no folders are loaded`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
-      component.treeList = <any>{
-        instance: <any>{
-          clearSelection() {
-          },
-        },
-      };
 
       (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next([]);
 
       expect(component.rootValue).toEqual('2');
       expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
@@ -745,20 +740,15 @@ describe('FolderTreeComponent', () => {
     it(`should call loadFolders when selectedRootFolderId$ emits and the folders have not been previously loaded`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
-      component.treeList = <any>{
-        instance: <any>{
-          clearSelection() {
-          },
-        },
-      };
-        const folders = [
+
+      const folders = [
         { id: '1', folderName: 'electrical', path: 'customer/assemblies' },
         { id: '2', folderName: 'mechanical', path: 'customer/assemblies' },
         { id: '3', folderName: 'hvac', path: 'customer/assemblies' },
       ] as AssemblyFolder[];
-      component.folders = folders;
 
       (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
 
       expect(component.rootValue).toEqual('2');
       expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
@@ -767,18 +757,10 @@ describe('FolderTreeComponent', () => {
     it(`should not call loadFolders when selectedRootFolderId$ emits and the folders have been previously loaded`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
-      component.treeList = <any>{
-        instance: <any>{
-          clearSelection() {
-          },
-        },
-      };
-        const folders = [
-        { id: '3', folderName: 'folder', parentId: '2'},
-      ] as AssemblyFolder[];
-      component.folders = folders;
+      const folders = [{ id: '3', folderName: 'folder', parentId: '2' }] as AssemblyFolder[];
 
       (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
 
       expect(component.rootValue).toEqual('2');
       expect(assembliesFacade.loadFolders).not.toHaveBeenCalled();
@@ -812,7 +794,7 @@ describe('FolderTreeComponent', () => {
       ] as AssemblyFolder[];
 
       initializeComponent();
-      component.rootValue = '1';
+      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
       (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(mockFolders);
 
       expect(component.assembliesFoldersDataSource).toBeDefined();
@@ -1012,11 +994,12 @@ describe('FolderTreeComponent', () => {
           refresh: refreshSpy,
         } as any,
       } as any;
+      component.rootValue = 'rootId';
 
       let eventObject = { cancel: false, itemData: folder };
       component.onDragEnd(eventObject);
 
-      expect(assembliesFacade.selectedFolderChanged).toHaveBeenCalledWith(folder);
+      expect(assembliesFacade.selectedFolderChanged).toHaveBeenCalledWith(folder, component.rootValue);
       expect(refreshSpy).toHaveBeenCalled();
     });
 
