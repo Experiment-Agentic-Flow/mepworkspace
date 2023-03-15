@@ -11,6 +11,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { ROUTE_PATHS } from '../app.constants';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -31,6 +32,7 @@ export class SharedDrawingsStateService extends StateService {
   isMetric$: Observable<boolean>;
   enableDetachedWindows$: Observable<boolean>;
   drawingExportDisabled$: Observable<boolean>;
+  setProjectOnEstimateRoute = ROUTE_PATHS.SET_PROJECT;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
