@@ -135,17 +135,6 @@ describe('Assemblies Selectors', () => {
     expect(result).toEqual(expectedItem);
   });
 
-  [true, false].forEach((value) => {
-    it(`getIsAssemblyMoved should return the 'isAssemblyMoved' set to ${value}`, () => {
-      const expectedItem = value;
-      storeState.assemblies.isAssemblyMoved = value;
-
-      const result = assembliesQuery.getIsAssemblyMoved(storeState);
-
-      expect(result).toEqual(expectedItem);
-    });
-  });
-
   describe('getRootFolders', () => {
     it('should get only root folders (folders without parent)', () => {
       const allFolders = [

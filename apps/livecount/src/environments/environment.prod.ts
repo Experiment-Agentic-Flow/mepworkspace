@@ -53,21 +53,13 @@ export const environment: IEnvironment = {
   lmpURI: 'https://meplicensing.trimble.com',
   myTrimbleURI: 'https://my.trimble.com',
   features: {
-    copyPasteAnnotations: false,
     addersElevation: true,
     settings: true,
-    dimensionTool: false,
-    arrowTool: false,
-    highlighterTool: false,
-    rectangularWorkspaceTool: false,
     showOnDrawing: false,
     drawingLegend: true,
-    polarModeSettings: false,
     symbolPoints: false,
-    polygonWorkspaceTool: false,
     manualCountTool: true,
     lengthTool: true,
-    annotationProperties: false,
     drawingExport: false,
     autoCountTool: false,
     areaTool: true,
@@ -101,5 +93,5 @@ export const environment: IEnvironment = {
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
-  extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects/project'
+  extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects/project',
 };

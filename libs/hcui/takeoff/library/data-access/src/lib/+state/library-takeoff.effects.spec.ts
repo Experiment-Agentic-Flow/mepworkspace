@@ -1,11 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Action } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { of, ReplaySubject } from 'rxjs';
 import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { LibraryTakeoffEffects } from './library-takeoff.effects';
+import { LibraryTakeoffPartialState, LibraryTakeoffState } from './library-takeoff.reducer';
+import * as LibraryTakeoffQuery from './library-takeoff.selectors';
 
 describe('LibraryTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -17,13 +21,24 @@ describe('LibraryTakeoffEffects', () => {
       contentProviders$: [],
     };
 
+    let initialState = {
+      material: '',
+      itemSize: '',
+      availableSizes: [],
+    } as any;
+
     TestBed.configureTestingModule({
       providers: [
         LibraryTakeoffEffects,
         { provide: LibraryTakeoffDataAccessStateService, useFactory: () => mockStateService },
         provideMockActions(() => actions$),
+        provideMockStore({ initialState }),
       ],
     });
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
   });
 
   it('should create', () => {
@@ -179,9 +194,7 @@ describe('LibraryTakeoffEffects', () => {
         const emits = [];
         effect.loadDetails$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual(
-          jasmine.arrayContaining([LibraryTakeoffAction.availableSizesLoaded({ sizes: [] })])
-        );
+        expect(emits).toEqual(jasmine.arrayContaining([LibraryTakeoffAction.availableSizesLoaded({ sizes: [] })]));
       });
 
       it('should dispatch the price loaded action containing the unit price and price quantity', () => {
@@ -205,7 +218,7 @@ describe('LibraryTakeoffEffects', () => {
         );
       });
 
-      it('should dispatch the labor loaded action containing the labor and labor unit ', () => {
+      it('should dispatch the labor loaded action containing the labor and labor unit', () => {
         const itemDetails = {
           laborHours: 12.45,
           laborQuantity: 7,
@@ -225,6 +238,24 @@ describe('LibraryTakeoffEffects', () => {
           jasmine.objectContaining(SharedTakeoffAction.takeoffLaborLoaded(<any>{ labor: 12.45, laborUnit: 7 }))
         );
       });
+    });
+  });
+
+  describe('generateLineItem$', () => {
+    it('should dispatch the takeoff orchestrator generateLineItem action', () => {
+      const store = TestBed.inject(Store) as MockStore<LibraryTakeoffPartialState>;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === LibraryTakeoffQuery.getLibraryTakeoffState) {
+          return of({} as LibraryTakeoffState);
+        }
+      })
+      actions$.next(LibraryTakeoffAction.takeoffCommitted);
+      const effect = TestBed.inject(LibraryTakeoffEffects);
+
+      const emits = [];
+      effect.generateLineItem$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
     });
   });
 });

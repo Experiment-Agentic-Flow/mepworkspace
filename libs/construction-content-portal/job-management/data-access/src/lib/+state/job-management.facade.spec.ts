@@ -68,7 +68,7 @@ describe('JobManagementFacade', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }]
       },
       {
@@ -82,7 +82,7 @@ describe('JobManagementFacade', () => {
           businessRule: 'Rule 1',
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: false
+          approvalStatus: "Not Approved"
         }]
       }
     ]
@@ -90,13 +90,63 @@ describe('JobManagementFacade', () => {
         it('should dispatch an action to open/close job config dialog and name', () => {
           const storeMock = TestBed.inject(Store);
           storeMock.dispatch = jasmine.createSpy('dispatch');
-    
+
           const subject = TestBed.inject(JobManagementFacade);
           subject.handleJobConfigDialog(data);
-    
+
           expect(storeMock.dispatch).toHaveBeenCalledWith(
             JobManagementActions.handleJobConfigDialog({
               JobConfigDialog: data,
+            })
+          );
+      });
+    });
+  });
+
+  describe('assign job config review dialog', () => {
+    const cases = [
+      {
+        name: 'Signify',
+        flag: false,
+        jobConfigReviewData: [{
+          id: 1,
+          propertyGroup:null,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: "Approved"
+        }]
+      },
+      {
+        name: 'Eaton',
+        flag: true,
+        jobConfigReviewData: [{
+          id: 2,
+          propertyGroup:null,
+          importedFileHeader: "GTIN",
+          sampleValue: "345",
+          mappedTo: "GTIN Number",
+          businessRule: 'Rule 1',
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: "Not Approved"
+        }]
+      }
+    ]
+    cases.forEach((data) => {
+        it('should dispatch an action to open/close job config review dialog and name', () => {
+          const storeMock = TestBed.inject(Store);
+          storeMock.dispatch = jasmine.createSpy('dispatch');
+
+          const subject = TestBed.inject(JobManagementFacade);
+          subject.handleJobConfigReviewDialog(data);
+
+          expect(storeMock.dispatch).toHaveBeenCalledWith(
+            JobManagementActions.handleJobConfigReviewDialog({
+              JobConfigReviewDialog: data,
             })
           );
       });
@@ -136,10 +186,10 @@ describe('JobManagementFacade', () => {
         it('should dispatch an action to open/close job config dialog and name', () => {
           const storeMock = TestBed.inject(Store);
           storeMock.dispatch = jasmine.createSpy('dispatch');
-    
+
           const subject = TestBed.inject(JobManagementFacade);
           subject.handleJobTransformDialog(data);
-    
+
           expect(storeMock.dispatch).toHaveBeenCalledWith(
             JobManagementActions.handleJobTransformDialog({
               JobTransformDialog: data,
@@ -161,7 +211,7 @@ describe('JobManagementFacade', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }
       },
       {
@@ -174,7 +224,7 @@ describe('JobManagementFacade', () => {
           businessRule: 'Rule 1',
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: false
+          approvalStatus: "Not Approved"
         }
       }
     ]
@@ -182,10 +232,10 @@ describe('JobManagementFacade', () => {
       it('should dispatch an action to add new header', () => {
         const storeMock = TestBed.inject(Store);
         storeMock.dispatch = jasmine.createSpy('dispatch');
-  
+
         const subject = TestBed.inject(JobManagementFacade);
         subject.handleAddNewHeaderDialog(data);
-  
+
         expect(storeMock.dispatch).toHaveBeenCalledWith(
           JobManagementActions.handleAddNewHeaderDialog({
             AddNewHeaderDialog: data,
@@ -222,5 +272,34 @@ describe('JobManagementFacade', () => {
       });
     });
   });
-  
+
+  describe('assign confirmation dialog', () => {
+    const cases = [
+      {
+        parentName: "Job Import",
+        flag: false,
+        message: "confirmation"
+      },
+      {
+        parentName: "Job Import",
+        flag: true
+      }
+    ]
+    cases.forEach((data) => {
+        it('should dispatch an action to open/close confirmation dialog and parentName, message', () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+
+        const subject = TestBed.inject(JobManagementFacade);
+        subject.handleConfirmationDialog(data);
+
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          JobManagementActions.handleConfirmationDialog({
+            ConfirmationDialog: data,
+          })
+        );
+      });
+    });
+  });
+
 });

@@ -1,10 +1,8 @@
 ﻿{
   "assembliesGrid": {
     "description": "Beschreibung der Baugruppe",
-    "creationDate": "Datum der Erstellung",
-    "createdBy": "Erstellt von",
-    "modificationDate": "Datum der Änderung",
-    "modifiedBy": "Geändert von",
+    "creationDate": "Datum der Erstellung",    
+    "modificationDate": "Datum der Änderung",    
     "selectFolder": "Ordner auswählen",
     "selectFolderDescription": "Wählen Sie einen Ordner auf der linken Seite aus, um Ihre Baugruppen zu sehen",
     "createInitialFolder": "Ersten Ordner erstellen",

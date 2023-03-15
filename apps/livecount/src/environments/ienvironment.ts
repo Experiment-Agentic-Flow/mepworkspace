@@ -62,21 +62,13 @@ export interface IEnvironment {
 }
 
 interface IEnvironmentFeatures {
-  copyPasteAnnotations: boolean;
   addersElevation: boolean;
   settings: boolean;
-  dimensionTool: boolean;
-  arrowTool: boolean;
-  highlighterTool: boolean;
-  rectangularWorkspaceTool: boolean;
   showOnDrawing: boolean;
   drawingLegend: boolean;
-  polarModeSettings: boolean;
   symbolPoints: boolean;
-  polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
-  annotationProperties: boolean;
   drawingExport: boolean;
   autoCountTool: boolean;
   areaTool: boolean;

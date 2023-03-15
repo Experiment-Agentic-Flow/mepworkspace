@@ -18,54 +18,52 @@ $tb_button_border_radius: 2px;
 $tb_button_primary_color: $col_white;
 $tb_button_primary_background_color: $col_blue;
 $tb_button_primary_hover_color: $col_white;
-$tb_button_primary_hover_background_color: $col_blue_dark;
+$tb_button_primary_hover_background_color: $col_blue_light;
 $tb_button_primary_focused_color: $col_white;
-$tb_button_primary_focused_background_color: $col_trimble_blue;
+$tb_button_primary_focused_background_color: $col_trimble_brand_blue_dark;
 $tb_button_primary_disabled_color: $col_white;
-$tb_button_primary_disabled_background_color: #86b4d3;
+$tb_button_primary_disabled_background_color: rgba($col_trimble_brand_blue_dark, 0.3);
 
-$tb_button_secondary_color: $col_trimble_gray;
-$tb_button_secondary_background_color: $col_gray_1;
-$tb_button_secondary_hover_color: $col_trimble_gray;
-$tb_button_secondary_hover_background_color: $col_gray_2;
-$tb_button_secondary_focused_color: $col_trimble_gray;
-$tb_button_secondary_focused_background_color: $col_gray_5;
-$tb_button_secondary_disabled_color: #9a9aa2;
-$tb_button_secondary_disabled_background_color: #f2f2f2;
+$tb_button_secondary_color: $col_trimble_brand_neutral_gray;
+$tb_button_secondary_background_color: $col_neutral_gray_1;
+$tb_button_secondary_hover_color: $col_trimble_brand_neutral_gray;
+$tb_button_secondary_hover_background_color: $col_neutral_gray_0;
+$tb_button_secondary_focused_color: $col_trimble_brand_neutral_gray;
+$tb_button_secondary_focused_background_color: $col_neutral_gray_2;
+$tb_button_secondary_disabled_color: $col_neutral_gray_1;
+$tb_button_secondary_disabled_background_color: rgba($col_neutral_gray_1, 0.3);
 
 $tb_button_danger_color: $col_white;
 $tb_button_danger_background_color: $col_red;
 $tb_button_danger_hover_color: $col_white;
-$tb_button_danger_hover_background_color: $col_red_dark;
+$tb_button_danger_hover_background_color: $col_red_light;
 $tb_button_danger_focused_color: $col_white;
-$tb_button_danger_focused_background_color: #890008;
-$tb_button_danger_disabled_color: #fcfcfd;
-$tb_button_danger_disabled_background_color: #e0898f;
+$tb_button_danger_focused_background_color: $col_red_dark;
+$tb_button_danger_disabled_color: $col_white;
+$tb_button_danger_disabled_background_color: rgba($col_red, 0.3);
 
-$tb_button_outline_color: $col_gray_8;
+$tb_button_outline_color: $col_trimble_brand_neutral_gray;
 $tb_button_outline_background_color: transparent;
-$tb_button_outline_border_color: $col_gray_2;
-$tb_button_outline_hover_color: $col_gray_8;
-$tb_button_outline_hover_background_color: $col_gray_light;
-$tb_button_outline_hover_border_color: $col_gray_5;
-$tb_button_outline_focused_color: $col_trimble_gray;
-$tb_button_outline_focused_background_color: $col_gray_2;
-$tb_button_outline_focused_border_color: $col_trimble_gray;
-$tb_button_outline_disabled_color: #b4b4ba;
+$tb_button_outline_border_color: $col_trimble_brand_neutral_gray;
+$tb_button_outline_hover_color: $col_neutral_gray_9;
+$tb_button_outline_hover_background_color: $col_neutral_gray_0;
+$tb_button_outline_hover_border_color: $col_neutral_gray_9;
+$tb_button_outline_focused_color: $col_trimble_brand_neutral_gray;
+$tb_button_outline_focused_background_color: $col_neutral_gray_1;
+$tb_button_outline_focused_border_color: $col_trimble_brand_neutral_gray;
+$tb_button_outline_disabled_color: rgba($col_trimble_brand_neutral_gray, 0.3);
 $tb_button_outline_disabled_background_color: transparent;
-$tb_button_outline_disabled_border_color: #e7e7eb;
+$tb_button_outline_disabled_border_color: rgba($col_trimble_brand_neutral_gray, 0.3);
 
 $tb_button_ghost_color: $col_blue;
 $tb_button_ghost_background_color: transparent;
-$tb_button_ghost_hover_color: $col_blue_dark;
-$tb_button_ghost_hover_background_color: $col_gray_light;
-$tb_button_ghost_focused_color: $col_trimble_blue;
-$tb_button_ghost_focused_background_color: transparent;
-$tb_button_ghost_focused_border_color: $col_trimble_blue;
-$tb_button_ghost_disabled_color: #83b1d1;
+$tb_button_ghost_hover_color: $col_blue_light;
+$tb_button_ghost_hover_background_color: $col_blue_pale;
+$tb_button_ghost_hover_border_color: $col_blue_light;
+$tb_button_ghost_focused_color: $col_trimble_brand_blue_dark;
+$tb_button_ghost_focused_background_color: $col_blue_pale;
+$tb_button_ghost_disabled_color: rgba($col_blue, 0.3);
 $tb_button_ghost_disabled_background_color: transparent;
-$tb_button_ghost_active_color: $col_trimble_blue;
-$tb_button_ghost_active_background_color: $col_trimble_blue;
 
 $tb_button_delete_color: $col_red;
 $tb_button_delete_background_color: transparent;
@@ -222,15 +220,12 @@ $tb_button_delete_active_background_color: $col_red_pale;
     null,
     $tb_button_ghost_hover_color,
     $tb_button_ghost_hover_background_color,
-    null,
+    $tb_button_ghost_hover_border_color,
     $tb_button_ghost_focused_color,
     $tb_button_ghost_focused_background_color,
-    $tb_button_ghost_focused_border_color,
+    null,
     $tb_button_ghost_disabled_color,
     $tb_button_ghost_disabled_background_color,
-    null,
-    $tb_button_ghost_active_color,
-    $tb_button_ghost_active_background_color,
     null
   );
 }
@@ -288,11 +283,11 @@ $tb_button_delete_active_background_color: $col_red_pale;
   font-size: 16px;
   right: 5px;
   position: absolute;
-  color: $col_gray_8;
+  color: $col_neutral_gray_6;
 
   &:hover {
-    color: $col_gray_dark_3;
-    background-color: $col_gray_1;
+    color: $col_neutral_gray_7;
+    background-color: $col_neutral_gray_0;
     cursor: pointer;
   }
 }
@@ -315,17 +310,35 @@ $tb_button_delete_active_background_color: $col_red_pale;
   background-color: $col_blue;
   color: $col_white;
 
+  &:hover {
+    background-color: $col_blue_light;
+  }
+
+  &:focus {
+    outline: none;
+    background-color: $col_trimble_brand_blue_dark;
+  }
+
+  &:disabled {
+    background-color: rgba($col_trimble_brand_blue_dark, 0.3);
+  }
+
   &.secondary-color {
-    background-color: $col_gray_1;
-    color: $col_trimble_gray;
+    background-color: $col_neutral_gray_1;
+    color: $col_trimble_brand_neutral_gray;
 
     &:hover {
-      background-color: $col_gray_2;
+      background-color: $col_neutral_gray_0;
     }
 
     &:focus {
       outline: none;
-      background-color: $col_gray_5;
+      background-color: $col_neutral_gray_2;
+    }
+
+    &:disabled {
+      background-color: rgba($col_neutral_gray_1, 0.3);
+      color: $col_neutral_gray_1;
     }
   }
 
@@ -349,11 +362,11 @@ $tb_button_delete_active_background_color: $col_red_pale;
     border: 1px solid $col_blue_dark;
 
     &:hover {
-      background-color: #CFE1EE;
+      background-color: #cfe1ee;
     }
 
     &:focus {
-      background-color: #CFE1EE;
+      background-color: #cfe1ee;
     }
   }
 
@@ -368,29 +381,23 @@ $tb_button_delete_active_background_color: $col_red_pale;
     &:focus {
       background-color: $col_red_dark;
     }
-
   }
 
   &.danger-button {
     background-color: $col_red;
+    color: $col_white;
 
-    &:hover:enabled,
+    &:hover {
+      background-color: $col_red_light;
+    }
+
     &:focus {
       background-color: $col_red_dark;
     }
 
-    &:active {
-      background-color: $col_red_dark_2;
-    }
-
     &:disabled {
-      background-color: $col_red_pale_3;
-      color: $col_gray_light_2;
+      background-color: rgba($col_red, 0.3);
     }
-  }
-
-  &:disabled {
-    opacity: 0.5;
   }
 
   &.--small {
@@ -399,22 +406,13 @@ $tb_button_delete_active_background_color: $col_red_pale;
     line-height: 32px;
   }
 
-  &:hover {
-    background-color: $col_blue_dark;
-  }
-
-  &:focus {
-    outline: none;
-    background-color: $col_trimble_blue;
-  }
-
   &.ghost-button {
     color: $col_blue;
     background-color: $col_white;
     display: flex;
     align-items: center;
 
-    &>i {
+    & > i {
       font-size: 22px;
       padding-right: 2px;
     }
@@ -431,14 +429,13 @@ $tb_button_delete_active_background_color: $col_red_pale;
     }
 
     &:disabled {
-      color: #83B1D1;
+      color: #83b1d1;
     }
 
     &.selected {
       color: $col_blue;
       background-color: $col-blue-pale;
     }
-
   }
 
   &.x-small {
@@ -447,7 +444,7 @@ $tb_button_delete_active_background_color: $col_red_pale;
     height: 20px;
     color: $col_gray_8;
 
-    &>i {
+    & > i {
       font-size: 10px;
     }
 

@@ -97,8 +97,8 @@ import { PdfManager } from './utils/pdf-manager';
   providedIn: 'root',
 })
 export class CanvasManager {
-  private loadedDrawingUrl = new BehaviorSubject<string>(null);
-  loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
+  private loadedDrawingUrlBehaviorSubject = new BehaviorSubject<string>(null);
+  loadedDrawingUrl$ = this.loadedDrawingUrlBehaviorSubject.asObservable();
 
   private pasteInProgress = false;
   private copyInProgress = false;
@@ -106,6 +106,7 @@ export class CanvasManager {
   private loadDrawingTimeLabel = 0;
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
+  private renderOnPdfCanvas = false;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -423,7 +424,7 @@ export class CanvasManager {
   teardown() {
     this.activeCanvasService.toggleIsCanvasViewportSet(false);
     this.activeCanvasService.resetInitializedCanvasManager();
-    this.loadedDrawingUrl.next(null);
+    this.loadedDrawingUrlBehaviorSubject.next(null);
 
     this.activeCanvasService.setAnyAnnotationsLoaded(false);
 
@@ -582,6 +583,8 @@ export class CanvasManager {
       return;
     }
 
+    this.renderOnPdfCanvas = renderOnPdfCanvas;
+
     const timeLabel = renderOnPdfCanvas
       ? 'loadPdf' + this.loadDrawingTimeLabel++
       : 'loadImage' + this.loadDrawingTimeLabel++;
@@ -624,13 +627,13 @@ export class CanvasManager {
       this.setView(this.nextView);
       this.nextView = null;
     } else {
-      const shouldChangeZoom = this.loadedDrawingUrl.value !== drawingUrl;
+      const shouldChangeZoom = this.loadedDrawingUrlBehaviorSubject.value !== drawingUrl;
       if (shouldChangeZoom) {
         this.fitToViewport();
       }
     }
 
-    this.loadedDrawingUrl.next(drawingUrl);
+    this.loadedDrawingUrlBehaviorSubject.next(drawingUrl);
 
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
   }
@@ -1750,8 +1753,8 @@ export class CanvasManager {
 
     const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     if (image) {
-      position.x = image.width / 2 - image.left;
-      position.y = image.height / 2 - image.top;
+      position.x = (image.width / 2) * image.scaleX - image.left;
+      position.y = (image.height / 2) * image.scaleY - image.top;
     }
 
     ActiveCanvas.setPosition(position);
@@ -1965,12 +1968,10 @@ export class CanvasManager {
     let overlayDrawingPath = drawingOverlay.revisedDrawingPath;
     let overlayMatrix = drawingOverlay.revisedDrawingMatrix;
 
-    if (drawingOverlay.revisedDrawingId === activeDrawingId){
+    if (drawingOverlay.revisedDrawingId === activeDrawingId) {
       const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-      //Reset the matrix first, this stops the matrix from being multiplied onto any existing matrix if it had already been applied to that image
-      ActiveCanvas.resetTransform(image);
-      ActiveCanvas.applyTransform(image,drawingOverlay.revisedDrawingMatrix);
+      ActiveCanvas.applyTransform(image, drawingOverlay.revisedDrawingMatrix);
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
       overlayMatrix = drawingOverlay.initialDrawingMatrix;
     }
@@ -1988,7 +1989,7 @@ export class CanvasManager {
       drawingOverlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR
     );
 
-    this.applyOverlayImage(overlayMatrix,drawingOverlay.revisedDrawingColor);
+    this.applyOverlayImage(overlayMatrix, drawingOverlay.revisedDrawingColor);
   }
 
   private applyOverlayImage(drawingOverlayMatrix: TransformMatrix, drawingOverlayRevisedColor: string) {
@@ -2001,15 +2002,12 @@ export class CanvasManager {
     ActiveCanvas.fitToViewport();
   }
 
-  removeOverlayImage(activeDrawing: Drawing) {
-    ActiveCanvas.backgroundCanvas.overlayImage = null;
-    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    ActiveCanvas.resetTransform(image);
-
-    //Reset image as if just loaded
-    ActiveCanvas.applyBackgroundImageOptions(activeDrawing.transformMatrix,activeDrawing.rotation);
-    ActiveCanvas.removeImageColorFilters(image);
-    ActiveCanvas.requestRenderAll();
+  async removeOverlayImage(activeDrawing: Drawing) {
+    ActiveCanvas.backgroundCanvas.overlayImage = null;   
+   
+    //Reload active drawing
+    await this.loadDrawing(activeDrawing,this.renderOnPdfCanvas);
+    this.fitToViewport();
   }
 
   drawPaths(paths: any) {
@@ -2285,8 +2283,8 @@ export class CanvasManager {
     const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     if (image) {
-      result.left = image.width / 2 - image.left;
-      result.top = image.height / 2 - image.top;
+      result.left = (image.width / 2) * image.scaleX - image.left;
+      result.top = (image.height / 2) * image.scaleY - image.top;
     }
 
     return result;

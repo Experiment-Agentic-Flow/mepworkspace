@@ -4,18 +4,21 @@ import CallbackInvoker from '../core/callback-invoker';
 import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
+type WorkspaceObject = fabric.RectangleWorkspace | fabric.PolygonWorkspace;
+
 export default abstract class WorkspaceTool extends AnnotationTool {
   constructor(protected utilities: Utilities) {
     super();
   }
-  protected endWorkspaceRun(workspace) {
+
+  protected endWorkspaceRun(workspace: WorkspaceObject) {
     this.resetToolState();
 
     this.utilities.moveToMainCanvas(workspace);
     CallbackInvoker.invokeCreateWorkspaceCallback(this.buildCallbackData(workspace));
   }
 
-  private save(workspace) {
+  private save(workspace: WorkspaceObject) {
     if (workspace.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
       CallbackInvoker.invokeCalibrateWorkspaceCallback(this.buildCallbackData(workspace));
     } else {
@@ -24,13 +27,13 @@ export default abstract class WorkspaceTool extends AnnotationTool {
     this.canvas.requestRenderAll();
   }
 
-  private cancel(workspace) {
+  private cancel(workspace: WorkspaceObject) {
     const canvas = workspace.canvas;
     canvas.remove(workspace);
     canvas.requestRenderAll();
   }
 
-  private buildCallbackData(workspace) {
+  private buildCallbackData(workspace: WorkspaceObject) {
     return {
       workspace,
       saveCallback: () => this.save(workspace),

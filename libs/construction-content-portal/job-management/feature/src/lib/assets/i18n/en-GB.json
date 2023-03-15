@@ -27,8 +27,8 @@
   "browse": "Browse",
   "upload": "to upload",
   "supportedDocs": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
-  "selectRow": "Select Row",
-  "selectColumn": "Select Column",
+  "selectRow": "Select Starting Row (Header Row)",
+  "selectColumn": "Select Starting Column",
   "rowDelimeter": "Row Delimiter",
   "columnDelimeter": "Column Delimiter",
   "rowNumber": "Enter Starting point of Row",
@@ -78,7 +78,7 @@
   "select": "Select...",
   "enter": "Enter...",
   "mapTo": "Map To",
-  "seperator": "Seperator",
+  "separator": "Separator",
   "propertyValue": "Property Value(s)",
   "addHeader": "Add Header",
   "add": "Add",
@@ -89,5 +89,11 @@
   "derivedHeader": "Derived Header",
   "derivedValue": "Derived Value",
   "derivedUom": "Derived UOM",
-  "startMapping": "Start Mapping"
+  "startMapping": "Start Mapping",
+  "confirmation": "Confirmation",
+  "confirmDialogMessage": "You have selected 'Cancel', Please note, Your inputs will not be saved. Do you wish to exit without saving? Please Confirm!",
+  "jobConfigurationReview":"Configuration Review",
+  "reWork": "Re-Work",
+  "approve": "Approve",
+  "headerMappingAndBusinessReview": "Header Mapping and Business Rule Review"
 }
