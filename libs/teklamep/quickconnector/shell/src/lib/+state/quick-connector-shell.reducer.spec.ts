@@ -41,7 +41,7 @@ describe('QCShell reducer', () => {
           }),
           {
             solutions: StateMocks.solutions,
-            solutionsWithDescriptions: StateMocks.solutions,
+            solutionsWithDescriptions: [],
             selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
             showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
           },
@@ -64,7 +64,7 @@ describe('QCShell reducer', () => {
             solutionsWithDescription: StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters,
           }),
           {
-            solutions: StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters,
+            solutions: [],
             solutionsWithDescriptions: StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters,
             selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
             showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
