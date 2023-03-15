@@ -82,7 +82,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
 
     public void WaitForAddFolderButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byAddFolderButton);
-    
+
     public void WaitForFolderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFirstFolder, Times.FIVE_SECONDS);
 
     public void WaitForItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemListNameDisplayed);
