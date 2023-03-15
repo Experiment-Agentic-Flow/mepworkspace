@@ -1,18 +1,18 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationGroup,
   SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { Observable, Subject } from 'rxjs';
-import { map, takeWhile, takeUntil, distinctUntilChanged, debounceTime, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { TranslocoService } from '@ngneat/transloco';
-import { ScalesService } from '../../services/scales.service';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { Observable, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { ScalesService } from '../../services/scales.service';
 
 @Component({
   selector: 'mep-annotation-details',
@@ -44,6 +44,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   includeInLength: boolean;
   groupId: string;
   customDescription: string = '';
+  canDisplayAreaAndPerimeter = false;
 
   get detailScale() {
     return this.form.get('detailScale');
@@ -84,7 +85,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroup) => {
       this.annotationGroupDetails = annotationGroup;
+
       if (this.annotationGroupDetails?.annotations[0]) {
+        this.setCanDisplayAreaAndPerimeter();
+
         this.groupId = this.annotationGroupDetails.annotations[0].groupId;
         const detailScale: Scale = this.annotationGroupDetails.annotations[0].detailScale as any;
         this.detailScale.setValue(detailScale?.name);
@@ -203,14 +207,14 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.updateCustomDescriptionTextValue.next(description);
   }
 
-  canDisplayAreaAndPerimeter() {
-    const groupType = this.annotationGroupDetails?.annotations[0].groupType;
-    return (
+  private setCanDisplayAreaAndPerimeter() {
+    const groupType = this.annotationGroupDetails?.annotations[0]?.groupType;
+
+    this.canDisplayAreaAndPerimeter =
       groupType === AnnotationsConstants.GROUP_TYPE.circle ||
       groupType === AnnotationsConstants.GROUP_TYPE.rectangle ||
       groupType === AnnotationsConstants.GROUP_TYPE.connectedPolygon ||
-      groupType === AnnotationsConstants.GROUP_TYPE.areaAnnotation
-    );
+      groupType === AnnotationsConstants.GROUP_TYPE.areaAnnotation;
   }
 
   get canShowAnnotationBadge(): boolean {
