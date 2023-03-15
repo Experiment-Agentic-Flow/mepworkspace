@@ -6,12 +6,10 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, Observable, of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { EstimatesResolverService } from './estimates-resolver.service';
 
 describe('EstimatesResolverService', () => {
@@ -76,9 +74,6 @@ describe('EstimatesResolverService', () => {
       const router = TestBed.inject(Router);
 
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-
-      const stateService = TestBed.inject(StateService);
-      stateService.featureFlagData$ = of({} as FeatureToggleData);
 
       const estimatesLoaded = EstimateActions.loadEstimatesSuccess({ estimates: [] });
       actions$ = hot('a', { a: estimatesLoaded });
