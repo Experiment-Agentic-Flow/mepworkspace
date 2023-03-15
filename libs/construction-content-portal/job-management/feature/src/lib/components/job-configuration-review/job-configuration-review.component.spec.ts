@@ -18,6 +18,7 @@ describe('JobConfigurationReviewComponent', () => {
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleJobConfigReviewDialog: () => {},
+      handleConfirmationDialog:() => {},
       isJobConfigReviewDialogVisible$: of({
         name: "Signify",
         flag: true,
