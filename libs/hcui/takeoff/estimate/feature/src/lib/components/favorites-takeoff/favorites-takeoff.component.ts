@@ -48,7 +48,7 @@ export class FavoritesTakeoffComponent implements OnInit {
   ngOnInit() {
     this.contentSearchOptions.breadcrumbsEnabled = false;
     this.contentSearchOptions.actions.addSearchItem.text =
-      this.translocoService.translateObject('takeoff.addTakeoffButton');
+    this.translocoService.translateObject('estimateTakeoffFeature.addTakeoffButton');
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
 
     this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {

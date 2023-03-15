@@ -243,6 +243,7 @@
     "shared-user-interface-mep-tree": "libs/shared/user-interface/mep-tree",
     "shared-user-interface-toggle-button": "libs/shared/user-interface/toggle-button",
     "shared-user-interface-xng-breadcrumb": "libs/shared/user-interface/xng-breadcrumb",
+    "shared-utilities-retry-strategy": "libs/shared/utilities/retry-strategy",
     "shared-utilities-routing": "libs/shared/utilities/routing",
     "shared-utilities-web-storage": "libs/shared/utilities/web-storage",
     "spdui": "apps/spdui",

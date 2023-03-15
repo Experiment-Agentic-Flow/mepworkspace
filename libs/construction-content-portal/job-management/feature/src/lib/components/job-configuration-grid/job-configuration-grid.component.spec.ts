@@ -30,7 +30,7 @@ describe('JobConfigurationGridComponent', () => {
           businessRule: 'Rule 1',
           notes: null,
           mapStatus: 'User Created',
-          approvalStatus: false,
+          approvalStatus: "Not Approved",
         }]
       }),
     });

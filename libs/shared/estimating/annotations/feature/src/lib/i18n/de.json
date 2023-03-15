@@ -177,6 +177,12 @@
     "overlayShownAlert": {
       "message": "Achtung, alle vorhandenen und neuen Anmerkungen sind mit der aktiven Zeichnung und nicht mit der Zeichnungsüberlagerung verbunden",
       "closeButton": "Überlagerung schließen"
+    },
+    "exportOverlayPopup": {
+      "title": "Überlagerung exportieren",
+      "description": "Nachfolgend finden Sie eine Liste ALLER in diesem Auftrag enthaltenen Überlagerungen. Wählen Sie eine oder mehrere aus, um sie zu exportieren.",
+      "exportButton": "Exportieren",
+      "cancelButton": "Abbrechen"
     }
   },
   "quantityPopup": {
