@@ -321,7 +321,7 @@ export class OrchestrationEffects {
         this.licenseFacade.featureDevRefactorTakeoff$
       ),
       filter(
-        ([_, featureAutomaticFittings, annotations, isDevTakeoffRefactor]) =>
+        ([_, featureAutomaticFittings,,, isDevTakeoffRefactor]) =>
           featureAutomaticFittings === true && !isDevTakeoffRefactor
       ),
       map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
