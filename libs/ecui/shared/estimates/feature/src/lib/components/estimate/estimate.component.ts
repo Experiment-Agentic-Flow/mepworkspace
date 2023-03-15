@@ -3838,7 +3838,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
       localStorage.setItem("estimateId",this.estimate.id);
       localStorage.setItem(this.estimate.id+"-parentTabId", this.multiWindowService.id);
-      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], { queryParams: { estimateId: this.estimate.id } }));
       window.open(url, "_blank");
     }
   }

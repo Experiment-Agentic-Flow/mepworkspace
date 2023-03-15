@@ -1,12 +1,13 @@
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AssigneeListModel, JobsModel, NewPropertyDialog, ConfirmationDialog, JobConfigDialog, JobTransformDialog, AddNewHeaderDialog , JobManagementStatus, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AssigneeListModel, JobsModel, NewPropertyDialog, ConfirmationDialog, JobConfigDialog, JobTransformDialog, AddNewHeaderDialog , JobManagementStatus, DialogNameEnum, JobConfigReviewDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
 import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
 import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
+import jobConfigReviewMock1 from './../../assets/json/jobConfigurationReviewMock1.json';
 import jobTransformMockData from './../../assets/json/jobTransformationMock1.json';
 @Component({
   selector: 'mep-job-management-summary-grid',
@@ -27,6 +28,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
   public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
   public isJobTransformDialogVisible$: Observable<JobTransformDialog>;
+  public isJobConfigReviewDialogVisible$: Observable<JobConfigReviewDialog>;
   public isToastVisibleFlag = false;
   public isConfigExistsFlag = false;
   public manufacturerName: string;
@@ -48,6 +50,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
     this.isJobTransformDialogVisible$ = this.jobManagamentFacade.isJobTransformDialogVisible$;
     this.isConfirmationDialogVisible$ = this.jobManagamentFacade.isConfirmationDialogVisible$;
+    this.isJobConfigReviewDialogVisible$ = this.jobManagamentFacade.isJobConfigReviewDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -61,7 +64,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   }
 
   public onDialogOpen(data) {
-    this.manufacturerName = data.name;
+    this.manufacturerName = data.parentName;
     let onJobOpen;
     switch(data.status) {
       case JobManagementStatus.HeaderMapping:
@@ -83,6 +86,14 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         }
         this.jobManagamentFacade.handleJobTransformDialog(onJobOpen);
         break;
+      case JobManagementStatus.ConfigurationApprovalPending:
+        onJobOpen = {
+          name: data.name,
+          flag: true,
+          jobConfigReviewData: jobConfigReviewMock1
+        }
+        this.jobManagamentFacade.handleJobConfigReviewDialog(onJobOpen);
+        break;
     }
   }
 
@@ -93,6 +104,8 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       case JobManagementStatus.HeaderMappingApproved:
         return true;
       case JobManagementStatus.DerivedHeaderInProgress:
+        return true;
+      case JobManagementStatus.ConfigurationApprovalPending:
         return true;
     }
   }
@@ -111,15 +124,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.isConfigExistsFlag = false;
   }
 
-  public onJobTransformDialogClose() {
-    const onJobTransformDialogClose = {
-      name: "",
-      flag: false,
-      jobTransformData:[]
-    }
-    this.jobManagamentFacade.handleJobTransformDialog(onJobTransformDialogClose);
-  }
-
   public onAddNewHeaderDialogClose() {
     let newHeader: AddNewHeaderDialog = {
       flag: false,
@@ -131,7 +135,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         businessRule: null,
         notes: null,
         mapStatus: null,
-        approvalStatus: false
+        approvalStatus: "Not Approved"
     }
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
@@ -168,6 +172,20 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
           jobConfigData: []
         }
         this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogClose);
+      case DialogNameEnum.JobTransformation:
+        const onJobTransformDialogClose = {
+          name: "",
+          flag: false,
+          jobTransformData:[]
+        }
+        this.jobManagamentFacade.handleJobTransformDialog(onJobTransformDialogClose);
+      case DialogNameEnum.JobConfigurationReview:
+        const onJobConfigReviewDialogClose = {
+          name: "",
+          flag: false,
+          jobConfigReviewData: []
+        }
+        this.jobManagamentFacade.handleJobConfigReviewDialog(onJobConfigReviewDialogClose);
     }
 
     setTimeout(() => {

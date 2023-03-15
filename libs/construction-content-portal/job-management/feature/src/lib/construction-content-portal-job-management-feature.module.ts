@@ -29,6 +29,7 @@ import { DndDirective } from './directives/dnd.directive';
 import { AddNewManufacturerComponent } from './components/add-new-manufacturer/add-new-manufacturer.component';
 import { AddNewHeaderComponent } from './components/add-new-header/add-new-header.component';
 import { JobConfigurationComponent } from './components/job-configuration/job-configuration.component';
+import { JobConfigurationReviewComponent } from './components/job-configuration-review/job-configuration-review.component';
 import { JobConfigurationGridComponent } from './components/job-configuration-grid/job-configuration-grid.component';
 import { MappedToCellTemplateComponent } from './components/job-configuration-grid/templates/mapped-to-cell-template.component';
 import { ImportedHeaderCellTemplateComponent } from './components/job-configuration-grid/templates/imported-header-cell-template.component';
@@ -38,6 +39,10 @@ import { MapStatusCellTemplateComponent } from './components/job-configuration-g
 import { BusinessRulesCellTemplateComponent } from './components/job-configuration-grid/templates/business-rules-cell-template.component';
 import { AddNewPropertyMapComponent } from './components/add-new-property-map/add-new-property-map.component';
 import { JobTransformationComponent } from './components/job-transformation/job-transformation.component';
+import { PropertyGroupTemplateComponent } from './components/job-configuration-grid/templates/property-group-template.component';
+import { DerivedHeaderGridComponent } from './components/job-transformation/draggable-grid-components/derived-header-grid.component';
+import { DerivedUomGridComponent } from './components/job-transformation/draggable-grid-components/derived-uom-grid.component';
+import { DerivedValueGridComponent } from './components/job-transformation/draggable-grid-components/derived-value-grid.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -76,16 +81,21 @@ export const jobManagementFeatureRoutes: Route[] = [
     DndDirective,
     AddNewManufacturerComponent,
     JobConfigurationComponent,
+    JobConfigurationReviewComponent,
     JobTransformationComponent,
     JobConfigurationGridComponent,
     MappedToCellTemplateComponent,
     ImportedHeaderCellTemplateComponent,
     NotesCellTemplateComponent,
+    PropertyGroupTemplateComponent,
     ApprovalStatusCellTemplateComponent,
     MapStatusCellTemplateComponent,
     BusinessRulesCellTemplateComponent,
     AddNewHeaderComponent,
-    AddNewPropertyMapComponent
+    AddNewPropertyMapComponent,
+    DerivedHeaderGridComponent,
+    DerivedValueGridComponent,
+    DerivedUomGridComponent
   ],
   providers: [
     {

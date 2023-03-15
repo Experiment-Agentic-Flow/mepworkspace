@@ -18,6 +18,7 @@ describe('JobTransformationComponent', () => {
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleJobTransformDialog:() => {},
+      handleConfirmationDialog: () => {},
       isJobTransformDialogVisible$: of({
         name: 'Signify',
         flag: true,
@@ -43,7 +44,7 @@ describe('JobTransformationComponent', () => {
             derivedUomValue:"AMP,A ,W"
           }]
         }
-      
+
       ),
     });
 

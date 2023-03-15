@@ -1,27 +1,15 @@
+import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { HttpClient } from '@angular/common/http';
-import {
-  ChangeNodeRequest,
-  ChangesetOptions,
-  CreateNodeRequest,
-  CreateTreeRequest,
-  ListNodesOptions,
-  ListNodesResponse,
-  ListTreesResponse,
-  NodeResponse,
-  OrgChangesetRequest,
-  OrgChangesetResponseInline,
-  UpdateNodeRequest,
-} from 'trimble-connect-sdk';
+import { defer, from, Observable, throwError } from 'rxjs';
+import { catchError, concatMap, switchMap } from 'rxjs/operators';
 import * as TC from 'trimble-connect-sdk';
-import { switchMap, catchError, concatMap } from 'rxjs/operators';
-import { OrganizerClient } from './organizer.client';
+import { NodeResponse } from 'trimble-connect-sdk';
 import { LayersConfig } from '../config/layersConfig';
-import { LayerTreeToCreate } from '../models/layerTreeToCreate';
-import { from, Observable, throwError } from 'rxjs';
-import { LayerTreeResponse } from '../models/layerTreeResponse';
 import { LayerNode } from '../models/layerNode';
+import { LayerTreeResponse } from '../models/layerTreeResponse';
+import { LayerTreeToCreate } from '../models/layerTreeToCreate';
+import { OrganizerClient } from './organizer.client';
 
 @Injectable({
   providedIn: 'root',
@@ -73,7 +61,7 @@ export class LayersOrganizerService {
       fields: 'metadata',
       top: 500, // number of returned nodes
     };
-    return from(this.organizerClient.listNodes(forestId, treeId, params));
+    return defer(() => from(this.organizerClient.listNodes(forestId, treeId, params)));
   }
 
   getTree(forestId: string, treeId: string): Observable<TC.ServiceResponse<LayerTreeResponse>> {
