@@ -13,11 +13,16 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
+import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TestConfigurationGridColumnDefinition } from './configuration/test-configuration-grid-column-definition';
+import { TestConfigurationGridConfig } from './configuration/test-configuration-grid-config';
+import mockData from './../../assets/json/gaugeMock.json';
 
 @Component({
   selector: 'mep-csui-materials',
   templateUrl: './materials.component.html',
   styleUrls: ['./materials.component.scss'],
+  providers: [TestConfigurationGridConfig, TestConfigurationGridColumnDefinition]
 })
 export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('editDialog') dialog: DxPopupComponent;
@@ -33,10 +38,12 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   shopId: string;
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
+  public gridOptions: MEPGridOptions = defaultMEPGridOptions;
 
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
-    private readonly translocoService: TranslocoService
+    private readonly translocoService: TranslocoService,
+    private gridConfig: TestConfigurationGridConfig
   ) { }
 
   ngOnInit(): void {
@@ -64,6 +71,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       });
 
     this.setToolbarItems();
+    this.setupGridOptions();
   }
 
   setToolbarItems(): void {
@@ -153,6 +161,20 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       this.hvacSpecificationsFacade.setSelectedMaterial(this.selectedItem.metalId);
       this.isEditDisabled$.next(false);
     });
+  }
+
+  public setupGridOptions(): void {
+    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions['editing'].mode = 'cell';
+    this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions.height = '100%';
+    this.gridOptions.width = '100%';
+    this.gridOptions['scrolling'].showScrollbar = 'onHover';
+    this.gridOptions.dataSource = mockData;
+    this.gridOptions.showBorders = true;
+    this.gridOptions.hoverStateEnabled = false;
+    this.gridOptions.showColumnLines = true;
+    this.gridOptions.showRowLines = true;
   }
 
   ngOnDestroy(): void {

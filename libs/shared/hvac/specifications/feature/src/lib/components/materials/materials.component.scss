@@ -29,6 +29,31 @@
   }
 }
 
+::ng-deep #testGrid .grid-column-header {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0.0025em;
+  color: $col_gray_8;
+  background-color: $col_gray_neutral_light;
+}
+
+::ng-deep #testGrid .dx-header-row td {
+  background-color: $col_gray_neutral_light !important;
+  & .dx-datagrid-text-content {
+    background-color: $col_gray_neutral_light !important;
+  }
+}
+
+::ng-deep #testGrid .right-align {
+   text-align: right !important; 
+   & .grid-column-header {
+    text-align: right !important;
+   }
+}
+
 .select-material {
   font-weight: 700;
   font-size: 12px;
