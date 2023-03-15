@@ -1,4 +1,6 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
@@ -6,7 +8,8 @@ import {
   TakeoffAuditTrailComponent,
   TakeoffCommittedEventArgs,
 } from '@hcworkspace/takeoff/estimate/feature';
-import { take } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
+import { map, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
@@ -16,10 +19,34 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
   styleUrls: ['./takeoff-bottom-panel.component.scss'],
 })
 export class TakeoffBottomPanelComponent {
-  constructor(stateService: StateService) {
+  constructor(stateService: StateService, sharedTakeoffFacade: SharedTakeoffFacade) {
     stateService.featureDevRefactorTakeoff$
       .pipe(take(1))
       .subscribe((featureDevRefactorTakeoff) => (this.featureDevRefactorTakeoff = featureDevRefactorTakeoff));
+
+    stateService.featureDevRefactorAssemblyTakeoff$
+      .pipe(take(1))
+      .subscribe(
+        (featureDevRefactorAssemblyTakeoff) =>
+          (this.featureDevRefactorAssemblyTakeoff = featureDevRefactorAssemblyTakeoff)
+      );
+
+    const isDrawingSelected$ = stateService.selectedDrawing$.pipe(
+      withLatestFrom(stateService.selectedEstimateId$),
+      map(([drawingId, estimateId]) => {
+        return drawingId !== estimateId;
+      })
+    );
+
+    this.isAutoFittingsEnabled$ = combineLatest([
+      stateService.featureAutomaticFittings$,
+      isDrawingSelected$,
+      sharedTakeoffFacade.activeTakeoff$.pipe(map((takeoff) => takeoff?.measureType === ItemMeasureType.Length)),
+    ]).pipe(
+      map(([isAutoFittingsFeatureEnabled, isDrawingSelected, isLengthMeasure]) => {
+        return isAutoFittingsFeatureEnabled && isDrawingSelected && isLengthMeasure;
+      })
+    );
   }
 
   @ViewChild(TakeoffAuditTrailComponent) auditTrail: TakeoffAuditTrailComponent;
@@ -47,6 +74,9 @@ export class TakeoffBottomPanelComponent {
   customItemGridStoreKey = 'graphical-custom-item-grid';
 
   featureDevRefactorTakeoff = false;
+  featureDevRefactorAssemblyTakeoff = false;
+
+  isAutoFittingsEnabled$: Observable<boolean>;
 
   closePanel() {
     this.isPanelOpen = false;
@@ -61,8 +91,7 @@ export class TakeoffBottomPanelComponent {
     this.selectItemIdFromAuditTrail.emit(id);
   }
 
-
-  onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean){
+  onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean) {
     this.duplicateItemPanelOpenChangeFromAuditTrail.emit(isOpen);
   }
 

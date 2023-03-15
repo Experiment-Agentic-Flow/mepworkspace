@@ -1,4 +1,4 @@
-import { StateService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { StateService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { combineLatest, Observable } from 'rxjs';

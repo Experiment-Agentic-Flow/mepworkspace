@@ -35,8 +35,11 @@ export class LicenseService {
     const licenseUrl = (this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI) + '/license';
 
     return this.httpClient.post<TrimbleLicense>(licenseUrl, license).pipe(
-      map((license) => {
-        const newLicense = this.mapLicenseToTrimbleLicense(license);
+      map((licenseResponse) => {
+        let newLicense = this.mapLicenseToTrimbleLicense(licenseResponse);
+        if (license?.licenseType && newLicense) {
+          newLicense.licenseType = license.licenseType;
+        }
         return newLicense;
       })
     );

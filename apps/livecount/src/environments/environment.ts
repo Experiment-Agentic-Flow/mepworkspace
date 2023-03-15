@@ -24,10 +24,20 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
     //return 'http://localhost:12485/annotations';
   },
-  annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
+  get annotationsStylesURI() {
+    return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
+    //return 'http://localhost:49791/annotationsstyles';
+  },
 
-  licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
-  licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
+  get licenseURIv3() {
+    return 'https://dev-services.trimbleplatform.ninja/licenses/v3';
+    // return "http://localhost:5000/licenses/v3";
+  },
+  get licenseURIv4() {
+    return 'https://dev-services.trimbleplatform.ninja/licenses/v4';
+    // return "http://localhost:5000/licenses/v4";
+  },
+
   get estimateDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
     // return 'http://localhost:50013/estimatedata/estimate';
@@ -55,6 +65,16 @@ export const environment: IEnvironment = {
     // return 'http://localhost:57009/signalr';
     return 'https://dev-services.trimbleplatform.ninja/signalr';
   },
+  get connectURI() {
+    return 'https://app.stage.connect.trimble.com/tc/api/2.0';
+  },
+  get connectLicensesURI() {
+    return 'https://app.stage.connect.trimble.com/tc/api/2.0';
+  },
+  get extendedProjectsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
+    //return "http://localhost:35663/extendedprojects/project";
+  },
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   notificationsSettings: {
     notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
@@ -70,25 +90,20 @@ export const environment: IEnvironment = {
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
     <Feature>{ coreFeature: 'FEA-MEP-ANYW-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
+  get myTrimbleURI() {
+    return 'https://sit.my.trimblecloud.com';
+  },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';
   },
   features: {
-    copyPasteAnnotations: false,
     addersElevation: true,
     settings: true,
-    dimensionTool: false,
-    arrowTool: false,
-    highlighterTool: false,
-    rectangularWorkspaceTool: false,
     showOnDrawing: false,
     drawingLegend: true,
-    polarModeSettings: false,
     symbolPoints: false,
-    polygonWorkspaceTool: false,
     manualCountTool: true,
     lengthTool: true,
-    annotationProperties: false,
     drawingExport: false,
     autoCountTool: false,
     areaTool: true,
@@ -110,7 +125,7 @@ export const environment: IEnvironment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On
+    useLicenseV4: LicenseV4Using.On,
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',

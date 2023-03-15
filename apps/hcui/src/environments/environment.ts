@@ -1,8 +1,9 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
+import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+
 import { IEnvironment } from './ienvironment';
 
 // Note: Kept applicationId as 'mep' for compatibility as this is how it used in APIs for honeycomb
@@ -46,29 +47,17 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-CON-SPOOL-D', product: 'CONNECT2FAB', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-PM-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
-  trialproductSKUs: [
-    <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] },
-  ],
   trimbleConnectEnvironment: 'stage',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
   features: {
-    copyPasteAnnotations: false,
     addersElevation: false,
     settings: true,
-    dimensionTool: false,
-    arrowTool: false,
-    highlighterTool: false,
-    rectangularWorkspaceTool: false,
     showOnDrawing: false,
     drawingLegend: false,
-    polarModeSettings: false,
     symbolPoints: false,
-    polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    annotationProperties: false,
     drawingExport: false,
     autoCountTool: false,
     areaTool: false,
@@ -87,7 +76,7 @@ export const environment: IEnvironment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -112,7 +101,7 @@ export const environment: IEnvironment = {
   },
   get annotationsStylesURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
-    // return "http://localhost:36713/annotationsstyles";
+    //return "http://localhost:36713/annotationsstyles";
   },
   get applicationSettingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/applicationsettings';
@@ -270,6 +259,9 @@ export const environment: IEnvironment = {
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
   },
+  get myTrimbleURI() {
+    return 'https://sit.my.trimblecloud.com';
+  },
   get nodesolverURI() {
     return 'https://stg-nodesolverws.mepdevelopment.com';
   },
@@ -329,7 +321,7 @@ export const environment: IEnvironment = {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
   },
   get topazDiscoveryURI() {
-    return 'https://stg-topaz.mepdevelopment.net/discovery/v3';
+    return 'https://cloud.stage.api.trimblecloud.com/topaz';
   },
   get topazURI() {
     return 'https://stg-topaz.mepdevelopment.net/consumer/v3';

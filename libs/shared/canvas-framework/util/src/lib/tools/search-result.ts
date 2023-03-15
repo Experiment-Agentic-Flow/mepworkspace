@@ -1,5 +1,5 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import last from 'lodash/last';
 import sortBy from 'lodash/sortBy';
 import ActiveMode from '../+state/active-mode';
@@ -50,24 +50,7 @@ export default class SearchResultsTool extends AnnotationTool {
       group = sortBy(group, 'ordinal');
       this.additionStarts = group.length;
       var lastPoint = last(group);
-      this.options.ordinal = lastPoint.ordinal;
-      this.options.fill = lastPoint.fill;
-      this.options.stroke = lastPoint.stroke;
-      this.options.baseFill = lastPoint.baseFill;
-      this.options.baseStroke = lastPoint.baseStroke;
-      this.options.strokeWidth = lastPoint.strokeWidth;
-      this.options.baseVertexStroke = lastPoint.baseVertexStroke;
-      this.options.vertexStroke = lastPoint.stroke;
-      this.options.jobId = lastPoint.jobId;
-      this.options.jobName = lastPoint.jobName;
-      this.options.description = lastPoint.description;
-      this.options.pointText = lastPoint.pointText || '';
-
-      this.options.radius = lastPoint.radius;
-
-      this.options.takeoffId = lastPoint.takeoffId;
-      this.options.takeoffItem = lastPoint.takeoffItem;
-
+      this.setAdditionOptions(lastPoint);
       this.options.counted = true;
 
       for (var i = 0; i < group.length; i++) {
@@ -98,10 +81,35 @@ export default class SearchResultsTool extends AnnotationTool {
     CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
-      data: { currentRun: ActiveRun.run },
+      data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });
 
     this.canvas.requestRenderAll();
+  }
+
+  private setAdditionOptions(lastPoint) {
+    this.options.baseFill = lastPoint.baseFill;
+    this.options.baseStroke = lastPoint.baseStroke;
+    this.options.baseVertexStroke = lastPoint.baseVertexStroke;
+    this.options.circleStyle = lastPoint.circleStyle;
+    this.options.customDescription = lastPoint.customDescription;
+    this.options.description = lastPoint.description;
+    this.options.fill = lastPoint.fill;
+    this.options.jobId = lastPoint.jobId;
+    this.options.jobName = lastPoint.jobName;
+    this.options.layerId = lastPoint.layerId;
+    this.options.multiPageId = lastPoint.multiPageId;
+    this.options.opacity = lastPoint.opacity;
+    this.options.ordinal = lastPoint.ordinal;
+    this.options.pointText = lastPoint.pointText || '';
+    this.options.radius = lastPoint.radius;
+    this.options.stroke = lastPoint.stroke;
+    this.options.strokeWidth = lastPoint.strokeWidth;
+    this.options.styleId = lastPoint.styleId;
+    this.options.symbolPointId = lastPoint.symbolPointId;
+    this.options.takeoffId = lastPoint.takeoffId;
+    this.options.takeoffItem = lastPoint.takeoffItem;
+    this.options.vertexStroke = lastPoint.stroke;
   }
 
   onKeyDown(e) {

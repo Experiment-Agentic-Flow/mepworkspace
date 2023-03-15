@@ -1,10 +1,8 @@
 ﻿{
   "assembliesGrid": {
     "description": "Assembly Description",
-    "creationDate": "Created Date",
-    "createdBy": "Created By",
-    "modificationDate": "Modified Date",
-    "modifiedBy": "Modified By",
+    "creationDate": "Created Date",    
+    "modificationDate": "Modified Date",    
     "selectFolder": "Select a Folder",
     "selectFolderDescription": "Select a folder on the left to see your assemblies",
     "createInitialFolder": "Create Initial Folder",
@@ -93,6 +91,9 @@
     "createNewFolderFailure": "New folder was not added",
     "invalidFolderName": "You entered an invalid name",
     "uniqueFolderNameRequired": "Unique folder name is required"
+  },
+  "assembliesIndustryToolbar": {
+    "electrical": "Electrical"
   },
   "noDataText": "There are no items to display.",
   "deleteConfirmButtonText": "Delete",

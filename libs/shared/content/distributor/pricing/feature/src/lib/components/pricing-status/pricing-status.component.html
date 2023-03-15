@@ -1,6 +1,6 @@
 <div class="status-container" *ngIf="isVisible$ | async">
   <div class="status-background"></div>
-  <div class="status-information">
+  <div id = "{{ id }}" class="status-information">
     <span class="status-information-heading">{{ statusHeading }}</span>
     <span class="status-information-message">{{ statusMessage }}</span>
   </div>

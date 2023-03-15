@@ -8,7 +8,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CreateOrdersRequest, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, OrderSummary, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -23,7 +23,7 @@ export class ProcurementProjectsStateService extends StateService {
   license$: Observable<TrimbleLicense>;
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
-  myDistributors$: Observable<MyDistributor[]>;
+  myDistributors$: Observable<Paginated<MyDistributor>>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
   isCreateOrdersSuccess$: Observable<any>;
@@ -31,6 +31,7 @@ export class ProcurementProjectsStateService extends StateService {
   isDigitalOrdersEnabled$: Observable<boolean>;
   orderSummaries$: Observable<Paginated<OrderSummary>>;
   isCreateBomEnabled$: Observable<boolean>;
+  projectInfo$: Observable<ProjectInfo>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -53,6 +54,7 @@ export class ProcurementProjectsStateService extends StateService {
     this.isDigitalOrdersEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
     this.orderSummaries$ = this.ordersFacade.orderSummaries$;
     this.isCreateBomEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_CreateBOM));
+    this.projectInfo$ = this.ordersFacade.projectInfo$;
   }
 
   loadOrderSummariesByProjectId(projectId: string) {

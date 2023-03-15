@@ -1,6 +1,7 @@
 using ctui_e2e.Pages.Assemblies;
 using ctui_e2e.Pages.AssemblyBuilder;
 using MEP.automation.core;
+using MEP.automation.core.Pages;
 
 namespace ctui_e2e.Helpers.AssemblyBuilder
 {
@@ -9,11 +10,13 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
     private WebDriverManager _webDriverManager;
     private AssemblyBuilderPage _assemblybuilderpage;
     private AssembliesPage _assembliespage;
+    private Spinners _spinner;
 
-    public AssemblyBuilderHelper(WebDriverManager webDriverManager)
+    public AssemblyBuilderHelper(WebDriverManager webDriverManager, Spinners spinner)
     {
       _webDriverManager = webDriverManager;
       _assemblybuilderpage = new AssemblyBuilderPage(webDriverManager);
+      _spinner = spinner;
     }
 
     public void AddItem(string itemName)
@@ -32,7 +35,7 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
     public void SaveAssembly()
     {
       _assemblybuilderpage.ClickSaveAssembly();
-      _assemblybuilderpage.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void CloseAssembly()

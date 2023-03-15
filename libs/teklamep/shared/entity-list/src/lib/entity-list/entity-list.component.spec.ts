@@ -262,7 +262,7 @@ describe('EntityListComponent', () => {
     );
 
   it('selectItem when rowElement equals selectedRowItem', () => {
-    const list = document.getElementById('gridContainer').classList;
+    const list = document.getElementById('grid-container').classList;
     component.selectedRowItem = { classList: list };
     const event = {
       rowElement: component.selectedRowItem,
@@ -274,7 +274,7 @@ describe('EntityListComponent', () => {
   });
 
   it('selectItem when rowElement not equal with selectedRowItem', () => {
-    const list = document.getElementById('gridContainer').classList;
+    const list = document.getElementById('grid-container').classList;
     const id = 'testId';
     component.selectedRowItem = { classList: list };
     list.add('dx-row');
@@ -300,7 +300,7 @@ describe('EntityListComponent', () => {
 
   it('selectItem with selectedRowItem null', () => {
     component.selectedRowItem = null;
-    const list = document.getElementById('gridContainer').classList;
+    const list = document.getElementById('grid-container').classList;
     const event = {
       rowElement: {
         classList: list,

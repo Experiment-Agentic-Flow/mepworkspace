@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
+import { LibraryTakeoffComponent } from '@hcworkspace/hcui/takeoff/library/feature';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import {
   AssembliesTakeoffComponent,
@@ -15,7 +17,7 @@ import {
   TakeoffCommittedEventArgs,
   TakeoffSearchComponent,
 } from '@hcworkspace/takeoff/estimate/feature';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
@@ -40,11 +42,17 @@ describe('GraphicalPanelBottomComponent', () => {
   let component: TakeoffBottomPanelComponent;
   let fixture: ComponentFixture<TakeoffBottomPanelComponent>;
 
-  const stateServiceStub: StateService = <any>{
-    featureDevRefactorTakeoff$: of(false),
-  };
-
   beforeEach(async () => {
+    const stateServiceStub: StateService = <any>{
+      featureAutomaticFittings$: of(),
+      selectedDrawing$: of(),
+      selectedEstimateId$: of(),
+      featureDevRefactorTakeoff$: of(false),
+      featureDevRefactorAssemblyTakeoff$: of(false),
+    };
+
+    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
+
     await TestBed.configureTestingModule({
       declarations: [
         TakeoffBottomPanelComponent,
@@ -55,8 +63,12 @@ describe('GraphicalPanelBottomComponent', () => {
         MockComponent(FavoritesTakeoffComponent),
         MockComponent(CustomItemsOverviewComponent),
         MockComponent(HvacTakeoffComponent),
+        MockComponent(LibraryTakeoffComponent),
       ],
-      providers: [{ provide: StateService, useValue: stateServiceStub }],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+      ],
     }).compileComponents();
   });
 
@@ -102,6 +114,85 @@ describe('GraphicalPanelBottomComponent', () => {
       fixture.detectChanges();
 
       expect(sliderPanelComponent.isOpen).toBeFalsy();
+    });
+  });
+
+  describe('Takeoff Refactor', () => {
+    describe('Library Takeoff', () => {
+      const queryLibraryTakeoffComponent = () => {
+        return fixture.debugElement.query(By.directive(LibraryTakeoffComponent)).injector.get(LibraryTakeoffComponent);
+      };
+
+      const setupFixture = () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureDevRefactorTakeoff$ = of(true);
+        stateService.featureDevRefactorAssemblyTakeoff$ = of(true);
+        fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+        component = fixture.componentInstance;
+        component.activePanel = TakeoffBottomPanelType.Library;
+        fixture.detectChanges();
+      };
+
+      [{ autoFittingsEnabled: false }, { autoFittingsEnabled: true }].forEach((testCase) => {
+        it('should toggle automatic fittings on /off based on configuration', () => {
+          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+          sharedTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
+
+          const stateService = TestBed.inject(StateService);
+          stateService.selectedDrawing$ = of('drawing-id');
+          stateService.selectedEstimateId$ = of('estimate-id');
+
+          stateService.featureAutomaticFittings$ = of(testCase.autoFittingsEnabled);
+
+          setupFixture();
+
+          const libraryTakeoffComponent = queryLibraryTakeoffComponent();
+
+          expect(libraryTakeoffComponent.isAutoFittingsEnabled).toEqual(testCase.autoFittingsEnabled);
+        });
+      });
+
+      [
+        { measureType: ItemMeasureType.Count, expectedValue: false },
+        { measureType: ItemMeasureType.Length, expectedValue: true },
+      ].forEach((testCase) => {
+        it('should toggle automatic fittings on /off based on configuration', () => {
+          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+          sharedTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as any);
+
+          const stateService = TestBed.inject(StateService);
+          stateService.selectedDrawing$ = of('drawing-id');
+          stateService.selectedEstimateId$ = of('estimate-id');
+          stateService.featureAutomaticFittings$ = of(true);
+
+          setupFixture();
+
+          const libraryTakeoffComponent = queryLibraryTakeoffComponent();
+
+          expect(libraryTakeoffComponent.isAutoFittingsEnabled).toEqual(testCase.expectedValue);
+        });
+      });
+
+      [
+        { drawingId: 'estimate-id', expectedValue: false },
+        { drawingId: 'drawing-id', expectedValue: true },
+      ].forEach((testCase) => {
+        it('should toggle automatic fittings on /off based on the selected drawing', () => {
+          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+          sharedTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
+
+          const stateService = TestBed.inject(StateService);
+          stateService.selectedDrawing$ = of(testCase.drawingId);
+          stateService.selectedEstimateId$ = of('estimate-id');
+          stateService.featureAutomaticFittings$ = of(true);
+
+          setupFixture();
+
+          const libraryTakeoffComponent = queryLibraryTakeoffComponent();
+
+          expect(libraryTakeoffComponent.isAutoFittingsEnabled).toEqual(testCase.expectedValue);
+        });
+      });
     });
   });
 

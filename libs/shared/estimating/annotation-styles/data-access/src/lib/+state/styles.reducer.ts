@@ -1,4 +1,9 @@
-import { LinePatternType, CIRCLE_STYLES, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import {
+  LinePatternType,
+  CIRCLE_STYLES,
+  Style,
+  IndustryType,
+} from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as stylesActions from './styles.actions';
 
@@ -44,6 +49,7 @@ const defaultStyle: Style = {
   lineColor: '#084a91',
   highlighterColor: '#ffff00',
   transparency: 0,
+  industries: []
 };
 
 const stylesReducer = createReducer(

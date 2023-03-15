@@ -1,0 +1,303 @@
+import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
+import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
+import { MaterialsComponent } from './materials.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
+import { MockService } from 'ng-mocks';
+import { Observable, of } from 'rxjs';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, NO_ERRORS_SCHEMA } from '@angular/core';
+import { DxTemplateModule } from 'devextreme-angular';
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
+
+describe('MaterialsComponent', () => {
+  let component: MaterialsComponent;
+  let fixture: ComponentFixture<MaterialsComponent>;
+  let hvacFacade: HvacSpecificationsFacade;
+
+  beforeEach(async(() => {
+    hvacFacade = MockService(HvacSpecificationsFacade);
+    spyOnAllFunctions(hvacFacade);
+    hvacFacade.selectedShopId$ = new Observable<string>();
+    hvacFacade.selectedMaterialId$ = new Observable<string>();
+    hvacFacade.metals$ = new Observable<Metal[]>();
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: HvacSpecificationsFacade, useValue: hvacFacade },
+      ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule],
+      declarations: [MaterialsComponent, MepSpinnerDirectiveStub, DxPopupTestDoubleComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(MaterialsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should call hvacSpecificationsFacade.setSelectedMaterial with undefined', () => {
+      const metalId = 'metalId';
+      hvacFacade.selectedMaterialId$ = of(metalId);
+      hvacFacade.setSelectedMaterial = (metalId) => { };
+      spyOn(hvacFacade, 'setSelectedMaterial');
+
+      component.ngOnInit();
+
+      expect(hvacFacade.setSelectedMaterial).toHaveBeenCalledTimes(1);
+      expect(hvacFacade.setSelectedMaterial).toHaveBeenCalledWith(undefined);
+    });
+
+    it('should call hvacSpecificationsFacade.loadMetals with shopId', () => {
+      const testShopId = 'shopId';
+      hvacFacade.selectedShopId$ = of(testShopId);
+      hvacFacade.loadMetals = (shopId) => { };
+      spyOn(hvacFacade, 'loadMetals');
+
+      component.ngOnInit();
+
+      expect(hvacFacade.loadMetals).toHaveBeenCalledTimes(1);
+      expect(hvacFacade.loadMetals).toHaveBeenCalledWith(testShopId);
+    });
+
+    it('should call setToolbarItems once', () => {
+      const toolbarSpy = spyOn(component, 'setToolbarItems');
+
+      component.ngOnInit();
+
+      expect(toolbarSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set dataSource to data from hvacSpecificationsFacade.metals$', () => {
+      const testValue = [{ metalId: 'testId', name: 'testName' }] as Metal[];
+      hvacFacade.selectedMaterialId$ = of(null);
+      hvacFacade.metals$ = of(testValue);
+
+      component.ngOnInit();
+
+      expect(component.dataSource).toBe(testValue);
+    });
+
+    it(`should set the selectedItem when the metals list changes and an item is selected, then call the tree's selectItem`, fakeAsync(() => {
+      component.mepTree = { treeView: { instance: { selectItem(materialId) { } } } } as any;
+      const selectItemSpy = spyOn(component.mepTree.treeView.instance, 'selectItem');
+      const testId = 'testId';
+      const testName = 'testName';
+      const testValue = [{ metalId: testId, name: testName }, { metalId: 'testId2', name: 'testName2' }] as Metal[];
+      hvacFacade.selectedMaterialId$ = of(testId);
+      hvacFacade.metals$ = of(testValue);
+      component.selectedItem = { metalId: testId, name: 'oldName' };;
+
+      component.ngOnInit();
+      tick();
+
+      expect(component.selectedItem.name).toBe(testName);
+      expect(selectItemSpy).toHaveBeenCalledWith(testId);
+    }));
+  });
+
+  describe('setToolbarItems', () => {
+    describe('edit', () => {
+      it('should call openEditDialog on item clicked', () => {
+        const openDialogSpy = spyOn(component, 'openEditDialog');
+        component.setToolbarItems();
+        fixture.detectChanges();
+
+        component.toolbarItems.find((t) => t.template === 'editAction').itemClicked();
+
+        expect(openDialogSpy).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('dialog', () => {
+    beforeEach(() => {
+      component.dialog = { instance: { show() { }, hide() { } } } as any;
+    });
+
+    describe('openEditDialog', () => {
+      it('should set the expected dialog parameters and show the dialog', () => {
+        const showSpy = spyOn(component.dialog.instance, 'show');
+        const selectedItemName = 'selectedItemName';
+        component.selectedItem = { name: selectedItemName };
+
+        const expectedParameters = {
+          action: 'edit',
+          input: selectedItemName,
+          title: 'en.hvacSpecifications.materials.editMaterialDialog.editMaterial',
+          label: 'en.hvacSpecifications.materials.editMaterialDialog.materialName',
+          cancel: 'en.cancelButton',
+          submit: 'en.saveButton',
+          maxLength: 50,
+          duplicateNameErrorMessage: 'en.hvacSpecifications.materials.editMaterialDialog.duplicateNameMessage',
+        };
+
+        component.openEditDialog();
+
+        expect(component.dialogParameters.action).toBe(expectedParameters.action);
+        expect(component.dialogParameters.input).toBe(expectedParameters.input);
+        expect(component.dialogParameters.title).toBe(expectedParameters.title);
+        expect(component.dialogParameters.label).toBe(expectedParameters.label);
+        expect(component.dialogParameters.cancel).toBe(expectedParameters.cancel);
+        expect(component.dialogParameters.submit).toBe(expectedParameters.submit);
+        expect(component.dialogParameters.maxLength).toBe(expectedParameters.maxLength);
+        expect(component.dialogParameters.duplicateNameErrorMessage).toBe(expectedParameters.duplicateNameErrorMessage);
+        expect(showSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('isSubmitButtonEnabled', () => {
+      [
+        { input: 'string', result: true },
+        { input: '  string  ', result: true },
+        { input: '    ', result: false },
+        { input: '', result: false },
+      ].forEach((testCase) => {
+        it(`should be called with "${testCase.input}" and return ${testCase.result}`, () => {
+          expect(component.isSubmitButtonEnabled(testCase.input)).toEqual(testCase.result);
+        });
+      });
+    });
+
+    describe('dialogCallback', () => {
+      it('should call editMetal with the input string and call dialogHide', () => {
+        const editSpy = spyOn(component, 'editMetal');
+        const hideSpy = spyOn(component, 'dialogHide');
+        const metalName = 'metalName';
+
+        component.dialogCallback(metalName);
+
+        expect(editSpy).toHaveBeenCalledWith(metalName);
+        expect(hideSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('dialogHide', () => {
+      it('should hide the dialog', () => {
+        const hideSpy = spyOn(component.dialog.instance, 'hide');
+
+        component.dialogHide();
+
+        expect(hideSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('onDialogHidden', () => {
+      it('should reset the dialog input parameter', () => {
+        component.dialogParameters = { input: 'testInput' };
+
+        component.onDialogHidden();
+
+        expect(component.dialogParameters.input).toBeNull();
+      });
+    });
+
+    describe('getMetalsForUniqueNameCheck', () => {
+      it('should return the metals from the facade and filter out the selected metal', () => {
+        const metals = [
+          { metalId: 'Metal 1', name: 'Metal 1' },
+          { metalId: 'Metal 2', name: 'Metal 2' },
+          { metalId: 'Metal 3', name: 'Metal 3' },
+        ] as Metal[];
+        component.selectedItem = { metalId: 'Metal 2' };
+
+        hvacFacade.metals$ = of(metals);
+
+        component.getMetalsForUniqueNameCheck().subscribe((filteredMetals) => {
+          expect(filteredMetals.length).toEqual(2);
+          expect(filteredMetals.find((m) => m.metalId == 'Metal 1')).toBeTruthy();
+          expect(filteredMetals.find((m) => m.metalId == 'Metal 2')).toBeFalsy();
+          expect(filteredMetals.find((m) => m.metalId == 'Metal 3')).toBeTruthy();
+        });
+      });
+    });
+
+    describe('editMetal', () => {
+      it('should call editMetal on the facade with the metalId and a metalReplaceRequest', () => {
+        const shopId = 'shopId';
+        const metalId = 'metalId';
+        const metalName = 'metalName';
+        const request = { name: metalName };
+        component.shopId = shopId;
+        component.selectedItem = { metalId: metalId };
+
+        component.editMetal(metalName);
+
+        expect(hvacFacade.editMetal).toHaveBeenCalledWith(metalId, request);
+      });
+    });
+
+    describe('onItemClick', () => {
+      let event;
+
+      beforeEach(() => {
+        event = { itemData: { metalId: 'metalId' }, component: { unselectAll() { }, selectItem(data) { } } };
+      });
+
+      it('should re-select the item', fakeAsync(() => {
+        const unselectSpy = spyOn(event.component, 'unselectAll');
+        const selectSpy = spyOn(event.component, 'selectItem');
+
+        component.onItemClick(event);
+        tick();
+
+        expect(unselectSpy).toHaveBeenCalledTimes(1);
+        expect(selectSpy).toHaveBeenCalledWith(event.itemData);
+      }));
+
+      it('should set selectedItem', fakeAsync(() => {
+        event.itemData = 'testData';
+
+        component.onItemClick(event);
+        tick();
+
+        expect(component.selectedItem).toBe('testData');
+      }));
+
+      it('should call setSelectedMaterial on the facade with the selected metalId', fakeAsync(() => {
+        component.onItemClick(event);
+        tick();
+
+        expect(hvacFacade.setSelectedMaterial).toHaveBeenCalledWith('metalId');
+      }));
+
+      it('should set isEditDisabled to false', fakeAsync(() => {
+        component.isEditDisabled$.next(true);
+
+        component.onItemClick(event);
+        tick();
+
+        expect(component.isEditDisabled$.value).toBeFalse();
+      }));
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should call hvacSpecificationsFacade.setSelectedMaterial with undefined', () => {
+      const metalId = 'metalId';
+      hvacFacade.selectedMaterialId$ = of(metalId);
+      hvacFacade.setSelectedMaterial = (metalId) => { };
+      spyOn(hvacFacade, 'setSelectedMaterial');
+
+      component.ngOnDestroy();
+
+      expect(hvacFacade.setSelectedMaterial).toHaveBeenCalledTimes(1);
+      expect(hvacFacade.setSelectedMaterial).toHaveBeenCalledWith(undefined);
+    });
+  });
+});
