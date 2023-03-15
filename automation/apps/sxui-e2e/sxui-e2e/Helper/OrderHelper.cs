@@ -43,6 +43,7 @@ namespace sxui_e2e.Helper
       _projectsPage.DoubleClickFirstProject();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();
+      _waitHelper.PowerNap("Large");
       _projectDetailPage.ClickBOMCard();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _bOMListPage.ClickCreateNewBOMButton();
