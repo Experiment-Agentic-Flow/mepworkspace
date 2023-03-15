@@ -63,5 +63,10 @@
     "id": 13,
     "propertyGroup": "",
     "name": "Derived UOM"
+  },
+  {
+    "id": 14,
+    "propertyGroup": "",
+    "name": "Price Field"
   }
 ]

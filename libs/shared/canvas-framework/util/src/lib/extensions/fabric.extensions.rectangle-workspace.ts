@@ -1,3 +1,4 @@
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { fabric } from 'fabric';
 import { RectangleWorkspace } from 'fabric/fabric-impl';
 
@@ -16,7 +17,7 @@ export class FabricExtensionsRectangleWorkspace {
 
       cacheProperties: fabric.Rect.prototype.cacheProperties.concat('label'),
 
-      initialize(options) {
+      initialize(this: RectangleWorkspace, options) {
         options || (options = {});
         this.callSuper('initialize', options);
         this.set('label', options.label || '');
@@ -26,7 +27,7 @@ export class FabricExtensionsRectangleWorkspace {
         this.set('type', 'rectangleWorkspace');
       },
 
-      toObject() {
+      toObject(this: RectangleWorkspace) {
         return fabric.util.object.extend(this.callSuper('toObject'), {
           label: this.get('label'),
           fontSize: this.get('fontSize'),
@@ -36,11 +37,13 @@ export class FabricExtensionsRectangleWorkspace {
         });
       },
 
-      _render(ctx) {
+      _render(this: RectangleWorkspace, ctx) {
         this.callSuper('_render', ctx);
-        ctx.font = this.fontWeight + ' ' + this.fontSize + 'px ' + this.fontFamily;
-        ctx.fillStyle = this.stroke;
-        ctx.fillText(this.label, -this.width / 2 + 5, -this.height / 2 + Number(this.fontSize) + 5);
+        if (this.isValidSize()) {
+          ctx.font = this.fontWeight + ' ' + this.fontSize + 'px ' + this.fontFamily;
+          ctx.fillStyle = this.stroke;
+          ctx.fillText(this.label, -this.width / 2 + 5, -this.height / 2 + Number(this.fontSize) + 5);
+        }
       },
     };
 
@@ -64,6 +67,7 @@ declare global {
         this: RectangleWorkspace,
         options?: IRectOptions & { label?: string; fontSize?: number; fontFamily?: string; fontWeight?: string }
       );
+      detailScale: Scale;
       label: string;
       fontSize: number;
       fontFamily: string;

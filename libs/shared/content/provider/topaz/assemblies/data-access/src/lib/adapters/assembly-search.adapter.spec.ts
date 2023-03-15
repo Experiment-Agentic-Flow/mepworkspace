@@ -67,19 +67,19 @@ describe('AssemblySearchAdapter', () => {
   });
 
   describe('runPagedSearchQuery', () => {
-    it('should execute a paged search using the specified search paramaters when search term provided', () => {
+    it('should execute a paged search using the specified search parameters when search term provided', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
       const searchTerm = 'kit';
       const pageNumber = 1;
       const pageSize = 50;
       const filters = <any>[
-        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: 'value-A', hasChildren: false },
-        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: 'value-B', hasChildren: true },
+        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: ['value-A'], hasChildren: false },
+        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: ['value-B'], hasChildren: true },
       ];
       const mappedFilters = <any>[
-        { property: 'key-A', values: 'value-A' },
-        { property: 'key-B', values: 'value-B' },
+        { property: 'key-A', values: ['value-A'] },
+        { property: 'key-B', values: ['value-B'] },
       ];
 
       assemblySearchService.searchLengthCountAssemblies = jasmine
@@ -97,19 +97,52 @@ describe('AssemblySearchAdapter', () => {
       });
     });
 
-    it('should execute a paged search using the filters paramater when search term not provided', () => {
+    it('should execute a paged search using the filters parameter when search term not provided', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
       const searchTerm = '';
       const pageNumber = 1;
       const pageSize = 50;
       const filters = <any>[
-        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: 'value-A', hasChildren: false },
-        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: 'value-B', hasChildren: true },
+        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: ['value-A'], hasChildren: false },
+        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: ['value-B'], hasChildren: true },
       ];
       const mappedFilters = <any>[
-        { property: 'key-A', values: 'value-A' },
-        { property: 'key-B', values: 'value-B' },
+        { property: 'key-A', values: ['value-A'] },
+        { property: 'key-B', values: ['value-B'] },
+      ];
+
+      assemblySearchService.assemblyViews = jasmine
+        .createSpy('assemblyViews')
+        .and.returnValue(of({ items: [] } as any));
+
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber, pageSize, searchTerm, filters })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      expect(assemblySearchService.assemblyViews).toHaveBeenCalledWith(pageNumber, pageSize, mappedFilters);
+    });
+
+    it('should execute a paged search using the correctly mapped length type filters parameter when search term not provided', () => {
+      const subject = TestBed.inject(AssemblySearchAdapter);
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+      const searchTerm = '';
+      const pageNumber = 1;
+      const pageSize = 50;
+      const filters = <any>[
+        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'group', filterValue: ['Receptacles'], hasChildren: true },
+        {
+          id: 'id-B',
+          filterHeading: 'heading-B',
+          filterKey: 'subgroup',
+          filterValue: [`3" Square Box`],
+          hasChildren: false,
+        },
+      ];
+      const mappedFilters = <any>[
+        { property: 'group', values: ['Receptacles'] },
+        { property: 'subgroup', values: [`3\\" Square Box`] },
       ];
 
       assemblySearchService.assemblyViews = jasmine
@@ -128,8 +161,8 @@ describe('AssemblySearchAdapter', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
       const filters = <any>[
-        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: 'value-A', hasChildren: false },
-        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: 'value-B', hasChildren: true },
+        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: ['value-A'], hasChildren: false },
+        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: ['value-B'], hasChildren: true },
       ];
       const pagedSearchResponse = of({
         totalItems: 30,
@@ -241,7 +274,7 @@ describe('AssemblySearchAdapter', () => {
     [
       {
         classification: AssemblyClassification.group,
-        expectedClassfication: AssemblyClassification.subGroup,
+        expectedClassification: AssemblyClassification.subGroup,
       },
     ].forEach((testCase) => {
       it('should load classification values for the current category that has a category filter value', () => {
@@ -256,7 +289,7 @@ describe('AssemblySearchAdapter', () => {
         subject.loadFilterSubCategories(testCase.classification, ['value'], []).subscribe();
 
         // Assert
-        expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassfication, jasmine.anything());
+        expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassification, jasmine.anything());
       });
     });
 
@@ -316,7 +349,7 @@ describe('AssemblySearchAdapter', () => {
       );
     });
 
-    it('should mark the mapped classifcation values as not having children when the classification is "subGroup" ', () => {
+    it('should mark the mapped classification values as not having children when the classification is "subGroup" ', () => {
       const searchService = TestBed.inject(AssemblySearchService);
       spyOn(searchService, 'assemblyClassifications').and.returnValue(
         of({
