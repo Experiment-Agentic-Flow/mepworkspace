@@ -1592,4 +1592,11 @@ describe(CostLibraryComponent.name, () => {
     component.itemsImportOk();
     expect(spy).toHaveBeenCalled();
   });
+  it('on showing import modal', () => {
+    const spy = spyOn(component.costLibraryItemsImportModal, 'show');
+    const loadImportFieldsSpy = spyOn(component, 'loadImportFields');
+    component.showCostLibraryItemsImportModal();
+    expect(spy).toHaveBeenCalled();
+    expect(loadImportFieldsSpy).toHaveBeenCalled();
+  });
 });
