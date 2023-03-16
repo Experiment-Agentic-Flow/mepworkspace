@@ -15,7 +15,7 @@
     [className]="propertiesVerticalView ? 'vertical' : 'horizontal'"
     [dataSource]="isContentAvailable ? customStore : []"
     [showBorders]="false"
-    rowTemplate="rowTemplateName"
+    dataRowTemplate="rowTemplateName"
     [showRowLines]="true"
     [showColumnHeaders]="false"
     [remoteOperations]="true"
@@ -35,7 +35,7 @@
     <dxi-column id="entity-property" dataField="Property"></dxi-column>
     <dxi-column id="entity-value" dataField="Value"></dxi-column>
 
-    <tbody id="product-body" class="dx-row" *dxTemplate="let product of 'rowTemplateName'; let i = index">
+    <ng-container id="product-body" class="dx-row" *dxTemplate="let product of 'rowTemplateName'; let i = index">
       <tr>
         <td rowspan="5">
           <tr class="displayText" *ngIf="product.data.displayText">
@@ -100,7 +100,7 @@
           </tr>
         </ng-container>
       </ng-container>
-    </tbody>
+    </ng-container>
 
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-scrolling showScrollbar="always" mode="infinite" preloadEnabled="false"></dxo-scrolling>
