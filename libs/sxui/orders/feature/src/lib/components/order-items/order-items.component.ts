@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderResponse, OrderStatusEnum, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
@@ -41,7 +41,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   @Input() syncToERPButtonEnabled = false;
-  @Input() order: OrderViewModel;
+  @Input() order: OrderResponse;
   @Input() isOrderSaved: boolean;
 
   @Output() synOrderButtonClicked = new EventEmitter<boolean>();
@@ -97,7 +97,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
       this.isDigitalAndChangesPending =
         order?.isDigital &&
-        (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
+        (order.status.value === OrderStatusEnum.ChangesPending || order.status.value === OrderStatusEnum.Resubmitted);
     });
 
     combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
@@ -115,7 +115,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(): void {
-    this.isOrderSynchronized();
+    if(this.order) {
+      this.isOrderSynchronized();
+    }
   }
 
   setupGridOptions(): void {
@@ -175,9 +177,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isOrderSynchronized(): void {
-    if (this.order?.hasSynced === true) {
+    if (this.order.erpSync.status) {
       this.isOrderSync = true;
-      this.syncDateTime = this.order.syncDateTime;
+      this.syncDateTime = this.order.erpSync.syncDateTime;
     } else {
       this.syncDateTime = undefined;
     }
@@ -283,7 +285,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     if (
       !!event.data &&
       this.order?.isDigital &&
-      (this.order?.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted) &&
+      (this.order?.status.value === OrderStatusEnum.ChangesPending || this.order.status.value === OrderStatusEnum.Resubmitted) &&
       !(event.data[this.ordersColumnsDefinitions.supplierQuantity.dataField] > 0)
     ) {
       Array.from(event.rowElement.children).forEach((cell: any) => {
@@ -385,11 +387,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
 
           this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-            this.syncDateTime = this.order.syncDateTime;
+            this.syncDateTime = this.order.erpSync.syncDateTime;
           });
 
           this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-            const orderNumber = this.order.purchaseOrderNo;
+            const orderNumber = this.order.number;
 
             this.toastService.error(
               this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
@@ -474,7 +476,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private setVisibilityOfSyncButton() {
     this.isSendToERPEnabled$ = combineLatest([
       this.stateService.isSendToERPEnabled$,
-      this.ordersFacade.order$.pipe(map((order) => order?.hasSynced)),
+      this.ordersFacade.order$.pipe(map((order) => order?.erpSync.status !== null)),
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
   }
 
@@ -489,7 +491,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         map(
           (order) =>
             order?.isDigital &&
-            (order.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted)
+            (order.status.value === OrderStatusEnum.ChangesPending || this.order.status.value === OrderStatusEnum.Resubmitted)
         )
       ),
     ]).pipe(
@@ -518,12 +520,12 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     );
   }
 
-  private setGridColumnEditing(order: OrderViewModel) {
+  private setGridColumnEditing(order: OrderResponse) {
     const isEditable = !(
       order.isDigital &&
-      (order.status === OrderStatusEnum.Submitted ||
-        order.status === OrderStatusEnum.ChangesPending ||
-        order.status === OrderStatusEnum.Resubmitted)
+      (order.status.value === OrderStatusEnum.Submitted ||
+        order.status.value === OrderStatusEnum.ChangesPending ||
+        order.status.value === OrderStatusEnum.Resubmitted)
     );
     const gridOptions = this.gridConfig.getGridOptions();
     gridOptions.columns
@@ -538,10 +540,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       });
   }
 
-  setGridColumnVisibility(order: OrderViewModel) {
+  setGridColumnVisibility(order: OrderResponse) {
     const isVisible =
       order.isDigital &&
-      (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
+      (order.status.value === OrderStatusEnum.ChangesPending || order.status.value === OrderStatusEnum.Resubmitted);
     const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
 
     columnsToBeVisible.forEach((columnName) => {
@@ -549,10 +551,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  setGridColumnCaption(order: OrderViewModel) {
+  setGridColumnCaption(order: OrderResponse) {
     const isRenamed =
       order.isDigital &&
-      (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
+      (order.status.value === OrderStatusEnum.ChangesPending || order.status.value === OrderStatusEnum.Resubmitted);
     const columnsToRename = ['totalPrice', 'quantity'];
     const currentColumnsCaption = ['price', 'quantity'];
     const newColumnsCaption = ['submittedPrice', 'submittedQuantity'];

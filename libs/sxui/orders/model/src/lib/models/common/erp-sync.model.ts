@@ -6,5 +6,5 @@ export class ErpSync {
   vendorCode: string;
   glCode: string;
   erpJobCode: string;
-  syncDateTime: string;
+  syncDateTime: Date;
 }

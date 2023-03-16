@@ -1,4 +1,18 @@
-import { Billing, CivicAddress, Cost, CreatedBy, CrossReference, Delivery, Distributor, OrderLineViewModel, OrderViewModel, Pricing, Project, PurchaseOrderItem, SyncOrder, WorkBreakDown } from '@hcworkspace/sxui/orders/model';
+import {
+  Billing,
+  CivicAddress,
+  Cost,
+  CreatedBy,
+  CrossReference,
+  Delivery,
+  Distributor,
+  OrderLineViewModel,
+  OrderResponse,
+  Pricing,
+  Project,
+  PurchaseOrderItem,
+  SyncOrder,
+  WorkBreakDown } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { OrdersDataAccessConfig } from "../config/orders-data-access.config";
@@ -11,18 +25,18 @@ import { HttpClient } from '@angular/common/http';
 export class SyncOrderService {
   constructor(private httpClient: HttpClient, private config: OrdersDataAccessConfig) {}
 
-  syncOrder(order: OrderViewModel, orderLines: OrderLineViewModel[], sessionToken: SessionToken): Observable<string> {
+  syncOrder(order: OrderResponse, orderLines: OrderLineViewModel[], sessionToken: SessionToken): Observable<string> {
     const syncOrder = new SyncOrder();
 
     // Base Fields
-    syncOrder.number = order.purchaseOrderNo.toString();
+    syncOrder.number = order.number.toString();
     syncOrder.orderDate = new Date().toLocaleDateString();
     syncOrder.orderStatus = "Confirmed";
-    syncOrder.glCode = order.glCode;
+    syncOrder.glCode = order.erpSync.glCode;
 
     // Cost Fields
     syncOrder.cost = new Cost();
-    syncOrder.cost.total = order.totalOrderCost;
+    syncOrder.cost.total = order.totalCost;
     syncOrder.cost.currency = "USD";
 
     // Created By Fields
@@ -36,11 +50,11 @@ export class SyncOrderService {
     syncOrder.project = new Project();
     syncOrder.project.projectId = order.projectId;
     syncOrder.project.name = order.projectName;
-    syncOrder.project.number = order.erpJobCode;
+    syncOrder.project.number = order.erpSync.erpJobCode;
 
     // Distributor Fields
     syncOrder.distributor = new Distributor();
-    syncOrder.distributor.distributorId = order.vendorCode;
+    syncOrder.distributor.distributorId = order.erpSync.vendorCode;
     syncOrder.distributor.name = order.supplierName;
     syncOrder.distributor.contactEmail = order.contactEmails[0];
 

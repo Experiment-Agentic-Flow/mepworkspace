@@ -5,7 +5,8 @@ import {
   OrderViewModel,
   OrderSummary,
   Paginated,
-  ProjectInfo} from '@hcworkspace/sxui/orders/model';
+  ProjectInfo,
+  OrderResponse} from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -15,7 +16,7 @@ export const ORDERS_FEATURE_KEY = 'orders';
 
 export interface OrdersState {
   orderIds: string[];
-  order: OrderViewModel;
+  order: OrderResponse;
   orderSummaries: Paginated<OrderSummary>;
   orderLines: OrderLineViewModel[];
   ordersBreadcrumbs: Breadcrumb[];
@@ -42,7 +43,7 @@ const ordersReducer = createReducer(
   on(OrdersActions.syncOrder, (state) => ({ ...state })),
   on(OrdersActions.syncOrderSuccess, (state, { order }) => ({
     ...state,
-    order: { ...order, hasSynced: true, syncDateTime: new Date() },
+    order: { ...order, hasSynced: true, syncDateTime: new Date() }, //fix this !!
   })),
   on(OrdersActions.deleteOrderSuccess, (state, { id }) => ({
     ...state,
@@ -60,9 +61,9 @@ const ordersReducer = createReducer(
     };
   }),
   on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined })),
-  on(OrdersActions.loadOrderSuccess, (state, { orderView }) => ({
+  on(OrdersActions.loadOrderSuccess, (state, { orderResponse }) => ({
     ...state,
-    order: orderView
+    order: orderResponse
   })),
   on(OrdersActions.loadOrderLines, (state) => ({ ...state, orderLines: undefined })),
   on(OrdersActions.loadOrderLinesSuccess, (state, { orderLinesView }) => ({
@@ -116,12 +117,12 @@ const ordersReducer = createReducer(
     };
   }),
   on(OrdersActions.sendOrderSuccess, (state) => {
-    const status = state.order.status === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status;
+    const status = state.order.status.value === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status.value;
     return {
       ...state,
       order: {
         ...state.order,
-        status: status,
+        status: {value: status},
       },
       orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
     };
@@ -133,7 +134,7 @@ const ordersReducer = createReducer(
       ...state,
       order: {
         ...state.order,
-        status: OrderStatusEnum.ChangesPending,
+        status: { value: OrderStatusEnum.ChangesPending },
       },
       orderLines,
     };
@@ -147,7 +148,7 @@ const ordersReducer = createReducer(
       ...state,
       order: {
         ...state.order,
-        status: OrderStatusEnum.Resubmitted,
+        status: { value: OrderStatusEnum.Resubmitted },
       },
     };
   }),
