@@ -97,21 +97,32 @@ export class OrdersEffects {
   loadOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.loadOrder),
-      switchMap((action) => {
-        return forkJoin([
-          this.orderService.getOrderById(action.id),
-          this.orderService.getOrderLinesByOrderId(action.id),
-        ]).pipe(
-          map(([orderView, orderLineViews]) => {
-            return OrdersActions.loadOrderSuccess({ orderView, orderLineViews });
-          }),
+      switchMap((action) =>
+        this.orderService.getOrderById(action.id).pipe(
+          map((orderView) =>
+            OrdersActions.loadOrderSuccess({ orderView })),
           catchError(() => {
             return of(OrdersActions.loadOrderFailure());
           })
-        );
-      })
+        )
+      )
     )
-  );
+  )
+
+  loadOrderLines$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.loadOrderLines),
+      switchMap((action) =>
+        this.orderService.getOrderLinesByOrderId(action.id).pipe(
+          map((orderLinesView) =>
+            OrdersActions.loadOrderLinesSuccess({ orderLinesView })),
+          catchError(() => {
+            return of(OrdersActions.loadOrderLinesFailure());
+          })
+        )
+      )
+    )
+  )
 
   loadOrderSummaries$ = createEffect(() =>
     this.actions$.pipe(
