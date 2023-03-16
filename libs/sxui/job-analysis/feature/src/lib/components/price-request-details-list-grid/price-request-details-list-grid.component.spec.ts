@@ -6,6 +6,7 @@ import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { using } from 'jasmine-test-cases';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxTreeListComponent } from 'devextreme-angular';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('PriceRequestDetailsListGridComponent', () => {
   let component: PriceRequestDetailsListGridComponent;
@@ -22,6 +23,14 @@ describe('PriceRequestDetailsListGridComponent', () => {
     },
   ];
 
+  const instance = {
+    getVisibleRows: () => [
+      {
+        level: 0,
+      },
+    ],
+  };
+
   beforeEach(async () => {
     const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
       openCrossReferencePopUp: () => { },
@@ -30,7 +39,7 @@ describe('PriceRequestDetailsListGridComponent', () => {
     })
     await TestBed.configureTestingModule({
       declarations: [PriceRequestDetailsListGridComponent],
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub }
       ]
@@ -38,6 +47,8 @@ describe('PriceRequestDetailsListGridComponent', () => {
 
     fixture = TestBed.createComponent(PriceRequestDetailsListGridComponent);
     component = fixture.componentInstance;
+    fixture.componentInstance.dataGrid = {} as DxTreeListComponent;
+    fixture.componentInstance.dataGrid.instance = <any>instance;
     fixture.detectChanges();
   });
 
@@ -50,10 +61,10 @@ describe('PriceRequestDetailsListGridComponent', () => {
       it(`should return translation for count: ${testData.count}`, fakeAsync(() => {
         const fixture = TestBed.createComponent(PriceRequestDetailsListGridComponent);
         const component = fixture.componentInstance;
-        fixture.detectChanges();
-        tick(100);
         spyOn(component, 'getTranslation').and.callThrough();
         const result = component.getTranslation(testData.count);
+        fixture.detectChanges();
+        tick(500);
         expect(result).toEqual(testData.expected);
       }));
     });
@@ -63,8 +74,6 @@ describe('PriceRequestDetailsListGridComponent', () => {
     using.cases(1, 0).it('should apply the styles', fakeAsync((value) => {
       const fixture = TestBed.createComponent(PriceRequestDetailsListGridComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-      tick(100);
       const event = {
         data: {
           alt: value,
@@ -86,7 +95,23 @@ describe('PriceRequestDetailsListGridComponent', () => {
       };
       const spy = spyOn(component, 'onCellPrepared').and.callThrough();
       component.onCellPrepared(event);
+      fixture.detectChanges();
+      tick(500);
       expect(spy).toHaveBeenCalled();
+    }));
+  });
+
+  describe('getParentRowsCount', () => {
+    it(`should get the parent rows count`, fakeAsync(() => {
+      const fixture = TestBed.createComponent(PriceRequestDetailsListGridComponent);
+      const component = fixture.componentInstance;
+      fixture.componentInstance.dataGrid = {} as DxTreeListComponent;
+      fixture.componentInstance.dataGrid.instance = <any>instance;
+      const getParentRowsCountSpy = spyOn(component, 'getParentRowsCount').and.callThrough();
+      component.getParentRowsCount();
+      fixture.detectChanges();
+      tick(500);
+      expect(getParentRowsCountSpy).toHaveBeenCalled();
     }));
   });
 
@@ -94,20 +119,13 @@ describe('PriceRequestDetailsListGridComponent', () => {
     it(`should get the parent rows count`, fakeAsync(() => {
       const fixture = TestBed.createComponent(PriceRequestDetailsListGridComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-      tick(100);
       fixture.componentInstance.dataGrid = {} as DxTreeListComponent;
-      const instance = {
-        getVisibleRows: () => [
-          {
-            level: 0,
-          },
-        ],
-      };
       fixture.componentInstance.dataGrid.instance = <any>instance;
-      const contentReadySpy = spyOn(component, 'onContentReady').and.callThrough();
+      const onContentReadySpy = spyOn(component, 'onContentReady').and.callThrough();
       component.onContentReady();
-      expect(contentReadySpy).toHaveBeenCalled();
+      fixture.detectChanges();
+      tick(500);
+      expect(onContentReadySpy).toHaveBeenCalled();
     }));
   });
 });
