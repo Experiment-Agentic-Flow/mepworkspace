@@ -19,12 +19,23 @@
       </div>
     </div>
     <div *ngIf="selectedEstimateItem">
-      <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff [canLinkVariable]="showAnnotationDetails"
+<!-- 
+      <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff [canLinkVariables]="showAnnotationDetails"
         [showAddSubButtons]="showAnnotationDetails" [unitByCodeRepository]="unitByCodeRepository"
         [estimateItem]="selectedEstimateItem" [itemPickerVisible]="showItemPicker"
         [selectedAnnotationGroup]="selectedAnnotationGroup" [unlinkDetails]="unlinkDetails" (onAdd)="onAdd($event)" (onSubtract)="onSubtract($event)"
         (isInvalidLink)="setInvalidLink($event)" (onLinkingVariable)="addEstimateItem($event)">
       </twineworkspace-takeoff-calculator>
+       -->
+      <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff [canLinkVariables]="true"
+        [showAddSubButtons]="true" [unitByCodeRepository]="unitByCodeRepository"
+        [selectedAnnotationGroup]="selectedAnnotationGroup" 
+        [estimateItem]="selectedEstimateItem" [itemPickerVisible]="showItemPicker" [itemTitleVisible]="!showItemPicker"
+        (onAdd)="onAdd($event)" (onSubtract)="onSubtract($event)"
+        (onReplacePass)="onReplacePass($event)" (onRemovePass)="onRemovePass($event)"
+      >
+      </twineworkspace-takeoff-calculator>
+
     </div>
   </div>
 

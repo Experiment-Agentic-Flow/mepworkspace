@@ -36,6 +36,7 @@ import { TranslocoService } from '@ngneat/transloco';
 //import { environment } from 'apps/ecui/src/environments/environment';
 import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
+import { Pass, PassType, PassValue } from "./pass";
 
 export class EstimateViewRecManager implements ViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
@@ -512,6 +513,7 @@ export class EstimateViewRecManager implements ViewRecManager {
               calculateTotalsPage = true;
             }
         } else {
+            const quantityField = fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted");          
             const cict = entity.getCostItemAndTypeFromFieldName(fieldName);
 
             entity.setFieldValue(fieldName, newValue);
@@ -528,6 +530,11 @@ export class EstimateViewRecManager implements ViewRecManager {
                 delete trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")][cict.costType.code];
               if (Object.keys(trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")]).length == 0)
                 delete trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")];
+            } else if (quantityField) {
+              const pass = entity.addEditPass(oldValue, entity.takeoffUnit, newValue, entity.takeoffUnit);
+              const passKey = Pass.composePassNumberFieldName(pass.passNumber);
+      
+              trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass};
             }
 
             trackableChangeUpdate.changeMethod = changeMethod;

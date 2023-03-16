@@ -172,7 +172,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 import { ManageTotalsPageItemComponent } from './manage-totalspageitem/manage-totalspageitem.component';
-import { Pass, PassType, PassValue } from '../../data/pass';
+import { Pass, PassTable, PassType, PassValue } from '../../data/pass';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ItemExplorerComponent } from '../item-explorer/item-explorer.component';
@@ -192,7 +192,6 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
 
-import { Guid } from 'guid-typescript';
 import { DefaultTwineViews } from '../../views/DefaultTwineViews';
 import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/table-popup/table-popup.component';
 import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
@@ -200,7 +199,9 @@ import { EstimateAutoCompleteCustomEditor } from './estimate-autocomplete-custom
 import { StateService } from '../../application-services/state.service';
 import {
   TakeoffCalculatorComponent,
+  TakeoffCalculatorResult,
   TakeoffCalculatorService,
+  TakeoffQuantityResultKey,
   TakeoffVariable,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
@@ -326,7 +327,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   takeoffCalculatorEstimateItem: EstimateItem;
   takeoffCalculatorValues: VariableValue[] = []; // keeps track of values generated from Takeoff calc locally
-  assemblyMemberCalculationResults: FormulaResult[] = [];
+  //assemblyMemberCalculationResults: FormulaResult[] = [];
   estimateItemFieldInfoDisplayCategories: DisplayCategory[] = [];
 
   @ViewChild('spreadsheet') spreadsheet: SpreadsheetComponent;
@@ -406,11 +407,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private wbsItemChangedSubscription: Subscription;
   private wbsTypeChangedSubscription: Subscription;
 
-  takeoffQuantityResultKey = "takeoffQuantityResult";
-  variableKey = "variable";
-  unlinkKey = 'unlink';
-  variablesLinks: { [variableName: string]: CanvasLink };
-  linkVariablePending: boolean;
   emptyRowSelected: boolean;
   knownWindowsList: KnownAppWindow[];
 
@@ -939,19 +935,22 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
-    if (
-      fieldName == FieldPath.nameof<EstimateItem>("formulaId") ||
-      fieldName == FieldPath.nameof<EstimateItem>("formulaName")
-    ) {
-      this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
-    } else if (fieldName == FieldPath.nameof<EstimateItem>("takeoffUnit") && this.takeoffCalculatorEstimateItem) {
-      if (this.takeoffCalculatorEstimateItem.id === id) {
-        if (this.takeoffCalculator.isAutoFormulaLoaded()) {
-          this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
+    
+    if (this.takeoffCalculator) {
+      if (
+        fieldName == FieldPath.nameof<EstimateItem>("formulaId") ||
+        fieldName == FieldPath.nameof<EstimateItem>("formulaName")
+      ) {
+        this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
+      } else if (fieldName == FieldPath.nameof<EstimateItem>("takeoffUnit") && this.takeoffCalculatorEstimateItem) {
+        if (this.takeoffCalculatorEstimateItem.id === id) {
+          if (this.takeoffCalculator.isAutoFormulaLoaded()) {
+            this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
+          }
         }
       }
     }
-    
+
     if (!fieldName.startsWith(FieldPath.nameof<EstimateItem>("costItemsByCode")) && !fieldName.startsWith(FieldPath.nameof<EstimateItem>("wbsItemsByCode"))) {
       this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
       this.sendMessage('estimateItemSelected', this.takeoffCalculatorEstimateItem);
@@ -1221,24 +1220,25 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.takeoffCalculatorService.changes$.subscribe((change) => {
       if (change.value) {
-        if (change.key === this.variableKey) {
-          this.onLinkingAnnotationToVariable(change.value);
-        }
+        if (change.key === TakeoffQuantityResultKey.Add || 
+            change.key === TakeoffQuantityResultKey.Subtract ||
+            change.key === TakeoffQuantityResultKey.ReplacePass || 
+            change.key === TakeoffQuantityResultKey.RemovePass) {
+          
+          let result: TakeoffCalculatorResult;
+          if (typeof change.value === "string")
+              result = JSON.parse(change.value) as TakeoffCalculatorResult;
+          else
+              result = change.value;
 
-        if (change.key === this.takeoffQuantityResultKey) {
-          let value: { resultValue: number; subtract: boolean };
-
-          if (change.value.hasOwnProperty("value")) {
-            value = JSON.parse(change.value.value);
-          } else {
-            value = JSON.parse(change.value);
-          }
-
-          this.onAddOrSubtract(value.resultValue, value.subtract);
-        }
-
-        if (change.key === this.unlinkKey) {
-          this.unLinkAnnotationToVariable(change);
+          if (change.key === TakeoffQuantityResultKey.Add)
+              this.onAdd(result);  
+          else if (change.key === TakeoffQuantityResultKey.Subtract)
+              this.onSubtract(result);  
+          else if (change.key === TakeoffQuantityResultKey.ReplacePass)
+              this.onReplacePass(result);  
+          else if (change.key === TakeoffQuantityResultKey.RemovePass)              
+              this.onRemovePass(result);  
         }
       }
     });
@@ -1264,7 +1264,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           );
           addEstimateTakeoffItem.code = browserItem.code;
           addEstimateTakeoffItem.descriptionLogic.setInitialValue(addEstimateTakeoffItem.description);
-          this.linkVariablePending = true;
+          //this.linkVariablePending = true;
           this.closeEstimateAddItemPopup([[addEstimateTakeoffItem], []], true);
         });
       }
@@ -1273,7 +1273,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   private selectedEstimateLoading = false;
 
-  public unLinkAnnotationToVariable(change: { key: string; value: any }) {
+  /*
+    public unLinkAnnotationToVariable(change: { key: string; value: any }) {
     const value = JSON.parse(change.value.value);
     const unlinkTakeoffId: string = value.unlinkItemId.split('_', 2)[0];
     const deletedAnnotationGroupId = value.deletedAnnotationGroupId;
@@ -1303,6 +1304,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     });
   }
+*/
+
+public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: string) {
+  for (let pass of estimateItem.passTable.passes) {
+    for (let passValue of pass.values) {
+      if (passValue.annotationId === annotationId) {
+          return true;
+      }        
+    }
+  }
+
+  return false;
+}
 
   resetForEstimate() {
     if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
@@ -1691,7 +1705,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     item = new PanelToolbarItem();
     item.name = PtbItemNames.changeHistory;
-    item.caption = "Change History";
+    item.caption = "History of Changes";
     item.icon = "activity";
     items.push(item);
 
@@ -2196,18 +2210,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (estItems.length) {
       // Give it time to add (to server AND grid)
       setTimeout(() => {
-        if (this.transition) this.transition.refreshGridAfterAddingItems(estItems[0].id);
+        if (this.transition) 
+          this.transition.refreshGridAfterAddingItems(estItems[0].id);
 
         this.estimateIsLoading = false;
-        if (this.linkVariablePending) {
-          let variableDetails = localStorage.getItem(this.variableKey);
-          if (variableDetails) {
-            this.onLinkingAnnotationToVariable(JSON.parse(variableDetails));
-          }
-          this.linkVariablePending = false;
-          this.emptyRowSelected = false;
-          this.sendMessage("estimateItemAddedSuccessfully");
-        }
+        // if (this.linkVariablePending) {
+        //   let variableDetails = localStorage.getItem(this.variableKey);
+        //   if (variableDetails) {
+        //     this.onLinkingAnnotationToVariable(JSON.parse(variableDetails));
+        //   }
+        //   this.linkVariablePending = false;
+        //   this.emptyRowSelected = false;
+        //   this.sendMessage("estimateItemAddedSuccessfully");
+        // }
       }, 1000);
     }
   }
@@ -3155,6 +3170,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         { component: this.manageTotalsPageItemComponent, data: totalsPageItem.id },
       ],
     });
+    
     this.trackableChangeHappened(tca);
 
     if (!totalsPageItem.isSpacer)
@@ -3176,6 +3192,126 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.takeoffCalculatorEstimateItem = estimateItem;
   }
 
+  public replaceItemTakeoffQty(
+    estimateItem: EstimateItem,
+    resultValue: number,
+    resultUnit: string,
+    variableValues: VariableValue[],
+    passRemark: string,
+    passNumberReplaced: number
+  ) {
+    const fieldName = EstimateItem.nameof("takeoffQuantity");
+    const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
+    const takeoffUnit = estimateItem.takeoffUnit ?? "";
+    const toValue = this.unitRepository.doUnitConversion(resultValue, resultUnit, estimateItem.takeoffUnit);
+    const passKey = Pass.composePassNumberFieldName(passNumberReplaced);
+    const replacedPass = estimateItem.passesByNumber[passKey];
+
+    if (replacedPass) {
+      const fromValue = this.unitRepository.doUnitConversion(replacedPass.result.value, replacedPass.result.unit, estimateItem.takeoffUnit);
+      const oldValue = takeoffQuantity;
+      const diff = replacedPass.type === PassType.Subtract ? -(toValue - fromValue) : (toValue - fromValue);
+      const newValue = takeoffQuantity + diff;
+      const passValues: PassValue[] = [];
+      const passResult = new PassValue(
+        "",
+        resultUnit,
+        resultValue
+      );
+
+      if (variableValues) {
+        variableValues.forEach((value) => {
+          const passValue = new PassValue(value.name, value.unit, value.value, value.valueName, value.drawingId, value.annotationId);
+          passValues.push(passValue);
+        });
+      }
+      
+      estimateItem.takeoffQuantity = newValue;
+      estimateItem.passesByNumber = { ...estimateItem.passesByNumber};
+      estimateItem.passTable.passes = PassTable.loadPassesByNumber(estimateItem.passesByNumber);
+      const pass = estimateItem.replacePass(passNumberReplaced, replacedPass.type, passRemark, passValues, passResult);
+      const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+      trackableChangeUpdate.changeMethod = ChangeMethod.ReplacePass;
+
+      trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: replacedPass };
+      trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
+      
+      this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
+    }
+  }
+
+  public removeItemTakeoffQty(
+    estimateItem: EstimateItem,
+    passNumberReplaced: number
+  ) {
+    const fieldName = EstimateItem.nameof("takeoffQuantity");
+    const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
+    const takeoffUnit = estimateItem.takeoffUnit ?? "";
+    const passKey = Pass.composePassNumberFieldName(passNumberReplaced);
+    const removedPass = estimateItem.passesByNumber[passKey];
+
+    if (removedPass) {
+      const oldValue = takeoffQuantity;
+      const diff = removedPass.type === PassType.Subtract ? (removedPass.result.value) : -(removedPass.result.value);
+      const newValue = takeoffQuantity + diff;
+      
+      estimateItem.takeoffQuantity = newValue;
+      estimateItem.passesByNumber = { ...estimateItem.passesByNumber};
+      delete estimateItem.passesByNumber[passKey];
+      estimateItem.passTable.passes = PassTable.loadPassesByNumber(estimateItem.passesByNumber);
+      const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+      trackableChangeUpdate.changeMethod = ChangeMethod.RemovePass;
+
+      trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: removedPass };
+      
+      this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
+    }
+  }
+
+  onRemovePass(results: TakeoffCalculatorResult) {
+      const changeMethod = ChangeMethod.RemovePass;
+      const estimateItem = this.takeoffCalculatorEstimateItem;
+      if (!estimateItem) {
+        return;
+      }
+  
+      if (!results) {
+        return;
+      }
+  
+      try {
+        this.estimateDataAccess.batchUpdateBegin();
+        this.undoRedoStack.startBlock(
+          this.uiContext,
+          ChangeType.Update,
+          changeMethod
+        );
+  
+        this.updateItemTakeoffQty(estimateItem, 0, "", results.values, results.passRemark, results.passNumber, changeMethod);
+  
+        if (estimateItem.isAssemblyHeader) {
+          const memberResults = results.results.slice(1);
+          const numberOfResults = Math.min(estimateItem.childItems.length, memberResults.length);
+          for (let index = 0; index < numberOfResults; ++index) {
+            this.updateItemTakeoffQty(estimateItem.childItems[index], 0, "", results.values, results.passRemark, results.passNumber, changeMethod);
+          }
+        }
+      } catch (error) {
+        TwineException.logException(error);
+      } finally {
+        this.undoRedoStack.endBlock();
+        this.estimateDataAccess.batchUpdateEnd(() => {});
+  
+        this.sendMessage('estimateItemSelected', estimateItem);
+      }
+    }
+
+
+  onReplacePass(results: TakeoffCalculatorResult) {
+    this.onAddOrSubtractOrReplace(results, ChangeMethod.ReplacePass);
+  }
+
+/*
   onAdd(result: number) {
     this.takeoffCalculatorService.clear(this.takeoffQuantityResultKey);
     let value = JSON.stringify({ resultValue: result, subtract: false });
@@ -3187,41 +3323,52 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     let value = JSON.stringify({ resultValue: result, subtract: true });
     this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, { value });
   }
+*/
 
+  onAdd(results: TakeoffCalculatorResult) {
+    this.onAddOrSubtractOrReplace(results, ChangeMethod.AddQuantity);
+  }
+
+  onSubtract(results: TakeoffCalculatorResult) {
+    this.onAddOrSubtractOrReplace(results, ChangeMethod.SubtractQuantity);
+  }
+
+  /*
   onAddOrSubtract(resultValue: number, subtract: boolean) {
+  */
+
+  onAddOrSubtractOrReplace(results: TakeoffCalculatorResult, changeMethod: ChangeMethod) {
     const estimateItem = this.takeoffCalculatorEstimateItem;
-    let result: FormulaResult;
     if (!estimateItem) {
       return;
     }
-    if(this.takeoffCalculator){
-      result = this.takeoffCalculator.takeoffCalculatorState.result;
+
+    if (!results || !results.results || results.results.length < 1) {
+      return;
     }
 
-    try {
-      // this is mainly for easy testing, and a future where we might allow a user to type in result directly...
-      if (result.value !== resultValue)
-        result.value = resultValue;
+    const result: FormulaResult = results.results[0];
 
+    try {
       this.estimateDataAccess.batchUpdateBegin();
       this.undoRedoStack.startBlock(
         this.uiContext,
         ChangeType.Update,
-        subtract ? ChangeMethod.SubtractQuantity : ChangeMethod.AddQuantity
+        changeMethod
       );
 
       let value = result.value;
       let unit = result.unit;
-      const changeMethod = subtract ? ChangeMethod.SubtractQuantity : ChangeMethod.AddQuantity;
 
-      this.updateItemTakeoffQty(estimateItem, value, unit, changeMethod);
+      this.updateItemTakeoffQty(estimateItem, value, unit, results.values, results.passRemark, results.passNumber, changeMethod);
 
       if (estimateItem.isAssemblyHeader) {
-        const memberResults = this.assemblyMemberCalculationResults;
-        for (let index = 0; index < estimateItem.childItems.length; ++index) {
+        const memberResults = results.results.slice(1);
+        const numberOfResults = Math.min(estimateItem.childItems.length, memberResults.length);
+        for (let index = 0; index < numberOfResults; ++index) {
           value = memberResults[index].value;
           unit = memberResults[index].unit;
-          this.updateItemTakeoffQty(estimateItem.childItems[index], value, unit, changeMethod);
+          this.updateItemTakeoffQty(estimateItem.childItems[index], value, unit, results.values, results.passRemark, results.passNumber, changeMethod);
         }
       }
     } catch (error) {
@@ -3229,6 +3376,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     } finally {
       this.undoRedoStack.endBlock();
       this.estimateDataAccess.batchUpdateEnd(() => {});
+
+      this.sendMessage('estimateItemSelected', estimateItem);
     }
   }
 
@@ -3236,16 +3385,23 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     estimateItem: EstimateItem,
     resultValue: number,
     resultUnit: string,
+    variableValues: VariableValue[],
+    passRemark: string,
+    passNumberReplaced: number,
     changeMethod: ChangeMethod
   ) {
-    if (resultValue) {
-      const fieldName = EstimateItem.nameof("takeoffQuantity");
+    if (changeMethod === ChangeMethod.ReplacePass) {
+      this.replaceItemTakeoffQty(estimateItem, resultValue, resultUnit, variableValues, passRemark, passNumberReplaced);
+    } else if (changeMethod === ChangeMethod.RemovePass) {
+      this.removeItemTakeoffQty(estimateItem, passNumberReplaced);
+    } else if (resultValue && (changeMethod === ChangeMethod.AddQuantity || changeMethod === ChangeMethod.SubtractQuantity)) {
       const isSubtract = changeMethod === ChangeMethod.SubtractQuantity;
       const passType = isSubtract ? PassType.Subtract : PassType.Add;
       let newValue: number;
       // EstimateItem.initialize sets takeoffQuantity already
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-      const convertedValue = this.unitRepository.doUnitConversion(resultValue, resultUnit, estimateItem.takeoffUnit);
+      const takeoffUnit = estimateItem.takeoffUnit ?? "";
+      const convertedValue = this.unitRepository.doUnitConversion(resultValue, resultUnit, takeoffUnit);
 
       //on clicking ADD/Sub on assembly header level, a member can have conversion error, so skip add/sub opertaion for the member
       if (convertedValue) {
@@ -3254,25 +3410,31 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         } else {
           newValue = takeoffQuantity + convertedValue;
         }
-        const oldValue = estimateItem.getFieldValue(fieldName);
-        estimateItem.setFieldValue(fieldName, newValue);
+        const oldValue = takeoffQuantity;
 
-        const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
-        trackableChangeUpdate.changeMethod = changeMethod;
-        const pass = new Pass(passType);
-        pass.result = new PassValue(
+        const passValues: PassValue[] = [];
+        const passResult = new PassValue(
           "",
-          this.takeoffCalculator.takeoffCalculatorState.result.unit,
-          this.takeoffCalculator.takeoffCalculatorState.result.value
+          resultUnit,
+          resultValue
         );
-        if (this.takeoffCalculator.takeoffCalculatorState.values) {
-          this.takeoffCalculator.takeoffCalculatorState.values.forEach((value) => {
-            pass.values.push(new PassValue(value.name, value.unit, value.value));
+
+        if (variableValues) {
+          variableValues.forEach((value) => {
+            passValues.push(new PassValue(value.name, value.unit, value.value, value.valueName, value.drawingId, value.annotationId));
           });
         }
         
-        trackableChangeUpdate.fromValues["pass"] = pass;
+        estimateItem.takeoffQuantity = newValue;
 
+        const pass = estimateItem.addPass(passType, passRemark, passValues, passResult);
+        const passKey = Pass.composePassNumberFieldName(pass.passNumber);
+        const fieldName = EstimateItem.nameof("takeoffQuantity");
+        const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+        trackableChangeUpdate.changeMethod = changeMethod;
+
+        trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
+        
         this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
       }
 
@@ -3853,7 +4015,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       modalAdapter.confirmClicked(event);
     }
   }
-
+/*
   onLinkingAnnotationToVariable(value: any) {
     let oldValue: string;
     let oldCanvasLink: CanvasLink;
@@ -3942,18 +4104,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       trackableChangeUpdate.fromValues = {};
     }
 
-    if (isLinkedAnnotationDeleted) {
-      this.variablesLinks = {...this.variablesLinks, ...{ [newCanvasLink.variableName]: newCanvasLink }};
-    } else {
-      this.variablesLinks = { [newCanvasLink.variableName]: newCanvasLink };
-    }
+    // if (isLinkedAnnotationDeleted) {
+    //   this.variablesLinks = {...this.variablesLinks, ...{ [newCanvasLink.variableName]: newCanvasLink }};
+    // } else {
+    //   this.variablesLinks = { [newCanvasLink.variableName]: newCanvasLink };
+    // }
 
     const value = { ...estimateItem.canvasLinks, [newCanvasLink.variableName]: newCanvasLink };
     estimateItem.setFieldValue(EstimateItem.nameof('canvasLinks'), value);
 
     this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
   }
-
+*/
   sendMessage(event: string, data?: any){
     this.knownWindowsList.forEach( tab =>{
       this.multiWindowService.sendMessage(tab.id , event, data);

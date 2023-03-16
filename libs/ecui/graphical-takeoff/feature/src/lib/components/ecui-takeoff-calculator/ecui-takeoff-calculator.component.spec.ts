@@ -7,7 +7,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorService, TakeoffQuantityResultKey, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -170,18 +170,20 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
   it('should call store function on TC service when click on Add button ', () => {
     createComponent();
-    let expected = { value: '{"resultValue":3,"subtract":false}' };
-    component.onAdd(3);
+    //let expected = { value: '{"resultValue":3,"subtract":false}' };
+    let expected = new TakeoffCalculatorResult();
+    component.onAdd(expected);
 
-    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.takeoffQuantityResultKey, expected);
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffQuantityResultKey.Add, expected);
   });
 
   it('should call store function on TC service when click on Subtract button ', () => {
     createComponent();
-    let expected = { value: '{"resultValue":3,"subtract":true}' };
-    component.onSubtract(3);
+    //let expected = { value: '{"resultValue":3,"subtract":true}' };
+    let expected = new TakeoffCalculatorResult();
+    component.onSubtract(expected);
 
-    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.takeoffQuantityResultKey, expected);
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffQuantityResultKey.Subtract, expected);
   });
 
 
@@ -219,7 +221,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   it("on Empty Estimate Item Selection on grid, should show item picker",()=>{
     createComponent();
     const estimate = new Estimate('1');
-    localStorage.setItem("estimate", JSON.stringify(estimate));
+    localStorage.setItem("estimate", JSON.stringify(estimate.toDto()));
     localStorage.setItem(estimate.id+"-parentTabId",'parent Id 1');
     component.onEmptyEstimateItemSelected();
 
@@ -334,7 +336,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     component.selectAnnotationAndValue();
     expect(component.takeoffCalculator.linkedVariable.textInputLogic.value).toBeUndefined();
 
-    component.takeoffCalculator.linkedVariable.linked = true;
+    //component.takeoffCalculator.linkedVariable.linked = true;
     component.selectAnnotationAndValue();
     expect(component.takeoffCalculator.linkedVariable.textInputLogic.value).toEqual('3');
   });
