@@ -97,9 +97,8 @@ import {
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import {
   HcuiSummaryDataAccessModule,
-  StateService as SummaryStateServiceDataAccessInterface
+  StateService as SummaryStateServiceInterface
 } from '@hcworkspace/hcui/summary/data-access';
-import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
 import { TakeoffAssembliesStateService as TakeoffAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import {
   HcuiAutomaticFittingsDataAccessModule,
@@ -370,7 +369,6 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
   providers: [
     { provide: ContentProviderItemLibraryFeatureStateService, useExisting: ContentProviderItemLibraryStateService },
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
-    { provide: SummaryStateServiceDataAccessInterface, useExisting: SummaryFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
