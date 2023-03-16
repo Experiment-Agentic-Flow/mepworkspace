@@ -9,9 +9,11 @@ export class UnitTypeDto {
   dimensionWeight: number;
   dimensionMoney: number;  
 
-  constructor(id: string, typeName: string) {
+  constructor(id: string, typeName: string, dimensionLength?: number) {
     this.id = id;
     this.typeName = typeName;
+    if (typeof dimensionLength === "number")
+      this.dimensionLength = dimensionLength;
   }
 
   static transitionRepair(unitType: UnitTypeDto) {

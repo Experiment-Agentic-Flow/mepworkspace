@@ -283,7 +283,7 @@ export class Transition {
         if (this._mepEstimateDto && this._estimate && this.estimateService && this.estimateItemsService && this.estimateTotalsService) {
             this.estimateViewRecManager.estimateDataAccess = new EstimateDataAccess(this._mepEstimateDto, this.estimate, this.estimateService, this.estimateItemsService, 
                 this.estimateTotalsService, this.wbsService, this.eiNotifier, this.wbsItemNotifier);
-            this._estimate.fromDto(this._mepEstimateDto);
+            this._estimate.fromMepEstimateDto(this._mepEstimateDto);
             if ( ! this._estimate.info.alternateBaseEstimateName)
                 this._estimate.info.alternateBaseEstimateName = this.translation.translate("estimates.estimate.alternate.baseEstimateName");            
         }
