@@ -117,7 +117,7 @@ describe('JobManagementFacade', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }]
       },
       {
@@ -132,7 +132,7 @@ describe('JobManagementFacade', () => {
           businessRule: 'Rule 1',
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: false
+          approvalStatus: "Not Approved"
         }]
       }
     ]
