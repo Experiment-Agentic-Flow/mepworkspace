@@ -219,14 +219,15 @@ describe('Assemblies Reducer', () => {
     initialState.folders = initialFolders;
     initialState.selectedFolders = { 'rootId2': '75321', 'rootId1': '123' } as { [key: string]: string };
     initialState.selectedRootFolderId = 'rootId1';
+    const state = Object.freeze({ ...initialState });
 
     const deleteFolderAction = AssembliesActions.deleteFolderSuccess({
       folderId: '123',
     });
 
-    const newState = reducer(initialState, deleteFolderAction);
+    const newState = reducer(state, deleteFolderAction);
     expect(newState).toEqual({
-      ...initialState,
+      ...state,
       folders: expectedFolders,
       selectedFolders: expectedSelectedFolders,
       selectedAssembly: null,
@@ -275,26 +276,28 @@ describe('Assemblies Reducer', () => {
     const selectedFolder = { id: '123456', path: 'Folder1' } as AssemblyFolder;
     const expectedSelectedFolders = { '0': '123456', '2587': '75321' } as { [key: string]: string };
     initialState.selectedFolders = { '2587': '75321' } as { [key: string]: string };
+    const state = Object.freeze({ ...initialState });
     const selectFolderItemsAction = AssembliesActions.selectFolder({
       selectedFolder: selectedFolder,
       rootFolderId: '0',
     });
 
-    const newState = reducer(initialState, selectFolderItemsAction);
-    expect(newState).toEqual({ ...initialState, selectedFolders: expectedSelectedFolders });
+    const newState = reducer(state, selectFolderItemsAction);
+    expect(newState).toEqual({ ...state, selectedFolders: expectedSelectedFolders });
   });
 
   it('selectFolder - should add the selected folder to selectedFolders when the key already exists', () => {
     const selectedFolder = { id: '11', path: 'Folder1' } as AssemblyFolder;
     const expectedSelectedFolders = { '0': '11', '2587': '75321' } as { [key: string]: string };
     initialState.selectedFolders = { '0': '123456', '2587': '75321' } as { [key: string]: string };
+    const state = Object.freeze({ ...initialState });
     const selectFolderItemsAction = AssembliesActions.selectFolder({
       selectedFolder: selectedFolder,
       rootFolderId: '0',
     });
 
-    const newState = reducer(initialState, selectFolderItemsAction);
-    expect(newState).toEqual({ ...initialState, selectedFolders: expectedSelectedFolders });
+    const newState = reducer(state, selectFolderItemsAction);
+    expect(newState).toEqual({ ...state, selectedFolders: expectedSelectedFolders });
   });
 
   it('selectAssembly - should set selectAssembly', () => {
@@ -1056,6 +1059,7 @@ describe('Assemblies Reducer', () => {
 
     it('should stop spinner when a folder is moved successfully and add the  selectedFolder to moved one', () => {
       initialState.isSpinnerVisible = true;
+      const state = Object.freeze({ ...initialState });
       const movedFolder: AssemblyFolder = {
         id: '2',
         path: 'path/parent2/name2',
@@ -1067,7 +1071,7 @@ describe('Assemblies Reducer', () => {
         movedFolder: movedFolder,
       });
 
-      const newState = reducer(initialState, moveFolderSuccessAction);
+      const newState = reducer(state, moveFolderSuccessAction);
       expect(newState.isSpinnerVisible).toBeFalse();
     });
   });
