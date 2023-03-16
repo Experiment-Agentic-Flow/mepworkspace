@@ -11,7 +11,7 @@
             placeholder="{{ t('enterName') }}"
             formControlName="name"
             [mepUniqueItemName]="styleForm?.get('name').value"
-            [sourceListToCompare]="styles$"
+            [sourceListToCompare]="isJobStyleLevel ? jobStyles$ : companyStyles$"
             trim="blur"
           />
           <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
@@ -288,8 +288,11 @@
       <button class="btn btn-secondary" (click)="onClose()">
         {{ t('cancel') }}
       </button>
-      <button class="btn btn-primary" (click)="onCreateOrEditStyle()">
-        {{ !style ? t('create') : t('save') }}
+      <button *ngIf="!style" class="btn btn-primary" (click)="onCreateStyle()">
+        {{ t('create') }}
+      </button>
+      <button *ngIf="style" class="btn btn-primary" (click)="onEditStyle()">
+        {{ t('save') }}
       </button>
     </div>
 

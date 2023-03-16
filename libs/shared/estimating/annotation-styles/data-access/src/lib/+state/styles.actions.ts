@@ -2,9 +2,13 @@ import { createAction, props } from '@ngrx/store';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 export enum StylesActionTypes {
-  loadStyles = '[Styles] Load Styles',
-  loadStylesSuccess = '[Styles] Load Styles Success',
-  loadStylesError = '[Styles] Load Styles Failure',
+  loadCompanyStyles = '[Styles] Load Company Styles',
+  loadCompanyStylesSuccess = '[Styles] Load Company Styles Success',
+  loadCompanyStylesError = '[Styles] Load Company Styles Failure',
+
+  loadJobStyles = '[Styles] Load Job Styles',
+  loadJobStylesSuccess = '[Styles] Load Job Styles Success',
+  loadJobStylesError = '[Styles] Load Job Styles Failure',
 
   toggleCreateStyleDialog = '[Styles] Toggle Create Style Dialog',
   toggleCreateStyleForLayerDialog = '[Styles] Toggle Create Style Dialog For Layer',
@@ -12,6 +16,7 @@ export enum StylesActionTypes {
   createStyleForNewLayer = '[Styles] Create Style For New Layer',
   createStyleForNewLayerSuccess = '[Styles] Create Style For New Layer Success',
   createStyleForNewLayerError = '[Styles] Create Style For New Layer Failure',
+
   createStyle = '[Styles] Create Style',
   createStyleSuccess = '[Styles] Create Style Success',
   createStyleError = '[Styles] Create Style Failure',
@@ -29,11 +34,20 @@ export enum StylesActionTypes {
   deleteStyleError = '[Style] Delete Style Failure',
 }
 
-export const loadStyles = createAction(StylesActionTypes.loadStyles);
+export const loadCompanyStyles = createAction(StylesActionTypes.loadCompanyStyles);
 
-export const loadStylesSuccess = createAction(StylesActionTypes.loadStylesSuccess, props<{ payload: Style[] }>());
+export const loadCompanyStylesSuccess = createAction(
+  StylesActionTypes.loadCompanyStylesSuccess,
+  props<{ payload: Style[] }>()
+);
 
-export const loadStylesError = createAction(StylesActionTypes.loadStylesError);
+export const loadCompanyStylesError = createAction(StylesActionTypes.loadCompanyStylesError);
+
+export const loadJobStyles = createAction(StylesActionTypes.loadJobStyles);
+
+export const loadJobStylesSuccess = createAction(StylesActionTypes.loadJobStylesSuccess, props<{ payload: Style[] }>());
+
+export const loadJobStylesError = createAction(StylesActionTypes.loadJobStylesError);
 
 export const toggleCreateStyleDialog = createAction(
   StylesActionTypes.toggleCreateStyleDialog,

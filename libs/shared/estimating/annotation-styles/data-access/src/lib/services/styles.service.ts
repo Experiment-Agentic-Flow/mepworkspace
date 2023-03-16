@@ -10,8 +10,12 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 export class StylesService {
   constructor(private http: HttpClient, @Inject(StylesConfig) private env: StylesConfig) {}
 
-  getStyles(): Observable<Style[]> {
-    return this.http.get<Style[]>(`${this.env.annotationsStylesURI}/styles`);
+  getJobStyles(jobId: string): Observable<Style[]> {
+    return this.http.get<Style[]>(`${this.env.annotationsStylesURI}/styles/jobStyles?jobId=${jobId}`);
+  }
+
+  getCompanyStyles(): Observable<Style[]> {
+    return this.http.get<Style[]>(`${this.env.annotationsStylesURI}/styles/companyStyles`);
   }
 
   createStyle(style: Style): Observable<Style> {
