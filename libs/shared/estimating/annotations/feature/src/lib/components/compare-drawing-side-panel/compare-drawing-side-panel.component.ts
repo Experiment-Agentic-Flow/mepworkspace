@@ -12,7 +12,6 @@ import { StateService } from '../../application-services/state.service';
 })
 export class DrawingCompareSidePanelComponent implements OnDestroy {
   @Input() isOpen: boolean;
-  @Input() currentOverlay: DrawingOverlay;
 
   @Output() drawingComparePanelCancelled = new EventEmitter();
   @Output() compareDrawingClicked = new EventEmitter();
@@ -21,6 +20,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
 
   private readonly unsubscribe = new Subject();
 
+  currentOverlay: DrawingOverlay;
   savedOverlays$: Observable<DrawingOverlay[]>;
   savedOverlays: DrawingOverlay[];
   activeDrawing: Drawing;

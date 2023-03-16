@@ -24,7 +24,6 @@ import {
   AnnotationFiltersService,
   CanvasToolbarComponent,
   CreateWorkspacePopupComponent,
-  DrawingCompareSidePanelComponent,
   DrawingViewToolbarComponent,
   SavedOverlaysService,
   ScalesService,
@@ -90,7 +89,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
-  @ViewChild('drawingCompareSidePanelComponent') drawingCompareSidePanelComponent: DrawingCompareSidePanelComponent;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
 
@@ -908,7 +906,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCloseCurrentOverlay() {
     this.currentDrawingOverlay = null;
     this.savedOverlaysService.closeOverlayClicked();
-    this.drawingCompareSidePanelComponent.setCurrentOverlay(null);
   }
 
   onFilterSelected(event) {
