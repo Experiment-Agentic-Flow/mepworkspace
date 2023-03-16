@@ -16,13 +16,12 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./price-request-details-list-grid.component.scss'],
 })
 export class PriceRequestDetailsListGridComponent implements OnInit, AfterContentChecked {
- 
   priceRequestDetailsDataSource: DataSource;
   priceRequestDetails: PriceRequestDetails[] = mockData.priceRequestDetailMockData;
   breadcrumbList: Breadcrumb[] = [];
   isCrossReferencePopUpVisible$: Observable<boolean>;
   @ViewChild('priceRequestDetailTreeListGrid', { static: false }) dataGrid: DxTreeListComponent;
-  parentRowsCountLabel: string = '0';
+  parentRowsCount: string;
 
   constructor(
     private router: Router,
@@ -41,6 +40,8 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
     if(!this.breadcrumbList) {
       this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
     }
+    const translation = this.translocoService.translate(`jobAnalysis.jobAnalysisListGrid.item`);
+    this.parentRowsCount = `0 ${translation}`;
   }
 
   ngOnInit(): void {
@@ -64,7 +65,7 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
       const translation = this.translocoService.translate(
         `jobAnalysis.jobAnalysisListGrid.${this.getTranslation(count)}`
       );
-      this.parentRowsCountLabel = `${count} ${translation}`;
+      this.parentRowsCount = `${count} ${translation}`;
     }
   }
 
