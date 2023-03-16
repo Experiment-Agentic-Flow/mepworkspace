@@ -21,4 +21,5 @@ export * from './lib/services/summary.service';
 export * from './lib/services/procurement.service';
 export * from './lib/models/estimate-line-item-price-update.model';
 export * from './lib/models/summary-request-options';
-export * from './lib/application-services/state.service';
+export * from '../../application-services/state.service';
+export * from './lib/models/priced-item.view-model';
