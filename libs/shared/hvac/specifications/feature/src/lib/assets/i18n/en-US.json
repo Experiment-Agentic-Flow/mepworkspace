@@ -29,6 +29,17 @@
       "duplicateNameMessage": "Material name must be unique"
     }
   },
+  "userSettings": {
+    "title": "User Settings"
+  },
+  "measurementUnits": {
+    "defaultUnits": "Default Measurement Units",
+    "units": "Measurement Units",
+    "unitTypes": {
+      "MetricScale": "Metric (centimeters, meters)",
+      "UsScale": "Imperial (feet, inches)"
+    }
+  },
   "shops": {
     "createShopError": "Failed to create shop.",
     "getShopsError": "Failed to retrieve list of shops."

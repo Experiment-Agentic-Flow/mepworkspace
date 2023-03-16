@@ -1,0 +1,28 @@
+<div id="userSettings" class="container" [mepSpinner]="showBusy" mepSpinnerSize="large">
+  <div class="row">
+    <div class="card">
+      <div class="card-body user-settings">
+        <h1 id="userSettingsTitle" class="full-width">{{ 'hvacSpecifications.userSettings.title' | transloco }}</h1>
+        <form
+          id="userSettingsForm"
+          class="full-width"
+          (submit)="onUserSettingsFormSubmit($event)"
+        >
+          <mep-csui-measurement-units
+            class="full-width"
+            [selectedMeasurementUnit]="measurementUnit"
+          ></mep-csui-measurement-units>
+
+          <div class="full-width button-container">
+            <button id="userSettingsCancel" type="cancel" class="button btn btn-secondary cancelButton" (click)="onUserSettingsFormCancel($event)">
+              {{ 'cancelButton' | transloco }}
+            </button>
+            <button id="userSettingsSubmit" type="submit" class="button btn btn-primary submitButton">
+              {{ 'saveButton' | transloco }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -10,7 +10,7 @@ import { TopBarElements } from '@hcworkspace/shared/application/navigation/model
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { MaterialsComponent, ShellComponent } from '@hcworkspace/shared/hvac/specifications/feature';
+import { MaterialsComponent, ShellComponent, UserSettingsComponent } from '@hcworkspace/shared/hvac/specifications/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -101,16 +101,15 @@ const routes: Routes = [
     },
   },
   {
-    path: 'companysettings',
+    path: 'usersettings',
     canActivate: [MepAuthenticateGuard],
-    loadChildren: () =>
-      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+    component: UserSettingsComponent,
     data: {
       topBarElements: {
-        isToggleAndTitleHidden: true,
+        isToggleAndTitleHidden: false,
         isApplicationIconInteractive: true,
-        isGainsightHidden: false,
-        isUserSettingsHidden: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
       } as TopBarElements,
       isSidebarShown: false,
     },
