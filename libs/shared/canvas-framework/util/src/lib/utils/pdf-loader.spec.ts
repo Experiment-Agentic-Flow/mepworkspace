@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import Config from '../config/config';
 import { libs, PdfLoader } from './pdf-loader';
 
 describe('PdfLoader', () => {
@@ -67,6 +68,31 @@ describe('PdfLoader', () => {
 
       const latestGeneratedImageArgs = (generatedImage.scale as jasmine.Spy).calls.mostRecent().args[0];
       expect(latestGeneratedImageArgs).toBeCloseTo(0.26666666666666666);
+    });
+
+    describe('getMaxZoomLevel()', async () => {
+      it('should keep zoom level = Config.MAX_ZOOM_LEVEL = 5 if view port dimensions < (10800 x 15266)', async () => {
+        const pdfFilePath = 'testUrl';
+        const pageNumber = 0;
+        await pdfLoader.loadPdf(pdfFilePath, pageNumber);
+
+        const latestViewPortArgs = (pdfPageProxy.getViewport as jasmine.Spy).calls.mostRecent().args[0];
+
+        expect(latestViewPortArgs.scale).toEqual(Config.MAX_ZOOM_LEVEL);
+      });
+
+      it('should calculate zoom level if view port dimensions > (10800 x 15266)', async () => {
+        const pdfFilePath = 'testUrl';
+        const pageNumber = 0;
+
+        (pdfPageProxy.getViewport as jasmine.Spy).and.returnValue({ height: 15000, width: 20000 });
+
+        await pdfLoader.loadPdf(pdfFilePath, pageNumber);
+
+        const latestViewPortArgs = (pdfPageProxy.getViewport as jasmine.Spy).calls.mostRecent().args[0];
+
+        expect(latestViewPortArgs.scale).toEqual(3.6);
+      });
     });
   });
 });

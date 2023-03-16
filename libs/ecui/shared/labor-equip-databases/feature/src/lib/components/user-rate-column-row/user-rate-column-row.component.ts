@@ -22,15 +22,18 @@ export class LabEqUserRateColumnRowComponent {
   @Input("allBaseRateRows") set setAllBateRateColumnRows(value: BaseRateColumnRow[]) {
     if (value) {
       this.allBaseRateColumns = value.map(i=> i.baseRateColumn);
-      this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumnRows];
+      this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
     }
   }
 
   @Input("row") set setUserRateColumnRow(value: UserRateColumnRow) {
     if (value) {
       this.userRateColumnRow = value;
-      this.selectedType = value.userRateColumn.valueType === this.customRateColumnValueType[1].name ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
+      this.selectedType = value.userRateColumn.valueType === this.customRateColumnValueType[1].id ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
       this.selectedRateColumn = this.allColumns.find(i=> i.id === value.userRateColumn.applyTo);
+      let allBaseRateAndCustomRateColumns = this.allColumns;
+      allBaseRateAndCustomRateColumns.remove(value.userRateColumn);
+      this.allBaseRateAndCustomRateColumns = allBaseRateAndCustomRateColumns;
       this.updateSumToColumnName(value.userRateColumn.sumTo);
     }
   }
@@ -48,6 +51,7 @@ export class LabEqUserRateColumnRowComponent {
   rowlabelTemplate: string;
   customRateColumnValueType = [{ id: LabEqUserRateColumnType.Amount, name: 'Amount' }, { id: LabEqUserRateColumnType.Percent, name: 'Percent' }];
   allColumns: any[] = [];
+  allBaseRateAndCustomRateColumns: any[] = [];
   selectedType: Object;
   selectedRateColumn: string;
   valueTypeIsPercent = LabEqUserRateColumnType.Percent;
@@ -123,7 +127,10 @@ export class LabEqUserRateColumnRowComponent {
     const type = this.customRateColumnValueType.find((x) => x.id === key);
     if (type.name !== this.userRateColumnRow.userRateColumn.valueType) {
       this.selectedType = type;
-      this.userRateColumnRow.userRateColumn.valueType = type.name;
+      this.userRateColumnRow.userRateColumn.valueType = type.id;
+      if (type.id === LabEqUserRateColumnType.Amount) {
+        this.userRateColumnRow.userRateColumn.applyTo = '';
+      }
       if (this.rowUpdated)
         this.rowUpdated.emit({ row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumn>("valueType") });
     }
@@ -166,9 +173,9 @@ export class LabEqUserRateColumnRowComponent {
       if (this.allBaseRateColumns) {
         sumTo.forEach(id => {
           const column = this.allBaseRateColumns.firstOrDefault(ct => ct.id === id);
-          this.checkedBaseRateColumnIds.push(column.id);
+          if(column) this.checkedBaseRateColumnIds.push(column.id);
         });
-        if (this.allBaseRateColumns.length === this.checkedBaseRateColumnIds.length) {
+        if (this.allBaseRateColumns.length > 0 && this.allBaseRateColumns.length === this.checkedBaseRateColumnIds.length) {
           this.checkedBaseRateColumnIds.push(this.includeSelectAllOption.id);
         }
       }

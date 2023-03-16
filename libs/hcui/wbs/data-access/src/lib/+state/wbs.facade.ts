@@ -1,12 +1,13 @@
-import { Observable } from 'rxjs';
-import { wbsQuery } from './wbs.selectors';
 import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { WbsPartialState } from './wbs.reducer';
-import * as WbsActions from './wbs.actions';
-import { WbsReferenceData } from '../models/wbsReferenceData';
 import { Region } from '@hcworkspace/data-models/estimate-models';
-import { Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
+import { Tier, WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
+import { WbsReferenceData } from '../models/wbsReferenceData';
+import * as WbsActions from './wbs.actions';
+import { WbsPartialState } from './wbs.reducer';
+import { wbsQuery } from './wbs.selectors';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -22,6 +23,7 @@ export class WbsFacade {
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
   lastUsedWorkBreakdowns$ = this.store.select(wbsQuery.getLastUsedWorkBreakdowns);
+  selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
 
   constructor(private store: Store<WbsPartialState>) {}
 
@@ -63,5 +65,9 @@ export class WbsFacade {
 
   resetUsedWorkBreakdowns() {
     this.store.dispatch(WbsActions.resetUsedWorkBreakdowns());
+  }
+
+  setSelectedNodesExtended(wbsNodesExtended: WbsNodeExtended[]) {
+    this.store.dispatch(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: wbsNodesExtended }));
   }
 }

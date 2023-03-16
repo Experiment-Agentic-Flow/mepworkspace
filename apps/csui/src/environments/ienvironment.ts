@@ -3,6 +3,7 @@ import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-licens
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
+  readonly ampURI: string;
   readonly applicationHome: string;
   readonly applicationId: string;
   readonly applicationSettingsURI: string;
@@ -11,11 +12,11 @@ export interface IEnvironment {
   readonly authorizationURI: string;
   readonly clientIdQ: string;
   readonly consumerKey: string;
-  readonly hvacShopURI: string;
+  readonly hvacShopDataURI: string;
   readonly featureFlagURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
-  readonly licenseURIv4: string;  
+  readonly licenseURIv4: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
   readonly logRocketKey: string;
@@ -35,6 +36,7 @@ export interface IEnvironment {
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
+  ampURI = null;
   applicationHome = null;
   applicationId = null;
   applicationSettingsURI = null;
@@ -43,7 +45,7 @@ export class IEnvironmentTest implements IEnvironment {
   authorizationURI = null;
   clientIdQ = null;
   consumerKey = null;
-  hvacShopURI = null;
+  hvacShopDataURI = null;
   featureFlagURI = null;
   licenseFeatures = null;
   licenseURI = null;

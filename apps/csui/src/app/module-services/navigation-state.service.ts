@@ -4,9 +4,10 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 //import { MenuConfigFactory } from '../menu/menu-config-factory'; // TODO - might be needed when the menu is added
-import { Observable, of } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -24,6 +25,7 @@ export class NavigationStateService implements StateService {
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
     private licenseFacade: LicenseFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
     //private readonly menuConfigFactory: MenuConfigFactory // TODO - might be needed when the menu is added
   ) {
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -38,6 +40,10 @@ export class NavigationStateService implements StateService {
     //   filter(([menuType, isLoaded]) => menuType && isLoaded),
     //   switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     // );
+    this.showMyTrimbleAccountMenuLink$ = of(true);
+
+    this.myTrimbleAccountURI$ = of(environment.ampURI);
+
     this.headerText$ = of();
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)

@@ -1,0 +1,81 @@
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { DxTreeViewComponent } from 'devextreme-angular';
+
+import { MepTreeComponent } from './mep-tree.component';
+
+describe('FeatureCardsComponent', () => {
+  let component: MepTreeComponent;
+  let fixture: ComponentFixture<MepTreeComponent>;
+  const router: Router = <any>{
+    navigateByUrl() {},
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [MepTreeComponent],
+      providers: [{ provide: Router, useFactory: () => router }],
+      schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(MepTreeComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('events', () => {
+    let mockEvent: any;
+
+    beforeEach(() => {
+      mockEvent = { target: { value: 'test' } };
+    });
+
+    describe('onSelectionChanged', () => {
+      it('should emit the selection changed event', () => {
+        spyOn(component.selectionChangedEvent, 'emit');
+        component.onSelectionChanged(mockEvent);
+        expect(component.selectionChangedEvent.emit).toHaveBeenCalledWith(mockEvent);
+      });
+    });
+
+    describe('onItemCollapsed', () => {
+      it('should emit the item collapsed event', () => {
+        spyOn(component.itemCollapsedEvent, 'emit');
+        component.onItemCollapsed(mockEvent);
+        expect(component.itemCollapsedEvent.emit).toHaveBeenCalledWith(mockEvent);
+      });
+    });
+
+    describe('onItemExpanded', () => {
+      it('should emit the item expanded event', () => {
+        spyOn(component.itemExpandedEvent, 'emit');
+        component.onItemExpanded(mockEvent);
+        expect(component.itemExpandedEvent.emit).toHaveBeenCalledWith(mockEvent);
+      });
+    });
+
+    describe('onContentReady', () => {
+      it('should emit the content ready event', () => {
+        spyOn(component.contentReadyEvent, 'emit');
+        component.onContentReady(mockEvent);
+        expect(component.contentReadyEvent.emit).toHaveBeenCalledWith(mockEvent);
+      });
+    });
+
+    describe('onItemClick', () => {
+      it('should emit the item click event', () => {
+        spyOn(component.itemClickEvent, 'emit');
+        component.onItemClick(mockEvent);
+        expect(component.itemClickEvent.emit).toHaveBeenCalledWith(mockEvent);
+      });
+    });
+  });
+
+});

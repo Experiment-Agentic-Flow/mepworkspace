@@ -16,16 +16,16 @@
     'router'
     'app-buttons';
 
-  .search-bar-container {
+  #search-bar-container {
     grid-area: search-bar;
     display: flex;
     justify-content: center;
     align-items: center;
-    .search-bar-area {
+    #search-bar-area {
       width: 50%;
     }
   }
-  .navbar-area {
+  #navbar-area {
     background: $col_gray_light;
     grid-area: navbar;
     font-size: 12px;
@@ -53,7 +53,7 @@
   .router-area {
     grid-area: router;
   }
-  .app-buttons-area {
+  #app-buttons-area {
     grid-area: app-buttons;
     .primary-button {
       margin-right: 8px;

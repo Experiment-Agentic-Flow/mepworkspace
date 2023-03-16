@@ -1493,7 +1493,8 @@ export class EstimateItem extends EstimateItemBase {
 
         costItem.costTypeId = costType.id;
         costItem.costType = costType;
-
+        costItem.costCategory = costType.costCategory;
+        
         costItem.estimateItem = this;
         costItem.itemId = this.id;
 
@@ -2407,6 +2408,30 @@ export class EstimateItem extends EstimateItemBase {
 
         return oldValue != newValue;
     }
+
+    getCostItemForHistory(costItem: CostItem): object {
+      const propNames = CostItem.defaultObjectKeys();
+      const defaultCostItem = CostItem.defaultRecord();
+      const objectCostItem = {};
+      // let oldValue;
+      // let newValue;
+
+      propNames.forEach(propName => {
+          if (propName != CostItem.nameof("id") && propName != CostItem.nameof("grossTotal") && propName != CostItem.nameof("grossUnitCost")) {
+            const oldValue = defaultCostItem[propName];
+            const newValue = costItem.getFieldValue(propName);
+            if (oldValue != newValue)
+              objectCostItem[propName] = newValue;
+          }
+      });
+
+      if ( ! costItem.costCategory && costItem.costType) {
+        objectCostItem[CostItem.nameof("costCategory")] = costItem.costType.costCategory;
+      } 
+      
+      return objectCostItem;
+    }
+
  
     getTrackableChangeUpdate(newItem: EstimateItem, changeMethod: ChangeMethod): TrackableChangeUpdate {
         const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, "");
@@ -2438,9 +2463,17 @@ export class EstimateItem extends EstimateItemBase {
             Object.keys(costItemCodes).forEach(costTypeCode => {
                 const oldCostItem = this.costItemsByCode[costTypeCode];
                 const newCostItem = newItem.costItemsByCode[costTypeCode];
-                if (oldCostItem || newCostItem) {
-                  const costItem = oldCostItem ?? newCostItem;
-                  const propNames = costItem.defaultObjectKeys();
+                if ( ! oldCostItem && newCostItem) {
+                  const addedCostItem = this.getCostItemForHistory(newCostItem);
+                  const path = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), costTypeCode);                  
+                  FieldPath.setValueFromPropertyPath(trackableChangeUpdate.toValues, path, addedCostItem);
+                } else if (oldCostItem && ! newCostItem) {
+                  const deletedCostItem = this.getCostItemForHistory(oldCostItem);
+                  const path = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), costTypeCode);                  
+                  FieldPath.setValueFromPropertyPath(trackableChangeUpdate.fromValues, path, deletedCostItem);
+                } else if (oldCostItem && newCostItem) {
+  
+                  const propNames = CostItem.defaultObjectKeys();
                   
                   propNames.forEach(propName => {
                       if (propName != CostItem.nameof("id") && propName != CostItem.nameof("grossTotal") && propName != CostItem.nameof("grossUnitCost")) {

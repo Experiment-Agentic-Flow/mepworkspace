@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from "@angular/core";
-import { LabEqCrewDto, LabEqRateTableDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqCrewDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { Observable, Subject } from "rxjs";
 import { TranslocoService } from "@ngneat/transloco";
 import {
@@ -15,7 +15,8 @@ import {
   CodeAndNameSearchProvider,
   NameSearchProvider,
   ViewColumnInfo,
-  BreadcrumbItem
+  BreadcrumbItem,
+  SuggestionSelection
 } from "@hcworkspace/ecui/ui-common";
 import { FieldPath, FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { CrewMember } from "../../../../../data-access/src";
@@ -35,6 +36,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   @Input() labEqType: LabEqType;
   @Input() tradesOrPieces: LabEqTradeDto[] = [];
   @Input() rateTables: LabEqRateTableDto[] = [];
+  @Input() rateTableMembers: LabEqRateTableMemberDto[] = [];
   @Input() isCrew = false;
   
   @Input('breadcrumbItems') set setBreadcrumbItems(breadcrumbItems: BreadcrumbItem[]) {
@@ -44,7 +46,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   }
   
   @Output() updateCrewFleet = new EventEmitter<LabEqCrewDto>();
-  @Output() selectedRateTable = new EventEmitter<any>();
+  @Output() selectedRateTable = new EventEmitter<string>();
   @Output() codeUpdated = new EventEmitter<string>();
   @Output() nameUpdated = new EventEmitter<string>();
 
@@ -76,16 +78,20 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   crewCodeLogic: TextInputLogic = new TextInputLogic();
   rateTableLogic: TextInputLogic = new TextInputLogic();
   baseRateTableLogic: TextInputLogic = new TextInputLogic();
+  rateTableSearchProvider = new NameSearchProvider();  
+  baseRateSearchProvider = new NameSearchProvider();
+  rateTableEscapeKeyReverts = true;
+  baseRateEscapeKeyReverts = true;
+  selectedBaseRate = '';
 
   crewCodeMaxLength = LabEqCrewDto.constraints.code.maxLength;
   crewNameMaxLength = LabEqCrewDto.constraints.name.maxLength;
 
-  rateTableSearchProvider = new NameSearchProvider();
-  baseRateSearchProvider = new NameSearchProvider();
-
   public prefixCrewMembers = "CrewMembers";
   public prefixCompositeRate = "CompositeRate";
   public prefixCrewRate = "CrewRate";
+
+  initialSortFieldName = "";
 
   public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => "";
   
@@ -94,7 +100,6 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     {label: "Total Composite Rate", fieldName: this.prefixCompositeRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate"), format: "", dataType: DataType.Number} as ViewColumnInfo, 
     {label: "Total Crew Rate", fieldName: this.prefixCrewRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate"), format: "", dataType: DataType.Number} as ViewColumnInfo
 ];  
-
   // this is just temporary
   get crewOrFleetCodeAndName(): string { return this.crewOrFleet ? (this.crewOrFleet.code + " " + this.crewOrFleet.name) : "";}
   
@@ -113,35 +118,70 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
-    // TODO: Yet to Implement the calculation
     this.statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => {
-      let text = "$0";  
-    if (columnInfo) {
+      let addPrefix = '$';
+      let text = addPrefix + 0;
+      if (columnInfo) {
         const parts = columnInfo.fieldName.split(".");
         if (parts.length > 1) {
-            const prefix = parts[0];
-            const prefixLength = prefix.length+1;
-            const fieldName = columnInfo.fieldName.substring(prefixLength);
+          const prefix = parts[0];
+          switch (prefix) {
 
-            switch (prefix) {
-                case this.prefixCrewMembers: {
-                   // TODO:
-                    break;
-                }
-                case this.prefixCompositeRate: {
-                   // TODO:
-                    break;
-                }
-                case this.prefixCrewRate: {
-                  // TODO:
-                  break;
-                }
+            case this.prefixCrewMembers: {
+              let totalCrewMembers = this.getTotalCrewMembers();
+              if(totalCrewMembers) {
+                text = addPrefix + FormatParse.getFormattedValueText(totalCrewMembers, columnInfo.format);                
+              }
+              break;
             }
+
+            case this.prefixCrewRate: {
+              if(this.memberRows.length > 0) {
+                let totalCrewRate = this.getTotalCrewRate();
+                if(totalCrewRate) {
+                  text = addPrefix + FormatParse.getFormattedValueText(totalCrewRate, columnInfo.format);
+                }
+              }
+              break;
+            }
+
+            case this.prefixCompositeRate: {
+              if(this.memberRows.length > 0) {
+                let totalCrewMembers = this.getTotalCrewMembers();
+                let totalCrewRate = this.getTotalCrewRate();
+                let totalCompositeRate = totalCrewRate / totalCrewMembers;
+                if(totalCompositeRate) {
+                  text = addPrefix + FormatParse.getFormattedValueText(totalCompositeRate, columnInfo.format);
+                }
+              }
+              break;
+            }
+          }
         }
-    }
-    return text;
+      }
+      return text;
     }
 
+  }
+
+  getTotalCrewMembers() {
+    let totalCrewMemers;
+    if(this.memberRows.length > 0) {
+      totalCrewMemers = this.memberRows?.map(a => a.quantity).reduce(function (a, b) {
+        return a + b;
+      });
+    }
+    return totalCrewMemers;
+  }
+
+  getTotalCrewRate() {
+    let totalCrewRate;
+    if(this.memberRows.length > 0) {
+      totalCrewRate = this.memberRows?.map(a => a.totalMembersRate).reduce(function (a, b) {
+        return a + b;
+      });
+    }
+    return totalCrewRate;
   }
 
   languageChanged() {
@@ -153,12 +193,16 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   initData() {
+    this.memberRows = [];
     if (this.tradesOrPieces && this.crewOrFleet) {
       this.crewCodeLogic.value = this.crewOrFleet.code;
       this.crewNameLogic.value = this.crewOrFleet.name;
       this.crewOrFleet?.crewMembers?.forEach(member => {
-        const memberRow = new LabEqCrewMemberRow(member, this.tradesOrPieces);
-        this.memberRows.push(memberRow);
+        let tradeExists = this.tradesOrPieces.find(t => t.id === member.tradeId);
+        if(tradeExists) {
+          const memberRow = new LabEqCrewMemberRow(member, this.tradesOrPieces, this.rateTableMembers, this.selectedBaseRate);
+          this.memberRows.push(memberRow);
+        }
       });
 
       this.tradeOrPieceCheckboxes = this.tradesOrPieces.map(trade => new TradePieceListCheckBox(trade, this.memberRows.any(m => m.tradeId === trade.id)));
@@ -243,21 +287,51 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     this.loadLabels();
     this.initializeEmptyState();
     this.columnInfos = this.createTableColumnInfos();    
+    this.initialSortFieldName = this.columnInfos[2].fieldName;
 
     this.initData();
-
-    const rateTable = [];
 
     this.rateTableSearchProvider.setItems(this.rateTables);
     this.rateTableSearchProvider.reloadSuggestions();
   }
 
-  onRateTableSelected() {
-    this.selectedRateTable.emit();
+  onRateTableSelected(selectedRateTable: SuggestionSelection) {
+    this.baseRateTableLogic.value = '';
+    this.selectedBaseRate = '';
+    this.initData();
+    let value = selectedRateTable.suggestion.getValue();
+    this.selectedRateTable.emit(value?.id);
+    this.loadBaseRateColumnValue(value);   
+  }
+
+  loadBaseRateColumnValue(values) {
+    let baseRateColumn =  values?.baseRateColumns;
+    if(baseRateColumn) {
+      this.baseRateSearchProvider?.setItems(baseRateColumn);
+      this.baseRateSearchProvider.reloadSuggestions();
+    }
+  }
+
+  onBaseRateColumnSelected(selectedBaseRateColumn: SuggestionSelection) {
+    let value = selectedBaseRateColumn.suggestion.getValue();
+    this.selectedBaseRate = value?.id;
+    this.initData();
   }
 
   onRateTableLogicEntered() {
-    this.selectedRateTable.emit();
+    this.selectedBaseRate = '';
+    this.rateTableLogic.errorCode = "";
+    let value;
+    if (this.rateTableLogic.hasValue) {
+      value = this.baseRateSearchProvider.getEnteredValue(this.rateTableLogic.value);
+      if (!value) {
+        this.rateTableLogic.errorCode = "noMatchesFound";
+      }
+    }
+    if (!this.rateTableLogic.errorCode) {
+      this.selectedRateTable.emit(value?.id);
+      this.loadBaseRateColumnValue(value);
+    }
   }
 
   onCrewCodeChanged() {
@@ -296,6 +370,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     } else {
       this.removeTradeOrPiece(change.id);
     }
+    this.initData();
   }
 
   onTableKey(event: KeyboardEvent) {
@@ -328,13 +403,22 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   addTradeOrPiece(tradeId: string) {
+    let selectedIndex;
     const member = new CrewMember();
     member.tradeId = tradeId;
     member.quantity = 0;
     
-    let newLabEqCrewMemberRow = new LabEqCrewMemberRow(member, this.tradesOrPieces);
+    let newLabEqCrewMemberRow = new LabEqCrewMemberRow(member, this.tradesOrPieces, this.rateTableMembers, this.selectedBaseRate);
 
-    this.memberRows = [...this.memberRows, newLabEqCrewMemberRow].sort(FieldUtils.compareCodeAndName);
+    if(this.selectedRow) {
+      selectedIndex = this.memberRows.findIndex(member => member.tradeId === this.selectedRow.tradeId);
+    }
+
+    if(selectedIndex > -1) {
+      this.memberRows.splice(selectedIndex, 0, newLabEqCrewMemberRow);
+    } else {
+      this.memberRows.push(newLabEqCrewMemberRow);
+    }
 
     let quantityElementId = TableComponent.getTextInputId(newLabEqCrewMemberRow.id, 0);
     this.selectedRow = newLabEqCrewMemberRow;
@@ -390,6 +474,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     const quantity = FormatParse.parseFloatFromFormat(newValue, "N", true);
     if ( ! isNaN(quantity) && quantity != row.quantity) {
       row.quantity = quantity;
+      row.totalMembersRate = row.quantity * row.memberRate;
       this.crewOrFleet.crewMembers = this.memberRows.map(mr => mr.member);
       this.updateCrewFleet.emit(this.crewOrFleet);      
     }
@@ -488,8 +573,8 @@ export class LabEqCrewMemberRow {
   public id: string; // this id is only used for HTML element uniquness, it is not a record id
   public _code: string;
   public _name: string;
-  public memberRate: Number = 0;
-  public totalMembersRate: Number = 0;
+  public memberRate: number = 0;
+  public totalMembersRate: number = 0;
 
 
   public totalCrewMembers: Number = 0;
@@ -498,12 +583,19 @@ export class LabEqCrewMemberRow {
 
   quantityLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
 
-  constructor(public member: CrewMember, public trades: LabEqTradeDto[]) {
+  constructor(public member: CrewMember, public trades: LabEqTradeDto[], public rateTableMembers?: LabEqRateTableMemberDto[], public selectedBaseRate?: string) {
     this.id = FieldUtils.createGuidString();
     
     let trade = this.tradeById(member.tradeId);
     this._code = trade.code;
     this._name = trade.name;
+
+    if(this.rateTableMembers && trade && this.selectedBaseRate) {
+      let rateTableMember = this.rateTableMembers.find(rtm => rtm.tradeId === member.tradeId);
+      let memberBaseRate = rateTableMember?.memberBaseRates?.find(mb => mb.baseRateColumnId === this.selectedBaseRate);      
+      this.memberRate = memberBaseRate?.totalRate;
+      this.totalMembersRate = member.quantity * this.memberRate;
+    }
   }
 
   private tradeById(id: string): { id: string, code: string, name: string } {

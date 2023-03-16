@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.settings.Pages;
 using MEP.automation.settings.TestData;
 using Newtonsoft.Json;
@@ -14,11 +15,13 @@ namespace MEP.automation.settings.Helper
 
     private WebDriverManager _webDriverManager;
     private SettingsStylesPage _settingsStylePage;
+    private WaitHelper _waitHelper;
 
     public SettingsStyleHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _settingsStylePage = new SettingsStylesPage(webDriverManager);
+      _waitHelper = new WaitHelper(webDriverManager);
     }
 
     public void DeleteCustomStyleIfOneExists()
@@ -48,7 +51,6 @@ namespace MEP.automation.settings.Helper
 
     public void CreateNewStyleWithParameters()
     {
-     
       _settingsStylePage.ClickSettingsStyleTab();
 
       var styleCreationDialog = _settingsStylePage.IsStyleCreationDialogVisible();
@@ -58,6 +60,8 @@ namespace MEP.automation.settings.Helper
       }
       DeleteCustomStyleIfOneExists();
       _settingsStylePage.ClickCreateNewStyleButton();
+      // small sleep to let dialog render
+      _waitHelper.PowerNap("medium");
       _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
       _settingsStylePage.ClickPointStyleDropdown();
       _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
@@ -77,6 +81,8 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickPickFillColorSelector();
       _settingsStylePage.ClickPickFillColorBlue();
       _settingsStylePage.ClickCreateDefinedStyleButton();
+      _waitHelper.PowerNap();
+
     }
 
     public void DeleteStyleByName()

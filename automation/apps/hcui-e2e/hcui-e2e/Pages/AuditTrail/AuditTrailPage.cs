@@ -29,7 +29,6 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field=\"discountMultiplier\"]");
     private By _byNetPrice = By.CssSelector("[data-test-field=\"netPrice\"]");
     private By _byLaborHrs = By.CssSelector("[data-test-field=\"labor\"]");
-    private By _byPriceLaborUnit = By.CssSelector("[data-test-field=\"priceLaborUnit\"]");
     private By _byPriceUnit = By.CssSelector("[data-test-field=\"priceQuantity\"]");
     private By _byLaborUnit = By.CssSelector("[data-test-field=\"laborQuantity\"]");
     private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
@@ -43,8 +42,6 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byGreenToastMessage = By.Id("dx-toast-message");
     private By _byAuditTrailDataTable = By.CssSelector("#mepGrid > div > div.dx-datagrid-rowsview.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated > div > div > div.dx-scrollable-content > div > table > tbody");
     private By _byAllRowsInAuditTrailGrid = By.TagName("tr");
-    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
-
 
     // IWebElement elements
     private IWebElement _noDataText => WebDriver.FindElement(_byNoData);
@@ -64,7 +61,6 @@ namespace hcui_e2e.Pages.AuditTrail
     private IReadOnlyCollection<IWebElement> _allDiscountMultipliers => WebDriver.FindElements(_byDiscountMultiplier);
     private IReadOnlyCollection<IWebElement> _allNetPrices => WebDriver.FindElements(_byNetPrice);
     private IReadOnlyCollection<IWebElement> _allLaborHrs => WebDriver.FindElements(_byLaborHrs);
-    private IReadOnlyCollection<IWebElement> _allPriceLaborUnits => WebDriver.FindElements(_byPriceLaborUnit);
     private IReadOnlyCollection<IWebElement> _allOrigins => WebDriver.FindElements(_byOrigin);
     private IReadOnlyCollection<IWebElement> _allSources => WebDriver.FindElements(_bySource);
     private IReadOnlyCollection<IWebElement> _allPriceUnits => WebDriver.FindElements(_byPriceUnit);
@@ -90,7 +86,6 @@ namespace hcui_e2e.Pages.AuditTrail
     public string ReturnTextForLaborHrs(int index) => ActionsHelper.ReturnText(_allLaborHrs.ElementAt(index), _byLaborHrs);
     public string ReturnTextForPriceUnit(int index) => ActionsHelper.ReturnText(_allPriceUnits.ElementAt(index), _byPriceUnit);
     public string ReturnTextForLaborUnit(int index) => ActionsHelper.ReturnText(_allLaborUnits.ElementAt(index), _byLaborUnit);
-    public string ReturnTextForPriceLaborUnit(int index) => ActionsHelper.ReturnText(_allPriceLaborUnits.ElementAt(index), _byPriceLaborUnit);
     public string ReturnTextForTotalPrice(int index) => ActionsHelper.ReturnText(_allTotalPrice.ElementAt(index), _byTotalPrice);
     public string ReturnTextForTotalLaborHrs(int index) => ActionsHelper.ReturnText(_allTotalLaborHrs.ElementAt(index), _byTotalLaborHrs);
     public string ReturnTextForOrigin(int index) => ActionsHelper.ReturnText(_allOrigins.ElementAt(index), _byOrigin);
@@ -101,9 +96,9 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_allRowSelectors.ElementAt(index));
     public int ReturnNoOfRowsInGrid() => _allRowsInAuditTrailGrid.Count-1;
     public void WaitForCatalogNumberHeaderToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
+    public void WaitForItemDescriptionToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byItemDescription);
     public void WaitForDeleteIconToBeClickableAndVisible() => _waitHelper.WaitUntilElementIsClickable(_byDeleteButton);
     public void WaitForNotDataTextToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byNoData);
-    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
     public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
 
   }

@@ -49,7 +49,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translate(
-      'estimateTakeoff.assemblyItemSearch.add'
+      'estimateTakeoffFeature.assemblyItemSearch.add'
     );
     this.configureSearchProviders();
 
@@ -71,7 +71,6 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateId$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
-
   }
 
   onCloseAssemblyItemSearch() {
@@ -101,7 +100,12 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
               break;
             case ToolbarOptions.Search:
               contentProviders = this.stateService.contentProviders$.pipe(
-                map((providers) => providers.filter((provider) => provider.providerKey !== Catalog.Assemblies))
+                map((providers) =>
+                  providers.filter(
+                    (provider) =>
+                      provider.providerKey !== Catalog.Assemblies && provider.providerKey !== Catalog.AssemblyLibrary
+                  )
+                )
               );
               break;
           }
@@ -123,38 +127,34 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
           this.stateService.selectedDrawing$
         )
       )
-      .subscribe(
-        ([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
-          const addedItemCasted = addedItem as any;
-          const creationConfig: EstimateLineItemCreationConfig = {
-            itemId:
-              addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
-            estimateId: selectedEstimateId,
-            contentProvider: this.getContentProvider(addedItem, contentProviders),
-            drawingId: selectedDrawing?.id ?? selectedEstimateId,
-            drawingName: selectedDrawing?.name,
-          };
-          this.isSpinnerVisible = true;
+      .subscribe(([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
+        const addedItemCasted = addedItem as any;
+        const creationConfig: EstimateLineItemCreationConfig = {
+          itemId:
+            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
+          estimateId: selectedEstimateId,
+          contentProvider: this.getContentProvider(addedItem, contentProviders),
+          drawingId: selectedDrawing?.id ?? selectedEstimateId,
+          drawingName: selectedDrawing?.name,
+        };
+        this.isSpinnerVisible = true;
 
-          this.estimateItemService.getContentItemDetails(creationConfig).subscribe(
-            (result) => {
-              this.addAssemblyItem.emit(result);
+        this.estimateItemService.getContentItemDetails(creationConfig).subscribe(
+          (result) => {
+            this.addAssemblyItem.emit(result);
 
-              this.toastService.success(
-                this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess')
-              );
-              this.contentSearchOptions.api?.clearSelectedResults();
-              this.isSpinnerVisible = false;
-            },
-            () => {
-              this.toastService.error(
-                this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemFailure')
-              );
-              this.isSpinnerVisible = false;
-            }
-          );
-        }
-      );
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.addItem.assemblyAddItemSuccess')
+            );
+            this.contentSearchOptions.api?.clearSelectedResults();
+            this.isSpinnerVisible = false;
+          },
+          () => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.addItem.assemblyAddItemFailure'));
+            this.isSpinnerVisible = false;
+          }
+        );
+      });
   }
 
   getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {
@@ -183,7 +183,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
     selectedCustomItem.assemblyItemQuantity = 1;
     this.addAssemblyItem.emit(selectedCustomItem);
 
-    this.toastService.success(this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess'));
+    this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.addItem.assemblyAddItemSuccess'));
     this.shouldDeselectRow.next(true);
   }
 

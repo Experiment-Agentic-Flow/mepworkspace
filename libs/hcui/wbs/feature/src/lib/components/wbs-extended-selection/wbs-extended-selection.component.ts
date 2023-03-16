@@ -48,7 +48,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.gridOptions = createGridOptions({
-      columns: this.isSimpleMode ? [this.columnDefinitions.nodeName] : [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
+      columns: this.isSimpleMode
+        ? [this.columnDefinitions.nodeName]
+        : [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
       showColumnHeaders: false,
       showColumnLines: false,
       showBorders: false,
@@ -201,6 +203,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
     }
+
+    this.wbsFacade.setSelectedNodesExtended(this.selectedNodesExtended);
   }
 
   getSelectedNodeKeys() {

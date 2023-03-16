@@ -1,9 +1,10 @@
-<div id="featureRateTablesAndCrewsId" *ngIf="featureRateTablesAndCrews"> 
+<div id="featureRateTablesAndCrewsId" *ngIf="featureRateTablesAndCrews && crew"> 
   <twineworkspace-labeq-creworfleet 
   [crewOrFleet]="crew"
   [labEqType]="labEqType"
   [tradesOrPieces]="trades"
   [rateTables]="rateTables"
+  [rateTableMembers]="selectedRateTableMembers"
   [crews]="allCrews"
   [breadcrumbItems]="breadcrumbItems"
   [isCrew]="true"

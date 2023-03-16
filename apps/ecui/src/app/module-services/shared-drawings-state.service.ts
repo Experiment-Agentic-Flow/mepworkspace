@@ -10,6 +10,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { Router } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -30,6 +31,7 @@ export class SharedDrawingsStateService extends StateService {
   isMetric$: Observable<boolean>;
   enableDetachedWindows$: Observable<boolean>;
   drawingExportDisabled$: Observable<boolean>;
+  setProjectOnEstimateRoute = null;
 
   constructor(
     // private takeoffService: TakeoffService,
@@ -38,14 +40,21 @@ export class SharedDrawingsStateService extends StateService {
     private annotationsFacade: AnnotationsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: EstimatesFacade,
-    private config: DrawingsDataAccessConfig
+    private config: DrawingsDataAccessConfig,
+    private router: Router,
   ) {
     super();
     const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
-    this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
+
+    let estimateId = this.router.getCurrentNavigation().extractedUrl.queryParams.estimateId;
+    this.selectedEstimateId$ = of(estimateId);
+
+    this.selectedEstimate$ = this.estimatesFacade.allEstimates$.pipe(
+      map((estimates) => estimates.find(estimate => estimate.id === estimateId))
+    )
+
     // this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
     // this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;

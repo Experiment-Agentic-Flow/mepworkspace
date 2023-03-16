@@ -1,4 +1,4 @@
-import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, Region } from '@hcworkspace/data-models/estimate-models';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -20,7 +20,6 @@ export abstract class StateService {
   abstract regionLocales: Record<Region, string>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
-  abstract defaultMeasurementUnits$: Observable<MeasurementUnits>;
   abstract selectedProjectId$: Observable<string>;
   abstract allUserProjects$: Observable<any>;
   abstract featureCreateJobs$: Observable<boolean>;

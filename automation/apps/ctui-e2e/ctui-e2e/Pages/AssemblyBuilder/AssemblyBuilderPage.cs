@@ -19,7 +19,6 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     private By _byAssemblyNameInput = By.Id("assemblyName");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byContentSearchSpinner = By.CssSelector(".mep-spinner-background[_ngcontent-bjn-c412]");
-    private By _byTinyBlueSpinner = By.CssSelector(".assembly-builder-container .mep-spinner");
     
     #endregion
 
@@ -32,7 +31,6 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     public void ClickContentSearchInput() => ActionsHelper.Click(_byContentSearchInput);
     public void ClickAssemblyNameInput() => ActionsHelper.Click(_byAssemblyNameInput);
     public void WaitUntilContentSearchSpinnerIsNotVisible() => WaitHelper.WaitUntilElementIsInvisible(_byContentSearchSpinner);
-    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
     public void InsertAssemblyName(string assemblyName)
     {
       ClickAssemblyNameInput();
