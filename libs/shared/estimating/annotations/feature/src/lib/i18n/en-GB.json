@@ -182,6 +182,12 @@
     "overlayShownAlert": {
       "message": "Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay",
       "closeButton": "Close Overlay"
+    },
+    "exportOverlayPopup": {
+      "title": "Export Overlay",
+      "description": "Below is a list of ALL overlays contained within this job, select one or multiple to export.",
+      "exportButton": "Export",
+      "cancelButton": "Cancel"
     }
   },
   "quantityPopup": {

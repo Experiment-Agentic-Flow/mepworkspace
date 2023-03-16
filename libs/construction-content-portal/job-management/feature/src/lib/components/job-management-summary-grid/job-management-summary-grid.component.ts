@@ -124,15 +124,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.isConfigExistsFlag = false;
   }
 
-  public onJobConfigReviewDialogClose() {
-    const onJobConfigReviewDialogClose = {
-      name: "",
-      flag: false,
-      jobConfigReviewData: []
-    }
-    this.jobManagamentFacade.handleJobConfigReviewDialog(onJobConfigReviewDialogClose);
-  }
-
   public onAddNewHeaderDialogClose() {
     let newHeader: AddNewHeaderDialog = {
       flag: false,
@@ -144,7 +135,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         businessRule: null,
         notes: null,
         mapStatus: null,
-        approvalStatus: false
+        approvalStatus: "Not Approved"
     }
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
@@ -188,6 +179,13 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
           jobTransformData:[]
         }
         this.jobManagamentFacade.handleJobTransformDialog(onJobTransformDialogClose);
+      case DialogNameEnum.JobConfigurationReview:
+        const onJobConfigReviewDialogClose = {
+          name: "",
+          flag: false,
+          jobConfigReviewData: []
+        }
+        this.jobManagamentFacade.handleJobConfigReviewDialog(onJobConfigReviewDialogClose);
     }
 
     setTimeout(() => {

@@ -11,7 +11,11 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffOrchestratorAction, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import {
+  TakeoffOrchestratorAction,
+  TakeoffOrchestratorDataAccessStateServiceInterface,
+  TakeoffWbsBuilderService,
+} from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -25,6 +29,10 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
     setWbsPropertiesForLineItem: () => {},
   });
+
+  const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
+    featureDevRefactorTakeoff$: of(true),
+  };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -78,6 +86,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         },
         { provide: WbsFacade, useFactory: () => MockService(WbsFacade, wbsFacadeStub) },
         { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
+        { provide: TakeoffOrchestratorDataAccessStateServiceInterface, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
         provideMockStore({}),
       ],

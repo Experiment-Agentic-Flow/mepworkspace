@@ -7,8 +7,9 @@ import { hot } from 'jasmine-marbles/es6';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Router } from '@angular/router';
 
 describe('SharedDrawingsStateService', () => {
   const licenseFacadeStub = <any>{
@@ -22,12 +23,27 @@ describe('SharedDrawingsStateService', () => {
 
   const estimatesFacadeStub = <any>{
     selectedEstimateId$: of(),
+    get allEstimates$() {
+      return of([]);
+    },
     isMetric$: of(),
   };
 
   const mockDrawingConfig = <any>{
     drawingsConvertURI: 'test-url',
   };
+
+  const routerStub = <any> {
+    getCurrentNavigation() {
+      return {
+        extractedUrl: { 
+          queryParams: {
+            estimateId: 'Estimate Id 1'
+          }
+        }
+      }
+    },
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -40,6 +56,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
+        { provide: Router, useFactory: () => routerStub },
       ],
     });
   });
@@ -143,15 +160,31 @@ describe('SharedDrawingsStateService', () => {
     expect(result[0]).toEqual(testToken);
   });
 
-  it('selectedEstimateId$ should return selected estimate id', () => {
-    const emits = [];
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimateId$ = of('Estimate Id 1');
+  it('should assign selected estimate based on current navigation estimate id ', () => {
+    let estimate = new MEPEstimateDto();
+    estimate.id = 'Estimate Id 1';
 
+    spyOnProperty(TestBed.inject(EstimatesFacade), 'allEstimates$', 'get').and.returnValue(of([estimate]));
+
+    const estimateIdEmits = [];
+    const estimateEmits = [];
     const subject = TestBed.inject(SharedDrawingsStateService);
-    subject.selectedEstimateId$.subscribe((e) => emits.push(e));
+    subject.selectedEstimateId$.subscribe((id) => estimateIdEmits.push(id));
+    subject.selectedEstimate$.subscribe((estimate) => estimateEmits.push(estimate));
 
-    expect(emits[0]).toEqual('Estimate Id 1');
+    expect(estimateIdEmits[0]).toEqual(estimate.id);
+    expect(estimateEmits[0]).toEqual(estimate);
+  });
+
+  describe('setProjectOnEstimateRoute', () => {
+    [null, 'set-project'].forEach((value) => {
+      it(`should return ${value} if ${value ? 'has' : 'has NOT'} redirect route to set project page`, () => {
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        subject.setProjectOnEstimateRoute = value;
+
+        expect(subject.setProjectOnEstimateRoute).toEqual(value);
+      });
+    });
   });
 
   describe('isometricScale$', () => {

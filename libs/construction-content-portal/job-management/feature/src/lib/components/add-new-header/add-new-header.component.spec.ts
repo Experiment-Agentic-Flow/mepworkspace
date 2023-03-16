@@ -27,7 +27,7 @@ describe('AddNewHeaderComponent', () => {
           businessRule: null,
           notes: null,
           mapStatus: null,
-          approvalStatus: false
+          approvalStatus: ""
       }
       })
     });

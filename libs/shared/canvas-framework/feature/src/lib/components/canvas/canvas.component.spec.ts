@@ -47,9 +47,6 @@ describe('CanvasComponent', () => {
   let annotationReverter: AnnotationReverter;
 
   const stateServiceStub = {
-    get enableCopyPasteAnnotations$() {
-      return of(true);
-    },
     get polarSettings$() {
       return of(polarSettings);
     },
@@ -58,7 +55,7 @@ describe('CanvasComponent', () => {
     showVerticalLength$: of(),
     showPointText$: of(),
     enableDetachedWindowSelect$: of(false),
-    enableRenderPDFOnCanvas$: of(false)
+    enableRenderPDFOnCanvas$: of(false),
   } as StateService;
 
   let spyResult: any;
@@ -75,9 +72,8 @@ describe('CanvasComponent', () => {
   beforeEach(() => {
     spyResult = {
       StateService: {
-        enableCopyPasteAnnotations$: of(true),
         polarSettings$: of(polarSettings),
-        enableRenderPDFOnCanvas$: of(true)
+        enableRenderPDFOnCanvas$: of(true),
       },
     };
 
@@ -102,10 +98,6 @@ describe('CanvasComponent', () => {
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-
-    spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
-      () => spyResult.StateService.enableCopyPasteAnnotations$
-    );
 
     spyOnProperty(stateServiceStub, 'polarSettings$', 'get').and.callFake(() => spyResult.StateService.polarSettings$);
 
@@ -242,50 +234,52 @@ describe('CanvasComponent', () => {
       expect(component.processStateChange).toHaveBeenCalled();
     });
 
-    [true, false].forEach(renderPdfFeatureFlag =>
-    it(`should handle activeDrawing changes and render pdf feature flag is ${renderPdfFeatureFlag}`, () => {
-      (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
-        callback();
-      });
-      stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
+    [true, false].forEach((renderPdfFeatureFlag) =>
+      it(`should handle activeDrawing changes and render pdf feature flag is ${renderPdfFeatureFlag}`, () => {
+        (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
+          callback();
+        });
+        stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
 
-      const fixture = TestBed.createComponent(CanvasComponent);
-      const component = fixture.componentInstance;
-      component.activeDrawing = {
-        id: '1',
-        name: 'MockSVGDrawing',
-        imagePath: '../assets/testDrawings/testPlan.svg',
-      } as Drawing;
-      spyOn(component,'calculateCanvasSize');
+        const fixture = TestBed.createComponent(CanvasComponent);
+        const component = fixture.componentInstance;
+        component.activeDrawing = {
+          id: '1',
+          name: 'MockSVGDrawing',
+          imagePath: '../assets/testDrawings/testPlan.svg',
+        } as Drawing;
+        spyOn(component, 'calculateCanvasSize');
 
-      component.ngOnChanges({
-        activeDrawing: new SimpleChange(null, component.activeDrawing, true),
-      });
+        component.ngOnChanges({
+          activeDrawing: new SimpleChange(null, component.activeDrawing, true),
+        });
 
-      fixture.detectChanges();
-      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, renderPdfFeatureFlag);
-    }));
+        fixture.detectChanges();
+        expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, renderPdfFeatureFlag);
+      })
+    );
 
-    [true, false].forEach(renderPdfFeatureFlag =>
-    it('should not load drawings if viewport was not set', () => {
-      stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
+    [true, false].forEach((renderPdfFeatureFlag) =>
+      it('should not load drawings if viewport was not set', () => {
+        stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
 
-      const fixture = TestBed.createComponent(CanvasComponent);
-      const component = fixture.componentInstance;
-      component.activeDrawing = {
-        id: '1',
-        name: 'MockSVGDrawing',
-        imagePath: '../assets/testDrawings/testPlan.svg',
-      } as Drawing;
-      spyOn(component,'calculateCanvasSize');
+        const fixture = TestBed.createComponent(CanvasComponent);
+        const component = fixture.componentInstance;
+        component.activeDrawing = {
+          id: '1',
+          name: 'MockSVGDrawing',
+          imagePath: '../assets/testDrawings/testPlan.svg',
+        } as Drawing;
+        spyOn(component, 'calculateCanvasSize');
 
-      component.ngOnChanges({
-        activeDrawing: new SimpleChange(null, component.activeDrawing, true),
-      });
+        component.ngOnChanges({
+          activeDrawing: new SimpleChange(null, component.activeDrawing, true),
+        });
 
-      fixture.detectChanges();
-      expect(canvasManager.loadDrawing).not.toHaveBeenCalledWith(component.activeDrawing, renderPdfFeatureFlag);
-    }));
+        fixture.detectChanges();
+        expect(canvasManager.loadDrawing).not.toHaveBeenCalledWith(component.activeDrawing, renderPdfFeatureFlag);
+      })
+    );
 
     describe('activeAnnotations', () => {
       it('should handle changes (even if first change)', fakeAsync(() => {
@@ -1100,42 +1094,6 @@ describe('CanvasComponent', () => {
   it('should clear annotations in the canvas library', () => {
     component.processStateChange({});
     expect(1).toBe(1);
-  });
-
-  it('should not copy the selected annotations using the Ctrl+C keyboard command if StateService.enableCopyPasteAnnotations$ = false', () => {
-    spyResult.StateService.enableCopyPasteAnnotations$ = of(false);
-
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.keyboard,
-      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
-      data: '',
-    };
-
-    fixture = TestBed.createComponent(CanvasComponent);
-    component = fixture.componentInstance;
-
-    component.callbackDelegate(callback);
-
-    expect(annotationClipboard.copy).not.toHaveBeenCalled();
-    expect(annotationClipboard.paste).not.toHaveBeenCalled();
-  });
-
-  it('should not paste the selected annotations using the Ctrl+V keyboard command if StateService.enableCopyPasteAnnotations$ = false', () => {
-    spyResult.StateService.enableCopyPasteAnnotations$ = of(false);
-
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.keyboard,
-      name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
-      data: '',
-    };
-
-    fixture = TestBed.createComponent(CanvasComponent);
-    component = fixture.componentInstance;
-
-    component.callbackDelegate(callback);
-
-    expect(annotationClipboard.copy).not.toHaveBeenCalled();
-    expect(annotationClipboard.paste).not.toHaveBeenCalled();
   });
 
   it('should copy the selected annotations on the Ctrl+C keyboard command', () => {
