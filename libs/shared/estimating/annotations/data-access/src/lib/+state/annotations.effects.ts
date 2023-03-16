@@ -521,7 +521,7 @@ export class AnnotationsEffects {
   annotationStyleChanged$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.annotationStyleChanged),
-      withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
+      withLatestFrom(this.stylesFacade.companyStyles$, this.annotationsFacade.selectedAnnotationGroup$),
       concatMap(([action, styles, selectedAnnotation]) => {
         const selectedStyle = styles.find((s) => s.id === action.selectedStyleId);
         const {

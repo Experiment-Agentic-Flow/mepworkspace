@@ -7,21 +7,44 @@ import { of } from 'rxjs';
 import { StylesService } from '../services/styles.service';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { StylesFacade } from './styles.facade';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class StylesEffects {
-  constructor(private actions$: Actions, private stylesService: StylesService, private stylesFacade: StylesFacade) {}
+  constructor(
+    private actions$: Actions,
+    private stylesService: StylesService,
+    private stylesFacade: StylesFacade,
+    private stateService: StateService
+  ) {}
 
-  loadStyles$ = createEffect(() =>
+  loadCompanyStyles$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(StylesActionTypes.loadStyles),
+      ofType(StylesActionTypes.loadCompanyStyles),
       switchMap(() => {
-        return this.stylesService.getStyles().pipe(
+        return this.stylesService.getCompanyStyles().pipe(
           map((data) => {
-            return StylesActions.loadStylesSuccess({ payload: data });
+            return StylesActions.loadCompanyStylesSuccess({ payload: data });
           }),
           catchError((_) => {
-            return of(StylesActions.loadStylesError());
+            return of(StylesActions.loadCompanyStylesError());
+          })
+        );
+      })
+    )
+  );
+
+  loadJobStyles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActionTypes.loadJobStyles),
+      withLatestFrom(this.stateService.estimateId$),
+      switchMap(([_, estimateId]) => {
+        return this.stylesService.getJobStyles(estimateId).pipe(
+          map((data: Style[]) => {
+            return StylesActions.loadJobStylesSuccess({ payload: data });
+          }),
+          catchError((_) => {
+            return of(StylesActions.loadJobStylesError());
           })
         );
       })

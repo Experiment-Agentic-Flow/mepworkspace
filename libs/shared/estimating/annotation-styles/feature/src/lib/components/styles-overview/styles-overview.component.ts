@@ -19,11 +19,7 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 })
 export class StylesOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  @Input() set isJobStyleLevelVisible(value: boolean) {
-    if (value) {
-      this.setupStyleTabs(StyleLevel.Job);
-    }
-  }
+  @Input() isJobStyleLevelVisible: boolean;
 
   alive = true;
   gridOptions: MEPGridOptions;
@@ -35,11 +31,12 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
   style: Style;
+  companyStyles: Style[];
+  jobStyles: Style[];
   styleTitle = '';
   isDuplicateStyle = false;
   activeTab: StyleLevel;
   tabs: any[];
-  companyLevelDataSource: Style[];
 
   constructor(
     private stylesFacade: StylesFacade,
@@ -49,7 +46,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private fabricExtensionsService: FabricExtensionsService,
     private stateService: StateService
   ) {
-    this.setupStyleTabs(StyleLevel.Company);
     this.stylesFacade.clearSelectedStyle();
     this.configureGridOptions();
     this.fabricExtensionsService.initialize();
@@ -61,10 +57,20 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
     this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
-    this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe((allStyles) => {
-      this.companyLevelDataSource = allStyles;
-      this.setupDataSource(this.activeTab);
+
+    this.setupStyleTabs(this.isJobStyleLevelVisible ? StyleLevel.Job : StyleLevel.Company);
+
+    this.stylesFacade.companyStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
+      this.companyStyles = styles;
+      this.setupDataSource(StyleLevel.Company);
     });
+
+    this.stylesFacade.jobStyles$
+      .pipe(takeWhile(() => this.alive && this.activeTab === StyleLevel.Job))
+      .subscribe((styles) => {
+        this.jobStyles = styles;
+        this.setupDataSource(StyleLevel.Job);
+      });
   }
 
   private configureGridOptions() {
@@ -197,6 +203,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.activeTab = styleLevel;
     switch (styleLevel) {
       case StyleLevel.Job:
+        this.stylesFacade.loadJobStyles();
         this.tabs = [
           {
             id: StyleLevel.Job,
@@ -224,10 +231,10 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   private setupDataSource(styleLevel: StyleLevel) {
     switch (styleLevel) {
       case StyleLevel.Job:
-        this.gridOptions.dataSource = [];
+        this.gridOptions.dataSource = this.jobStyles;
         break;
       case StyleLevel.Company:
-        this.gridOptions.dataSource = this.companyLevelDataSource;
+        this.gridOptions.dataSource = this.companyStyles;
         break;
     }
   }

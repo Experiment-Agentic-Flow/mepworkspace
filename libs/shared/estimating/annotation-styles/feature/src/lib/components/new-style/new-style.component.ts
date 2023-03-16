@@ -5,6 +5,7 @@ import {
   CIRCLE_STYLES,
   Style,
   IndustryType,
+  StyleLevel,
 } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -25,11 +26,13 @@ import { baseZIndex } from 'devextreme/ui/overlay';
 })
 export class NewStyleComponent implements OnInit {
   @Input() style: Style;
+  @Input() styleLevel: StyleLevel;
   @Input() isDuplicateStyle = false;
 
   styleForm: FormGroup;
   submitted = false;
-  styles$: Observable<Style[]>;
+  companyStyles$: Observable<Style[]>;
+  jobStyles$: Observable<Style[]>;
   transparencyValue = 0;
   presetColors = [
     '#000',
@@ -111,6 +114,7 @@ export class NewStyleComponent implements OnInit {
   private layerIdForNewStyle: string;
   private layerNameForNewStyle: string = '';
   private isIndustrySelectionEnabled: boolean;
+  private estimateId: string;
 
   constructor(
     public formBuilder: FormBuilder,
@@ -149,6 +153,8 @@ export class NewStyleComponent implements OnInit {
     this.isIndustrySelectionEnabled$.subscribe(
       (isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled)
     );
+
+    this.stateService.estimateId$.subscribe((estimateId) => (this.estimateId = estimateId));
   }
 
   ngOnInit(): void {
@@ -184,7 +190,8 @@ export class NewStyleComponent implements OnInit {
     });
 
     this.transparencyValue = this.style?.transparency ?? 0;
-    this.styles$ = this.stylesFacade.styles$;
+    this.companyStyles$ = this.stylesFacade.companyStyles$;
+    this.jobStyles$ = this.stylesFacade.jobStyles$;
   }
 
   setupIndustriesDataSource() {
@@ -233,43 +240,58 @@ export class NewStyleComponent implements OnInit {
     this.stylesFacade.toggleCreateStyleDialog(false);
   }
 
-  onCreateOrEditStyle() {
+  onCreateStyle() {
     this.submitted = true;
     if (this.styleForm.invalid) {
       return;
     }
-    //form.pointStyle is an object of {label, pointStyle, symbolPointId}
-    if (!this.style) {
-      const createdStyle: Style = this.parseFormData(null, this.styleForm);
 
-      if (this.layerIdForNewStyle) {
-        this.stylesFacade.createStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
-      } else {
-        this.stylesFacade.createStyle(createdStyle);
-      }
+    const createdStyle: Style = this.parseFormData(null, this.jobId, this.styleForm);
+
+    if (this.layerIdForNewStyle) {
+      this.stylesFacade.createStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
     } else {
-      const editStyle: Style = this.parseFormData(this.style.id, this.styleForm);
-
-      if (this.isDuplicateStyle) {
-        this.stylesFacade.createStyle(editStyle);
-      } else {
-        this.stylesFacade.editStyle(editStyle);
-      }
+      this.stylesFacade.createStyle(createdStyle);
     }
   }
 
-  parseFormData(id, { value: form }) {
+  onEditStyle() {
+    this.submitted = true;
+    if (this.styleForm.invalid) {
+      return;
+    }
+
+    const editedStyle: Style = this.parseFormData(this.style.id, this.style.jobId, this.styleForm);
+
+    if (this.isDuplicateStyle) {
+      this.stylesFacade.createStyle(editedStyle);
+    } else {
+      this.stylesFacade.editStyle(editedStyle);
+    }
+  }
+
+  parseFormData(id: string, jobId: string, { value: form }) {
     const style: Style = {
       ...form,
       id,
+      jobId,
       pointStyle: form.pointStyle.pointStyle,
       symbolPointId: form.pointStyle.symbolPointId,
     };
+
     return style;
   }
 
   onTransparencyChange(e) {
     this.transparencyValue = e.target.value;
+  }
+
+  get jobId() {
+    return this.isJobStyleLevel ? this.estimateId : null;
+  }
+
+  get isJobStyleLevel() {
+    return this.styleLevel === StyleLevel.Job;
   }
 
   get formControls(): { [key: string]: AbstractControl } {

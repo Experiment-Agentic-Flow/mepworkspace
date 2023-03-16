@@ -8,7 +8,7 @@ import {
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
@@ -53,12 +53,6 @@ export class LoginOrchestrationEffects {
       map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
     )
   );
-  // clearApplicationSettings$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(LicenseActions.loadLicenseSuccess),
-  //     map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
-  //   )
-  // );
 
   getAcceptanceTermsStatus$ = createEffect(() =>
     this.actions$.pipe(
@@ -95,7 +89,7 @@ export class LoginOrchestrationEffects {
         LicenseActions.loadInitialFeatureFlags(),
         loadScales(),
         LayersAction.initializeLayersForest(),
-        loadStyles(),
+        loadCompanyStyles(),
       ])
     )
   );

@@ -1,15 +1,11 @@
-import {
-  LinePatternType,
-  CIRCLE_STYLES,
-  Style,
-  IndustryType,
-} from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType, CIRCLE_STYLES, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as stylesActions from './styles.actions';
 
 export const STYLES_FEATURE_KEY = 'styles';
 export interface StylesState {
-  styles: Style[];
+  companyStyles: Style[];
+  jobStyles: Style[];
   stylesLoaded: boolean;
   error: boolean;
   popupVisible: boolean;
@@ -21,7 +17,8 @@ export interface StylesState {
 }
 
 export const initialState: StylesState = {
-  styles: [],
+  companyStyles: [],
+  jobStyles: [],
   stylesLoaded: false,
   error: false,
   popupVisible: false,
@@ -36,9 +33,12 @@ export interface StylesPartialState {
   readonly [STYLES_FEATURE_KEY]: StylesState;
 }
 
-const defaultStyle: Style = {
-  id: 'default',
-  name: 'Default',
+const DEFAULT_STYLE_ID = 'default';
+const DEFAULT_STYLE_NAME = 'Default';
+
+const defaultCompanyStyle: Style = {
+  id: DEFAULT_STYLE_ID,
+  name: DEFAULT_STYLE_NAME,
   pointStyle: CIRCLE_STYLES.circle,
   linePattern: LinePatternType.Solid,
   pointSize: 3,
@@ -49,33 +49,30 @@ const defaultStyle: Style = {
   lineColor: '#084a91',
   highlighterColor: '#ffff00',
   transparency: 0,
-  industries: []
+  industries: [],
 };
+
+const defaultJobStyle: Style = { ...defaultCompanyStyle, jobId: DEFAULT_STYLE_ID };
 
 const stylesReducer = createReducer(
   initialState,
-  on(stylesActions.loadStylesSuccess, (state, action) => {
-    const existingDefaultStyle = action.payload.find(
-      (style) => style.name?.toLocaleLowerCase() === defaultStyle.name.toLocaleLowerCase()
-    );
-    const allStyles = !existingDefaultStyle ? [defaultStyle, ...action.payload] : [...action.payload];
-
-    allStyles.forEach((style) => {
-      style.opacity = transparencyToOpacity(style.transparency);
-      return style;
-    });
-
-    allStyles.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
+  on(stylesActions.loadCompanyStylesSuccess, stylesActions.loadJobStylesSuccess, (state, action) => {
+    const styles = action.payload;
+    const isJobStylesActive = isJobStyles(styles);
+    const isCompanyStylesActive = !isJobStylesActive;
+    const existingDefaultStyle = getExistingDefaultStyle(styles);
+    const processedStyles = processStyles(styles, isJobStylesActive, existingDefaultStyle);
 
     return {
       ...state,
-      styles: allStyles,
+      companyStyles: isCompanyStylesActive ? processedStyles : state.companyStyles,
+      jobStyles: isJobStylesActive ? processedStyles : state.jobStyles,
       stylesLoaded: true,
-      activeStyleId: existingDefaultStyle?.id || defaultStyle.id,
+      activeStyleId: existingDefaultStyle?.id || DEFAULT_STYLE_ID,
     };
   }),
 
-  on(stylesActions.loadStylesError, (state) => {
+  on(stylesActions.loadCompanyStylesError, stylesActions.loadJobStylesError, (state) => {
     return {
       ...state,
       error: true,
@@ -109,9 +106,13 @@ const stylesReducer = createReducer(
 
   on(stylesActions.createStyleSuccess, (state, action) => {
     action.style.opacity = transparencyToOpacity(action.style.transparency);
+    const isJobStylesActive = isJobStyle(action.style);
+    const isCompanyStylesActive = !isJobStylesActive;
+
     return {
       ...state,
-      styles: [...state.styles, action.style],
+      companyStyles: isCompanyStylesActive ? [...state.companyStyles, action.style] : state.companyStyles,
+      jobStyles: isJobStylesActive ? [...state.jobStyles, action.style] : state.jobStyles,
       popupVisible: false,
       isStyleSaving: false,
     };
@@ -128,7 +129,7 @@ const stylesReducer = createReducer(
     action.style.opacity = transparencyToOpacity(action.style.transparency);
     return {
       ...state,
-      styles: [...state.styles, action.style],
+      companyStyles: [...state.companyStyles, action.style],
       popupVisible: false,
       isStyleSaving: false,
       layerIdForNewStyle: null,
@@ -152,12 +153,11 @@ const stylesReducer = createReducer(
 
   on(stylesActions.resetActiveStyle, (state) => {
     //resetting active style will check for default style in the list of styles
-    const existingDefaultStyle = state.styles.find(
-      (style) => style.name.toLocaleLowerCase() === defaultStyle.name.toLocaleLowerCase()
-    );
+    const existingDefaultStyle = getExistingDefaultStyle(state.companyStyles);
+
     return {
       ...state,
-      activeStyleId: existingDefaultStyle?.id || defaultStyle.id,
+      activeStyleId: existingDefaultStyle?.id || DEFAULT_STYLE_ID,
     };
   }),
 
@@ -178,7 +178,7 @@ const stylesReducer = createReducer(
   on(stylesActions.deleteStyleSuccess, (state, action) => {
     return {
       ...state,
-      styles: state.styles.filter((style) => style.id !== action.styleId),
+      companyStyles: state.companyStyles.filter((style) => style.id !== action.styleId),
       selectedStyleId: null,
     };
   }),
@@ -189,20 +189,20 @@ const stylesReducer = createReducer(
   })),
 
   on(stylesActions.editStyleSuccess, (state, action) => {
-    const targetStyleIndex = state.styles.findIndex((x) => x.id === action.style.id);
-    const style = state.styles[targetStyleIndex];
+    const targetStyleIndex = state.companyStyles.findIndex((x) => x.id === action.style.id);
+    const style = state.companyStyles[targetStyleIndex];
     const updatedStyle = {
       ...style,
       ...action.style,
     };
     updatedStyle.opacity = transparencyToOpacity(updatedStyle.transparency);
 
-    const stylesList = [...state.styles];
+    const stylesList = [...state.companyStyles];
     stylesList[targetStyleIndex] = updatedStyle;
 
     return {
       ...state,
-      styles: stylesList,
+      companyStyles: stylesList,
       popupVisible: false,
       isStyleSaving: false,
     };
@@ -220,3 +220,24 @@ export function reducer(state: StylesState | undefined, action: Action) {
 
 const transparencyToOpacity = (transparency: number) =>
   transparency && transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1;
+
+const isJobStyle = (style: Style) => !!style.jobId;
+
+const isJobStyles = (styles: Style[]) => styles.every((style) => isJobStyle(style));
+
+const getExistingDefaultStyle = (styles: Style[]) => {
+  return styles.find((style) => style.name?.toLocaleLowerCase() === DEFAULT_STYLE_NAME.toLocaleLowerCase());
+};
+
+const processStyles = (styles: Style[], isJobStylesActive: boolean, existingDefaultStyle: Style) => {
+  const requiredDefaultStyle = isJobStylesActive ? defaultJobStyle : defaultCompanyStyle;
+  const processedStyles = !existingDefaultStyle ? [requiredDefaultStyle, ...styles] : [...styles];
+
+  processedStyles.forEach((style) => {
+    return { ...style, opacity: transparencyToOpacity(style.transparency) };
+  });
+
+  processedStyles.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
+
+  return processedStyles;
+};
