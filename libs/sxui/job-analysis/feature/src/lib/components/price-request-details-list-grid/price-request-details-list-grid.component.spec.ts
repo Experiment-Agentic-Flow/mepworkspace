@@ -7,6 +7,9 @@ import { using } from 'jasmine-test-cases';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxTreeListComponent } from 'devextreme-angular';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
+import mockData from './../../assets/json/mockdata.json';
 
 describe('PriceRequestDetailsListGridComponent', () => {
   let component: PriceRequestDetailsListGridComponent;
@@ -47,6 +50,13 @@ describe('PriceRequestDetailsListGridComponent', () => {
 
     fixture = TestBed.createComponent(PriceRequestDetailsListGridComponent);
     component = fixture.componentInstance;
+    component.priceRequestDetailsDataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: mockData.priceRequestDetailMockData,
+      }),
+      requireTotalCount: true,
+    });
     fixture.componentInstance.dataGrid = {} as DxTreeListComponent;
     fixture.componentInstance.dataGrid.instance = <any>instance;
     fixture.detectChanges();
