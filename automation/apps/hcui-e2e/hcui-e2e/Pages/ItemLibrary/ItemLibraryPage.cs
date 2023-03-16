@@ -87,6 +87,8 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
 
+    public bool IsAGraphicIsDisplayedStatingThatThereAreNoFoldersOrItemLists() => ActionsHelper.IsElementInvisible(_byPagePopUp);
+
     #endregion
 
   }
