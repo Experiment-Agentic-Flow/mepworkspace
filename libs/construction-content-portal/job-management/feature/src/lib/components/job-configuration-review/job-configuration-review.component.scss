@@ -102,51 +102,6 @@
     margin-bottom: 13px;
   }
 
-  .status-count {
-    padding: 5px;
-    font-family: "Open Sans";
-    font-style: normal;
-    font-weight: 400;
-    font-size: 12px;
-    align-items: center;
-    letter-spacing: 0.15px;
-    color: $col_gray_14;
-    &-user{
-      margin-right: 10px;
-      &-label{
-        margin: auto;
-        &-text {
-          font-family: 'Open Sans';
-          font-style: normal;
-          font-weight: 600;
-          font-size: 12px;
-          line-height: 18px;
-        }
-      }
-      .modus-icons {
-        margin-right: 2px;
-        color: #FBAD26;
-      }
-    }
-    &-suggested {
-      margin-right: 10px;
-      &-label{
-        margin: auto;
-        &-text {
-          font-family: 'Open Sans';
-          font-style: normal;
-          font-weight: 600;
-          font-size: 12px;
-          line-height: 18px;
-        }
-      }
-      .modus-icons {
-        margin-right: 2px;
-        color: #349C44;
-      }
-    }
-  }
-
   .dx-fieldset {
     margin: 0 !important;
     .dx-field-value {
@@ -231,6 +186,7 @@
   }
 
   .approval-status{
+    text-align: center;
     .modus-icons{
       font-size: 20px;
       top: -4px;

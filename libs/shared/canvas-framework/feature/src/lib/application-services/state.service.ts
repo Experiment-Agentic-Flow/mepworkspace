@@ -8,11 +8,7 @@ import {
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract enableCopyPasteAnnotations$: Observable<boolean>;
-
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
-
-  abstract enableArrowTool$: Observable<boolean>;
 
   abstract enableDrawingCompare$: Observable<boolean>;
 

@@ -29,18 +29,18 @@ test.describe('Quick connector App - advanced tests', async () => {
   });
 
   test('Test 01 - should be light blue when mouse is over', async () => {
-    const firstElement = await pageObject.getEntityListEntry(0);
-    await expect(firstElement).toBeVisible();
-    await expect(firstElement).toBeEnabled();
+    const secondElement = await pageObject.getEntityListEntry(1);
+    await expect(secondElement).toBeVisible();
+    await expect(secondElement).toBeEnabled();
 
     //Wait for the loading panel to be hidden
     await pageObject.getLoadingPanelHidden();
 
-    await firstElement.hover();
+    await secondElement.hover();
 
     await pageObject.waitTimeout(sleepTime);
 
-    const backgroundColor = await pageObject.getCssProperty(firstElement, 'background-color');
+    const backgroundColor = await pageObject.getCssProperty(secondElement, 'background-color');
 
     expect(backgroundColor).toBe(hoverColor);
   });

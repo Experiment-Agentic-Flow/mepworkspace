@@ -40,7 +40,6 @@ import { ToolsService } from '../../services/tools.service';
   styleUrls: ['./canvas.component.css'],
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
-  private useCopyPasteAnnotationsFeature = false;
   private detachedWindowSelect = false;
   private renderPdfOnCanvas = false;
   private unsubscribe$ = new Subject();
@@ -57,22 +56,15 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private activeCanvasService: ActiveCanvasService,
     private toolsService: ToolsService
   ) {
-    stateService.enableCopyPasteAnnotations$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((enableCopyPasteAnnotations) => {
-        this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
-      });
     stateService.enableDetachedWindowSelect$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((enableDetachedWindowSelect) => {
         this.detachedWindowSelect = enableDetachedWindowSelect;
       });
 
-    stateService.enableRenderPDFOnCanvas$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((enableRenderPDFOnCanvas) => {
-        this.renderPdfOnCanvas = enableRenderPDFOnCanvas;
-      });
+    stateService.enableRenderPDFOnCanvas$.pipe(takeUntil(this.unsubscribe$)).subscribe((enableRenderPDFOnCanvas) => {
+      this.renderPdfOnCanvas = enableRenderPDFOnCanvas;
+    });
 
     stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
@@ -442,14 +434,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:
-          if (this.useCopyPasteAnnotationsFeature) {
-            if (callbackEvent.name === CANVAS_CALLBACK_NAME.copyAnnotationsCallback) {
-              this.annotationClipboard.copy();
-            }
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.copyAnnotationsCallback) {
+            this.annotationClipboard.copy();
+          }
 
-            if (callbackEvent.name === CANVAS_CALLBACK_NAME.pasteAnnotationsCallback) {
-              this.annotationClipboard.paste();
-            }
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.pasteAnnotationsCallback) {
+            this.annotationClipboard.paste();
           }
           break;
         case CANVAS_CALLBACK_TYPE.switchCanvas:
