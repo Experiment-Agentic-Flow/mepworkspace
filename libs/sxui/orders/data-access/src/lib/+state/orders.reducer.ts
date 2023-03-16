@@ -59,11 +59,15 @@ const ordersReducer = createReducer(
       orderLines: orderLines,
     };
   }),
-  on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLines: [] })),
-  on(OrdersActions.loadOrderSuccess, (state, { orderView, orderLineViews }) => ({
+  on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined })),
+  on(OrdersActions.loadOrderSuccess, (state, { orderView }) => ({
     ...state,
-    order: orderView,
-    orderLines: orderLineViews,
+    order: orderView
+  })),
+  on(OrdersActions.loadOrderLines, (state) => ({ ...state, orderLines: undefined })),
+  on(OrdersActions.loadOrderLinesSuccess, (state, { orderLinesView }) => ({
+    ...state,
+    orderLines: orderLinesView
   })),
   on(OrdersActions.loadOrderSummaries, (state) => ({ ...state, orderSummaries: undefined })),
   on(OrdersActions.loadOrderSummariesSuccess, (state, action) => ({

@@ -41,10 +41,19 @@ export const loadOrder = createAction('[Orders] Load Order', props<{ id: string 
 
 export const loadOrderSuccess = createAction(
   '[Orders] Load Order Success',
-  props<{ orderView: OrderViewModel; orderLineViews: OrderLineViewModel[] }>()
+  props<{ orderView: OrderViewModel }>()
 );
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
+
+export const loadOrderLines = createAction('[Orders] Load Order Lines', props<{ id: string }>());
+
+export const loadOrderLinesSuccess = createAction(
+  '[Orders] Load Order Lines Success',
+  props<{ orderLinesView: OrderLineViewModel[] }>()
+);
+
+export const loadOrderLinesFailure = createAction('[Orders] Load Order Lines Failure');
 
 export const loadOrderSummaries = createAction(
   '[Orders] Load Order Summaries',
