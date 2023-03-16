@@ -415,15 +415,16 @@ describe('FolderTreeComponent', () => {
 
   describe('onRowExpanding', () => {
     it('should trigger loadFolders and addExpandedFolderKey actions if the expanded folder is not a root folder', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      initializeComponent();
       const folders = [
         { id: '1', folderName: 'Electrical', parentId: null },
         { id: '2', folderName: 'Mechanical', parentId: null },
         { id: '567', folderName: '123', parentId: '1' },
       ] as AssemblyFolder[];
-      component.folders = folders;
-      fixture.detectChanges();
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('1');
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
       const testFolderStructure = { key: '123' };
 
       component.onRowExpanding(testFolderStructure);
@@ -434,18 +435,20 @@ describe('FolderTreeComponent', () => {
 
     it('should not trigger loadFolders and addExpandedFolderKey actions if the expanded folder is a root folder', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      initializeComponent();
       const rootFolders = [
         { id: '1', folderName: 'Electrical', parentId: null },
         { id: '2', folderName: 'Mechanical', parentId: null },
       ] as AssemblyFolder[];
-      component.folders = rootFolders;
-      fixture.detectChanges();
+      initializeComponent();
+
+      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('1');
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(rootFolders);
       const testFolderStructure = { key: '1' };
 
       component.onRowExpanding(testFolderStructure);
 
-      expect(assembliesFacade.loadFolders).not.toHaveBeenCalled();
+      //assembliesFacade.loadFolders is also called in ngOnInit
+      expect(assembliesFacade.loadFolders).toHaveBeenCalledTimes(1);
       expect(assembliesFacade.addExpandedFolderKey).not.toHaveBeenCalled();
     });
   });

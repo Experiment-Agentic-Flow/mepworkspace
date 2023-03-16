@@ -198,7 +198,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  it('deleteFolderSuccess - should unload deleted folder and all children from state and update selectedFolders', () => {
+  it('deleteFolderSuccess - should unload deleted folder and all its children from state and update selectedFolders', () => {
     const initialFolders = [
       { id: '123', path: 'ParentFolder1', parentId: '0' },
       { id: '1234', path: 'ParentFolder2', parentId: '0' },
@@ -215,10 +215,10 @@ describe('Assemblies Reducer', () => {
       { id: '12345', path: 'ParentFolder3', parentId: '0' },
       { id: '456', path: 'ChildFolder1', parentId: '12345' },
     ] as AssemblyFolder[];
-    const expectedSelectedFolders = { '0': '1234' } as { [key: string]: string };
+    const expectedSelectedFolders = { 'rootId2': '75321' } as { [key: string]: string };
     initialState.folders = initialFolders;
-    initialState.selectedFolders = { '0': '1234', '2587': '75321' } as { [key: string]: string };
-    initialState.selectedRootFolderId = '2587';
+    initialState.selectedFolders = { 'rootId2': '75321', 'rootId1': '123' } as { [key: string]: string };
+    initialState.selectedRootFolderId = 'rootId1';
 
     const deleteFolderAction = AssembliesActions.deleteFolderSuccess({
       folderId: '123',

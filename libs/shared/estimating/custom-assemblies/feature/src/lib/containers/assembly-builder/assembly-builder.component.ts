@@ -51,13 +51,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   ) {
     combineLatest([
       this.assembliesFacade.selectedRootFolderId$,
-      this.assembliesFacade.folders$,
+      this.assembliesFacade.rootFolders$,
       this.assembliesFacade.selectedFolder$,
     ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([rootFolderId, folders, selectedFolder]) => {
+      .subscribe(([rootFolderId, rootFolders, selectedFolder]) => {
         this.selectedFolderPath = selectedFolder?.path;
-        this.assembliesHiddenIndustryFolder = folders.find((folder) => folder.id === rootFolderId).folderName;
+        this.assembliesHiddenIndustryFolder = rootFolders.find((rootFolder) => rootFolder.id === rootFolderId).folderName;
       });
 
     this.assembliesFacade.selectedFolder$

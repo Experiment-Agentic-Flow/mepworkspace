@@ -76,7 +76,7 @@ describe('Service: AssembliesHelper', () => {
     })
   );
 
-  it('getOrderedRegionIndustries should return the region industries in the preffered order', () => {
+  it('getOrderedRegionIndustries should return the region industries in the preferred order', () => {
     const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
     const expectedIndustries: DiscriminatorIndustry[] = [
       DiscriminatorIndustry.Electrical,

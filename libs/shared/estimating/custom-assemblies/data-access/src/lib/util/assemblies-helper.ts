@@ -12,10 +12,8 @@ export class AssembliesHelper {
     industries: DiscriminatorIndustry[]
   ): boolean {
     const industriesResult = this.getOrderedRegionIndustries(regionsIndustries, region, industries);
-    if (industriesResult.length > 0) {
-      return true;
-    }
-    return false;
+
+    return industriesResult.length > 0;
   }
 
   getOrderedRegionIndustries(
