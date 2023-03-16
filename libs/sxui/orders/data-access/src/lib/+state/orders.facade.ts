@@ -9,9 +9,9 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
-  OrderViewModel,
   ResolutionEnum,
-  ProjectInfo} from '@hcworkspace/sxui/orders/model';
+  ProjectInfo,
+  OrderResponse} from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Injectable()
@@ -42,7 +42,7 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.createOrders({ createOrdersRequest }));
   }
 
-  syncOrder(order: OrderViewModel, orderLines: OrderLineViewModel[]) {
+  syncOrder(order: OrderResponse, orderLines: OrderLineViewModel[]) {
     this.store.dispatch(OrdersActions.syncOrder({ order, orderLines }));
   }
 
@@ -98,7 +98,7 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.confirmOrderSuccess());
   }
 
-  orderDetailsChanged(order: OrderViewModel) {
+  orderDetailsChanged(order: OrderResponse) {
     this.store.dispatch(OrdersActions.orderDetailsChanged({ order }));
   }
 

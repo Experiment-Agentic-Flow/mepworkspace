@@ -5,7 +5,7 @@ import { filter, map, pairwise, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
@@ -29,7 +29,7 @@ export class OrderDetailsComponent implements OnInit {
   orderContacts$: Observable<Partial<Contact>[]>;
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
-  order = <OrderViewModel>{};
+  order = <OrderResponse>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
   isOrderReadonly = false;
   isOrderDraft = false;
@@ -129,22 +129,22 @@ export class OrderDetailsComponent implements OnInit {
         this.order = cloneDeep(order);
         this.isOrderReadonly =
           this.order.isDigital &&
-          (this.order.status === OrderStatusEnum.Submitted || this.order.status === OrderStatusEnum.Resubmitted);
-        this.isOrderDraft = this.order.status === OrderStatusEnum.Draft;
+          (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
+        this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
         this.contactSelectComponent?.clearSelectedContacts();
         this.orderForm.patchValue(
           {
-            status: this.order.status,
+            status: this.order.status.value,
             isEmailToSupplier: this.order.isEmailToSupplier,
             contactEmails: this.order.contactEmails,
             requiredByDate: this.order.requiredByDate,
-            shippingAddress: this.order.shippingAddress,
-            billingAddress: this.order.billingAddress,
+            shippingAddress: this.order.delivery.address1, //this field will be deleted soon in this task: https://jira.trimble.tools/browse/CONHI-27554
+            billingAddress: this.order.billing.address1, //this field will be deleted soon in this task: https://jira.trimble.tools/browse/CONHI-27554
             internalNotes: this.order.internalNotes,
-            glCode: this.order.glCode,
-            vendorCode: this.order.vendorCode,
-            erpJobCode: this.order.erpJobCode,
+            glCode: this.order.erpSync.glCode,
+            vendorCode: this.order.erpSync.vendorCode,
+            erpJobCode: this.order.erpSync.erpJobCode,
           },
           { emitEvent: false }
         );
@@ -167,7 +167,7 @@ export class OrderDetailsComponent implements OnInit {
   onStatusChanged(_: any) {
     this.isSubmitted = false;
     this.isSyncSubmitted = false;
-    this.isOrderDraft = this.order.status === OrderStatusEnum.Draft;
+    this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
     this.syncOrderValidationChnaged.emit(false);
     this.validateERPFields();
     this.validate();
@@ -226,8 +226,8 @@ export class OrderDetailsComponent implements OnInit {
     return null;
   }
 
-  getStatusTranslation(statusKey) {
-    const orderStatus = this.orderStatuses.find((obj) => obj.key === statusKey);
+  getStatusTranslation(status) {
+    const orderStatus = this.orderStatuses.find((obj) => obj.key === status);
     return orderStatus.translation;
   }
 
@@ -269,12 +269,12 @@ export class OrderDetailsComponent implements OnInit {
         this.order.isEmailToSupplier = this.isEmailToSupplierControl.value;
         this.order.contactEmails = this.contactEmailsControl.value;
         this.order.requiredByDate = this.requiredByDateControl.value;
-        this.order.shippingAddress = this.shippingAddressControl.value;
+        this.order.delivery.address1 = this.shippingAddressControl.value;
         this.order.internalNotes = this.internalNotesControl.value;
-        this.order.billingAddress = this.billingAddressControl.value;
-        this.order.erpJobCode = this.erpJobCodeControl.value;
-        this.order.glCode = this.glCodeControl.value;
-        this.order.vendorCode = this.vendorCodeControl.value;
+        this.order.billing.address1 = this.billingAddressControl.value;
+        this.order.erpSync.erpJobCode = this.erpJobCodeControl.value;
+        this.order.erpSync.glCode = this.glCodeControl.value;
+        this.order.erpSync.vendorCode = this.vendorCodeControl.value;
         this.order.status = this.statusControl.value;
 
         this.detailsChanged.emit(this.order);
@@ -300,7 +300,7 @@ export class OrderDetailsComponent implements OnInit {
 
   private isFormValidationEnabled() {
     var validationEnabled =
-      (this.order.status && this.order.status !== OrderStatusEnum.Draft) ||
+      (this.order.status && this.order.status.value !== OrderStatusEnum.Draft) ||
       this.isEmailToSupplierControl?.value ||
       this.order.isDigital;
     return validationEnabled;

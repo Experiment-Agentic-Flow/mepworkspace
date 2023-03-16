@@ -99,8 +99,8 @@ export class OrdersEffects {
       ofType(OrdersActions.loadOrder),
       switchMap((action) =>
         this.orderService.getOrderById(action.id).pipe(
-          map((orderView) =>
-            OrdersActions.loadOrderSuccess({ orderView })),
+          map((orderResponse) =>
+            OrdersActions.loadOrderSuccess({ orderResponse })),
           catchError(() => {
             return of(OrdersActions.loadOrderFailure());
           })

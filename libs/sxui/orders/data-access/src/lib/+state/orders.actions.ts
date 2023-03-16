@@ -4,10 +4,10 @@ import {
   OrderEmailRequestModel,
   OrderLineViewModel,
   OrderSummary,
-  OrderViewModel,
   Paginated,
   ResolutionEnum,
   ProjectInfo,
+  OrderResponse,
 } from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -22,10 +22,10 @@ export const createOrdersFailure = createAction('[Orders] Create Orders Failure'
 
 export const syncOrder = createAction(
   '[Orders] Sync Order',
-  props<{ order: OrderViewModel; orderLines: OrderLineViewModel[] }>()
+  props<{ order: OrderResponse; orderLines: OrderLineViewModel[] }>()
 );
 
-export const syncOrderSuccess = createAction('[Orders] Sync Order Success', props<{ order: OrderViewModel }>());
+export const syncOrderSuccess = createAction('[Orders] Sync Order Success', props<{ order: OrderResponse }>());
 
 export const syncOrderFailure = createAction('[Orders] Sync Order Failure');
 
@@ -41,7 +41,7 @@ export const loadOrder = createAction('[Orders] Load Order', props<{ id: string 
 
 export const loadOrderSuccess = createAction(
   '[Orders] Load Order Success',
-  props<{ orderView: OrderViewModel }>()
+  props<{ orderResponse: OrderResponse }>()
 );
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
@@ -129,4 +129,4 @@ export const setOrdersBreadcrumbs = createAction(
 
 export const confirmOrderSuccess = createAction('[Orders] Confirm Order Success');
 
-export const orderDetailsChanged = createAction('[Orders] Order Details Changed', props<{ order: OrderViewModel }>());
+export const orderDetailsChanged = createAction('[Orders] Order Details Changed', props<{ order: OrderResponse }>());
