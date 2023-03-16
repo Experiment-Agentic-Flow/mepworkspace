@@ -60,7 +60,7 @@ describe('JobManagement Reducer', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }]
       };
       const action = JobManagementActions.handleJobConfigReviewDialog({ JobConfigReviewDialog: data });

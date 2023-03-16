@@ -1,13 +1,16 @@
 import { Action } from '@ngrx/store';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
-import { initialState, libraryTakeoffReducer, LibraryTakeoffState } from './library-takeoff.reducer';
-import cloneDeep from 'lodash/cloneDeep';
+import { libraryTakeoffReducer, LibraryTakeoffState } from './library-takeoff.reducer';
 
 describe('LibraryTakeoffReducer', () => {
   let state: LibraryTakeoffState;
 
   beforeEach(() => {
-    state = cloneDeep(initialState);
+    state = {
+      material: undefined,
+      itemSize: undefined,
+      availableSizes: [],
+    };
   });
 
   describe('unknown action', () => {
