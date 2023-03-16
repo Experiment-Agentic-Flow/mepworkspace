@@ -27,4 +27,13 @@ describe('MeasurementUnitsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('onSelectionChanged', () => {
+    it('should emit the selection changed event', () => {
+      const mockEvent = { target: { value: 'test' } };
+      spyOn(component.selectionChangedEvent, 'emit');
+      component.onSelectionChanged(mockEvent);
+      expect(component.selectionChangedEvent.emit).toHaveBeenCalledWith(mockEvent);
+    });
+  });
+
 });

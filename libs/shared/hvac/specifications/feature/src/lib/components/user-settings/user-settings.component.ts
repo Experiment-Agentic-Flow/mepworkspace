@@ -33,12 +33,11 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  getEnumKeyAsString(system: MeasurementSystem) {
+  private getEnumKeyAsString(system: MeasurementSystem) {
     return Object.keys(MeasurementSystem).filter((key) => MeasurementSystem[key] === system)[0];
   }
 
   onUserSettingsFormSubmit($event) {
-    console.log("click!", $event);
     this.router.navigateByUrl('/');
   }
 
