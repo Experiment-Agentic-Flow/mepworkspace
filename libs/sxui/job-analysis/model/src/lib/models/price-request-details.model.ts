@@ -1,4 +1,7 @@
+import { AltItem } from "./alt-item.model";
+
 export class PriceRequestDetails {
+  id!: number;
   qty!: number;
   reqUpc!: number;
   reqManufacturer!: string;
@@ -12,4 +15,5 @@ export class PriceRequestDetails {
   uom!: string;
   matchStatus!: string;
   responseStatus!: string;
+  altItems: AltItem[];
 }
