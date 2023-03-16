@@ -17,13 +17,14 @@
 
 .additional-button-area {
   position: fixed;
-  top: 80px;
+  top: 0;
   z-index: 1501;
   background-color: $col_white;
   overflow-x: hidden;
   transition: 0.3s;
-  border-radius: 2px 0 0 2px;
-  box-shadow: 0 0 4px rgb(54 53 69 / 40%);
+  margin-top: 119px !important;
+  border-radius: 2px 0px 0px 2px;
+  box-shadow: 0px 0px 4px rgb(54 53 69 / 40%);
 }
 
 .vertical-panel {
@@ -62,8 +63,9 @@
 
 .side-panel {
   top: 0;
+
   overflow-x: hidden;
-  margin-top: 40px;
+  margin-top: 103px;
   border: 1px solid $col_gray_2;
 
   &-right {

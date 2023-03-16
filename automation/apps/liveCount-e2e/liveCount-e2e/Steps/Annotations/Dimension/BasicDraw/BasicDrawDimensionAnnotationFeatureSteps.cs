@@ -15,6 +15,7 @@ using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 using System.Threading;
+using liveCount_e2e.Helper;
 
 namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 {
@@ -39,6 +40,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
@@ -51,9 +53,10 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 
     public BasicDrawDimensionAnnotationFeatureSteps
      (
-    CanvasAnnotationHelper canvasAnnotationHelper,
+     CanvasAnnotationHelper canvasAnnotationHelper,
      CanvasLayerHelper canvasLayerHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+     CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
@@ -67,6 +70,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
@@ -84,9 +88,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
         xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
       };
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords);
     }
 

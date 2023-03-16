@@ -14,6 +14,7 @@ export interface ManageContractorsState {
   editRelationShipData: Contractor;
   uploadPopupVisible: boolean;
   editPopupVisible: boolean;
+  uploadPriceData: Contractor;
 }
 
 export interface ManageContractorsPartialState {
@@ -27,7 +28,8 @@ export const initialManageContractorsState: ManageContractorsState = {
   assignPopupData: null,
   uploadPopupVisible: false,
   editPopupVisible: false,
-  editRelationShipData: null
+  editRelationShipData: null,
+  uploadPriceData: null
 };
 
 const reducer = createReducer(
@@ -50,7 +52,8 @@ const reducer = createReducer(
   on(ManageContractorsActions.openUploadPopUp, (state, action) => {
     return {
       ...state,
-      uploadPopupVisible: action.uploadPopupRequest.flag
+      uploadPopupVisible: action.uploadPopupRequest.flag,
+      uploadPriceData: action.uploadPopupRequest.data
     };
   }),
 

@@ -23,7 +23,7 @@ import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
 import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
-import { Observable, ReplaySubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, ReplaySubject, Subject } from 'rxjs';
 import { map, takeUntil, tap } from 'rxjs/operators';
 import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Properties } from 'devextreme/ui/toolbar';
@@ -38,7 +38,7 @@ import { GroupingSelectionModel } from '../grouping-selection/grouping-selection
   styleUrls: ['./mep-grid.component.scss'],
 })
 export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
-  @ViewChild('grid', { static: true }) dxGrid: DxDataGridComponent;
+  @ViewChild('grid') dxGrid: DxDataGridComponent;
   @ViewChild('grid', { read: ElementRef }) dxGridElementRef: ElementRef<HTMLElement>;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
   @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
@@ -51,6 +51,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @Output() selectedRowEvent = new EventEmitter();
 
   isGroupingApplied = false;
+  private isDataGridEmpty$ = new BehaviorSubject(false);
   isInfoGraphicVisible$: Observable<boolean>;
   columnPickerItems: ColumnPickerItem[];
   get columnPickerMaxHeight() {
@@ -87,6 +88,14 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngAfterViewInit() {
     this.dxGrid.instance.on('cellClick', this.onCellClick);
+
+    if(this.gridOptions.noDataInfoGraphic)
+    this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
+      if (e.fullName === 'dataSource') {
+        this.setupDataGridEmptyStream(e.value);
+      }
+    });
+
     this.loadColumnGroupingState();
   }
 
@@ -326,31 +335,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private setupInfoGraphic() {
     let isInitialLoad = true;
-    const isDataGridEmpty$ = new ReplaySubject(1);
-    const setupDataGridEmptyStream = (dataSource) => {
-      if (dataSource instanceof DataSource) {
-        dataSource.on('changed', () => {
-          isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
-        });
-      }
-      if (dataSource instanceof Array) {
-        isDataGridEmpty$.next(dataSource.length === 0);
-      }
-      if (dataSource instanceof CustomStore) {
-        dataSource.on('loaded', () => {
-          isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
-        });
-      }
-    };
-    setupDataGridEmptyStream(this.gridOptions.dataSource);
+    this.setupDataGridEmptyStream(this.gridOptions.dataSource);
 
-    this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
-      if (e.fullName === 'dataSource') {
-        setupDataGridEmptyStream(e.value);
-      }
-    });
-
-    this.isInfoGraphicVisible$ = isDataGridEmpty$.pipe(
+    this.isInfoGraphicVisible$ = this.isDataGridEmpty$.pipe(
       map(
         (isEmpty) =>
           (isEmpty && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
@@ -360,6 +347,22 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         isInitialLoad = false;
       })
     );
+  }
+
+  private setupDataGridEmptyStream(dataSource) {
+    if (dataSource instanceof DataSource) {
+      dataSource.on('changed', () => {
+        this.isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
+      });
+    }
+    if (dataSource instanceof Array) {
+      this.isDataGridEmpty$.next(dataSource.length === 0);
+    }
+    if (dataSource instanceof CustomStore) {
+      dataSource.on('loaded', () => {
+        this.isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
+      });
+    }
   }
 
   onGroupingChanged() {

@@ -2,7 +2,7 @@
     [width]="280"
     [height]="'auto'"
     [dragEnabled]="false"
-    [closeOnOutsideClick]="false"
+    [hideOnOutsideClick]="false"
     [(visible)]="isVisible"
     title="Copy Job"
     [tabIndex]="-1"
@@ -11,7 +11,7 @@
     (onShowing)="onShowing()"
     [mepSpinner]="copyJobInProgress"
     mepSpinnerSize="medium">
-    
+
     <form [formGroup]="copyJobForm" id="copyJobForm" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
       <div class="form-group">
         <div class="theme-checkbox-input">

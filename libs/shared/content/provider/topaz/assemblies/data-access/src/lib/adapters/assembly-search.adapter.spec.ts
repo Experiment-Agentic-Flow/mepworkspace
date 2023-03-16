@@ -67,19 +67,19 @@ describe('AssemblySearchAdapter', () => {
   });
 
   describe('runPagedSearchQuery', () => {
-    it('should execute a paged search using the specified search paramaters when search term provided', () => {
+    it('should execute a paged search using the specified search parameters when search term provided', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
       const searchTerm = 'kit';
       const pageNumber = 1;
       const pageSize = 50;
       const filters = <any>[
-        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: 'value-A', hasChildren: false },
-        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: 'value-B', hasChildren: true },
+        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: ['value-A'], hasChildren: false },
+        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: ['value-B'], hasChildren: true },
       ];
       const mappedFilters = <any>[
-        { property: 'key-A', values: 'value-A' },
-        { property: 'key-B', values: 'value-B' },
+        { property: 'key-A', values: ['value-A'] },
+        { property: 'key-B', values: ['value-B'] },
       ];
 
       assemblySearchService.searchLengthCountAssemblies = jasmine
@@ -97,19 +97,52 @@ describe('AssemblySearchAdapter', () => {
       });
     });
 
-    it('should execute a paged search using the filters paramater when search term not provided', () => {
+    it('should execute a paged search using the filters parameter when search term not provided', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
       const searchTerm = '';
       const pageNumber = 1;
       const pageSize = 50;
       const filters = <any>[
-        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: 'value-A', hasChildren: false },
-        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: 'value-B', hasChildren: true },
+        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: ['value-A'], hasChildren: false },
+        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: ['value-B'], hasChildren: true },
       ];
       const mappedFilters = <any>[
-        { property: 'key-A', values: 'value-A' },
-        { property: 'key-B', values: 'value-B' },
+        { property: 'key-A', values: ['value-A'] },
+        { property: 'key-B', values: ['value-B'] },
+      ];
+
+      assemblySearchService.assemblyViews = jasmine
+        .createSpy('assemblyViews')
+        .and.returnValue(of({ items: [] } as any));
+
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber, pageSize, searchTerm, filters })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      expect(assemblySearchService.assemblyViews).toHaveBeenCalledWith(pageNumber, pageSize, mappedFilters);
+    });
+
+    it('should execute a paged search using the correctly mapped length type filters parameter when search term not provided', () => {
+      const subject = TestBed.inject(AssemblySearchAdapter);
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+      const searchTerm = '';
+      const pageNumber = 1;
+      const pageSize = 50;
+      const filters = <any>[
+        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'group', filterValue: ['Receptacles'], hasChildren: true },
+        {
+          id: 'id-B',
+          filterHeading: 'heading-B',
+          filterKey: 'subgroup',
+          filterValue: [`3" Square Box`],
+          hasChildren: false,
+        },
+      ];
+      const mappedFilters = <any>[
+        { property: 'group', values: ['Receptacles'] },
+        { property: 'subgroup', values: [`3\\" Square Box`] },
       ];
 
       assemblySearchService.assemblyViews = jasmine
@@ -128,8 +161,8 @@ describe('AssemblySearchAdapter', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
       const filters = <any>[
-        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: 'value-A', hasChildren: false },
-        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: 'value-B', hasChildren: true },
+        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: ['value-A'], hasChildren: false },
+        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: ['value-B'], hasChildren: true },
       ];
       const pagedSearchResponse = of({
         totalItems: 30,
@@ -212,9 +245,9 @@ describe('AssemblySearchAdapter', () => {
       let result: SearchFilterCategory[];
       subject.loadFilterCategories().subscribe((categories) => (result = categories));
 
-      const category = result.find((category) => category.filterKey === AssemblyClassification.componentGroup);
+      const category = result.find((category) => category.filterKey === AssemblyClassification.group);
       expect(category.id).toEqual(jasmine.any(String));
-      expect(category.filterKey).toEqual(AssemblyClassification.componentGroup);
+      expect(category.filterKey).toEqual(AssemblyClassification.group);
       expect(category.filterValue).toBeUndefined();
       expect(category.filterHeading).toEqual('Assembly Group');
       expect(category.hasChildren).toBeTruthy();
@@ -232,24 +265,16 @@ describe('AssemblySearchAdapter', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
 
       // Act
-      subject.loadFilterSubCategories(AssemblyClassification.manufacturerName, null, []).subscribe();
+      subject.loadFilterSubCategories(AssemblyClassification.group, null, []).subscribe();
 
       // Assert
-      expect(classificationSpy).toHaveBeenCalledWith(AssemblyClassification.manufacturerName, jasmine.anything());
+      expect(classificationSpy).toHaveBeenCalledWith(AssemblyClassification.group, jasmine.anything());
     });
 
     [
       {
-        classification: AssemblyClassification.manufacturerName,
-        expectedClassfication: AssemblyClassification.componentGroup,
-      },
-      {
-        classification: AssemblyClassification.componentGroup,
-        expectedClassfication: AssemblyClassification.assemblyClass,
-      },
-      {
-        classification: AssemblyClassification.assemblyClass,
-        expectedClassfication: AssemblyClassification.assemblyType,
+        classification: AssemblyClassification.group,
+        expectedClassification: AssemblyClassification.subGroup,
       },
     ].forEach((testCase) => {
       it('should load classification values for the current category that has a category filter value', () => {
@@ -264,7 +289,7 @@ describe('AssemblySearchAdapter', () => {
         subject.loadFilterSubCategories(testCase.classification, ['value'], []).subscribe();
 
         // Assert
-        expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassfication, jasmine.anything());
+        expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassification, jasmine.anything());
       });
     });
 
@@ -275,20 +300,16 @@ describe('AssemblySearchAdapter', () => {
       );
 
       const subject = TestBed.inject(AssemblySearchAdapter);
-      const previouslySelected = [
-        { filterKey: AssemblyClassification.manufacturerName, filterValue: ['ABB'] },
-        { filterKey: AssemblyClassification.componentGroup, filterValue: ['Hangers'] },
-      ] as any;
+      const previouslySelected = [{ filterKey: AssemblyClassification.group, filterValue: ['Hangers'] }] as any;
 
       // Act
-      subject.loadFilterSubCategories(AssemblyClassification.assemblyClass, ['Clips'], previouslySelected).subscribe();
+      subject.loadFilterSubCategories(AssemblyClassification.subGroup, ['Clips'], previouslySelected).subscribe();
 
       // Assert
-      expect(classificationSpy).toHaveBeenCalledWith(jasmine.anything(), {
+      expect(classificationSpy.calls.all()[0].args[1]).toEqual({
         filters: [
-          { property: AssemblyClassification.manufacturerName, values: ['ABB'] },
-          { property: AssemblyClassification.componentGroup, values: ['Hangers'] },
-          { property: AssemblyClassification.assemblyClass, values: ['Clips'] },
+          { property: AssemblyClassification.group, values: ['Hangers'] },
+          { property: AssemblyClassification.subGroup, values: ['Clips'] },
         ],
       });
     });
@@ -296,7 +317,7 @@ describe('AssemblySearchAdapter', () => {
     it('should map the loaded classification values into search categories', () => {
       const searchService = TestBed.inject(AssemblySearchService);
       spyOn(searchService, 'assemblyClassifications').and.returnValue(
-        of({ classifyBy: AssemblyClassification.manufacturerName, classifications: { items: ['3M', 'ABB'] } } as any)
+        of({ classifyBy: AssemblyClassification.group, classifications: { items: ['3M', 'ABB'] } } as any)
       );
 
       const subject = TestBed.inject(AssemblySearchAdapter);
@@ -304,7 +325,7 @@ describe('AssemblySearchAdapter', () => {
       // Act
       let result: SearchFilterCategory[];
       subject
-        .loadFilterSubCategories(AssemblyClassification.manufacturerName, null, [])
+        .loadFilterSubCategories(AssemblyClassification.group, null, [])
         .subscribe((categories) => (result = categories));
 
       // Assert
@@ -313,14 +334,14 @@ describe('AssemblySearchAdapter', () => {
           {
             id: jasmine.any(String),
             filterHeading: '3M',
-            filterKey: AssemblyClassification.manufacturerName,
+            filterKey: AssemblyClassification.group,
             filterValue: ['3M'],
             hasChildren: true,
           },
           {
             id: jasmine.any(String),
             filterHeading: 'ABB',
-            filterKey: AssemblyClassification.manufacturerName,
+            filterKey: AssemblyClassification.group,
             filterValue: ['ABB'],
             hasChildren: true,
           },
@@ -328,11 +349,11 @@ describe('AssemblySearchAdapter', () => {
       );
     });
 
-    it('should mark the mapped classifcation values as not having children when the classification is "assemblyType" ', () => {
+    it('should mark the mapped classification values as not having children when the classification is "subGroup" ', () => {
       const searchService = TestBed.inject(AssemblySearchService);
       spyOn(searchService, 'assemblyClassifications').and.returnValue(
         of({
-          classifyBy: AssemblyClassification.assemblyType,
+          classifyBy: AssemblyClassification.subGroup,
           classifications: { items: ['Cable Snap', 'Push-On'] },
         } as any)
       );
@@ -342,7 +363,7 @@ describe('AssemblySearchAdapter', () => {
       // Act
       let result: SearchFilterCategory[];
       subject
-        .loadFilterSubCategories(AssemblyClassification.assemblyType, null, [])
+        .loadFilterSubCategories(AssemblyClassification.subGroup, null, [])
         .subscribe((categories) => (result = categories));
 
       // Assert

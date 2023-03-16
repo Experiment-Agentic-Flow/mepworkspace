@@ -19,9 +19,6 @@ import {
   EstimateV1Guard,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
-import {
-  LicenseExpiredComponent,
-} from '@hcworkspace/hcui/hcui-license/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import {
   picklistRoutes,
@@ -70,7 +67,11 @@ import {
   AssembliesResolver,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { CustomerResolverService, InvalidLicenseComponent, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
+import {
+  CustomerResolverService,
+  InvalidLicenseComponent,
+  MepCustomerComponent,
+} from '@hcworkspace/shared/platform/mep-license/feature';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { ProjectNameBreadcrumbResolver } from './services/breadcrumb-resolvers/project-name-breadcrumb.resolver';
 
@@ -186,7 +187,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'drawing-viewer',
-    loadChildren: () => import('@hcworkspace/shared/estimating/annotations/feature').then((m) => m.DrawingViewerModule),
+    loadChildren: () =>
+      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.DetachedGraphicalTakeoffModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {
@@ -493,23 +495,6 @@ const appRoutes: Routes = [
       menuType: menuType.estimates,
     },
     resolve: { breadcrumbData: BreadcrumbRoutingResolver },
-  },
-  {
-    path: 'licenseExpired',
-    component: LicenseExpiredComponent,
-    data: {
-      breadcrumb: { skip: true },
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-        isSettingsCogHidden: true,
-        isMenuIconAndEstimateNameHidden: true,
-        isEstimateIconLinkActive: false,
-      } as TopBarElements,
-      isSidebarShown: false,
-    },
   },
   {
     path: 'invalidLicense',

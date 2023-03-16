@@ -46,7 +46,13 @@
   </div>
 
   <div id="order-items-grid-container" class="mep-grid mep-grid-compact">
-    <mep-grid #orderItemGrid id="order-items-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+    <mep-grid
+      #orderItemGrid
+      id="order-items-grid"
+      [gridOptions]="gridOptions"
+      [isLoadPanelDisabled]="true"
+      (onCellPrepared)="onCellPrepared($event)">
+    </mep-grid>
   </div>
 
   <div id="orderItemsTotals" class="fx-layout-row fx-layout-align-end-center">

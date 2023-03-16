@@ -271,13 +271,7 @@ describe('OrchestrationEffects', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimatesActionTypes.SelectEstimate}`, () => {
       actions$ = hot('a', { a: new SelectEstimate('123') });
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
-    });
-
-    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimatesActionTypes.EstimateCreated}`, () => {
-      actions$ = hot('a', { a: new EstimateCreated(undefined) });
-      const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
+      expect(subject.selectEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
     });
   });
 });

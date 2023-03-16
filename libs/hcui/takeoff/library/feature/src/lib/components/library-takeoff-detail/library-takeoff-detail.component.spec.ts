@@ -3,6 +3,7 @@ import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from 
 import { By } from '@angular/platform-browser';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
@@ -26,6 +27,7 @@ describe('LibraryTakeoffDetailComponent', () => {
         MockComponent(ItemCatalogNumberComponent),
         MockComponent(ItemDescriptionComponent),
         MockComponent(ItemSizeComponent),
+        MockComponent(TakeoffMeasureComponent)
       ],
       providers: [
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },

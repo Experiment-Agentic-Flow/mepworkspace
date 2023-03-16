@@ -171,9 +171,19 @@
     "noSavedOverlays": "Aucune superposition enregistrée",
     "noSavedOverlaysPrompt": "Lancez le processus de comparaison des dessins pour enregistrer une nouvelle superposition",
     "compareDrawings": "Comparer les dessins",
-    "useAsBackground": "Utiliser comme arrière-plan",
+    "view": "Voir",
     "exportOverlay": "Exporter la superposition",
-    "selectOverlayToDelete": "Sélectionner une superposition à supprimer"
+    "selectOverlayToDelete": "Sélectionner une superposition à supprimer",
+    "overlayShownAlert": {
+      "message": "Attention, toutes les annotations nouvelles et existantes sont associées au dessin actif et non à la superposition de dessin.",
+      "closeButton": "Fermer la superposition"
+    },
+    "exportOverlayPopup": {
+      "title": "Exporter la superposition",
+      "description": "Vous trouverez ci-dessous une liste de TOUTES les superpositions contenues dans ce travail. Sélectionnez-en une ou plusieurs pour les exporter.",
+      "exportButton": "Exporter",
+      "cancelButton": "Annuler"
+    }
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",
@@ -205,6 +215,7 @@
     "scale": "Échelle",
     "status": "Statut",
     "noScale": "Aucune échelle",
+    "drawingHasAnnotations": "Ce dessin contient des annotations",
     "detachedWindowTooltip": "Ouvrir dans un nouvel onglet"
   }
 }

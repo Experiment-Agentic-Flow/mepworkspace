@@ -241,20 +241,6 @@ describe('ApplicationSettingsFacade', () => {
     expect(emits[0]).toEqual(settings.industry);
   });
 
-  it('setDefaultMeasurementUnits() should dispatch a setDefaultMeasurementUnits action', () => {
-    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
-      Store
-    ) as MockStore<ApplicationSettingsPartialState>;
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    let facade = new ApplicationSettingsFacade(store);
-    facade.setDefaultMeasurementUnits(<any>{});
-
-    expect(store.dispatch).toHaveBeenCalledWith(
-      ApplicationSettingsActions.setDefaultMeasurementUnits({ measurementUnits: <any>{} })
-    );
-  });
-
   it('selectedIndustries$ should return the list of industries provided by selector from store', () => {
     const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
       Store

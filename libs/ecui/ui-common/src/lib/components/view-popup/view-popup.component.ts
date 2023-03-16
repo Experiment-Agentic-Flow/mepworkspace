@@ -223,6 +223,10 @@ export class ViewPopupComponent {
       
       case MoreKeys.Duplicate:
         vpd.clone = this.cloneViewAndCopyValues(this.view, {name: this.name.value, type: this.selectedViewType});
+        // if moved from the special home into user, ItemTotalsByWbs views lose their status
+        if (vpd.clone.key == ViewInfoKeys.ItemTotalsByWbs)
+          vpd.clone.key = "";
+
         // Add it to the list
         this.views.push(vpd.clone);
         break;

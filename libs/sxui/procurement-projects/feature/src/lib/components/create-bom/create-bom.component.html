@@ -1,4 +1,4 @@
-<div id="create-order-container" [formGroup]="createBomForm" *transloco="let t">
+<div id="createBomContainer" [formGroup]="createBomForm" *transloco="let t">
   <b>{{t('procurementProjects.projectDetails.bomListGrid.createNewBom')}}</b>
   <hr>
   <div class="theme-column fx-layout-column">
@@ -12,8 +12,8 @@
         {{t('procurementProjects.projectDetails.bomListGrid.bomName')}}
         </label>
         <input
+          id="bomName"
           name="bomName"
-          placeholder="Entering..."
           class="theme-input"
           formControlName="bomName"
           [(ngModel)]="bomName"
@@ -28,11 +28,18 @@
         {{t('procurementProjects.createBomDialog.assignToPoject')}}
         </label>
         <dx-select-box
-          placeholder="Type to filter..."
+          [inputAttr]="{id: 'inputAssignToProject'}"
+          [elementAttr]="{id: 'dropDownAssignToProject'}"
+          placeholder="{{ t('procurementProjects.createBomDialog.typeToFilterPlaceholder')}}"
           [items]="mockDropdownList"
           formControlName="assignToProject"
           [(ngModel)]="assignToProject"
+          [searchEnabled]="true"
+          [searchMode]="searchModeOption"
         >
+          <div *dxTemplate="let data of 'item'">
+            <div [attr.data-test-assign-project-select-item]="data">{{ data }}</div>
+          </div>
         </dx-select-box>
       </div>
 
@@ -47,11 +54,16 @@
         {{ t('procurementProjects.createBomDialog.bomFormat')}}
         </label>
         <dx-select-box
-          placeholder="Type to filter..."
+          [inputAttr]="{id: 'inputBomFormat'}"
+          [elementAttr]="{id: 'dropDownBomFormat'}"
           [items]="mockDropdownList"
           formControlName="bomFormat"
           [(ngModel)]="bomFormat"
+          placeholder=""
         >
+          <div *dxTemplate="let data of 'item'">
+            <div [attr.data-test-bom-format-select-item]="data">{{ data }}</div>
+          </div>
         </dx-select-box>
       </div>
 
@@ -63,12 +75,17 @@
         {{ t('procurementProjects.createBomDialog.costCode')}}
         </label>
         <dx-select-box
-          placeholder="Type to filter..."
+          [inputAttr]="{id: 'inputCostCode'}"
+          [elementAttr]="{id: 'dropDownCostCode'}"
           [items]="mockDropdownList"
           formControlName="costCode"
           [(ngModel)]="costCode"
+          placeholder=""
         >
-        </dx-select-box>
+          <div *dxTemplate="let data of 'item'">
+            <div [attr.data-test-cost-code-select-item]="data">{{ data }}</div>
+          </div>
+         </dx-select-box>
       </div>
     </div>
 
@@ -82,9 +99,8 @@
         </label>
         <textarea
           name=""
-          id="bom-description"
+          id="bomDescription"
           class="bom-description-input theme-input"
-          placeholder="Entering..."
           maxlength="500"
           formControlName="bomDescription"
           [(ngModel)]="bomDescription"
@@ -121,7 +137,7 @@
     <div  class="fx-layout-row fx-layout-align-end-center" id="dialog-buttons">
       <div class="cancel-button-container">
         <button
-          id="cancel-button"
+          id="cancelButton"
           class="theme-button-outline"
           (click)="onCancelClick()"
         >
@@ -130,6 +146,7 @@
       </div>
       <div>
         <button
+          id="createButton"
           class="theme-button-primary"
           [disabled]="createBomForm.invalid"
         >

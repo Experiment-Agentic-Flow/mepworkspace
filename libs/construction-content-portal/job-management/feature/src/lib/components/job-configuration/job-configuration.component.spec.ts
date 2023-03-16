@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { JobConfigurationComponent } from './job-configuration.component';
 
 describe('JobConfigurationComponent', () => {
@@ -11,19 +12,45 @@ describe('JobConfigurationComponent', () => {
   let fixture: ComponentFixture<JobConfigurationComponent>;
 
   beforeEach(waitForAsync(() => {
-
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {}
+      handleJobConfigDialog: () => {},
+      handleAddNewHeaderDialog: () => {},
+      handleConfirmationDialog: () => {},
+      isJobConfigDialogVisible$: of({
+        name: "Signify",
+        flag: true,
+        jobConfigData: [
+          {
+          id: 1,
+          importedFileHeader: 'UPC',
+          sampleValue: '1223',
+          mappedTo: 'UPC',
+          businessRule: 'Rule 1',
+          notes: null,
+          mapStatus: 'User Input',
+          approvalStatus: "Not Approved",
+        },
+        {
+          id: 2,
+          importedFileHeader: 'UPC',
+          sampleValue: '1223',
+          mappedTo: 'UPC',
+          businessRule: 'Rule 1',
+          notes: null,
+          mapStatus: 'Suggested Map',
+          approvalStatus: "Not Approved",
+        }
+      ]
+      }),
     });
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
-      declarations: [ JobConfigurationComponent ],
-      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
-    })
-    .compileComponents();
+      declarations: [JobConfigurationComponent],
+      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(JobConfigurationComponent);
     component = fixture.componentInstance;
@@ -34,115 +61,162 @@ describe('JobConfigurationComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Should count number of User Inputs and Suggested Maps', () => {
+  describe('should count number of User Inputs and Suggested Maps', () => {
     let mockData1 = [
       {
-        "ID": 1,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "User Input",
-        "approvalStatus": true
+        id: 1,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
       },
       {
-        "ID": 2,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "Suggested Map",
-        "approvalStatus": true
+        id: 2,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'Suggested Map',
+        approvalStatus: true,
       },
       {
-        "ID": 3,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "User Input",
-        "approvalStatus": true
+        id: 3,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
       },
       {
-        "ID": 4,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "User Input",
-        "approvalStatus": true
-      }
+        id: 4,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
+      },
     ];
     let mockData2 = [
       {
-        "ID": 1,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "User Input",
-        "approvalStatus": true
+        id: 1,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
       },
       {
-        "ID": 2,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "Suggested Map",
-        "approvalStatus": true
+        id: 2,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'Suggested Map',
+        approvalStatus: true,
       },
       {
-        "ID": 3,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "User Input",
-        "approvalStatus": true
+        id: 3,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'User Input',
+        approvalStatus: true,
       },
       {
-        "ID": 4,
-        "importedFileHeader": "U.P.C",
-        "sampleValue": "44624619834",
-        "mappedTo": "",
-        "businessRule": "",
-        "notes": "",
-        "mapStatus": "Suggested Map",
-        "approvalStatus": true
-      }
+        id: 4,
+        importedFileHeader: 'U.P.C',
+        sampleValue: '44624619834',
+        mappedTo: '',
+        businessRule: '',
+        notes: '',
+        mapStatus: 'Suggested Map',
+        approvalStatus: true,
+      },
     ];
     it('Should count no.of User Inputs', () => {
       let count = 0;
-      mockData1.forEach(el=> {
-        if(el.mapStatus === "User Input") {
+      mockData1.forEach((el) => {
+        if (el.mapStatus === 'User Input') {
           count++;
         }
-      })
+      });
       expect(count).toEqual(3);
     });
     it('Should count no.of Suggested Maps', () => {
       let count = 0;
-      mockData2.forEach(el=> {
-        if(el.mapStatus === "Suggested Map") {
+      mockData2.forEach((el) => {
+        if (el.mapStatus === 'Suggested Map') {
           count++;
         }
-      })
+      });
       expect(count).toEqual(2);
     });
   });
 
-  it('Close job config dailog', () => {
+  it('should close job config dialog', () => {
     spyOn(component, 'onJobConfigDialogClose').and.callThrough();
     component.onJobConfigDialogClose();
     expect(component.onJobConfigDialogClose).toHaveBeenCalled();
+  });
+
+  it('should download the sample file', () => {
+    spyOn(component, 'downloadSourceFile').and.callThrough();
+    component.downloadSourceFile();
+    expect(component.downloadSourceFile).toHaveBeenCalled();
+  });
+
+  it('should open add new header dialog', () => {
+    spyOn(component, 'onAddNewHeaderDialogOpen').and.callThrough();
+    component.onAddNewHeaderDialogOpen();
+    expect(component.onAddNewHeaderDialogOpen).toHaveBeenCalled();
+  });
+
+  it('should receive emitted flag based on mappedTo value', ()=>{
+    let data = true;
+    spyOn(component, 'receiveSubmitButtonStatus').and.callThrough();
+    component.receiveSubmitButtonStatus(data);
+    expect(component.receiveSubmitButtonStatus).toHaveBeenCalled();
+  });
+
+  describe('submit button behaviour', () => {
+    const cases: any = [
+      {
+        primaryKey: "abc",
+        priceEffectiveDate: "Group 1",
+        mappedToValueCheck: true,
+        expected: false
+      },
+      {
+        primaryKey: "abc",
+        priceEffectiveDate: "Group 1",
+        mappedToValueCheck: false,
+        expected: true
+      }
+    ]
+
+    cases.forEach(data => {
+      it('should disable/enable submit button', () => {
+        component.primaryKey = data.primaryKey;
+        component.priceEffectiveDate = data.priceEffectiveDate;
+        component.mappedToValueCheck = data.mappedToValueCheck;
+        spyOn(component, 'disabledSubmitButton').and.callThrough();
+        const result = component.disabledSubmitButton();
+        expect(result).toEqual(data.expected);
+      });
+    });
   });
 
 });

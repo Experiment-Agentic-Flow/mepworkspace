@@ -23,7 +23,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
     private By _byAddLevel1Button = By.Id("wbs-level-addButton");
     private By _byWBSItemRows = By.Id("wbs-row");
     private By _byCodeTextInput = By.CssSelector("div[id='wbs-code'] text-input div input");
-    private By _byDescriptionTextInput = By.CssSelector("div[id='wbs-description'] text-input div input");
+    private By _byDescriptionTextInput = By.CssSelector("div[id='wbs-name'] text-input div input");
     private By _byCodeField = By.Id("wbs-code");
     private By _byDescriptionField = By.CssSelector("div[class='col-6 pl-2 text-left'][id='wbs-description']");
 
