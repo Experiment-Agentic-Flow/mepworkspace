@@ -50,3 +50,14 @@ export class UnitTypeDto {
     }
   }  
 }
+
+export enum UnitTypeTypeName {
+  Number = "Number",
+  Count = "Count",
+  Length = "Length",
+  Area = "Area",
+  Volume = "Volume",
+  Time = "Time",
+  Weight = "Weight",
+  Money = "Money",
+}
