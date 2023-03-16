@@ -1,13 +1,14 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace hcui_e2e.Pages.ItemLibrary
 {
-  public class CreateItemPage : BasePageModel
+  public class ItemsPage : BasePageModel
   {
 
-    public CreateItemPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    public ItemsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
 
@@ -18,6 +19,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byCreateNewCustomItembutton = By.Id("btnCreateNewCustomItem");
     private By _byItemDescription = By.Id("txtItemDescription");
     private By _byItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-1\"]");
+    private By _byFolderNameDisplayed = By.CssSelector("[class=\"folder-text sort-order-1\"]");
     private By _byItemType = By.CssSelector("ng-select[id='txtItemType'] input[type='text']");
     private By _byLabor = By.Id("txtLabor");
     private By _byLaborUnit = By.Id("txtLaborQuantity");
@@ -35,6 +37,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     #region Methods
 
     public void DoubleClickItemListDisplayed() => ActionsHelper.DoubleClick(_byItemListNameDisplayed);
+
+    public void DoubleClickFolderDisplayed() => ActionsHelper.DoubleClick(_byFolderNameDisplayed);
 
     public void ClickCreateItemButton() => ActionsHelper.Click(_byCreateItemButton);
 

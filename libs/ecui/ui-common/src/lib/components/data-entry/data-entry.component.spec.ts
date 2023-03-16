@@ -421,6 +421,18 @@ describe(DataEntryComponent.name, () => {
     expect(none.textInputLogic.errorCode).toBe("");
   });
 
+  it("should check for button",()=>{
+    component.logic = undefined;
+    expect(component.isButton).toBeFalsy();
+
+    const dataMode: DataEntryMode = undefined;
+    const dataType: DataType = undefined;
+    const dataInfo = new DataEntryInfo(dataMode, 'fieldName', dataType, 'fieldDisplayName', 60, 'left', 'format');
+    component.logic = new DataEntryLogic('1', 'name', dataInfo, ()=>{});
+    
+    expect(component.isButton).toBeFalsy();
+  })
+
   // it is not the job of DataEntryLogic to do number validation, TextInputComponent does it
   /*
   it('should throw error on entering string in number fields',()=>{
