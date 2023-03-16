@@ -293,7 +293,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   //assemblyMemberCalculationResults: FormulaResult[] = [];
   takeoffCalculatorValues: VariableValue[] = []; // keeps track of values generated from Takeoff calc locally
   passRemark: string = "";
-  showPassRemark = true; // TODO
+  showPassRemark = false; // TODO: Passes
   showLinkButtons = false;
 
   isAHeaderRow = false;
