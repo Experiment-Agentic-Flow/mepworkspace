@@ -530,7 +530,10 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
       this.updateRateTableMember(entity);
     } else{
       if(isSettingsChanged) {
-        this.updateRateTableMember(entity.labEqRateTable.memberRows.find(member=> !member.isNewItem));
+        let memberRow = entity.labEqRateTable.memberRows.find(member=> !member.isNewItem);
+        if(memberRow) {
+          this.updateRateTableMember(memberRow);
+        }
       }
     }
 
