@@ -121,7 +121,7 @@ export class EstimateDataAccess {
 
   updateEstimate() {
     if (this.estimateService && this.mepEstimate && this.estimate) {
-      this.estimate.toDto(this.mepEstimate);
+      this.estimate.toMepEstimateDto(this.mepEstimate);
       this.mepEstimate.modifiedDate = new Date(Date.now());
       this.estimateService.update(this.mepEstimate).subscribe(
         result => {

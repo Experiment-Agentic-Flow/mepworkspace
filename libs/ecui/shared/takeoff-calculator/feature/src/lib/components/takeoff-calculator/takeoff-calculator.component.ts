@@ -309,7 +309,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Output() takeoff2DButtonClicked = new EventEmitter();
   // @Output() onLinkingVariable = new EventEmitter();
   // @Output() onVariableLink = new EventEmitter();
-  // @Output() isInvalidLink = new EventEmitter<boolean>();
+  @Output() isInvalidLink = new EventEmitter<boolean>();
   
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
@@ -913,7 +913,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
           );
           this.onChangeVariableValue(variable); //this.onLinkingVariable.emit(true);
         } else {
-          //this.isInvalidLink.emit(true);
+          this.isInvalidLink.emit(true);
           return;
         }
       } else {
@@ -1017,7 +1017,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         }
     });
 
-    this.quantityResultLogic.setValueDirect(pass.result.value);
+    let resultValue = pass.result.value;
+    if (pass.result.unit != this.formulaUnit)
+        resultValue = this.unitRepository.doUnitConversion(pass.result.value, pass.result.unit, this.formulaUnit);
+
+
+    this.quantityResultLogic.setValueDirect(resultValue);
     this.passRemarkLogic.setValueDirect(pass.remark);
   }  
 

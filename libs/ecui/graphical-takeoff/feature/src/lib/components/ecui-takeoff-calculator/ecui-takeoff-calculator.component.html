@@ -30,6 +30,7 @@
       <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff [canLinkVariables]="true"
         [showAddSubButtons]="true" [unitByCodeRepository]="unitByCodeRepository"
         [selectedAnnotationGroup]="selectedAnnotationGroup" 
+        (isInvalidLink)="setInvalidLink($event)" 
         [estimateItem]="selectedEstimateItem" [itemPickerVisible]="showItemPicker" [itemTitleVisible]="!showItemPicker"
         (onAdd)="onAdd($event)" (onSubtract)="onSubtract($event)"
         (onReplacePass)="onReplacePass($event)" (onRemovePass)="onRemovePass($event)"

@@ -895,7 +895,7 @@
   },
 
   "passes": {
-    "linkedToCanvas": "(Linked to Canvas)",
+    "linkedToCanvas": "nl - (Linked to Canvas)",
     "passPreviousButton": "nl - <  Previous Pass",
     "passNextButton": "nl - Next Pass  >",
     "passNewButton": "nl - New Pass",
