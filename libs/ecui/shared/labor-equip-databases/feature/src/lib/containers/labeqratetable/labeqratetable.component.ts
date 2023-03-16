@@ -890,6 +890,16 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         }
       });
 
+      this.titleBarService.selectedId$.subscribe((id) => {
+        setTimeout(() => {
+          const routerRateTableId =  this.parseRateTableFromUrl(this.router.url)
+          if(id === routerRateTableId.rateTableId) {
+            this.refreshGrid();
+            this.onCloseSidePanel();
+            this.acquireAllData(id);} 
+          }, 1000);
+      });
+
     this.undoRedoStack.clear();
   }
 
@@ -908,6 +918,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           let allRateTableMembers = results[2];
           
           let database = allDatabases ? allDatabases.firstOrDefault(dto => dto.id == rateTable.databaseId) : undefined;
+
+          this.labEqDbsFacade.allRateTableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe((rateTableMembers) => {
+            allRateTableMembers = rateTableMembers;
+          })
 
           this.loadRateTableData(rateTable, database, allRateTables, allRateTableMembers, allTrades);
 
