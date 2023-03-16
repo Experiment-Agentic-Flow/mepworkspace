@@ -201,9 +201,9 @@ export class LabEqRateTableMemberRow {
     return undefined;
   } 
 
-  public doCalculationForRateTableMembers(memberRows: LabEqRateTableMemberRow[]) {
+  public doCalculationForRateTableMembers(memberRows: LabEqRateTableMemberRow[], isCreateMemberWithUerRate?: boolean) {
     memberRows.forEach((memberRow) => {
-      if (!memberRow.isNewItem) {
+      if (!memberRow.isNewItem || isCreateMemberWithUerRate) {
         memberRow.labEqRateTable.userRateColumns.forEach((mur) => {
           const userRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == mur.id);
 
@@ -315,7 +315,7 @@ export class LabEqRateTableMemberRow {
         } else {
           const userRate = memberRow.getUserRate(fieldNameChanged);
           if (userRate) {
-            memberRow.doCalculationForRateTableMembers([memberRow]);
+            memberRow.doCalculationForRateTableMembers([memberRow], true);
           }
         }
         let index = memberRow.memberBaseRates.indexOf(baseRate);
