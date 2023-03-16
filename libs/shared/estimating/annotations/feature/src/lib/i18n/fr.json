@@ -180,6 +180,12 @@
     "overlayShownAlert": {
       "message": "Attention, toutes les annotations nouvelles et existantes sont associées au dessin actif et non à la superposition de dessin.",
       "closeButton": "Fermer la superposition"
+    },
+    "exportOverlayPopup": {
+      "title": "Exporter la superposition",
+      "description": "Vous trouverez ci-dessous une liste de TOUTES les superpositions contenues dans ce travail. Sélectionnez-en une ou plusieurs pour les exporter.",
+      "exportButton": "Exporter",
+      "cancelButton": "Annuler"
     }
   },
   "quantityPopup": {

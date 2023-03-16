@@ -10,7 +10,7 @@ import { Component } from '@angular/core';
     >
     <div class="dx-field notes" *transloco="let t; read: translationBaseSelector">
       <div class="dx-field-value">
-        <dx-text-box placeholder="{{t('enter')}}" [(ngModel)]="cell.data.notes"></dx-text-box>
+        <dx-text-box placeholder="{{t('enter')}}" [(ngModel)]="cell.data.propertyGroup"></dx-text-box>
       </div>
     </div>
   `,

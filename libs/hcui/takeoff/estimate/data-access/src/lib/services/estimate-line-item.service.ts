@@ -314,7 +314,7 @@ export class EstimateLineItemService {
 
   private onErrorHandler(method, error: Error) {
     if (method === 'update') {
-      this.toastService.error(`${this.translocoService.translate('estimateTakeoff.changeNotSavedMessage')}`);
+      this.toastService.error(`${this.translocoService.translate('estimateTakeoffFeature.changeNotSavedMessage')}`);
     } else {
       this.toastService.error(error.message);
     }

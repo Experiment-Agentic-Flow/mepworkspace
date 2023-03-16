@@ -6,5 +6,5 @@ export interface JobConfigurationModel {
   businessRule: string;
   notes: string;
   mapStatus: string;
-  approvalStatus: boolean
+  approvalStatus: string;
 }

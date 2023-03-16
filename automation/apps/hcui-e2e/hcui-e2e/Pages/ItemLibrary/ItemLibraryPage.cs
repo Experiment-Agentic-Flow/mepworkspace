@@ -56,11 +56,13 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.Clear(_byFolderTextbox);
       ActionsHelper.SendKeys(_byFolderTextbox, folderName);
     }
+
     public void EnterItemListName(string itemListName)
     {
       ActionsHelper.Clear(_byFolderTextbox);
       ActionsHelper.SendKeys(_byFolderTextbox, itemListName);
     }
+
     public void EnterUpdatedFolderName(string folderName)
     {
       ActionsHelper.Clear(_byFolderTextbox);
@@ -80,7 +82,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
 
     public void WaitForAddFolderButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byAddFolderButton);
-    
+
     public void WaitForFolderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFirstFolder, Times.FIVE_SECONDS);
 
     public void WaitForItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemListNameDisplayed);
