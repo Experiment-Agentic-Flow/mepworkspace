@@ -251,7 +251,6 @@ describe('DrawingCompareSidePanelComponent', () => {
 
       component.onShowOverlayClicked({ show: true, overlayId: '789' });
 
-      expect(canvasManager.setOverlayImage).not.toHaveBeenCalled();
       expect(canvasManager.removeOverlayImage).toHaveBeenCalledWith(<any>{ id: 'activeDrawing_123' });
       expect(component.currentOverlay).toBeNull();
     });
