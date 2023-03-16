@@ -46,7 +46,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '', path: '' } as Assembly);
     assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
-    assembliesFacade.folders$ = of([]);
+    assembliesFacade.rootFolders$ = of([]);
     assembliesFacade.selectedRootFolderId$ = of();
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
 
@@ -199,7 +199,7 @@ describe('AssemblyBuilderComponent', () => {
       ] as AssemblyFolder[];
       assembliesFacade.selectedFolder$ = of(selectedFolder);
       assembliesFacade.selectedRootFolderId$ = of('rootId');
-      assembliesFacade.folders$ = of(folders);
+      assembliesFacade.rootFolders$ = of(folders);
 
       initComponent();
 

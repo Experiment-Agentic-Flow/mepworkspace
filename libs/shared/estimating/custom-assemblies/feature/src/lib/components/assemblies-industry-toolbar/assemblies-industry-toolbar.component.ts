@@ -34,9 +34,8 @@ export class AssembliesIndustryToolbarComponent implements OnInit {
       const folderName = rootFolders.find((item) => item.id === selectedRootFolderId).folderName;
       this.activeAssembliesIndustryTab = folderName as DiscriminatorIndustry;
     } else {
-      const firstPrefferedIndustry = this.industries[0];
-      this.activeAssembliesIndustryTab = firstPrefferedIndustry;
-      this.setRootFolderId(this.activeAssembliesIndustryTab);
+      const firstPreferredIndustry = this.industries[0];
+      this.onToolbarItemClick(firstPreferredIndustry);
     }
   }
 

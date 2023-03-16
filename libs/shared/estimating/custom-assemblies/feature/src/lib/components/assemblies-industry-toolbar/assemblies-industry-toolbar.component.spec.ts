@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AssembliesIndustryToolbarComponent } from './assemblies-industry-toolbar.component';
@@ -26,6 +26,10 @@ describe('AssembliesIndustryToolbarComponent', () => {
         {
           provide: AssembliesFacade,
           useValue: assembliesFacade,
+        },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
         },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -65,9 +69,8 @@ describe('AssembliesIndustryToolbarComponent', () => {
       ];
       assembliesFacade.selectedRootFolderId$ = of('1');
       assembliesFacade.rootFolders$ = of(rootFolders);
-      initComponent();
 
-      component.ngOnInit();
+      initComponent();
 
       expect(component.activeAssembliesIndustryTab).toEqual('Electrical');
     });
@@ -135,25 +138,17 @@ describe('AssembliesIndustryToolbarComponent', () => {
     });
   });
 
-  describe('Tab item visibility', () => {
-    it('should show electrical tab when industries include Electrical industry', () => {
+  describe('Toolbaar industry items', () => {
+    it('should set the first preferred industry as active toolbar item', () => {
       initComponent();
+      const preferredIndustry = DiscriminatorIndustry.Electrical;
       fixture.componentInstance.industries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
+      fixture.componentInstance.activeAssembliesIndustryTab = preferredIndustry;
       fixture.detectChanges();
 
-      const assembliesIndustryTab = fixture.debugElement.query(By.css('#assembliesIndustry'));
-
-      expect(assembliesIndustryTab).toBeDefined();
-    });
-
-    it('should not show electrical tab when industries do not include Electrical industry', () => {
-      initComponent();
-      fixture.componentInstance.industries = [DiscriminatorIndustry.Mechanical];
-      fixture.detectChanges();
-
-      const assembliesIndustryTab = fixture.debugElement.query(By.css('#assembliesIndustry'));
-
-      expect(assembliesIndustryTab).toBeNull();
+      const activeToolbarItems = fixture.debugElement.queryAll(By.css('.active'));
+      expect(activeToolbarItems.length).toEqual(1);
+      expect((activeToolbarItems[0].nativeElement as HTMLElement).id).toEqual('assembliesElectricalBtn');
     });
   });
 
@@ -216,7 +211,7 @@ describe('AssembliesIndustryToolbarComponent', () => {
       initComponent();
       const industries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
 
-      industries.forEach(industry => {
+      industries.forEach((industry) => {
         const imageSource = component.getImageSource(industry);
 
         expect(imageSource).toEqual(`/assets/shared/images/${industry.toLowerCase()}.svg`);
