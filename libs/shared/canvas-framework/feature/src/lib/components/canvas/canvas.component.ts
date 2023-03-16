@@ -68,11 +68,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.detachedWindowSelect = enableDetachedWindowSelect;
       });
 
-    stateService.enableRenderPDFOnCanvas$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((enableRenderPDFOnCanvas) => {
-        this.renderPdfOnCanvas = enableRenderPDFOnCanvas;
-      });
+    stateService.enableRenderPDFOnCanvas$.pipe(takeUntil(this.unsubscribe$)).subscribe((enableRenderPDFOnCanvas) => {
+      this.renderPdfOnCanvas = enableRenderPDFOnCanvas;
+    });
 
     stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
@@ -458,6 +456,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           }
           break;
         case CANVAS_CALLBACK_TYPE.legend:
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.toggleLegend) {
+            this.toggleLegend();
+          }
+
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.sortLegendCallBack) {
             this.legendProcessor.sortLegend(
               callbackEvent.data.columnHeaderId,
