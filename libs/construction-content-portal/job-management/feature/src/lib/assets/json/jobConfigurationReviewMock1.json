@@ -1,112 +1,112 @@
 [
   {
     "id": 1,
-    "propertyGroup":null,
+    "propertyGroup": "Group 1",
     "importedFileHeader": "U.P.C",
     "sampleValue": "44624619834",
-    "mappedTo": null,
-    "businessRule": null,
+    "mappedTo": "UPC Number",
+    "businessRule": "Rule 1",
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": true
+    "approvalStatus": "Approved"
   },
   {
     "id": 2,
-    "propertyGroup":null,
+    "propertyGroup": "Group 2",
     "importedFileHeader": "GTIN",
     "sampleValue": "00724619834",
-    "mappedTo": null,
-    "businessRule": null,
+    "mappedTo": "GTIN",
+    "businessRule": "Rule 2",
     "notes": null,
     "mapStatus": "Suggested Map",
-    "approvalStatus": false
+    "approvalStatus": "Not Approved"
   },
   {
     "id": 3,
-    "propertyGroup":null,
+    "propertyGroup": "Group 3",
     "importedFileHeader": "Price Field",
     "sampleValue": "$98.45, $46.54",
-    "mappedTo": null,
-    "businessRule": null,
+    "mappedTo": "Price Field",
+    "businessRule": "Rule 1",
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": false
+    "approvalStatus": "Not Approved"
   },
   {
     "id": 4,
-    "propertyGroup":null,
+    "propertyGroup": "Group 2",
     "importedFileHeader": "Field Example",
     "sampleValue": "Example..",
-    "mappedTo": null,
-    "businessRule": null,
+    "mappedTo": "UPC Number 11",
+    "businessRule": "Rule 2",
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": true
+    "approvalStatus": "Approved"
   },
   {
     "id": 5,
-    "propertyGroup":null,
+    "propertyGroup": "Group 1",
     "importedFileHeader": "Inner Quality",
     "sampleValue": "2017-21, 460.198",
-    "mappedTo": null,
-    "businessRule": null,
+    "mappedTo": "ProductLine",
+    "businessRule": "Rule 3",
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": false
+    "approvalStatus": "Not Approved"
   },
   {
     "id": 6,
-    "propertyGroup":null,
+    "propertyGroup": "Group 2",
     "importedFileHeader": "U.P.C",
     "sampleValue": "44624619834",
-    "mappedTo": null,
-    "businessRule": null,
+    "mappedTo": "UPC Number 11",
+    "businessRule": "Rule 1",
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": true
+    "approvalStatus": "Approved"
   },
   {
     "id": 7,
-    "propertyGroup":null,
+    "propertyGroup": "Group 3",
     "importedFileHeader": "GTIN",
     "sampleValue": "00724619834",
-    "mappedTo": null,
-    "businessRule": null,
+    "mappedTo": "GTIN",
+    "businessRule": "Rule 3",
     "notes": null,
     "mapStatus": "Suggested Map",
-    "approvalStatus": false
+    "approvalStatus": "Not Approved"
   },
   {
     "id": 8,
-    "propertyGroup":null,
+    "propertyGroup": "Group 2",
     "importedFileHeader": "Price Field",
     "sampleValue": "$98.45, $46.54",
-    "mappedTo": null,
-    "businessRule": null,
+    "mappedTo": "Price Field",
+    "businessRule": "Rule 3",
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": false
+    "approvalStatus": "Not Approved"
   },
   {
     "id": 9,
-    "propertyGroup":null,
+    "propertyGroup": "Group 1",
     "importedFileHeader": "Field Example",
     "sampleValue": "Example..",
-    "mappedTo": null,
-    "businessRule": null,
+    "mappedTo": "UPC Number 11",
+    "businessRule": "Rule 2",
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": true
+    "approvalStatus": "Approved"
   },
   {
     "id": 10,
-    "propertyGroup":null,
+    "propertyGroup": "Group 3",
     "importedFileHeader": "Inner Quality",
     "sampleValue": "2017-21, 460.198",
-    "mappedTo": null,
-    "businessRule": null,
+    "mappedTo": "ProductLine",
+    "businessRule": "Rule 2",
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": true
+    "approvalStatus": "Approved"
   }
 ]

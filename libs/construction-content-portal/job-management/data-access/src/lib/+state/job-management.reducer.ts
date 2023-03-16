@@ -85,7 +85,7 @@ export const initialJobManagementState: JobManagementState = {
       businessRule: null,
       notes: null,
       mapStatus: null,
-      approvalStatus: false
+      approvalStatus: null
     }]
   },
 };

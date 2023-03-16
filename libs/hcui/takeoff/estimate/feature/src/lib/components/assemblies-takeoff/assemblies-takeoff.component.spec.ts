@@ -93,7 +93,7 @@ describe('AssembliesTakeoffComponent', () => {
       transloco.translateObject = jasmine
         .createSpy('')
         .and.returnValue('')
-        .withArgs('takeoff.addTakeoffButton')
+        .withArgs('estimateTakeoffFeature.addTakeoffButton')
         .and.returnValue('translated-takeoff-button');
 
       const fixture = TestBed.createComponent(AssembliesTakeoffComponent);

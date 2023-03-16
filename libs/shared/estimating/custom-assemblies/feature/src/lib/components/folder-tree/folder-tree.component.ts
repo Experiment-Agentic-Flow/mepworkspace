@@ -14,7 +14,7 @@ import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
@@ -91,11 +91,15 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.folderIdsToExpand = expandedFoldersKeys;
     });
 
-    this.assembliesFacade.saveFolderStatus$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
-      if (status === FolderStatusMode.Done && !this.treeList.instance.isRowExpanded(this.selectedFolder.id)) {
-        this.onRowExpanding({ key: this.selectedFolder.id });
-      }
-    });
+    combineLatest([this.assembliesFacade.saveFolderStatus$, this.assembliesFacade.selectedFolder$])
+      .pipe(
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([status, selectedFolder]) => {
+        if (status === FolderStatusMode.Done && selectedFolder && !this.treeList.instance.isRowExpanded(selectedFolder.id)) {
+          this.onRowExpanding({ key: selectedFolder.id });
+        }
+      });
   }
 
   ngAfterViewInit() {
@@ -219,11 +223,11 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onFolderAdded(newFolderData) {
-    let parentFolderId = this.selectedFolder.id;
     if (newFolderData.topLevelFolder) {
-      parentFolderId = this.rootValue;
+      this.assembliesFacade.createFolder(newFolderData.folderName, this.rootValue);
+    } else {
+      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.id);
     }
-    this.assembliesFacade.createFolder(newFolderData.folderName, parentFolderId);
   }
 
   onDragChange(e) {

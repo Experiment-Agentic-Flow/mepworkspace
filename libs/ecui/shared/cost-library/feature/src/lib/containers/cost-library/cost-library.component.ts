@@ -89,7 +89,7 @@ import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/d
 import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
 import { CrewService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
 import { RateTableService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
-import { LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { LabEqAllData, LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -172,6 +172,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   costLibraries: CostLibraryDto[] = [];
   loadLibraries = true;
   selectedItem;
+  labEqData: LabEqAllData;
 
   private unsubscribe = new Subject<void>();
 
@@ -361,6 +362,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           assemblies,
           labEqData,
         }) => {
+          this.labEqData = labEqData;
+          
           const labEqDatabases = labEqData.databases;
           //const labEqTrades = labEqData.trades;
           const labEqCrews = labEqData.crews;

@@ -135,12 +135,6 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.isConfigExistsFlag).toBeFalsy();
   });
 
-  it('close job config review dialog', () => {
-    spyOn(component, 'onJobConfigReviewDialogClose').and.callThrough();
-    component.onJobConfigReviewDialogClose();
-    expect(component.onJobConfigReviewDialogClose).toHaveBeenCalled();
-  });
-
   it('close add new header dialog', () => {
     spyOn(component, 'onAddNewHeaderDialogClose').and.callThrough();
     component.onAddNewHeaderDialogClose();
@@ -183,6 +177,10 @@ describe('JobManagementSummaryGridComponent', () => {
       {
         flag: true,
         parentName: "Job Transformation"
+      },
+      {
+        flag: true,
+        parentName: "Job Configuration Review"
       }
     ]
 
