@@ -71,8 +71,7 @@
       <div class="card h-100">
         <div class="panel-title mt-3 mb-3 ml-3">Trades</div>
         <tradepiecelist-sidepanel [tradePieceList]="tradesList" [labEqType]="labEqType" [includeAllCheck]="false"
-          (checkBoxChanged)="onTradeOrPieceChecked($event)"
-          (searchTextChanged)="onSearchTextChanged($event)"></tradepiecelist-sidepanel>
+          [includeSearchFilter]="true" (checkBoxChanged)="onTradeOrPieceChecked($event)"></tradepiecelist-sidepanel>
       </div>
     </div>
   </div>
