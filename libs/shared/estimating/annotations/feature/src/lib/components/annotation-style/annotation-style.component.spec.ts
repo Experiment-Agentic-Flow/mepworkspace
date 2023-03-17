@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { AnnotationStyleComponent } from './annotation-style.component';
 
@@ -14,6 +15,7 @@ describe('AnnotationStyleComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [AnnotationStyleComponent],
       providers: [{ provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub }],
     }).compileComponents();

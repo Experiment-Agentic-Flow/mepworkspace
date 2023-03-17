@@ -5,8 +5,8 @@
     "derivedHeaderValue": "ANSI Code,Amperage Rating",
     "derivedValueName": "Attribute Value 1",
     "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
-    "derivedUomName": "Attribute UOM 1",
-    "derivedUomValue":"AMP,A ,W"
+    "derivedUomName": " ",
+    "derivedUomValue":" "
   },
   {
     "id": 2,

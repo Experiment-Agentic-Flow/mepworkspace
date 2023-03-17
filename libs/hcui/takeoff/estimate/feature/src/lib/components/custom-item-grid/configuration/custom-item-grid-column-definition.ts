@@ -27,22 +27,22 @@ export class CustomItemGridColumnDefinition {
   get catalogNumber(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'catalogNumber',
-      caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
+      caption: this.translocoService.translate('estimateTakeoffFeature.grid.catalogueNumber'),
     });
   }
 
   get itemDescription(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'itemDescription',
-      caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
+      caption: this.translocoService.translate('estimateTakeoffFeature.grid.itemDescription'),
       validationRules: [
         createRequiredRule({
           type: 'required',
-          message: this.translocoService.translate('estimateTakeoff.itemDescriptionRequired'),
+          message: this.translocoService.translate('estimateTakeoffFeature.itemDescriptionRequired'),
         }),
         createAsyncRule({
           type: 'async',
-          message: this.translocoService.translate('estimateTakeoff.itemDescriptionAndSizeMustBeUnique'),
+          message: this.translocoService.translate('estimateTakeoffFeature.itemDescriptionAndSizeMustBeUnique'),
           validationCallback: this.validateItemDescriptionUnique.bind(this),
           reevaluate: false,
         }),
@@ -53,21 +53,21 @@ export class CustomItemGridColumnDefinition {
   get material(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'material',
-      caption: this.translocoService.translate('estimateTakeoff.grid.material'),
+      caption: this.translocoService.translate('estimateTakeoffFeature.grid.material'),
     });
   }
 
   get itemType(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'itemType',
-      caption: this.translocoService.translate('estimateTakeoff.grid.itemType'),
+      caption: this.translocoService.translate('estimateTakeoffFeature.grid.itemType'),
     });
   }
 
   get size(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'sizes',
-      caption: this.translocoService.translate('estimateTakeoff.grid.size'),
+      caption: this.translocoService.translate('estimateTakeoffFeature.grid.size'),
       minWidth: 170,
       customCellTemplate: {
         templateName: 'sizeCellTemplate',
@@ -80,7 +80,7 @@ export class CustomItemGridColumnDefinition {
       validationRules: [
         createAsyncRule({
           type: 'async',
-          message: this.translocoService.translate('estimateTakeoff.itemDescriptionAndSizeMustBeUnique'),
+          message: this.translocoService.translate('estimateTakeoffFeature.itemDescriptionAndSizeMustBeUnique'),
           validationCallback: this.validateItemDescriptionUnique.bind(this),
           reevaluate: true,
         }),
@@ -91,7 +91,7 @@ export class CustomItemGridColumnDefinition {
   get manufacturer(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'manufacturer',
-      caption: this.translocoService.translate('estimateTakeoff.grid.manufacturer'),
+      caption: this.translocoService.translate('estimateTakeoffFeature.grid.manufacturer'),
     });
   }
 
@@ -99,14 +99,14 @@ export class CustomItemGridColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'unitPrice',
-      caption: this.translocoService.translate('estimateTakeoff.grid.price'),
+      caption: this.translocoService.translate('estimateTakeoffFeature.grid.price'),
       headerCellTemplate: 'currencyHeaderCell',
       cellTemplate: 'precisionTwoCell',
       validationRules: [
         createRangeRule({
           max: 99999.0,
           min: 0.0,
-          message: this.translocoService.translate('estimateTakeoff.priceValidationMessage'),
+          message: this.translocoService.translate('estimateTakeoffFeature.priceValidationMessage'),
         }),
       ],
     });
@@ -116,14 +116,14 @@ export class CustomItemGridColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'labor',
-      caption: `${this.translocoService.translate('estimateTakeoff.grid.labor')} (${this.translocoService.translate(
-        'estimateTakeoff.grid.hrs'
+      caption: `${this.translocoService.translate('estimateTakeoffFeature.grid.labor')} (${this.translocoService.translate(
+        'estimateTakeoffFeature.grid.hrs'
       )})`,
       cellTemplate: 'precisionThreeCell',
       validationRules: [
         createRangeRule({
           min: 0.0,
-          message: this.translocoService.translate('estimateTakeoff.laborGreater'),
+          message: this.translocoService.translate('estimateTakeoffFeature.laborGreater'),
         }),
       ],
     });
@@ -132,14 +132,14 @@ export class CustomItemGridColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'priceQuantity',
-      caption: this.translocoService.translate('estimateTakeoff.grid.priceQuantity'),
+      caption: this.translocoService.translate('estimateTakeoffFeature.grid.priceQuantity'),
     });
   }
   get laborUnit(): MEPColumnOptions {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'laborQuantity',
-      caption: this.translocoService.translate('estimateTakeoff.grid.laborQuantity'),
+      caption: this.translocoService.translate('estimateTakeoffFeature.grid.laborQuantity'),
     });
   }
 
