@@ -14,7 +14,7 @@ import { OrderStatusEnum, OrderSummary, Paginated } from '@hcworkspace/sxui/orde
 import { StateService } from '../../application-services/state.service';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
-fdescribe('OrderListComponent', () => {
+describe('OrderListComponent', () => {
   let component: OrderListComponent;
   let fixture: ComponentFixture<OrderListComponent>;
 
