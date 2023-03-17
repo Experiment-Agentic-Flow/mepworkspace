@@ -97,6 +97,11 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
     this.rateTableColumnSearchProvider.allItems = this.state.selectedRateTable?.baseRateColumns ?? [];
     this.rateTableColumnSearchProvider.suggestions = this.state.selectedRateTable?.baseRateColumns ?? [];
     this.rateTableColumnTextInputLogic.value = this.columnName ?? "";
+
+    const chooseCrewSelections:ChooseCrewResult = JSON.parse(sessionStorage.getItem("chooseCrewSelections"));
+    if(chooseCrewSelections){
+      this.select(chooseCrewSelections.crewCode, chooseCrewSelections.databaseId, chooseCrewSelections.rateTableName, chooseCrewSelections.rateTableColumnName);
+    }
   }
 
   ngOnDestroy() {
@@ -108,7 +113,9 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
     const rateTableName = this.state.selectedRateTable?.name;
     const rateTableColumnName = this.state.selectedColumn?.name;
     const rate = this.state.compositeRate;
-    this.onClickOK.emit({ databaseId: databaseId, crewCode: crewCode, rateTableName: rateTableName, rateTableColumnName: rateTableColumnName, rate: rate });
+    const selectionResult = { databaseId: databaseId, crewCode: crewCode, rateTableName: rateTableName, rateTableColumnName: rateTableColumnName, rate: rate };
+    sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selectionResult));
+    this.onClickOK.emit(selectionResult);
   }
 
   clickedCancel() {
