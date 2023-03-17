@@ -573,21 +573,11 @@
     }
   },
   "graphicalTakeoff": {
-    "addTakeoffButton": "Hinzufügen",
-    "drawingScale": {
-      "noScaleSet": "Kein Massstab gesetzt",
-      "isometricScaleName": "Nicht massstabsgetreu",
-      "meters": "Meter",
-      "feet": "Füße"
-    },
-    "loading": "Laden",
     "takeoff": {
-      "failedTakeoff": "Kommentare und Offerten-Artikel konnten nicht an die Mengenermittlung übergeben werden",
-      "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
-      "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
-      "saveAnnotationsFailed": "Failed to save the annotations",
-      "updateAnnotationsFailed": "Failed to update annotations",
-      "updateTakeoffSuccess": "Takeoff successfully updated"
+      "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"
+    },
+    "drawingScale": {
+      "noScaleSet": "Kein Massstab gesetzt"
     },
     "annotationMergeToast": {
       "toastContent": "Zusammenzuführende Anmerkung auswählen",
@@ -596,164 +586,16 @@
     "annotationSplitToast": {
       "toastContent": "Wählen Sie den Abschnitt, der mit dem Kostenvoranschlag verknüpft bleiben soll",
       "cancelButton": "Abbrechen"
-    },
-    "split": {
-      "success": "Anmerkung wurde erfolgreich aufgeteilt",
-      "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
-    },
-    "automaticFittings": {
-      "bend": "Biegung",
-      "degree": "Grad"
     }
   },
   "estimateTakeoff": {
-    "addTakeoffButton": "Hinzufügen",
-    "deleteButtonTooltip": "Artikel löschen",
-    "selectItemToDeleteAuditTrailButtonTooltip": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
-    "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
-    "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
-    "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
-    "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben",
-    "quantityMessage": "Die Menge muss eine Zahl zwischen -9999999999.999 und 9999999999.999 liegen",
-    "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
-    "assemblyQuantityMessage": "Menge kann nicht 0 sein",
-    "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
-    "itemDescriptionAndSizeMustBeUnique": "Die Kombination aus Artikel Bezeichnung und Abmessung muss eindeutig sein. Bitte geben Sie eine andere Artikel Bezeichnung oder Abmessung ein",
-    "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
-    "priceLaborValidationMessage": "Die Preis / Arbeitseinheit muss eine Zahl grösser als 0 sein",
-    "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
-    "duplicateButtonTooltip": "Auswahl duplizieren",
-    "DisabledDuplicateButtonTooltip": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
-    "attachmentsButtonTooltip": "Anhänge",
-    "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
-    "enabledReplaceButtonTooltip": "Artikel ersetzen",
-    "disabledReplaceButtonTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst eine Zeile aus",
-    "disabledReplaceAssemblyTooltip": "Baugruppen können nicht ersetzt werden",
-    "automaticFittingsLabel": "Automatisch generierte Formteile",
-    "grid": {
-      "source": "Quelle",
-      "catalogueNumber": "Katalognummer",
-      "itemDescription": "Artikel Bezeichnung",
-      "material": "Material",
-      "itemIs": "Artikel ist",
-      "itemType": "Artikeltyp",
-      "manufacturer": "Hersteller",
-      "quantityIs": "Menge ist",
-      "size": "Abmessung",
-      "quantity": "Menge",
-      "price": "Preis",
-      "discountMultiplier": "Rabattfaktor",
-      "labor": "Arbeit",
-      "hrs": "Std",
-      "priceLaborUnit": "Preis / Arbeitseinheit",
-      "priceUnit": "Preis Einheit",
-      "laborUnit": "Arbeit Einheit",
-      "netPrice": "Nettopreis",
-      "pricePer": "Preis pro",
-      "totalPrice": "Gesamtpreis",
-      "totalLabor": "Gesamtarbeit",
-      "priceQuantity": "Preis Einheit",
-      "laborQuantity": "Arbeit Einheit",
-      "noData": "Keine Daten",
-      "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
-      "count": "Anzahl",
-      "length": "Länge",
-      "workBreakdown": "Gliederung",
-      "drawing": "Zeichnung",
-      "noDrawing": "Keine Zeichnung",
-      "attachments": "Anhänge",
-      "origin": "Ursprung"
-    },
-    "addItem": {
-      "takeoffItem": "Artikel hinzufügen",
-      "takeoffAssembly": " Start-Baugruppe",
-      "assemblyDescription": "Beschreibung der Baugruppe",
-      "assemblyDetails": "Baugruppeninformationen",
-      "assemblyItemDescription": "Artikel Bezeichnung",
-      "commit": "Übernehmen",
-      "cancel": "Abbrechen",
-      "itemDescription": "Artikel Bezeichnung",
-      "size": "Abmessung",
-      "sizePlaceHolder": "Abmessung auswählen",
-      "catalogNumber": "Katalognummer",
-      "noAssemblyItems": "Keine Baugruppenelemente gefunden",
-      "itemIs": "Artikel ist",
-      "assemblyIs": "Baugruppe ist",
-      "sizeRequired": "Abmessung ist erforderlich",
-      "addAssemblyItem": "Baugruppenelement hinzufügen",
-      "deleteAssemblyItem": "Baugruppenelement löschen",
-      "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
-      "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
-      "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
-      "delete": "Ja, löschen",
-      "descriptionRequired": "Die Bezeichnung ist erforderlich",
-      "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
-      "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
-      "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
-      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
-    },
-    "auditTrailAttachments": {
-      "title": "Anhänge"
-    },
-    "customItem": {
-      "customItemTitle": "Artikel erstellen und hinzufügen",
-      "commit": "Erstellen und festlegen",
-      "cancel": "Abbrechen",
-      "itemIs": "Artikel ist",
-      "takeoff": "Hinzufügen",
-      "createItem": "Artikel erstellen"
-    },
     "deleteItem": {
       "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
       "successDeleteGeneric": "Erfolgreich gelöscht",
       "failureDelete": "Fehler beim Löschen aus der Offerte"
     },
-    "duplicateItem": {
-      "cancel": "Abbrechen",
-      "duplicate": "Duplizieren",
-      "duplicateItem": "Artikel duplizieren",
-      "quantity": "Menge",
-      "quantityPlaceholder": "Menge eingeben",
-      "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-      "quantityZeroValidationMessage": "Die Menge kan niet 0 zijn",
-      "drawing": "Zeichnung",
-      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
-      "successDuplicate": "{{itemDescription}} wurde dupliziert",
-      "failureDuplicate": "{{itemDescription}} wurde nicht dupliziert",
-      "assemblyDetailsRetrievalError": "Die Baugruppendetails wurden nicht erfolgreich abgerufen. Bitte versuchen Sie es erneut"
-    },
-    "insertItem": {
-      "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
-      "failedInsert": "Fehler beim Hinzufügen zur Stückliste",
-      "automaticFittingsSuccess": "{{itemDescription}} und {{numberOfFittings}} Formteil(e) erfolgreich zur Stückliste hinzugefügt"
-    },
-    "updateItem": {
-      "successUpdate": "Successfully updated the Audit Trail",
-      "failedUpdate": "Failed to update the Audit Trail"
-    },
-    "replaceItem": {
-      "title": "Artikel ersetzen",
-      "searchForReplacementTitle": "Suche nach Ersatz",
-      "itemToReplaceTitle": "Zu ersetzender Artikel",
-      "selectedReplacementItemTitle": "Ausgewählter Ersatz",
-      "replaceItemTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst die Grösse eines Artikels aus",
-      "selectSizePlaceholder": "Abmessung auswählen",
-      "successReplace": "Erfolgreich ersetzte(r) Artikel",
-      "failedReplace": "Artikel konnte(n) nicht ersetzt werden",
-      "replaceCheckboxText": "{{numberOfLineItems}} andere identische Artikel im Prüfprotokoll ersetzen",
-      "replaceCustomItemsText": "{{numberOfLineItems}} identische Artikel im Prüfprotokoll werden ersetzt."
-    },
-    "footer": {
-      "nextSummary": "Weiter: Zusammenfassung"
-    },
-    "assemblyItemSearch": {
-      "title": "Element zur Baugruppe hinzufügen",
-      "add": "Hinzufügen"
-    },
-    "takeoffItemBasicDetail": {
-      "description": "Artikel Bezeichnung",
-      "catalogNumber": "Katalognummer",
-      "size": "Abmessung"
+    "grid": {
+      "noDrawing": "Keine Zeichnung"
     }
   },
   "origin": {

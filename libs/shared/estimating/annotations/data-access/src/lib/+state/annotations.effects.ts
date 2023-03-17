@@ -38,6 +38,7 @@ import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
+import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -328,16 +329,11 @@ export class AnnotationsEffects {
         }
 
         return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
+          retryRequestWithIncrementalDelay(5, 500),
           map((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);
           }),
-          retryWhen((errors) =>
-            errors.pipe(
-              mergeMap((error, index) => (index < 4 ? of(error) : throwError(error))),
-              delay(500)
-            )
-          ),
           catchError((_) => {
             this.toastService.error(
               this.translocoService.translate('sharedAnnotationsDataAccess.failedToSaveAnnotations')

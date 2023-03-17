@@ -109,6 +109,7 @@
     [position]="'top'"
     [width]="450"
     [height]="'auto'"
+    [maxHeight]="550"
     [dragEnabled]="false"
     [showTitle]="true"
     [title]="t('createMfr')"
@@ -146,7 +147,7 @@
     [showTitle]="true"
     [title]="jobConfigReview.name + ': ' + t('jobConfigurationReview') "
     [visible]="jobConfigReview.flag"
-    (onHiding)="onJobConfigReviewDialogClose()"
+    [showCloseButton]="false"
     [wrapperAttr]="{ class: 'job-management-grid' }"
   >
   <dx-scroll-view class="scroll-view">

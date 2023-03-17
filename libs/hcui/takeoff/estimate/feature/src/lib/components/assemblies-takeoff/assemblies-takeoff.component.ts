@@ -55,7 +55,7 @@ export class AssembliesTakeoffComponent {
 
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text =
-      this.translocoService.translateObject('takeoff.addTakeoffButton');
+      this.translocoService.translateObject('estimateTakeoffFeature.addTakeoffButton');
     this.stateService.assembliesContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });

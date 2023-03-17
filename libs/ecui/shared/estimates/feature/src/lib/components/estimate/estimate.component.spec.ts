@@ -1485,7 +1485,9 @@ describe('EstimateComponent', () => {
 
     component.navigateToDrawingsPage();
 
-    expect(serializeUrlSpy).toHaveBeenCalled();
+    let expectedUrlTree = router.createUrlTree(['/drawings'], { queryParams: { estimateId: component.estimate.id } });
+
+    expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
   });
 
   it('should show simplePopupOk', () => {

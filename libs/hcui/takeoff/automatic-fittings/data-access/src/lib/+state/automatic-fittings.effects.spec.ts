@@ -382,7 +382,7 @@ describe('AutomaticFittingsEffects', () => {
 
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.insertItem.failedInsert')
+        .withArgs('takeoffAutomaticFittings.failedInsert')
         .and.returnValue('Failed insert takeoff.');
 
       actions$ = hot('a', {
