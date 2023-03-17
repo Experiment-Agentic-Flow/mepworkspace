@@ -170,7 +170,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
     this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
       if(result) {
-        this.orderLines = cloneDeep(result?.items.filter((orderLine) => !orderLine.isDeleted) ?? result);
+        this.orderLines = cloneDeep(result.items?.filter((orderLine) => !orderLine.isDeleted) ?? result);
 
         for(let index = 2; index <= result?.totalPages; index++) {
           this.orderSerice.getOrderLinesByOrderId(index, 100, this.order?.id).pipe(
@@ -537,7 +537,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       switchMap((orderLines) => {
         if (orderLines?.length === 0) return of(0);
         return of(
-          orderLines.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2)
+          orderLines?.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2)
         );
       })
     );
