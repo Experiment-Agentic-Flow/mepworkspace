@@ -59,6 +59,10 @@ export class StylesFacade {
     this.store.dispatch(StylesActions.clearSelectedStyle());
   }
 
+  clearJobStyles() {
+    this.store.dispatch(StylesActions.clearJobStyles());
+  }
+
   editStyle(style: Style) {
     this.store.dispatch(StylesActions.editStyle({ style }));
   }
