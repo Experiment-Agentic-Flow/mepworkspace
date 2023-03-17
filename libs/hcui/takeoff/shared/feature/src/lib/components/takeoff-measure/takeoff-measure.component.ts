@@ -62,7 +62,11 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     this.focusQuantityInput();
 
     this.takeoffMeasureFacade.updateTakeoffCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
-      this.countInput.value = count.quantity;
+      if (count.quantity === 0){
+        this.takeoffMeasureFacade.takeoffCountCleared();
+      }else{
+        this.countInput.value = count.quantity;
+      }
     });
 
     this.takeoffMeasureFacade.updateTakeoffLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
