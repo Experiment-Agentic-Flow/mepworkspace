@@ -17,7 +17,7 @@
     </as-split-area>
 
     <as-split-area size="*">
-      <div *ngIf="gaugesDataSource?.length > 0; else gaugesNotLoaded">
+      <div *ngIf="isGaugeGridVisible$ | async; else gaugesNotLoaded">
         <div
           class="gauges-grid-container mep-grid mep-grid-compact"
           [mepSpinner]="isBusy"
