@@ -155,17 +155,17 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       'sharedAnnotations.drawingCompare.old'
     )}`;
 
-    if (this.saveOverlaysEnabled) {
-      if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
+    if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
+      if (this.saveOverlaysEnabled) {
         const overlay = this.getOverlay(
           this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name
         );
         this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
       }
-    }
-    //Can be removed when the save overlays feature flag is removed
-    else{
-      this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
+      //Can be removed when the save overlays feature flag is removed
+      else {
+        this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
+      }
     }
   }
 
@@ -192,7 +192,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       });
   }
 
-  private saveOverlayAndCopyAnnotations(newOverlay, originalDrawing, revisedDrawing, originalDrawingNewName){
+  private saveOverlayAndCopyAnnotations(newOverlay, originalDrawing, revisedDrawing, originalDrawingNewName) {
     this.stateService.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
       const overlayExists = drawingOverlays.some((overlay) => {
         return overlay.initialDrawingId === revisedDrawing.id || overlay.revisedDrawingId === revisedDrawing.id;
@@ -219,27 +219,15 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
         confirmDialog.afterClosed$.subscribe((confirmed) => {
           if (confirmed) {
             this.stateService.saveDrawingOverlay(newOverlay, true);
-            this.copyAnnotations(
-              originalDrawing,
-              revisedDrawing,
-              originalDrawingNewName,             
-            );
+            this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
           }
         });
       } else {
         this.stateService.saveDrawingOverlay(newOverlay, true);
-          this.copyAnnotations(
-            originalDrawing,
-            revisedDrawing,
-            originalDrawingNewName,             
-        );
+        this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
       }
     });
   }
-
-  
-
- 
 
   onManualAlignmentComplete() {
     this.snackbarService.hideAllSnackbars();
