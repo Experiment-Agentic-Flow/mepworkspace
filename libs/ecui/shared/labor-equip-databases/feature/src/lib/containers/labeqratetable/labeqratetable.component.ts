@@ -920,10 +920,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           
           let database = allDatabases ? allDatabases.firstOrDefault(dto => dto.id == rateTable.databaseId) : undefined;
 
-          this.labEqDbsFacade.allRateTableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe((rateTableMembers) => {
-            allRateTableMembers = rateTableMembers;
-          })
-
           this.loadRateTableData(rateTable, database, allRateTables, allRateTableMembers, allTrades);
 
           this.rateTableIsLoading = false;
