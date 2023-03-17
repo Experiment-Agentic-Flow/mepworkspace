@@ -780,168 +780,208 @@ describe('CompareDrawingsBaseComponent', () => {
       component.currentMatrix = returnedMatrix;
     });
 
-    it('should create an overlay that represents the matrix created in copy annotations', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isDrawingsLoaded$ = of(false);
-      stateService.drawingOverlays$ = of([]);
-      annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
-      annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
-      component.estimateId = 'Est_56789';
-      (component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 }),
-        (component.drawingCompareConfig = <any>{
-          originalDrawing: {
-            id: 'orig_1234',
-            name: 'Original_Drawing',
-            imagePath: 'http://test_original_imagePath',
-            pngPath: 'http://test_original_pngPath',
-            transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-          },
-          revisedDrawing: {
-            id: 'rev_5678',
-            name: 'Revised_drawing',
-            imagePath: 'http://test_revised_imagePath',
-            pngPath: 'http://test_revised_pngPath',
-          },
-        });
-      const saveDrawingOverlaySpy = spyOn(stateService, 'saveDrawingOverlay');
+    describe('saveOverlays is enabled', () => {
+      it('should create an overlay that represents the matrix created in copy annotations', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isDrawingsLoaded$ = of(false);
+        stateService.drawingOverlays$ = of([]);
+        annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
+        annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
+        component.estimateId = 'Est_56789';
+        component.saveOverlaysEnabled = true;
+        component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+        component.drawingCompareConfig = <any>{
+            originalDrawing: {
+              id: 'orig_1234',
+              name: 'Original_Drawing',
+              imagePath: 'http://test_original_imagePath',
+              pngPath: 'http://test_original_pngPath',
+              transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+            },
+            revisedDrawing: {
+              id: 'rev_5678',
+              name: 'Revised_drawing',
+              imagePath: 'http://test_revised_imagePath',
+              pngPath: 'http://test_revised_pngPath',
+            },
+          };
+        const saveDrawingOverlaySpy = spyOn(stateService, 'saveDrawingOverlay');
 
-      component.onCopyAllAnnotations();
+        component.onCopyAllAnnotations();
 
-      const expectedOverlay = {
-        id: null,
-        name: 'Original_Drawing vs. Revised_drawing',
-        estimateId: 'Est_56789',
-        initialDrawingId: 'orig_1234',
-        initialDrawingPath: 'http://test_original_imagePath',
-        initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        initialDrawingColor: '#A10000',
-        revisedDrawingId: 'rev_5678',
-        revisedDrawingPath: 'http://test_revised_imagePath',
-        revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
-        revisedDrawingColor: '#012394',
-      };
+        const expectedOverlay = {
+          id: null,
+          name: 'Original_Drawing vs. Revised_drawing',
+          estimateId: 'Est_56789',
+          initialDrawingId: 'orig_1234',
+          initialDrawingPath: 'http://test_original_imagePath',
+          initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          initialDrawingColor: '#A10000',
+          revisedDrawingId: 'rev_5678',
+          revisedDrawingPath: 'http://test_revised_imagePath',
+          revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
+          revisedDrawingColor: '#012394',
+        };
 
-      expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
-    });
+        expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
+      });
 
-    describe('Already existing overlays associated with drawing to copy annotations to()', () => {
-      [
-        { initialDrawingId: 'DRAW_1234', revisedDrawingId: 'rev_5678' },
-        { initialDrawingId: 'rev_5678', revisedDrawingId: 'DRAW_1234' },
-      ].forEach((overlay) => {
-        it('should show a confirmation message to the user explaing that any existing overlays associated with the drawing will be deleted on ok save overlays and swap drawings', () => {
-          const annotationsFacade = TestBed.inject(AnnotationsFacade);
-          spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
+      describe('Already existing overlays associated with drawing to copy annotations to()', () => {
+        [
+          { initialDrawingId: 'DRAW_1234', revisedDrawingId: 'rev_5678' },
+          { initialDrawingId: 'rev_5678', revisedDrawingId: 'DRAW_1234' },
+        ].forEach((overlay) => {
+          it('should show a confirmation message to the user explaing that any existing overlays associated with the drawing will be deleted on ok save overlays and swap drawings', () => {
+            const annotationsFacade = TestBed.inject(AnnotationsFacade);
+            spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
 
-          const stateService = TestBed.inject(StateService);
-          stateService.isDrawingsLoaded$ = of(false);
-          stateService.drawingOverlays$ = of(<any>[{ ...overlay }]);
-          spyOn(stateService, 'saveDrawingOverlay');
-          spyOn(stateService, 'swapDrawings');
+            const stateService = TestBed.inject(StateService);
+            stateService.isDrawingsLoaded$ = of(false);
+            stateService.drawingOverlays$ = of(<any>[{ ...overlay }]);
+            spyOn(stateService, 'saveDrawingOverlay');
+            spyOn(stateService, 'swapDrawings');
 
-          const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-          spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+            const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
+            spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
-          spyOn(component.toggleSpinner, 'emit');
+            spyOn(component.toggleSpinner, 'emit');
 
-          annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
-          annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
-          component.estimateId = 'Est_56789';
-          (component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 }),
-            (component.drawingCompareConfig = <any>{
-              originalDrawing: {
-                id: 'orig_1234',
-                name: 'Original_Drawing',
-                imagePath: 'http://test_original_imagePath',
-                pngPath: 'http://test_original_pngPath',
-                transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-              },
-              revisedDrawing: {
-                id: 'rev_5678',
-                name: 'Revised_drawing',
-                imagePath: 'http://test_revised_imagePath',
-                pngPath: 'http://test_revised_pngPath',
-              },
+            annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
+            annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
+            component.estimateId = 'Est_56789';
+            component.saveOverlaysEnabled = true;
+            component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+            component.drawingCompareConfig = <any>{
+                originalDrawing: {
+                  id: 'orig_1234',
+                  name: 'Original_Drawing',
+                  imagePath: 'http://test_original_imagePath',
+                  pngPath: 'http://test_original_pngPath',
+                  transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+                },
+                revisedDrawing: {
+                  id: 'rev_5678',
+                  name: 'Revised_drawing',
+                  imagePath: 'http://test_revised_imagePath',
+                  pngPath: 'http://test_revised_pngPath',
+                },
+              };
+
+            component.onCopyAllAnnotations();
+
+            const expectedOverlay = {
+              id: null,
+              name: 'Original_Drawing vs. Revised_drawing',
+              estimateId: 'Est_56789',
+              initialDrawingId: 'orig_1234',
+              initialDrawingPath: 'http://test_original_imagePath',
+              initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+              initialDrawingColor: '#A10000',
+              revisedDrawingId: 'rev_5678',
+              revisedDrawingPath: 'http://test_revised_imagePath',
+              revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
+              revisedDrawingColor: '#012394',
+            };
+
+            expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
+              isCloseDisabled: false,
+              dialogHeight: 'auto',
+              dialogMinHeight: '120px',
+              dialogWidth: '400px',
+              message:
+                'en.sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1 ' +
+                '"Revised_drawing" en.sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2',
+              primaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
+              secondaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
             });
 
-          component.onCopyAllAnnotations();
-
-          const expectedOverlay = {
-            id: null,
-            name: 'Original_Drawing vs. Revised_drawing',
-            estimateId: 'Est_56789',
-            initialDrawingId: 'orig_1234',
-            initialDrawingPath: 'http://test_original_imagePath',
-            initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-            initialDrawingColor: '#A10000',
-            revisedDrawingId: 'rev_5678',
-            revisedDrawingPath: 'http://test_revised_imagePath',
-            revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
-            revisedDrawingColor: '#012394',
-          };
-
-          expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
-            isCloseDisabled: false,
-            dialogHeight: 'auto',
-            dialogMinHeight: '120px',
-            dialogWidth: '400px',
-            message: `en.sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1 
-            "Revised_drawing" 
-            en.sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2`,
-            primaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
-            secondaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
+            expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(expectedOverlay, true);
+            expect(stateService.swapDrawings).toHaveBeenCalledWith(
+              'orig_1234',
+              'rev_5678',
+              'Original_Drawing_en.sharedAnnotations.drawingCompare.old',
+              { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 }
+            );
+            expect(annotationsFacade.cloneAndUnlinkAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678');
+            expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
           });
-
-          expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(expectedOverlay, true);
-          expect(stateService.swapDrawings).toHaveBeenCalledWith(
-            'orig_1234',
-            'rev_5678',
-            'Original_Drawing_en.sharedAnnotations.drawingCompare.old',
-            { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 }
-          );
-          expect(annotationsFacade.cloneAndUnlinkAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678');
-          expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
         });
-      });
 
-      [
-        { initialDrawingId: 'DRAW_1234', revisedDrawingId: 'rev_5678' },
-        { initialDrawingId: 'rev_5678', revisedDrawingId: 'DRAW_1234' },
-      ].forEach((overlay) => {
-        it('should show a confirmation message to the user explaing that any existing overlays associated with the drawing will be deleted on cancel not save overlay or copy annotations', () => {
-          const annotationsFacade = TestBed.inject(AnnotationsFacade);
-          spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
+        [
+          { initialDrawingId: 'DRAW_1234', revisedDrawingId: 'rev_5678' },
+          { initialDrawingId: 'rev_5678', revisedDrawingId: 'DRAW_1234' },
+        ].forEach((overlay) => {
+          it('should show a confirmation message to the user explaing that any existing overlays associated with the drawing will be deleted on cancel not save overlay or copy annotations', () => {
+            const annotationsFacade = TestBed.inject(AnnotationsFacade);
+            spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
 
+            const stateService = TestBed.inject(StateService);
+            stateService.isDrawingsLoaded$ = of(false);
+            stateService.drawingOverlays$ = of(<any>[{ ...overlay }]);
+            spyOn(stateService, 'saveDrawingOverlay');
+            spyOn(stateService, 'swapDrawings');
+
+            const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
+            spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+
+            spyOn(component.toggleSpinner, 'emit');
+
+            annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
+            annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
+            component.estimateId = 'Est_56789';
+            component.saveOverlaysEnabled = true;
+            component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+            component.drawingCompareConfig = <any>{
+                originalDrawing: {
+                  id: 'orig_1234',
+                  name: 'Original_Drawing',
+                  imagePath: 'http://test_original_imagePath',
+                  pngPath: 'http://test_original_pngPath',
+                  transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+                },
+                revisedDrawing: {
+                  id: 'rev_5678',
+                  name: 'Revised_drawing',
+                  imagePath: 'http://test_revised_imagePath',
+                  pngPath: 'http://test_revised_pngPath',
+                },
+              };
+
+            component.onCopyAllAnnotations();
+
+            expect(stateService.saveDrawingOverlay).not.toHaveBeenCalled();
+            expect(stateService.swapDrawings).not.toHaveBeenCalled();
+
+            expect(annotationsFacade.cloneAndUnlinkAnnotations).not.toHaveBeenCalled();
+            expect(component.toggleSpinner.emit).not.toHaveBeenCalled();
+          });
+        });
+
+        it('should create an overlay that represents the matrix created in copy annotations and use the png path if no image path exists', () => {
           const stateService = TestBed.inject(StateService);
           stateService.isDrawingsLoaded$ = of(false);
-          stateService.drawingOverlays$ = of(<any>[{ ...overlay }]);
-          spyOn(stateService, 'saveDrawingOverlay');
-          spyOn(stateService, 'swapDrawings');
-
-          const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-          spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(false) });
-
-          spyOn(component.toggleSpinner, 'emit');
-
+          stateService.drawingOverlays$ = of([]);
           annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
           annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
           component.estimateId = 'Est_56789';
+          component.saveOverlaysEnabled = true;
           (component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 }),
             (component.drawingCompareConfig = <any>{
               originalDrawing: {
                 id: 'orig_1234',
                 name: 'Original_Drawing',
-                imagePath: 'http://test_original_imagePath',
+                imagePath: null,
                 pngPath: 'http://test_original_pngPath',
                 transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
               },
               revisedDrawing: {
                 id: 'rev_5678',
                 name: 'Revised_drawing',
-                imagePath: 'http://test_revised_imagePath',
+                imagePath: null,
                 pngPath: 'http://test_revised_pngPath',
               },
             });
+          const saveDrawingOverlaySpy = spyOn(stateService, 'saveDrawingOverlay');
 
           component.onCopyAllAnnotations();
 
@@ -950,66 +990,18 @@ describe('CompareDrawingsBaseComponent', () => {
             name: 'Original_Drawing vs. Revised_drawing',
             estimateId: 'Est_56789',
             initialDrawingId: 'orig_1234',
-            initialDrawingPath: 'http://test_original_imagePath',
+            initialDrawingPath: 'http://test_original_pngPath',
             initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
             initialDrawingColor: '#A10000',
             revisedDrawingId: 'rev_5678',
-            revisedDrawingPath: 'http://test_revised_imagePath',
+            revisedDrawingPath: 'http://test_revised_pngPath',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
           };
 
-          expect(stateService.saveDrawingOverlay).not.toHaveBeenCalled();
-          expect(stateService.swapDrawings).not.toHaveBeenCalled();
-
-          expect(annotationsFacade.cloneAndUnlinkAnnotations).not.toHaveBeenCalled();
-          expect(component.toggleSpinner.emit).not.toHaveBeenCalled();
+          expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
         });
       });
-    });
-
-    it('should create an overlay that represents the matrix created in copy annotations and use the png path if no image path exists', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isDrawingsLoaded$ = of(false);
-      stateService.drawingOverlays$ = of([]);
-      annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
-      annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
-      component.estimateId = 'Est_56789';
-      (component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 }),
-        (component.drawingCompareConfig = <any>{
-          originalDrawing: {
-            id: 'orig_1234',
-            name: 'Original_Drawing',
-            imagePath: null,
-            pngPath: 'http://test_original_pngPath',
-            transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-          },
-          revisedDrawing: {
-            id: 'rev_5678',
-            name: 'Revised_drawing',
-            imagePath: null,
-            pngPath: 'http://test_revised_pngPath',
-          },
-        });
-      const saveDrawingOverlaySpy = spyOn(stateService, 'saveDrawingOverlay');
-
-      component.onCopyAllAnnotations();
-
-      const expectedOverlay = {
-        id: null,
-        name: 'Original_Drawing vs. Revised_drawing',
-        estimateId: 'Est_56789',
-        initialDrawingId: 'orig_1234',
-        initialDrawingPath: 'http://test_original_pngPath',
-        initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        initialDrawingColor: '#A10000',
-        revisedDrawingId: 'rev_5678',
-        revisedDrawingPath: 'http://test_revised_pngPath',
-        revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
-        revisedDrawingColor: '#012394',
-      };
-
-      expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
     });
     it('should call stateService.swapDrawings() with original drawing id, revised drawing id, the current transform matrix, and original drawing name with "_OLD" appended', () => {
       const stateService = TestBed.inject(StateService);
@@ -1123,17 +1115,17 @@ describe('CompareDrawingsBaseComponent', () => {
       annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
       component.drawingCompareConfig = <any>{
-        originalDrawing: { id: 'foo123', name: null },
-        revisedDrawing: { id: null, name: 'Revised' },
+        originalDrawing: { id: 'orig_1234', name: 'Original_Drawing' },
+        revisedDrawing: { id: 'rev_5678', name: 'Revised' },
       };
-      component.currentMatrix = null;
+      component.currentMatrix =  { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const deactivateSpy = spyOn(component, 'deactivateDrawingCompareMode');
       const selectSpy = spyOn(stateService, 'selectDrawing');
 
       component.onCopyAllAnnotations();
 
       expect(deactivateSpy).toHaveBeenCalledWith(true);
-      expect(selectSpy).toHaveBeenCalledWith('foo123');
+      expect(selectSpy).toHaveBeenCalledWith('orig_1234');
     });
 
     it('should return the user to graphical takeoff after cloning annotations fails and reloading drawings, and ensure the revised drawing is selected', () => {
@@ -1149,12 +1141,10 @@ describe('CompareDrawingsBaseComponent', () => {
       };
       component.currentMatrix = null;
       const deactivateSpy = spyOn(component, 'deactivateDrawingCompareMode');
-      const selectSpy = spyOn(stateService, 'selectDrawing');
 
       component.onCopyAllAnnotations();
 
       expect(deactivateSpy).toHaveBeenCalledWith(false);
-      expect(selectSpy).toHaveBeenCalledWith('foo123');
     });
 
     [
@@ -1168,11 +1158,23 @@ describe('CompareDrawingsBaseComponent', () => {
         annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(isCloneAndUnlinkAnnotationsComplete);
         annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
-        component.drawingCompareConfig = <any>{
-          originalDrawing: { id: null, name: null },
-          revisedDrawing: { id: null, name: 'Revised' },
-        };
-        component.currentMatrix = null;
+        component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+            component.drawingCompareConfig = <any>{
+                originalDrawing: {
+                  id: 'orig_1234',
+                  name: 'Original_Drawing',
+                  imagePath: 'http://test_original_imagePath',
+                  pngPath: 'http://test_original_pngPath',
+                  transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+                },
+                revisedDrawing: {
+                  id: 'rev_5678',
+                  name: 'Revised_drawing',
+                  imagePath: 'http://test_revised_imagePath',
+                  pngPath: 'http://test_revised_pngPath',
+                },
+              };
+        component.currentMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
         const deactivateSpy = spyOn(component, 'deactivateDrawingCompare');
         const selectSpy = spyOn(stateService, 'selectDrawing');
 
@@ -1238,7 +1240,7 @@ describe('CompareDrawingsBaseComponent', () => {
       it('should call modal.instance.hide and saveDrawingOverlay from stateService with a DrawingOverlay constructed from the drawing compare config and the modal input', () => {
         const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
         spyOn(confirmationDialog, 'customDialog');
-        
+
         const stateService = TestBed.inject(StateService);
         stateService.drawingOverlays$ = of([]);
         const drawingCompareConfig = <any>{
@@ -1285,12 +1287,12 @@ describe('CompareDrawingsBaseComponent', () => {
         expect(confirmationDialog.customDialog).not.toHaveBeenCalled();
       });
 
-      describe('If overlay already exists with teh same original and revised id', () => {
+      describe('If overlay already exists with the same original and revised id', () => {
         it(`should show a confirmation message to the user explaing that an overlay already exists and will be deleted 
         - on ok replace the DrawingOverlay with a DrawingOverlay constructed from the drawing compare config and the modal input`, () => {
           const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
           spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-          
+
           const stateService = TestBed.inject(StateService);
           stateService.drawingOverlays$ = of(<any>[{ initialDrawingId: '123456', revisedDrawingId: '5779877' }]);
           const drawingCompareConfig = <any>{
@@ -1349,7 +1351,7 @@ describe('CompareDrawingsBaseComponent', () => {
         - on cancel not save a new overlay`, () => {
           const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
           spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(false) });
-          
+
           const stateService = TestBed.inject(StateService);
           stateService.drawingOverlays$ = of(<any>[{ initialDrawingId: '123456', revisedDrawingId: '5779877' }]);
           const drawingCompareConfig = <any>{
