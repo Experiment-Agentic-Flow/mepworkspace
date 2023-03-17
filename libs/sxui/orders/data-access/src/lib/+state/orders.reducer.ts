@@ -54,7 +54,7 @@ const ordersReducer = createReducer(
   })),
   on(OrdersActions.deleteOrderLine, (state, { id }) => {
     const orderLines = cloneDeep(state.orderLines);
-    const orderLine = orderLines.find((orderLine) => orderLine.id === id);
+    const orderLine = orderLines.items.find((orderLine) => orderLine.id === id);
     orderLine.isDeleted = true;
     return {
       ...state,
@@ -108,20 +108,24 @@ const ordersReducer = createReducer(
     };
   }),
   on(OrdersActions.saveOrderSuccess, (state) => {
+    const cloneOrderLines = cloneDeep(state.orderLines);
+    const orderLines = cloneOrderLines.items.filter((orderLine) => !orderLine.isDeleted);
     return {
       ...state,
-      orderLines: state.orderLines
+      orderLines: orderLines
     };
   }),
   on(OrdersActions.sendOrderSuccess, (state) => {
     const status = state.order.status.value === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status.value;
+    const cloneOrderLines = cloneDeep(state.orderLines);
+    const orderLines = cloneOrderLines.items.filter((orderLine) => !orderLine.isDeleted);
     return {
       ...state,
       order: {
         ...state.order,
         status: {value: status},
       },
-      orderLines: state.orderLines
+      orderLines: orderLines
     };
   }),
   on(OrdersActions.refreshStatus, (state) => {

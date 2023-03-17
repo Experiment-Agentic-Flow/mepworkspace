@@ -90,10 +90,10 @@ export class OrderService {
     return {
       id: order.id,
       accountNo: order.accountNumber,
-      billingAddress: order.billing.address1,
+      billingAddress: order?.billing?.address1,
       bomName: order.bomName,
       contactEmails: order.contactEmails,
-      hasSynced: order.erpSync.status !== null ? true : false,
+      hasSynced: order?.erpSync?.status !== null ? true : false,
       internalNotes: order.internalNotes,
       isDigital: order.isDigital,
       isEmailToSupplier: order.isEmailToSupplier,
@@ -101,15 +101,15 @@ export class OrderService {
       projectId: order.projectId,
       purchaseOrderNo: order.number,
       requiredByDate: order.requiredByDate,
-      shippingAddress: order.delivery.address1,
+      shippingAddress: order?.delivery?.address1,
       status: order.status.value,
       supplierName: order.supplierName,
-      syncDateTime: order.erpSync.syncDateTime,
+      syncDateTime: order?.erpSync?.syncDateTime ?? undefined,
       totalOrderCost: order.totalCost,
       totalOrderQuantity: order.totalQuantity,
       erpJobCode: order.erpSync.erpJobCode,
       glCode: order.erpSync.glCode,
-      vendorCode: order.erpSync.vendorCode
+      vendorCode: order?.erpSync?.vendorCode
     }
   }
 
@@ -131,7 +131,7 @@ export class OrderService {
         totalPrice: item.totalCost,
         unitPrice: item.unitPrice,
         uom: item.uomQuantity,
-        isDeleted: true,
+        isDeleted: item.isDeleted,
         costCode: item.costCode,
         supplierPrice: item.supplierPrice,
         supplierQuantity: item.supplierQuantity,
