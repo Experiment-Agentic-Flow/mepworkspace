@@ -168,30 +168,32 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     let results: OrderLineResponse[] = [];
 
     this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-      this.orderLines = cloneDeep(result.items.filter((orderLine) => !orderLine.isDeleted));
+      if(result) {
+        this.orderLines = cloneDeep(result.items.filter((orderLine) => !orderLine.isDeleted));
 
-      for(let index = 2; index <= result?.totalPages; index++) {
-        this.orderSerice.getOrderLinesByOrderId(index, 100, this.order?.id).pipe(
-          map(
-            (pageResult) =>
-              <Paginated<OrderLineResponse>> {
-                ...pageResult,
-                items: [...pageResult?.items].map(
-                  (orderLines) => <OrderLineResponse>{ ...orderLines }
-                )
-              }
-          )
-        ).subscribe((response) => {
-          response.items.forEach((item) => {
-            results.push(item);
-          })
-        });
+        for(let index = 2; index <= result?.totalPages; index++) {
+          this.orderSerice.getOrderLinesByOrderId(index, 100, this.order?.id).pipe(
+            map(
+              (pageResult) =>
+                <Paginated<OrderLineResponse>> {
+                  ...pageResult,
+                  items: [...pageResult?.items].map(
+                    (orderLines) => <OrderLineResponse>{ ...orderLines }
+                  )
+                }
+              )
+            ).subscribe((response) => {
+            response.items.forEach((item) => {
+              results.push(item);
+            })
+          });
 
-        this.orderLines = results;
-      }
+          this.orderLines = results;
+        }
 
-      if (this.gridOptions) {
-        this.gridOptions.dataSource = this.orderLines;
+        if (this.gridOptions) {
+          this.gridOptions.dataSource = this.orderLines;
+        }
       }
     });
   }
