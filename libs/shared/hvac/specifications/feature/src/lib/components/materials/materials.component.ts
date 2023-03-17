@@ -33,12 +33,12 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   dialogParameters = undefined;
   toolbarItems = [];
   isSpinnerVisible = false;
-  selectedItem = undefined;
+  selectedMaterialItem = undefined;
   shopId: string; //TODO - why is this needed?
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
   isGaugeGridVisible$ = new BehaviorSubject(false);
-  public gridOptions: MEPGridOptions = defaultMEPGridOptions;
+  gridOptions: MEPGridOptions = defaultMEPGridOptions;
 
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
@@ -57,11 +57,15 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     this.hvacSpecificationsFacade.metals$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacSpecificationsFacade.selectedMaterialId$))
       .subscribe(([metals, selectedMaterialId]) => {
+        console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'hvacSpecificationsFacade.metals$', 'selectedMaterialId:', 
+          selectedMaterialId); // TODO remove logging
+
+        this.isSpinnerVisible = false;
+
         if (metals) {
-          this.isSpinnerVisible = false;
           this.materialsDataSource = metals.sort((a, b) => a.name.localeCompare(b.name));
-          if (selectedMaterialId && this.selectedItem) {
-            this.selectedItem.name = metals.find((m) => m.metalId == this.selectedItem.metalId).name;
+          if (selectedMaterialId && this.selectedMaterialItem) {
+            this.selectedMaterialItem.name = metals.find((m) => m.metalId == this.selectedMaterialItem.metalId).name;
             // TreeView doesn't show the existing selected record without this timeout
             setTimeout(() => {
               this.mepTree.treeView.instance.selectItem(selectedMaterialId);
@@ -70,20 +74,28 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         }
       });
 
+      this.hvacSpecificationsFacade.selectedMaterialId$
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe((selectedMaterialId) => {
+          console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'hvacSpecificationsFacade.selectedMaterialId$', 'selectedMaterialId:', 
+            selectedMaterialId); // TODO remove logging
+
+          this.clearGaugesDataSource();
+      });
+
     this.hvacSpecificationsFacade.gauges$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacSpecificationsFacade.selectedMaterialId$))
       .subscribe(([gauges, selectedMaterialId]) => {
+        console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'hvacSpecificationsFacade.gauges$', 'selectedMaterialId:', 
+          selectedMaterialId, 'this.selectedMaterialItem: ', this.selectedMaterialItem, 'gauges:', gauges); // TODO remove logging
+
         this.isSpinnerVisible = false;
 
-        console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'hvacSpecificationsFacade.gauges$', 'selectedMaterialId:', 
-          selectedMaterialId, 'this.selectedItem: ', this.selectedItem, 'gauges:', gauges); // TODO remove logging
-
-        if (selectedMaterialId && this.selectedItem) {
-          let sortedGauges = gauges.sort((a, b) => a.gaugeNumber.localeCompare(b.gaugeNumber)); //TODO sort
-          this.gridOptions.dataSource = sortedGauges;
-          this.isGaugeGridVisible$.next(sortedGauges.length > 0); 
-        } else {
-          this.isGaugeGridVisible$.next(false);
+        if (selectedMaterialId && this.selectedMaterialItem) {
+          if (gauges?.length > 0) {
+            this.gridOptions.dataSource = gauges.sort((a, b) => a.gaugeNumber.localeCompare(b.gaugeNumber)); //TODO sort
+            this.isGaugeGridVisible$.next(true);
+          }
         }
       });
 
@@ -116,7 +128,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   openEditDialog(): void {
     this.dialogParameters = {
       action: 'edit',
-      input: this.selectedItem.name,
+      input: this.selectedMaterialItem.name,
       title: this.translocoService.translate('hvacSpecifications.materials.editMaterialDialog.editMaterial'),
       label: this.translocoService.translate('hvacSpecifications.materials.editMaterialDialog.materialName'),
       cancel: this.translocoService.translate('cancelButton'),
@@ -155,13 +167,13 @@ export class MaterialsComponent implements OnInit, OnDestroy {
 
   getMetalsForUniqueNameCheck(): Observable<Metal[]> {
     return this.hvacSpecificationsFacade.metals$.pipe(
-      map((metals) => metals.filter((metal) => metal.metalId !== this.selectedItem.metalId))
+      map((metals) => metals.filter((metal) => metal.metalId !== this.selectedMaterialItem.metalId))
     );
   }
 
   editMetal(metalName: string): void {
     const metalReplaceRequest = { name: metalName } as UpdateMetalRequest;
-    this.hvacSpecificationsFacade.editMetal(this.selectedItem.metalId, metalReplaceRequest);
+    this.hvacSpecificationsFacade.editMetal(this.selectedMaterialItem.metalId, metalReplaceRequest);
   }
 
   getEditItemTooltip(): string {
@@ -174,8 +186,8 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
-      this.selectedItem = event.itemData;
-      this.hvacSpecificationsFacade.setSelectedMaterial(this.selectedItem.metalId);
+      this.selectedMaterialItem = event.itemData;
+      this.hvacSpecificationsFacade.setSelectedMaterial(this.selectedMaterialItem.metalId);
       this.isEditDisabled$.next(false);
       this.isSpinnerVisible = true;
     });
@@ -188,11 +200,18 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     this.gridOptions.height = '100%';
     this.gridOptions.width = '100%';
     this.gridOptions['scrolling'].showScrollbar = 'onHover';
-    this.gridOptions.dataSource = [];
+    this.gridOptions.dataSource = null;
     this.gridOptions.showBorders = true;
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.showColumnLines = true;
     this.gridOptions.showRowLines = true;
+  }
+
+  private clearGaugesDataSource() {
+    this.isGaugeGridVisible$.next(false);
+    if (this.gridOptions) {
+      this.gridOptions.dataSource = null;
+    }
   }
 
   ngOnDestroy(): void {
