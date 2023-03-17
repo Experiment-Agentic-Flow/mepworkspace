@@ -77,11 +77,11 @@ const ordersReducer = createReducer(
     ...state,
     orderSummaries: action.orderSummaries,
   })),
-  on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
+  on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalCost }) => {
     const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
     const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
     orderLine.quantity = newQuantity;
-    orderLine.totalCost = newTotalPrice;
+    orderLine.totalCost = newTotalCost;
 
     return {
       ...state,
