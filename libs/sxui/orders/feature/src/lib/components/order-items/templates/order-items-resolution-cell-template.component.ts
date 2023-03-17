@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderLineViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderLineResponse, Paginated, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-sxui-order-resolution-cell-template',
@@ -17,16 +17,14 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
   @Input() isGroupingApplied: boolean;
 
   private readonly unsubscribe$ = new Subject<void>();
-  private orderLines: OrderLineViewModel[];
+  private orderLines: OrderLineResponse[];
 
-  constructor(private ordersFacade: OrdersFacade) {
+  constructor(private ordersFacade: OrdersFacade, private orderSerice: OrderService) {
     super();
   }
 
   ngOnInit(): void {
-    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderLines) => {
-      this.orderLines = orderLines;
-    });
+    this.loadOrderLines();
   }
 
   isResolutionAccepted(cell) {
@@ -47,5 +45,38 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  private loadOrderLines() {
+    let results: OrderLineResponse[] = [];
+    let orderId: string;
+
+    this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
+      orderId = order?.id;
+    });
+
+    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      results = [...result.items];
+
+      for(let index = 2; index <= result?.totalPages; index++) {
+        this.orderSerice.getOrderLinesByOrderId(index, 100, orderId).pipe(
+          map(
+            (pageResult) =>
+              <Paginated<OrderLineResponse>> {
+                ...pageResult,
+                items: [...pageResult?.items].map(
+                  (orderLines) => <OrderLineResponse>{ ...orderLines }
+                )
+              }
+          )
+        ).subscribe((response) => {
+          response.items.forEach((item) => {
+            results.push(item);
+          })
+        });
+
+        this.orderLines = results;
+      }
+    });
   }
 }

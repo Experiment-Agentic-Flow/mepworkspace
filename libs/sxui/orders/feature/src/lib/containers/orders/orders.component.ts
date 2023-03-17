@@ -20,7 +20,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { featureScopeName } from '../../transloco.scope';
 import {
   OrderEmailRequestModel,
-  OrderLineViewModel,
+  OrderLineResponse,
   OrderResponse,
   OrderStatusEnum
 } from '@hcworkspace/sxui/orders/model';
@@ -568,7 +568,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.isConfirmOrderEnabled$ = combineLatest([
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
-          orderLines.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
+          orderLines.items.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
         )
       ),
       this.ordersFacade.order$.pipe(
@@ -577,9 +577,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPending]) => isResolutionUnset && isDigitalAndChangesPending));
   }
 
-  private isOrderLineWithChangesNeeded(orderLine: OrderLineViewModel): boolean {
+  private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
     return (
-      (orderLine.supplierPrice !== orderLine.totalPrice || orderLine.supplierQuantity !== orderLine.quantity) &&
+      (orderLine.supplierPrice !== orderLine.totalCost || orderLine.supplierQuantity !== orderLine.quantity) &&
       orderLine.supplierQuantity > 0
     );
   }

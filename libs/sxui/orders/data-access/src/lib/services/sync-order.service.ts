@@ -6,8 +6,10 @@ import {
   CrossReference,
   Delivery,
   Distributor,
+  OrderLineResponse,
   OrderLineViewModel,
   OrderResponse,
+  Paginated,
   Pricing,
   Project,
   PurchaseOrderItem,
@@ -25,7 +27,7 @@ import { HttpClient } from '@angular/common/http';
 export class SyncOrderService {
   constructor(private httpClient: HttpClient, private config: OrdersDataAccessConfig) {}
 
-  syncOrder(order: OrderResponse, orderLines: OrderLineViewModel[], sessionToken: SessionToken): Observable<string> {
+  syncOrder(order: OrderResponse, orderLines: OrderLineResponse[], sessionToken: SessionToken): Observable<string> {
     const syncOrder = new SyncOrder();
 
     // Base Fields
@@ -87,18 +89,18 @@ export class SyncOrderService {
     orderLines.forEach((item, index) => {
     // Items Base Fields
     syncOrder.items[index] = new PurchaseOrderItem();
-    syncOrder.items[index].componentName = item.description;
-    syncOrder.items[index].manufacturerName = item.manufacturer;
+    syncOrder.items[index].componentName = item.componentName;
+    syncOrder.items[index].manufacturerName = item.manufacturerName;
     syncOrder.items[index].quantity = item.quantity;
-    syncOrder.items[index].totalCost = item.totalPrice;
+    syncOrder.items[index].totalCost = item.totalCost;
 
     // Items Pricing Fields
     syncOrder.items[index].pricing = new Pricing();
     syncOrder.items[index].pricing.currency = "USD";
     syncOrder.items[index].pricing.unitPrice = item.unitPrice;
-    syncOrder.items[index].pricing.uom = item.uom === 1000 ? "M" : item.uom === 100 ? "C": "E"
-    syncOrder.items[index].pricing.uomQuantity = item.uom;
-    syncOrder.items[index].pricing.uomType = item.uom === 1000 ? "M" : item.uom === 100 ? "C": "E"
+    syncOrder.items[index].pricing.uom = item.uomQuantity === 1000 ? "M" : item.uomQuantity === 100 ? "C": "E"
+    syncOrder.items[index].pricing.uomQuantity = item.uomQuantity;
+    syncOrder.items[index].pricing.uomType = item.uomQuantity === 1000 ? "M" : item.uomQuantity === 100 ? "C": "E"
 
     // Items WorkBreakDown Fields
     syncOrder.items[index].workBreakDown = new WorkBreakDown();
