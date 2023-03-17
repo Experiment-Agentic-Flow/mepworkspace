@@ -12,18 +12,15 @@ export interface IFeatureToggle {
   TruEst_ServerSideCalculations: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_LC_IsometricScale: boolean;
-  TruEst_LC_CopyPasteAnnotations: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_ArrowAnnotation: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
-  TruEst_LC_AnnotationProperties: boolean;
   TruEst_LC_DrawingExport: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
@@ -43,7 +40,6 @@ export interface IFeatureToggle {
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
-  LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
   Twine_CostLib: boolean;
   Twine_Project: boolean;
@@ -73,6 +69,8 @@ export interface IFeatureToggle {
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
+  CSUI_ShowSiteUnderConstruction: boolean;
+  TruEst_DEV_TopazDiscoveryNAMech: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -92,18 +90,15 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ServerSideCalculations: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_LC_IsometricScale: boolean;
-  TruEst_LC_CopyPasteAnnotations: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_ArrowAnnotation: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
-  TruEst_LC_AnnotationProperties: boolean;
   TruEst_LC_DrawingExport: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
@@ -127,7 +122,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
-  LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
   Twine_CostLib: boolean;
   Twine_Project: boolean;
@@ -159,6 +153,8 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
+  CSUI_ShowSiteUnderConstruction: boolean;
+  TruEst_DEV_TopazDiscoveryNAMech: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -178,18 +174,15 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ServerSideCalculations: false,
   TruEst_ImportFavourites: false,
   TruEst_LC_IsometricScale: false,
-  TruEst_LC_CopyPasteAnnotations: false,
   TruEst_DuplicateRowAuditTrail: false,
   TruEst_ProFixedWBS: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
-  TruEst_LC_ArrowAnnotation: false,
   TruEst_LC_ShowOnDrawing: false,
   TruEst_LC_DrawingLegend: false,
   TruEst_LC_SymbolPoints: false,
   TruEst_LC_ManualCountAnnotation: false,
   TruEst_LC_LengthAnnotation: false,
-  TruEst_LC_AnnotationProperties: false,
   TruEst_LC_DrawingExport: false,
   CX_Distributor_Management: false,
   TruEst_LC_AutoCount: false,
@@ -213,7 +206,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
   TruEst_HVAC: false,
-  LC_BetaTesting: false,
   Twine_Estimate: false,
   Twine_CostLib: false,
   Twine_Project: false,
@@ -245,4 +237,6 @@ export const initialFeatureData: FeatureToggleData = {
   LC_TrimbleConnectProjects: false,
   TruEst_LC_DEV_DiffLevelsStyles: false,
   TruEst_DEV_Assemblies_UK: false,
+  CSUI_ShowSiteUnderConstruction: false,
+  TruEst_DEV_TopazDiscoveryNAMech: false,
 };

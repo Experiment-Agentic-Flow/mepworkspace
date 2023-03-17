@@ -318,7 +318,7 @@ describe('AutomaticFittingsSolverService', () => {
         workBreakdown4: {},
       },
       expectedItemDescription:
-        'graphicalTakeoff.automaticFittings.bend 45 graphicalTakeoff.automaticFittings.degree | undefined | sizeString',
+        'takeoffAutomaticFittings.automaticFittings.bend 45 takeoffAutomaticFittings.automaticFittings.degree | undefined | sizeString',
     },
     {
       lineItem: <any>{
@@ -332,7 +332,7 @@ describe('AutomaticFittingsSolverService', () => {
         workBreakdown4: {},
       },
       expectedItemDescription:
-        'graphicalTakeoff.automaticFittings.bend 45 graphicalTakeoff.automaticFittings.degree | undefined',
+        'takeoffAutomaticFittings.automaticFittings.bend 45 takeoffAutomaticFittings.automaticFittings.degree | undefined',
     },
     {
       lineItem: <any>{
@@ -346,7 +346,7 @@ describe('AutomaticFittingsSolverService', () => {
         workBreakdown4: {},
       },
       expectedItemDescription:
-        'graphicalTakeoff.automaticFittings.bend 45 graphicalTakeoff.automaticFittings.degree | undefined',
+        'takeoffAutomaticFittings.automaticFittings.bend 45 takeoffAutomaticFittings.automaticFittings.degree | undefined',
     },
   ].forEach((testCase) => {
     it('should return the line item bend solution', () => {
