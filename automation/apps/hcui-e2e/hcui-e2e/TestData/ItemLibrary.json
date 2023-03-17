@@ -6,5 +6,31 @@
   {
     "FolderName": "EditedFolderName",
     "ItemListName": "EditedItemListName"
+  },
+  {
+
+    "CatalogNumber": "TP7102723",
+    "ItemDescription": "Aluminum Gray",
+    "Price": "2,804.82",
+    "Labor": "0.500",
+    "LaborUnit": "1",
+    "PriceUnit": "100",
+    "Material": "material",
+    "ItemType": "item type",
+    "Manufacturer": "manufacturer",
+    "SizeOne": "2",
+    "SizeTwo": "D",
+    "SizeThree": "1/2",
+    "Source": "Item Library",
+    "QuantityIs": "Count Based",
+    "Drawing": "No drawing",
+    "Origin": "Manual",
+    "DiscountMultiplier": "1.000",
+    "WorkBreakdown": "",
+    "NetPrice": "2,804.82",
+    "CountQuantity": "10.00",
+    "Size":"2xDx1/2",
+    "TotalLaborHrs": "5.000",
+    "TotalPrice": "280.48"
   }
 ]

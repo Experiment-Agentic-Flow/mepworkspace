@@ -1,65 +1,68 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Pages;
-using System;
+using OpenQA.Selenium.Interactions;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class GraphicalTakeoffAutoCountHelper
   {
     private WebDriverManager _webDriverManager;
+    private readonly Actions _actions;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
-    public GraphicalTakeoffAutoCountHelper(WebDriverManager webDriverManager, WaitHelper waitHelper)
+    private WaitHelper _waitHelper;
+
+    public GraphicalTakeoffAutoCountHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
+      _actions = new Actions(_webDriverManager.WebDriver);
       _canvasAnnotationHelper = new CanvasAnnotationHelper(_webDriverManager);
-      _graphicalTakeoffAutoCountPage = new GraphicalTakeoffAutoCountPage(_webDriverManager, waitHelper);
+      _graphicalTakeoffAutoCountPage = new GraphicalTakeoffAutoCountPage(_webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
+      _waitHelper = new WaitHelper(_webDriverManager);
     }
 
-    public void CreatePrimaryAutoCountSearchWithParameters
-      (string annotationType, string sidePanelOption, int[] xyCoords, string searchNameAutoCount, int confidenceSliderValue,
-      RotationOption rotationOption, int customRotationEndValue, int customRotationStartValue, int intervalSliderValue)
+    public void LaunchPrimaryAutoCountSearch()
     {
-      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar(annotationType);
-
-      switch (sidePanelOption)
-      {
-       case "newPrimarySearch":
-         _graphicalTakeoffAutoCountPage.ClickNewSearchAutoCountButton();
-         DefineAutoCountSearchAreaWithParameters(xyCoords, searchNameAutoCount, confidenceSliderValue,
-             rotationOption, customRotationEndValue, customRotationStartValue, intervalSliderValue);
-         break;
-
-       case "repeatSearch":
-         _graphicalTakeoffAutoCountPage.ClickRepeatSearchSidePanelButton();
-         break;
-
-       default:
-         Console.WriteLine("Side Panel Option is invalid !!!" + sidePanelOption);
-         break;
-      }
-
+      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
+      _graphicalTakeoffAutoCountPage.ClickNewSearchAutoCountButton();
     }
-    public void DefineAutoCountSearchAreaWithParameters
-      (int[] xyCoords, string searchNameAutoCount, int confidenceSliderValue,
-      RotationOption rotationOption, int customRotationEndValue, int customRotationStartValue, int intervalSliderValue)
-      {
+
+    public void CreateNewPrimaryAutoCountSearchAreaWithParameters
+    (
+      int[] xyCoords,
+      string searchNameAutoCount,
+      string rotationOption,
+      int confidenceSliderValue,
+      int customRotationEndValue = 0,
+      int customRotationStartValue = 0,
+      int intervalSliderValue = 0)
+    {
+      LaunchPrimaryAutoCountSearch();
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
       _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(searchNameAutoCount);
-      _graphicalTakeoffAutoCountPage.SliderConfidencePercent(confidenceSliderValue);
-      _graphicalTakeoffAutoCountPage.ClickRotationOptionAutoCountModal();
-      _graphicalTakeoffAutoCountPage.SelectItemFromRotationOptionDropdown(rotationOption);
-         if (rotationOption == RotationOption.CustomRotations)
-            {
-            _graphicalTakeoffAutoCountPage.CustomRotationEndDegreesSlide(customRotationEndValue);
-            _graphicalTakeoffAutoCountPage.CustomRotationStartDegreesSlide(customRotationStartValue);
-            _graphicalTakeoffAutoCountPage.IntervalDegreesSlide(intervalSliderValue);
-            }
+      _graphicalTakeoffAutoCountPage.MoveConfidenceSliderToValue(confidenceSliderValue);
+      //small nap required to allow slider to reach final position
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
+      _graphicalTakeoffAutoCountPage.ClickRotationOption(rotationOption);
+      if (rotationOption == "Custom Rotations")
+      {
+        _graphicalTakeoffAutoCountPage.MoveCustomRotationEndSliderToValue(customRotationEndValue);
+        //small nap required to allow slider to reach final position
+        _waitHelper.PowerNap("medium");
+        _graphicalTakeoffAutoCountPage.MoveCustomRotationStartSliderToValue(customRotationStartValue);
+        //small nap required to allow slider to reach final position
+        _waitHelper.PowerNap("medium");
+        _graphicalTakeoffAutoCountPage.MoveIntervalDegreesSliderToValue(intervalSliderValue);
+        //small nap required to allow slider to reach final position
+        _waitHelper.PowerNap("medium");
+      }
       _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
       }
-   }
+  }
 }
 

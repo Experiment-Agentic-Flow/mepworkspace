@@ -56,14 +56,14 @@ export class TakeoffOrchestratorEffects {
               if (hasAutomaticFittings) {
                 const numberOfFittings = lineItems.length - 1;
                 this.toastService.success(
-                  this.translocoService.translate('estimateTakeoff.insertItem.automaticFittingsSuccess', {
+                  this.translocoService.translate('estimateTakeoffFeature.insertItem.automaticFittingsSuccess', {
                     itemDescription,
                     numberOfFittings,
                   })
                 );
               } else {
                 this.toastService.success(
-                  this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
+                  this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', { itemDescription })
                 );
               }
               return TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffResultInformation });
@@ -73,7 +73,7 @@ export class TakeoffOrchestratorEffects {
           .on<{ descriptionNotUniqueError?: boolean; errorMessage?: string }>('CreateLineItemsAnnotationError')
           .pipe(
             map((takeoffErrorInformation) => {
-              this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+              this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
               return TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: takeoffErrorInformation });
             })
           );
@@ -93,7 +93,7 @@ export class TakeoffOrchestratorEffects {
             return EMPTY;
           }),
           catchError((error) => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
             return of(
               TakeoffOrchestratorActions.takeoffError({
                 takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: error },
