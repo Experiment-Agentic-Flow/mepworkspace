@@ -1,4 +1,5 @@
 using hcui_e2e.Helpers.Content;
+using hcui_e2e.Helpers.FavoritesLists;
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.TakeoffOptions;
@@ -16,22 +17,24 @@ namespace hcui_e2e.Steps.TakeOffSteps
   public class ItemLibrary_Take_off_Steps
   {
     private AuditTrailPage _auditTrailPage;
-    private TakeoffOptionsPage _takeoffOptionsPage;
     private ContentSearchHelper _contentSearchHelper;
     private EstimateFeatureSteps _estimateFeatureSteps;
+    private FavoritesListsHelper _favoritesListsHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private ProjectHelper _projectHelper;
+    private TakeoffOptionsPage _takeoffOptionsPage;
 
     private int index = 0;
     private string quantity = "10";
     
     ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
 
-    public ItemLibrary_Take_off_Steps(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, EstimateFeatureSteps estimateFeatureSteps, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage)
+    public ItemLibrary_Take_off_Steps(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, EstimateFeatureSteps estimateFeatureSteps, FavoritesListsHelper favoritesListsHelper, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
       _estimateFeatureSteps = estimateFeatureSteps;
+      _favoritesListsHelper = favoritesListsHelper;
       _itemLibraryHelper = itemLibraryHelper;
       _projectHelper = projectHelper;
       _takeoffOptionsPage = takeoffOptionsPage;   
@@ -51,12 +54,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheItemIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
-
       Assertions(naElecItem);
-
       _projectHelper.DeleteAllProjects();
       _itemLibraryHelper.DeleteAllItemLists();
-
     }
 
 

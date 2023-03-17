@@ -8,14 +8,14 @@ namespace hcui_e2e.Helpers.ItemLibrary
   public class ItemLibraryHelper
   {
     private ItemLibraryPage _itemLibraryPage;
-    private ProjectsPage _projectsPage;    
+    private ProjectsPage _projectsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
     public ItemLibraryHelper(ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
     {
       _itemLibraryPage = itemLibraryPage;
-      _projectsPage = projectsPage;      
+      _projectsPage = projectsPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
     }
@@ -45,21 +45,12 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickMenuMyContent();
       _waitHelper.WaitUntilUrlContains("mycontent");
       WaitForAllThreeSpinnersToBeInvisible();
-      _itemLibraryPage.ClickAddNewButton();
-      _itemLibraryPage.ClickAddNewItemList();
-      _itemLibraryPage.EnterItemListName(itemListName);
-      _itemLibraryPage.ClickAddItemListButton();
-      _itemLibraryPage.WaitForItemListToBeVisible();
+      CommonStepsForAddNewItemList(itemListName);
     }
 
     public void CreateItemListFromFolder(string itemListName)
     {
-      _waitHelper.PowerNap("medium");
-      _itemLibraryPage.ClickAddNewButton();
-      _itemLibraryPage.ClickAddNewItemList();
-      _itemLibraryPage.EnterItemListName(itemListName);
-      _itemLibraryPage.ClickAddItemListButton();
-      _itemLibraryPage.WaitForItemListToBeVisible();
+      CommonStepsForAddNewItemList(itemListName);
     }
 
     public void DeleteAllFolders()
@@ -140,6 +131,16 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _spinner.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    private void CommonStepsForAddNewItemList(string itemListName)
+    {
+      _itemLibraryPage.WaitForNoItemsCardToBeVisible();
+      _itemLibraryPage.ClickAddNewButton();
+      _itemLibraryPage.ClickAddNewItemList();
+      _itemLibraryPage.EnterItemListName(itemListName);
+      _itemLibraryPage.ClickAddItemListButton();
+      _itemLibraryPage.WaitForItemListToBeVisible();
     }
   }
 }
