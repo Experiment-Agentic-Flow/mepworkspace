@@ -197,6 +197,8 @@ import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spre
 import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { EstimateAutoCompleteCustomEditor } from './estimate-autocomplete-custom-editor';
 import { StateService } from '../../application-services/state.service';
+import { StateService as TakeoffCalculatorStateService } from  "libs/ecui/shared/takeoff-calculator/feature/src/lib/application-services/state.service";
+
 import {
   TakeoffCalculatorComponent,
   TakeoffCalculatorResult,
@@ -493,6 +495,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
     private costLibraryFacade: CostLibrariesFacade,
     private stateService: StateService,
+    private takeoffCalculatorStateService: TakeoffCalculatorStateService,
     private readonly estimateItemFacade: EstimateItemsFacade,
     public takeoffCalculatorService: TakeoffCalculatorService,
     private multiWindowService: MultiWindowService,
@@ -3192,6 +3195,32 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
     this.takeoffCalculatorEstimateItem = estimateItem;
   }
 
+  // tell the takeoff calcultor service about these changes
+  public annotationsChanged(takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]) {
+    if (annotationsBefore.length !== 0 || annotationsAfter.length !== 0) {
+      const data = {takeoffId: takeoffId, annotationsBefore: annotationsBefore, annotationsAfter: annotationsAfter};
+      this.takeoffCalculatorService.store(TakeoffQuantityResultKey.AnnotationsChanged, data);
+    }
+  }
+
+  public getLinkedAnnotationsFromPasses(estimateItem: EstimateItem): string[] {
+    const passes = PassTable.loadPassesByNumber(estimateItem.passesByNumber);
+    const annotations: { [annotation: string]: boolean } = {};
+    passes.forEach(pass => { 
+      pass.values.forEach(pv => {
+        if (pv.annotationId) {
+          //const count: number = annotations[pv.annotationId] ?? 0;
+          //annotations[pv.annotationId] = count + 1;
+          annotations[pv.annotationId] = true;
+
+        }
+      });
+    });
+
+    return Object.keys(annotations);
+  }
+
+
   public replaceItemTakeoffQty(
     estimateItem: EstimateItem,
     resultValue: number,
@@ -3208,6 +3237,7 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
     const replacedPass = estimateItem.passesByNumber[passKey];
 
     if (replacedPass) {
+      const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
       const fromValue = this.unitRepository.doUnitConversion(replacedPass.result.value, replacedPass.result.unit, estimateItem.takeoffUnit);
       const oldValue = takeoffQuantity;
       const diff = replacedPass.type === PassType.Subtract ? -(toValue - fromValue) : (toValue - fromValue);
@@ -3229,28 +3259,33 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
       estimateItem.takeoffQuantity = newValue;
       estimateItem.passesByNumber = { ...estimateItem.passesByNumber};
       estimateItem.passTable.passes = PassTable.loadPassesByNumber(estimateItem.passesByNumber);
+
       const pass = estimateItem.replacePass(passNumberReplaced, replacedPass.type, passRemark, passValues, passResult);
       const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
       trackableChangeUpdate.changeMethod = ChangeMethod.ReplacePass;
 
       trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: replacedPass };
       trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
-      
+
       this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
+
+      const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
+      this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
     }
   }
 
   public removeItemTakeoffQty(
     estimateItem: EstimateItem,
-    passNumberReplaced: number
+    passNumberRemoved: number
   ) {
     const fieldName = EstimateItem.nameof("takeoffQuantity");
     const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
     const takeoffUnit = estimateItem.takeoffUnit ?? "";
-    const passKey = Pass.composePassNumberFieldName(passNumberReplaced);
+    const passKey = Pass.composePassNumberFieldName(passNumberRemoved);
     const removedPass = estimateItem.passesByNumber[passKey];
 
     if (removedPass) {
+      const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
       const oldValue = takeoffQuantity;
       const diff = removedPass.type === PassType.Subtract ? (removedPass.result.value) : -(removedPass.result.value);
       const newValue = takeoffQuantity + diff;
@@ -3265,6 +3300,9 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
       trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: removedPass };
       
       this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
+
+      const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
+      this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);      
     }
   }
 
@@ -3405,6 +3443,8 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
 
       //on clicking ADD/Sub on assembly header level, a member can have conversion error, so skip add/sub opertaion for the member
       if (convertedValue) {
+        const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
+
         if (isSubtract) {
           newValue = takeoffQuantity - convertedValue;
         } else {
@@ -3436,7 +3476,10 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
         trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
         
         this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
-      }
+
+        const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
+        this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
+        }
 
       /*
       //TODO:

@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TakeoffCalculatorComponent, TakeoffCalculatorStatus } from './takeoff-calculator.component';
+import { TakeoffCalculatorComponent, TakeoffCalculatorStatus, TakeoffQuantityResultKey } from './takeoff-calculator.component';
 import { TakeoffVariable } from './takeoffVariable';
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
@@ -81,6 +81,8 @@ describe('TakeoffCalculatorComponent', () => {
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
 
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
+    takeoffCalculatorService.changes$ = EMPTY;
+
     spyOnAllFunctions(takeoffCalculatorService);
 
     await TestBed.configureTestingModule({
@@ -886,4 +888,29 @@ describe('TakeoffCalculatorComponent', () => {
     expect(tv1.textInputLogic.floatingPointValue).toBe(10);
 
   });   
+
+  it('should respond to changes to linked annotations', () => {
+    const changeValue = {takeoffId: "some id", annotationsBefore: [], annotationsAfter: []};
+    fixture.detectChanges();
+
+    //const spy = spyOn(component.stateService, "unlinkTakeoffs");    
+    component.processTakeoffCalculatorServiceChange("dummy", {});
+    expect(stateService.unlinkTakeoffs).toHaveBeenCalledTimes(0);
+    //expect(spy).toHaveBeenCalledTimes(0);
+
+    component.processTakeoffCalculatorServiceChange(TakeoffQuantityResultKey.AnnotationsChanged, changeValue);
+    expect(stateService.unlinkTakeoffs).toHaveBeenCalledTimes(0);
+    //expect(spy).toHaveBeenCalledTimes(0);
+
+    changeValue.annotationsBefore = ["123"];
+    component.processTakeoffCalculatorServiceChange(TakeoffQuantityResultKey.AnnotationsChanged, changeValue);
+    expect(stateService.unlinkTakeoffs).toHaveBeenCalledTimes(1);
+    //expect(spy).toHaveBeenCalledTimes(1);
+
+    //const spy2 = spyOn(component.stateService, "linkAnnotationGroup");    
+    changeValue.annotationsAfter = ["123", "abc"];
+    component.processTakeoffCalculatorServiceChange(TakeoffQuantityResultKey.AnnotationsChanged, changeValue);
+    expect(stateService.linkAnnotationGroup).toHaveBeenCalledTimes(1);
+    //expect(spy2).toHaveBeenCalledTimes(1);
+  });  
 });

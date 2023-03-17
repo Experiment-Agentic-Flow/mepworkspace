@@ -36,7 +36,8 @@ export class TakeoffCalculatorService implements OnDestroy {
     if (event.key == TakeoffQuantityResultKey.Add || 
       event.key == TakeoffQuantityResultKey.Subtract || 
       event.key == TakeoffQuantityResultKey.ReplacePass ||
-      event.key == TakeoffQuantityResultKey.RemovePass) {
+      event.key == TakeoffQuantityResultKey.RemovePass ||
+      event.key == TakeoffQuantityResultKey.AnnotationsChanged) {
       let results: object;
       try {
         results = JSON.parse(event.newValue);
