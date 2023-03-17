@@ -1,6 +1,7 @@
 <div class="materials" *transloco="let t; read: 'hvacSpecifications.materials'"
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="medium">
+
   <as-split direction="horizontal" unit="pixel" gutterSize="0">
     <as-split-area size="284" id="materialsTreeArea">
       <mep-tree
@@ -17,20 +18,22 @@
     </as-split-area>
 
     <as-split-area size="*">
-      <div *ngIf="isGaugeGridVisible$ | async; else gaugesNotLoaded">
-        <div
-          class="gauges-grid-container mep-grid mep-grid-compact"
-          [mepSpinner]="isBusy"
-          mepSpinnerSize="medium"
-          mepSpinnerPosition="centre"
-        >
-          <div>
-            <mep-grid id="gauges-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+      <div *ngIf="selectedMaterialItem; else noSelectedMaterial">
+        <div *ngIf="isGaugeGridVisible$ | async; else noGaugesAvailable">
+          <div
+            class="gauges-grid-container mep-grid mep-grid-compact"
+            [mepSpinner]="isBusy"
+            mepSpinnerSize="medium"
+            mepSpinnerPosition="centre"
+          >
+            <div>
+              <mep-grid id="gauges-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+            </div>
           </div>
         </div>
       </div>
 
-      <ng-template #gaugesNotLoaded>
+      <ng-template #noSelectedMaterial>
         <div id="noItemsCardContainer">
           <div id="noItemsCard">
             <div id="noItemsMessage">
@@ -40,6 +43,13 @@
           </div>
         </div>
       </ng-template>
+
+      <ng-template #noGaugesAvailable>
+        <div id="noGaugesAvailableContainer">
+          <!--Just empty-->
+        </div>
+      </ng-template>
+
     </as-split-area>
   </as-split>
 
