@@ -56,6 +56,9 @@ const defaultJobStyle: Style = { ...defaultCompanyStyle, jobId: DEFAULT_STYLE_ID
 
 const stylesReducer = createReducer(
   initialState,
+  on(stylesActions.loadCompanyStyles, stylesActions.loadJobStyles, (state) => {
+    return { ...state, stylesLoaded: false };
+  }),
   on(stylesActions.loadCompanyStylesSuccess, stylesActions.loadJobStylesSuccess, (state, action) => {
     const styles = action.payload;
     const isJobStylesActive = isJobStyles(styles);
@@ -76,6 +79,13 @@ const stylesReducer = createReducer(
     return {
       ...state,
       error: true,
+    };
+  }),
+
+  on(stylesActions.clearJobStyles, (state) => {
+    return {
+      ...state,
+      jobStyles: [],
     };
   }),
 

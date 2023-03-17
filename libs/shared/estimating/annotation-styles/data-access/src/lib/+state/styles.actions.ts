@@ -23,8 +23,12 @@ export enum StylesActionTypes {
 
   setSelectedStyle = '[Styles] Set Selected Style',
   clearSelectedStyle = '[Styles] Clear Selected Style',
+
   setActiveStyle = '[Styles] Set Active Style',
   resetActiveStyle = '[Styles] Reset Active Style',
+
+  clearJobStyles = '[Styles] Clear Job Styles',
+
   editStyle = '[Styles] Edit Style',
   editStyleSuccess = '[Styles] Edit Style Success',
   editStyleError = '[Styles] Edit Style Failure',
@@ -84,6 +88,8 @@ export const resetActiveStyle = createAction(StylesActionTypes.resetActiveStyle)
 export const setSelectedStyle = createAction(StylesActionTypes.setSelectedStyle, props<{ styleId: string }>());
 
 export const clearSelectedStyle = createAction(StylesActionTypes.clearSelectedStyle);
+
+export const clearJobStyles = createAction(StylesActionTypes.clearJobStyles);
 
 export const editStyle = createAction(StylesActionTypes.editStyle, props<{ style: Style }>());
 
