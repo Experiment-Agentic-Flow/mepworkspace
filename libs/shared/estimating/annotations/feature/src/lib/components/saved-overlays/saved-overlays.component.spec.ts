@@ -298,4 +298,18 @@ describe('SavedOverlaysComponent', () => {
       expect(previousOverlayValue).toEqual(false);
     });
   });
+
+  describe('export overlay popup functions', () => {
+    it('onExportOverlayClicked should set isExportOverlayPopupOpen to true', () => {
+      component.isExportOverlayPopupOpen = false;
+      component.onExportOverlayClicked();
+      expect(component.isExportOverlayPopupOpen).toBeTrue();
+    });
+
+    it('onCloseExportOverlayClicked should set isExportOverlayPopupOpen to false', () => {
+      component.isExportOverlayPopupOpen = true;
+      component.onCloseExportOverlayClicked();
+      expect(component.isExportOverlayPopupOpen).toBeFalse();
+    });
+  });
 });

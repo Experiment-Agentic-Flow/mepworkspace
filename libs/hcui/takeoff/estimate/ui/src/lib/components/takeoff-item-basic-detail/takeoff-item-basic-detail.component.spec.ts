@@ -40,7 +40,7 @@ describe('TakeoffItemDetailsViewComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs(`estimateTakeoff.takeoffItemBasicDetail.${testCase.key}`, undefined, 'en')
+        .withArgs(`estimateTakeoffFeature.takeoffItemBasicDetail.${testCase.key}`, undefined, 'en')
         .and.returnValue('translated-heading');
 
       fixture = TestBed.createComponent(TakeoffItemBasicDetailComponent);

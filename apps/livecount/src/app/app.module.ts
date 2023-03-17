@@ -62,10 +62,7 @@ import {
   SharedDrawingsFeatureModule,
   StateService as SharedDrawingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawings/feature';
-import {
-  EstimatesConfig,
-  StateService as SharedEstimatesDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
@@ -150,7 +147,6 @@ import { SharedAutocountFeatureStateService } from './module-services/shared-aut
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
-import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
@@ -161,7 +157,6 @@ import { SharedScalesStateService } from './module-services/shared-scales-state.
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { NothingComponent } from './nothing/nothing.component';
 import { estimateTranslations } from './override-translations/estimates/estimate-translations';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
@@ -169,7 +164,7 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
 
 @NgModule({
-  declarations: [AppComponent, SetJobComponent, ApierrorComponent, NothingComponent],
+  declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
     CommonModule,
     NgSelectModule,
@@ -260,7 +255,6 @@ import { SetJobComponent } from './set-job/set-job.component';
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
     { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
-    { provide: SharedEstimatesDataAccessStateServiceInterface, useExisting: SharedEstimatesDataAccessStateService },
     {
       provide: SharedCanvasFrameworkFeatureStateServiceInterface,
       useExisting: SharedCanvasFrameworkFeatureStateService,

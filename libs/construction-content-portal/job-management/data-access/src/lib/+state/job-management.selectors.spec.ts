@@ -43,7 +43,7 @@ describe('JobManagement Selectors', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }]
       };
       state = {
@@ -60,7 +60,7 @@ describe('JobManagement Selectors', () => {
               businessRule: "Rule 2",
               notes: "",
               mapStatus: "User Input",
-              approvalStatus: true
+              approvalStatus: "Approved"
             }]
           },
         },
@@ -84,7 +84,7 @@ describe('JobManagement Selectors', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }]
       };
       state = {
@@ -102,7 +102,7 @@ describe('JobManagement Selectors', () => {
               businessRule: "Rule 2",
               notes: "",
               mapStatus: "User Input",
-              approvalStatus: true
+              approvalStatus: "Approved"
             }]
           },
         },
@@ -162,7 +162,7 @@ describe('JobManagement Selectors', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }
       }
       state = {
@@ -178,7 +178,7 @@ describe('JobManagement Selectors', () => {
               businessRule: "Rule 2",
               notes: "",
               mapStatus: "User Input",
-              approvalStatus: true
+              approvalStatus: "Approved"
             }
           },
         },

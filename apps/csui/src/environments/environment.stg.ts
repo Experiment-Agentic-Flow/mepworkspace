@@ -3,6 +3,7 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  ampURI: 'https://ecom-stg.trimblepaas.com/account',
   applicationHome: '',
   applicationId: 'csui',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
@@ -32,6 +33,7 @@ export const environment: IEnvironment = {
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
+    showSiteUnderConstruction: false
   }
 };
