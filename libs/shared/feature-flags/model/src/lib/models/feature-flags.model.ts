@@ -69,6 +69,7 @@ export interface IFeatureToggle {
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
+  CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LinkUnlinkAnnotation: boolean;
 }
@@ -153,6 +154,7 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
+  CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LinkUnlinkAnnotation: boolean;
 }
@@ -237,6 +239,7 @@ export const initialFeatureData: FeatureToggleData = {
   LC_TrimbleConnectProjects: false,
   TruEst_LC_DEV_DiffLevelsStyles: false,
   TruEst_DEV_Assemblies_UK: false,
+  CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
   TruEst_LinkUnlinkAnnotation: false,
 };
