@@ -30,7 +30,7 @@ import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/
 import { UnitRepository, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
-//import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
+import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
 import { takeUntil } from 'rxjs/operators';
 import { Pass, PassTable, PassType, PassValue } from "libs/ecui/shared/estimates/feature/src/lib/data/pass";
 import { FormulaEngineService } from "@hcworkspace/ecui/shared/formula-engine/data-access";
@@ -350,7 +350,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     private readonly formulaRepository: FormulaRepository,
     private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
     private formulaEngineService: FormulaEngineService,
-    private stateService: StateService,
+    public takeoffCalculatorService: TakeoffCalculatorService,
+    public stateService: StateService,
     public readonly unitRepository: UnitRepository,
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -419,6 +420,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   ngOnInit() {
     this.showTakeoff2DButton = this.enableTakeoff2D;
     this.updateShowLinkButtons();
+
+
+    this.takeoffCalculatorService.changes$.subscribe((change) => {
+      if (change)
+        this.processTakeoffCalculatorServiceChange(change.key, change.value);
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -878,7 +885,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return "ft";
   }
 
-
   trimAnnotationValue(value: number) {
     // TODO: revisit this to comntrol rounding better
     return Number(value.toFixed(3));
@@ -903,14 +909,14 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
           variable.drawingId = this.selectedAnnotationGroup.drawingId;
           variable.textInputLogic.setValueDirect(this.trimAnnotationValue(this.linkedVariableAnnotationValue));
 
-          if (linkedSelectedAnnotation?.takeoffId) {
-            this.takeoffCalculatorEstimateItem.takeoffId = linkedSelectedAnnotation.takeoffId;
-          } 
-
-          this.stateService.linkAnnotationGroup(
-            this.selectedAnnotationGroup.id,
-            this.takeoffCalculatorEstimateItem.takeoffId
-          );
+          // if (linkedSelectedAnnotation?.takeoffId) {
+          //   this.takeoffCalculatorEstimateItem.takeoffId = linkedSelectedAnnotation.takeoffId;
+          // } 
+          //
+          // this.stateService.linkAnnotationGroup(
+          //   this.selectedAnnotationGroup.id,
+          //   this.takeoffCalculatorEstimateItem.takeoffId
+          // );
           this.onChangeVariableValue(variable); //this.onLinkingVariable.emit(true);
         } else {
           this.isInvalidLink.emit(true);
@@ -1069,6 +1075,44 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     }
   }
 
+  public processTakeoffCalculatorServiceChange(key: string, value: any) {
+    if (key === TakeoffQuantityResultKey.AnnotationsChanged) {
+      if (value) {
+        let result: {takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]};
+        if (typeof value === "string")
+            result = JSON.parse(value) as {takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]};
+        else
+            result = value;
+
+        this.annotationsChanged(result.takeoffId, result.annotationsBefore, result.annotationsAfter);
+      }
+    }
+  }
+
+  // figure out if one or more annotations were added or deleted and react appropriately
+  public annotationsChanged(takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]) {
+    if (annotationsBefore.length !== 0 || annotationsAfter.length !== 0) {
+      const unlinkTakeoffIds: UnlinkTakeoffId[] = [];
+
+      // find annotations that are in the before list but not in the after list
+      annotationsBefore.forEach(before => {
+        if ( ! annotationsAfter.includes(before)) {
+          unlinkTakeoffIds.push({ takeoffId: takeoffId, groupId: before});
+        }
+      });
+
+      if (unlinkTakeoffIds.length)
+        this.stateService.unlinkTakeoffs(unlinkTakeoffIds);    
+
+      // find annotations that are in the after list but not in the before list
+      annotationsAfter.forEach(after => {
+        if ( ! annotationsBefore.includes(after)) {
+          this.stateService.linkAnnotationGroup(after, takeoffId);
+        }
+      });
+    }
+  }
+
   // TODO: test and improve
   applyVariableValueChanges(variableValues: (VariableValue| PassValue)[]) {
     let numberOfChanges = 0;
@@ -1127,5 +1171,6 @@ export enum TakeoffQuantityResultKey {
   Add = "takeoffQuantityAdd",
   Subtract = "takeoffQuantitySubtract",
   ReplacePass = "takeoffQuantityReplacepass",
-  RemovePass = "takeoffQuantityRemovePass"
+  RemovePass = "takeoffQuantityRemovePass",
+  AnnotationsChanged = "annotationsChanged"
 }
