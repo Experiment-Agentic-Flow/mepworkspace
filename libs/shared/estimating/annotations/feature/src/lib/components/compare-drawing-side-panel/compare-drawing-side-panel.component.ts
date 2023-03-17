@@ -65,7 +65,6 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
   }
 
   setCurrentOverlay(drawingOverlay: DrawingOverlay) {
-    console.log('setCurrentOverlay()  drawingOverlay = ', drawingOverlay); //!MW!
     if (!drawingOverlay) {
       this.canvasManager.removeOverlayImage(this.activeDrawing);
     } else {
