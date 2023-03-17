@@ -37,7 +37,7 @@
         "item": "item",
         "crossReferenceTooltip":"Cross-References",
         "alternateItemManagementTitle":"Alternate Item Management",
-        "zeroItems":"Items Found",
+        "itemsFound":"Items Found",
         "noItemsFound":"There Are No Items to Display !",
         "addItems":"Add Items",
         "searchIcon":"Search Icon",
