@@ -39,9 +39,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_DetachedWindowSelect || environment.features.detachedWindowSelect)
   );
-  featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AnnotationProperties || environment.features.annotationProperties)
-  );
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   loadAllScales = () => this.drawingsFacade.loadAllScales();

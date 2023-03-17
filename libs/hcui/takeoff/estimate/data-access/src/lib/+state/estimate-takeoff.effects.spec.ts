@@ -495,7 +495,7 @@ describe('EstimateTakeoffEffects', () => {
 
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.replaceItem.successReplace')
+        .withArgs('estimateTakeoffFeature.replaceItem.successReplace')
         .and.returnValue('Successfully replaced item(s)');
 
       const toastServiceStub = TestBed.inject(ToastService);
@@ -544,7 +544,7 @@ describe('EstimateTakeoffEffects', () => {
 
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.replaceItem.failedReplace')
+        .withArgs('estimateTakeoffFeature.replaceItem.failedReplace')
         .and.returnValue('Failed to replace item(s)');
 
       const toastServiceStub = TestBed.inject(ToastService);
