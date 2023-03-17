@@ -15,4 +15,8 @@ export class AlternateListGridComponent {
   onAddItemClick(): void {
     this.showAddItemView.emit(true)
   }
+
+  getAlternateItemsCount() {
+   return this.crossReferencePopUpData?.altItems.length
+  }
 }
