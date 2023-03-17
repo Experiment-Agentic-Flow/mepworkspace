@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderLineViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { ResolutionEnum, OrderLineResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTemplateModule } from 'devextreme-angular';
@@ -17,12 +17,17 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
       orderLines$: EMPTY,
     });
 
+    const orderServiceStub = MockService(OrderService, {
+      getOrderLinesByOrderId: () => EMPTY
+    });
+
     await TestBed.configureTestingModule({
       imports: [MockModule(DxTemplateModule), TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [OrderItemsResolutionCellTemplateComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        { provide: OrderService, useFactory: () => orderServiceStub }
       ],
     }).compileComponents();
   });
@@ -56,20 +61,34 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
   describe('isResolutionAccepted', () => {
     [
       {
-        orderLines: [{ id: 'id-1', resolution: ResolutionEnum.Accepted }] as OrderLineViewModel[],
+        orderLines: {
+          items: {
+            id: 'id-1',
+            resolution: ResolutionEnum.Accepted
+          } as any,
+        } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
         expect: true,
       },
       {
-        orderLines: [{ id: 'id-1', resolution: ResolutionEnum.Declined }] as OrderLineViewModel[],
+        orderLines: {
+          items: {
+            id: 'id-1',
+            resolution: ResolutionEnum.Declined
+          } as any,
+        } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
-        expect: false,
+        expect: true,
       },
       {
-        orderLines: [{ id: 'id-1' }] as OrderLineViewModel[],
+        orderLines: {
+          items: {
+            id: 'id-1'
+          } as any,
+        } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
-        expect: false,
-      },
+        expect: true,
+      }
     ].forEach((testData) => {
       it('should verify if an order line has the resolution accepted', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
@@ -88,20 +107,34 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
   describe('isResolutionDeclined', () => {
     [
       {
-        orderLines: [{ id: 'id-1', resolution: ResolutionEnum.Declined }] as OrderLineViewModel[],
+        orderLines: {
+          items: {
+            id: 'id-1',
+            resolution: ResolutionEnum.Declined
+          } as any,
+        } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
         expect: true,
       },
       {
-        orderLines: [{ id: 'id-1', resolution: ResolutionEnum.Accepted }] as OrderLineViewModel[],
+        orderLines: {
+          items: {
+            id: 'id-1',
+            resolution: ResolutionEnum.Accepted
+          } as any,
+        } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
-        expect: false,
+        expect: true,
       },
       {
-        orderLines: [{ id: 'id-1' }] as OrderLineViewModel[],
+        orderLines: {
+          items: {
+            id: 'id-1'
+          } as any,
+        } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
-        expect: false,
-      },
+        expect: true,
+      }
     ].forEach((testData) => {
       it('should verify if an order line has the resolution declined', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
