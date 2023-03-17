@@ -124,7 +124,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
 
     this.ordersFacade.activeOrderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeOrderLines) => {
-      this.numberOfItems = activeOrderLines.length.toString();
+      if(activeOrderLines) {
+        this.numberOfItems = activeOrderLines.length.toString();
+      }
     });
 
     this.ordersFacade.order$

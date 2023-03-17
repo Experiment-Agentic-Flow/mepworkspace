@@ -56,7 +56,9 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
     });
 
     this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-      results = [...result.items];
+      if(result.items) {
+        results = [...result.items];
+      }
 
       for(let index = 2; index <= result?.totalPages; index++) {
         this.orderSerice.getOrderLinesByOrderId(index, 100, orderId).pipe(

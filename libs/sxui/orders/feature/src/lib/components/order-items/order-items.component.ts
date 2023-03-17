@@ -113,6 +113,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges(): void {
     if(this.order) {
+      this.setupDatasource();
       this.isOrderSynchronized();
     }
   }
@@ -169,7 +170,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
     this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
       if(result) {
-        this.orderLines = cloneDeep(result.items.filter((orderLine) => !orderLine.isDeleted));
+        this.orderLines = cloneDeep(result?.items.filter((orderLine) => !orderLine.isDeleted) ?? result);
 
         for(let index = 2; index <= result?.totalPages; index++) {
           this.orderSerice.getOrderLinesByOrderId(index, 100, this.order?.id).pipe(

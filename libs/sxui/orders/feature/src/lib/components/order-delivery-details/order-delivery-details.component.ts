@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges } from "@angular/core";
 import { FormBuilder, FormGroup } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
 import { CivicAddress } from "@hcworkspace/sxui/orders/model";
@@ -8,7 +8,7 @@ import { CivicAddress } from "@hcworkspace/sxui/orders/model";
   templateUrl: './order-delivery-details.component.html',
   styleUrls: ['./order-delivery-details.component.scss']
 })
-export class OrderDeliveryDetailsComponent implements OnInit {
+export class OrderDeliveryDetailsComponent implements OnChanges {
 
   @Input() sameAddressIsCheck: EventEmitter<boolean>;
   @Input() billing: CivicAddress;
@@ -46,7 +46,7 @@ export class OrderDeliveryDetailsComponent implements OnInit {
 
   constructor(private formBuilder: FormBuilder, private cdr: ChangeDetectorRef) { }
 
-  ngOnInit(): void {
+  ngOnChanges(): void {
     this.setuporderDeliveryForm();
     this.loadInformations();
     this.setupFormStatus();
