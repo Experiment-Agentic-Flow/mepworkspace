@@ -167,6 +167,9 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
         this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
       }
     }
+    else{
+      this.deactivateDrawingCompareMode(false);
+    }
   }
 
   private copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName) {
@@ -204,11 +207,8 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
           dialogWidth: '400px',
           message: `${this.translocoService.translate(
             'sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1'
-          )} 
-            "${revisedDrawing.name}" 
-            ${this.translocoService.translate(
-              'sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2'
-            )}`,
+          )} "${revisedDrawing.name}" ${this.translocoService.translate(
+              'sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2')}`,
           primaryButtonText: this.translocoService.translate(
             'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton'
           ),
