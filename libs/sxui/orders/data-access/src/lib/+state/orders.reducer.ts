@@ -172,28 +172,28 @@ export function reducer(state: OrdersState | undefined, action: Action) {
   return ordersReducer(state, action);
 }
 
-function setupMockSupplierValues(orderLines: OrderLineViewModel[]) {
+function setupMockSupplierValues(orderLines: OrderLineResponse[]) {
   const mockValue = 1;
-  orderLines.forEach((order: OrderLineViewModel, index) => {
+  orderLines.forEach((order: OrderLineResponse, index) => {
     switch (index) {
       case 1:
-        order.supplierPrice = order.totalPrice;
+        order.supplierPrice = order.totalCost;
         order.supplierQuantity = 0;
         break;
       case 2:
-        order.supplierPrice = order.totalPrice - mockValue;
+        order.supplierPrice = order.totalCost - mockValue;
         order.supplierQuantity = order.quantity;
         break;
       case 3:
-        order.supplierPrice = order.totalPrice;
+        order.supplierPrice = order.totalCost;
         order.supplierQuantity = order.quantity - mockValue;
         break;
       case 4:
-        order.supplierPrice = order.totalPrice - mockValue;
+        order.supplierPrice = order.totalCost - mockValue;
         order.supplierQuantity = order.quantity - mockValue;
         break;
       default:
-        order.supplierPrice = order.totalPrice;
+        order.supplierPrice = order.totalCost;
         order.supplierQuantity = order.quantity;
         break;
     }
