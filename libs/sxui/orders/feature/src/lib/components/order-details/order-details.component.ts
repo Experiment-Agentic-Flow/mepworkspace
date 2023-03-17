@@ -280,7 +280,7 @@ export class OrderDetailsComponent implements OnInit {
         this.order.erpSync.erpJobCode = this.erpJobCodeControl.value;
         this.order.erpSync.glCode = this.glCodeControl.value;
         this.order.erpSync.vendorCode = this.vendorCodeControl.value;
-        this.order.status = this.statusControl.value;
+        this.order.status.value = this.statusControl.value;
 
         this.detailsChanged.emit(this.order);
       });
