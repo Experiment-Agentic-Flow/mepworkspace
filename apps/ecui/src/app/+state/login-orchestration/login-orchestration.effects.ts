@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-// import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import {
   GetSession,
   MepAuthenticateActionTypes,
