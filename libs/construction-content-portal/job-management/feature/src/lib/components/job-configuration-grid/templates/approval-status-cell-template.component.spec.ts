@@ -87,10 +87,12 @@ describe('ApprovalStatusCellTemplateComponent', ()=> {
       it('should change the approval status', () => {
         const fixture = TestBed.createComponent(ApprovalStatusCellTemplateComponent);
         const component = fixture.componentInstance;
+        const spy = spyOn(component.emitApprovalStatusValue, 'emit');
 
         spyOn(component, 'approvalStatus').and.callThrough();
         component.approvalStatus(data);
         expect(component.approvalStatus).toHaveBeenCalled();
+        expect(spy).toHaveBeenCalled();
       });
     });
   });
