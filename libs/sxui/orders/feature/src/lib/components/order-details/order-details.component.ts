@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { combineLatest, merge, Observable, Subject } from 'rxjs';
+import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { filter, map, pairwise, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress, OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
@@ -27,6 +27,8 @@ export class OrderDetailsComponent implements OnInit {
   @Output() syncOrderValidationChnaged = new EventEmitter<boolean>();
 
   orderContacts$: Observable<Partial<Contact>[]>;
+  billing$: Observable<CivicAddress>;
+  delivery$: Observable<CivicAddress>;
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
   order = <OrderResponse>{};
@@ -127,6 +129,9 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
+        this.billing$ = of(order.billing);
+        this.delivery$ = of(order.delivery);
+
         this.isOrderReadonly =
           this.order.isDigital &&
           (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);

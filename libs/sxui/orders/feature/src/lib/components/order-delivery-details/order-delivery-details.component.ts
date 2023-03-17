@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit } from "@angular/core";
 import { FormBuilder, FormGroup } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
+import { CivicAddress } from "@hcworkspace/sxui/orders/model";
 
 @Component({
   selector: 'mep-sxui-order-delivery-details',
@@ -10,6 +11,8 @@ import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy
 export class OrderDeliveryDetailsComponent implements OnInit {
 
   @Input() sameAddressIsCheck: EventEmitter<boolean>;
+  @Input() billing: CivicAddress;
+  @Input() delivery: CivicAddress;
 
   orderDeliveryForm: FormGroup;
   isShippingForm = false;
@@ -41,14 +44,25 @@ export class OrderDeliveryDetailsComponent implements OnInit {
     return this.orderDeliveryForm?.get('postalCode');
   }
 
-  constructor(private formBuilder: FormBuilder) { }
+  constructor(private formBuilder: FormBuilder, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.setuporderDeliveryForm();
+    this.loadInformations();
     this.setupFormStatus();
   }
 
-  setuporderDeliveryForm() {
+  ngAfterViewChecked(){
+    this.cdr.detectChanges();
+ }
+
+  public updateTextOfTooltip(event: any) {
+    const selectedItem = event.selectedItem;
+
+    this.tooltipText = selectedItem ? selectedItem : "";
+  }
+
+  private setuporderDeliveryForm() {
     this.orderDeliveryForm = this.formBuilder.group({
       country: null,
       addressLine1: null,
@@ -65,7 +79,7 @@ export class OrderDeliveryDetailsComponent implements OnInit {
     });
   }
 
-  setupFormStatus() {
+  private setupFormStatus() {
     if(this.sameAddressIsCheck) {
       this.isShippingForm = true;
 
@@ -80,9 +94,25 @@ export class OrderDeliveryDetailsComponent implements OnInit {
     }
   }
 
-  updateTextOfTooltip(event: any) {
-    const selectedItem = event.selectedItem;
-
-    this.tooltipText = selectedItem ? selectedItem : "";
+  private loadInformations() {
+    if(this.billing) {
+      this.orderDeliveryForm.patchValue({
+        country: this.billing?.country,
+        addressLine1: this.billing?.address1,
+        addressLine2: this.billing?.address2,
+        city: this.billing?.city,
+        state: this.billing?.stateProvince,
+        postalCode: this.billing?.postalCode
+      });
+    } else {
+      this.orderDeliveryForm.patchValue({
+        country: this.delivery?.country,
+        addressLine1: this.delivery?.address1,
+        addressLine2: this.delivery?.address2,
+        city: this.delivery?.city,
+        state: this.delivery?.stateProvince,
+        postalCode: this.delivery?.postalCode
+      });
+    }
   }
 }
