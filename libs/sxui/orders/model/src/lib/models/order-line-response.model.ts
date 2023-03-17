@@ -18,4 +18,5 @@ export class OrderLineResponse {
   supplierPrice = 0; //base on discussion with Patrick we decided to hard coded this property
   supplierQuantity = 0; //base on discussion with Patrick we decided to hard coded this property
   resolution?: ResolutionEnum;
+  isDeleted: boolean;
 }
