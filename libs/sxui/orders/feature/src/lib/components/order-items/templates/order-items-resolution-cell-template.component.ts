@@ -76,9 +76,9 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
             results.push(item);
           })
         });
-
-        this.orderLines = results;
       }
+
+      this.orderLines = results;
     });
   }
 }
