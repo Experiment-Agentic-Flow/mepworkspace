@@ -19,11 +19,7 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 })
 export class StylesOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  @Input() set isJobStyleLevelVisible(value: boolean) {
-    if (value) {
-      this.setupStyleTabs(StyleLevel.Job);
-    }
-  }
+  @Input() isJobStyleLevelVisible: boolean;
 
   alive = true;
   gridOptions: MEPGridOptions;
@@ -39,7 +35,9 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   isDuplicateStyle = false;
   activeTab: StyleLevel;
   tabs: any[];
-  companyLevelDataSource: Style[];
+  companyStyles: Style[];
+
+  private isIndustrySelectionEnabled: boolean;
 
   constructor(
     private stylesFacade: StylesFacade,
@@ -49,7 +47,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private fabricExtensionsService: FabricExtensionsService,
     private stateService: StateService
   ) {
-    this.setupStyleTabs(StyleLevel.Company);
     this.stylesFacade.clearSelectedStyle();
     this.configureGridOptions();
     this.fabricExtensionsService.initialize();
@@ -61,8 +58,16 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
     this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
+    this.isIndustrySelectionEnabled$.subscribe(
+      (isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled)
+    );
+
+    this.setupStyleTabs(
+      this.isJobStyleLevelVisible && this.isIndustrySelectionEnabled ? StyleLevel.Job : StyleLevel.Company
+    );
+
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe((allStyles) => {
-      this.companyLevelDataSource = allStyles;
+      this.companyStyles = allStyles;
       this.setupDataSource(this.activeTab);
     });
   }
@@ -227,7 +232,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         this.gridOptions.dataSource = [];
         break;
       case StyleLevel.Company:
-        this.gridOptions.dataSource = this.companyLevelDataSource;
+        this.gridOptions.dataSource = this.companyStyles;
         break;
     }
   }
