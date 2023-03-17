@@ -30,7 +30,6 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   // update this to include non-metal materials as necessary
   materialsDataSource: Metal[];
-  gaugesDataSource: Gauge[];
   dialogParameters = undefined;
   toolbarItems = [];
   isSpinnerVisible = false;
@@ -38,6 +37,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   shopId: string; //TODO - why is this needed?
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
+  isGaugeGridVisible$ = new BehaviorSubject(false);
   public gridOptions: MEPGridOptions = defaultMEPGridOptions;
 
   constructor(
@@ -79,8 +79,11 @@ export class MaterialsComponent implements OnInit, OnDestroy {
           selectedMaterialId, 'this.selectedItem: ', this.selectedItem, 'gauges:', gauges); // TODO remove logging
 
         if (selectedMaterialId && this.selectedItem) {
-          this.gaugesDataSource = gauges.sort((a, b) => a.gaugeNumber.localeCompare(b.gaugeNumber)); //TODO sort
-          this.gridOptions.dataSource = this.gaugesDataSource;
+          let sortedGauges = gauges.sort((a, b) => a.gaugeNumber.localeCompare(b.gaugeNumber)); //TODO sort
+          this.gridOptions.dataSource = sortedGauges;
+          this.isGaugeGridVisible$.next(sortedGauges.length > 0); 
+        } else {
+          this.isGaugeGridVisible$.next(false);
         }
       });
 
@@ -185,7 +188,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     this.gridOptions.height = '100%';
     this.gridOptions.width = '100%';
     this.gridOptions['scrolling'].showScrollbar = 'onHover';
-    this.gridOptions.dataSource = this.gaugesDataSource;
+    this.gridOptions.dataSource = [];
     this.gridOptions.showBorders = true;
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.showColumnLines = true;
