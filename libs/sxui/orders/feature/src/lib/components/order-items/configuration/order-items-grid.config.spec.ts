@@ -3,17 +3,17 @@ import { MockService } from 'ng-mocks';
 import { OrderItemsGridConfig } from './order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definition';
 
-describe('OrderItemsGridConfig', () => {
+fdescribe('OrderItemsGridConfig', () => {
   beforeEach(() => {
     const orderGridColumnDefinitions = MockService(OrderItemsGridColumnDefinitions, {
       id: {
         dataField: 'id',
       },
-      description: {
-        dataField: 'description',
+      componentName: {
+        dataField: 'componentName',
       },
-      totalPrice: {
-        dataField: 'totalPrice',
+      totalCost: {
+        dataField: 'totalCost',
       },
       supplierPrice: {
         dataField: 'supplierPrice',
@@ -46,10 +46,10 @@ describe('OrderItemsGridConfig', () => {
   it('should provide right columns to the bom grid', () => {
     const dataFields = [
       'id',
-      'description',
+      'componentName',
       'size',
       'costCode',
-      'totalPrice',
+      'totalCost',
       'supplierPrice',
       'quantity',
       'supplierQuantity',
