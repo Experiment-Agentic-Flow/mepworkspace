@@ -91,7 +91,7 @@ Scenario: Check button operation : Analytics Score Overview PDF
     | Manufacturer       |
     | ManufacturerBasic  |
 
-@Ignore
+
 Scenario: Check button operation : Licensing Portal
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -119,31 +119,6 @@ Scenario: Check button operation : Manufacturer-Release Notes
     | Manufacturer   | 
 
 
-@Ignore
-Scenario: Check button operation : Contractor-Release Notes
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-  When Click button: Contractor-Open Release Notes
-  Then Verify the expected modal opens
-
-    Examples:
-		| UserRole       | 
-		| InternalUser   |
-
-
-@Ignore
-Scenario: Check button operation : Distributor-Release Notes
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-  When Click button: Distributor-Open Release Notes
-  Then Verify the expected modal opens
-
-    Examples:
-		| UserRole      | 
-		| InternalUser  |
-
-
-@Ignore
 Scenario: Check button operation : Terms of Service
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -151,5 +126,6 @@ Scenario: Check button operation : Terms of Service
   Then Verify the expected modal opens
 
     Examples:
-		| UserRole        | 
-		| Manufacturer    |
+		| UserRole           | 
+    | Manufacturer       |
+    | ManufacturerBasic  |
