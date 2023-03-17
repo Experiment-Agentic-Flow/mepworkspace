@@ -48,6 +48,8 @@
   "enabledReplaceButtonTooltip": "Artikel ersetzen",
   "disabledReplaceButtonTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst eine Zeile aus",
   "disabledReplaceAssemblyTooltip": "Baugruppen können nicht ersetzt werden",
+  "unlinkButtonTooltip": "[Unlink item from annotation]",
+  "disabledUnlinkButtonTooltip": "[To unlink item from annotation, select a linked item]",
   "automaticFittingsLabel": "Automatisch generierte Formteile",
   "grid": {
     "source": "Quelle",
