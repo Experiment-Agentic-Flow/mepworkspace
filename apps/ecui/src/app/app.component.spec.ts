@@ -10,7 +10,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { NavigationEnd, Router, Routes } from '@angular/router';
+import { NavigationEnd, Router, Routes, UrlTree } from '@angular/router';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { reducers, metaReducers, AppState, ClearToken } from './+state/app.reducer';
@@ -349,7 +349,7 @@ describe('AppComponent', () => {
     component.onKeyMenu({ code: 'Enter', key: 'Enter', keyCode: Key.Enter } as KeyboardEvent, menuText, menuLink);
     component.clickMenu(menuText, menuLink);
 
-    expect(routerSpy).toHaveBeenCalledWith([menuLink]);
+    expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
 
     component.menuItems = [
       {
@@ -367,7 +367,7 @@ describe('AppComponent', () => {
     dataModel.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
 
     component.clickMenu('en.libraries.costLibraries.title', menuLink);
-    expect(routerSpy).toHaveBeenCalledWith([menuLink]);
+    expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
   });
 
   it('should not navigate to menu if menu link is undefined', () => {
@@ -700,7 +700,9 @@ describe('AppComponent', () => {
 
     component.navigateToDrawingsPage();
 
-    expect(serializeUrlSpy).toHaveBeenCalled();
+    let expectedUrlTree: UrlTree = router.createUrlTree(['/drawings'], { queryParams: { estimateId: component.estimateId } });
+
+    expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree)
   });
 
   it('should disable the application, if the parent tab is closed',()=>{

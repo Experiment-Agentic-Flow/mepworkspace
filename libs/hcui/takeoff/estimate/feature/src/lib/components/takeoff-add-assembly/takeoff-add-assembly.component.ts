@@ -298,7 +298,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.startAssemblyCommitFailureStream();
     } catch (error) {
       this.showBusy = false;
-      this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+      this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
     }
   }
 
