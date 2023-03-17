@@ -1,6 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-//import { environment } from '../../environments/environment';
 import * as WorkspaceAPI from "trimble-connect-workspace-api";
 
 import {TokenConfig,ExplorerConfig } from '@hcworkspace/fmsconnect/model';
@@ -17,48 +16,46 @@ export class FmsComponentComponent implements OnInit,AfterViewInit {
   ngOnInit(): void {
     this.route.queryParamMap
     .subscribe((params) => {
-      this.tokenConfig.accessToken = params.get("accesstoken") as string;
-      this.explorerConfig.projectId =  params.get("projectid") as string;
-      // if( environment.isProd)
-      // {
-      //   this.url =  WorkspaceAPI.getConnectEmbedUrl();
-      // }
-      // else
-      {
-        this.url = "https://web.stage.connect.trimble.com/?isEmbedded=true"; // environment.fmsUrl;
-      }
-      console.log(this.url );
-      console.log(params.keys);
-      console.log(this.tokenConfig);
-      console.log(this.explorerConfig);
+      let tokenConfig: TokenConfig = {
+        accessToken: "",
+        refreshToken: `<refreshToken>`, //(optional)
+        expiresIn: 30000, //(optional)
+      };
+    
+      let explorerConfig : ExplorerConfig = {
+        projectId: "",
+        folderId:""
+      };
+     tokenConfig.accessToken = params.get("accesstoken") as string;
+      explorerConfig.projectId =  params.get("projectid") as string;
+      var currentIframe = document.getElementById('explorerIframe') as HTMLIFrameElement;
+      currentIframe.src = WorkspaceAPI.getConnectEmbedUrl('stage');
+      currentIframe.hidden = false;
+
+      WorkspaceAPI.connect(currentIframe,(event:any, args:any) => {
+        
+        this.messageController(args);
+      },
+      30000,
+    ).then(async (API) => {
+      await API.embed.setTokens({ ...tokenConfig });
+      await API.embed.initFileExplorer({ ...explorerConfig });
+    })
+    .catch(error => console.log(error));
     }
   );
   }
-  @ViewChild('explorerIframe')  explorerIframe!: ElementRef;
-  url = '';
-  title = 'client';
-  tokenConfig: TokenConfig = {
-    accessToken: "",
-    refreshToken: `<refreshToken>`, //(optional)
-    expiresIn: 30000, //(optional)
-  };
 
-  explorerConfig : ExplorerConfig = {
-    projectId: "",
-    folderId:""
+  messageController = (event: any) => {
+    if (event && event.data && event.action) {
+      if (event.action === 'file.selected') {
+        window.open(event.data[0].link, '_blank');
+      }
+    }
   };
 
   ngAfterViewInit()
   {
     
-    WorkspaceAPI.connect(this.explorerIframe.nativeElement,(event:any, args:any) => {
-      console.log("Event log: ", event, args);
-    },
-    30000,
-  ).then(async (API) => {
-    await API.embed.setTokens({ ...this.tokenConfig });
-    await API.embed.initFileExplorer({ ...this.explorerConfig });
-  })
-  .catch(error => console.log(error));
   }
 }
