@@ -1,6 +1,6 @@
 import { CellType } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
-import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing";
+import { waitForAsync, ComponentFixture, TestBed, tick, fakeAsync } from "@angular/core/testing";
 import { BaseRateColumnRow, LabEqRateTableComponent, PtbItemNames, UserRateColumnRow } from "./labeqratetable.component";
 //import { LabEqRateTableRowComponent } from "../../components/labeqdbrow/labeqdb-row.component";
 import { RouterTestingModule } from "@angular/router/testing";
@@ -175,6 +175,8 @@ describe(LabEqRateTableComponent.name, () => {
 
     component.labEqRateTable = new LabEqRateTable(allLabEqRateTableDtos[0], "", LabEqType.Labor);
     component.viewInfo = new ViewInfo('', '', '', undefined, []);
+    const titleBarService = TestBed.inject(TitleBarService);
+    spyOnProperty(titleBarService, "selectedId$").and.returnValue(of(undefined));
     fixture.detectChanges();
   });
 
@@ -695,4 +697,14 @@ describe(LabEqRateTableComponent.name, () => {
     component.refreshGrid();
     expect(refreshGridSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.refresh)
   });
+
+  it("should change to respective RT via titlebar", fakeAsync(() => {
+    const acquireAllDataSpy = spyOn(component, 'acquireAllData');
+    const closeSidePanelSpy = spyOn(component, 'onCloseSidePanel');
+    component.addBaseRateColumn();
+    component.ngOnInit();
+    tick(1000);
+    expect(acquireAllDataSpy).toHaveBeenCalled();
+    expect(closeSidePanelSpy).toHaveBeenCalled();
+  }));
 });
