@@ -55,7 +55,10 @@ describe('EstimateTakeoffStateService', () => {
     get featureDevAddTakeoffSaga$() {
       return EMPTY;
     },
-    featureFlagData$: EMPTY
+    featureFlagData$: EMPTY,
+    get featureLinkUnlinkAnnotation$() {
+      return of(false);
+    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -651,5 +654,19 @@ describe('EstimateTakeoffStateService', () => {
     service.initializeGraphicalTakeoffStateForSaga();
 
     expect(graphicalTakeoffFacade.initializeStateForSagaTakeoff).toHaveBeenCalledTimes(1);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureLinkUnlinkAnnotation$$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade,'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
+
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureLinkUnlinkAnnotation$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
   });
 });
