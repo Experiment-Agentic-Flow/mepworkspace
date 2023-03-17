@@ -17,6 +17,8 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void CreateItem(ItemLibrary region)
     {
+      _itemsPage.DoubleClickItemListDisplayed();
+      _itemsPage.ClickCreateItemButton();
       _itemsPage.EnterItemDescription(region.ItemDescription);
       _itemsPage.EnterCatalogueNumber(region.CatalogNumber);
       _itemsPage.EnterPrice(region.Price);

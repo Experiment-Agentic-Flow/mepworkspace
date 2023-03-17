@@ -7,10 +7,8 @@ When the estimator creates an item in an item list
 And the estmator take off an item without drawing
 Then the item is displayed in the audit trail
 
-
 Examples:
-  | regionIndustry |
-	#	| CAElec         |    
+  | regionIndustry | 
   | USElec         |
 
 
@@ -21,10 +19,8 @@ When the estimator creates an item in a folder
 And the estmator take off an item without drawing
 Then the item is displayed in the audit trail
 
-
 Examples:
   | regionIndustry |
-	#	| CAElec         |    
   | USElec         |
 
 

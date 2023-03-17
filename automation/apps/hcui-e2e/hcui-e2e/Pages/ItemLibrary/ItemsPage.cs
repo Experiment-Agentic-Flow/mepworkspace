@@ -17,9 +17,9 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byCatalogueNumber = By.Id("txtCatalogNumber");
     private By _byCreateItemButton = By.Id("createButton");
     private By _byCreateNewCustomItembutton = By.Id("btnCreateNewCustomItem");
+    private By _byFolderNameDisplayed = By.CssSelector("[class=\"folder-text sort-order-1\"]");
     private By _byItemDescription = By.Id("txtItemDescription");
     private By _byItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-1\"]");
-    private By _byFolderNameDisplayed = By.CssSelector("[class=\"folder-text sort-order-1\"]");
     private By _byItemType = By.CssSelector("ng-select[id='txtItemType'] input[type='text']");
     private By _byLabor = By.Id("txtLabor");
     private By _byLaborUnit = By.Id("txtLaborQuantity");
