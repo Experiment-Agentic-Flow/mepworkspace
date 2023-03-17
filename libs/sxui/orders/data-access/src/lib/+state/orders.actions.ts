@@ -8,6 +8,7 @@ import {
   ResolutionEnum,
   ProjectInfo,
   OrderResponse,
+  OrderLineResponse,
 } from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -22,7 +23,7 @@ export const createOrdersFailure = createAction('[Orders] Create Orders Failure'
 
 export const syncOrder = createAction(
   '[Orders] Sync Order',
-  props<{ order: OrderResponse; orderLines: OrderLineViewModel[] }>()
+  props<{ order: OrderResponse; orderLines: OrderLineResponse[] }>()
 );
 
 export const syncOrderSuccess = createAction('[Orders] Sync Order Success', props<{ order: OrderResponse }>());
@@ -37,23 +38,14 @@ export const deleteOrderFailure = createAction('[Orders] Delete Order Failure');
 
 export const deleteOrderLine = createAction('[Orders] Delete Order Line', props<{ id: string }>());
 
-export const loadOrder = createAction('[Orders] Load Order', props<{ id: string }>());
+export const loadOrder = createAction('[Orders] Load Order', props<{ orderId: string, pageNumber?: number; pageSize?: number }>());
 
 export const loadOrderSuccess = createAction(
   '[Orders] Load Order Success',
-  props<{ orderResponse: OrderResponse }>()
+  props<{ orderResponse: OrderResponse, orderLineResponse: Paginated<OrderLineResponse> }>()
 );
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
-
-export const loadOrderLines = createAction('[Orders] Load Order Lines', props<{ id: string }>());
-
-export const loadOrderLinesSuccess = createAction(
-  '[Orders] Load Order Lines Success',
-  props<{ orderLinesView: OrderLineViewModel[] }>()
-);
-
-export const loadOrderLinesFailure = createAction('[Orders] Load Order Lines Failure');
 
 export const loadOrderSummaries = createAction(
   '[Orders] Load Order Summaries',

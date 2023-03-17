@@ -12,7 +12,8 @@ import {
   Paginated,
   SaveOrderRequest,
   SendOrderRequest,
-  OrderResponse
+  OrderResponse,
+  OrderLineResponse
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
@@ -41,18 +42,21 @@ export class OrderService {
     return this.httpClient.get<Paginated<OrderSummary>>(url);
   }
 
-  getOrderLinesByOrderId(orderId: string): Observable<OrderLineViewModel[]> {
-    return this.httpClient.get<OrderLineViewModel[]>(
-      `${this.config.procurementOrderURI}/${defaultVersion}/orderline/getorderlinesbyorderid/${orderId}`
-    );
+  getOrderLinesByOrderId(pageNumber = 1, pageSize = 100, orderId: string): Observable<Paginated<OrderLineResponse>> {
+    const paramsObj = { PageNumber: pageNumber.toString(), PageSiz: pageSize.toString(), OrderId: orderId, };
+    const searchParams = new URLSearchParams(paramsObj);
+
+    const url = `${this.config.procurementOrderURI}/${secondVersion}/orderLines?${searchParams.toString()}`;
+    return this.httpClient.get<Paginated<OrderLineResponse>>(url);
   }
 
   deleteOrder(id: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/${id}`);
   }
 
-  saveOrder(orderResponse: OrderResponse, orderLines: OrderLineViewModel[]): Observable<boolean> {
+  saveOrder(orderResponse: OrderResponse, orderLineResponse: Paginated<OrderLineResponse>): Observable<boolean> {
     let order = this.mapOrderToOldDto(orderResponse);
+    let orderLines = this.mapOrderLinesToOldDto(orderLineResponse);
 
     const saveOrderRequest = {
       order,
@@ -61,8 +65,9 @@ export class OrderService {
     return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/saveorder`, saveOrderRequest);
   }
 
-  sendOrder(orderResponse: OrderResponse, orderLines: OrderLineViewModel[], emailRequest: OrderEmailRequestModel) {
+  sendOrder(orderResponse: OrderResponse, orderLineResponse: Paginated<OrderLineResponse>, emailRequest: OrderEmailRequestModel) {
     let order = this.mapOrderToOldDto(orderResponse);
+    let orderLines = this.mapOrderLinesToOldDto(orderLineResponse);
 
     const sendOrderRequest = {
       order,
@@ -106,5 +111,36 @@ export class OrderService {
       glCode: order.erpSync.glCode,
       vendorCode: order.erpSync.vendorCode
     }
+  }
+
+  private mapOrderLinesToOldDto(orderLines: Paginated<OrderLineResponse>): OrderLineViewModel[] {
+    let orderLinesView: OrderLineViewModel[] = [];
+
+    orderLines.items.forEach((item) => {
+      let orderLine: OrderLineViewModel = {
+        id: item.id,
+        bomLineId: item.bomLineId,
+        catalogNumber: item.catalogNumber,
+        componentId: item.componentId,
+        description: item.componentName,
+        currency: item.currency,
+        manufacturer: item.manufacturerName,
+        orderId: item.orderId,
+        quantity: item.quantity,
+        size: item.size,
+        totalPrice: item.totalCost,
+        unitPrice: item.unitPrice,
+        uom: item.uomQuantity,
+        isDeleted: true,
+        costCode: item.costCode,
+        supplierPrice: item.supplierPrice,
+        supplierQuantity: item.supplierQuantity,
+        resolution: item.resolution
+      }
+
+      orderLinesView.push(orderLine);
+    });
+
+    return orderLinesView;
   }
 }

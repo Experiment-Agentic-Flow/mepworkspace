@@ -16,8 +16,8 @@ import {
   defaultMEPCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderLineViewModel, OrderResponse, OrderStatusEnum, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderLineResponse, OrderResponse, OrderStatusEnum, Paginated, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
@@ -52,7 +52,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private mepGrid: MEPGridComponent;
   private unsubscribe$ = new Subject();
 
-  selectedOrderLines: OrderLineViewModel[];
+  orderLines: OrderLineResponse[];
   syncDateTime: Date;
   isOrderSync = false;
   isDigitalAndChangesPending: boolean;
@@ -60,9 +60,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   readonly translationBaseSelector = 'orders.orderItems';
 
   gridOptions: MEPGridOptions;
-  selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
+  selectedRows$ = new BehaviorSubject<OrderLineResponse[]>([]);
   isSendToERPEnabled$: Observable<boolean>;
-  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalPrice.dataField);
+  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalCost.dataField);
   orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
   isGridInitialized$ = new BehaviorSubject(false);
   isAcceptAllChangesEnabled$: Observable<boolean>;
@@ -76,7 +76,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private dialogService: MepDialogService,
     private toastService: MepToastService,
     private stateService: StateService,
-    private location: Location
+    private location: Location,
+    private orderSerice: OrderService
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
@@ -87,11 +88,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.setupToolbar();
       this.setVisibilityOfSyncButton();
       this.setVisibilityOfAcceptAllChangesButton();
-
-      this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
-        this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
-        this.gridOptions.dataSource = this.selectedOrderLines;
-      });
+      this.setupDatasource();
     });
 
     this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
@@ -168,10 +165,33 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setupDatasource(): void {
-    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
-      this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
+    let results: OrderLineResponse[] = [];
+
+    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      this.orderLines = cloneDeep(result.items);
+
+      for(let index = 2; index <= result?.totalPages; index++) {
+        this.orderSerice.getOrderLinesByOrderId(index, 100, this.order?.id).pipe(
+          map(
+            (pageResult) =>
+              <Paginated<OrderLineResponse>> {
+                ...pageResult,
+                items: [...pageResult?.items].map(
+                  (orderLines) => <OrderLineResponse>{ ...orderLines }
+                )
+              }
+          )
+        ).subscribe((response) => {
+          response.items.forEach((item) => {
+            results.push(item);
+          })
+        });
+
+        this.orderLines = results;
+      }
+
       if (this.gridOptions) {
-        this.gridOptions.dataSource = this.selectedOrderLines;
+        this.gridOptions.dataSource = this.orderLines;
       }
     });
   }
@@ -264,7 +284,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     if (event.newData.costCode != undefined) {
-      this.selectedOrderLines.forEach((orderLines) => {
+      this.orderLines.forEach((orderLines) => {
         if (orderLines.id === event.oldData.id) {
           orderLines.costCode = event.newData.costCode;
         }
@@ -324,7 +344,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private deleteOrderLine(orderLineId: string) {
     const confirmationDialogTitle = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.title`);
     const confirmationDialogMessage =
-      this.selectedOrderLines.length > 1
+      this.orderLines.length > 1
         ? this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.message`)
         : this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.lastItemWarning`);
     const confirmationDialogContinue = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.continue`);
@@ -345,7 +365,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         take(1)
       )
       .subscribe(() => {
-        if (this.selectedOrderLines.length > 1) {
+        if (this.orderLines.length > 1) {
           this.deleteOrderItem(orderLineId);
         } else {
           this.deleteLastOrderItem(orderLineId);
@@ -358,7 +378,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   acceptAllChanges() {
-    const orderLinesIds = this.selectedOrderLines
+    const orderLinesIds = this.orderLines
       .filter((orderLine) => this.isOrderLineWithChangesNeeded(orderLine))
       .map((orderLine) => orderLine.id);
 
@@ -384,7 +404,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           take(1)
         )
         .subscribe(() => {
-          this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
+          this.ordersFacade.syncOrder(this.order, this.orderLines);
 
           this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
             this.syncDateTime = this.order.erpSync.syncDateTime;
@@ -445,10 +465,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private validateOrderItems(): boolean {
     let wrongPriceMessage: string;
 
-    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter(
-      (orderLine) => orderLine.totalPrice === 0
+    const orderLinesCountWithWrongPrice = this.orderLines.filter(
+      (orderLine) => orderLine.totalCost === 0
     ).length;
-    const orderLinesValidCostCode = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
+    const orderLinesValidCostCode = this.orderLines.every((orderLine) => orderLine.costCode);
 
     if (orderLinesCountWithWrongPrice !== 0) {
       wrongPriceMessage =
@@ -484,7 +504,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.isAcceptAllChangesEnabled$ = combineLatest([
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
-          orderLines.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
+          orderLines.items.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
         )
       ),
       this.ordersFacade.order$.pipe(
@@ -502,9 +522,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     );
   }
 
-  private isOrderLineWithChangesNeeded(orderLine: OrderLineViewModel): boolean {
+  private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
     return (
-      (orderLine.supplierPrice !== orderLine.totalPrice || orderLine.supplierQuantity !== orderLine.quantity) &&
+      (orderLine.supplierPrice !== orderLine.totalCost || orderLine.supplierQuantity !== orderLine.quantity) &&
       orderLine.supplierQuantity > 0
     );
   }
