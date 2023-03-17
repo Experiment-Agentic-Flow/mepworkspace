@@ -14,7 +14,7 @@ import { OrderStatusEnum, OrderSummary, Paginated } from '@hcworkspace/sxui/orde
 import { StateService } from '../../application-services/state.service';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
-describe('OrderListComponent', () => {
+fdescribe('OrderListComponent', () => {
   let component: OrderListComponent;
   let fixture: ComponentFixture<OrderListComponent>;
 
@@ -88,7 +88,8 @@ describe('OrderListComponent', () => {
   });
 
   const orderServiceStub = MockService(OrderService, {
-    getOrderSummaries: () => EMPTY
+    getOrderSummaries: () => EMPTY,
+    getOrderLinesByOrderId: () => EMPTY
   });
 
   beforeEach(async () => {
