@@ -155,12 +155,24 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       'sharedAnnotations.drawingCompare.old'
     )}`;
 
-    if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
-      const overlay = this.getOverlay(
-        this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name
-      );
-      this.copyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
+    if (this.saveOverlaysEnabled) {
+      if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
+        const overlay = this.getOverlay(
+          this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name
+        );
+        this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
+      }
     }
+    //Can be removed when the save overlays feature flag is removed
+    else{
+      this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
+    }
+  }
+
+  private copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName) {
+    this.toggleSpinner.emit(true);
+    this.stateService.swapDrawings(originalDrawing.id, revisedDrawing.id, originalDrawingNewName, this.currentMatrix);
+    this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
 
     combineLatest([
       this.annotationsFacade.isCloneAndUnlinkAnnotationsComplete$,
@@ -180,7 +192,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       });
   }
 
-  private copyAnnotations(newOverlay, originalDrawing, revisedDrawing, originalDrawingNewName) {
+  private saveOverlayAndCopyAnnotations(newOverlay, originalDrawing, revisedDrawing, originalDrawingNewName){
     this.stateService.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
       const overlayExists = drawingOverlays.some((overlay) => {
         return overlay.initialDrawingId === revisedDrawing.id || overlay.revisedDrawingId === revisedDrawing.id;
@@ -188,37 +200,46 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
       if (overlayExists) {
         const confirmDialog = this.dialogService.customDialog({
-          ...defaultDialogOptions,   
-          dialogWidth: '400px',       
-          message: 
-            `${this.translocoService.translate('sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1')} 
+          ...defaultDialogOptions,
+          dialogWidth: '400px',
+          message: `${this.translocoService.translate(
+            'sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1'
+          )} 
             "${revisedDrawing.name}" 
-            ${this.translocoService.translate('sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2')}`,
-            primaryButtonText: this.translocoService.translate('sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton'),
-            secondaryButtonText: this.translocoService.translate('sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton'),
+            ${this.translocoService.translate(
+              'sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2'
+            )}`,
+          primaryButtonText: this.translocoService.translate(
+            'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton'
+          ),
+          secondaryButtonText: this.translocoService.translate(
+            'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton'
+          ),
         });
         confirmDialog.afterClosed$.subscribe((confirmed) => {
           if (confirmed) {
-            this.copyAnnotationsSaveOverlayAndSwapAnnotations(originalDrawing,revisedDrawing,originalDrawingNewName,newOverlay);
+            this.stateService.saveDrawingOverlay(newOverlay, true);
+            this.copyAnnotations(
+              originalDrawing,
+              revisedDrawing,
+              originalDrawingNewName,             
+            );
           }
         });
       } else {
-        this.copyAnnotationsSaveOverlayAndSwapAnnotations(originalDrawing,revisedDrawing,originalDrawingNewName,newOverlay);
+        this.stateService.saveDrawingOverlay(newOverlay, true);
+          this.copyAnnotations(
+            originalDrawing,
+            revisedDrawing,
+            originalDrawingNewName,             
+        );
       }
     });
   }
 
-  private copyAnnotationsSaveOverlayAndSwapAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName,newOverlay){
-    this.toggleSpinner.emit(true);
-    this.stateService.saveDrawingOverlay(newOverlay, true);
-    this.stateService.swapDrawings(
-      originalDrawing.id,
-      revisedDrawing.id,
-      originalDrawingNewName,
-      this.currentMatrix
-    );
-    this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
-  }
+  
+
+ 
 
   onManualAlignmentComplete() {
     this.snackbarService.hideAllSnackbars();
@@ -301,10 +322,14 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       if (overlayExists) {
         this.modal.instance.hide();
         const confirmDialog = this.dialogService.customDialog({
-          ...defaultDialogOptions,       
+          ...defaultDialogOptions,
           message: this.translocoService.translate('sharedAnnotations.drawingCompare.deleteExistingOverlayMessage'),
-          primaryButtonText: this.translocoService.translate('sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton'),
-          secondaryButtonText: this.translocoService.translate('sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton'),
+          primaryButtonText: this.translocoService.translate(
+            'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton'
+          ),
+          secondaryButtonText: this.translocoService.translate(
+            'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton'
+          ),
         });
         confirmDialog.afterClosed$.subscribe((confirmed) => {
           if (confirmed) {
