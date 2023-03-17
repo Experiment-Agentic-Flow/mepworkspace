@@ -161,15 +161,13 @@ export class GenerateLineItemOrchestratorEffects {
   createLineItemsWithAutoFittings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutomaticFittingsAction.generateLineItemFittingsSuccess),
-      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
-      filter(([action, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
 
-      withLatestFrom(
-        this.annotationsFacade.currentAnnotation$,
-        this.automaticFittingsFacade.isFittingGenerationEnabled$
-      ),
-      filter(([[], , isAutoFittingsEnabled]) => !!isAutoFittingsEnabled),
-      map(([[action], annotations]) =>
+      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
+      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
+      map(([action, _]) => action),
+
+      withLatestFrom(this.annotationsFacade.currentAnnotation$),
+      map(([action, annotations]) =>
         TakeoffOrchestratorAction.saveTakeoff({
           lineItems: [action.estimateLineItem, ...action.automaticFittings],
           annotationGroup: annotations,
