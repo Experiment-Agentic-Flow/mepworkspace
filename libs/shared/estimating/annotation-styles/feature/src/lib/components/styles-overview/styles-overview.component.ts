@@ -8,7 +8,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 
@@ -58,9 +58,9 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
     this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
-    this.isIndustrySelectionEnabled$.subscribe(
-      (isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled)
-    );
+    this.isIndustrySelectionEnabled$
+      .pipe(take(1))
+      .subscribe((isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled));
 
     this.setupStyleTabs(
       this.isJobStyleLevelVisible && this.isIndustrySelectionEnabled ? StyleLevel.Job : StyleLevel.Company
