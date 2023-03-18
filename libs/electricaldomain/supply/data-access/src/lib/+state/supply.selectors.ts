@@ -18,4 +18,9 @@ export const getSelectedId = createSelector(getSupplyState, (state: SupplyState)
 
 export const getSelected = createSelector(getSupplyEntities, getSelectedId, (entities, selectedId) =>
   selectedId ? entities[selectedId] : undefined
+  
 );
+
+export const fetchedSupply= createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState);
+export const fetchedPhaseOptions= createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phase);
+export const fetchedFrequencyOptions= createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.frequency);
