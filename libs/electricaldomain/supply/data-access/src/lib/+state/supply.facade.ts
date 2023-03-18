@@ -15,6 +15,10 @@ export class SupplyFacade {
   allSupply$ = this.store.pipe(select(SupplySelectors.getAllSupply));
   selectedSupply$ = this.store.pipe(select(SupplySelectors.getSelected));
 
+  fetchedSupply$ = this.store.pipe(select(SupplySelectors.fetchedSupply));
+  fetchedPhaseOptions$ = this.store.pipe(select(SupplySelectors.fetchedPhaseOptions));
+  fetchedFrequencyOptions$ = this.store.pipe(select(SupplySelectors.fetchedFrequencyOptions));
+
   constructor(private readonly store: Store) {
     this.init();
   }

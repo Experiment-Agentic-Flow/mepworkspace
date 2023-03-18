@@ -19,8 +19,9 @@ describe('SupplyFacade', () => {
   let facade: SupplyFacade;
   let store: Store<TestSchema>;
   const createSupplyEntity = (id: string, name = ''): SupplyEntity => ({
-    id,
+    supplyId: id,
     name: name || `name-${id}`,
+    currentState: {}
   });
 
   describe('used in NgModule', () => {
