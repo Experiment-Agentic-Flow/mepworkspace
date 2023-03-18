@@ -1,4 +1,4 @@
-<p>Selected Supply</p>
+<!-- <p>Selected Supply</p>
 Id: <span class="id">{{selectedSupply?.supplyId}}</span>, 
       Name: <span class="name">{{selectedSupply?.name}}</span>,
       ProjectId:
@@ -7,16 +7,58 @@ Id: <span class="id">{{selectedSupply?.supplyId}}</span>,
       Id: <span class="id">{{supply.supplyId}}</span>, 
       Name: <span class="name">{{supply.name}}</span>
       Phase: <span class="name">{{supply.options}}</span>
-      <!-- Name: <span class="name">{{supply.name}}</span>
-      Name: <span class="name">{{supply.name}}</span>
-      Name: <span class="name">{{supply.name}}</span> -->
       <button (click)="selectSupply(supply.supplyId)">Select</button>
   </li>
-</ul>
+</ul> -->
 <input type="text" #newSupplyId value="d789d500-2706-465d-9336-7e05be763699" />
 <input type="text" #newSupplyName value="DefaultValue" />
 <input type="text" #projectId value="a6192697-0d6a-4b2d-9b99-67555569f0c0"/>
 <!-- <button type="button" (click)="addSupply(projectId.value, newSupplyId.value)">Add New</button>
 <button type="button" (click)="deleteSupply(newSupplyId.value)">Delete</button> -->
 <button type="button" (click)="initializeSupply(projectId.value, newSupplyId.value)">Get Supply</button>
-<button type="button" (click)="saveSupply(projectId.value, newSupplyId.value, newSupplyName.value)">Save</button>
+<button type="button" (click)="saveSupply(projectId.value, newSupplyId.value, supply$)">Save</button>
+
+<ng-container *ngIf="supply$">
+<form>
+      <section id="general-section">
+            <h3>General Section</h3>
+      <div class="block">
+            <label>Name</label>
+            <input type="text" [(ngModel)]="supply$.name" name="Name"/>
+            
+        </div>
+        <div class="block">
+            <label>Description</label>
+            <input type="text" [(ngModel)]="supply$.description" name="Description" />
+        </div>
+      </section>
+      <section id="connection-section">
+            <h3>Connection</h3>
+        <div class="block" *ngIf="phaseOptions$ !== undefined">
+            <label>Phase</label>
+            <!-- <button class="dropdown-button" aria-haspopup="listbox" aria-labelledby="dropdown-label">
+                  <span class="dropdown-value">{{supply$.phase}}</span>
+              </button> -->
+              <select id='phase' name='Phase' [(ngModel)]="supply$.phase">
+                  <option *ngFor="let item of phaseOptions$.availableOptions" [ngValue]="item.value" [selected]="item.value == supply$.phase">
+                    {{item.displayValue}}
+                  </option>    
+              </select>
+        </div>
+        <div class="block" *ngIf="frequencyOptions$ !== undefined">
+            <label>Frequency</label>
+              <select id='frequency' name='Frequency' [(ngModel)]="supply$.frequency">
+                  <option *ngFor="let item of frequencyOptions$.availableOptions" [ngValue]="item.value" [selected]="item.value == supply$.frequency">
+                    {{item.displayValue}}
+                  </option>    
+              </select>
+        </div>
+      </section>
+<section>
+      <h3>Voltage</h3>
+
+</section>
+
+
+</form>
+</ng-container>
