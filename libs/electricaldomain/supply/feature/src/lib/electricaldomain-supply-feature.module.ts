@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Route } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import {FormsModule} from '@angular/forms';
 import { SupplyComponent } from './components/supply/supply.component';
 
 export const supplyRoutes: Route[] = [
@@ -17,7 +18,8 @@ export const supplyRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,  
-    RouterModule.forChild(supplyRoutes),   
+    RouterModule.forChild(supplyRoutes),
+    FormsModule,   
       ],
   declarations: [
     SupplyComponent
