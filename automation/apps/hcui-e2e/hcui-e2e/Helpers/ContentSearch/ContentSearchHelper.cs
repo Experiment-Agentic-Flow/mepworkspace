@@ -18,11 +18,11 @@ namespace hcui_e2e.Helpers.Content
 
     private WebDriverManager _webDriverManager;
 
-    public ContentSearchHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinner)
+    public ContentSearchHelper(ContentSearchPage contentSearchPage, WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinner)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = waitHelper;
-      _contentSearchPage = new ContentSearchPage(_webDriverManager);
+      _contentSearchPage = contentSearchPage;
       _spinner = spinner;
     }
     public void SearchForContent(string contentSource, string catalogNumber)
@@ -35,6 +35,18 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.EnterDataInContentSourceSearchTextbox(catalogNumber);
       _contentSearchPage.ClickSearchButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void SearchForItemLibrary(string contentSource)
+    {
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _contentSearchPage.ClickLibraryLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/search");
+      _contentSearchPage.ClickContentSourcesDropdownArrow();
+      _contentSearchPage.SelectContentSource(contentSource);
+      _contentSearchPage.ClickFirstItemListName();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
     }
 
     public void SearchForAssembly(string contentSource, string searchString)

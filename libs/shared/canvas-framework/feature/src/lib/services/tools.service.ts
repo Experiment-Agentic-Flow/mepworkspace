@@ -19,7 +19,6 @@ import { ToolsProvider } from './tools.provider';
   providedIn: 'root',
 })
 export class ToolsService implements OnDestroy {
-  private enableArrowTool = false;
   private enableDrawingCompare = false;
   private enableManualCountTool = false;
   private enableManualLinkedCountTool = false;
@@ -39,9 +38,6 @@ export class ToolsService implements OnDestroy {
     stateService: StateService,
     private translocoService: TranslocoService
   ) {
-    stateService.enableArrowTool$.pipe(takeWhile(() => this.alive)).subscribe((enableArrowTool) => {
-      this.enableArrowTool = enableArrowTool;
-    });
     stateService.enableManualCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualCountTool) => {
       this.enableManualCountTool = enableManualCountTool;
     });
@@ -459,9 +455,7 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.rectangle);
     tools.push(this.toolsProvider.circle);
     tools.push(this.toolsProvider.stickyNote);
-    if (this.enableArrowTool) {
-      tools.push(this.toolsProvider.arrow);
-    }
+    tools.push(this.toolsProvider.arrow);
     tools.push(this.toolsProvider.highlighterLine);
     tools.push(this.toolsProvider.highlighter);
 
@@ -525,18 +519,6 @@ export class ToolsService implements OnDestroy {
     if (tool) {
       tool.tool.isAddition = true;
       tool.tool.groupId = obj.groupId;
-      tool.tool.style = {
-        baseFill: obj.baseFill,
-        baseStroke: obj.baseStroke,
-        strokeWidth: obj.strokeWidth,
-        linePattern: obj.linePattern,
-        circleStyle: obj.circleStyle,
-        radius: obj.radius,
-        pointText: obj.pointText,
-        layerId: obj.layerId,
-        styleId: obj.styleId,
-        opacity: obj.opacity,
-      };
     }
 
     return tool;

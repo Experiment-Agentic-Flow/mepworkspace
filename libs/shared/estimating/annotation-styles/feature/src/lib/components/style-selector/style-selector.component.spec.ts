@@ -71,7 +71,9 @@ describe('StyleSelectorComponent', () => {
     component.onManageStyleClicked();
     fixture.detectChanges();
 
-    expect(routerSpy).toHaveBeenCalledWith(['/settings'], { state: { tabName: 'stylesList' } });
+    expect(routerSpy).toHaveBeenCalledWith(['/settings'], {
+      state: { tabName: 'stylesList', isJobStyleLevelVisible: true },
+    });
   });
 
   it('openStyleSelector() should open styleComponent', () => {

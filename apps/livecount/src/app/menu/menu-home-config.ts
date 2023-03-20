@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { combineLatest, of } from 'rxjs';
+import { combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { MenuDefinition } from './menu-definition';
 
@@ -15,6 +15,7 @@ export class MenuHomeConfig {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade
   ) {}
+  
   public getMenuItems() {
     return combineLatest([
       this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)),
@@ -30,7 +31,6 @@ export class MenuHomeConfig {
           menuTopItems.push(this.menuDefinition.separator());
         }
 
-        menuTopItems.push(this.menuDefinition.jobs());
         const menuBottomItems: Menu[] = [];
         menuBottomItems.push(this.menuDefinition.settings());
 

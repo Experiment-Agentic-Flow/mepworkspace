@@ -49,7 +49,7 @@ export default class PointGroupTool extends AnnotationTool {
     }
 
     if (ActiveTool.tool.continuedRun && !this.runStarted) {
-      this.options = this.setContinuedRunValues(ActiveTool.tool.runInfo);
+      this.options = this.getContinuedRunValues(ActiveTool.tool.runInfo);
     }
 
     if (!this.isDraggedPoint) {
@@ -72,25 +72,7 @@ export default class PointGroupTool extends AnnotationTool {
         group = sortBy(group, 'ordinal');
         this.additionStarts = group.length;
         const lastPoint = last(group);
-        this.options.ordinal = lastPoint.ordinal;
-        this.options.fill = lastPoint.fill;
-        this.options.stroke = lastPoint.stroke;
-        this.options.radius = lastPoint.radius;
-        this.options.baseFill = lastPoint.baseFill;
-        this.options.baseStroke = lastPoint.baseStroke;
-        this.options.baseVertexStroke = lastPoint.baseVertexStroke;
-        this.options.vertexStroke = lastPoint.stroke;
-        this.options.strokeWidth = lastPoint.strokeWidth;
-        this.options.takeoffId = lastPoint.takeoffId;
-        this.options.takeoffItem = lastPoint.takeoffItem;
-        this.options.jobId = lastPoint.jobId;
-        this.options.jobName = lastPoint.jobName;
-        this.options.description = lastPoint.description;
-        this.options.customDescription = lastPoint.customDescription;
-        this.options.multiPageId = lastPoint.multiPageId;
-        ActiveTool.tool.activeSymbolPath = lastPoint.svgPath;
-        ActiveTool.tool.svgWidth = lastPoint.width;
-        ActiveTool.tool.svgHeight = lastPoint.height;
+        Object.assign(this.options, this.getAdditionOptions(lastPoint));
         this.options.counted = true;
 
         for (var i = 0; i < group.length; i++) {
@@ -133,9 +115,12 @@ export default class PointGroupTool extends AnnotationTool {
       // Temporarily lock created points so that they cannot be selected/moved during the run.
       point.selectable = false;
 
-      if (ActiveTool.properties.pointText) {
+      if (!ActiveTool.tool.isAddition && ActiveTool.properties.pointText) {
         point.pointText = ActiveTool.properties.pointText;
-        const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ position: 'top-right' });
+      }
+
+      if (point.pointText) {
+        const pointText = Decoration.drawText(point.pointText, <any>{ position: 'top-right' });
         this.decoration.attach(point, pointText, Config.showPointText);
         point.updateDecorations(false);
         point.showDecorations(Config.showPointText);
@@ -155,6 +140,33 @@ export default class PointGroupTool extends AnnotationTool {
     }
 
     this.isDraggedPoint = false;
+  }
+
+  private getAdditionOptions(lastPoint) {
+    return {
+      baseFill: lastPoint.baseFill,
+      baseStroke: lastPoint.baseStroke,
+      baseVertexStroke: lastPoint.baseVertexStroke,
+      circleStyle: lastPoint.circleStyle,
+      customDescription: lastPoint.customDescription,
+      description: lastPoint.description,
+      fill: lastPoint.fill,
+      jobId: lastPoint.jobId,
+      jobName: lastPoint.jobName,
+      layerId: lastPoint.layerId,
+      multiPageId: lastPoint.multiPageId,
+      opacity: lastPoint.opacity,
+      ordinal: lastPoint.ordinal,
+      pointText: lastPoint.pointText || '',
+      radius: lastPoint.radius,
+      stroke: lastPoint.stroke,
+      strokeWidth: lastPoint.strokeWidth,
+      styleId: lastPoint.styleId,
+      symbolPointId: lastPoint.symbolPointId,
+      takeoffId: lastPoint.takeoffId,
+      takeoffItem: lastPoint.takeoffItem,
+      vertexStroke: lastPoint.stroke,
+    };
   }
 
   onKeyDown(event) {
@@ -257,24 +269,17 @@ export default class PointGroupTool extends AnnotationTool {
 
       const isNew = ActiveTool.tool.continuedRun ? ActiveTool.tool.runInfo.isNew : !ActiveTool.tool.isAddition;
 
+      const lastCircle = this.objectsToSave[this.objectsToSave.length - 1];
       const runInfo: MultiPageRunInfo = {
         isNew,
         revisionId: ActiveCanvas.drawingId,
         drawingName: ActiveCanvas.drawingName,
         drawingCounts,
-        groupId: this.objectsToSave[this.objectsToSave.length - 1].groupId,
-        groupType: this.objectsToSave[this.objectsToSave.length - 1].groupType,
-        linkPointId: this.objectsToSave[this.objectsToSave.length - 1].id,
-        layerId: this.objectsToSave[this.objectsToSave.length - 1].layerId,
-        styleId: this.objectsToSave[this.objectsToSave.length - 1].styleId,
-        baseFill: this.objectsToSave[this.objectsToSave.length - 1].baseFill,
-        baseStroke: this.objectsToSave[this.objectsToSave.length - 1].baseStroke,
-        baseVertexStroke: this.objectsToSave[this.objectsToSave.length - 1].baseVertexStroke,
-        strokeWidth: this.objectsToSave[this.objectsToSave.length - 2].strokeWidth, //get stroke width from line to account for max line width, circle gets reduced automatically.
-        opacity: this.objectsToSave[this.objectsToSave.length - 1].opacity,
-        description: this.objectsToSave[this.objectsToSave.length - 1].description,
-        takeoffId: this.objectsToSave[this.objectsToSave.length - 1].takeoffId,
+        groupId: lastCircle.groupId,
+        groupType: lastCircle.groupType,
+        linkPointId: lastCircle.id,
         multiPageId,
+        additionOptions: this.getAdditionOptions(lastCircle),
       };
 
       CallbackInvoker.invoke({
@@ -373,25 +378,16 @@ export default class PointGroupTool extends AnnotationTool {
     super.resetToolState();
   }
 
-  private setContinuedRunValues(runInfo: MultiPageRunInfo) {
+  private getContinuedRunValues(runInfo: MultiPageRunInfo) {
     const continuedRunOptions = {
+      ...runInfo.additionOptions,
       groupType: runInfo.groupType,
-      layer: runInfo.layerId,
-      layerId: runInfo.layerId,
-      styleId: runInfo.styleId,
-      baseFill: runInfo.baseFill,
-      baseStroke: runInfo.baseStroke,
-      baseVertexStroke: runInfo.baseVertexStroke,
-      strokeWidth: runInfo.strokeWidth,
       ordinal: 0,
       counted: true,
       detailScaleMultiplier: null,
       workspaceId: '',
       elevation: 0,
-      opacity: runInfo.opacity,
       multiPageId: runInfo.multiPageId,
-      takeoffId: runInfo.takeoffId,
-      description: runInfo.description,
     };
     return continuedRunOptions;
   }

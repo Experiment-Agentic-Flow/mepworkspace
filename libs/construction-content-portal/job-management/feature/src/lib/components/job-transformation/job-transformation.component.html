@@ -15,61 +15,16 @@
           </dx-button>
         </div>
       </div>
-      <div class="job-transform-grid">
-        <dx-data-grid
-          id="jobTransform"
-          [dataSource]="jobTransformData"
-          [remoteOperations]="false"
-          [allowColumnReordering]="false"
-          [rowAlternationEnabled]="false"
-          [showBorders]="false"
-          [showRowLines]="false"
-          [showColumnLines]="false"
-          [hoverStateEnabled]="true"
-          [columnMinWidth]="100"
-        >
-          <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
-          <dxo-scrolling mode="standard"></dxo-scrolling>
-
-          <dxi-column
-            [width]="300"
-            caption="{{ t('derivedHeader') }}"
-            dataField="derivedHeaderName"
-            cellTemplate="derivedHeaderTemplate"
-          ></dxi-column>
-          <dxi-column
-            [width]="300"
-            caption="{{ t('derivedValue') }}"
-            dataField="derivedValueName"
-            cellTemplate="derivedValueTemplate"
-          ></dxi-column>
-          <dxi-column
-            [width]="300"
-            caption="{{ t('derivedUom') }}"
-            dataField="derivedUomName"
-            cellTemplate="derivedUomTemplate"
-          ></dxi-column>
-          <div *dxTemplate="let cell of 'derivedHeaderTemplate'">
-            <div class="imported-header">
-              {{cell.data.derivedHeaderName}} <br>
-              <span class="imported-header-value">{{cell.data.derivedHeaderValue}}</span>
-            </div>
-          </div>
-          <div *dxTemplate="let cell of 'derivedValueTemplate'">
-            {{cell.data.derivedValue}}
-            <div class="imported-header">
-              {{cell.data.derivedValueName}} <br>
-              <span class="imported-header-value">{{cell.data.derivedSampleValue}}</span>
-            </div>
-          </div>
-          <div *dxTemplate="let cell of 'derivedUomTemplate'">
-            {{cell.data.derivedUom}}
-            <div class="imported-header">
-              {{cell.data.derivedUomName}} <br>
-              <span class="imported-header-value">{{cell.data.derivedUomValue}}</span>
-            </div>
-          </div>
-        </dx-data-grid>
+      <div class="row job-transform-grid">
+        <div class="col-xl-4">
+          <mep-derived-header-grid [derivedHeader]="derivedHeader"></mep-derived-header-grid>
+        </div>
+        <div class="col-xl-4 mlNegetive">
+          <mep-derived-value-grid [derivedValue]="derivedValue"></mep-derived-value-grid>
+        </div>
+        <div class="col-xl-4 mlNegetive">
+          <mep-derived-uom-grid [derivedUom]="derivedUom"></mep-derived-uom-grid>
+        </div>
       </div>
       <div class="job-transform-footer d-flex">
         <div>

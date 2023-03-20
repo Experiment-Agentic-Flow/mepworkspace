@@ -70,6 +70,7 @@
     'hcui-canvas-container': hasBottomPanel
   }"
 >
+
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
     <dx-popup
       #deleteTakeoffDialog
@@ -161,6 +162,15 @@
 
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
     <mep-canvas-alert *ngIf="takeoffEditingDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
+  </div>
+
+  <div *transloco="let d; read: 'sharedAnnotations.drawingCompare.overlayShownAlert'" class="canvas-alert-container overlay-alert-container">
+    <mep-canvas-alert
+      *ngIf="(currentDrawingOverlay !== null)"
+      [message]="d('message')"
+      [closeButtonText]="d('closeButton')"
+      (closeButtonClicked)="onCloseCurrentOverlay()">
+    </mep-canvas-alert>
   </div>
 
   <mep-link-takeoff class="action-bar"></mep-link-takeoff>
@@ -296,7 +306,6 @@
 
 <mep-annotation-properties
   *ngIf="isAnnotationPropertiesVisible"
-  [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block' : 'none'"
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
@@ -317,6 +326,7 @@
   [isOpen]="isDrawingComparePanelOpen"
   (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
   (compareDrawingClicked)="onCompareDrawingClicked()"
+  [(currentOverlay)]="currentDrawingOverlay"
 >
 </mep-drawing-compare-side-panel>
 
