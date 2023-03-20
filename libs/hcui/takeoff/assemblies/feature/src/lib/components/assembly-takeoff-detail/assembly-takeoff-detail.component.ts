@@ -1,6 +1,5 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { Subject } from 'rxjs';
@@ -18,7 +17,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   takeoffDetail: ActiveTakeoff;
 
   get descriptionControl() {
-    return this.takeoffForm.get('description') || null;
+    return this.takeoffForm.get('description');
   }
 
   constructor(private sharedTakeoffFacade: SharedTakeoffFacade) {}
