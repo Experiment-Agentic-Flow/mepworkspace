@@ -281,8 +281,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.currentAnnotationQuantities$
       .pipe(
         filter((quantity: any) => !!quantity && (quantity.countedCount || quantity.countedLength) >= 0),
-        distinctUntilChanged((prev: any, curr: any) => prev.countedCount === curr.countedCount),
         withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$),
+        distinctUntilChanged((prev: any, curr: any) => {
+          if (curr[1].measureType === ItemMeasureType.Count){
+            return prev[0].countedCount === curr[0].countedCount;
+          }
+          else 
+           return prev[0].countedLength === curr[0].countedLength
+        }),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([quantity, takeoff]) => {
