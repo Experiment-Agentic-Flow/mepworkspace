@@ -9,7 +9,9 @@ import {
   TableComponent,
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
-  MoreKeys
+  MoreKeys,
+  ConfirmModalData,
+  BsConfirmModalComponent
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LabEqDbTableDefinition, TableType } from '../../models/tables'
@@ -28,6 +30,8 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   @Input() items: LabEqItem[]; //@Input() items: Observable<LabEqItem[]>;
   @Input() table: LabEqDbTableDefinition;
   @Input() tableType: TableType;
+  @Input() showConfirmDeleteDialog = false;
+  @Input() confirmDeleteDialogData: ConfirmModalData;
 
   @Output() createItem = new EventEmitter<LabEqItem>();
   @Output() updateItem = new EventEmitter<LabEqItem>();
@@ -36,6 +40,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   @Output() duplicateItem = new EventEmitter<LabEqItem>();
   @Output() selectedTable = new EventEmitter<LabEqDbTableDefinition>();
 
+  @ViewChild('deleteConfirmModal') deleteConfirmModal: BsConfirmModalComponent;
   untitled: string;
   crewLabel: string;
   laborDbLabel: string;
@@ -56,6 +61,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   rateTablesName = "Rate Tables";
   crewTablesName = "Crews";
   laborTablesName = "Labor Databases";
+  deleteConfirmModalData: LabEqItemRow;
 
   constructor(
     private readonly _snackbarService: SnackbarService,
@@ -413,8 +419,12 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     } else {
       if (this.deleteItem)
         this.deleteItem.emit(row?.labEqItem.id);
-
-      this.removeItemRow(row);
+      if (this.showConfirmDeleteDialog) {
+        this.deleteConfirmModalData = row;
+        this.showDeleteConfirmModalData();
+      } else {
+        this.removeItemRow(row);
+      }
     }
   }
 
@@ -537,4 +547,29 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     }
     return temp;
   }
+
+  showDeleteConfirmModalData() {
+    if (this.deleteConfirmModal) {
+      this.confirmDeleteDialogData.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+      };
+
+      this.deleteConfirmModal.init(this.confirmDeleteDialogData);
+      this.deleteConfirmModal.show();
+    }
+  }
+
+  confirmOk() {
+    if (this.deleteConfirmModalData) {
+      this.deleteItem.emit(this.deleteConfirmModalData.id);
+      this.removeItemRow(this.deleteConfirmModalData);
+      this.deleteConfirmModalData = null;
+    }
+  }
+
+  confirmCancel() {
+    this.deleteConfirmModalData = null;
+  }
+
 }
