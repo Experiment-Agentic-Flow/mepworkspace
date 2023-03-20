@@ -207,4 +207,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.unsubscribe$.next();
     this.assembliesFacade.clearInMemoryDatabase();
   }
+
+  onDragEnd(name: string, e: { gutterNum: number; sizes: Array<number> }) {
+    console.log(name + ':'+ e.gutterNum + ' ' + e.sizes)
+  }
+
 }

@@ -35,22 +35,18 @@
     </div>
   </div>
   <div id="assemblyBuilderContainerAreas" class="fx-flex">
-    <as-split direction="horizontal">
+    <as-split direction="horizontal" (dragEnd)="onDragEnd('column', $event)">
       <as-split-area [size]="25" minSize="25">
-        <as-split direction="vertical">
-          <as-split-area>
-            <mep-assembly-details
-              #assemblyDetails
-              (validateAssembly)="onValidateAssembly($event)"
-              (changeAssemblyName)="onChangeAssemblyName($event)"
-              [assemblyName]="assemblyName"
-            ></mep-assembly-details>
-          </as-split-area>
-        </as-split>
+        <mep-assembly-details
+          #assemblyDetails
+          (validateAssembly)="onValidateAssembly($event)"
+          (changeAssemblyName)="onChangeAssemblyName($event)"
+          [assemblyName]="assemblyName"
+        ></mep-assembly-details>
       </as-split-area>
 
       <as-split-area *ngIf="access3DViewer; else no3DViewer" [size]="75" minSize="25">
-        <as-split direction="vertical">
+        <as-split direction="vertical" (dragEnd)="onDragEnd('row', $event)">
           <as-split-area [size]="50" minSize="25">
             <div id="webgl-viewer" #viewerParent></div>
           </as-split-area>
