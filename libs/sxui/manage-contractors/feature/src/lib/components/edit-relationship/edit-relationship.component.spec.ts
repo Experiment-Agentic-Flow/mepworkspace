@@ -155,6 +155,9 @@ describe('EditRelationshipComponent', () => {
     it('should select branch', () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
+      component.editRelationShipForm = new FormBuilder().group({
+        companyBranchName: new FormControl(null)
+      });
       spyOn(component, 'getStatusOrValue').and.callThrough();
       const result = component.getStatusOrValue(branchesListMockData,false);
       expect(result).toEqual(branchesListMockData[0].id);
@@ -196,7 +199,7 @@ describe('EditRelationshipComponent', () => {
   });
 
   describe('onOrderingCheck', () => {
-    it(`should disable account number field`, () => {
+    it(`should disable account number field when directPrice checked`, () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
       component.editRelationShipForm = new FormBuilder().group({
@@ -218,7 +221,7 @@ describe('EditRelationshipComponent', () => {
       component.onOrderingCheck();
       fixture.detectChanges();
     });
-    it(`should disable account number field1`, () => {
+    it(`should disable account number field in both cases`, () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
       component.editRelationShipForm = new FormBuilder().group({
