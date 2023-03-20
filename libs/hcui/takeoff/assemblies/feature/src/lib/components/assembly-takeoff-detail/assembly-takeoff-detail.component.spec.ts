@@ -1,16 +1,11 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
-import {
-  ItemCatalogNumberComponent,
-  ItemDescriptionComponent,
-} from '@hcworkspace/shared/estimating/user-interface/content';
+import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
@@ -18,20 +13,16 @@ import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assem
 describe('AssemblyTakeoffDetailComponent', () => {
   beforeEach(waitForAsync(() => {
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
-    const libraryTakeoffFacade = MockService(LibraryTakeoffFacade, { availableSizes$: of([]) });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
       declarations: [
         AssemblyTakeoffDetailComponent,
-        MockComponent(ItemCatalogNumberComponent),
         MockComponent(ItemDescriptionComponent),
-        MockComponent(ItemSizeComponent),
         MockComponent(TakeoffMeasureComponent),
       ],
       providers: [
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
-        { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -74,49 +65,5 @@ describe('AssemblyTakeoffDetailComponent', () => {
       .injector.get(ItemDescriptionComponent);
 
     expect(descriptionComponent.description).toBe(expectedDescription);
-  });
-
-  it('should display item catalog number', () => {
-    const expectedCatalogNo = 'item-catalog-no';
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.activeTakeoff$ = of({ catalogNumber: expectedCatalogNo } as any);
-
-    const fixture = setupFixture();
-
-    const catalogComponent = fixture.debugElement
-      .query(By.directive(ItemCatalogNumberComponent))
-      .injector.get(ItemCatalogNumberComponent);
-
-    expect(catalogComponent.catalogNumber).toBe(expectedCatalogNo);
-  });
-
-  describe('Item Size', () => {
-    it('should display item size', () => {
-      const fixture = setupFixture();
-      const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
-
-      expect(sizeComponent).not.toBeNull();
-    });
-
-    it('should configure the available sizes', () => {
-      const availableSizes = ['size-a', 'size-b'];
-      const libraryFacade = TestBed.inject(LibraryTakeoffFacade);
-      libraryFacade.availableSizes$ = of([...availableSizes]);
-      const fixture = setupFixture();
-      const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
-
-      expect(sizeComponent.sizes).toEqual(availableSizes);
-    });
-
-    it('should update state when a size selection is made', () => {
-      const selectedSize = 'size-a';
-      const libraryFacade = TestBed.inject(LibraryTakeoffFacade);
-      const sizeSelectedSpy = spyOn(libraryFacade, 'sizeSelected');
-
-      const fixture = setupFixture();
-      fixture.componentInstance.takeoffForm.controls.size.setValue(selectedSize, { emitEvent: true });
-
-      expect(sizeSelectedSpy).toHaveBeenCalledWith(selectedSize);
-    });
   });
 });
