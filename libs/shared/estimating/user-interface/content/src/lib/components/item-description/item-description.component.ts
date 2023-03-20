@@ -17,7 +17,7 @@ export class ItemDescriptionComponent {
   @Output() itemDescriptionChanged = new EventEmitter<string>();
 
   get descriptionControl() {
-    return this.form.get('description') || null;
+    return this.form.get('description');
   }
 
   constructor() {}
