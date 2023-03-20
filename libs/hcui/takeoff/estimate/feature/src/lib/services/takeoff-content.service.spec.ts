@@ -4,8 +4,10 @@ import { TakeoffContentService } from './takeoff-content.service';
 import { MockService } from 'ng-mocks';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { AssemblyType, Catalog, ContentItemSize, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { BehaviorSubject, of } from 'rxjs';
+import {  of } from 'rxjs';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 describe('TakeoffContentService', () => {
   beforeEach(() => {
@@ -15,11 +17,32 @@ describe('TakeoffContentService', () => {
     });
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
 
+    const translocoServiceStub: TranslocoService = <any>{
+      translate(item) {
+        return item;
+      },
+    };
+
+    const mepToastServiceStub = MockService(MepToastService);
+
     TestBed.configureTestingModule({
       providers: [
         TakeoffContentService,
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: MepToastService, useFactory:() => mepToastServiceStub },
+        {
+          provide: TRANSLOCO_LOADER,
+          useFactory: () => {
+            return {
+              getTranslation() {
+                return of();
+              },
+            };
+          },
+        },
       ],
     });
   });
@@ -60,6 +83,28 @@ describe('TakeoffContentService', () => {
       subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
       expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id');
+    });
+
+    it('should show red toast in user language when there is not a provider for a specified item',()=>{
+      const stateService = TestBed.inject(StateService);
+      const toastService = TestBed.inject(MepToastService);
+      const toastServiceSpy = spyOn(toastService,'error');
+      const transolocoService = TestBed.inject(TranslocoService);
+      const transolocoServiceSpy = spyOn(transolocoService,'translate');
+      const expectedProvider = {
+        providerKey: Catalog.Custom,
+        getContentDetails: jasmine.createSpy().and.returnValue(of({})),
+      };
+      stateService.contentProviders$ = of(<any>[
+        expectedProvider,
+        { providerKey: 'provider-b', getContentDetails: jasmine.createSpy().and.returnValue(of({})) },
+      ]);
+      const subject = TestBed.inject(TakeoffContentService);
+      subject.prepareContentForTakeoff('item-id', Catalog.Luckins);
+
+      expect(expectedProvider.getContentDetails).not.toHaveBeenCalled();
+      expect(toastServiceSpy).toHaveBeenCalled();
+      expect(transolocoServiceSpy).toHaveBeenCalledWith('estimateTakeoffFeature.addItem.takeoffFavoritesLuckinsError');
     });
 
     describe('Drawing details', () => {
