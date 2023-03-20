@@ -23,7 +23,8 @@ describe('ManageProcurementProjectComponent', () => {
                   estimator: [],
                   projectManager:[],
                   internalProjectId:[],
-                  accountProjectId:[]
+                  accountProjectId:[],
+                  erpJobCode:[]
                 });
               },
             }),
@@ -53,6 +54,7 @@ describe('ManageProcurementProjectComponent', () => {
     expect(component.projectForm.controls.projectManager).toBeDefined();
     expect(component.projectForm.controls.internalProjectId).toBeDefined();
     expect(component.projectForm.controls.accountProjectId).toBeDefined();
+    expect(component.projectForm.controls.erpJobCode).toBeDefined();
     expect(getProjectFormSpy).toHaveBeenCalled();
   });
 });
