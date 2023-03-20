@@ -18,37 +18,101 @@ describe('ItemDescriptionComponent', () => {
     const fixture = TestBed.createComponent(ItemDescriptionComponent);
     fixture.detectChanges();
     return fixture;
-  }
+  };
 
   it('should create', () => {
-    const fixture = setupFixture()
+    const fixture = setupFixture();
     expect(fixture.componentInstance).toBeTruthy();
   });
 
   it('should display a translated field heading', () => {
-    const fixture = setupFixture();   
-    const fieldLabel = fixture.debugElement.query(By.css(`[data-test-label='itemDescription']`)).nativeElement as HTMLLabelElement;
+    const fixture = setupFixture();
+    const fieldLabel = fixture.debugElement.query(By.css(`[data-test-label='itemDescription']`))
+      .nativeElement as HTMLLabelElement;
 
-    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemDescription.itemDescription');
+    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemDescription.itemDescription ');
   });
 
-  it('should display the inputted description', () => {
-    const fixture = setupFixture();
-    fixture.componentInstance.description = 'item-description' 
-    fixture.detectChanges();
+  describe('Non-editable description (i.e. label)', () => {
+    it('should display the description as a label', () => {
+      const fixture = setupFixture();
+      fixture.componentInstance.description = 'item-description';
+      const component = fixture.componentInstance;
+      component.isEditable = false;
+      fixture.detectChanges();
 
-    const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescription']`)).nativeElement as HTMLDivElement;
+      let textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescriptionLabel']`))
+        .nativeElement as HTMLDivElement;
+      expect(textElement.textContent).toEqual(' item-description ');
 
-    expect(textElement.textContent).toEqual('item-description');
+      textElement = fixture.debugElement.query(By.css(`[id='itemDescriptionInput']`))?.nativeElement;
+      expect(textElement).not.toBeDefined();
+
+      textElement = fixture.debugElement.query(By.css(`[id='itemDescriptionTextArea']`))?.nativeElement;
+      expect(textElement).not.toBeDefined();
+    });
+
+    it('should display "--" when no description exists', () => {
+      const fixture = setupFixture();
+      fixture.detectChanges();
+
+      const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescriptionLabel']`))
+        .nativeElement as HTMLDivElement;
+      expect(textElement.textContent).toEqual(' -- ');
+    });
   });
 
-  it('should display "--" when no description exists', () => {
+  describe('Editable single line description (i.e. input control)', () => {
+    it('should display the description in the input control', () => {
+      const fixture = setupFixture();
+      const component = fixture.componentInstance;
+      component.isEditable = true;
+      component.isMultiLine = false;
+      fixture.detectChanges();
+
+      let textElement = fixture.debugElement.query(
+        By.css(`[data-test-info-text='itemDescriptionLabel']`)
+      )?.nativeElement;
+      expect(textElement).not.toBeDefined();
+
+      textElement = fixture.debugElement.query(By.css(`[id='itemDescriptionInput']`)).nativeElement as HTMLDivElement;
+      expect(textElement).toBeDefined();
+
+      textElement = fixture.debugElement.query(By.css(`[id='itemDescriptionTextArea']`))?.nativeElement;
+      expect(textElement).not.toBeDefined();
+    });
+  });
+
+  describe('Editable multi-line description (i.e. text area control)', () => {
+    it('should display the description in the text area control', () => {
+      const fixture = setupFixture();
+      const component = fixture.componentInstance;
+      component.isEditable = true;
+      component.isMultiLine = true;
+      fixture.detectChanges();
+
+      let textElement = fixture.debugElement.query(
+        By.css(`[data-test-info-text='itemDescriptionLabel']`)
+      )?.nativeElement;
+      expect(textElement).not.toBeDefined();
+
+      textElement = fixture.debugElement.query(By.css(`[id='itemDescriptionInput']`))?.nativeElement;
+      expect(textElement).not.toBeDefined();
+
+      textElement = fixture.debugElement.query(By.css(`[id='itemDescriptionTextArea']`))
+        .nativeElement as HTMLDivElement;
+      expect(textElement).toBeDefined();
+    });
+  });
+
+  it('should emit itemDescriptionChanged event when description is edited', () => {
     const fixture = setupFixture();
+    const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescription']`))
-      .nativeElement as HTMLDivElement;
+    const itemDescriptionChangedSpy = spyOn(component.itemDescriptionChanged, 'emit');
+    component.handleItemDescriptionChanged('');
 
-    expect(textElement.textContent).toEqual('--');
+    expect(itemDescriptionChangedSpy).toHaveBeenCalled();
   });
 });
