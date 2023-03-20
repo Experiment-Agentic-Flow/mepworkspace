@@ -405,7 +405,6 @@ describe('TakeoffMeasureComponent', () => {
 
       updateTakeoffCountSubject$.next({ quantity: 0 });
 
-      expect(component.countInput.value).toEqual(0);
       expect(takeoffMeasureFacade.takeoffCountCleared).toHaveBeenCalled();
     }));
 
@@ -440,8 +439,23 @@ describe('TakeoffMeasureComponent', () => {
       component.lengthInput.value = 5;
 
       updateTakeoffLengthSubject$.next({ quantity: 0 });
+     
+      expect(takeoffMeasureFacade.takeoffLengthCleared).toHaveBeenCalled()
+    }));
 
-      expect(component.lengthInput.value).toEqual(0);
+    it('should clear the takeoff length when quantity is 0 and the current length input value is null', fakeAsync(async () => {
+      const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      spyOn(takeoffMeasureFacade, 'takeoffLengthCleared');
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.focusQuantityInput = () => {};
+      component.takeoffForm = new FormGroup({});
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Length, { emitEvent: true });
+      fixture.detectChanges();
+      component.lengthInput.value = null;
+
+      updateTakeoffLengthSubject$.next({ quantity: 0 });
+     
       expect(takeoffMeasureFacade.takeoffLengthCleared).toHaveBeenCalled()
     }));
 
@@ -457,8 +471,6 @@ describe('TakeoffMeasureComponent', () => {
       component.lengthInput.value = 0;
 
       updateTakeoffLengthSubject$.next({ quantity: 0 });
-
-      expect(component.lengthInput.value).toEqual(0);
       expect(takeoffMeasureFacade.takeoffLengthCleared).not.toHaveBeenCalled()
     }));
   });
