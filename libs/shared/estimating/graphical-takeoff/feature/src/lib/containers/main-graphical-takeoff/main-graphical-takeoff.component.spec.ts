@@ -97,7 +97,6 @@ import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CO
 import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
-import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
@@ -135,7 +134,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let multiWindowService: MultiWindowService;
   let annotationsService: AnnotationsService;
-  let savedOverlaysService: SavedOverlaysService
+  let savedOverlaysService: SavedOverlaysService;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -3803,21 +3802,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    describe('annotationProperties', () => {
-      describe('isAnnotationPanelEnabled$', () => {
-        [true, false].forEach((value) =>
-          it(`should provide value (${value}) based on feature flag`, () => {
-            stateService.featureAnnotationProperties$ = hot('a', { a: value });
-
-            component.ngOnInit();
-            fixture.detectChanges();
-
-            expect(component.isAnnotationPanelEnabled$).toBeObservable(hot('a', { a: value }));
-          })
-        );
-      });
-    });
-
     describe('onAutoCountPanelCancelled', () => {
       it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
         component.onAutoCountPanelCancelled();
@@ -5340,7 +5324,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const overlaysService = TestBed.inject(SavedOverlaysService);
       spyOn(overlaysService, 'closeOverlayClicked');
       component.currentDrawingOverlay = <any>{ id: 'test' };
-      
+
       component.onCloseCurrentOverlay();
 
       expect(component.currentDrawingOverlay).toBeNull();

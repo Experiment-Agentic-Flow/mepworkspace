@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { JobConfigurationModel, JobConfigurationReviewModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { DialogNameEnum, JobConfigurationModel, JobConfigurationReviewModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
@@ -19,6 +19,7 @@ export class JobConfigurationReviewComponent implements OnInit {
   public primaryKey: string;
   public priceEffectiveDate: Date;
   public tabDisabled: boolean = true;
+  public approveButtonStatus: boolean = true;
   private unsubscribe = new Subject<void>();
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
@@ -32,12 +33,11 @@ export class JobConfigurationReviewComponent implements OnInit {
   }
 
   public onJobConfigReviewDialogClose(): void {
-    const onJobConfigReviewDialogClose = {
-      name: "",
-      flag: false,
-      jobConfigReviewData: []
+    let confirmDialogObj = {
+      flag: true,
+      parentName: DialogNameEnum.JobConfigurationReview
     }
-    this.jobManagamentFacade.handleJobConfigReviewDialog(onJobConfigReviewDialogClose);
+    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
 
   // Downloading some sample file until backend is ready
@@ -49,6 +49,16 @@ export class JobConfigurationReviewComponent implements OnInit {
     document.body.appendChild(link);
     link.click();
     link.remove();
+  }
+
+  public receiveApprovalStatusValue() {
+    this.approveButtonStatus = false;
+    this.jobConfigReviewData.filter(res=>{
+      if(res.approvalStatus === 'Not Approved'){
+        this.approveButtonStatus = true;
+        return;
+      }
+    })
   }
 
   public ngOnDestroy(): void {

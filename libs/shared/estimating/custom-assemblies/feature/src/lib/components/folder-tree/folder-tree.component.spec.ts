@@ -462,15 +462,6 @@ describe('FolderTreeComponent', () => {
         folderName: 'New',
       };
       component.rootValue = '1';
-      const selectedFolderDataMock = {
-        id: '123',
-        path: 'path',
-        parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
-      };
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(selectedFolderDataMock);
-
       component.onFolderAdded(newFolderDataMock);
 
       expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '1');
@@ -800,7 +791,7 @@ describe('FolderTreeComponent', () => {
       expect(component.folderIdsToExpand).toEqual(mockExpandedFoldersKeys);
     });
 
-    it('should call onRowExpanding when the folder is created with success and the row is not expanded', () => {
+    it('should call onRowExpanding when the folder is created with success and the row is not expanded and selectedFolder has value', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedFolder$ = of({ id: '1', path: '' } as AssemblyFolder);
 

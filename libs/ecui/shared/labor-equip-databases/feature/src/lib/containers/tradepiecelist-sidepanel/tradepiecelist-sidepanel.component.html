@@ -1,5 +1,5 @@
 <div style="padding: 0 8px" *transloco="let tl;">
-  <ng-container *ngIf="tradePieceList?.length; else noTrade">
+  <ng-container *ngIf="allTradePieceList?.length ; else noTrade">
   <div class="ml-2 title"> {{ isRateTable ? tl('labEqRateTable.panelToolbar.tradeList.selectTradePieceListPlaceholder') : tl('labEqRateTable.panelToolbar.tradeList.selectTradesPlaceholder') }} </div>
   <div class="ml-1">
     <text-input
@@ -11,6 +11,7 @@
     [title]="searchTextLogic?.value"
     [isCssMedium]="true"
     [restoreFocusOnError]="false"
+    [isBubbleErrorToolTip]="true"
     [simulateNextInputControlOnEnter]="false"
     leftIcon="search"
     [leftIconFontSize]="15"  
