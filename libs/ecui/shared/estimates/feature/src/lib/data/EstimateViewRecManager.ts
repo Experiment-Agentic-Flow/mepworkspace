@@ -1,3 +1,4 @@
+import { Injectable, EventEmitter } from '@angular/core';
 import { iif, Subject, Subscription } from 'rxjs';
 import { Estimate } from './Estimate';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from './EstimateItem';
@@ -91,7 +92,7 @@ export class EstimateViewRecManager implements ViewRecManager {
     public viewState: ViewState,
     public viewRecTypeId: string,
     public translation: TranslocoService,
-    public undoRedoStack: UndoRedoStack
+    public undoRedoStack: UndoRedoStack    
   ) {
     this.inActiveEstimateItemStyle = new CssStyleOverride();
     this.inActiveEstimateItemStyle.fontStyle = "italic";
@@ -1100,3 +1101,11 @@ export class EstimateViewRecManager implements ViewRecManager {
     }
   }
 }
+
+@Injectable({ providedIn: "root" })
+export class EstimateItemNotifier {
+  itemsUpdated = new EventEmitter<string[]>();
+  itemsDeleted = new EventEmitter<EstimateItem[]>();  
+}
+
+
