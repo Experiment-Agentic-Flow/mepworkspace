@@ -31,7 +31,7 @@ test.describe('Content Browser batch change/preselection tests', () => {
       const breadcrumbs = await pageObject.getBreadcrumbs();
       const breadcrumbNavbar = await pageObject.getNavbar();
 
-      expect(await breadcrumbs.last().textContent()).toEqual(` ${testCase.componentgroup} `);
+      expect(await breadcrumbs.last().textContent()).toEqual(`${testCase.componentgroup}`);
       await expect(breadcrumbNavbar).not.toHaveClass(ClassNames.disabledNavbarClass);
     })
   );
@@ -57,7 +57,7 @@ test.describe('Content Browser batch change/preselection tests', () => {
       const filters = await pageObject.getAllFilters();
       const entityListEntries = await pageObject.getEntityListEntries();
 
-      expect(await breadcrumbs.last().textContent()).toEqual(` ${testCase.producttype} `);
+      expect(await breadcrumbs.last().textContent()).toEqual(`${testCase.producttype}`);
       expect(await filters.count()).toBeGreaterThan(0);
       expect(await entityListEntries.count()).toBeGreaterThan(0);
 
