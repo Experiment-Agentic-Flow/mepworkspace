@@ -3,7 +3,10 @@ import { TranslocoService } from "@ngneat/transloco";
 import { BaseRateColumnRow, UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
 import { FieldPath, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey, SelectAllCheckbox } from "@hcworkspace/ecui/ui-common";
-import { BaseRateColumn, LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { BaseRateColumn, LabEqDbsFacade, LabEqRateTableDto, LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { filter, takeUntil } from "rxjs/operators";
+import { Subject } from "rxjs";
+import { LabEqRateTable } from "../../containers/labeqratetable/labeqratetable-viewrec-manager";
 
 @Component({
   selector: "twineworkspace-labeq-user-rate-column-row",
@@ -22,7 +25,7 @@ export class LabEqUserRateColumnRowComponent {
   @Input("allBaseRateRows") set setAllBateRateColumnRows(value: BaseRateColumnRow[]) {
     if (value) {
       this.allBaseRateColumns = value.map(i=> i.baseRateColumn);
-      this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumnRows];
+      this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
     }
   }
 
@@ -32,7 +35,7 @@ export class LabEqUserRateColumnRowComponent {
       this.selectedType = value.userRateColumn.valueType === this.customRateColumnValueType[1].id ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
       this.selectedRateColumn = this.allColumns.find(i=> i.id === value.userRateColumn.applyTo);
       let allBaseRateAndCustomRateColumns = this.allColumns;
-      allBaseRateAndCustomRateColumns.remove(value);
+      allBaseRateAndCustomRateColumns.remove(value.userRateColumn);
       this.allBaseRateAndCustomRateColumns = allBaseRateAndCustomRateColumns;
       this.updateSumToColumnName(value.userRateColumn.sumTo);
     }
@@ -57,16 +60,62 @@ export class LabEqUserRateColumnRowComponent {
   valueTypeIsPercent = LabEqUserRateColumnType.Percent;
 
   private translationLanguageChanged: TranslationLanguageChanged;
+  private unsubscribe = new Subject<void>();
   readonly nameInputIdPrefix = "user-rate-column-row-name-";
   readonly bodyDivIdPrefix = "user-rate-column-row-body-";
   readonly percentRateInputPrefix = "user-rate-column-percent-rate-";
 
-  constructor(public transloco: TranslocoService) {
+  constructor(public transloco: TranslocoService, public labEqDbsFacade: LabEqDbsFacade,) {
     if (transloco)
       this.translationLanguageChanged = new TranslationLanguageChanged(transloco, () => this.languageChanged());
 
     this.rowlabelTemplate = this.transloco.translate("fieldDisplayNames.labEqRateTable.userRate");
   }
+
+
+  ngOnInit() {
+    this.labEqDbsFacade.getUpdatedRateTableSettings$
+    .pipe(
+      filter((updatedRateTable) => !!updatedRateTable),
+      takeUntil(this.unsubscribe)
+    )
+    .subscribe((updatedRateTable) => {
+      if(updatedRateTable) {
+        updatedRateTable.userRateColumns.forEach( ur=> {
+            this.updateFieldValues(updatedRateTable);
+        })
+      }
+    });
+
+    this.labEqDbsFacade.getUpdatedRateTable$
+    .pipe(
+      filter((updatedRateTable) => !!updatedRateTable),
+      takeUntil(this.unsubscribe)
+    )
+    .subscribe((updatedRateTable) => {
+      if(updatedRateTable) {
+        console.log('updatedRateTable2', updatedRateTable);
+        this.updateFieldValues(updatedRateTable);
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+  }
+
+  updateFieldValues(updatedRateTable: LabEqRateTableDto) {
+    this.allUserRateColumnRows = [];
+    this.allColumns = [];
+    for(let i=0; i< updatedRateTable.userRateColumns.length; i++) {
+      this.allUserRateColumnRows.push(new UserRateColumnRow(updatedRateTable.userRateColumns[i]));
+    }
+    this.allUserRateColumns = [];
+    this.allUserRateColumns = updatedRateTable.userRateColumns;
+    this.allColumns = [...updatedRateTable.userRateColumns, ...updatedRateTable.baseRateColumns];
+  }
+
   includeSelectAllOption: SelectAllCheckbox = {id: this.transloco.translate('labEqRateTable.customRateSidePanelLabels.allBaseRateColumns'), name: this.transloco.translate('labEqRateTable.customRateSidePanelLabels.allBaseRateColumns')};
 
   rowLabel(userRateColumnRow: UserRateColumnRow): string {
@@ -101,7 +150,16 @@ export class LabEqUserRateColumnRowComponent {
 
   expandOrCollapseRow() {
     this.userRateColumnRow.isExpanded = !this.userRateColumnRow.isExpanded;
-
+    let selectedUR = this.allUserRateColumnRows.find(i => i.id === this.userRateColumnRow.id);
+    if (selectedUR) {
+      this.selectedType = selectedUR.userRateColumn.valueType === this.customRateColumnValueType[1].id ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
+      this.selectedRateColumn = this.allColumns.find(i => i.id === selectedUR.userRateColumn.applyTo);
+      let allBaseRateAndCustomRateColumns = this.allColumns;
+      allBaseRateAndCustomRateColumns.remove(selectedUR.userRateColumn);
+      this.allBaseRateAndCustomRateColumns = [];
+      this.allBaseRateAndCustomRateColumns = allBaseRateAndCustomRateColumns;
+      this.updateSumToColumnName(selectedUR.userRateColumn.sumTo);
+    }    
     setTimeout(() => {
       const divRow = document.getElementById(this.bodyDivIdPrefix + this.userRateColumnRow.id)
       if (divRow) {
@@ -175,7 +233,7 @@ export class LabEqUserRateColumnRowComponent {
           const column = this.allBaseRateColumns.firstOrDefault(ct => ct.id === id);
           if(column) this.checkedBaseRateColumnIds.push(column.id);
         });
-        if (this.allBaseRateColumns.length === this.checkedBaseRateColumnIds.length) {
+        if (this.allBaseRateColumns.length > 0 && this.allBaseRateColumns.length === this.checkedBaseRateColumnIds.length) {
           this.checkedBaseRateColumnIds.push(this.includeSelectAllOption.id);
         }
       }

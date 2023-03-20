@@ -56,7 +56,7 @@ import {
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { CostType, ItemExplorerComponent, SharedEstimatesFeatureModule } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostType, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   Estimate,
   EstimateItem,
@@ -1054,7 +1054,7 @@ describe('EstimateComponent', () => {
     component.gotEstimate(eid);
     // Somehow, component.spreadsheet.flexGrid.columns.length=component.viewState.columns.length-1
 
-    expect(component.views[10].sorts[0].fieldDisplayName).toBe('Est WBS: Level 1 Code');
+    expect(component.views[10].sorts[0].fieldDisplayName).toBe('Est WBS: en.fieldDisplayNames.estimateItem.wbsItem_code');
     const estimateItems = component.estimate.estimateItems.getAll();
     // Should have 3 wbs items
     const wbsKeys = Object.keys(estimateItems[0].wbsItemsByCode);
@@ -1485,7 +1485,9 @@ describe('EstimateComponent', () => {
 
     component.navigateToDrawingsPage();
 
-    expect(serializeUrlSpy).toHaveBeenCalled();
+    let expectedUrlTree = router.createUrlTree(['/drawings'], { queryParams: { estimateId: component.estimate.id } });
+
+    expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
   });
 
   it('should show simplePopupOk', () => {
@@ -1842,33 +1844,50 @@ describe('EstimateComponent', () => {
   });
 
   it('should display updated sorting chips when the selected wbs view name is updated', () => {
-    let wbsType = { code: '1', id: '1', isOnline: false, name: 'wbs' } as WbsType;
+    let wbsType = { code: '1', id: 'id', isOnline: false, name: 'wbs' } as WbsType;
     wbsType.wbsItems = new RepositoryById<WbsItem>();
     wbsType.wbsItems.add(new WbsItem('est-id', 'wbsitem-id', '', 'item 1'));
     component.estimate = new Estimate('test', 'test');
-    component.estimate.wbsHierarchies.add(new WbsHierarchy(component.estimate.id, 'id', 'name', '111', [wbsType]));
+    component.estimate.wbsHierarchies.add(new WbsHierarchy(component.estimate.id, 'id', 'name', 'wt-code', [wbsType]));
+    wbsType.id = '1';
     component.estimate.wbsTypes.add(wbsType);
 
     let viewInfo = new ViewInfo();
     viewInfo.id = 'wt-code';
     viewInfo.name = 'new wbs view';
-    let viewSortInfo = new ViewSortInfo(component.estimateItemRecTypeId, 'wbs', 'wbs: level 1', 1);
+    let viewSortInfo = new ViewSortInfo(component.estimateItemRecTypeId, 'wbsItemsByCode.1.1', 'wbs: level 1', 1);
     viewInfo.sorts.push(viewSortInfo);
+
+    let chipInfo = new ViewInfo();
+    chipInfo.id = 'wt-code';
+    chipInfo.name = 'new wbs view';
+    let chipSortInfo = new ViewSortInfo(component.estimateItemRecTypeId, 'wbs not in sync', 'wbs: level 1', 1);
+
+    let chipSortInfos: ViewSortInfo[] = [];
+    chipSortInfos.push(chipSortInfo);
+
+    component.chipHelper.allViewSortInfo = chipSortInfos;
 
     component.selectedEstimateViewId = viewInfo.id;
 
     spyOn(component.transition.defaultTwineViews, 'createTotalsByWbsView').and.returnValue(viewInfo);
-    let displayViewSortInfoChipSpy = spyOn(component.chipHelper, 'displayViewSortInfoChip');
-    let setViewInfoSpy = spyOn(component.viewState, 'setViewInfo');
+    let fieldDisplayNameChangedSpy = spyOn(component.transition, 'fieldDisplayNameChanged');
+    let setEstimateItemFieldInfoDisplayCategories = spyOn(component, 'setEstimateItemFieldInfoDisplayCategories');
+
+    const oldWbsName = 'wbs: level 2';
+    const newWbsName = 'wbs: level 1';
 
     const wbsTypeNotifier = TestBed.inject(WbsTypeNotifier);
-    wbsTypeNotifier.itemsUpdated.emit({ wbsTypeId: 'wt-code', changeType: ChangeType.Update });
+    wbsTypeNotifier.itemsUpdated.emit({
+      wbsTypeId: 'id',
+      changeType: ChangeType.Update,
+      fieldName: WbsType.nameof('name'),
+      oldValue: oldWbsName,
+      newValue: newWbsName,
+    });
 
-    let expectedEditingViewSortInfo = EditingViewSortInfo.fromViewSortInfo(viewSortInfo);
-
-    expect(displayViewSortInfoChipSpy).toHaveBeenCalledWith(expectedEditingViewSortInfo);
-    expect(setViewInfoSpy).toHaveBeenCalledWith(viewInfo);
-    expect(component.chipHelper.allViewSortInfo).toEqual(viewInfo.sorts);
+    expect(fieldDisplayNameChangedSpy).toHaveBeenCalledWith(TypeId.EstimateItem);
+    expect(setEstimateItemFieldInfoDisplayCategories).toHaveBeenCalled();
   });
 
   it('should unsubscribe wbsTypeChangedSubscription when destoryed', () => {
@@ -1878,6 +1897,14 @@ describe('EstimateComponent', () => {
 
     expect(wbsTypeChangedSubscriptionSpy).toHaveBeenCalled();
   });
+
+  it('should return default field display name by wbsHierarchy and field names', () => {
+    const wbsHierachyName = 'WBS 1';
+    const fieldName = 'Level 1';
+    const expectedFieldDisplayName = wbsHierachyName + ": " + fieldName;
+
+    expect(WbsType.defaultFieldDisplayName(wbsHierachyName, fieldName)).toBe(expectedFieldDisplayName);
+  })
 
   afterEach(() => {
     TestBed.resetTestingModule();

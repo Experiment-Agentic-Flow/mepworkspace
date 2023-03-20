@@ -58,6 +58,7 @@ export interface LabEqDbsState {
   createdRateTable?: LabEqRateTableDto;
   createdRateTableId?: string | number;
   updatedRateTable?: LabEqRateTableDto;
+  updatedRateTableColumnFields?: LabEqRateTableDto;
   updatedRateTableError?: { LabEqRateTable: LabEqRateTableDto, error: string };
   deletedRateTableId?: string;
 
@@ -129,6 +130,7 @@ export const initialLabEqDbState: LabEqDbsState = {
   createdRateTable: undefined,
   createdRateTableId: undefined,
   updatedRateTable: undefined,
+  updatedRateTableColumnFields: undefined,
   updatedRateTableError: undefined,
   deletedRateTableId: undefined,
 
@@ -318,12 +320,14 @@ const labEqDbReducer = createReducer(
   on(LabEqActions.LoadRateTables, (state: LabEqDbsState, action) => ({
     ...state,
     rateTablesLoaded: false,
+    updatedRateTableColumnFields: undefined
   })),
 
   on(LabEqActions.RateTablesLoaded, (state: LabEqDbsState, action) => ({
     ...state,
     rateTablesList: action.payload,
     rateTablesLoaded: true,
+    updatedRateTableColumnFields: undefined
   })),
 
   on(LabEqActions.RateTablesLoadError, (state: LabEqDbsState, action) => ({
@@ -357,35 +361,46 @@ const labEqDbReducer = createReducer(
     const updatedList = state.rateTablesList.filter((d) => d.id !== action.payload.id);
     return {
       ...state,
-      rateTablesList: [...updatedList, action.payload]
+      rateTablesList: [...updatedList, action.payload],
+      updatedRateTableColumnFields: action.payload
     };
   }),
 
   //RateTable
-  on(LabEqActions.LoadRateTableMembers, (state: LabEqDbsState, action) => ({
-    ...state,
-    rateTableMembersLoaded: false,
-  })),
+  on(LabEqActions.LoadRateTableMembers, (state: LabEqDbsState, action) => {
+    return {
+      ...state,
+      rateTableMembersLoaded: false,
+      updatedRateTable: undefined,
+      updatedRateTableColumnFields: undefined
+    };
+  }),
 
-  on(LabEqActions.RateTableMembersLoaded, (state: LabEqDbsState, action) => ({
-    ...state,
-    rateTableMembersList: action.payload,
-    rateTableMembersLoaded: true,
-  })),
+  on(LabEqActions.RateTableMembersLoaded, (state: LabEqDbsState, action) => {
+    return {
+      ...state,
+      rateTableMembersList: action.payload,
+      rateTableMembersLoaded: true,
+    };
+  }),
 
-  on(LabEqActions.RateTableMembersLoadError, (state: LabEqDbsState, action) => ({
-    ...state,
-    rateTableMembersList: [],
-    errorOnRateTableMembersLoad: action.error,
-    rateTableMembersLoaded: false,
-  })),
+  on(LabEqActions.RateTableMembersLoadError, (state: LabEqDbsState, action) => {
+    return {
+      ...state,
+      rateTableMembersList: [],
+      errorOnRateTableMembersLoad: action.error,
+      rateTableMembersLoaded: false,
+    }
+  }),
 
-  on(LabEqActions.RateTableMemberCreated, (state: LabEqDbsState, action) => ({
-    ...state,
-    rateTableMembersList: [...state.rateTableMembersList, action.payload],
-    createdRateTableMembers: action.payload,
-    createdRateTableMembersId: action.payload.id
-  })),
+  on(LabEqActions.RateTableMemberCreated, (state: LabEqDbsState, action) => {
+    return {
+      ...state,
+      rateTableMembersList: [...state.rateTableMembersList, action.payload],
+      createdRateTableMembers: action.payload,
+      createdRateTableMembersId: action.payload.id
+    }
+  }),
 
   on(LabEqActions.RateTableMembersDeleted, (state: LabEqDbsState, action) => {
     const updatedList = state.rateTableMembersList.filter((d) => !action.ids.includes(d.id));
@@ -398,7 +413,7 @@ const labEqDbReducer = createReducer(
 
   on(LabEqActions.RateTableMemberUpdated, (state: LabEqDbsState, action) => {
     // const updatedList = state.rateTableMembersList.filter((d) => d.id !== action.payload.id);
-    const updatedList = state.rateTableMembersList.filter((d) => !action.payload.includes(d));
+    const updatedList = state.rateTableMembersList.filter((d) => !action.payload.find(p=> p.id == d.id));
 
     return {
       ...state,
@@ -417,6 +432,7 @@ const labEqDbReducer = createReducer(
         ...state,
         rateTablesList: [...updatedList, action.payload],
         updatedRateTable: action.payload,
+        rateTableMembersLoaded: false
       };
     }
   )

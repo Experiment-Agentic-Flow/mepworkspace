@@ -1,14 +1,10 @@
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helpers;
-using OpenQA.Selenium;
 using System;
 using System.Collections;
-using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
-using TechTalk.SpecFlow.Infrastructure;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Hooks

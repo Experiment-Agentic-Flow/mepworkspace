@@ -31,14 +31,17 @@ export class BomListComponent implements OnInit, OnDestroy {
   private setupBreadCrumb(project) {
     return [
       {
+        id: 'projects',
         name: this.translocoService.translateObject('procurementProjects.projects'),
         path: '/projects',
       },
       {
+        id: 'projectName',
         name: project?.name,
         path: '/projects/' + project?.id,
       },
       {
+        id: 'bomList',
         name: this.translocoService.translateObject('procurementProjects.bomList'),
         path: '/bomlist',
       },

@@ -7,7 +7,7 @@ import {
   ItemCatalogDescriptionComponent,
   ItemDetailsComponent,
   ItemQuantityComponent,
-  PricingLaborComponent
+  PricingLaborComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -19,11 +19,11 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   SliderPanelComponent,
-  SliderPanelTestDoubleComponent
+  SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
 
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
@@ -42,9 +42,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
         return of(false);
       },
       isDevAddTakeoffSagaEnabled$: of(false),
-      currentAnnotation$: of(),
+      currentAnnotation$: of({} as AnnotationGroup),
       saveTakeoff() {},
-      initializeGraphicalTakeoffStateForSaga() {}
+      initializeGraphicalTakeoffStateForSaga() {},
     });
     const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
       isLineItemDescriptionUniqueError$: EMPTY,
@@ -55,7 +55,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         return of(false);
       },
       retryStateForSagaTakeoff() {},
-      initializeStateForSagaTakeoff() {}
+      initializeStateForSagaTakeoff() {},
     });
     const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
       setWbsPropertiesForLineItem: () => {},
@@ -132,7 +132,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         translocoService.translate = jasmine
           .createSpy('translate')
           .and.returnValue('')
-          .withArgs('estimateTakeoff.customItem.customItemTitle', undefined, 'en')
+          .withArgs('estimateTakeoffFeature.customItem.customItemTitle', undefined, 'en')
           .and.returnValue('translated-title');
 
         const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
@@ -285,7 +285,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.customItem.itemIs', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.customItem.itemIs', undefined, 'en')
         .and.returnValue('translated-meature-type-title');
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
@@ -660,6 +660,16 @@ describe('TakeoffCreateCustomItemComponent', () => {
         });
       });
 
+      it(`submit button should call onSubmit()`, () => {
+        setupFixture();
+        const onSubmitSpy = spyOn(component, 'onSubmit');
+
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        expect(onSubmitSpy).toHaveBeenCalledTimes(1);
+      });
+
       it('should call generateAutoFittingsWithLineItems when generateAutomaticFittings is true and current line item has annotations', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         estimateTakeoffFacade.generateAutoFittingsWithLineItems = jasmine.createSpy(
@@ -855,7 +865,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.setAutoFittingsToggleValue({value: true});
+    component.setAutoFittingsToggleValue({ value: true });
 
     expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });
@@ -1134,6 +1144,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     // Button click
     const commitButton = fixture.debugElement.query(By.css('#submitButton'));
     commitButton.nativeElement.click(new Event('click'));
+    const expectedAnnotation = { ...annotation, description: 'description' };
 
     expect(stateService.saveTakeoff).toHaveBeenCalledTimes(1);
     expect(stateService.saveTakeoff).toHaveBeenCalledWith(
@@ -1157,7 +1168,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
           quantity: 100,
         }),
       ],
-      annotation
+      expectedAnnotation
     );
   });
 
@@ -1420,6 +1431,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         id: userId,
         name: userName,
       },
+      description: 'description'
     } as AnnotationGroup;
 
     expect(stateService.saveTakeoff).toHaveBeenCalledWith(
@@ -1498,15 +1510,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
     component.onSubmit();
 
-    const expectedAnnotation = {
-      drawingId: annotation.drawingId,
-      estimateId: annotation.estimateId,
-      annotations: [],
-      user: {
-        id: annotation.user.id,
-        name: annotation.user.name,
-      },
-    } as AnnotationGroup;
+    const expectedAnnotation = { ...annotation, description: 'description' };
 
     expect(stateService.saveTakeoff).toHaveBeenCalledWith(
       [

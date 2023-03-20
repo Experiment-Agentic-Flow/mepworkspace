@@ -370,7 +370,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('graphicalTakeoff.takeoff.failedTakeoff')
+        .withArgs('graphicalTakeoffFeature.takeoff.failedTakeoff')
         .and.returnValue('Failed create takeoff.');
 
       actions$ = hot('a', {
@@ -1044,7 +1044,7 @@ describe('GraphicalTakeoffEffects', () => {
       );
 
       expect(toastSuccessSpy).toHaveBeenCalledWith(
-        translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'),
+        translocoService.translate('graphicalTakeoffFeature.deleteItem.successDeleteGeneric'),
         'success'
       );
     });
@@ -1080,7 +1080,7 @@ describe('GraphicalTakeoffEffects', () => {
       );
 
       expect(toastErrorSpy).toHaveBeenCalledWith(
-        translocoService.translate('estimateTakeoff.deleteItem.failureDelete')
+        translocoService.translate('graphicalTakeoffFeature.deleteItem.failureDelete')
       );
     });
 
@@ -1115,7 +1115,7 @@ describe('GraphicalTakeoffEffects', () => {
       );
 
       expect(toastErrorSpy).toHaveBeenCalledWith(
-        translocoService.translate('estimateTakeoff.deleteItem.failureDelete')
+        translocoService.translate('graphicalTakeoffFeature.deleteItem.failureDelete')
       );
     });
 

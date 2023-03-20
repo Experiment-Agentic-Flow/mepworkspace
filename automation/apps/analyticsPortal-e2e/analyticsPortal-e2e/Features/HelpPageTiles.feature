@@ -32,7 +32,7 @@ Scenario: Check button operation : Contact Information
 
 
 @Ignore
-Scenario: Check button operation : About Info    //
+Scenario: Check button operation : About Info
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
   When Click button: Show About Info
@@ -43,7 +43,7 @@ Scenario: Check button operation : About Info    //
 		| Manufacturer    |
 
 @Ignore
-Scenario: Check button operation : My Profile     //
+Scenario: Check button operation : My Profile
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
 	When Click button: Show My Profile
@@ -54,77 +54,56 @@ Scenario: Check button operation : My Profile     //
 		| Manufacturer    |
 
 
-@Ignore
-Scenario: Check button operation : Subscriptions
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-  When Click button: Show Subscriptions
-  Then Verify the expected modal opens
-
-    Examples:
-		| UserRole        | 
-		| Manufacturer    |
-
-
-@Ignore
-Scenario: Check button operation : Manufacturer User Guide PDF   ///
+Scenario: Check button operation : Manufacturer User Guide PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
 	When Click button: Manufacturer - Open User Guide PDF
 	Then Verify the expected PDF file opens
 
     Examples:
-		| UserRole       | 
-		| Internal       |
-    | Manufacturer   | 
+		| UserRole           |
+    | InternalUser       |
+    | Manufacturer       |
+    | ManufacturerBasic  |
 
-@Ignore
-Scenario: Check button operation : Contractor Overview PDF    ///
+
+Scenario: Check button operation : Contractor Overview PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
 	When Click button: Contractor - Open Overview PDF
 	Then Verify the expected PDF file opens
 
     Examples:
-		| UserRole     | 
-		| Internal     |
-    | Contractor   |
-
-@Ignore
-Scenario: Check button operation : Distributor User Guide PDF    ///
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-	When Click button: Distributor - Open User Guide PDF
-	Then Verify the expected PDF file opens
-
-    Examples:
-		| UserRole     | 
-		| Internal     |
-
-@Ignore
-Scenario: Check button operation : Analytics Score Overview PDF    ///
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-	When Click button: Overview - Open Overview PDF
-	Then Verify the expected PDF file opens
-
-    Examples:
 		| UserRole       | 
-		| Internal       |
-    | Manufacturer   | 
+		| InternalUser   |
+    | Contractor     |
 
-@Ignore
-Scenario: Check button operation : Licensing Portal    //
+
+Scenario: Check button operation : Analytics Score Overview PDF
+	Given the user '<UserRole>' has logged in
+	And User opens the Help page
+	When Click button: Analytics Score Overview - Open PDF
+	Then Verify the expected PDF file opens
+
+    Examples:
+		| UserRole           | 
+		| InternalUser       |
+    | Manufacturer       |
+    | ManufacturerBasic  |
+
+
+Scenario: Check button operation : Licensing Portal
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
 	When Click button: Licensing - Go to Portal
 	Then Verify the Trimble Licensing site opens 
 
     Examples:
-		| UserRole       | 
-		| Internal       |
-    | Manufacturer   | 
-		| Contractor     |
+		| UserRole           | 
+		| InternalUser       |
+    | Manufacturer       |
+    | ManufacturerBasic  |
+		| Contractor         |
 
 
 @Ignore
@@ -140,37 +119,13 @@ Scenario: Check button operation : Manufacturer-Release Notes
     | Manufacturer   | 
 
 
-@Ignore
-Scenario: Check button operation : Contractor-Release Notes
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-  When Click button: Contractor-Open Release Notes
-  Then Verify the expected modal opens
-
-    Examples:
-		| UserRole     | 
-		| Internal     |
-
-
-@Ignore
-Scenario: Check button operation : Distributor-Release Notes
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-  When Click button: Distributor-Open Release Notes
-  Then Verify the expected modal opens
-
-    Examples:
-		| UserRole     | 
-		| Internal     |
-
-
-@Ignore
-Scenario: Check button operation : Terms of Service   //
+Scenario: Check button operation : Terms of Service
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
   When Click button: Show Terms
   Then Verify the expected modal opens
 
     Examples:
-		| UserRole        | 
-		| Manufacturer    |
+		| UserRole           | 
+    | Manufacturer       |
+    | ManufacturerBasic  |

@@ -14,6 +14,7 @@ import { PricingStatusService } from '../../services/pricing-status.service';
 export class PricingStatusComponent implements OnInit, OnDestroy {
   statusHeading = '';
   statusMessage = '';
+  id: string;
 
   isVisible$: Observable<boolean>;
   @Output() hidden = new EventEmitter<{ isSuccess: boolean; isPartialSuccess: boolean; isFinal: boolean }>();
@@ -42,6 +43,8 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
       .subscribe((pricingStatus) => {
         if (pricingStatus) {
           this.isVisibleSubject.next(true);
+          this.id = pricingStatus.id;
+
           this.statusHeading = this.translocoService.translate(
             `distributorPricing.pricingStatus.${pricingStatus.translation.headerKey}`
           );
@@ -69,10 +72,12 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
   private setupStatuses() {
     return [
       {
+        id: 'runningPricing',
         status: PricingStatuses.DistributorPricesRequested,
         translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
       },
       {
+        id: 'pricesReceived',
         status: PricingStatuses.DistributorPricesReceived,
         translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
         isFinal: false,
@@ -80,10 +85,12 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
         isHide: true,
       },
       {
+        id: 'updatingPricing',
         status: PricingStatuses.AcceptedItemPricesPublished,
         translation: { headerKey: 'updatingPricingHeader', messageKey: 'updatingPricingMessage' },
       },
       {
+        id: 'updatesApplied',
         status: PricingStatuses.ItemPriceUpdatesApplied,
         translation: { headerKey: 'updatingPricingHeader', messageKey: 'updatingPricingMessage' },
         isFinal: true,
@@ -91,6 +98,7 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
         isHide: true,
       },
       {
+        id: 'partialApplied',
         status: PricingStatuses.ItemPriceUpdatesPartiallyApplied,
         translation: { headerKey: '', messageKey: '' },
         isFinal: true,
@@ -99,6 +107,7 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
         isHide: true,
       },
       {
+        id: 'updatesExpired',
         status: PricingStatuses.ItemPriceUpdatesExpired,
         translation: { headerKey: '', messageKey: '' },
         isFinal: true,
@@ -106,6 +115,7 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
         isHide: true,
       },
       {
+        id: 'updatesFailed',
         status: PricingStatuses.ItemPriceUpdatesFailed,
         translation: { headerKey: '', messageKey: '' },
         isFinal: true,

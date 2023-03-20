@@ -11,12 +11,23 @@
     "title": "Specifications",
     "link": "Manage Specifications"
   },
+  "underConstruction" : {
+    "title": "Site Under Construction",
+    "text": "This application is currently under construction. Thank you for your patience!"
+  },
   "materials": {
     "title": "Materials",
     "link": "Manage Materials",
     "selectAMaterial": "Select a Material",
     "noItemsBody": "Select a material in the left panel to see its settings.",
-    "loadMetalsError": "Failed to load metals."
+    "loadMetalsError": "Failed to load metals.",
+    "editMetalError": "Failed to edit metal.",
+    "editMaterialTooltip": "Edit Material",
+    "editMaterialDialog": {
+      "editMaterial": "Edit Material",
+      "materialName": "Material Name",
+      "duplicateNameMessage": "Material name must be unique"
+    }
   },
   "shops": {
     "createShopError": "Failed to create shop.",

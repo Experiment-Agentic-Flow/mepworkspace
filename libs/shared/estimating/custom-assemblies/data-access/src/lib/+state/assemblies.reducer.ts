@@ -104,6 +104,14 @@ const assembliesReducer = createReducer(
       folders: action.folders,
     };
   }),
+  on(AssembliesActions.loadFolders, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.loadFoldersFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
   on(AssembliesActions.loadFoldersSuccess, (state, action) => {
     //Take latest folders information from the service
     //Concat new data to existing state data
@@ -113,6 +121,7 @@ const assembliesReducer = createReducer(
     const uniqueFolders = [...new Map(allFolders.map((folder) => [folder.id, folder])).values()];
     return {
       ...state,
+      isSpinnerVisible: false,
       folders: [...uniqueFolders],
     };
   }),
@@ -124,7 +133,7 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.createFolderSuccess, (state, action) => ({
     ...state,
-    folders: action.addToState ? [action.newFolder, ...state.folders] : [...state.folders],
+    folders: [action.newFolder, ...state.folders],
     error: null,
     saveFolderStatus: FolderStatusMode.Done,
     isSpinnerVisible: false,
@@ -180,6 +189,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.resetError, (state) => ({
     ...state,
     error: null,
+    saveFolderStatus: FolderStatusMode.None,
   })),
   on(AssembliesActions.loadAssemblyItems, (state) => ({
     ...state,
@@ -386,7 +396,27 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.setRootFolderId, (state, action) => ({
     ...state,
     selectedRootFolderId: action.folderId,
-  }))
+  })),
+  on(AssembliesActions.duplicateAssemblySuccess, (state, action) => {
+    let currentAssemblies = [...state.assemblies];
+
+    currentAssemblies = [action.assembly, ...currentAssemblies];
+
+    return {
+      ...state,
+      selectedAssembly: action.assembly,
+      assemblies: currentAssemblies,
+      isSpinnerVisible: false,
+    };
+  }),
+  on(AssembliesActions.duplicateAssembly, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.duplicateAssemblyFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {
