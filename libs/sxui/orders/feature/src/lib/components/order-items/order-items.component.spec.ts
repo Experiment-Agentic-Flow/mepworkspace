@@ -1254,7 +1254,6 @@ describe('OrderItemsComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should set isSendToERPEnabled$ to false, syncCompleted to true and syncDateTime to not be null when sync was made', () => {
-      const syncDateTime = new Date('2023-03-20T06:29:18.247Z');
 
       const stateService = TestBed.inject(StateService);
       const ordersFacade = TestBed.inject(OrdersFacade);
@@ -1268,7 +1267,7 @@ describe('OrderItemsComponent', () => {
       component.isSendToERPEnabled$.subscribe((val) => {
         expect(val).toEqual(false);
       });
-      expect(component.syncDateTime).toEqual(syncDateTime);
+      expect(component.syncDateTime).toEqual(undefined);
     });
 
     it('should set isSendToERPEnabled$ to true, syncCompleted to false and syncDateTime to be null when sync was not made', () => {

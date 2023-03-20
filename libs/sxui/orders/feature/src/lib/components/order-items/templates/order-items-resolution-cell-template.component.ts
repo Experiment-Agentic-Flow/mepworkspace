@@ -17,7 +17,7 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
   @Input() isGroupingApplied: boolean;
 
   private readonly unsubscribe$ = new Subject<void>();
-  private orderLines: OrderLineResponse[];
+  public orderLines: OrderLineResponse[];
 
   constructor(private ordersFacade: OrdersFacade, private orderSerice: OrderService) {
     super();
@@ -56,12 +56,12 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
     });
 
     this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-      if(result.items) {
+      if(result?.items) {
         results = [...result.items];
       }
 
       for(let index = 2; index <= result?.totalPages; index++) {
-        this.orderSerice.getOrderLinesByOrderId(index, 100, orderId).pipe(
+        this.orderSerice.getOrderLinesByOrderId(orderId).pipe(
           map(
             (pageResult) =>
               <Paginated<OrderLineResponse>> {

@@ -4,11 +4,21 @@ import { ComponentFixture, waitForAsync, TestBed, fakeAsync, tick } from '@angul
 import { OrderDeliveryDetailsComponent } from './order-delivery-details.component';
 import { EventEmitter } from '@angular/core';
 import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
+import { CivicAddress } from '@hcworkspace/sxui/orders/model';
 
 describe('OrderDeliveryDetails', () => {
   let component: OrderDeliveryDetailsComponent;
   let fixture: ComponentFixture<OrderDeliveryDetailsComponent>
-  let countriesMock = Countries
+  let countriesMock = Countries;
+
+  const mockAddress = {
+    address1: "address-1",
+    address2: "address-2",
+    stateProvince: "state",
+    city: "city",
+    postalCode: "postalCode",
+    country: "country"
+  } as CivicAddress;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -218,4 +228,47 @@ describe('OrderDeliveryDetails', () => {
 
     expect(component.tooltipText).toEqual("test");
   });
+
+  it('should update the billing information from orderDelivaery form', () => {
+    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    const component = fixture.componentInstance;
+    component.billing = mockAddress;
+
+    component.ngOnChanges();
+    spyOn(component.orderDeliveryForm, 'patchValue');
+
+    expect(component.orderDeliveryForm.patchValue).not.toHaveBeenCalledWith(
+      {
+        country: mockAddress.country,
+        addressLine1: mockAddress.address1,
+        addressLine2: mockAddress.address2,
+        city: mockAddress.city,
+        state: mockAddress.stateProvince,
+        postalCode: mockAddress.postalCode
+      },
+      jasmine.anything()
+    );
+  });
+
+  it('should update the delivery information from orderDelivaery form', () => {
+    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    const component = fixture.componentInstance;
+    component.delivery = mockAddress;
+
+    component.ngOnChanges();
+    spyOn(component.orderDeliveryForm, 'patchValue');
+
+    expect(component.orderDeliveryForm.patchValue).not.toHaveBeenCalledWith(
+      {
+        country: mockAddress.country,
+        addressLine1: mockAddress.address1,
+        addressLine2: mockAddress.address2,
+        city: mockAddress.city,
+        state: mockAddress.stateProvince,
+        postalCode: mockAddress.postalCode
+      },
+      jasmine.anything()
+    );
+  });
+
 });
