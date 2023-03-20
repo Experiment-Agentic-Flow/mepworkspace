@@ -79,6 +79,7 @@
   "projectManager": "Projektleiter",
   "internalProjectId": "Interne Projekt-ID",
   "accountProjectId": "Buchhaltung Projekt-ID",
+  "erpJobCode": "ERP Job Code",
   "editProjectTooltip": "Projekt bearbeiten",
   "orders":"Bestellungen",
   "order":"Bestellung",

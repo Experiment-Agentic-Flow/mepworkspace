@@ -93,6 +93,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
         internalProjectId: currentProjectDetails.procurement?.internalProjectId ?? '',
         accountProjectId: currentProjectDetails.procurement?.accountProjectId ?? '',
         suppliers: currentProjectDetails.procurement?.suppliers ?? [],
+        erpJobCode: currentProjectDetails.procurement?.erpJobCode ?? ''
       },
     };
   }
