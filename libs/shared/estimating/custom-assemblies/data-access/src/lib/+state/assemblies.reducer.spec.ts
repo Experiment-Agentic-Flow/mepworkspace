@@ -7,7 +7,6 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
-import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -1035,8 +1034,9 @@ describe('Assemblies Reducer', () => {
       expect(newState.folders).toEqual(expectedFolders);
     });
 
-    it('should stop spinner when a folder is moved successfully and set selectedFolder to moved one', () => {
+    it('should stop spinner when a folder is moved successfully, set selectedFolder to moved one and add parentId to expandedFoldersKeys', () => {
       initialState.isSpinnerVisible = true;
+      initialState.expandedFoldersKeys = ['1', '2'];
       initialState.selectedFolder = {
         id: '112',
         path: 'path/parent2',
@@ -1058,6 +1058,7 @@ describe('Assemblies Reducer', () => {
       const newState = reducer(initialState, moveFolderSuccessAction);
       expect(newState.isSpinnerVisible).toBeFalse();
       expect(newState.selectedFolder).toEqual(movedFolder);
+      expect(newState.expandedFoldersKeys).toContain('pId2');
     });
   });
 

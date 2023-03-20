@@ -179,6 +179,7 @@ const assembliesReducer = createReducer(
       ...state,
       folders: updatedFolders,
       selectedFolder: action.movedFolder,
+      expandedFoldersKeys: [action.movedFolder.parentId, ...state.expandedFoldersKeys],
       isSpinnerVisible: false,
     };
   }),
@@ -416,7 +417,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.duplicateAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
-  })),
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

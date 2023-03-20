@@ -76,7 +76,7 @@ export class AssembliesEffects {
             this.toastService.success(
               this.translocoService.translate('assemblies.manageFolder.createNewFolderSuccess')
             );
-            return AssembliesActions.createFolderSuccess({ newFolder: newFolder});
+            return AssembliesActions.createFolderSuccess({ newFolder: newFolder });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('assemblies.manageFolder.createNewFolderFailure'));
@@ -172,7 +172,7 @@ export class AssembliesEffects {
             this.toastService.success(
               this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
             );
-            return AssembliesActions.moveAssemblySuccess({assemblyId:action.assemblyId});
+            return AssembliesActions.moveAssemblySuccess({ assemblyId: action.assemblyId });
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
