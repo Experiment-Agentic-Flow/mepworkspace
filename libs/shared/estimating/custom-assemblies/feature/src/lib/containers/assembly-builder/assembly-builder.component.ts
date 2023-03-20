@@ -205,24 +205,20 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
   }
 
+  onDragEnd(name: string, e: { gutterNum: number; sizes: Array<number> }) {
+    if (name === 'column') {
+      this.config.columns.forEach((column, index) => (column.size = e.sizes[index]));
+    } else if (name === 'row') {
+      this.config.columns[1].rows.forEach((row, index) => (row.size = e.sizes[index]));
+    }
+    this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));    
+  }
+
   //use HostListener to ensure that we clearInMemoryDatabase also when close the tab or the browser
   //https://wesleygrimes.com/angular/2019/03/29/making-upgrades-to-angular-ngondestroy.html
   @HostListener('window:beforeunload')
   ngOnDestroy(): void {
     this.unsubscribe$.next();
     this.assembliesFacade.clearInMemoryDatabase();
-  }
-
-  onDragEnd(name: string, e: { gutterNum: number; sizes: Array<number> }) {
-    if (name === 'column') {
-      this.config.columns[0].size = e.sizes[0];
-      this.config.columns[1].size = e.sizes[1];      
-    } else if (name === 'row') {
-      this.config.columns[1].rows[0].size = e.sizes[0];
-      this.config.columns[1].rows[1].size = e.sizes[1];
-    }
-    this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
-
-    //console.log(name + ':'+ e.gutterNum + ' ' + e.sizes)
   }
 }

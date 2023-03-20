@@ -14,7 +14,7 @@ import { cloneDeep } from 'lodash';
 export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
   config: SplitterConfig;
-  
+
   private selectedIndustries: DiscriminatorIndustry[] = [];
   private rootFolders: AssemblyFolder[] = [];
 
@@ -48,9 +48,7 @@ export class AssembliesComponent {
   }
 
   onDragEnd(e: { gutterNum: number; sizes: Array<number> }) {
-    this.config.columns[0].size = e.sizes[0];
-    this.config.columns[1].size = e.sizes[1];
-    //console.log(e.gutterNum + ' ' + e.sizes);
-    this.assembliesFacade.saveSplitterConfiguration(this.config);
+    this.config.columns.forEach((column, index) => (column.size = e.sizes[index]));    
+    this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 }
