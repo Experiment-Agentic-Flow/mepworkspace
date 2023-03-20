@@ -35,7 +35,7 @@
     </div>
   </div>
   <div id="assemblyBuilderContainerAreas" class="fx-flex">
-    <as-split direction="horizontal" (dragEnd)="onDragEnd('column', $event)">
+    <as-split direction="horizontal" (dragEnd)="onDragEnd(-1, $event)">
       <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
         <mep-assembly-details
           #assemblyDetails
@@ -50,7 +50,7 @@
         [size]="config.columns[1].size"
         [minSize]="config.columns[1].minSize"
       >
-        <as-split direction="vertical" (dragEnd)="onDragEnd('row', $event)">
+        <as-split direction="vertical" (dragEnd)="onDragEnd(1, $event)">
           <as-split-area [size]="config.columns[1].rows[0].size" [minSize]="config.columns[1].rows[0].minSize">
             <div id="webgl-viewer" #viewerParent></div>
           </as-split-area>

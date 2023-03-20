@@ -205,13 +205,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
   }
 
-  onDragEnd(name: string, e: { gutterNum: number; sizes: Array<number> }) {
-    if (name === 'column') {
+  onDragEnd(columnIndex: number, e: { gutterNum: number; sizes: Array<number> }) {
+    if (columnIndex === -1) { // Column dragged
       this.config.columns.forEach((column, index) => (column.size = e.sizes[index]));
-    } else if (name === 'row') {
-      this.config.columns[1].rows.forEach((row, index) => (row.size = e.sizes[index]));
+    } else { //Row drag
+      this.config.columns[columnIndex].rows.forEach((row, index) => (row.size = e.sizes[index]));
     }
-    this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));    
+    this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 
   //use HostListener to ensure that we clearInMemoryDatabase also when close the tab or the browser
