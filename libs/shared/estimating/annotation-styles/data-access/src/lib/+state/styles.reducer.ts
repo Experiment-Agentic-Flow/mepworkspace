@@ -241,13 +241,15 @@ const getExistingDefaultStyle = (styles: Style[]) => {
 
 const processStyles = (styles: Style[], isJobStylesActive: boolean, existingDefaultStyle: Style) => {
   const requiredDefaultStyle = isJobStylesActive ? defaultJobStyle : defaultCompanyStyle;
-  const processedStyles = !existingDefaultStyle ? [requiredDefaultStyle, ...styles] : [...styles];
+  let adjustedStyles: Style[];
+  adjustedStyles = !existingDefaultStyle ? [requiredDefaultStyle, ...styles] : [...styles];
 
-  processedStyles.forEach((style) => {
-    return { ...style, opacity: transparencyToOpacity(style.transparency) };
+  adjustedStyles.forEach(function (style, index, array) {
+    style.opacity = transparencyToOpacity(style.transparency);
+    array[index] = style;
   });
 
-  processedStyles.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
+  adjustedStyles.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
 
-  return processedStyles;
+  return adjustedStyles;
 };

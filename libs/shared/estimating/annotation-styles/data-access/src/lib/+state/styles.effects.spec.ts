@@ -2,35 +2,58 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StylesEffects } from './styles.effects';
 import * as StylesActions from './styles.actions';
 import { StylesService } from '../services/styles.service';
 import { StylesFacade } from './styles.facade';
+import { MockService } from 'ng-mocks';
+import { StateService } from '../application-services/state.service';
 
 describe('StylesEffects', () => {
   let actions$: Observable<any>;
   let effects: StylesEffects;
 
-  const stylesService: StylesService = <any>{
-    getStyles() {},
-    createStyle(style) {},
-    updateStyle() {},
-    deleteStyle() {},
-  };
+  const STYLES_MOCK = <any>[
+    {
+      id: 132556,
+      jobId: 'JOB_ID_MOCK',
+      name: 'CUSTOM RANK',
+      pointStyle: '',
+      strokeWidth: 25,
+      highlighterWidth: 8,
+      linePattern: 'Solid',
+      pointSize: 15,
+      lineColor: '',
+      highlighterColor: '',
+    },
+  ];
 
-  const stylesFacade: StylesFacade = <any>{
+  const stylesServiceStub = MockService(StylesService, {
+    getCompanyStyles: () => EMPTY,
+    getJobStyles: (jobId) => EMPTY,
+    createStyle: (style) => EMPTY,
+    updateStyle: (style) => EMPTY,
+    deleteStyle: (styleId) => EMPTY,
+  });
+
+  const stylesFacadeStub = MockService(StylesFacade, {
     selectedStyleId$: of('1234'),
-  };
+  });
+
+  const stateServiceStub = MockService(StateService, {
+    estimateId$: of('estimate-id'),
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         StylesEffects,
-        { provide: StylesService, useFactory: () => stylesService },
-        { provide: StylesFacade, useFactory: () => stylesFacade },
+        { provide: StylesService, useFactory: () => stylesServiceStub },
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -42,45 +65,60 @@ describe('StylesEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('loadStyles$', () => {
-    it('should call getStyless dispatch the action loadStylesSuccess()', () => {
+  describe('loadCompanyStyles$', () => {
+    it('should call getCompanyStyles and dispatch the action loadCompanyStylesSuccess()', () => {
       const stylesService = TestBed.inject(StylesService);
-      const mockStyles = {
-        data: <any>[
-          {
-            id: 132556,
-            name: 'CUSTOM RANK',
-            pointStyle: '',
-            strokeWidth: 25,
-            highlighterWidth: 8,
-            linePattern: 'Solid',
-            pointSize: 15,
-            lineColor: '',
-            highlighterColor: '',
-          },
-        ],
-      };
-      const getStylesSpy = spyOn(stylesService, 'getStyles').and.returnValues(<any>of(mockStyles.data));
+      const getCompanyStylesSpy = spyOn(stylesService, 'getCompanyStyles').and.returnValues(<any>of(STYLES_MOCK));
 
-      actions$ = hot('a', { a: StylesActions.loadStyles() });
+      actions$ = hot('a', { a: StylesActions.loadCompanyStyles() });
 
       effects = TestBed.inject(StylesEffects);
-      expect(effects.loadStyles$).toBeObservable(
+      expect(effects.loadCompanyStyles$).toBeObservable(
         hot('a', {
-          a: StylesActions.loadStylesSuccess({
-            payload: mockStyles.data,
+          a: StylesActions.loadCompanyStylesSuccess({
+            payload: STYLES_MOCK,
           }),
         })
       );
-      expect(getStylesSpy).toHaveBeenCalled();
+      expect(getCompanyStylesSpy).toHaveBeenCalled();
     });
 
-    it('should dispatch loadStylesError action when service return result invalid', () => {
+    it('should dispatch loadCompanyStylesError action when service return result invalid', () => {
       const stylesService = TestBed.inject(StylesService);
-      actions$ = hot('a', { a: StylesActions.loadStyles() });
-      const serviceSpy = spyOn(stylesService, 'getStyles').and.returnValue(<any>throwError(''));
+      spyOn(stylesService, 'getCompanyStyles').and.returnValue(<any>throwError(''));
+
+      actions$ = hot('a', { a: StylesActions.loadCompanyStyles() });
+
       effects = TestBed.inject(StylesEffects);
-      expect(effects.loadStyles$).toBeObservable(hot('a', { a: StylesActions.loadStylesError() }));
+      expect(effects.loadCompanyStyles$).toBeObservable(hot('a', { a: StylesActions.loadCompanyStylesError() }));
+    });
+  });
+
+  describe('loadJobStyles$', () => {
+    it('should call getJobStyles and dispatch the action loadJobStylesSuccess()', () => {
+      const stylesService = TestBed.inject(StylesService);
+      const getJobsStylesSpy = spyOn(stylesService, 'getJobStyles').and.returnValues(<any>of(STYLES_MOCK));
+
+      actions$ = hot('a', { a: StylesActions.loadJobStyles() });
+
+      effects = TestBed.inject(StylesEffects);
+      expect(effects.loadJobStyles$).toBeObservable(
+        hot('a', {
+          a: StylesActions.loadJobStylesSuccess({
+            payload: STYLES_MOCK,
+          }),
+        })
+      );
+      expect(getJobsStylesSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch loadJobStylesError action when service return result invalid', () => {
+      const stylesService = TestBed.inject(StylesService);
+      spyOn(stylesService, 'getJobStyles').and.returnValue(<any>throwError(''));
+
+      actions$ = hot('a', { a: StylesActions.loadJobStyles() });
+
+      expect(effects.loadJobStyles$).toBeObservable(hot('a', { a: StylesActions.loadJobStylesError() }));
     });
   });
 
