@@ -137,7 +137,7 @@ import { DatabaseServiceStub } from "libs/ecui/shared/labor-equip-databases/data
 import { LabEqTradeServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/labeqtrade.service";
 import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
 import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
-import { WbsHierarchyNotifier, WbsItemNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
+import { WbsHierarchyNotifier, WbsItemNotifier, WbsTypeNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 let messageSpy;

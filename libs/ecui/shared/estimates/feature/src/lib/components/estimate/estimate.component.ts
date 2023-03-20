@@ -72,7 +72,6 @@ import {
 import {
   BsSimpleModalComponent,
   ChooseBoxComponent,
-  EditingViewSortInfo,
   FindCommandExecuter,
   FindCommandNames,
   FindState,
@@ -80,8 +79,6 @@ import {
   PanelToolbarItem,
   TitleBarMode,
   TitleBarService,
-  ViewGroupRow,
-  WbsTypeNotifier,
 } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
 import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/shared/projects/data-access';
@@ -123,8 +120,6 @@ import {
   ViewTableRowsChangedReason,
   UndoRedoStack,
   ViewPopupComponent,
-  WbsItemNotifier,
-  WbsHierarchyNotifier,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
@@ -142,7 +137,7 @@ import {
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import { TotalsPageItemDto } from '../../data/totalspageitemdto';
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
-import { EstimateViewRecManager } from '../../data/EstimateViewRecManager';
+import { EstimateItemNotifier, EstimateViewRecManager } from '../../data/EstimateViewRecManager';
 import { TypeId } from '../../data/TypeId';
 import { ToolbarHelper } from './helpers/ToolbarHelper';
 import { UnitRepository, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
@@ -179,7 +174,7 @@ import { ItemExplorerComponent } from '../item-explorer/item-explorer.component'
 import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
 import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
 import { RepriceDetails } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
-import { WbsClientInfo } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { WbsClientInfo, WbsHierarchyNotifier, WbsItemNotifier, WbsTypeNotifier } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { WbsItem } from '../../data/WbsItem';
 import { WbsType } from '../../data/WbsType';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
@@ -197,13 +192,14 @@ import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spre
 import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { EstimateAutoCompleteCustomEditor } from './estimate-autocomplete-custom-editor';
 import { StateService } from '../../application-services/state.service';
-import { StateService as TakeoffCalculatorStateService } from  "libs/ecui/shared/takeoff-calculator/feature/src/lib/application-services/state.service";
 
 import {
+  AnnotationsChange,
   TakeoffCalculatorComponent,
   TakeoffCalculatorResult,
   TakeoffCalculatorService,
   TakeoffQuantityResultKey,
+  GraphicalTakeoffUtils,
   TakeoffVariable,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
@@ -217,7 +213,6 @@ import {
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent, ChooseCrewResult, LabEqDataLoader, LabEqAllData } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { CostItem } from '../../data/CostItem';
-import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -408,6 +403,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
   private wbsTypeChangedSubscription: Subscription;
+  private estimateItemsDeletedSubscription: Subscription;
 
   emptyRowSelected: boolean;
   knownWindowsList: KnownAppWindow[];
@@ -477,6 +473,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
     private wbsItemNotifier: WbsItemNotifier,
     private wbsTypeNotifier: WbsTypeNotifier,
+    private eiNotifier: EstimateItemNotifier,    
     private licenseFacade: LicenseFacade,
     private sharedEstimateService: SharedEstimateService,
     private titleBarService: TitleBarService,    
@@ -495,7 +492,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
     private costLibraryFacade: CostLibrariesFacade,
     private stateService: StateService,
-    private takeoffCalculatorStateService: TakeoffCalculatorStateService,
     private readonly estimateItemFacade: EstimateItemsFacade,
     public takeoffCalculatorService: TakeoffCalculatorService,
     private multiWindowService: MultiWindowService,
@@ -535,6 +531,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.stateService.userSettings$.subscribe((userAppDataDto) => {
       this.userAppData.loadFromDto(userAppDataDto);
     });
+
+    if (this.eiNotifier) {
+      this.estimateItemsDeletedSubscription = this.eiNotifier.itemsDeleted.subscribe((items) => {
+        this.estimateItemsDeleted(items);        
+      }); 
+    }  
 
     if (this.wbsItemNotifier) {
       this.wbsItemChangedSubscription = this.wbsItemNotifier.itemsUpdated.subscribe((data) => {
@@ -1932,6 +1934,11 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
       this._itemFieldChangedSubscription = undefined;
     }
 
+    if (this.estimateItemsDeletedSubscription) {
+      this.estimateItemsDeletedSubscription.unsubscribe();
+      this.estimateItemsDeletedSubscription = undefined;
+    }
+
     if (this.wbsItemChangedSubscription) {
       this.wbsItemChangedSubscription.unsubscribe();
       this.wbsItemChangedSubscription = undefined;
@@ -3195,11 +3202,39 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
     this.takeoffCalculatorEstimateItem = estimateItem;
   }
 
+
+  public estimateItemsDeleted(estimateItems: EstimateItem[]) {
+    const changes: {takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]}[] = [];
+    estimateItems.forEach(estimateItem => {
+      const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
+
+      if (annotationsBefore.length) {
+        const otherWithSameTakeoffId = this.estimate.estimateItems.firstOrDefault(ei => ei.takeoffId === estimateItem.takeoffId && ei.id !== estimateItem.id);
+        if ( ! otherWithSameTakeoffId)
+          changes.push({ takeoffId: estimateItem.takeoffId, annotationsBefore: annotationsBefore, annotationsAfter: []})
+      }
+    });
+
+    if (changes.length) {
+
+      // send to graphical takeoff window so it can update
+      this.takeoffCalculatorService.store(TakeoffQuantityResultKey.AnnotationsChanged, changes);      
+
+      // report changes directly in case graphical takeoff window is not open
+      GraphicalTakeoffUtils.annotationsChanged(this.stateService, changes);
+    }
+  }
+ 
   // tell the takeoff calcultor service about these changes
   public annotationsChanged(takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]) {
     if (annotationsBefore.length !== 0 || annotationsAfter.length !== 0) {
-      const data = {takeoffId: takeoffId, annotationsBefore: annotationsBefore, annotationsAfter: annotationsAfter};
-      this.takeoffCalculatorService.store(TakeoffQuantityResultKey.AnnotationsChanged, data);
+      const changes = [new AnnotationsChange(takeoffId, annotationsBefore, annotationsAfter)];
+    
+      // send to graphical takeoff window so it can update
+      this.takeoffCalculatorService.store(TakeoffQuantityResultKey.AnnotationsChanged, changes);
+
+      // report changes directly in case graphical takeoff window is not open
+      GraphicalTakeoffUtils.annotationsChanged(this.stateService, changes);
     }
   }
 
@@ -3209,10 +3244,7 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
     passes.forEach(pass => { 
       pass.values.forEach(pv => {
         if (pv.annotationId) {
-          //const count: number = annotations[pv.annotationId] ?? 0;
-          //annotations[pv.annotationId] = count + 1;
           annotations[pv.annotationId] = true;
-
         }
       });
     });
@@ -3267,9 +3299,17 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
       trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: replacedPass };
       trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
 
+      const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
+      if (! estimateItem.takeoffId) {
+        if (annotationsAfter.length) {
+          estimateItem.takeoffId = FieldUtils.createGuidString();
+          trackableChangeUpdate.fromValues[EstimateItem.nameof("takeoffId")] = "";
+          trackableChangeUpdate.toValues[EstimateItem.nameof("takeoffId")] = estimateItem.takeoffId;
+        }
+      }
+
       this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
 
-      const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
       this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
     }
   }
@@ -3475,22 +3515,19 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
 
         trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
         
+        const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
+        if (! estimateItem.takeoffId) {
+          if (annotationsAfter.length) {
+            estimateItem.takeoffId = FieldUtils.createGuidString();
+            trackableChangeUpdate.fromValues[EstimateItem.nameof("takeoffId")] = "";
+            trackableChangeUpdate.toValues[EstimateItem.nameof("takeoffId")] = estimateItem.takeoffId;
+          }
+        }
+  
         this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
 
-        const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
         this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
         }
-
-      /*
-      //TODO:
-            const passTable = estimateItem.passTable ?? new PassTable();
-            const pass = passTable.createNewPass(this.TakeoffCalculatorValues);
-            pass.type = isSubtract ? PassType.Subtract: PassType.Add;
-            pass.result = new FormulaEngineVariableValue(result.name, result.unit, result.value);
-            pass.values = this.TakeoffCalculatorValues;
-            passTable.passes.push(pass);
-            estimateDataAccess.updateItem(estimateItem.typeId, estimateItem, EstimateItem.nameof('passTable'), {}, changeMethod);
-      */
     }
   }
 

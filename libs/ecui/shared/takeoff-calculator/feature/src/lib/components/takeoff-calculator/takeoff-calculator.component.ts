@@ -30,7 +30,7 @@ import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/
 import { UnitRepository, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
-import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
+//import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
 import { takeUntil } from 'rxjs/operators';
 import { Pass, PassTable, PassType, PassValue } from "libs/ecui/shared/estimates/feature/src/lib/data/pass";
 import { FormulaEngineService } from "@hcworkspace/ecui/shared/formula-engine/data-access";
@@ -161,7 +161,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     });
   }
 */
-
+/*
   @Input("unlinkDetails") set setUnlinkDetails(unlinkDetails: {itemId: string, annotationGroupId: string}) {
     // if (unlinkDetails?.itemId) {
     //   let itemId = unlinkDetails.itemId;
@@ -186,7 +186,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.changeDetectionRef.detectChanges();
     }
   }
-
+*/
   @Input("result") set setResultValue(result: FormulaResult) {
     let value = 0;
     let unit = "";
@@ -350,7 +350,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     private readonly formulaRepository: FormulaRepository,
     private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
     private formulaEngineService: FormulaEngineService,
-    public takeoffCalculatorService: TakeoffCalculatorService,
+    //public takeoffCalculatorService: TakeoffCalculatorService,
     public stateService: StateService,
     public readonly unitRepository: UnitRepository,
   ) {
@@ -421,11 +421,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.showTakeoff2DButton = this.enableTakeoff2D;
     this.updateShowLinkButtons();
 
-
+  /* moved this to EcuiTakeoffCalculatorComponent
     this.takeoffCalculatorService.changes$.subscribe((change) => {
       if (change)
         this.processTakeoffCalculatorServiceChange(change.key, change.value);
     });
+  */
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -938,20 +939,25 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   private getVariableUnitTypeName(variable: Variable): string {
-    let variableUnitTypeName: string;
-    const variableUnit = this.allUnits.firstOrDefault((unit) => unit.code === variable.unit);
+    let variableUnitTypeName: string = UnitTypeTypeName.Count;
+    if (this.allUnits) {
+      const variableUnit = this.allUnits.firstOrDefault((unit) => unit.code === variable.unit);
 
-    if (variableUnit) {
-      variableUnitTypeName = variableUnit.unitTypeDisplayName;
+      if (variableUnit) {
+        variableUnitTypeName = variableUnit.unitTypeDisplayName;
+      }
     }
 
-    if (variable.name == UnitTypeTypeName.Number) {
-      variableUnitTypeName = UnitTypeTypeName.Count;
-    }
-
-    if (!variable.name) {
-      variable.name = variableUnitTypeName;
-    }
+    // TODO: DineshDanDiscuss - not sure what this was for:
+    // if (variable.name == UnitTypeTypeName.Number) {
+    //   variableUnitTypeName = UnitTypeTypeName.Count;
+    // }
+    //
+    // TODO: DineshDanDiscuss - not sure what this was for:
+    // if (!variable.name) {
+    //   variable.name = variableUnitTypeName;
+    // }
+    
     return variableUnitTypeName;
   }
 
@@ -1075,6 +1081,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     }
   }
 
+  /* moved this to EcuiTakeoffCalculatorComponent
   public processTakeoffCalculatorServiceChange(key: string, value: any) {
     if (key === TakeoffQuantityResultKey.AnnotationsChanged) {
       if (value) {
@@ -1112,6 +1119,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       });
     }
   }
+  */
 
   // TODO: test and improve
   applyVariableValueChanges(variableValues: (VariableValue| PassValue)[]) {
@@ -1174,3 +1182,53 @@ export enum TakeoffQuantityResultKey {
   RemovePass = "takeoffQuantityRemovePass",
   AnnotationsChanged = "annotationsChanged"
 }
+
+// Need to find a better home for this
+export class AnnotationsChange {
+  constructor (
+    public takeoffId: string,
+    public annotationsBefore: string[],
+    public annotationsAfter: string[]) {
+
+    }
+}
+
+// Need to find a better home for this
+export class GraphicalTakeoffUtils {
+
+  // figure out if one or more annotations were added or deleted and react appropriately
+  public static annotationsChanged( stateService: {
+    linkAnnotationGroup: (groupId: string, takeoffId: string) => void;
+    unlinkTakeoffs: (unlinkTakeoffIds: UnlinkTakeoffId[]) => void;    
+    },
+    changes: AnnotationsChange[]) {
+    const unlinkTakeoffIds: UnlinkTakeoffId[] = [];
+    const linkTakeoffIds: {annotation: string, takeoffId: string}[] = [];
+  
+    changes.forEach(change => {    
+      if (change.annotationsBefore.length !== 0 || change.annotationsAfter.length !== 0) {
+        // find annotations that are in the before list but not in the after list
+        change.annotationsBefore.forEach(before => {
+          if ( ! change.annotationsAfter.includes(before)) {
+            unlinkTakeoffIds.push({ takeoffId: change.takeoffId, groupId: before});
+          }
+        });
+  
+        // find annotations that are in the after list but not in the before list
+        change.annotationsAfter.forEach(after => {
+          if ( ! change.annotationsBefore.includes(after)) {
+            linkTakeoffIds.push({annotation: after, takeoffId: change.takeoffId})
+          }
+        });
+      }
+    });
+ 
+    if (unlinkTakeoffIds.length)
+      stateService.unlinkTakeoffs(unlinkTakeoffIds);  
+  
+    linkTakeoffIds.forEach(linkTakeoffId => {
+      stateService.linkAnnotationGroup(linkTakeoffId.annotation, linkTakeoffId.takeoffId);
+    });
+  }  
+ 
+ }

@@ -7,7 +7,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorService, TakeoffQuantityResultKey, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { GraphicalTakeoffUtils, TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorService, TakeoffQuantityResultKey, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -70,6 +70,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     stateService.toggleAnnotationDetailsPanel = jasmine.createSpy('toggleAnnotationDetailsPanel'),
     stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup'),
     stateService.clearSelectedAnnotationIds = jasmine.createSpy('clearSelectedAnnotationIds'),
+    stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
+    stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
 
     sharedTakeoffCalulatorFeatureStateService = MockService(SharedTakeoffCalulatorFeatureStateService);
     sharedTakeoffCalulatorFeatureStateService.annotationLength$ = EMPTY;
@@ -78,6 +80,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     sharedTakeoffCalulatorFeatureStateService.annotationGroups$ = EMPTY;
     
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
+    takeoffCalculatorService.changes$ = EMPTY;
+
     spyOnAllFunctions(takeoffCalculatorService);
     multiWindowService = MockService(MultiWindowService);
     let estimate = new Estimate('1');
@@ -376,4 +380,30 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       })
     );
   });
+
+  it('should respond to changes to linked annotations', () => {
+    const changeValue = {takeoffId: "some id", annotationsBefore: [], annotationsAfter: []};
+    fixture.detectChanges();
+
+    //const spy = spyOn(component.stateService, "unlinkTakeoffs");    
+    component.processTakeoffCalculatorServiceChange("dummy", {});
+    expect(component.stateService.unlinkTakeoffs).toHaveBeenCalledTimes(0);
+    //expect(spy).toHaveBeenCalledTimes(0);
+
+    component.processTakeoffCalculatorServiceChange(TakeoffQuantityResultKey.AnnotationsChanged, [changeValue]);
+    expect(component.stateService.unlinkTakeoffs).toHaveBeenCalledTimes(0);
+    //expect(spy).toHaveBeenCalledTimes(0);
+
+    changeValue.annotationsBefore = ["123"];
+    component.processTakeoffCalculatorServiceChange(TakeoffQuantityResultKey.AnnotationsChanged, [changeValue]);
+    expect(component.stateService.unlinkTakeoffs).toHaveBeenCalledTimes(1);
+    //expect(spy).toHaveBeenCalledTimes(1);
+
+    //const spy2 = spyOn(component.stateService, "linkAnnotationGroup");    
+    changeValue.annotationsBefore = ["123"];
+    changeValue.annotationsAfter = ["123", "abc"];
+    component.processTakeoffCalculatorServiceChange(TakeoffQuantityResultKey.AnnotationsChanged, [changeValue]);
+    expect(component.stateService.linkAnnotationGroup).toHaveBeenCalledTimes(1);
+    //expect(spy2).toHaveBeenCalledTimes(1);
+  });    
 });
