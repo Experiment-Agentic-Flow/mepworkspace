@@ -6,18 +6,25 @@ import {
   ContentProvider,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { combineLatest } from 'rxjs';
-import { map, switchMap, take } from 'rxjs/operators';
+import { combineLatest, of } from 'rxjs';
+import { map, switchMap, take, catchError } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TakeoffContentService {
-  constructor(private estimateTakeoffFacade: EstimateTakeoffFacade, private stateService: StateService) {}
+  constructor(
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private stateService: StateService,
+    private toastService: MepToastService,
+    private translocoService: TranslocoService
+  ) {}
 
   prepareContentForTakeoff(contentItemId: string, catalog: Catalog) {
     const contentProvider$ = this.stateService.contentProviders$.pipe(
@@ -34,19 +41,31 @@ export class TakeoffContentService {
       .pipe(
         take(1),
         switchMap(([selectedEstimateId, selectedDrawing, contentProvider]) => {
-          return contentProvider.getContentDetails(contentItemId).pipe(
-            map((contentItem) => {
-              const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
-              const drawingName = selectedDrawing?.name;
-              const estimateLineItem = this.mapToEstimateLine(contentItem, selectedEstimateId, drawingId, drawingName);
-              estimateLineItem.children = contentItem.children?.map((component) =>
-                this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
-              );
-              estimateLineItem.assemblyType =
-                estimateLineItem.children != null ? this.getAssemblyType(estimateLineItem) : null;
-              return { estimateLineItem, availableSizes: contentItem.availableSizes || [] };
-            })
-          );
+          if (contentProvider) {
+            return contentProvider.getContentDetails(contentItemId).pipe(
+              map((contentItem) => {
+                const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
+                const drawingName = selectedDrawing?.name;
+                const estimateLineItem = this.mapToEstimateLine(
+                  contentItem,
+                  selectedEstimateId,
+                  drawingId,
+                  drawingName
+                );
+                estimateLineItem.children = contentItem.children?.map((component) =>
+                  this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
+                );
+                estimateLineItem.assemblyType =
+                  estimateLineItem.children != null ? this.getAssemblyType(estimateLineItem) : null;
+                return { estimateLineItem, availableSizes: contentItem.availableSizes || [] };
+              })
+            );
+          } else {
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.addItem.takeoffFavoritesLuckinsError')
+            );
+            return of();
+          }
         })
       )
       .subscribe(({ estimateLineItem, availableSizes }) => {

@@ -108,7 +108,8 @@
     "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
     "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage",
     "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage",
-    "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées."
+    "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées.",
+    "takeoffFavoritesLuckinsError":"Impossible de décoller des favoris, veuillez rajouter/remplacer cet élément dans la liste des favoris"
   },
   "auditTrailAttachments": {
     "title": "Pièces jointes"

@@ -108,7 +108,8 @@
     "assemblyDescriptionNotUnique": "Assembly Description must be unique",
     "assemblyAddItemSuccess": "Successfully added item to the assembly",
     "assemblyAddItemFailure": "Failed to add item to the assembly",
-    "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated"
+    "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated",
+    "takeoffFavoritesLuckinsError":"Unable to takeoff from Favorites, please re-add/replace this item in the Favorite List"
   },
   "auditTrailAttachments": {
     "title": "Attachments"
