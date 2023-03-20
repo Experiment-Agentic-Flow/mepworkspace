@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { cloneDeep } from 'lodash';

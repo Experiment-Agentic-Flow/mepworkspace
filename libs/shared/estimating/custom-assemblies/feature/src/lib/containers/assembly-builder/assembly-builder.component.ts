@@ -7,7 +7,7 @@ import {
   AssetManagerService,
   ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItem, BaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItem, BaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
@@ -15,8 +15,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
-
 import { StateService } from '../../application-services/state.service';
+import { cloneDeep } from 'lodash';
 
 export const ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER = DiscriminatorIndustry.Electrical;
 
@@ -42,6 +42,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   leaveDialog: {
     afterClosed$: Observable<boolean>;
   };
+  config: SplitterConfig;
 
   constructor(
     private assetManager: AssetManagerService,
@@ -150,6 +151,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       });
 
     this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
+
+    this.assembliesFacade.splitterConfigurationForAssemblyBuilder.pipe(take(1)).subscribe((config) => {
+      this.config = cloneDeep(config);
+    });
   }
 
   onValidateAssembly(e) {
@@ -209,7 +214,15 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   onDragEnd(name: string, e: { gutterNum: number; sizes: Array<number> }) {
-    console.log(name + ':'+ e.gutterNum + ' ' + e.sizes)
-  }
+    if (name === 'column') {
+      this.config.columns[0].size = e.sizes[0];
+      this.config.columns[1].size = e.sizes[1];      
+    } else if (name === 'row') {
+      this.config.columns[1].rows[0].size = e.sizes[0];
+      this.config.columns[1].rows[1].size = e.sizes[1];
+    }
+    this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
 
+    //console.log(name + ':'+ e.gutterNum + ' ' + e.sizes)
+  }
 }
