@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderLineResponse, OrderResponse, OrderStatusEnum, Paginated, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
+import { OrderLineResponse, OrderResponse, OrderStatusEnum, Paginated, ProgressStatusEnum, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
@@ -200,7 +200,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isOrderSynchronized(): void {
-    if (this.order.erpSync.status.value) {
+    if (this.order.erpSync.status.value !== ProgressStatusEnum.Pending) {
       this.isOrderSync = true;
       this.syncDateTime = this.order.erpSync.syncDateTime;
     } else {
@@ -499,7 +499,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private setVisibilityOfSyncButton() {
     this.isSendToERPEnabled$ = combineLatest([
       this.stateService.isSendToERPEnabled$,
-      this.ordersFacade.order$.pipe(map((order) => order.erpSync.status.value !== null)),
+      this.ordersFacade.order$.pipe(map((order) => order?.erpSync.status.value === ProgressStatusEnum.Pending)),
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && orderHasSynced));
   }
 
