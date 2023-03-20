@@ -1058,7 +1058,7 @@ describe('OrderDetailsComponent', () => {
                 const orderSubject = new Subject<OrderResponse>();
                 const ordersFacade = TestBed.inject(OrdersFacade);
                 ordersFacade.order$ = orderSubject.asObservable();
-                fixture = TestBed.createComponent(OrderDetailsComponent);
+                const fixture = TestBed.createComponent(OrderDetailsComponent);
                 fixture.detectChanges();
 
                 orderSubject.next(mockOrder);
@@ -1073,7 +1073,7 @@ describe('OrderDetailsComponent', () => {
                 const orderSubject = new Subject<OrderResponse>();
                 const ordersFacade = TestBed.inject(OrdersFacade);
                 ordersFacade.order$ = orderSubject.asObservable();
-                fixture = TestBed.createComponent(OrderDetailsComponent);
+                const fixture = TestBed.createComponent(OrderDetailsComponent);
                 fixture.detectChanges();
 
                 orderSubject.next(mockOrder);

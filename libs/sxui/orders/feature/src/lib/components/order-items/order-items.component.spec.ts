@@ -501,13 +501,32 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.orderLines$ = of(mockOrderLines);
 
-      fixture = TestBed.createComponent(OrderItemsComponent);
+      const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       fixture.componentInstance.ngOnChanges();
 
       expect(mepGrid.gridOptions.dataSource).toEqual([mockOrderLines.items[0]]);
+    });
+
+    it('should show order lines which are not deleted from multiple pages', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const orderService = TestBed.inject(OrderService);
+
+      mockOrderLines.totalPages = 2;
+      ordersFacade.order$ = of(mockOrder);
+      ordersFacade.orderLines$ = of(mockOrderLines);
+
+      spyOn(orderService, 'getOrderLinesByOrderId').and.returnValue(of(mockOrderLines));
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      fixture.componentInstance.ngOnChanges();
+
+      expect(mepGrid.gridOptions.dataSource).toEqual(mockOrderLines.items);
     });
   });
 
@@ -839,6 +858,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
 
       stateService.isSendToERPEnabled$ = of(true);
+      mockOrder.erpSync.status = { value: ProgressStatusEnum.Pending };
       ordersFacade.order$ = of(mockOrder);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -902,6 +922,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
 
       stateService.isSendToERPEnabled$ = of(true);
+      mockOrder.erpSync.status.value = ProgressStatusEnum.Pending;
       ordersFacade.order$ = of(mockOrder);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -917,6 +938,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
 
       stateService.isSendToERPEnabled$ = of(true);
+      mockOrder.erpSync.status = { value: ProgressStatusEnum.Pending };
       ordersFacade.order$ = of(mockOrder);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1259,6 +1281,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
 
       stateService.isSendToERPEnabled$ = of(false);
+      mockOrder.erpSync.status.value = ProgressStatusEnum.Completed;
       ordersFacade.order$ = of(mockOrder);
       component.order = mockOrder;
 
@@ -1267,7 +1290,7 @@ describe('OrderItemsComponent', () => {
       component.isSendToERPEnabled$.subscribe((val) => {
         expect(val).toEqual(false);
       });
-      expect(component.syncDateTime).toEqual(undefined);
+      expect(component.syncDateTime).toEqual(mockOrder.erpSync.syncDateTime);
     });
 
     it('should set isSendToERPEnabled$ to true, syncCompleted to false and syncDateTime to be null when sync was not made', () => {
@@ -1275,7 +1298,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
 
       stateService.isSendToERPEnabled$ = of(true);
-      mockOrder.erpSync.status.value = undefined;
+      mockOrder.erpSync.status.value = ProgressStatusEnum.Pending;
 
       ordersFacade.order$ = of(mockOrder);
       component.order = mockOrder;
