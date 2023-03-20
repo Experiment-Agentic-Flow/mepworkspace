@@ -34,10 +34,9 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   toolbarItems = [];
   isSpinnerVisible = false;
   selectedMaterialItem = undefined;
-  shopId: string; //TODO - why is this needed?
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
-  isGaugeGridVisible$ = new BehaviorSubject(false);
+  isGaugesGridVisible$ = new BehaviorSubject(false);
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
 
   constructor(
@@ -49,8 +48,8 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.hvacSpecificationsFacade.setSelectedMaterial(undefined);
     this.isSpinnerVisible = true;
+
     this.hvacSpecificationsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
-      this.shopId = shopId;
       this.hvacSpecificationsFacade.loadMetals(shopId);
     });
 
@@ -94,7 +93,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         if (selectedMaterialId && this.selectedMaterialItem) {
           if (gauges?.length > 0) {
             this.gridOptions.dataSource = gauges.sort((a, b) => a.gaugeNumber.localeCompare(b.gaugeNumber)); //TODO sort
-            this.isGaugeGridVisible$.next(true);
+            this.isGaugesGridVisible$.next(true);
           }
         }
       });
@@ -186,6 +185,11 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
+      console.log('MaterialsComponent', 'onItemClick', 'this.selectedMaterialItem: ', this.selectedMaterialItem, 'event.itemData:', event.itemData);
+      if (this.selectedMaterialItem?.metalId === event.itemData.metalId) {
+        // Same item selected, nothing to do
+        return;
+      }
       this.selectedMaterialItem = event.itemData;
       this.hvacSpecificationsFacade.setSelectedMaterial(this.selectedMaterialItem.metalId);
       this.isEditDisabled$.next(false);
@@ -208,7 +212,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   }
 
   private clearGaugesDataSource() {
-    this.isGaugeGridVisible$.next(false);
+    this.isGaugesGridVisible$.next(false);
     if (this.gridOptions) {
       this.gridOptions.dataSource = null;
     }
