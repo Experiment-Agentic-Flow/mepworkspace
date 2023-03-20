@@ -376,8 +376,10 @@ describe('TakeoffMeasureComponent', () => {
     });
   });
 
-  describe('Takeoff count/length changes', () => {
-    it('should set the count input when the takeoff count changes', fakeAsync(async () => {
+  describe('Takeoff count changes', () => {
+    it('should set the count input when the takeoff count changes if quantity is above 0', fakeAsync(async () => {
+      const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      spyOn(takeoffMeasureFacade, 'takeoffCountCleared');
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.focusQuantityInput = () => {};
@@ -388,9 +390,31 @@ describe('TakeoffMeasureComponent', () => {
       updateTakeoffCountSubject$.next({ quantity: 1 });
 
       expect(component.countInput.value).toEqual(1);
+      expect(takeoffMeasureFacade.takeoffCountCleared).not.toHaveBeenCalled();
     }));
 
+    it('should clear the takeoff count when quantity is 0', fakeAsync(async () => {
+      const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      spyOn(takeoffMeasureFacade, 'takeoffCountCleared');
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.focusQuantityInput = () => {};
+      component.takeoffForm = new FormGroup({});
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Count, { emitEvent: true });
+      fixture.detectChanges();
+
+      updateTakeoffCountSubject$.next({ quantity: 0 });
+
+      expect(component.countInput.value).toEqual(0);
+      expect(takeoffMeasureFacade.takeoffCountCleared).toHaveBeenCalled();
+    }));
+
+  });
+
+  describe('Takeoff length changes', () => {
     it('should set the length input when the takeoff length changes', fakeAsync(async () => {
+      const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      spyOn(takeoffMeasureFacade, 'takeoffLengthCleared');
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.focusQuantityInput = () => {};
@@ -401,6 +425,41 @@ describe('TakeoffMeasureComponent', () => {
       updateTakeoffLengthSubject$.next({ quantity: 1 });
 
       expect(component.lengthInput.value).toEqual(1);
+      expect(takeoffMeasureFacade.takeoffLengthCleared).not.toHaveBeenCalled()
+    }));
+
+    it('should clear the takeoff length when quantity is 0 and the current length input > 0', fakeAsync(async () => {
+      const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      spyOn(takeoffMeasureFacade, 'takeoffLengthCleared');
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.focusQuantityInput = () => {};
+      component.takeoffForm = new FormGroup({});
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Length, { emitEvent: true });
+      fixture.detectChanges();
+      component.lengthInput.value = 5;
+
+      updateTakeoffLengthSubject$.next({ quantity: 0 });
+
+      expect(component.lengthInput.value).toEqual(0);
+      expect(takeoffMeasureFacade.takeoffLengthCleared).toHaveBeenCalled()
+    }));
+
+    it('should not clear the takeoff length when quantity is 0 and the current length input is also 0', fakeAsync(async () => {
+      const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      spyOn(takeoffMeasureFacade, 'takeoffLengthCleared');
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.focusQuantityInput = () => {};
+      component.takeoffForm = new FormGroup({});
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Length, { emitEvent: true });
+      fixture.detectChanges();
+      component.lengthInput.value = 0;
+
+      updateTakeoffLengthSubject$.next({ quantity: 0 });
+
+      expect(component.lengthInput.value).toEqual(0);
+      expect(takeoffMeasureFacade.takeoffLengthCleared).not.toHaveBeenCalled()
     }));
   });
 

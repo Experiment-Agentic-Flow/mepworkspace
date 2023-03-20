@@ -65,18 +65,18 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
       //Allow for undo
       if (count.quantity === 0) {
         this.takeoffMeasureFacade.takeoffCountCleared();
-      } else {
-        this.countInput.value = count.quantity;
       }
+      
+      this.countInput.value = count.quantity;
     });
 
     this.takeoffMeasureFacade.updateTakeoffLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
       //Allow for undo 
       if (length.quantity === 0 && this.lengthInput.value > 0) {
         this.takeoffMeasureFacade.takeoffLengthCleared();
-      } else {
-        this.lengthInput.value = length.quantity;
-      }
+      } 
+      
+      this.lengthInput.value = length.quantity;
     });
   }
 

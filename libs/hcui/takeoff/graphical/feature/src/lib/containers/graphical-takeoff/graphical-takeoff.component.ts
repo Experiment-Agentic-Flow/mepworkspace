@@ -280,7 +280,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     // Update takeoff counts/lengths as annotation are being drawn
     this.stateService.currentAnnotationQuantities$
       .pipe(
-        filter((quantity: any) => !!quantity && (quantity.countedCount || quantity.countedLength) >= 0),
+        filter((quantity: any) => !!quantity && (quantity.countedCount >= 0 || quantity.countedLength >= 0)),
         withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$),
         distinctUntilChanged((prev: any, curr: any) => {
           if (curr[1].measureType === ItemMeasureType.Count){
