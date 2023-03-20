@@ -114,6 +114,8 @@ describe('OrderDeliveryDetails', () => {
     },
   ].forEach((data) =>
     it('orderDeliveryForm should be populated with correct data', () => {
+      component.ngOnChanges();
+
       component.countryControl.setValue(data.country);
       component.addressLine1Control.setValue(data.addressLine1);
       component.addressLine2Control.setValue(data.addressLine2);
@@ -146,6 +148,7 @@ describe('OrderDeliveryDetails', () => {
     });
 
     let result: boolean;
+    component.ngOnChanges();
     component.sameAddressIsCheck.subscribe(value => { result = value });
 
     component.setupFormStatus();
@@ -164,6 +167,7 @@ describe('OrderDeliveryDetails', () => {
     });
 
     let result: boolean;
+    component.ngOnChanges();
     component.sameAddressIsCheck.subscribe(value => { result = value });
 
     component.setupFormStatus();
@@ -181,6 +185,7 @@ describe('OrderDeliveryDetails', () => {
       return { unsubscribe: () => {} } as Subscription;
     });
 
+    component.ngOnChanges();
     component.sameAddressIsCheck.subscribe((_) => {});
 
     component.setupFormStatus();
