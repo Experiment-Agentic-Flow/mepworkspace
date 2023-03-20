@@ -73,13 +73,9 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.setToolbarItems();
 
-    this.assembliesFacade.selectedFolder$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-      )
-      .subscribe((selectedFolder) => {
-        this.selectedFolder = selectedFolder;
-      });
+    this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedFolder) => {
+      this.selectedFolder = selectedFolder;
+    });
     this.assembliesFacade.selectedAssembly$
       .pipe(
         takeUntil(this.unsubscribe$),
