@@ -100,7 +100,7 @@ export class OrdersEffects {
       switchMap((action) => {
         return forkJoin([
           this.orderService.getOrderById(action.orderId),
-          this.orderService.getOrderLinesByOrderId(action.pageNumber, action.pageSize, action.orderId),
+          this.orderService.getOrderLinesByOrderId(action.orderId, action.pageNumber, action.pageSize),
         ]).pipe(
           map(([orderResponse, orderLineResponse]) => {
             return OrdersActions.loadOrderSuccess({ orderResponse, orderLineResponse });

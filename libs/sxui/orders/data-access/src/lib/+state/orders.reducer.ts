@@ -7,7 +7,9 @@ import {
   Paginated,
   ProjectInfo,
   OrderResponse,
-  OrderLineResponse} from '@hcworkspace/sxui/orders/model';
+  OrderLineResponse,
+  ProgressStatusEnum,
+  ErpSync} from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -44,7 +46,7 @@ const ordersReducer = createReducer(
   on(OrdersActions.syncOrder, (state) => ({ ...state })),
   on(OrdersActions.syncOrderSuccess, (state, { order }) => ({
     ...state,
-    order: { ...order, hasSynced: true, syncDateTime: new Date() }, //fix this !!
+    order: { ...order, erpSync: { status: { value: ProgressStatusEnum.InProgress }, syncDateTime: new Date() } as ErpSync },
   })),
   on(OrdersActions.deleteOrderSuccess, (state, { id }) => ({
     ...state,
@@ -61,7 +63,7 @@ const ordersReducer = createReducer(
       orderLines: orderLines,
     };
   }),
-  on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLine: undefined })),
+  on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLines: undefined })),
   on(OrdersActions.loadOrderSuccess, (state, { orderResponse, orderLineResponse }) => ({
     ...state,
     order: orderResponse,
@@ -90,7 +92,7 @@ const ordersReducer = createReducer(
   }),
   on(OrdersActions.orderLineRecalculateFailure, (state, { lineId, oldQuantity }) => {
     const orderLines = cloneDeep(state.orderLines);
-    const orderLine = orderLines.find((orderLine) => orderLine.id === lineId);
+    const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
     orderLine.quantity = oldQuantity;
     return {
       ...state,
@@ -112,7 +114,7 @@ const ordersReducer = createReducer(
     const orderLines = cloneOrderLines.items.filter((orderLine) => !orderLine.isDeleted);
     return {
       ...state,
-      orderLines: orderLines
+      orderLines: { items: orderLines } as Paginated<OrderLineResponse>
     };
   }),
   on(OrdersActions.sendOrderSuccess, (state) => {
@@ -130,7 +132,7 @@ const ordersReducer = createReducer(
   }),
   on(OrdersActions.refreshStatus, (state) => {
     const orderLines = cloneDeep(state.orderLines);
-    setupMockSupplierValues(orderLines);
+    setupMockSupplierValues(orderLines.items);
     return {
       ...state,
       order: {
