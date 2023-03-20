@@ -97,6 +97,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
       if (status) {
         return true;
       } else {
+        this.editRelationShipForm.controls['companyBranchName']?.setValue(branchList[0].id);
         return branchList[0].id;
       }
     }
