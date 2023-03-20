@@ -34,6 +34,17 @@ namespace analyticsPortal_e2e.Pages
     private By _byContractorOverviewButton = By.Id("help-button-contractorguide");
     private By _byAnalyticsScoreOverviewButton = By.Id("help-button-score");
 
+    private By _byLicensingCardTitle = By.XPath("//h3[text()='Licensing']");   // delete?
+    private By _byLicensingButton = By.XPath("//a[text()='Go to Portal']");    // delete?
+    private By _byLicensingPortalButton = By.Id("help-button-licensing");
+    private By _byTOSButton = By.Id("help-button-tos");
+    private By _byTOSmodalCloseButton = By.CssSelector("div.tos > div > button.close");
+    private By _byTosModalTitle = By.Id("terms-title");
+    private By _byTosModalBody = By.CssSelector("div.modal-body");
+    private By _byTosModalBodyHeaderText = By.CssSelector("div.modal-body > p");
+    private By _byTosDisagreeButton = By.Id("disagree-button");
+    private By _byTosAgreeButton = By.Id("agree-button");
+
     #endregion
 
     private IReadOnlyCollection<IWebElement> _allHelpPageTitles => WebDriver.FindElements(By.CssSelector("h3[id ^= 'help-']"));
@@ -54,7 +65,12 @@ namespace analyticsPortal_e2e.Pages
     public string FindContactInfoYoutubeLink() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalYoutube, "href");
     public string FindContactInfoLinkedinLink() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalLinkedin, "href");
     public string ContactInformationModalTitle() => ActionsHelper.ReturnText(_byContactInfoModalTitle);
-    public bool ContactInformationModalisDisplayed() => ActionsHelper.IsElementDisplayed(_byContactInfoModal);
+    public bool ContactInformationModalIsDisplayed() => ActionsHelper.IsElementDisplayed(_byContactInfoModal);
+    public void ClickLicensingPortalButton() => ActionsHelper.Click(_byLicensingPortalButton);
+    public void ClickTOSButton() => ActionsHelper.Click(_byTOSButton);
+    public void ClickTOSCloseButton() => ActionsHelper.Click(_byTOSmodalCloseButton);
+    public bool TosModalIsDisplayed() => ActionsHelper.IsElementDisplayed(_byTosModalBody);  
+    public string TOSModalTitle() => ActionsHelper.ReturnText(_byTosModalTitle);
 
     public void AllTilesContainerClickableWait()
     {
@@ -78,6 +94,30 @@ namespace analyticsPortal_e2e.Pages
     }
 
     #endregion
+
+    public bool IsContactInfoModalOpen()
+    {
+      bool result = false;
+      bool modal = ContactInformationModalIsDisplayed();
+      string text = ContactInformationModalTitle();
+      if (modal && text == "Contact Information")
+      {
+        result = true;
+      }
+      return result;
+    }
+
+    public bool IsTosModalOpen()
+    {
+      bool result = false;
+      bool modal = TosModalIsDisplayed();
+      string title = TOSModalTitle();
+      if (modal && title == "Terms of Service")
+      {
+        result = true;
+      }
+      return result;
+    }
 
   }
 }
