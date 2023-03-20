@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 @Component({
   selector: 'mep-approval-status-cell-template',
   template: `
@@ -24,11 +24,13 @@ import { Component } from '@angular/core';
   `,
 })
 export class ApprovalStatusCellTemplateComponent {
+  @Output() emitApprovalStatusValue: EventEmitter<any> = new EventEmitter();
   constructor() {}
 
   public approvalStatus(cell): void {
     cell.data.approvalStatus === 'Approved'
       ? (cell.data.approvalStatus = 'Not Approved')
       : (cell.data.approvalStatus = 'Approved');
+    this.emitApprovalStatusValue.emit();
   }
 }
