@@ -6,6 +6,7 @@ import {
   AssemblyItem,
   FolderStatusMode,
   MeasureType,
+  SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
@@ -32,6 +33,7 @@ describe('AssembliesFacade', () => {
     expandedFoldersKeys: [],
     assemblies: [],
     assembliesLoaded: false,
+    splitterConfigurations: [],
   };
 
   const router: Router = {
@@ -518,5 +520,36 @@ describe('AssembliesFacade', () => {
     subject.duplicateAssembly(expectedId);
 
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.duplicateAssembly({ assemblyId: '123456' }));
+  });
+
+  describe('saveSplitterConfiguration', () => {
+    it('should should dispatch saveSplitterConfiguration action', () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const config: SplitterConfig = {
+        name: 'AssemblyBuilder',
+        columns: [
+          {
+            size: 25,
+            minSize: 25,
+            rows: [],
+          },
+          {
+            size: 75,
+            minSize: 25,
+            rows: [
+              {
+                size: 50,
+                minSize: 25,
+              },
+              { size: 50, minSize: 25 },
+            ],
+          },
+        ],
+      };
+
+      subject.saveSplitterConfiguration(config);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.saveSplitterConfiguration({ config }));
+    });
   });
 });
