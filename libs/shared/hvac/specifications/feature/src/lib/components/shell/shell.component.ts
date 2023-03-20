@@ -14,6 +14,7 @@ export class ShellComponent implements OnInit, OnDestroy {
 
   customerAccountName: string;
   isSpinnerVisible = false;
+  showSiteUnderConstruction = false;
     
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
@@ -24,6 +25,12 @@ export class ShellComponent implements OnInit, OnDestroy {
       .subscribe((customer) =>
         this.customerAccountName = customer.accountName
       );
+
+    this.stateService.featureShowSiteUnderConstruction$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((showSiteUnderConstruction: boolean) => {
+        this.showSiteUnderConstruction = showSiteUnderConstruction;
+    });
   }
 
   ngOnInit(): void {
