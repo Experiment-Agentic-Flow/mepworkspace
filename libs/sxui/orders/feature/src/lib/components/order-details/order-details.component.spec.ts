@@ -15,7 +15,7 @@ import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
 
-fdescribe('OrderDetailsComponent', () => {
+describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
   let fixture: ComponentFixture<OrderDetailsComponent>;
   let orderBehaviorSubject$: Subject<OrderResponse>;
