@@ -1,0 +1,25 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#gaugesGridContainer {
+  margin: 16px;
+}
+
+::ng-deep #gaugesGrid {
+  & .grid-column-header {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 0.0025em;
+    color: $col_neutral_gray_10;
+    //background-color: $col_neutral_gray_light; // TODO Everything seems to work without it
+  }
+
+  & .dx-header-row td {
+    //background-color: $col_neutral_gray_light; // TODO Everything seems to work without it
+    & .dx-datagrid-text-content {
+      background-color: $col_neutral_gray_light; // TODO - without this there is a white edge around the text in the table header
+    }
+  }
+}

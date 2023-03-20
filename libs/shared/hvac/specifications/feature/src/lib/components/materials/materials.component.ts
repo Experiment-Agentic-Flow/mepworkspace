@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
 import { Gauge, Metal, UpdateMetalRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import {
@@ -13,20 +13,25 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
-import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { GaugesGridColumnDefinition } from './configuration/gauges-grid-column-definition';
-import { GaugesGridConfig } from './configuration/gauges-grid-config';
+import { MaterialDetailsComponent } from '../material-details/material-details.component';
 
 @Component({
   selector: 'mep-csui-materials',
   templateUrl: './materials.component.html',
-  styleUrls: ['./materials.component.scss'],
-  providers: [GaugesGridConfig, GaugesGridColumnDefinition]
+  styleUrls: ['./materials.component.scss']
 })
-export class MaterialsComponent implements OnInit, OnDestroy {
+export class MaterialsComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('editDialog') dialog: DxPopupComponent;
   @ViewChild('mepTree', { static: false }) mepTree: MepTreeComponent;
   @ViewChild('selectMaterial', { static: true }) selectMaterial: TemplateRef<any>;
+  @ViewChild('materialDetails', { static: false, read: MaterialDetailsComponent }) set content(content: MaterialDetailsComponent) {
+    console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'materialDetails', 'set content', content); // TODO remove logging
+
+    if(content) { // initially setter gets called with undefined
+      this.materialDetailsComponentInstance = content;
+    }
+  };
+
   private readonly unsubscribe$ = new Subject();
   // update this to include non-metal materials as necessary
   materialsDataSource: Metal[];
@@ -36,17 +41,20 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   selectedMaterialItem = undefined;
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
-  isGaugesGridVisible$ = new BehaviorSubject(false);
-  gridOptions: MEPGridOptions = defaultMEPGridOptions;
+  materialDetailsComponentInstance: MaterialDetailsComponent;
 
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
-    private readonly translocoService: TranslocoService,
-    private gridConfig: GaugesGridConfig
+    private readonly translocoService: TranslocoService
   ) {}
+
+  ngAfterViewInit(): void {
+    console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngAfterViewInit', 'materialDetails', this.materialDetailsComponentInstance); // TODO remove logging
+  }
 
   ngOnInit(): void {
     this.hvacSpecificationsFacade.setSelectedMaterial(undefined);
+    console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'before isSpinnerVisible'); // TODO remove logging
     this.isSpinnerVisible = true;
 
     this.hvacSpecificationsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
@@ -59,9 +67,9 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'hvacSpecificationsFacade.metals$', 'selectedMaterialId:', 
           selectedMaterialId); // TODO remove logging
 
-        this.isSpinnerVisible = false;
-
         if (metals) {
+          this.isSpinnerVisible = false;
+
           this.materialsDataSource = metals.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedMaterialId && this.selectedMaterialItem) {
             this.selectedMaterialItem.name = metals.find((m) => m.metalId == this.selectedMaterialItem.metalId).name;
@@ -73,33 +81,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.hvacSpecificationsFacade.selectedMaterialId$
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe((selectedMaterialId) => {
-          console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'hvacSpecificationsFacade.selectedMaterialId$', 'selectedMaterialId:', 
-            selectedMaterialId); // TODO remove logging
-
-          this.clearGaugesDataSource();
-      });
-
-    this.hvacSpecificationsFacade.gauges$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacSpecificationsFacade.selectedMaterialId$))
-      .subscribe(([gauges, selectedMaterialId]) => {
-        console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'hvacSpecificationsFacade.gauges$', 'selectedMaterialId:', 
-          selectedMaterialId, 'this.selectedMaterialItem: ', this.selectedMaterialItem, 'gauges:', gauges); // TODO remove logging
-
-        this.isSpinnerVisible = false;
-
-        if (selectedMaterialId && this.selectedMaterialItem) {
-          if (gauges?.length > 0) {
-            this.gridOptions.dataSource = gauges.sort((a, b) => a.gaugeNumber.localeCompare(b.gaugeNumber)); //TODO sort
-            this.isGaugesGridVisible$.next(true);
-          }
-        }
-      });
-
     this.setToolbarItems();
-    this.setupGridOptions();
   }
 
   setToolbarItems(): void {
@@ -185,37 +167,16 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
-      console.log('MaterialsComponent', 'onItemClick', 'this.selectedMaterialItem: ', this.selectedMaterialItem, 'event.itemData:', event.itemData);
-      if (this.selectedMaterialItem?.metalId === event.itemData.metalId) {
+      console.log(new Date().toLocaleTimeString(), 'MaterialsComponent', 'onItemClick', 'this.selectedMaterialItem: ', this.selectedMaterialItem, 'event.itemData:', event.itemData); // TODO remove logging
+      if (this.selectedMaterialItem?.metalId === event.itemData.metalId) { // TODO - fails if selectedMaterialItem is undefined
         // Same item selected, nothing to do
+        console.log(new Date().toLocaleTimeString(), 'MaterialsComponent', 'onItemClick', 'Different ids. Returning early');
         return;
       }
       this.selectedMaterialItem = event.itemData;
       this.hvacSpecificationsFacade.setSelectedMaterial(this.selectedMaterialItem.metalId);
       this.isEditDisabled$.next(false);
-      this.isSpinnerVisible = true;
     });
-  }
-
-  public setupGridOptions(): void {
-    this.gridOptions = this.gridConfig.getGridOptions();
-    this.gridOptions['editing'].mode = 'cell';
-    this.gridOptions.wordWrapEnabled = true;
-    this.gridOptions.height = '100%';
-    this.gridOptions.width = '100%';
-    this.gridOptions['scrolling'].showScrollbar = 'onHover';
-    this.gridOptions.dataSource = null;
-    this.gridOptions.showBorders = true;
-    this.gridOptions.hoverStateEnabled = false;
-    this.gridOptions.showColumnLines = true;
-    this.gridOptions.showRowLines = true;
-  }
-
-  private clearGaugesDataSource() {
-    this.isGaugesGridVisible$.next(false);
-    if (this.gridOptions) {
-      this.gridOptions.dataSource = null;
-    }
   }
 
   ngOnDestroy(): void {

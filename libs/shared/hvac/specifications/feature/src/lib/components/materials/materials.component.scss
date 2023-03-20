@@ -29,34 +29,6 @@
   }
 }
 
-::ng-deep #gauges-grid {
-  & .grid-column-header {
-    font-family: 'Open Sans';
-    font-style: normal;
-    font-weight: 400;
-    font-size: 12px;
-    line-height: 18px;
-    letter-spacing: 0.0025em;
-    color: $col_neutral_gray_10;
-    background-color: $col_neutral_gray_light;
-    text-align: right !important;
-  }
-
-  & .dx-header-row td {
-    background-color: $col_neutral_gray_light !important;
-    & .dx-datagrid-text-content {
-      background-color: $col_neutral_gray_light !important;
-    }
-  }
-
-  & .right-align {
-    text-align: right !important; 
-    & .grid-column-header {
-      text-align: right !important;
-    }
-  }
-}
-
 .select-material {
   font-weight: 700;
   font-size: 12px;

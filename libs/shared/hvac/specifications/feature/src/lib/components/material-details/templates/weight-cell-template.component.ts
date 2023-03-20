@@ -5,10 +5,10 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 @Component({
   selector: 'mep-weight-cell-template',
   template: `
-    <div class='right-align'
-    *dxTemplate="let cell of 'weightTemplate'"
-    [attr.data-test-row]="cell.rowIndex"
-    [attr.data-test-field]="cell.column.dataField"
+    <div
+      *dxTemplate="let cell of 'weightTemplate'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
     >
     {{ formatWeight(cell.data[cell.column.dataField]) }}
     </div>
