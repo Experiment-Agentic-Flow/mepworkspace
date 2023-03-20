@@ -101,6 +101,7 @@ const getRateTableError = createSelector(getLabEqDbsState, (state: LabEqDbsState
 const getCreatedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdRateTable);
 const getRateTableCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdRateTableId);
 const getUpdatedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedRateTable);
+const getUpdatedRateTableSettings = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedRateTableColumnFields);
 const getUpdatedRateTableError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedRateTableError);
 const getAllRateTables = createSelector(getLabEqDbsState, getRateTablesLoaded, (state: LabEqDbsState, isLoaded) => {
   return isLoaded ? state.rateTablesList : [];
@@ -169,6 +170,7 @@ export const LabEqDbsQuery = {
   getCreatedRateTable,
   getRateTableCreatedId,
   getUpdatedRateTable,
+  getUpdatedRateTableSettings,
   getUpdatedRateTableError,
   getDeletedRateTable,
   getRateTableMembersLoaded,
