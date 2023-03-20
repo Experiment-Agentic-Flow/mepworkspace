@@ -42,8 +42,8 @@ export class OrderService {
     return this.httpClient.get<Paginated<OrderSummary>>(url);
   }
 
-  getOrderLinesByOrderId(pageNumber = 1, pageSize = 100, orderId: string): Observable<Paginated<OrderLineResponse>> {
-    const paramsObj = { PageNumber: pageNumber.toString(), PageSiz: pageSize.toString(), OrderId: orderId, };
+  getOrderLinesByOrderId(orderId: string, pageNumber = 1, pageSize = 100): Observable<Paginated<OrderLineResponse>> {
+    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString(), OrderId: orderId, };
     const searchParams = new URLSearchParams(paramsObj);
 
     const url = `${this.config.procurementOrderURI}/${secondVersion}/orderLines?${searchParams.toString()}`;
@@ -86,6 +86,8 @@ export class OrderService {
     return this.httpClient.post<number>(`${this.config.procurementOrderURI}/${defaultVersion}/orderline/calculatetotalprice`, request);
   }
 
+  //this function was added because we need to map the new dto returned by GET order and GET orderLines endpoints to the old dto which is still
+  //used by the save and send endpoints. After these endpoints are updated to use the new dtos we can remove this function.
   private mapOrderToOldDto(order: OrderResponse): OrderViewModel {
     return {
       id: order.id,
@@ -93,7 +95,7 @@ export class OrderService {
       billingAddress: order?.billing?.address1,
       bomName: order.bomName,
       contactEmails: order.contactEmails,
-      hasSynced: order?.erpSync?.status !== null ? true : false,
+      hasSynced: order?.erpSync?.status !== undefined ? true : false,
       internalNotes: order.internalNotes,
       isDigital: order.isDigital,
       isEmailToSupplier: order.isEmailToSupplier,
@@ -113,6 +115,8 @@ export class OrderService {
     }
   }
 
+  //this function was added because we need to map the new dto returned by GET order and GET orderLines endpoints to the old dto which is still
+  //used by the save and send endpoints. After these endpoints are updated to use the new dtos we can remove this function.
   private mapOrderLinesToOldDto(orderLines: Paginated<OrderLineResponse>): OrderLineViewModel[] {
     let orderLinesView: OrderLineViewModel[] = [];
 
