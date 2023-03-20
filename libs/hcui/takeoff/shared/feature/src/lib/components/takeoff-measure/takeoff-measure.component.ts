@@ -62,15 +62,21 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     this.focusQuantityInput();
 
     this.takeoffMeasureFacade.updateTakeoffCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
-      if (count.quantity === 0){
+      //Allow for undo
+      if (count.quantity === 0) {
         this.takeoffMeasureFacade.takeoffCountCleared();
-      }else{
+      } else {
         this.countInput.value = count.quantity;
       }
     });
 
     this.takeoffMeasureFacade.updateTakeoffLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
-      this.lengthInput.value = length.quantity;
+      //Allow for undo 
+      if (length.quantity === 0 && this.lengthInput.value > 0) {
+        this.takeoffMeasureFacade.takeoffLengthCleared();
+      } else {
+        this.lengthInput.value = length.quantity;
+      }
     });
   }
 
@@ -80,6 +86,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   onMeasureTypeChange() {
+    this.takeoffMeasureFacade.measureTypeSelected(this.measureForm.controls.measureType.value);
     this.focusQuantityInput();
   }
 
