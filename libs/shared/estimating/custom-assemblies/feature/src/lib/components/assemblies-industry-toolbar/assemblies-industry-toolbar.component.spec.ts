@@ -75,7 +75,7 @@ describe('AssembliesIndustryToolbarComponent', () => {
       expect(component.activeAssembliesIndustryTab).toEqual('Electrical');
     });
 
-    it('should set activeAssembliesIndustryTab to the first preffered industry if no selectedRootFolderId had been previously set', () => {
+    it('should set activeAssembliesIndustryTab to the first preferred industry if no selectedRootFolderId had been previously set', () => {
       const rootFolders = [
         {
           id: '2',
@@ -138,7 +138,7 @@ describe('AssembliesIndustryToolbarComponent', () => {
     });
   });
 
-  describe('Toolbaar industry items', () => {
+  describe('Toolbar industry items', () => {
     it('should set the first preferred industry as active toolbar item', () => {
       initComponent();
       const preferredIndustry = DiscriminatorIndustry.Electrical;

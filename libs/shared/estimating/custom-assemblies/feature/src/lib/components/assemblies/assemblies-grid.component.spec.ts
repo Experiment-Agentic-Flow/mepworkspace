@@ -67,7 +67,7 @@ describe('AssembliesGridComponent', () => {
         { provide: MepDialogService, useValue: mepDialogService },
         {
           provide: AssembliesFacade,
-          useFactory: () => assembliesFacade,
+          useValue: assembliesFacade,
         },
       ],
     }).compileComponents();
@@ -152,11 +152,8 @@ describe('AssembliesGridComponent', () => {
       ];
       assembliesFacade.folders$ = of(folders);
       assembliesFacade.selectedRootFolderId$ = of('rootId');
-      const fixture = TestBed.createComponent(AssembliesGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
 
-      component.ngOnInit();
+      initializeComponent();
 
       expect(component.hasNoFolders).toEqual(false);
     });
