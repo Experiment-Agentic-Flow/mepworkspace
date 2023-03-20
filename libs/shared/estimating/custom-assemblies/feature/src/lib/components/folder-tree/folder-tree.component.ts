@@ -94,11 +94,15 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.folderIdsToExpand = expandedFoldersKeys;
     });
 
-    this.assembliesFacade.saveFolderStatus$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
-      if (status === FolderStatusMode.Done && !this.treeList.instance.isRowExpanded(this.selectedFolder.id)) {
-        this.onRowExpanding({ key: this.selectedFolder.id });
-      }
-    });
+    combineLatest([this.assembliesFacade.saveFolderStatus$, this.assembliesFacade.selectedFolder$])
+      .pipe(
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([status, selectedFolder]) => {
+        if (status === FolderStatusMode.Done && selectedFolder && !this.treeList.instance.isRowExpanded(selectedFolder.id)) {
+          this.onRowExpanding({ key: selectedFolder.id });
+        }
+      });
   }
 
   ngAfterViewInit() {
@@ -224,11 +228,11 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onFolderAdded(newFolderData) {
-    let parentFolderId = this.selectedFolder.id;
     if (newFolderData.topLevelFolder) {
-      parentFolderId = this.rootValue;
+      this.assembliesFacade.createFolder(newFolderData.folderName, this.rootValue);
+    } else {
+      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.id);
     }
-    this.assembliesFacade.createFolder(newFolderData.folderName, parentFolderId);
   }
 
   onDragChange(e) {

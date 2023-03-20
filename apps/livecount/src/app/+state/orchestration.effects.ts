@@ -121,9 +121,9 @@ export class OrchestrationEffects {
     )
   );
 
-  selectOrCreateEstimate$ = createEffect(() =>
+  selectEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.selectEstimate, EstimateActions.selectNextEstimate, EstimateActions.createEstimateSuccess),
+      ofType(EstimateActions.selectEstimate, EstimateActions.selectNextEstimate),
       mergeMap((action) => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),

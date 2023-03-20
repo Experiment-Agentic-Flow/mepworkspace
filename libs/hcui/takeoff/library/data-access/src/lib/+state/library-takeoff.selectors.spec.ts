@@ -1,26 +1,26 @@
-import { initialState } from './library-takeoff.reducer';
-import * as LibraryTakeoffSelectors from './library-takeoff.selectors';
+import { LibraryTakeoffPartialState } from './library-takeoff.reducer';
+import { getLibraryTakeoffState, getAvailableSizes} from './library-takeoff.selectors';
 
 describe('Library Takeoff Selectors', () => {
-  let state;
+  let storeState: LibraryTakeoffPartialState;
   beforeEach(() => {
-    state = { 
+    storeState = {
       libraryTakeoff: {
-        material: "copper",
-        itemSize: "1234 * 5678",
-        availableSizes: ['size-a', 'size-b'],
+        material: undefined,
+        itemSize: undefined,
+        availableSizes: [],
       }
     };
   });
 
   describe('getLibraryTakeoffState', () => {
     it('should return the feature state', () => {
-      const result = LibraryTakeoffSelectors.getLibraryTakeoffState(state);
+      const result = getLibraryTakeoffState(storeState);
 
       const expected = {
-        material: "copper",
-        itemSize: "1234 * 5678",
-        availableSizes: ['size-a', 'size-b'],
+        material: undefined,
+        itemSize: undefined,
+        availableSizes: [],
       };
 
       expect(result).toEqual(expected);
@@ -29,9 +29,12 @@ describe('Library Takeoff Selectors', () => {
 
   describe('getAvailableSizes', () => {
     it('should return availableSizes', () => {
-      const result = LibraryTakeoffSelectors.getAvailableSizes(state);
+      const expectedSizes = ['size-a', 'size-b'];
+      storeState.libraryTakeoff.availableSizes = expectedSizes;
 
-      expect(result).toEqual(['size-a', 'size-b']);
+      const result = getAvailableSizes(storeState);
+
+      expect(result).toEqual(expectedSizes);
     });
   });
 });

@@ -271,6 +271,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
             quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
           }
       );
+      if (this.currentAnnotation) {
+        this.currentAnnotation.description = this.estimateLineItem.itemDescription;
+      }
 
       if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
         if (!this.currentAnnotation.user) {
@@ -295,7 +298,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.startAssemblyCommitFailureStream();
     } catch (error) {
       this.showBusy = false;
-      this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+      this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
     }
   }
 

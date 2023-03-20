@@ -339,12 +339,12 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  it('resetError - should  set error on null', () => {
+  it('resetError - should  set error on null and saveFolderStatus to None', () => {
     const resetErrorAction = AssembliesActions.resetError();
     initialState.error = { error: 'error' };
 
     const newState = reducer(initialState, resetErrorAction);
-    expect(newState).toEqual({ ...initialState, error: null });
+    expect(newState).toEqual({ ...initialState, error: null, saveFolderStatus: FolderStatusMode.None });
   });
 
   describe('createAssembly', () => {
