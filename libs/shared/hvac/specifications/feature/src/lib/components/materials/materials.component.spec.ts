@@ -1,4 +1,4 @@
-import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
+import { Gauge, Metal } from '@hcworkspace/shared/hvac/specifications/model';
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -8,7 +8,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 
 @Directive({ selector: '[mepSpinner]' })
@@ -28,6 +28,7 @@ describe('MaterialsComponent', () => {
     hvacFacade.selectedShopId$ = new Observable<string>();
     hvacFacade.selectedMaterialId$ = new Observable<string>();
     hvacFacade.metals$ = new Observable<Metal[]>();
+    hvacFacade.gauges$ = new Observable<Gauge[]>();
 
     TestBed.configureTestingModule({
       providers: [
@@ -90,7 +91,7 @@ describe('MaterialsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.dataSource).toBe(testValue);
+      expect(component.materialsDataSource).toBe(testValue);
     });
 
     it(`should set the selectedMaterialItem when the metals list changes and an item is selected, then call the tree's selectItem`, fakeAsync(() => {
@@ -229,11 +230,9 @@ describe('MaterialsComponent', () => {
 
     describe('editMetal', () => {
       it('should call editMetal on the facade with the metalId and a metalReplaceRequest', () => {
-        const shopId = 'shopId';
         const metalId = 'metalId';
         const metalName = 'metalName';
         const request = { name: metalName };
-        component.shopId = shopId;
         component.selectedMaterialItem = { metalId: metalId };
 
         component.editMetal(metalName);

@@ -185,8 +185,8 @@ describe('HvacShopDataService', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
       const testGauges: Gauge[] = [
-        { 'gaugeId': 'gauge1Id', 'metalId': 'metal1Id', 'imperialThickness': 1, 'metricThickness': 1, 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-        { 'gaugeId': 'gauge2Id', 'metalId': 'metal2Id', 'imperialThickness': 2, 'metricThickness': 2, 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+        { 'gaugeId': 'gauge1Id', 'metalId': 'metal1Id', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+        { 'gaugeId': 'gauge2Id', 'metalId': 'metal2Id', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
       ];
       const getGaugesSpy = spyOn(service, 'getMockGauges').and.returnValue(testGauges);
       const emissions = [];

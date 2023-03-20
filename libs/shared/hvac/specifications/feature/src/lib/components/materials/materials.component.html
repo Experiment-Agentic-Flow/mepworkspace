@@ -19,7 +19,7 @@
 
     <as-split-area size="*">
       <div *ngIf="selectedMaterialItem; else noSelectedMaterial">
-        <div *ngIf="isGaugeGridVisible$ | async; else noGaugesAvailable">
+        <div *ngIf="isGaugesGridVisible$ | async; else noGaugesAvailable">
           <div
             class="gauges-grid-container mep-grid mep-grid-compact"
             [mepSpinner]="isBusy"
