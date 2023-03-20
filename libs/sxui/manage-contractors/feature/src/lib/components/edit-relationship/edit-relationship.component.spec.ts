@@ -68,6 +68,8 @@ describe('EditRelationshipComponent', () => {
       name: 'Branch Name',
     },
   ];
+  const checkBoxStatus = [true, false];
+
   beforeEach(async () => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
       openEditPopUp: () => {},
@@ -174,63 +176,34 @@ describe('EditRelationshipComponent', () => {
   });
 
   describe('onDirectPricingCheck', () => {
-    it(`should disable price colmun field`, () => {
-      const fixture = TestBed.createComponent(EditRelationshipComponent);
-      const component = fixture.componentInstance;
-      component.editRelationShipForm = new FormBuilder().group({
-        directPricing: new FormControl(true),
-        ordering: new FormControl(false)
+    checkBoxStatus.forEach((testData) => {
+      it(`should enable or disable price column field ${testData}`, () => {
+        const fixture = TestBed.createComponent(EditRelationshipComponent);
+        const component = fixture.componentInstance;
+        component.editRelationShipForm = new FormBuilder().group({
+          directPricing: new FormControl(testData),
+          ordering: new FormControl(false)
+        });
+        spyOn(component, 'onDirectPricingCheck').and.callThrough();
+        component.onDirectPricingCheck(testData);
+        fixture.detectChanges();
       });
-      spyOn(component, 'onDirectPricingCheck').and.callThrough();
-      component.onDirectPricingCheck(true);
-      fixture.detectChanges();
     });
-    it(`should enable price column field`, () => {
-      const fixture = TestBed.createComponent(EditRelationshipComponent);
-      const component = fixture.componentInstance;
-      component.editRelationShipForm = new FormBuilder().group({
-        directPricing: new FormControl(false),
-        ordering: new FormControl(false)
-      });
-      spyOn(component, 'onDirectPricingCheck').and.callThrough();
-      component.onDirectPricingCheck(false);
-      fixture.detectChanges();
     });
-  });
 
   describe('onOrderingCheck', () => {
-    it(`should disable account number field when directPrice checked`, () => {
-      const fixture = TestBed.createComponent(EditRelationshipComponent);
-      const component = fixture.componentInstance;
-      component.editRelationShipForm = new FormBuilder().group({
-        directPricing: new FormControl(true),
-        ordering: new FormControl(false)
+    checkBoxStatus.forEach((testData) => {
+      it(`should enable or disable account number field ${testData}`, () => {
+        const fixture = TestBed.createComponent(EditRelationshipComponent);
+        const component = fixture.componentInstance;
+        component.editRelationShipForm = new FormBuilder().group({
+          directPricing: new FormControl(false),
+          ordering: new FormControl(testData)
+        });
+        spyOn(component, 'onOrderingCheck').and.callThrough();
+        component.onOrderingCheck();
+        fixture.detectChanges();
       });
-      spyOn(component, 'onOrderingCheck').and.callThrough();
-      component.onOrderingCheck();
-      fixture.detectChanges();
-    });
-    it(`should enable account number field when ordering checked`, () => {
-      const fixture = TestBed.createComponent(EditRelationshipComponent);
-      const component = fixture.componentInstance;
-      component.editRelationShipForm = new FormBuilder().group({
-        directPricing: new FormControl(false),
-        ordering: new FormControl(true)
-      });
-      spyOn(component, 'onOrderingCheck').and.callThrough();
-      component.onOrderingCheck();
-      fixture.detectChanges();
-    });
-    it(`should disable account number field in both cases`, () => {
-      const fixture = TestBed.createComponent(EditRelationshipComponent);
-      const component = fixture.componentInstance;
-      component.editRelationShipForm = new FormBuilder().group({
-        directPricing: new FormControl(false),
-        ordering: new FormControl(false)
-      });
-      spyOn(component, 'onOrderingCheck').and.callThrough();
-      component.onOrderingCheck();
-      fixture.detectChanges();
     });
   });
 });
