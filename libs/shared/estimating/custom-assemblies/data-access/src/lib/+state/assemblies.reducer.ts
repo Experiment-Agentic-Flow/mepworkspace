@@ -10,6 +10,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
 
+
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
 export interface AssembliesState {
@@ -466,12 +467,15 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.saveSplitterConfiguration, (state, action) => ({
-    ...state,
-    splitterConfigurations: state.splitterConfigurations.map((item) =>
+  on(AssembliesActions.saveSplitterConfiguration, (state, action) => {
+    const splitterConfigurations: SplitterConfig[] = state.splitterConfigurations.map((item) =>
       item.name === action.config.name ? action.config : item
-    ),
-  }))
+    );
+    return {
+      ...state,
+      splitterConfigurations,
+    };
+  })
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {
