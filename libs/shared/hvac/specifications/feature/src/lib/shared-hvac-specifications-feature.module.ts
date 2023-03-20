@@ -16,8 +16,9 @@ import { AngularSplitModule } from 'angular-split';
 import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { EditDialogComponent as EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { WeightCellTemplateComponent } from './components/materials/templates/weight-cell-template.component';
-import { GaugeCellTemplateComponent } from './components/materials/templates/gauge-cell-template.component';
+import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
+import { GaugeCellTemplateComponent } from './components/material-details/templates/gauge-cell-template.component';
+import { MaterialDetailsComponent } from './components/material-details/material-details.component';
 
 @NgModule({
   imports: [
@@ -37,7 +38,7 @@ import { GaugeCellTemplateComponent } from './components/materials/templates/gau
     SharedUserInterfaceMepCardModule,
     SharedUserInterfaceMepTreeModule
   ],
-  declarations: [ShellComponent, MaterialsComponent, EditDialogComponent, WeightCellTemplateComponent, GaugeCellTemplateComponent],
+  declarations: [ShellComponent, MaterialsComponent, EditDialogComponent, MaterialDetailsComponent, WeightCellTemplateComponent, GaugeCellTemplateComponent],
   providers: [
     DatePipe,
     {

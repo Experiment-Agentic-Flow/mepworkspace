@@ -28,7 +28,6 @@ describe('MaterialsComponent', () => {
     hvacFacade.selectedShopId$ = new Observable<string>();
     hvacFacade.selectedMaterialId$ = new Observable<string>();
     hvacFacade.metals$ = new Observable<Metal[]>();
-    hvacFacade.gauges$ = new Observable<Gauge[]>();
 
     TestBed.configureTestingModule({
       providers: [

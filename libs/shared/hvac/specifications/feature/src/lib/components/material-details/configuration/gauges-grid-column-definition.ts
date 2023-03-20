@@ -13,11 +13,11 @@ export class GaugesGridColumnDefinition {
 
   get gauge() {
     return createColumnOptions({
+      alignment: 'right',
       allowResizing: true,
       allowReordering: false,
       allowEditing: false,
       caption: 'Gauge', //TODO translation
-      cssClass: 'right-align',
       dataField: 'gaugeNumber',
       name: 'gauge',
       customCellTemplate : {
@@ -29,11 +29,11 @@ export class GaugesGridColumnDefinition {
 
   get weight() {
     return createColumnOptions({
+      alignment: 'right',
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
       caption: this.getWeightsCaption(),// AC 3 //TODO translation
-      cssClass: 'right-align',
       dataField: 'weight',
       name: 'weight',
       customCellTemplate : {
@@ -45,11 +45,11 @@ export class GaugesGridColumnDefinition {
 
   get flatSheetPrice() {
     return createColumnOptions({
+      alignment: 'right',
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
       caption: 'Flat Sheet Price', //TODO currency //TODO translation
-      cssClass: 'right-align',
       dataField: 'cost',
       name: 'cost',
       // customCellTemplate : {

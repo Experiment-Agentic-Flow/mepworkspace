@@ -1,0 +1,18 @@
+<div id="material-details"
+  [mepSpinner]="isSpinnerVisible"
+  mepSpinnerSize="medium"
+>
+  <div *ngIf="isGaugesGridVisible$ | async; else noGaugesAvailable">
+    <div id="gaugesGridContainer" class="mep-grid mep-grid-compact">
+      <div>
+        <mep-grid id="gaugesGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noGaugesAvailable>
+    <div id="noGaugesAvailableContainer">
+      <!--Just empty-->
+    </div>
+  </ng-template>
+</div>
