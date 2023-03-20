@@ -30,7 +30,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 import { DxTooltipComponent } from 'devextreme-angular';
 
-fdescribe('OrderItemsComponent', () => {
+describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
   let fixture: ComponentFixture<OrderItemsComponent>;
 
