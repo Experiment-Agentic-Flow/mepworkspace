@@ -288,10 +288,10 @@
       <button class="btn btn-secondary" (click)="onClose()">
         {{ t('cancel') }}
       </button>
-      <button *ngIf="!style" class="btn btn-primary" (click)="onCreateStyle()">
+      <button *ngIf="isCreateStyleMode || isDuplicateStyleMode" class="btn btn-primary" (click)="onCreateStyle()">
         {{ t('create') }}
       </button>
-      <button *ngIf="style" class="btn btn-primary" (click)="onEditStyle()">
+      <button *ngIf="isEditStyleMode" class="btn btn-primary" (click)="onEditStyle()">
         {{ t('save') }}
       </button>
     </div>

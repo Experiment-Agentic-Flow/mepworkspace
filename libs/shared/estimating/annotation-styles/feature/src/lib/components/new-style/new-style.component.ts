@@ -248,10 +248,17 @@ export class NewStyleComponent implements OnInit {
 
     const createdStyle: Style = this.parseFormData(null, this.jobId, this.styleForm);
 
-    if (this.layerIdForNewStyle) {
-      this.stylesFacade.createStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
+    if (this.isCreateStyleMode) {
+      if (this.layerIdForNewStyle) {
+        this.stylesFacade.createStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
+      } else {
+        this.stylesFacade.createStyle(createdStyle);
+      }
+    } else if (this.isDuplicateStyleMode) {
+      const duplicatedStyle: Style = this.parseFormData(this.style.id, this.jobId, this.styleForm);
+      this.stylesFacade.createStyle(duplicatedStyle);
     } else {
-      this.stylesFacade.createStyle(createdStyle);
+      return;
     }
   }
 
@@ -262,12 +269,7 @@ export class NewStyleComponent implements OnInit {
     }
 
     const editedStyle: Style = this.parseFormData(this.style.id, this.style.jobId, this.styleForm);
-
-    if (this.isDuplicateStyle) {
-      this.stylesFacade.createStyle(editedStyle);
-    } else {
-      this.stylesFacade.editStyle(editedStyle);
-    }
+    this.stylesFacade.editStyle(editedStyle);
   }
 
   parseFormData(id: string, jobId: string, { value: form }) {
@@ -284,6 +286,18 @@ export class NewStyleComponent implements OnInit {
 
   onTransparencyChange(e) {
     this.transparencyValue = e.target.value;
+  }
+
+  get isCreateStyleMode() {
+    return !this.style && !this.isDuplicateStyle;
+  }
+
+  get isDuplicateStyleMode() {
+    return !!this.style && this.isDuplicateStyle;
+  }
+
+  get isEditStyleMode() {
+    return !!this.style && !this.isDuplicateStyle;
   }
 
   get jobId() {

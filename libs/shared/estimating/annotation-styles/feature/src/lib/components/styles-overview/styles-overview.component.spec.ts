@@ -13,16 +13,53 @@ import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { Component, Input } from '@angular/core';
+
+@Component({ selector: 'modus-tabs', template: '' })
+export class ModusTabsComponentStub {
+  @Input() tabs: any[];
+}
 
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
   let fixture: ComponentFixture<StylesOverviewComponent>;
-
   let fabricExtensionsService: FabricExtensionsService;
 
+  const JOB_STYLES_MOCK = [
+    {
+      id: 132556,
+      jobId: 'job-id',
+      name: 'CUSTOM RANK',
+      pointStyle: '',
+      strokeWidth: 25,
+      highlighterWidth: 8,
+      linePattern: 'Solid',
+      pointSize: 15,
+      lineColor: '',
+      highlighterColor: '',
+    },
+  ];
+
+  const COMPANY_STYLES_MOCK = [
+    {
+      id: 132556,
+      jobId: null,
+      name: 'CUSTOM RANK',
+      pointStyle: '',
+      strokeWidth: 25,
+      highlighterWidth: 8,
+      linePattern: 'Solid',
+      pointSize: 15,
+      lineColor: '',
+      highlighterColor: '',
+    },
+  ];
+
   const stylesFacadeStub = {
-    loadStyles: () => {},
-    styles$: of(),
+    loadCompanyStyles: () => {},
+    loadJobStyles: () => {},
+    companyStyles$: of(),
+    jobStyles$: of(),
     isStylesLoaded$: of(),
     isPopupVisible$: of(),
     toggleCreateStyleDialog() {},
@@ -69,7 +106,12 @@ describe('StylesOverviewComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [StylesOverviewComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
+      declarations: [
+        StylesOverviewComponent,
+        ModusTabsComponentStub,
+        MockComponent(MEPGridComponent),
+        MockDirective(SpinnerDirective),
+      ],
       providers: [
         { provide: FabricExtensionsService, useFactory: () => fabricExtensionsService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
@@ -151,43 +193,30 @@ describe('StylesOverviewComponent', () => {
     expect(component.isStyleSaving$).toEqual(stylesFacade.isStyleSaving$);
   });
 
-  it('should assign styles data to gridOptions dataSource when on Company Tab', () => {
+  it('should assign company styles data to gridOptions dataSource when on Company Tab', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
-    stylesFacade.styles$ = of([
-      {
-        id: '132556',
-        name: 'CUSTOM RANK',
-        pointStyle: 'circle',
-        strokeWidth: 25,
-        highlighterWidth: 8,
-        linePattern: LinePatternType.Dotted,
-        pointSize: 15,
-        lineColor: '',
-        highlighterColor: '',
-        transparency: 20,
-        pointColor: '',
-        fillColor: '',
-      },
-    ]);
-
+    stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
+
     component.activeTab = StyleLevel.Company;
     fixture.detectChanges();
-    stylesFacade.styles$.subscribe((data) => {
+
+    stylesFacade.companyStyles$.subscribe((data) => {
       expect(component.gridOptions.dataSource).toEqual(data);
     });
   });
 
-  it('should not assign styles data to gridOptions dataSource when on Job Tab', () => {
+  it('should assign job styles data to gridOptions dataSource when on Job Tab', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
-    stylesFacade.styles$ = of([]);
-
+    stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
+    component.isJobStyleLevelVisible = true;
     component.activeTab = StyleLevel.Job;
     fixture.detectChanges();
-    stylesFacade.styles$.subscribe((data) => {
+
+    stylesFacade.jobStyles$.subscribe((data) => {
       expect(component.gridOptions.dataSource).toEqual(data);
     });
   });
@@ -201,19 +230,7 @@ describe('StylesOverviewComponent', () => {
         store: {
           type: 'array',
           key: 'id',
-          data: [
-            {
-              id: 132556,
-              name: 'CUSTOM RANK',
-              pointStyle: '',
-              strokeWidth: 25,
-              highlighterWidth: 8,
-              linePattern: 'Solid',
-              pointSize: 15,
-              lineColor: '',
-              highlighterColor: '',
-            },
-          ],
+          data: COMPANY_STYLES_MOCK,
         },
       });
       fixture.detectChanges();
@@ -374,8 +391,10 @@ describe('StylesOverviewComponent', () => {
     it('should set the selected tab when a tab is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      const tabSelected = { detail: StyleLevel.Job };
+      component.activeTab = StyleLevel.Company;
+      fixture.detectChanges();
 
+      const tabSelected = { detail: StyleLevel.Job };
       component.onTabChange(tabSelected);
       fixture.detectChanges();
 
@@ -383,14 +402,18 @@ describe('StylesOverviewComponent', () => {
     });
 
     it('should set the dataSource of the grid', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      const tabSelected = { detail: StyleLevel.Job };
+      component.activeTab = StyleLevel.Job;
+      fixture.detectChanges();
 
+      const tabSelected = { detail: StyleLevel.Company };
       component.onTabChange(tabSelected);
       fixture.detectChanges();
 
-      expect(component.gridOptions.dataSource).toEqual([]);
+      expect(component.gridOptions.dataSource).toEqual(COMPANY_STYLES_MOCK);
     });
   });
 
@@ -596,6 +619,7 @@ describe('StylesOverviewComponent', () => {
 
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
+      component.isJobStyleLevelVisible = true;
       component.activeTab = StyleLevel.Job;
       fixture.detectChanges();
 

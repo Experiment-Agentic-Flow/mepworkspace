@@ -245,8 +245,7 @@ const processStyles = (styles: Style[], isJobStylesActive: boolean, existingDefa
   adjustedStyles = !existingDefaultStyle ? [requiredDefaultStyle, ...styles] : [...styles];
 
   adjustedStyles.forEach(function (style, index, array) {
-    style.opacity = transparencyToOpacity(style.transparency);
-    array[index] = style;
+    array[index] = { ...style, opacity: transparencyToOpacity(style.transparency) };
   });
 
   adjustedStyles.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
