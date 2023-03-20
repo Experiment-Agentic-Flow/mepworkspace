@@ -173,7 +173,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.orderLines = cloneDeep(result.items?.filter((orderLine) => !orderLine.isDeleted));
 
         for(let index = 2; index <= result?.totalPages; index++) {
-          this.orderSerice.getOrderLinesByOrderId(index, 100, this.order?.id).pipe(
+          this.orderSerice.getOrderLinesByOrderId(this.order?.id).pipe(
             map(
               (pageResult) =>
                 <Paginated<OrderLineResponse>> {

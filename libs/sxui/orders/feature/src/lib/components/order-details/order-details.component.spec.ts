@@ -155,7 +155,9 @@ describe('OrderDetailsComponent', () => {
     const requiredByDate = new Date();
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
-      billing: mockAddress,
+      billing: {
+        address1: 'address-1'
+      } as CivicAddress ,
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
       id: 'id-1',
@@ -172,7 +174,9 @@ describe('OrderDetailsComponent', () => {
       supplierName: 'supplier-name-1',
       totalCost: 1000,
       totalQuantity: 10,
-      delivery: mockAddress,
+      delivery: {
+        address1: 'address-1'
+      } as CivicAddress ,
       lastModified: new Date()
     });
 
@@ -205,7 +209,9 @@ describe('OrderDetailsComponent', () => {
     const requiredByDate = new Date();
     orderSubject.next({
       accountNumber: 'account-no-2',
-      billing: mockAddress,
+      billing: {
+        address1: 'address-1'
+      } as CivicAddress ,
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-2'],
       id: 'id-1',
@@ -216,7 +222,9 @@ describe('OrderDetailsComponent', () => {
       number: 'purchase-order-no-2',
       requiredByDate,
       erpSync: mockErp,
-      delivery: mockAddress,
+      delivery: {
+        address1: 'address-1'
+      } as CivicAddress ,
       status: { value: OrderStatusEnum.Draft},
       supplierId: 'supplierId',
       supplierName: 'Trimble Dev Testing - Distributor 4',
@@ -258,7 +266,9 @@ describe('OrderDetailsComponent', () => {
     const requiredByDate = new Date();
     orderSubject.next({
       accountNumber: 'account-no-3',
-      billing: mockAddress,
+      billing: {
+        address1: 'address-1'
+      } as CivicAddress ,
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-3'],
       id: 'id-1',
@@ -269,7 +279,9 @@ describe('OrderDetailsComponent', () => {
       number: 'purchase-order-no-3',
       requiredByDate,
       erpSync: mockErp,
-      delivery: mockAddress,
+      delivery: {
+        address1: 'address-1'
+      } as CivicAddress ,
       status: { value: OrderStatusEnum.Draft },
       supplierId: 'supplierId',
       supplierName: 'Trimble Dev Testing - Distributor 3',
