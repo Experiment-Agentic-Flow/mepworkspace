@@ -29,3 +29,4 @@ export * from './lib/models/common/status.model';
 export * from './lib/models/enum/resolution-enum';
 export * from './lib/models/order-line-response.model';
 export * from './lib/models/order-response.model';
+export * from './lib/models/enum/progress-status-enum';

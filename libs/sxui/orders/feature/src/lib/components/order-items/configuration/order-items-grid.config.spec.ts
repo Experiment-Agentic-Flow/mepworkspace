@@ -3,7 +3,7 @@ import { MockService } from 'ng-mocks';
 import { OrderItemsGridConfig } from './order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definition';
 
-fdescribe('OrderItemsGridConfig', () => {
+describe('OrderItemsGridConfig', () => {
   beforeEach(() => {
     const orderGridColumnDefinitions = MockService(OrderItemsGridColumnDefinitions, {
       id: {

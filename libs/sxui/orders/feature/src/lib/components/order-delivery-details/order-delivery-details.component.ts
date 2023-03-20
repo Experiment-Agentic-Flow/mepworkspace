@@ -79,7 +79,7 @@ export class OrderDeliveryDetailsComponent implements OnChanges {
     });
   }
 
-  private setupFormStatus() {
+  setupFormStatus() {
     if(this.sameAddressIsCheck) {
       this.isShippingForm = true;
 

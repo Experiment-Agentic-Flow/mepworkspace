@@ -170,7 +170,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
     this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
       if(result) {
-        this.orderLines = cloneDeep(result.items?.filter((orderLine) => !orderLine.isDeleted) ?? result);
+        this.orderLines = cloneDeep(result.items?.filter((orderLine) => !orderLine.isDeleted));
 
         for(let index = 2; index <= result?.totalPages; index++) {
           this.orderSerice.getOrderLinesByOrderId(index, 100, this.order?.id).pipe(
@@ -200,7 +200,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isOrderSynchronized(): void {
-    if (this.order.erpSync.status) {
+    if (this.order.erpSync.status.value) {
       this.isOrderSync = true;
       this.syncDateTime = this.order.erpSync.syncDateTime;
     } else {
@@ -499,8 +499,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private setVisibilityOfSyncButton() {
     this.isSendToERPEnabled$ = combineLatest([
       this.stateService.isSendToERPEnabled$,
-      this.ordersFacade.order$.pipe(map((order) => order?.erpSync.status !== null)),
-    ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
+      this.ordersFacade.order$.pipe(map((order) => order.erpSync.status.value !== null)),
+    ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && orderHasSynced));
   }
 
   private setVisibilityOfAcceptAllChangesButton() {
