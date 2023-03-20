@@ -194,13 +194,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         },
       }),
       createToolbarItem({
-        ...defaultAddToolbarItem,
-        tooltipText: this.translocoService.translate('assemblies.assembliesFoldersTree.addAssembliesFolder'),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.isManageFolderPopUpVisible = true;
-        },
-      }),
-      createToolbarItem({
         ...defaultEditToolbarItem,
         disableItem$: this.assembliesFacade.selectedFolder$.pipe(map((val) => !Boolean(val))),
         tooltipText$: this.assembliesFacade.selectedFolder$.pipe(
@@ -212,6 +205,13 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.editFolder();
+        },
+      }),
+      createToolbarItem({
+        ...defaultAddToolbarItem,
+        tooltipText: this.translocoService.translate('assemblies.assembliesFoldersTree.addAssembliesFolder'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.isManageFolderPopUpVisible = true;
         },
       }),
     ] as MEPToolbarItem[];

@@ -490,15 +490,17 @@ describe('FolderTreeComponent', () => {
           location: 'after',
         })
       );
+
       expect(component.toolbarItems[1]).toEqual(
         jasmine.objectContaining({
-          template: 'addAction',
+          template: 'editAction',
           location: 'after',
         })
       );
+
       expect(component.toolbarItems[2]).toEqual(
         jasmine.objectContaining({
-          template: 'editAction',
+          template: 'addAction',
           location: 'after',
         })
       );
@@ -513,7 +515,7 @@ describe('FolderTreeComponent', () => {
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.addAssembliesFolder');
     });
-    [0, 2].forEach((value) => {
+    [0, 1].forEach((value) => {
       it('should set disabledItem$ to true when folder selected', () => {
         const mockFolder = {
           id: '123',
@@ -583,7 +585,7 @@ describe('FolderTreeComponent', () => {
       const translateSpy = spyOn(translateService, 'translate');
       initializeComponent();
 
-      component.toolbarItems[2].tooltipText$.subscribe();
+      component.toolbarItems[1].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.editAssembliesFolderTooltip');
@@ -594,7 +596,7 @@ describe('FolderTreeComponent', () => {
       const translateSpy = spyOn(translateService, 'translate');
       initializeComponent();
 
-      component.toolbarItems[2].tooltipText$.subscribe();
+      component.toolbarItems[1].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.selectAssembliesFolderToEditTooltip');
@@ -606,7 +608,7 @@ describe('FolderTreeComponent', () => {
       component.isManageFolderPopUpVisible = false;
 
       component.setToolbarItems();
-      component.toolbarItems[1].itemClicked();
+      component.toolbarItems[2].itemClicked();
 
       expect(component.isManageFolderPopUpVisible).toBeTruthy();
     });
@@ -626,7 +628,7 @@ describe('FolderTreeComponent', () => {
       const spyEditFolder = spyOn(component, 'editFolder');
 
       component.setToolbarItems();
-      component.toolbarItems[2].itemClicked();
+      component.toolbarItems[1].itemClicked();
 
       expect(spyEditFolder).toHaveBeenCalled();
     });
