@@ -114,6 +114,10 @@ describe('OrderDeliveryDetails', () => {
     },
   ].forEach((data) =>
     it('orderDeliveryForm should be populated with correct data', () => {
+      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.ngOnChanges();
 
       component.countryControl.setValue(data.country);

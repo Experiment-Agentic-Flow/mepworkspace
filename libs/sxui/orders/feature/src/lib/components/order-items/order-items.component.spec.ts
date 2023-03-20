@@ -1268,7 +1268,7 @@ describe('OrderItemsComponent', () => {
       component.isSendToERPEnabled$.subscribe((val) => {
         expect(val).toEqual(false);
       });
-      expect(component.syncDateTime.toISOString()).toEqual(syncDateTime.toISOString());
+      expect(component.syncDateTime).toEqual(syncDateTime);
     });
 
     it('should set isSendToERPEnabled$ to true, syncCompleted to false and syncDateTime to be null when sync was not made', () => {

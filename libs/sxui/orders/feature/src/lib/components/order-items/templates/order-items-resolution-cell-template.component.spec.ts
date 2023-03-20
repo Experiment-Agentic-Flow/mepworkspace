@@ -14,6 +14,7 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
 
   beforeEach(async () => {
     const ordersFacadeStub = MockService(OrdersFacade, {
+      order$: EMPTY,
       orderLines$: EMPTY,
     });
 
@@ -62,32 +63,32 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
     [
       {
         orderLines: {
-          items: {
+          items: [{
             id: 'id-1',
             resolution: ResolutionEnum.Accepted
-          } as any,
+          }] as OrderLineResponse[],
         } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
         expect: true,
       },
       {
         orderLines: {
-          items: {
+          items: [{
             id: 'id-1',
             resolution: ResolutionEnum.Declined
-          } as any,
+          }] as OrderLineResponse[],
         } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
-        expect: true,
+        expect: false,
       },
       {
         orderLines: {
-          items: {
-            id: 'id-1'
-          } as any,
+          items: [{
+            id: 'id-1',
+          }] as OrderLineResponse[],
         } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
-        expect: true,
+        expect: false,
       }
     ].forEach((testData) => {
       it('should verify if an order line has the resolution accepted', () => {
@@ -108,29 +109,30 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
     [
       {
         orderLines: {
-          items: {
+          items: [{
             id: 'id-1',
             resolution: ResolutionEnum.Declined
-          } as any,
+          }] as OrderLineResponse[],
         } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
         expect: true,
       },
       {
         orderLines: {
-          items: {
+          items: [{
             id: 'id-1',
             resolution: ResolutionEnum.Accepted
-          } as any,
+          }] as OrderLineResponse[],
         } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
-        expect: true,
+        expect: false,
       },
       {
         orderLines: {
-          items: {
-            id: 'id-1'
-          } as any,
+          items: [{
+            id: 'id-1',
+            resolution: ResolutionEnum.Declined
+          }] as OrderLineResponse[],
         } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
         expect: true,
