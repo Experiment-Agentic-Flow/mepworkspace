@@ -4,6 +4,7 @@ import {
   AssemblyItem,
   FolderStatusMode,
   TopazItem,
+  SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
@@ -26,6 +27,7 @@ export interface AssembliesState {
   expandedFoldersKeys: string[];
   assemblies: Assembly[];
   assembliesLoaded: boolean;
+  splitterConfigurations: SplitterConfig[];
 }
 
 export interface AssembliesPartialState {
@@ -47,7 +49,54 @@ export const initialState: AssembliesState = {
   expandedFoldersKeys: [],
   assemblies: [],
   assembliesLoaded: false,
+  splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
 };
+
+function getDefaultConfigAssemblies(): SplitterConfig {
+  const defaultConfigAssemblies: SplitterConfig = {
+    name: 'Assemblies',
+    columns: [
+      {
+        size: 25,
+        minSize: 25,
+        rows: [],
+      },
+      {
+        size: 75,
+        minSize: 25,
+        rows: [],
+      },
+    ],
+  };
+
+  return defaultConfigAssemblies;
+}
+
+function getDefaultConfigAssemblyBuilder(): SplitterConfig {
+  const defaultConfigAssemblyBuilder: SplitterConfig = {
+    name: 'AssemblyBuilder',
+    columns: [
+      {
+        size: 25,
+        minSize: 25,
+        rows: [],
+      },
+      {
+        size: 75,
+        minSize: 25,
+        rows: [
+          {
+            size: 50,
+            minSize: 25,
+          },
+          { size: 50, minSize: 25 },
+        ],
+      },
+    ],
+  };
+
+  return defaultConfigAssemblyBuilder;
+}
 
 function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
   const children = folders.filter((obj) => {
@@ -417,6 +466,12 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
+  on(AssembliesActions.saveSplitterConfiguration, (state, action) => ({
+    ...state,
+    splitterConfigurations: state.splitterConfigurations.map((item) =>
+      item.name === action.config.name ? action.config : item
+    ),
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {
