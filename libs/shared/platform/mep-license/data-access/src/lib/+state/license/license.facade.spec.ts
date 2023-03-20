@@ -581,4 +581,20 @@ describe('LicenseFacade', () => {
 
     expect(emits).toEqual([true]);
   });
+
+  [true, false].forEach((value) => {
+    it('featureLinkUnlinkAnnotation$ should return TruEst_LinkUnlinkAnnotation FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_LinkUnlinkAnnotation: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureLinkUnlinkAnnotation$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
 });
