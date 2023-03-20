@@ -161,6 +161,8 @@ describe('AssemblyBuilderComponent', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedAssemblyFolder = { id: '123456', path: 'assemblies/Sewerage_0/Pipe_0' } as AssemblyFolder;
       assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
+      assembliesFacade.selectedRootFolderId$ = of('rootId');
+      assembliesFacade.rootFolders$ = of([]);
 
       initComponent();
       spyOn(component, 'setupBreadCrumb');
@@ -183,27 +185,29 @@ describe('AssemblyBuilderComponent', () => {
       const selectedFolder = {
         id: '123456',
         path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical/Sewerage_0/Wire_0',
-        parentId: 'rootId',
+        parentId: '1',
       } as AssemblyFolder;
-      const folders = [
+      const rootFolders = [
         {
-          id: 'rootId',
+          id: '1',
           path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical',
           folderName: 'Electrical',
         },
         {
-          id: '123',
-          path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical/Sewerage_0/Wire_1',
-          parentId: 'id',
+          id: '2',
+          path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical/Mechanical',
+          parentId: 'Mechanical',
         },
       ] as AssemblyFolder[];
       assembliesFacade.selectedFolder$ = of(selectedFolder);
-      assembliesFacade.selectedRootFolderId$ = of('rootId');
-      assembliesFacade.rootFolders$ = of(folders);
+      assembliesFacade.selectedRootFolderId$ = of('1');
+      assembliesFacade.rootFolders$ = of(rootFolders);
 
       initComponent();
 
       expect(component.assembliesHiddenIndustryFolder).toBe('Electrical');
+      expect(component.breadCrumbs[0].name).toBe('Sewerage_0');
+      expect(component.breadCrumbs[1].name).toBe('Wire_0');
       expect(component.breadCrumbs.length).toEqual(2);
     });
 

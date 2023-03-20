@@ -60,9 +60,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
         this.assembliesHiddenIndustryFolder = rootFolders.find((rootFolder) => rootFolder.id === rootFolderId).folderName;
       });
 
-    this.assembliesFacade.selectedFolder$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((folder) => (this.selectedFolderPath = folder?.path));
     this.stateService.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
