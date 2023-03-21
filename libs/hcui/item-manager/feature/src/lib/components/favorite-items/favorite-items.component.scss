@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-$addItemsPanelHeight: 80vh;
+$addItemsPanelHeight: 80%;
 
 .favorite-items-view-container {
   height: 100%;
@@ -40,13 +40,16 @@ $addItemsPanelHeight: 80vh;
 
     & .header {
       border-bottom: 1px solid $col_gray_2;
+
+      .title {
+        padding: 8px;
+        margin: 4px;
+      }
     }
 
     & .panel-content {
-      height: 100%;
-
       #contentSearchContainer {
-        height: calc(100% - 50px);
+        height: 100%;
 
         #action-panel-view {
           padding: 10px;

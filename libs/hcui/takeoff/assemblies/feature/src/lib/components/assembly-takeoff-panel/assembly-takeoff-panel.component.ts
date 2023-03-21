@@ -7,9 +7,6 @@ import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-acces
   styleUrls: ['./assembly-takeoff-panel.component.scss'],
 })
 export class AssemblyTakeoffPanelComponent {
-  @Input() panelHeight = 'calc(100vh - 86px)';
-  @Input() panelTopPosition: string = '39px';
-
   isTakeoffLoaded$ = this.sharedTakeoffFacade.isTakeoffLoaded$;
 
   constructor(private sharedTakeoffFacade: SharedTakeoffFacade) {}
