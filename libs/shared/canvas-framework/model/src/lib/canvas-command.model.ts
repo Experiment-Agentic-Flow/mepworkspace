@@ -130,5 +130,4 @@ export enum COMMAND {
   downloadActiveDrawing = 'downloadActiveDrawing',
   drawingCompare = 'drawingCompare',
   drawingCompareReset = 'drawingCompareReset',
-  renderPDFOnCanvas = 'renderPDFOnCanvas',
 }

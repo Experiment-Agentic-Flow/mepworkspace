@@ -154,6 +154,7 @@ export class AnnotationsFacade {
   isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(annotationsQuery.getIsEstimatingFilteringEnabled);
   isMeasurementReportInProgress$ = this.store.select(annotationsQuery.getIsMeasurementReportInProgress);
+  isAutoAlignComplete$ = this.store.select(annotationsQuery.getIsAutoAlignComplete);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,

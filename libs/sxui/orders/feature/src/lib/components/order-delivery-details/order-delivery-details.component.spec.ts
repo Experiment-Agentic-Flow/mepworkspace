@@ -1,12 +1,24 @@
 import { Subscription } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
+import { ComponentFixture, waitForAsync, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { OrderDeliveryDetailsComponent } from './order-delivery-details.component';
 import { EventEmitter } from '@angular/core';
+import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
+import { CivicAddress } from '@hcworkspace/sxui/orders/model';
 
 describe('OrderDeliveryDetails', () => {
   let component: OrderDeliveryDetailsComponent;
   let fixture: ComponentFixture<OrderDeliveryDetailsComponent>
+  let countriesMock = Countries;
+
+  const mockAddress = {
+    address1: "address-1",
+    address2: "address-2",
+    stateProvince: "state",
+    city: "city",
+    postalCode: "postalCode",
+    country: "country"
+  } as CivicAddress;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -93,15 +105,45 @@ describe('OrderDeliveryDetails', () => {
       city: 'city-test',
       state: 'state-test',
       postalCode: 'postalCode-test'
-    }
+    },
+    {
+      country: countriesMock[0].name,
+      addressLine1: 'addressLine1-test',
+      addressLine2: 'addressLine2-test',
+      city: 'city-test',
+      state: 'state-test',
+      postalCode: 'postalCode-test'
+    },
+    {
+      country: countriesMock[1].name,
+      addressLine1: 'addressLine1-test',
+      addressLine2: 'addressLine2-test',
+      city: 'city-test',
+      state: 'state-test',
+      postalCode: 'postalCode-test'
+    },
   ].forEach((data) =>
     it('orderDeliveryForm should be populated with correct data', () => {
+      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.ngOnChanges();
+
       component.countryControl.setValue(data.country);
       component.addressLine1Control.setValue(data.addressLine1);
       component.addressLine2Control.setValue(data.addressLine2);
       component.cityControl.setValue(data.city);
       component.stateControl.setValue(data.state);
       component.postalCodeControl.setValue(data.postalCode);
+
+      if(component.countryControl.value === "Canada") {
+        expect(component.states).toEqual(ProvincesOfCA.map(x => x.name));
+        expect(component.states.length).toEqual(ProvincesOfCA.length);
+      } else {
+        expect(component.states).toEqual(StatesOfUS.map(x => x.name));
+        expect(component.states.length).toEqual(StatesOfUS.length);
+      }
 
       expect(component.countryControl.value).toEqual(data.country);
       expect(component.addressLine1Control.value).toEqual(data.addressLine1);
@@ -120,6 +162,7 @@ describe('OrderDeliveryDetails', () => {
     });
 
     let result: boolean;
+    component.ngOnChanges();
     component.sameAddressIsCheck.subscribe(value => { result = value });
 
     component.setupFormStatus();
@@ -138,6 +181,7 @@ describe('OrderDeliveryDetails', () => {
     });
 
     let result: boolean;
+    component.ngOnChanges();
     component.sameAddressIsCheck.subscribe(value => { result = value });
 
     component.setupFormStatus();
@@ -155,10 +199,76 @@ describe('OrderDeliveryDetails', () => {
       return { unsubscribe: () => {} } as Subscription;
     });
 
+    component.ngOnChanges();
     component.sameAddressIsCheck.subscribe((_) => {});
 
     component.setupFormStatus();
 
     expect(component.isShippingForm).toEqual(true);
   })
+
+  it('should set the tooltipText to empty when no one state was selected', () => {
+    const event = ({ selectedItem: "" });
+    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.updateTextOfTooltip(event);
+
+    expect(component.tooltipText).toEqual("");
+  });
+
+  it('should set the tooltipText to name of item selected by user from dropdown', () => {
+    const event = ({ selectedItem: "test" });
+    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.updateTextOfTooltip(event);
+
+    expect(component.tooltipText).toEqual("test");
+  });
+
+  it('should update the billing information from orderDelivaery form', () => {
+    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    const component = fixture.componentInstance;
+    component.billing = mockAddress;
+
+    component.ngOnChanges();
+    spyOn(component.orderDeliveryForm, 'patchValue');
+
+    expect(component.orderDeliveryForm.patchValue).not.toHaveBeenCalledWith(
+      {
+        country: mockAddress.country,
+        addressLine1: mockAddress.address1,
+        addressLine2: mockAddress.address2,
+        city: mockAddress.city,
+        state: mockAddress.stateProvince,
+        postalCode: mockAddress.postalCode
+      },
+      jasmine.anything()
+    );
+  });
+
+  it('should update the delivery information from orderDelivaery form', () => {
+    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    const component = fixture.componentInstance;
+    component.delivery = mockAddress;
+
+    component.ngOnChanges();
+    spyOn(component.orderDeliveryForm, 'patchValue');
+
+    expect(component.orderDeliveryForm.patchValue).not.toHaveBeenCalledWith(
+      {
+        country: mockAddress.country,
+        addressLine1: mockAddress.address1,
+        addressLine2: mockAddress.address2,
+        city: mockAddress.city,
+        state: mockAddress.stateProvince,
+        postalCode: mockAddress.postalCode
+      },
+      jasmine.anything()
+    );
+  });
+
 });

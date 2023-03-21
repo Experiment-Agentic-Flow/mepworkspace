@@ -1,0 +1,20 @@
+<!--
+  THIS VIEW CONTAINS A SET OF COMMON GENERIC DXTREELVIEW TEMPLATES THAT WILL ALWAYS BE AVAILABLE TO THE MEP-TREE.
+  THE PURPOSE HERE IS TO PROVIDE FORMATTING FOR COMMON TREE TEMPLATES.
+  IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
+-->
+
+<!--
+  For information on building tree view templates, see:
+  https://js.devexpress.com/Documentation/Guide/UI_Components/TreeView/Customize_Node_Appearance/
+-->
+
+<!-- Example pulled from assembies folder tree - untested -->
+<div *dxTemplate="let row of 'selectedRowCheckMarkCellTemplate'">
+  <i *ngIf="isRowSelected(row.key, row.component)" class="ticons ticons-check"></i>
+</div>
+
+<!-- TODO: Figure out how to use something besides 'item' for dynamic templating -->
+<div *dxTemplate="let row of 'item'" class="flat-template">
+  <span [title]="row.name">{{ row.name }}</span>
+</div>

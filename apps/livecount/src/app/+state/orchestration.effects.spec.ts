@@ -339,18 +339,7 @@ describe('Orchestration effects', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.selectEstimate}`, () => {
       actions$ = hot('a', { a: EstimateActions.selectEstimate({ id: 'some-id' }) });
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable(
-        cold('(ab)', {
-          a: LayersActions.initializeEstimateTree(),
-          b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-        })
-      );
-    });
-
-    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
-      actions$ = hot('a', { a: EstimateActions.selectNextEstimate() });
-      const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable(
+      expect(subject.selectEstimate$).toBeObservable(
         cold('(ab)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),

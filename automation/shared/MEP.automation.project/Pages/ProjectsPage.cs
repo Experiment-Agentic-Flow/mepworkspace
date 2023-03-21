@@ -14,7 +14,6 @@ namespace MEP.automation.project.Pages
 
     // *********************************                   By Elements                   *****************************************************
 
-    private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byCreateButton = By.Id("createButton");
     private By _byDataTestFieldName = By.CssSelector("div[data-test-field=name]");
     private By _byDeleteIcon = By.Id("deleteButton");
@@ -23,8 +22,7 @@ namespace MEP.automation.project.Pages
     private By _byProjectName = By.CssSelector("[data-test-field=\"name\"]");
     private By _byProjectsLink = By.Id("menuProjects");
     private By _bySelectProjectButton = By.Id("selectToolbarButton");
-    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
-
+    
     #endregion
 
     #region methods
@@ -68,7 +66,6 @@ namespace MEP.automation.project.Pages
     // todo - fix this or remove
     public void IsProjectsPageVisible()
     {
-      WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
       WaitHelper.WaitUntilElementExists(_byCreateButton);
       WaitHelper.WaitUntilUrlContains("projects");
     }
@@ -81,15 +78,10 @@ namespace MEP.automation.project.Pages
         
     public int ReturnNumberOfProjects() => ActionsHelper.ReturnCount(_byDataTestFieldName, 5000);
 
-    public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
-
-    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
-
     public void WaitUntilCreateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateButton);
 
     public void WaitUntilProjectNameVisible() => WaitHelper.WaitUntilElementIsVisible(_byProjectName);
 
-    public void WaitUntilBigBlueSpinnerIsNotVisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
     #endregion
   }
 }

@@ -94,4 +94,18 @@ describe('LibraryTakeoffComponent', () => {
       expect(sharedTakeoffFacade.takeoffContentSelected).toHaveBeenCalled();
     });
   });
+
+  describe('Auto Fittings', () => {
+    it('should configure the takeoff panel with the automatic fittings enabled state', () => {
+      const fixture = TestBed.createComponent(LibraryTakeoffComponent);
+      fixture.componentInstance.isAutoFittingsEnabled = true;
+      fixture.detectChanges();
+
+      const panelComponent = fixture.debugElement
+      .query(By.directive(LibraryTakeoffPanelComponent))
+      .injector.get(LibraryTakeoffPanelComponent);
+
+      expect(panelComponent.isAutoFittingsEnabled).toBeTrue();
+    });
+  });
 });

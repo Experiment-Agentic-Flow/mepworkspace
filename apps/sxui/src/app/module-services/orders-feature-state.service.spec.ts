@@ -114,4 +114,16 @@ describe('Service: OrdersFeatureStateService', () => {
       });
     });
   });
+
+  describe('selectProject', () => {
+    it('should load order summaries by projectId', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOn(projectsFacade, 'selectProject');
+
+      const subject = TestBed.inject(OrdersFeatureStateService);
+      subject.selectProject('1');
+
+      expect(projectsFacade.selectProject).toHaveBeenCalled();
+    });
+  });
 });

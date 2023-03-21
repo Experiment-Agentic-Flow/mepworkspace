@@ -1,33 +1,42 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import cloneDeep from 'lodash/cloneDeep';
-import { ReplaySubject } from 'rxjs';
-import { LibraryTakeoffFacade } from './library-takeoff.facade';
-import { initialState } from './library-takeoff.reducer';
-import * as LibraryTakeoffSelector from './library-takeoff.selectors';
+import { of, ReplaySubject } from 'rxjs';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
+import { LibraryTakeoffFacade } from './library-takeoff.facade';
+import { LibraryTakeoffPartialState, LibraryTakeoffState } from './library-takeoff.reducer';
+import * as LibraryTakeoffSelector from './library-takeoff.selectors';
 
 describe('LibraryTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
+  const initialState: LibraryTakeoffState = {
+    material: undefined,
+    itemSize: undefined,
+    availableSizes: [],
+  };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [LibraryTakeoffFacade, provideMockStore(cloneDeep(initialState)), provideMockActions(() => actions$)],
+      providers: [LibraryTakeoffFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
-  });
-
-  afterEach(() => {
-    TestBed.inject(MockStore).resetSelectors();
   });
 
   describe('availableSizes$', () => {
     it('should provide the list of available sizes in state', () => {
       const expectedSizes = ['size-a', 'size-b'];
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(LibraryTakeoffSelector.getAvailableSizes, [...expectedSizes]);
+
+      const store = TestBed.inject(Store) as MockStore<LibraryTakeoffPartialState>;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === LibraryTakeoffSelector.getLibraryTakeoffState) {
+          return of({} as LibraryTakeoffState);
+        }
+        if (selector === LibraryTakeoffSelector.getAvailableSizes) {
+          return of([...expectedSizes]);
+        }
+      })
 
       const subject = TestBed.inject(LibraryTakeoffFacade);
       let actualSizes;
@@ -45,7 +54,19 @@ describe('LibraryTakeoffFacade', () => {
       const subject = TestBed.inject(LibraryTakeoffFacade);
       subject.sizeSelected('1x1');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(LibraryTakeoffAction.sizeSelected({ size: '1x1'}));
+      expect(dispatchSpy).toHaveBeenCalledWith(LibraryTakeoffAction.sizeSelected({ size: '1x1' }));
+    });
+  });
+
+  describe('takeoffComitted', () => {
+    it('should dispatch the size selected action containing the selected size', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(LibraryTakeoffFacade);
+      subject.takeoffComitted();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(LibraryTakeoffAction.takeoffCommitted());
     });
   });
 });

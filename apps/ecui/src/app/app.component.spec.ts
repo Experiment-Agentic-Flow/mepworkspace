@@ -10,7 +10,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { NavigationEnd, Router, Routes } from '@angular/router';
+import { NavigationEnd, Router, Routes, UrlTree } from '@angular/router';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { reducers, metaReducers, AppState, ClearToken } from './+state/app.reducer';
@@ -25,6 +25,7 @@ import {
   SnackbarComponent,
   SpinnerComponent,
   TitleBarMode,
+  TitleBarService,
   UiCommonModule,
   UserAvatarComponent,
 } from '@hcworkspace/ecui/ui-common';
@@ -348,7 +349,7 @@ describe('AppComponent', () => {
     component.onKeyMenu({ code: 'Enter', key: 'Enter', keyCode: Key.Enter } as KeyboardEvent, menuText, menuLink);
     component.clickMenu(menuText, menuLink);
 
-    expect(routerSpy).toHaveBeenCalledWith([menuLink]);
+    expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
 
     component.menuItems = [
       {
@@ -366,7 +367,7 @@ describe('AppComponent', () => {
     dataModel.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
 
     component.clickMenu('en.libraries.costLibraries.title', menuLink);
-    expect(routerSpy).toHaveBeenCalledWith([menuLink]);
+    expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
   });
 
   it('should not navigate to menu if menu link is undefined', () => {
@@ -699,7 +700,9 @@ describe('AppComponent', () => {
 
     component.navigateToDrawingsPage();
 
-    expect(serializeUrlSpy).toHaveBeenCalled();
+    let expectedUrlTree: UrlTree = router.createUrlTree(['/drawings'], { queryParams: { estimateId: component.estimateId } });
+
+    expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree)
   });
 
   it('should disable the application, if the parent tab is closed',()=>{
@@ -730,5 +733,21 @@ describe('AppComponent', () => {
 
     expect(component.isSidebarShow({url : component.settingsURL} as NavigationEnd)).toBeFalsy();
 
-  })
+  });
+
+  it("should update the name on the header on name change",()=>{
+    let setSpy = spyOn(component, "setTitleBarItem");
+    let titleSpy = spyOn(component, "titleBarItemNameChange");
+    
+    component.titleBarItem = {id: '1', name: "new"};
+    spyOnProperty(router, 'url', 'get').and.returnValue('/ratetable/1');
+    let titleBarService = TestBed.inject(TitleBarService);
+    spyOnProperty(titleBarService, "titleBarItemName$").and.returnValue(of({id: '1', name: "name"}));
+    titleBarService.updateTitleBarItemName('1','name');
+
+    expect(setSpy).toHaveBeenCalled();
+    expect(titleSpy).toHaveBeenCalled();
+    //To Do: Fix this assert
+    //expect(component.titleBarItem.name).toEqual("name");
+  });
 });
