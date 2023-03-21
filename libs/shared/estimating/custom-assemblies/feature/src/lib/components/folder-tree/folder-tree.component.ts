@@ -129,7 +129,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onSelectionChanged(e) {
     const selectedRowData: any[] = e.selectedRowsData;
-    if (selectedRowData.length === 1 && selectedRowData[0].id != this.selectedFolder?.id) {
+    if (selectedRowData.length === 1 && selectedRowData[0].id !== this.selectedFolder?.id) {
       this.assembliesFacade.selectedFolderChanged(selectedRowData[0]);
       //this is needed when the page is reached from a redirect, from assembly-builder with "Close" for ex.
       //because the selected folder might be outside the view (somwhere down in the list)
