@@ -91,8 +91,14 @@ describe('Assemblies Selectors', () => {
   });
 
   it("getSelectedFolder should return the 'selectedFolder'", () => {
-    const expectedItem = { id: '123456', path: 'Folder1' } as AssemblyFolder;
-    storeState.assemblies.selectedFolder = expectedItem;
+    const expectedItem = { id: '1234', path: 'Folder1' } as AssemblyFolder;
+    storeState.assemblies.folders = [
+      { id: '1234', path: 'Folder1' },
+      { id: '12345', path: 'Folder2' },
+      { id: '75321', path: 'Folder3' },
+    ] as AssemblyFolder[];
+    storeState.assemblies.selectedRootFolderId = '123';
+    storeState.assemblies.selectedFolders = { '123': '1234', '2587': '75321' } as { [key: string]: string };
 
     const result = assembliesQuery.getSelectedFolder(storeState);
 
