@@ -2,5 +2,6 @@ import { IEnvironment } from "./ienvironment";
 
 export const environment : IEnvironment = {
   production: true,
-  type:'prod'
+  type: 'prod',
+  fmsEnvironment: "prod"
 };
