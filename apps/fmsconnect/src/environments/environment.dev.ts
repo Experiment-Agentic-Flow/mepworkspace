@@ -3,5 +3,6 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: false,
-  type:'dev'
+  type: 'dev',
+  fmsEnvironment: 'stage'
 };

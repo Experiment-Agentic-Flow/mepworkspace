@@ -9,6 +9,6 @@
     "types": [],
     "lib": ["dom", "es2018"]
   },
-  "exclude": ["src/test.ts", "**/*.spec.ts", "jest.config.ts", "**/*.test.ts"],
+  "exclude": ["src/test.ts", "**/*.spec.ts"],
   "include": ["**/*.ts"]
 }
