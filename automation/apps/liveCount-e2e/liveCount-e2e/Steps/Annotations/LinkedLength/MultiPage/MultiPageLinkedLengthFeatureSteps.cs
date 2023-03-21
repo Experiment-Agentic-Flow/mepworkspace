@@ -159,16 +159,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
         xy150CanvasCoordinates.xCoord, xy150CanvasCoordinates.yCoord,
         xy300CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord
       };
-
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-      _settingsStyleHelper.CreateNewStyleWithParameters();
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoordsDrawing1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "multiPage");
