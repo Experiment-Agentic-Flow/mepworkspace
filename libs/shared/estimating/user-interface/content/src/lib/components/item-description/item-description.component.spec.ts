@@ -1,4 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ItemDescriptionComponent } from './item-description.component';
@@ -6,7 +7,7 @@ import { ItemDescriptionComponent } from './item-description.component';
 describe('ItemDescriptionComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, ReactiveFormsModule],
       declarations: [ItemDescriptionComponent],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
@@ -68,6 +69,9 @@ describe('ItemDescriptionComponent', () => {
       const component = fixture.componentInstance;
       component.isEditable = true;
       component.isMultiLine = false;
+      component.form = new FormGroup({
+        description: new FormControl()
+      });
       fixture.detectChanges();
 
       let textElement = fixture.debugElement.query(
@@ -89,6 +93,9 @@ describe('ItemDescriptionComponent', () => {
       const component = fixture.componentInstance;
       component.isEditable = true;
       component.isMultiLine = true;
+      component.form = new FormGroup({
+        description: new FormControl()
+      });
       fixture.detectChanges();
 
       let textElement = fixture.debugElement.query(
@@ -115,4 +122,20 @@ describe('ItemDescriptionComponent', () => {
 
     expect(itemDescriptionChangedSpy).toHaveBeenCalled();
   });
+
+  describe('GET description control', () => {
+    it('should get the description control', () => {
+      const fixture = setupFixture();
+      const component = fixture.componentInstance;
+      component.form = new FormGroup({
+        description: new FormControl()
+      });
+      fixture.detectChanges();
+
+      const description = component.descriptionControl;
+
+      expect(description).not.toBeNull();
+    });
+  });
+
 });
