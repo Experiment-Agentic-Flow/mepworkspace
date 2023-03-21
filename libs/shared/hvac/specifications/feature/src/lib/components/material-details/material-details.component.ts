@@ -73,7 +73,6 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.showColumnLines = true;
     this.gridOptions.showRowLines = true;
-    this.gridOptions.height = '100%';
   }
 
   private clearGaugesDataSource() {
