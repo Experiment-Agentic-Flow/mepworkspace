@@ -33,28 +33,32 @@ export class PriceRequestListGridComponent implements OnInit {
   }
 
   ngOnInit(): void {
-      this.exportItems = [
-        {
-          id: 1,
-          name: this.getTranslatedValue(this.translationBaseSelector + '.allItems'),
-          icon: '/assets/images/all-items.svg',
-        },
-        {
-          id: 2,
-          name: `${this.getTranslatedValue(this.translationBaseSelector + '.itemsWithNoMatch')} (4506)`,
-          icon: '/assets/images/no-match.svg',
-        },
-        {
-          id: 3,
-          name: `${this.getTranslatedValue(this.translationBaseSelector + '.itemsWithNoPrice')} (4152)`,
-          icon: '/assets/images/no-pricing.svg',
-        },
-        {
-          id: 4,
-          name: this.getTranslatedValue(this.translationBaseSelector + '.crossRefTemplate'),
-          icon: '/assets/images/cross-reference.svg',
-        },
-      ];
+    this.assignExportItems();
+  }
+
+  private assignExportItems() {
+    this.exportItems = [
+      {
+        id: 1,
+        name: this.getTranslatedValue(this.translationBaseSelector + '.allItems'),
+        icon: '/assets/images/all-items.svg',
+      },
+      {
+        id: 2,
+        name: `${this.getTranslatedValue(this.translationBaseSelector + '.itemsWithNoMatch')} (4506)`,
+        icon: '/assets/images/no-match.svg',
+      },
+      {
+        id: 3,
+        name: `${this.getTranslatedValue(this.translationBaseSelector + '.itemsWithNoPrice')} (4152)`,
+        icon: '/assets/images/no-pricing.svg',
+      },
+      {
+        id: 4,
+        name: this.getTranslatedValue(this.translationBaseSelector + '.crossRefTemplate'),
+        icon: '/assets/images/cross-reference.svg',
+      },
+    ];
   }
 
   getTranslation = (count: number) => {
