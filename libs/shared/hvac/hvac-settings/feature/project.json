@@ -1,0 +1,18 @@
+{
+  "name": "shared-hvac-hvac-settings-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/hvac/hvac-settings/feature/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/hvac/hvac-settings/feature/src/test.ts",
+        "tsConfig": "libs/shared/hvac/hvac-settings/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/hvac/hvac-settings/feature/karma.conf.js"
+      }
+    }
+  },
+  "tags": []
+}
