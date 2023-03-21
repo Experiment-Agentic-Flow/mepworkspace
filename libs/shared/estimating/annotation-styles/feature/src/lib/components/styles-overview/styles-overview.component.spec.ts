@@ -57,7 +57,7 @@ describe('StylesOverviewComponent', () => {
 
   const stylesFacadeStub = {
     loadCompanyStyles: () => {},
-    loadJobStyles: () => {},
+    loadJobStyles: (jobId) => {},
     companyStyles$: of(),
     jobStyles$: of(),
     isStylesLoaded$: of(),
@@ -99,6 +99,7 @@ describe('StylesOverviewComponent', () => {
 
   const stateServiceStub = MockService(StateService, {
     isIndustrySelectionEnabled$: EMPTY,
+    estimateId$: of('estimateId'),
   });
 
   beforeEach(async () => {
@@ -208,14 +209,19 @@ describe('StylesOverviewComponent', () => {
   });
 
   it('should assign job styles data to gridOptions dataSource when on Job Tab', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.estimateId$ = of('estimate-id');
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
+    spyOn(stylesFacade, 'loadJobStyles');
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
+
     component.isJobStyleLevelVisible = true;
     component.activeTab = StyleLevel.Job;
     fixture.detectChanges();
 
+    expect(stylesFacade.loadJobStyles).toHaveBeenCalledOnceWith('estimate-id');
     stylesFacade.jobStyles$.subscribe((data) => {
       expect(component.gridOptions.dataSource).toEqual(data);
     });

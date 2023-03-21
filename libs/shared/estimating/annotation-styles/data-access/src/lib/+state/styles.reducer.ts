@@ -59,17 +59,27 @@ const stylesReducer = createReducer(
   on(stylesActions.loadCompanyStyles, stylesActions.loadJobStyles, (state) => {
     return { ...state, stylesLoaded: false };
   }),
-  on(stylesActions.loadCompanyStylesSuccess, stylesActions.loadJobStylesSuccess, (state, action) => {
+  on(stylesActions.loadCompanyStylesSuccess, (state, action) => {
     const styles = action.payload;
-    const isJobStylesActive = isJobStyles(styles);
-    const isCompanyStylesActive = !isJobStylesActive;
     const existingDefaultStyle = getExistingDefaultStyle(styles);
-    const processedStyles = processStyles(styles, isJobStylesActive, existingDefaultStyle);
+    const adjustedStyles = adjustStyles(styles, existingDefaultStyle);
 
     return {
       ...state,
-      companyStyles: isCompanyStylesActive ? processedStyles : state.companyStyles,
-      jobStyles: isJobStylesActive ? processedStyles : state.jobStyles,
+      companyStyles: adjustedStyles,
+      stylesLoaded: true,
+      activeStyleId: existingDefaultStyle?.id || DEFAULT_STYLE_ID,
+    };
+  }),
+
+  on(stylesActions.loadJobStylesSuccess, (state, action) => {
+    const styles = action.payload;
+    const existingDefaultStyle = getExistingDefaultStyle(styles);
+    const adjustedStyles = adjustStyles(styles, existingDefaultStyle);
+
+    return {
+      ...state,
+      jobStyles: adjustedStyles,
       stylesLoaded: true,
       activeStyleId: existingDefaultStyle?.id || DEFAULT_STYLE_ID,
     };
@@ -239,7 +249,8 @@ const getExistingDefaultStyle = (styles: Style[]) => {
   return styles.find((style) => style.name?.toLocaleLowerCase() === DEFAULT_STYLE_NAME.toLocaleLowerCase());
 };
 
-const processStyles = (styles: Style[], isJobStylesActive: boolean, existingDefaultStyle: Style) => {
+const adjustStyles = (styles: Style[], existingDefaultStyle: Style) => {
+  const isJobStylesActive = isJobStyles(styles);
   const requiredDefaultStyle = isJobStylesActive ? defaultJobStyle : defaultCompanyStyle;
   let adjustedStyles: Style[];
   adjustedStyles = !existingDefaultStyle ? [requiredDefaultStyle, ...styles] : [...styles];

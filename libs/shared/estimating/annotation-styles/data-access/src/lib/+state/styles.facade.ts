@@ -31,8 +31,8 @@ export class StylesFacade {
     this.store.dispatch(StylesActions.loadCompanyStyles());
   }
 
-  loadJobStyles() {
-    this.store.dispatch(StylesActions.loadJobStyles());
+  loadJobStyles(jobId: string) {
+    this.store.dispatch(StylesActions.loadJobStyles({ jobId }));
   }
 
   createStyle(style: Style) {

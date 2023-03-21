@@ -168,7 +168,6 @@ import {
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { StateService as SharedStylesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -210,7 +209,6 @@ import { SharedLayerStateService } from './module-services/shared-layer-state.se
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
-import { SharedStylesDataAccessStateService } from './module-services/shared-styles-data-access-state.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -269,7 +267,6 @@ const env = browserWindow['__environment'] || {};
       useExisting: ViewsDataAccessStateService,
     },
     { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
-    { provide: SharedStylesDataAccessStateServiceInterface, useExisting: SharedStylesDataAccessStateService },
     {
       provide: EstimatesConfig,
       useValue: estimatesConfig,

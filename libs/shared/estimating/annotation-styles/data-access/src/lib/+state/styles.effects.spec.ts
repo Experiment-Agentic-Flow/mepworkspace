@@ -9,7 +9,6 @@ import * as StylesActions from './styles.actions';
 import { StylesService } from '../services/styles.service';
 import { StylesFacade } from './styles.facade';
 import { MockService } from 'ng-mocks';
-import { StateService } from '../application-services/state.service';
 
 describe('StylesEffects', () => {
   let actions$: Observable<any>;
@@ -42,10 +41,6 @@ describe('StylesEffects', () => {
     selectedStyleId$: of('1234'),
   });
 
-  const stateServiceStub = MockService(StateService, {
-    estimateId$: of('estimate-id'),
-  });
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -53,7 +48,6 @@ describe('StylesEffects', () => {
         StylesEffects,
         { provide: StylesService, useFactory: () => stylesServiceStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -98,8 +92,9 @@ describe('StylesEffects', () => {
     it('should call getJobStyles and dispatch the action loadJobStylesSuccess()', () => {
       const stylesService = TestBed.inject(StylesService);
       const getJobsStylesSpy = spyOn(stylesService, 'getJobStyles').and.returnValues(<any>of(STYLES_MOCK));
+      const JOB_ID = 'job-id';
 
-      actions$ = hot('a', { a: StylesActions.loadJobStyles() });
+      actions$ = hot('a', { a: StylesActions.loadJobStyles({ jobId: JOB_ID }) });
 
       effects = TestBed.inject(StylesEffects);
       expect(effects.loadJobStyles$).toBeObservable(
@@ -115,8 +110,9 @@ describe('StylesEffects', () => {
     it('should dispatch loadJobStylesError action when service return result invalid', () => {
       const stylesService = TestBed.inject(StylesService);
       spyOn(stylesService, 'getJobStyles').and.returnValue(<any>throwError(''));
+      const JOB_ID = 'job-id';
 
-      actions$ = hot('a', { a: StylesActions.loadJobStyles() });
+      actions$ = hot('a', { a: StylesActions.loadJobStyles({ jobId: JOB_ID }) });
 
       expect(effects.loadJobStyles$).toBeObservable(hot('a', { a: StylesActions.loadJobStylesError() }));
     });
