@@ -122,6 +122,7 @@ describe(CostLibraryItemService.name, () => {
 
     expect(results).toBeDefined();
     expect(results.length).toBe(1);
+    expect(testRequest.request.method).toEqual('POST');
   });
 
   it('uploadImage', () => {
@@ -141,6 +142,7 @@ describe(CostLibraryItemService.name, () => {
 
     expect(results).toBeDefined();
     expect(results.length).toBe(1);
+    expect(testRequest.request.method).toEqual('POST');
   });
 
   it('downloadImage', () => {

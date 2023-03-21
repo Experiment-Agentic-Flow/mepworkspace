@@ -4,6 +4,7 @@
   <mep-takeoff-audit-trail-grid
     [dataSource]="auditTrail"
     [gridStoreKey]="gridStoreKey"
+    [hasGraphicalTakeoff]="hasGraphicalTakeoff"
     (removeRow)="onRemoveRow($event)"
     (selectedItemId)="onSelectItemId($event)"
     (showAttachments)="onShowAttachments($event)"
@@ -16,7 +17,7 @@
     *ngIf="isDuplicateTakeoffPanelOpen && showDuplicateItemPanel()"
     [duplicateItem]="duplicateItem"
     [(isOpen)]="isDuplicateTakeoffPanelOpen"
-    [panelTopPosition]="panelTopPosition"
+    [topPosition]="duplicatePanelTopPosition"
     (isOpenChange)="onDuplicateItemPanelOpenChange($event)"
     [isDrawingSelectionEnabled]="hasGraphicalTakeoff"
     (duplicationSuccess)="onDuplicationSuccess()"
@@ -27,7 +28,7 @@
     *ngIf="isDuplicateTakeoffPanelOpen && !showDuplicateItemPanel()"
     [duplicateItem]="duplicateItem"
     [(isOpen)]="isDuplicateTakeoffPanelOpen"
-    [panelTopPosition]="panelTopPosition"
+    [topPosition]="duplicatePanelTopPosition"
     (isOpenChange)="onDuplicateItemPanelOpenChange($event)"
     [isDrawingSelectionEnabled]="hasGraphicalTakeoff"
     (duplicationSuccess)="onDuplicationSuccess()"
@@ -45,7 +46,7 @@
     id="takeoffAuditTrailAttachments"
     [isSliderOpened]="isAttachmentsSliderOpened$ | async"
     [panelHeight]="'calc(100% - 39px)'"
-    [panelTopPosition]="panelTopPosition"
+    [panelTopPosition]="'39px'"
     (formCanceled)="onCancelForm()"
   ></mep-takeoff-audit-trail-attachments>
 </div>

@@ -68,9 +68,10 @@ namespace hcui_e2e.Steps.ContentSearch
     [When(@"the estimator searches for assembly content")]
     public void WhenTheEstimatorSearchesForAssemblyContent()
     {
-      _contentSearchHelper.SearchForContent(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
+      _contentSearchHelper.SearchForAssembly(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
     }
 
+    [When(@"the estimator take off the item")]
     [When(@"the estimator takes off the content")]
     public void WhenTheEstimatorTakesOffTheContent()
     {
@@ -87,6 +88,7 @@ namespace hcui_e2e.Steps.ContentSearch
     public void ThenTheContentIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
       var scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
       switch (scenarioRegionIndustry)
@@ -116,8 +118,10 @@ namespace hcui_e2e.Steps.ContentSearch
     [Then(@"the assembly content is displayed in the audit trail")]
     public void ThenTheAssemblyContentIsDisplayedInTheAuditTrail()
     {
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+
       AssertHelper(naElecAssembliesContent);
+
       _projectHelper.DeleteAllProjects();
     }
 
@@ -138,13 +142,16 @@ namespace hcui_e2e.Steps.ContentSearch
     public void ThenTheContentIsNotDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForNotDataTextToBeVisible();
+
       Assert.Equal(naMechContent.NoData, _auditTrailPage.ReturnTextForNoData());
+
       _projectHelper.DeleteAllProjects();
     }
 
     private void AssertHelper(Content contentIndustry)
     {
       Assert.Equal(contentIndustry.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(index));
+
       Assert.Equal(contentIndustry.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
 
       if (contentIndustry != chContent)
@@ -153,6 +160,7 @@ namespace hcui_e2e.Steps.ContentSearch
       }      
 
       Assert.Equal(contentIndustry.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));
+
       Assert.Equal(contentIndustry.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
 
       if (contentIndustry.Measure == "C")
@@ -167,13 +175,23 @@ namespace hcui_e2e.Steps.ContentSearch
 
 
       Assert.Equal(contentIndustry.Price, _auditTrailPage.ReturnTextForPrice(index));
+
       Assert.Equal(contentIndustry.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(index));
+
       Assert.Equal(contentIndustry.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
+
       Assert.Equal(contentIndustry.LaborHrs, _auditTrailPage.ReturnTextForLaborHrs(index));
-      Assert.Equal(contentIndustry.PriceLaborUnit, _auditTrailPage.ReturnTextForPriceLaborUnit(index));
+
+      Assert.Equal(contentIndustry.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(index));
+
+      Assert.Equal(contentIndustry.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(index));
+
       Assert.Equal(contentIndustry.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
+
       Assert.Equal(contentIndustry.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+
       Assert.Equal(contentIndustry.Origin, _auditTrailPage.ReturnTextForOrigin(index));
+
       Assert.Equal(contentIndustry.Source, _auditTrailPage.ReturnTextForSource(index));
     }
   }

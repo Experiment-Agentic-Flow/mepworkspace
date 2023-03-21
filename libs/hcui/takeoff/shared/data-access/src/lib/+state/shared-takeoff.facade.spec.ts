@@ -12,7 +12,7 @@ describe('SharedTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
   const initialState: SharedTakeoffState = {
     activeTakeoff: undefined,
-    isTakeoffQuantityReadOnly: false,
+    isTakeoffMeasureTypeReadOnly: false,
     isTakeoffPanelOpen: false,
     isLoaded: false,
   };
@@ -29,7 +29,7 @@ describe('SharedTakeoffFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  it('takeoffContentSelected() should dispatch start takeoff action', () => {
+  it('takeoffContentSelected() should dispatch takeoff content selected action', () => {
     const storeMock = TestBed.inject(MockStore);
     const dispatchSpy = spyOn(storeMock, 'dispatch');
 
@@ -75,7 +75,7 @@ describe('SharedTakeoffFacade', () => {
   });
 
   describe('takeoffStarted$', () => {
-    it('should emit when takeoff is started', () => {
+    it('should emit when takeoff details have been loaded', () => {
       const activeTakeoff = <any>{ count: 1, length: 2 };
 
       const storeMock = TestBed.inject(MockStore);
@@ -86,7 +86,7 @@ describe('SharedTakeoffFacade', () => {
       subject.takeoffStarted$.subscribe((success) => emits.push(success));
 
       actions$.next(
-        TakeoffActions.contentSelected(<any>{
+        TakeoffActions.takeoffDetailsLoaded(<any>{
           catalog: Catalog.AssemblyLibrary,
           itemId: '',
         })
@@ -113,6 +113,30 @@ describe('SharedTakeoffFacade', () => {
       );
 
       expect(emits[0]).toEqual(true);
+    });
+  });
+
+  describe('updateTakeoffCount', () => {
+    it('should dispatch an action to update the takeoff count', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      subject.updateTakeoffCount(1);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.updateTakeoffCount({ quantity: 1 }));
+    });
+  });
+
+  describe('updateTakeoffLength', () => {
+    it('should dispatch an action to update the takeoff length', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      subject.updateTakeoffLength(1);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.updateTakeoffLength({ quantity: 1 }));
     });
   });
 

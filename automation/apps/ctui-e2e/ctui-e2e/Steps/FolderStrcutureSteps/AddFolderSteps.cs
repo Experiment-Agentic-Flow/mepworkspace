@@ -1,7 +1,10 @@
 using ctui_e2e.Helpers.Assemblies;
 using ctui_e2e.Pages.Assemblies;
+using ctui_e2e.TestData.AssembliesData;
 using MEP.automation.core;
+using Newtonsoft.Json;
 using System;
+using System.IO;
 using TechTalk.SpecFlow;
 
 namespace ctui_e2e
@@ -12,7 +15,9 @@ namespace ctui_e2e
       private WebDriverManager _webDriverManager;
       private AssembliesHelper _assembliesHelper;
       public string folderName = "FolderNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-      public AddFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssembliesPage assembliesPage)
+      AssembliesData _assembliesData = JsonConvert.DeserializeObject<AssembliesData>(File.ReadAllText(@"../../../TestData/Assemblies/AssembliesData.json"));
+    
+    public AddFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssembliesPage assembliesPage)
       {
         _webDriverManager = webDriverManager;
         _assembliesHelper = assembliesHelper;
@@ -40,7 +45,7 @@ namespace ctui_e2e
       [Then(@"the folder is not present in the folders structure")]
       public void ThenTheFolderIsNotPresentInTheFoldersStructure()
       {
-        _assembliesHelper.FolderIsNotPresent(folderName, 0);
+        _assembliesHelper.NoDataInFolderStructure(_assembliesData.noData);
       }
     }
 }

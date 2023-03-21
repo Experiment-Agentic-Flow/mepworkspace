@@ -50,6 +50,9 @@
     <None Update="StgEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\OrderFieldsData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\Messages.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

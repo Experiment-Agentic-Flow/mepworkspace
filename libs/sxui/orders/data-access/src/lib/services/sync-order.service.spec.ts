@@ -2,14 +2,29 @@ import { SyncOrderService } from './sync-order.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { OrdersDataAccessConfig } from "../config/orders-data-access.config";
-import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress, OrderResponse, OrderStatusEnum, OrderLineResponse, ErpSync } from '@hcworkspace/sxui/orders/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('SyncOrderService', () => {
 
+  const mockAddress = {
+    address1: 'address-1-test',
+    address2: 'address-2-test',
+    city: 'city-test',
+    country: 'country-test',
+    stateProvince: 'state-test',
+    postalCode: 'postal-code-test'
+  } as CivicAddress;
+
+  const mockErpSync = {
+    glCode: 'gl-code',
+    vendorCode: 'vendor-code',
+    erpJobCode: 'erp-job-code'
+  } as ErpSync
+
   const mockOrder = {
-    accountNo: 'account-no-1',
-    billingAddress: 'billing-address-1',
+    accountNumber: 'account-no-1',
+    billing: mockAddress,
     bomName: 'bom-name-1',
     contactEmails: ['contact-email-1'],
     id: 'id-1',
@@ -17,13 +32,15 @@ describe('SyncOrderService', () => {
     isDigital: false,
     isEmailToSupplier: false,
     projectName: 'project-name-1',
-    purchaseOrderNo: 'purchase-order-no-1',
-    shippingAddress: 'shipping-address-1',
-    status: OrderStatusEnum.Draft,
+    number: 'purchase-order-no-1',
+    requiredByDate: new Date(),
+    delivery: mockAddress,
+    status: { value: OrderStatusEnum.Draft },
     supplierName: 'supplier-name-1',
-    totalOrderCost: 1000,
-    totalOrderQuantity: 10,
-  } as OrderViewModel;
+    totalCost: 1000,
+    totalQuantity: 10,
+    erpSync: mockErpSync
+  } as OrderResponse;
 
   const mockOrderLineViews = [
     {
@@ -31,47 +48,47 @@ describe('SyncOrderService', () => {
       catalogNumber: 'catalog-number-1',
       componentId: 'component-id-1',
       currency: 'USD',
-      description: 'description-1',
+      componentName: 'description-1',
       id: 'id-1',
-      manufacturer: 'manufacturer-1',
+      manufacturerName: 'manufacturer-1',
       orderId: 'order-id-1',
       quantity: 10,
       size: 'size-1',
-      totalPrice: 100,
+      totalCost: 100,
       unitPrice: 10,
-      uom: 1,
+      uomQuantity: 1,
     },
     {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
       componentId: 'component-id-1',
       currency: 'USD',
-      description: 'description-1',
+      componentName: 'description-1',
       id: 'id-1',
-      manufacturer: 'manufacturer-1',
+      manufacturerName: 'manufacturer-1',
       orderId: 'order-id-1',
       quantity: 10,
       size: 'size-1',
-      totalPrice: 100,
+      totalCost: 100,
       unitPrice: 10,
-      uom: 100,
+      uomQuantity: 100,
     },
     {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
       componentId: 'component-id-1',
       currency: 'USD',
-      description: 'description-1',
+      componentName: 'description-1',
       id: 'id-1',
-      manufacturer: 'manufacturer-1',
+      manufacturerName: 'manufacturer-1',
       orderId: 'order-id-1',
       quantity: 10,
       size: 'size-1',
-      totalPrice: 100,
+      totalCost: 100,
       unitPrice: 10,
-      uom: 1000,
+      uomQuantity: 1000,
     },
-  ] as OrderLineViewModel[];
+  ] as OrderLineResponse[];
 
   const mockSessionToken = {
     uuid: 'uuid-test',

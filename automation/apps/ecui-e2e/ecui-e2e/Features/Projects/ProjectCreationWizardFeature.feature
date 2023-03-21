@@ -1,20 +1,18 @@
 Feature: ProjectCreationWizardFeature
 
-A short summary of the feature
 Background:
   Given project creation wizard is displayed
 
 
-@Smoke
+
 Scenario: Create new project
-  Given entered the project name as "Test Project" for new project
+  Given the admin enters the name of the project as a "unique" name.
   And click the next button
   And click create button 
   Then project is created
 
-@Smoke
 Scenario: Create project with all the valid field values
-  Given the admin gives the project a "unique" name
+  Given the admin enters the name of the project as a "unique" name.
   And an project image "TestData/Images/apple.jpg" was uploaded
   * user enters a project code as "code"
   * select project type from the dropdown
