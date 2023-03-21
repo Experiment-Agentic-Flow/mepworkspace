@@ -1,16 +1,15 @@
-import { USSettings } from '@hcworkspace/data-models/estimate-models';
 import { UserData } from '@hcworkspace/data-models/estimate-models';
 import * as UserSettingsActions from './user-settings.actions';
-import { UserSettingsState, initialState, reducer } from './user-settings.reducer';
+import { UserSettingsState, userSettingsInitialState, userSettingsReducer } from './user-settings.reducer';
 
 describe('UserSettings Reducer', () => {
   describe('valid UserSettings actions', () => {
     it('should return the previous state', () => {
       const action = {} as any;
 
-      const result = reducer(initialState, action);
+      const result = userSettingsReducer(userSettingsInitialState, action);
 
-      expect(result).toBe(initialState);
+      expect(result).toBe(userSettingsInitialState);
     });
 
     it('should set isUserSettingsPending to true on loadUserSettings', () => {
@@ -20,7 +19,7 @@ describe('UserSettings Reducer', () => {
         isUserSettingsPending: false,
       };
 
-      const result: UserSettingsState = reducer(state, action);
+      const result: UserSettingsState = userSettingsReducer(state, action);
 
       //state values should be the same, only isUserSettingsPending should change to true
       expect(result.isUserSettingsPending).toEqual(true);
@@ -39,7 +38,7 @@ describe('UserSettings Reducer', () => {
         isUserSettingsPending: false,
       };
 
-      const result: UserSettingsState = reducer(state, action);
+      const result: UserSettingsState = userSettingsReducer(state, action);
 
       //state values should be the same, only isUserSettingsPending should change to true
       expect(result.isUserSettingsPending).toEqual(true);
@@ -52,7 +51,7 @@ describe('UserSettings Reducer', () => {
         isUserSettingsPending: true,
       };
 
-      const result: UserSettingsState = reducer(state, action);
+      const result: UserSettingsState = userSettingsReducer(state, action);
 
       expect(result.isUserSettingsPending).toEqual(false);
     });
@@ -64,7 +63,7 @@ describe('UserSettings Reducer', () => {
         isUserSettingsPending: true,
       };
 
-      const result: UserSettingsState = reducer(state, action);
+      const result: UserSettingsState = userSettingsReducer(state, action);
 
       expect(result.isUserSettingsPending).toEqual(false);
     });
@@ -73,7 +72,7 @@ describe('UserSettings Reducer', () => {
       const action = UserSettingsActions.clearUserSettings();
       const state = <any>{ userSettings: <any>{ tenant: '2000' }, isCompanySettingsPending: false };
 
-      const result: UserSettingsState = reducer(state, action);
+      const result: UserSettingsState = userSettingsReducer(state, action);
 
       expect(result.isUserSettingsPending).toBeFalsy();
       expect(result.userSettings).toEqual(<any>{ region: null });
@@ -88,7 +87,7 @@ describe('UserSettings Reducer', () => {
         isUserSettingsPending: true,
       };
 
-      const result: UserSettingsState = reducer(initialState, action);
+      const result: UserSettingsState = userSettingsReducer(initialState, action);
       expect(result.isUserSettingsPending).toEqual(false);
     });
   });
@@ -96,9 +95,9 @@ describe('UserSettings Reducer', () => {
     it('should return the previous state', () => {
       const action = {} as any;
 
-      const result = reducer(initialState, action);
+      const result = userSettingsReducer(userSettingsInitialState, action);
 
-      expect(result).toBe(initialState);
+      expect(result).toBe(userSettingsInitialState);
     });
   });
 });

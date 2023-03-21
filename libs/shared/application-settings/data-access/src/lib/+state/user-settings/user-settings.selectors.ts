@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { APPLICATION_SETTINGS_FEATURE_KEY, UserSettingsState } from './user-settings.reducer';
+import { USER_SETTINGS_FEATURE_KEY, UserSettingsState } from './user-settings.reducer';
 
-const getAppSettingsState = createFeatureSelector<UserSettingsState>(APPLICATION_SETTINGS_FEATURE_KEY);
+const getAppSettingsState = createFeatureSelector<UserSettingsState>(USER_SETTINGS_FEATURE_KEY);
 
 const getUserSettings = createSelector(
   getAppSettingsState,
