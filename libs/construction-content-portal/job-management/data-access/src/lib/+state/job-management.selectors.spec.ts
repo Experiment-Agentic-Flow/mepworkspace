@@ -112,6 +112,46 @@ describe('JobManagement Selectors', () => {
     });
   });
 
+  describe('isJobConfigReworkDialogVisible', () => {
+    it('should return popup visibleflag', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        jobConfigData: [{
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: "Approved"
+        }]
+      };
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          jobConfigReworkDialog: {
+            name: 'Signify',
+            flag: true,
+            jobConfigData: [{
+              id: 1,
+              importedFileHeader: "UPC",
+              sampleValue: "123",
+              mappedTo: "UPC Number",
+              businessRule: "Rule 2",
+              notes: "",
+              mapStatus: "User Input",
+              approvalStatus: "Approved"
+            }]
+          },
+        },
+      };
+      const result = JobManagementSelectors.isJobConfigReworkDialogVisible(state);
+      expect(result).toEqual(data);
+    });
+  });
+
   describe('isJobTransformDialogVisible', () => {
     it('should return popup visibleflag', () => {
       const data = {
