@@ -46,6 +46,7 @@
 #webgl-viewer {
   height: 100%;
   width: 100%;
+  border-left: 1px solid $col_gray_2;
 }
 
 ::ng-deep .dx-tooltip-wrapper {
