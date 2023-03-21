@@ -1,14 +1,20 @@
-import { NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FmsComponentComponent } from './components/fms-component.component';
-
+import { FmsComponent } from './components/fms-component.component';
+import { FmsEnvironmentsConfig } from './config/fms-environments.config';
 
 @NgModule({
   imports: [
     CommonModule,
   ],
-  declarations: [FmsComponentComponent],
-  providers: [],
-  exports: [FmsComponentComponent]
+  declarations: [FmsComponent],
+  exports: [FmsComponent]
 })
-export class FmsconnectFeatureModule {}
+export class FmsconnectFeatureModule {
+  static forRoot(config: FmsEnvironmentsConfig): ModuleWithProviders<FmsconnectFeatureModule> {
+    return ({
+      ngModule: FmsconnectFeatureModule,
+      providers: [{ provide: FmsEnvironmentsConfig, useValue: config }],
+    });
+  }
+}
