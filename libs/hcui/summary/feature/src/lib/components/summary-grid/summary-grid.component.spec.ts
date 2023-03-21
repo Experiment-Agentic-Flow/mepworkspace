@@ -10,7 +10,8 @@ import {
   MantaEmailRequestModel,
   ProcurementService,
   QuoteCreateRequestModel,
-  SummaryDataAccessConfig,
+  StateService,
+  SummaryConfigService,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -31,7 +32,6 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { FilteringService } from '../../services/filtering.service';
 import { NotificationService } from '../../services/notification.service';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
@@ -137,6 +137,15 @@ describe('SummaryGridComponent', () => {
     const dialogServiceStub = <any>{ open() {} };
     const procurementServiceStub = { publishItemsForContentProcurement() {} };
 
+    const summaryConfigService = {
+      production: false,
+      summaryV2_URI: '',
+      pricingUpdateURI: '',
+      estimateLineItemURI: '',
+      estimateLineItemURIV2: '',
+      contentProcurementManagerURI: '' 
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [
@@ -155,7 +164,7 @@ describe('SummaryGridComponent', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: Router, useFactory: () => routerStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
-        { provide: SummaryDataAccessConfig, useValue: {} },
+        { provide: SummaryConfigService, useValue: { serviceConfig: summaryConfigService } },
         { provide: FilteringService, useFactory: () => filteringServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: NotificationService, useFactory: () => notificationServiceStub },

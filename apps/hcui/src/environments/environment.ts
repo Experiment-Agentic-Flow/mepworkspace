@@ -287,10 +287,6 @@ export const environment: IEnvironment = {
   get symbolPointsURI() {
     return 'https://dev-services.trimbleplatform.ninja/symbolpoint';
   },
-  get summaryV2_URI() {
-    return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary';
-    //return 'http://localhost:49792/takeoffs/v2/summary';
-  },
   get systemURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimates/system';
     //return 'http://localhost:50012/estimates/system';

@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
 import { SummaryFacade } from '../+state/summary.facade';
-import { SummaryDataAccessConfig } from '../config/summary.config';
+import { SummaryConfigService } from '../config/summary-config.service';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { SummaryNotification } from '../models/summary-notification-model';
@@ -43,6 +43,15 @@ describe('Estimate Line Item Summary Service', () => {
     priceUpdateEstimateLineItems$: of(<any[]>[]),
   };
 
+  const summaryServiceConfig = {
+    production: false,
+    summaryV2_URI: '',
+    pricingUpdateURI: '',
+    estimateLineItemURI: '',
+    estimateLineItemURIV2: '',
+    contentProcurementManagerURI: '' 
+  };
+
   beforeEach(() => {
     const logsFacadeStub = <any>{
       saveLog() {},
@@ -51,7 +60,7 @@ describe('Estimate Line Item Summary Service', () => {
       imports: [HttpClientTestingModule],
       providers: [
         EstimateLineItemSummaryService,
-        { provide: SummaryDataAccessConfig, useValue: {} },
+        { provide: SummaryConfigService, useValue: { serviceConfig: summaryServiceConfig } },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         provideMockStore(),
@@ -100,8 +109,8 @@ describe('Estimate Line Item Summary Service', () => {
     });
 
     it('should be configured to load summary view of estimate line items for the specified estimate', () => {
-      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURI = 'http://estimate-line-item';
+      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
+      config.serviceConfig.estimateLineItemURI = 'http://estimate-line-item';
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
@@ -120,8 +129,8 @@ describe('Estimate Line Item Summary Service', () => {
     });
 
     it('should be configured to update the summary estimate line items', () => {
-      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURIV2 = 'http://estimate-line-item';
+      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
+      config.serviceConfig.estimateLineItemURIV2 = 'http://estimate-line-item';
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
@@ -135,8 +144,8 @@ describe('Estimate Line Item Summary Service', () => {
     });
 
     it('should be configured to dispatch an action to flag that the summary grid has loaded', async () => {
-      const env: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      env.estimateLineItemURI = 'http://estimate-line-item';
+      const env: SummaryConfigService = TestBed.inject(SummaryConfigService);
+      env.serviceConfig.estimateLineItemURI = 'http://estimate-line-item';
 
       const store = TestBed.inject(MockStore);
       store.dispatch = jasmine.createSpy('dispatch');
@@ -157,8 +166,8 @@ describe('Estimate Line Item Summary Service', () => {
 
   describe('getNotifications', () => {
     it('should succesfully retrieve notifications from the EstimateLineItem API', () => {
-      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURI = 'http://estimate-line-item/summary.service';
+      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
+      config.serviceConfig.estimateLineItemURI = 'http://estimate-line-item/summary.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -169,7 +178,7 @@ describe('Estimate Line Item Summary Service', () => {
       subject.getNotifications(estimateId).subscribe((notifications) => (data = notifications));
 
       const expectedUrl =
-        config.estimateLineItemURI + '/summary/records/notifications?estimateID=' + estimateId;
+        config.serviceConfig.estimateLineItemURI + '/summary/records/notifications?estimateID=' + estimateId;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');
@@ -187,8 +196,8 @@ describe('Estimate Line Item Summary Service', () => {
 
   describe('quoteExists', () => {
     it('should check quote name exists', () => {
-      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURI = 'http://estimate-line-item/quote.service';
+      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
+      config.serviceConfig.estimateLineItemURI = 'http://estimate-line-item/quote.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -200,7 +209,7 @@ describe('Estimate Line Item Summary Service', () => {
       subject.quoteExists(estimateId, quoteName).subscribe((quoteExists) => (data = quoteExists));
 
       const expectedUrl =
-        config.estimateLineItemURI + '/quote/records/quoteExists?estimateID=' + estimateId + '&quoteName=Quote%20name';
+        config.serviceConfig.estimateLineItemURI + '/quote/records/quoteExists?estimateID=' + estimateId + '&quoteName=Quote%20name';
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');
@@ -215,15 +224,15 @@ describe('Estimate Line Item Summary Service', () => {
     it('should call httpClient get with correct URL', () => {
       const estimateLineItem: QuoteCreateRequestModel = <any>{};
 
-      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURI = 'http://estimate-line-item/quote.service';
+      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
+      config.serviceConfig.estimateLineItemURI = 'http://estimate-line-item/quote.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
       subject.createAndSendQuote(estimateLineItem).subscribe();
 
-      const expectedUrl = config.estimateLineItemURI + '/quote/records';
+      const expectedUrl = config.serviceConfig.estimateLineItemURI + '/quote/records';
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('POST');
     });
@@ -231,8 +240,8 @@ describe('Estimate Line Item Summary Service', () => {
 
   describe('onBeforeSend', () => {
     it('should amend token on header before making request', () => {
-      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURI = 'http://estimate-line-item';
+      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
+      config.serviceConfig.estimateLineItemURI = 'http://estimate-line-item';
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
@@ -249,8 +258,8 @@ describe('Estimate Line Item Summary Service', () => {
     });
 
     it('should make the load request with rollup keys', () => {
-      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURI = 'http://estimate-line-item';
+      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
+      config.serviceConfig.estimateLineItemURI = 'http://estimate-line-item';
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
@@ -260,17 +269,17 @@ describe('Estimate Line Item Summary Service', () => {
         estimateId: 'estimate-id',
         authorizationToken: 'token',
       });
-      const beforeSendOptions = { headers: <any>{}, url: config.estimateLineItemURI };
+      const beforeSendOptions = { headers: <any>{}, url: config.serviceConfig.estimateLineItemURI };
       createStoreSpy.calls.first().args[0].onBeforeSend('load', beforeSendOptions);
 
       expect(beforeSendOptions.url).toEqual(
-        `${config.estimateLineItemURI}?rollUpKeys=${JSON.stringify(['itemId', 'sizeString'])}`
+        `${config.serviceConfig.estimateLineItemURI}?rollUpKeys=${JSON.stringify(['itemId', 'sizeString'])}`
       );
     });
 
     it('should make the load request with group keys for roll up items', () => {
-      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURI = 'http://estimate-line-item';
+      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
+      config.serviceConfig.estimateLineItemURI = 'http://estimate-line-item';
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
@@ -281,11 +290,11 @@ describe('Estimate Line Item Summary Service', () => {
         authorizationToken: 'token',
         groupKeys: ['manufacturer', 'material'],
       });
-      const beforeSendOptions = { headers: <any>{}, url: config.estimateLineItemURI };
+      const beforeSendOptions = { headers: <any>{}, url: config.serviceConfig.estimateLineItemURI };
       createStoreSpy.calls.first().args[0].onBeforeSend('load', beforeSendOptions);
 
       expect(beforeSendOptions.url).toEqual(
-        `${config.estimateLineItemURI}?rollUpKeys=${JSON.stringify([
+        `${config.serviceConfig.estimateLineItemURI}?rollUpKeys=${JSON.stringify([
           'itemId',
           'sizeString',
           'manufacturer',
@@ -313,8 +322,8 @@ describe('Estimate Line Item Summary Service', () => {
 
   describe('getEstimateLineItemsForPriceUpdate', () => {
     it('should get the estimate line items for price update', () => {
-      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURI = 'http://estimate-line-item/summary.service';
+      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
+      config.serviceConfig.estimateLineItemURI = 'http://estimate-line-item/summary.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -328,7 +337,7 @@ describe('Estimate Line Item Summary Service', () => {
         .subscribe((estimateLineItems) => (data = estimateLineItems));
 
       const expectedUrl = `${
-        config.estimateLineItemURI
+        config.serviceConfig.estimateLineItemURI
       }/summary/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(catalogs)}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
@@ -364,8 +373,8 @@ describe('Estimate Line Item Summary Service', () => {
       const estimateId = 'estimateId';
       const rollUpKeys = ['itemId', 'sizeString'];
 
-      const configStub: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      configStub.estimateLineItemURI=  'http://estimate-line-item';
+      const configStub: SummaryConfigService = TestBed.inject(SummaryConfigService);
+      configStub.serviceConfig.estimateLineItemURI=  'http://estimate-line-item';
 
       const subject = TestBed.inject(EstimateLineItemSummaryService);
       subject.getSummary(estimateId).subscribe();
@@ -390,15 +399,15 @@ describe('Estimate Line Item Summary Service', () => {
       const updates: EstimateLineItemPriceUpdate[] = <any>[{}];
       const estimateId = 'estimate-id';
 
-      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURI = 'http://estimate-line-item';
+      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
+      config.serviceConfig.estimateLineItemURI = 'http://estimate-line-item';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
       subject.applyEstimateLineItemsForPriceUpdate(estimateId, updates).subscribe();
 
-      const expectedUrl = config.estimateLineItemURI + '/summary/priceupdate/' + estimateId;
+      const expectedUrl = config.serviceConfig.estimateLineItemURI + '/summary/priceupdate/' + estimateId;
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('POST');
     });
