@@ -6,6 +6,7 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
+  SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
@@ -40,6 +41,28 @@ describe('AssemblyBuilderComponent', () => {
   };
 
   beforeEach(async () => {
+    const defaultAssemblyBuilderConfig: SplitterConfig = {
+      name: 'AssemblyBuilder',
+      columns: [
+        {
+          size: 25,
+          minSize: 25,
+          rows: [],
+        },
+        {
+          size: 75,
+          minSize: 25,
+          rows: [
+            {
+              size: 50,
+              minSize: 25,
+            },
+            { size: 50, minSize: 25 },
+          ],
+        },
+      ],
+    };
+
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
@@ -47,6 +70,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.selectedAssembly$ = of({ id: '', path: '' } as Assembly);
     assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
+    assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
 
     stateService = MockService(StateService, {
       selectedCustomerId$: EMPTY,
@@ -545,5 +569,74 @@ describe('AssemblyBuilderComponent', () => {
         done();
       });
     }));
+  });
+
+  describe('onDragEnd', () => {
+    it('should call save splitter configuration from assemblies facade when COLUMN size was changed', () => {
+      const e = {
+        gutterNum: 1,
+        sizes: [66, 33],
+      };
+      const expected: SplitterConfig = {
+        name: 'AssemblyBuilder',
+        columns: [
+          {
+            size: 66,
+            minSize: 25,
+            rows: [],
+          },
+          {
+            size: 33,
+            minSize: 25,
+            rows: [
+              {
+                size: 50,
+                minSize: 25,
+              },
+              { size: 50, minSize: 25 },
+            ],
+          },
+        ],
+      };
+
+      initComponent();
+      component.onDragEnd(-1, e);
+
+      expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expected);
+    });
+
+    it('should call save splitter configuration from assemblies facade when ROW size was changed', () => {
+      const e = {
+        gutterNum: 1,
+        sizes: [66, 33],
+      };
+      const expected: SplitterConfig = {
+        name: 'AssemblyBuilder',
+        columns: [
+          {
+            size: 25,
+            minSize: 25,
+            rows: [],
+          },
+          {
+            size: 75,
+            minSize: 25,
+            rows: [
+              {
+                size: 66,
+                minSize: 25,
+              },
+              { size: 33, minSize: 25 },
+            ],
+          },
+        ],
+      };
+
+      initComponent();
+      component.onDragEnd(1, e);
+
+      expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expected);
+    });
+
   });
 });

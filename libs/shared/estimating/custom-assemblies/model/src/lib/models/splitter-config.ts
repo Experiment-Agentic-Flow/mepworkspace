@@ -1,11 +1,9 @@
 export interface SplitterConfig {
   name: SplitterType;
-  columns: {
-    //visible: boolean;
+  columns: {    
     size: number;
     minSize: number;
-    rows: {
-      //  visible: boolean;
+    rows: {      
       size: number;
       minSize: number;
     }[];

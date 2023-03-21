@@ -152,7 +152,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
 
-    this.assembliesFacade.splitterConfigurationForAssemblyBuilder.pipe(take(1)).subscribe((config) => {
+    this.assembliesFacade.splitterConfigurationForAssemblyBuilder$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
     });
   }
@@ -205,10 +205,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
   }
 
-  onDragEnd(columnIndex: number, e: { gutterNum: number; sizes: Array<number> }) {
-    if (columnIndex === -1) { // Column dragged
+  onDragEnd(columnIndex: number, e: { gutterNum: number; sizes: number[] }) {
+    if (columnIndex === -1) {
+      // Column dragged
       this.config.columns.forEach((column, index) => (column.size = e.sizes[index]));
-    } else { //Row drag
+    } else {
+      //Row drag
       this.config.columns[columnIndex].rows.forEach((row, index) => (row.size = e.sizes[index]));
     }
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));

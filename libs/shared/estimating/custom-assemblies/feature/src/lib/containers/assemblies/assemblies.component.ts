@@ -27,7 +27,7 @@ export class AssembliesComponent {
       this.rootFolders = rootFolders;
     });
 
-    this.assembliesFacade.splitterConfigurationForAssemblies.pipe(take(1)).subscribe((config) => {
+    this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
     });
   }
@@ -47,8 +47,8 @@ export class AssembliesComponent {
     this.assembliesFacade.setRootFolderId(industryFolderId);
   }
 
-  onDragEnd(e: { gutterNum: number; sizes: Array<number> }) {
-    this.config.columns.forEach((column, index) => (column.size = e.sizes[index]));    
+  onDragEnd(e: { gutterNum: number; sizes: number[] }) {
+    this.config.columns.forEach((column, index) => (column.size = e.sizes[index]));
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 }
