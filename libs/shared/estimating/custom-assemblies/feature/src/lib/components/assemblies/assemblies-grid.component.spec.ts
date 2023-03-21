@@ -42,6 +42,7 @@ describe('AssembliesGridComponent', () => {
 
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
+    assembliesFacade.selectedRootFolderId$ = of('');
     assembliesFacade.selectedFolder$ = EMPTY;
     assembliesFacade.folders$ = of([]);
     assembliesFacade.assemblies$ = of([]);
@@ -89,12 +90,13 @@ describe('AssembliesGridComponent', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const folders = [];
       assembliesFacade.folders$ = of(folders);
+      assembliesFacade.selectedRootFolderId$ = of('rootId')
       initializeComponent();
 
       expect(component.hasNoFolders).toEqual(true);
     });
 
-    it('should set hasNoFolders on true if there are no folders in the tree', () => {
+    it('should set hasNoFolders on true if there are folders in the tree, but they have a different parentId then the selectedRootFolderId', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const folders = [
         {
@@ -113,9 +115,10 @@ describe('AssembliesGridComponent', () => {
         },
       ];
       assembliesFacade.folders$ = of(folders);
+      assembliesFacade.selectedRootFolderId$ = of('rootId');
       initializeComponent();
 
-      expect(component.hasNoFolders).toEqual(false);
+      expect(component.hasNoFolders).toEqual(true);
     });
 
     it('should set hasNoFolders on true if the folder has the parentId equal to null', () => {
@@ -130,9 +133,29 @@ describe('AssembliesGridComponent', () => {
         },
       ];
       assembliesFacade.folders$ = of(folders);
+       assembliesFacade.selectedRootFolderId$ = of('rootId');
       initializeComponent();
 
       expect(component.hasNoFolders).toEqual(true);
+    });
+
+     it('should set hasNoFolders on false if there are folders in the tree with same parentId as selectedRootFolderId ', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const folders = [
+        {
+          id: '1',
+          path: 'path1',
+          parentId: 'rootId',
+          folderName: 'Folder1',
+          hasItems: true,
+        },
+      ];
+      assembliesFacade.folders$ = of(folders);
+      assembliesFacade.selectedRootFolderId$ = of('rootId');
+
+      initializeComponent();
+
+      expect(component.hasNoFolders).toEqual(false);
     });
 
     it('should select the assembly in the grid corresponding to the selectedAssembly in state', fakeAsync(() => {
