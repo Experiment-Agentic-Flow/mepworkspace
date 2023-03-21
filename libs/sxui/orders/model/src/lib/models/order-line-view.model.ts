@@ -1,4 +1,4 @@
-import { ResolutionEnum } from "./resolution-enum";
+import { ResolutionEnum } from "./enum/resolution-enum";
 
 export class OrderLineViewModel {
   bomLineId: string;
