@@ -575,7 +575,6 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy, AfterView
             this.valueChanged(crewElementId, crewDataEntryLogic.dataEntryInfo.fieldName, crewDataEntryLogic.dataEntryInfo.dataType, '');
             this.valueChanged(rateElementId, rateDataEntryLogic.dataEntryInfo.fieldName, rateDataEntryLogic.dataEntryInfo.dataType, event.rate);
         }
-        this.labeqService.createRateTableSelected(event);
         this.chooseCrewDialog.hide();
     }
 
