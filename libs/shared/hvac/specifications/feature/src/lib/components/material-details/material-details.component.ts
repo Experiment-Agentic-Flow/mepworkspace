@@ -58,18 +58,22 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
     this.setupGridOptions();
   }
 
-  public setupGridOptions(): void {
+  private setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
+
+    //console.log(new Date().toLocaleTimeString(), 'MaterialDetailsComponent:', 'setupGridOptions', this.gridOptions); // TODO remove logging
+
     this.gridOptions['editing'].mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.height = '100%';
     this.gridOptions.width = '100%';
     this.gridOptions['scrolling'].showScrollbar = 'onHover';
     this.gridOptions.dataSource = null;
-    this.gridOptions.showBorders = true;
+    this.gridOptions.showBorders = false;
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.showColumnLines = true;
     this.gridOptions.showRowLines = true;
+    this.gridOptions.height = '100%';
   }
 
   private clearGaugesDataSource() {

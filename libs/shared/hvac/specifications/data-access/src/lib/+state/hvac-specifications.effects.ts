@@ -77,6 +77,24 @@ export class HvacSpecificationsEffects {
     )
   );
 
+  loadMetals$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacSpecificationsActions.loadMetals),
+      switchMap((action) => {
+        return this.hvacShopDataService.getAllMetals(action.shopId).pipe(
+          map((metals) => {
+            return hvacSpecificationsActions.loadMetalsSuccess({ metals });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacSpecifications.materials.loadMetalsError', error);
+            this.showApiError(innerError);
+            return of(hvacSpecificationsActions.loadMetalsFailure());
+          })
+        );
+      })
+    )
+  );
+
   // Whenever a material is selected, retrieve the corresponding gauges 
   setSelectedMaterial$ = createEffect(() =>
     this.actions$.pipe(
@@ -90,24 +108,6 @@ export class HvacSpecificationsEffects {
             const innerError = this.createErrorMessage('hvacSpecifications.materials.loadGaugesError', error);
             this.showApiError(innerError);
             return of(hvacSpecificationsActions.loadGaugesFailure());
-          })
-        );
-      })
-    )
-  );
-
-  loadMetals$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(hvacSpecificationsActions.loadMetals),
-      switchMap((action) => {
-        return this.hvacShopDataService.getAllMetals(action.shopId).pipe(
-          map((metals) => {
-            return hvacSpecificationsActions.loadMetalsSuccess({ metals });
-          }),
-          catchError((error) => {
-            const innerError = this.createErrorMessage('hvacSpecifications.materials.loadMetalsError', error);
-            this.showApiError(innerError);
-            return of(hvacSpecificationsActions.loadMetalsFailure());
           })
         );
       })

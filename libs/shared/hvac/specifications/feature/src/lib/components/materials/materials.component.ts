@@ -1,6 +1,6 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
-import { Gauge, Metal, UpdateMetalRequest } from '@hcworkspace/shared/hvac/specifications/model';
+import { Metal, UpdateMetalRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import {
   createToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -13,24 +13,16 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
-import { MaterialDetailsComponent } from '../material-details/material-details.component';
 
 @Component({
   selector: 'mep-csui-materials',
   templateUrl: './materials.component.html',
   styleUrls: ['./materials.component.scss']
 })
-export class MaterialsComponent implements OnInit, OnDestroy, AfterViewInit {
+export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('editDialog') dialog: DxPopupComponent;
-  @ViewChild('mepTree', { static: false }) mepTree: MepTreeComponent;
+  @ViewChild('mepTree') mepTree: MepTreeComponent;
   @ViewChild('selectMaterial', { static: true }) selectMaterial: TemplateRef<any>;
-  @ViewChild('materialDetails', { static: false, read: MaterialDetailsComponent }) set content(content: MaterialDetailsComponent) {
-    console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'materialDetails', 'set content', content); // TODO remove logging
-
-    if(content) { // initially setter gets called with undefined
-      this.materialDetailsComponentInstance = content;
-    }
-  };
 
   private readonly unsubscribe$ = new Subject();
   // update this to include non-metal materials as necessary
@@ -41,16 +33,11 @@ export class MaterialsComponent implements OnInit, OnDestroy, AfterViewInit {
   selectedMaterialItem = undefined;
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
-  materialDetailsComponentInstance: MaterialDetailsComponent;
 
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
     private readonly translocoService: TranslocoService
   ) {}
-
-  ngAfterViewInit(): void {
-    console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngAfterViewInit', 'materialDetails', this.materialDetailsComponentInstance); // TODO remove logging
-  }
 
   ngOnInit(): void {
     this.hvacSpecificationsFacade.setSelectedMaterial(undefined);
@@ -170,7 +157,7 @@ export class MaterialsComponent implements OnInit, OnDestroy, AfterViewInit {
       console.log(new Date().toLocaleTimeString(), 'MaterialsComponent', 'onItemClick', 'this.selectedMaterialItem: ', this.selectedMaterialItem, 'event.itemData:', event.itemData); // TODO remove logging
       if (this.selectedMaterialItem?.metalId === event.itemData.metalId) { // TODO - fails if selectedMaterialItem is undefined
         // Same item selected, nothing to do
-        console.log(new Date().toLocaleTimeString(), 'MaterialsComponent', 'onItemClick', 'Different ids. Returning early');
+        console.log(new Date().toLocaleTimeString(), 'MaterialsComponent', 'onItemClick', 'Same id. Returning early');
         return;
       }
       this.selectedMaterialItem = event.itemData;

@@ -241,10 +241,11 @@ describe('MaterialsComponent', () => {
     });
 
     describe('onItemClick', () => {
-      let event;
+      let event, newEvent;
 
       beforeEach(() => {
         event = { itemData: { metalId: 'metalId' }, component: { unselectAll() { }, selectItem(data) { } } };
+        newEvent = { itemData: { metalId: 'metalId' }, component: { unselectAll() { }, selectItem(data) { } } };
       });
 
       it('should re-select the item', fakeAsync(() => {
@@ -258,13 +259,39 @@ describe('MaterialsComponent', () => {
         expect(selectSpy).toHaveBeenCalledWith(event.itemData);
       }));
 
-      it('should set selectedMaterialItem', fakeAsync(() => {
+      it('should not set selectedMaterialItem, undefined metalId and selectedMaterialItem', fakeAsync(() => {
         event.itemData = 'testData';
 
         component.onItemClick(event);
         tick();
 
-        expect(component.selectedMaterialItem).toBe('testData');
+        expect(component.selectedMaterialItem).toBe(undefined);
+      }));
+
+      it('should not set selectedMaterialItem, same metalId and selectedMaterialItem', fakeAsync(() => {
+        component.selectedMaterialItem = event.itemData;
+
+        component.onItemClick(newEvent);
+        tick();
+
+        expect(component.selectedMaterialItem).toBe(event.itemData);
+      }));
+
+      it('should set selectedMaterialItem, defined metalId and undefined selectedMaterialItem', fakeAsync(() => {
+        component.onItemClick(newEvent);
+        tick();
+
+        expect(component.selectedMaterialItem).toBe(newEvent.itemData);
+      }));
+
+      it('should set selectedMaterialItem, different metal ids', fakeAsync(() => {
+        component.selectedMaterialItem = event.itemData;
+        newEvent.itemData.metalId = 'newMetalId';
+
+        component.onItemClick(newEvent);
+        tick();
+
+        expect(component.selectedMaterialItem).toBe(newEvent.itemData);
       }));
 
       it('should call setSelectedMaterial on the facade with the selected metalId', fakeAsync(() => {

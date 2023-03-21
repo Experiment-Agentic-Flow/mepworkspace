@@ -1,7 +1,6 @@
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
-import { GaugeCellTemplateComponent } from '../templates/gauge-cell-template.component';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
 
 @Injectable()
@@ -20,10 +19,10 @@ export class GaugesGridColumnDefinition {
       caption: 'Gauge', //TODO translation
       dataField: 'gaugeNumber',
       name: 'gauge',
-      customCellTemplate : {
-        templateName: 'gaugeTemplate',
-        component: GaugeCellTemplateComponent
-      },
+      // customCellTemplate : {
+      //   templateName: 'gaugeTemplate',
+      //   component: GaugeCellTemplateComponent
+      // },
     })
   }
 
