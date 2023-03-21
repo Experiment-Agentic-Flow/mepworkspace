@@ -88,9 +88,11 @@ export class PriceRequestListGridComponent implements OnInit {
   };
 
   onItemClick(event) {
-    let message = this.getTranslatedValue(this.translationBaseSelector + '.itemDownloaded');
+    let message: string;
     if (event.itemData.id === 4) {
       message = this.getTranslatedValue(this.translationBaseSelector + '.templateDownloaded');
+    } else {
+      message = this.getTranslatedValue(this.translationBaseSelector + '.itemDownloaded');
     }
     this.toastService.success(message);
   }
