@@ -5,8 +5,7 @@ import { Store } from '@ngrx/store';
 import { UserSettingsFacade } from './user-settings.facade';
 import * as UserSettingsActions from './user-settings.actions';
 import { UserSettingsPartialState, UserSettingsState } from './user-settings.reducer';
-import { UserData } from '@hcworkspace/data-models/estimate-models';
-import { DiscriminatorIndustry, RegionalSettings, USSettings } from '@hcworkspace/data-models/estimate-models';
+import { UserData, USSettings } from '@hcworkspace/data-models/estimate-models';
 import { userSettingsQuery } from './user-settings.selectors';
 
 describe('UserSettingsFacade', () => {

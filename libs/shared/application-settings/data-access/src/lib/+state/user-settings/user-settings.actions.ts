@@ -24,7 +24,7 @@ export const saveUserSettingsSuccess = createAction(
 );
 
 export const userSettingsFailure = createAction(
-  '[UserSettings] Application Settings Failure',
+  '[UserSettings] UserSettings Failure',
   props<{ error: any }>()
 );
 

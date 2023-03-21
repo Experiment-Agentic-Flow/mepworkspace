@@ -29,7 +29,7 @@ describe('UserSettings Selectors', () => {
   });
 
   describe('UserSettings Selectors', () => {
-    it('getUserSettings should return the application settings object', () => {
+    it('getUserSettings should return the user settings object', () => {
       const result = userSettingsQuery.getUserSettings(storeState);
       expect(result).not.toBeNull();
     });

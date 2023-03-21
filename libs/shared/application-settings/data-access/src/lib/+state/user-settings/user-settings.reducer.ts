@@ -1,7 +1,7 @@
 import { UserData } from '@hcworkspace/data-models/estimate-models';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as UserSettingsActions from './user-settings.actions';
-export const APPLICATION_SETTINGS_FEATURE_KEY = 'userSettings';
+export const USER_SETTINGS_FEATURE_KEY = 'userSettings';
 
 export interface UserSettingsState {
   isUserSettingsPending: boolean;
@@ -10,17 +10,17 @@ export interface UserSettingsState {
 }
 
 export interface UserSettingsPartialState {
-  readonly [APPLICATION_SETTINGS_FEATURE_KEY]: UserSettingsState;
+  readonly [USER_SETTINGS_FEATURE_KEY]: UserSettingsState;
 }
 
-export const initialState: UserSettingsState = {
+export const userSettingsInitialState: UserSettingsState = {
   userSettings: null,
   isUserSettingsPending: false,
   error: null,
 };
 
-const userSettingsReducer = createReducer(
-  initialState,
+const reducer = createReducer(
+  userSettingsInitialState,
   on(UserSettingsActions.loadUserSettings, (state) => ({
     ...state,
     loaded: false,
@@ -70,6 +70,6 @@ const userSettingsReducer = createReducer(
   }))
 );
 
-export function reducer(state: UserSettingsState | undefined, action: Action) {
-  return userSettingsReducer(state, action);
+export function userSettingsReducer(state: UserSettingsState | undefined, action: Action) {
+  return reducer(state, action);
 }
