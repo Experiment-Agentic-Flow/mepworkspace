@@ -16,39 +16,39 @@ Id: <span class="id">{{selectedSupply?.supplyId}}</span>,
 <!-- <button type="button" (click)="addSupply(projectId.value, newSupplyId.value)">Add New</button>
 <button type="button" (click)="deleteSupply(newSupplyId.value)">Delete</button> -->
 <button type="button" (click)="initializeSupply(projectId.value, newSupplyId.value)">Get Supply</button>
-<button type="button" (click)="saveSupply(projectId.value, newSupplyId.value, supply$)">Save</button>
+<button type="button" (click)="saveSupply(projectId.value, newSupplyId.value, supply)">Save</button>
 
-<ng-container *ngIf="supply$">
+<ng-container *ngIf="isLoaded$ | async; else spinner">
 <form>
       <section id="general-section">
             <h3>General Section</h3>
       <div class="block">
             <label>Name</label>
-            <input type="text" [(ngModel)]="supply$.name" name="Name"/>
+            <input type="text" [(ngModel)]="supply.name" name="Name"/>
             
         </div>
         <div class="block">
             <label>Description</label>
-            <input type="text" [(ngModel)]="supply$.description" name="Description" />
+            <input type="text" [(ngModel)]="supply.description" name="Description" />
         </div>
       </section>
       <section id="connection-section">
             <h3>Connection</h3>
-        <div class="block" *ngIf="phaseOptions$ !== undefined">
+        <div class="block" *ngIf="phaseOptions !== undefined">
             <label>Phase</label>
             <!-- <button class="dropdown-button" aria-haspopup="listbox" aria-labelledby="dropdown-label">
-                  <span class="dropdown-value">{{supply$.phase}}</span>
+                  <span class="dropdown-value">{{supply.phase}}</span>
               </button> -->
-              <select id='phase' name='Phase' [(ngModel)]="supply$.phase">
-                  <option *ngFor="let item of phaseOptions$.availableOptions" [ngValue]="item.value" [selected]="item.value == supply$.phase">
+              <select id='phase' name='Phase' [(ngModel)]="supply.phase">
+                  <option *ngFor="let item of phaseOptions.availableOptions" [ngValue]="item.value" [selected]="item.value == supply.phase">
                     {{item.displayValue}}
                   </option>    
               </select>
         </div>
-        <div class="block" *ngIf="frequencyOptions$ !== undefined">
+        <div class="block" *ngIf="frequencyOptions !== undefined">
             <label>Frequency</label>
-              <select id='frequency' name='Frequency' [(ngModel)]="supply$.frequency">
-                  <option *ngFor="let item of frequencyOptions$.availableOptions" [ngValue]="item.value" [selected]="item.value == supply$.frequency">
+              <select id='frequency' name='Frequency' [(ngModel)]="supply.frequency">
+                  <option *ngFor="let item of frequencyOptions.availableOptions" [ngValue]="item.value" [selected]="item.value == supply.frequency">
                     {{item.displayValue}}
                   </option>    
               </select>
@@ -56,9 +56,38 @@ Id: <span class="id">{{selectedSupply?.supplyId}}</span>,
       </section>
 <section>
       <h3>Voltage</h3>
+      <div>
+            <label>Supply (V)</label>
+ <br>
+                  <label>3p voltage</label>
+                  <input type="text" [(ngModel)]="supply.nominalThreePhaseVoltage" name="3pVoltage"/>
+                  <label>1p voltage</label>
+                  <input type="text" [(ngModel)]="supply.nominalSinglePhaseVoltage" name="1pVoltage"/>
+       </div>
+</section>
 
+<section>
+<h3>Fault Conditions</h3>
+<div *ngIf="systemEarthingOptions != undefined">
+<h4>Supply System</h4>
+<mat-radio-group  aria-labelledby="mat-radio-group-label"  class="mat-radio-group"  [(ngModel)]="supply.systemEarthing" name="SystemEarthing">
+  <mat-radio-button class="mat-radio-button" *ngFor="let systemEarthing of systemEarthingOptions.availableOptions" [value]="systemEarthing.value" [checked]="systemEarthing.value == supply.systemEarthing">
+    {{systemEarthing.displayValue}}
+  </mat-radio-button>
+</mat-radio-group>
+</div>
+
+<div>
+<h4>Calculate fault levels from supply parameters</h4>
+</div>
 </section>
 
 
 </form>
 </ng-container>
+
+<ng-template #spinner>
+      <div id="loading" style="position: relative" class="container-fluid">
+        <mat-spinner mode="indeterminate" style="margin:auto;" ></mat-spinner>
+      </div>
+</ng-template>

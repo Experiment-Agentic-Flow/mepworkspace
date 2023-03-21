@@ -1,1 +1,47 @@
 /* You can add global styles to this file, and also import other style files */
+@import '~@angular/material/prebuilt-themes/pink-bluegrey.css';
+
+.mat-progress-spinner circle, .mat-spinner circle {
+    stroke: #2A79FF;
+}
+
+.mat-radio-group {
+    display: flex;
+    flex-direction: column;
+    margin: 5px 0;
+    align-items: flex-start;
+
+  }
+  
+  .mat-radio-outer-circle {
+    border-color: gray;
+  }
+
+  .mat-radio-button {
+    margin: 1px;
+  }
+
+  .mat-radio-button.mat-accent .mat-radio-ripple .mat-ripple-element {
+    opacity: 0 !important; /*click effect color change*/
+    background-color: #2A79FF !important;  }
+    
+    .mat-radio-button.mat-accent .mat-radio-inner-circle {
+    background-color: #2A79FF !important; /*inner circle color change*/  }
+    
+    .mat-radio-button.mat-accent.mat-radio-checked .mat-radio-outer-circle {
+    border-color: #2A79FF !important; /*outer ring color change*/  }
+
+    .mat-radio-button.mat-accent.mat-radio-button.mat-accent.mat-radio-unchecked .mat-radio-outer-circle{
+        border-color: gray;
+    }
+
+    #loading{
+      z-index: 1;
+      height: 400px;
+      width: 200px;
+      background-color: rgba(255,255,255,0.85);
+      padding: 40px;
+      margin: 0 auto;
+      margin-bottom:auto;
+      margin-top: 200px;
+  }
