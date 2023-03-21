@@ -7,16 +7,10 @@ import { of } from 'rxjs';
 import { StylesService } from '../services/styles.service';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { StylesFacade } from './styles.facade';
-import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class StylesEffects {
-  constructor(
-    private actions$: Actions,
-    private stylesService: StylesService,
-    private stylesFacade: StylesFacade,
-    private stateService: StateService
-  ) {}
+  constructor(private actions$: Actions, private stylesService: StylesService, private stylesFacade: StylesFacade) {}
 
   loadCompanyStyles$ = createEffect(() =>
     this.actions$.pipe(
@@ -37,9 +31,8 @@ export class StylesEffects {
   loadJobStyles$ = createEffect(() =>
     this.actions$.pipe(
       ofType(StylesActionTypes.loadJobStyles),
-      withLatestFrom(this.stateService.estimateId$),
-      switchMap(([_, estimateId]) => {
-        return this.stylesService.getJobStyles(estimateId).pipe(
+      switchMap((action: any) => {
+        return this.stylesService.getJobStyles(action.jobId).pipe(
           map((data: Style[]) => {
             return StylesActions.loadJobStylesSuccess({ payload: data });
           }),

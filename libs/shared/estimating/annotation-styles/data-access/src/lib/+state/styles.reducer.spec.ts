@@ -392,7 +392,7 @@ describe('styles Reducer', () => {
       const stateWithStylesAlreadyLoaded = { ...initialState, stylesLoaded: true };
       const stateIndicatingProgress = { ...initialState, stylesLoaded: false };
 
-      const action = stylesActions.loadJobStyles();
+      const action = stylesActions.loadJobStyles({ jobId: 'job-id' });
       const result = reducer(stateWithStylesAlreadyLoaded, action);
 
       expect(result).toEqual(stateIndicatingProgress);
@@ -569,7 +569,7 @@ describe('styles Reducer', () => {
     });
 
     it('should order job styles based on the style name', () => {
-      const action = stylesActions.loadCompanyStylesSuccess({ payload: JOB_STYLES_MOCK_UNORDERED });
+      const action = stylesActions.loadJobStylesSuccess({ payload: JOB_STYLES_MOCK_UNORDERED });
 
       const result: StylesState = reducer(initialState, action);
 

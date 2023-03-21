@@ -47,7 +47,7 @@ export const loadCompanyStylesSuccess = createAction(
 
 export const loadCompanyStylesError = createAction(StylesActionTypes.loadCompanyStylesError);
 
-export const loadJobStyles = createAction(StylesActionTypes.loadJobStyles);
+export const loadJobStyles = createAction(StylesActionTypes.loadJobStyles, props<{ jobId: string }>());
 
 export const loadJobStylesSuccess = createAction(StylesActionTypes.loadJobStylesSuccess, props<{ payload: Style[] }>());
 

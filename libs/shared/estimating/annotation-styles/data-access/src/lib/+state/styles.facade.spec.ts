@@ -85,14 +85,15 @@ describe('StylesFacade', () => {
   });
 
   it('loadJobStyles() should dispatch an action to load the job styles ', () => {
-    const action = StylesActions.loadJobStyles();
-    const storeStub = TestBed.inject(Store);
-    const dispatchSpy = spyOn(storeStub, 'dispatch');
+    const JOB_ID = 'job-id';
+    const action = StylesActions.loadJobStyles({ jobId: JOB_ID });
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
 
     const subject = TestBed.inject(StylesFacade);
-    subject.loadJobStyles();
+    subject.loadJobStyles(JOB_ID);
 
-    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(action);
+    expect(mockStore.dispatch).toHaveBeenCalledOnceWith(action);
   });
 
   it('toggleCreateStyleDialog() should dispatch the action toggleCreateStyleDialog', () => {
