@@ -1,4 +1,4 @@
-import { OrderStatusEnum } from "./order-status-enum";
+import { OrderStatusEnum } from "./enum/order-status-enum";
 
 export class OrderViewModel {
   accountNo: string;

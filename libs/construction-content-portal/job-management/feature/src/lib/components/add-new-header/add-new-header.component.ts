@@ -5,7 +5,6 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import mappedToMock from '../../assets/json/mappedToHeaders.json';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
-import mockData from './../../assets/json/jobConfigurationMock1.json';
 @Component({
   selector: 'mep-add-new-header',
   templateUrl: './add-new-header.component.html',
@@ -54,7 +53,8 @@ export class AddNewHeaderComponent implements OnInit, OnDestroy {
         notes: null,
         mapStatus: null,
         approvalStatus: ""
-      }
+      },
+      jobConfigData: []
     };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
   }
@@ -81,8 +81,7 @@ export class AddNewHeaderComponent implements OnInit, OnDestroy {
       }
     }
 
-    let newHeader: AddNewHeaderDialog = {
-      newHeaderData: {
+    let newHeader = {
         id: 123,
         importedFileHeader: newImportedFileHeader,
         sampleValue: newSampleValue,
@@ -90,17 +89,15 @@ export class AddNewHeaderComponent implements OnInit, OnDestroy {
         businessRule: null,
         notes: null,
         mapStatus: 'User Created',
-        approvalStatus: ""
-      },
-      flag: false,
+        approvalStatus: "Not Approved"
     };
 
-    this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
     this.jobManagamentFacade.isAddNewHeaderDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe((res) => {
-      if (res.newHeaderData.mappedTo) {
-        let importedHeader = res.newHeaderData.importedFileHeader;
-        let insertIndex = mockData.findIndex((x) => x.importedFileHeader === importedHeader) + 1;
-        mockData.splice(insertIndex, 0, res.newHeaderData);
+      if (newHeader.importedFileHeader) {
+        res.newHeaderData = newHeader;
+        let insertIndex = res.jobConfigData.findIndex((x) => x.importedFileHeader === newHeader.importedFileHeader) + 1;
+        res.jobConfigData.splice(insertIndex, 0, res.newHeaderData);
+        res.flag = false;
       }
     });
   }
