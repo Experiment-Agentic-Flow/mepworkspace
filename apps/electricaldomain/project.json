@@ -81,6 +81,12 @@
         "scripts": [],
         "assets": []
       }
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["apps/electricaldomain//**/*.ts", "apps/electricaldomain//**/*.html"]
+      }
     }
   },
   "tags": []
