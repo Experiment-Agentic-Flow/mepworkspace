@@ -22,32 +22,25 @@ export interface JobManagementPartialState {
   readonly [JOB_MANAGEMENT_FEATURE_KEY]: JobManagementState;
 }
 
+const jobConfigurationData = {
+  id: null,
+  importedFileHeader: null,
+  sampleValue: null,
+  mappedTo: null,
+  businessRule: null,
+  notes: null,
+  mapStatus: null,
+  approvalStatus: null
+}
+
 export const initialJobManagementState: JobManagementState = {
   loaded: false,
   jobImportDialogFlag: false,
   addNewMfrDialogFlag: false,
   addNewHeaderDialog: {
     flag: false,
-    newHeaderData: {
-      id: null,
-      importedFileHeader: null,
-      sampleValue: null,
-      mappedTo: null,
-      businessRule: null,
-      notes: null,
-      mapStatus: null,
-      approvalStatus: null
-    },
-    jobConfigData: [{
-      id: null,
-      importedFileHeader: null,
-      sampleValue: null,
-      mappedTo: null,
-      businessRule: null,
-      notes: null,
-      mapStatus: null,
-      approvalStatus: null
-    }]
+    newHeaderData: jobConfigurationData,
+    jobConfigData: [jobConfigurationData]
   },
   addNewPropertyDialog: {
     selectedIndex: null,
@@ -56,16 +49,7 @@ export const initialJobManagementState: JobManagementState = {
   jobConfigDialog: {
     name: null,
     flag: false,
-    jobConfigData: [{
-      id: null,
-      importedFileHeader: null,
-      sampleValue: null,
-      mappedTo: null,
-      businessRule: null,
-      notes: null,
-      mapStatus: null,
-      approvalStatus: null
-    }]
+    jobConfigData: [jobConfigurationData]
   },
   jobTransformDialog: {
     name: null,
@@ -102,16 +86,7 @@ export const initialJobManagementState: JobManagementState = {
   jobConfigReworkDialog: {
     name: null,
     flag: false,
-    jobConfigData: [{
-      id: null,
-      importedFileHeader: null,
-      sampleValue: null,
-      mappedTo: null,
-      businessRule: null,
-      notes: null,
-      mapStatus: null,
-      approvalStatus: null
-    }]
+    jobConfigData: [jobConfigurationData]
   }
 };
 
