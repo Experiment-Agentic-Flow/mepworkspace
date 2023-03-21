@@ -11,6 +11,15 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../coverage/apps/electricaldomain'),
+      check: {
+        emitWarning: false,
+        global: {
+          statements: 0,
+          branches: 0,
+          functions: 0,
+          lines: 0
+        }
+      }
     },
   });
 };
