@@ -14,7 +14,13 @@ import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/da
 export class EditRelationshipComponent implements OnInit, OnDestroy {
   relationShipData: Contractor;
   statusList = ContractorStatusEnum;
-  editRelationShipForm: FormGroup;
+  set editRelationShipForm(value: FormGroup) {
+    this._editRelationShipForm = value;
+  }
+  get editRelationShipForm(): FormGroup {
+    return this._editRelationShipForm;
+  }
+  private _editRelationShipForm: FormGroup;
   branchesList: Branch[] = mockData.branchesListMockData;
   priceColumnsList: Price[] = mockData.priceColumnsListMockData;
 
@@ -22,27 +28,27 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   isEditPopupVisible$: Observable<boolean>;
   @Output() editRelationShipFormStatus = new EventEmitter();
 
-  get companyBranchName() {
+  public get companyBranchName() {
     return this.editRelationShipForm?.get('companyBranchName');
   }
 
-  get priceColumn() {
+  public get priceColumn() {
     return this.editRelationShipForm?.get('priceColumn');
   }
 
-  get accountNumber() {
+  public get accountNumber() {
     return this.editRelationShipForm?.get('accountNumber');
   }
 
-  get directPricing() {
+  public get directPricing() {
     return this.editRelationShipForm?.get('directPricing');
   }
 
-  get ordering() {
+  public get ordering() {
     return this.editRelationShipForm?.get('ordering');
   }
 
-  get submitDisabled() {
+  public get submitDisabled() {
     return this.editRelationShipForm.invalid;
   }
   constructor(private manageContractorsFacade: ManageContractorsFacade, private formBuilder: FormBuilder) {
