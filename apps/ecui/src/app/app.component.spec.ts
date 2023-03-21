@@ -514,13 +514,22 @@ describe('AppComponent', () => {
   });
 
   it('should check constructor calls', async () => {
+    const mockEstimate = {id: '1', name: 'Estimate 1'};
+    const mockUrl = '/drawings?estimateId=1';
     const router: Router = TestBed.inject(Router);
+
+    component.allEstimates = [mockEstimate] as MEPEstimateDto[];
+
+    spyOn(router.events, 'pipe').and.returnValue(of(new NavigationEnd(1, mockUrl, mockUrl)));
 
     expect(component.showVerticalMenu).toBe(false);
     expect(component.showRightNavMenu).toBe(true);
 
-    await fixture.ngZone.run(() => router.navigate(['drawings']));
+    await fixture.ngZone.run(() => router.navigate(['drawings'], { queryParams: { estimateId: mockEstimate.id } }));
     fixture.detectChanges();
+
+    expect(component.titleBarItem.id).toBe(mockEstimate.id);
+    expect(component.titleBarItem.name).toBe(mockEstimate.name);
     expect(component.showRightNavMenu).toBe(false);
 
     component.graphicalTakeoffMenuItems = [
@@ -555,6 +564,15 @@ describe('AppComponent', () => {
     window.dispatchEvent(new Event('unload'));
     fixture.detectChanges();
     expect(localStorage).toBeDefined();
+  });
+
+  it('should hide signout button for graphical takeoff page', async () => {
+    expect(component.showRightNavMenu).toBe(true);
+
+    const router: Router = TestBed.inject(Router);
+    await fixture.ngZone.run(() => router.navigate(['graphical-takeoff']));
+    
+    expect(component.showRightNavMenu).toBe(false);
   });
 
   it('should navigate', () => {
