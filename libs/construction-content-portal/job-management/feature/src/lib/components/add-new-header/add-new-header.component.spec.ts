@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { AddNewHeaderComponent } from './add-new-header.component';
 
 describe('AddNewHeaderComponent', () => {
@@ -16,8 +17,19 @@ describe('AddNewHeaderComponent', () => {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {},
-      handleAddNewPropertyDialog: () => {}
+      isAddNewHeaderDialogVisible$: of({
+        flag: true,
+        newHeaderData: {
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "Data",
+          mappedTo: "UPC Number",
+          businessRule: null,
+          notes: null,
+          mapStatus: null,
+          approvalStatus: ""
+      }
+      })
     });
 
     TestBed.configureTestingModule({
@@ -35,40 +47,69 @@ describe('AddNewHeaderComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('Should allow scroll inside ngselect', () => {
-    const event = { stopPropagation: () => {}, preventDefault: () => {} } as MouseEvent;
-    spyOn(component, 'mousewheel').and.callThrough();
-    component.mousewheel(event);
-    expect(component.mousewheel).toHaveBeenCalled();
-  });
-
   it('close add new header dialog', () => {
     spyOn(component, 'onAddNewHeaderDialogClose').and.callThrough();
     component.onAddNewHeaderDialogClose();
     expect(component.onAddNewHeaderDialogClose).toHaveBeenCalled();
   });
 
-  it('should add new header', () => {
-    let data = [
-      {
-        id: 1,
-        name: {
-          id: 123,
-          importedFileHeader: 'UPC',
-          sampleValue: '123',
-          mappedTo: 'UPC Number',
-          businessRule: null,
-          notes: null,
-          mapStatus: 'User Created',
-          approvalStatus: false,
+  describe('add new header', () => {
+    const cases = [
+      [
+        {
+          id: 1,
+          name: {
+            id: 123,
+            importedFileHeader: 'UPC',
+            sampleValue: '123',
+            mappedTo: 'UPC Number',
+            businessRule: null,
+            notes: null,
+            mapStatus: 'User Created',
+            approvalStatus: false,
+          },
+          separator: 'Comma(,)',
         },
-        separator: 'Comma(,)',
-      },
+        {
+          id: 1,
+          name: {
+            id: 123,
+            importedFileHeader: 'UPC',
+            sampleValue: '123',
+            mappedTo: 'UPC Number',
+            businessRule: null,
+            notes: null,
+            mapStatus: 'User Created',
+            approvalStatus: false,
+          },
+          separator: 'Comma(,)',
+        },
+      ],
+      [
+        {
+          id: 1,
+          name: {
+            id: 123,
+            importedFileHeader: 'UPC',
+            sampleValue: '123',
+            mappedTo: 'UPC Number',
+            businessRule: null,
+            notes: null,
+            mapStatus: 'User Created',
+            approvalStatus: false,
+          },
+          separator: 'Comma(,)',
+        },
+      ]
     ];
-    component.columns = data;
-    spyOn(component, 'addNewHeader').and.callThrough();
-    component.addNewHeader();
-    expect(component.addNewHeader).toHaveBeenCalled();
+    cases.forEach(data=>{
+      it('should add new header', () => {
+        component.columns = data;
+        spyOn(component, 'addNewHeader').and.callThrough();
+        component.addNewHeader();
+        expect(component.addNewHeader).toHaveBeenCalled();
+      })
+    })
   });
 
   it('should add New Column', () => {
@@ -83,4 +124,48 @@ describe('AddNewHeaderComponent', () => {
     component.onClearColumn(data);
     expect(component.onClearColumn).toHaveBeenCalled();
   });
+
+  describe('submit button behaviour', () => {
+    const cases: any = [
+      {
+        selectedMappedTo: "abc",
+        columns: [
+          {
+            name: "data",
+            separator: "Comma"
+          },
+          {
+            name: "data",
+            separator: "Comma"
+          }
+        ],
+        expected: false
+      },
+      {
+        selectedMappedTo: "abc",
+        columns: [
+          {
+            name: "",
+            separator: ""
+          },
+          {
+            name: "",
+            separator: ""
+          }
+        ],
+        expected: true
+      }
+    ]
+
+    cases.forEach(data => {
+      it('should disable/enable submit button', () => {
+        component.selectedMappedTo = data.selectedMappedTo;
+        component.columns = data.columns;
+        spyOn(component, 'disabledAddButton').and.callThrough();
+        const result = component.disabledAddButton();
+        expect(result).toEqual(data.expected);
+      });
+    });
+  });
+
 });

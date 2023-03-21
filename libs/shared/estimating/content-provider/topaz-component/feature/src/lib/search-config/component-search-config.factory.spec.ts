@@ -82,12 +82,20 @@ describe('ComponentSearchConfigFactory', () => {
       });
     });
 
-    it('should return configuration with the provider key', () => {
+    it('should return configuration with the provider key for NA Electrical', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ComponentSearchConfigFactory);
       subject.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((result) => (searchConfig = result));
 
-      expect(searchConfig.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
+      expect(searchConfig.providerKey).toEqual('TopazComponent');
+    });
+
+    it('should return configuration with the provider key for UK Electrical', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ComponentSearchConfigFactory);
+      subject.getSearchConfig(TopazComponentProvider.ElectricalUK).subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.providerKey).toEqual('TopazComponent');
     });
   });
 

@@ -1,12 +1,22 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { LinePatternType, CIRCLE_STYLES, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import {
+  LinePatternType,
+  CIRCLE_STYLES,
+  Style,
+  IndustryType,
+} from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import ArrayStore from 'devextreme/data/array_store';
+import { scopeName } from '../../transloco.scope';
+import { StateService } from '../../application-services/state.service';
+import DataSource from 'devextreme/data/data_source';
+import { baseZIndex } from 'devextreme/ui/overlay';
 
 @Component({
   selector: 'mep-new-style',
@@ -15,8 +25,9 @@ import { map } from 'rxjs/operators';
 })
 export class NewStyleComponent implements OnInit {
   @Input() style: Style;
+  @Input() isDuplicateStyle = false;
 
-  createStyleForm: FormGroup;
+  styleForm: FormGroup;
   submitted = false;
   styles$: Observable<Style[]>;
   transparencyValue = 0;
@@ -44,70 +55,72 @@ export class NewStyleComponent implements OnInit {
   ];
 
   linePatterns = [
-    { label: this.transLoco.translate('stylesFeature.style.solid'), name: LinePatternType.Solid },
-    { label: this.transLoco.translate('stylesFeature.style.dashed'), name: LinePatternType.Dashed },
-    { label: this.transLoco.translate('stylesFeature.style.dotted'), name: LinePatternType.Dotted },
-    { label: this.transLoco.translate('stylesFeature.style.dashDot'), name: LinePatternType.DashDot },
+    { label: this.transloco.translate(`${scopeName}.style.solid`), name: LinePatternType.Solid },
+    { label: this.transloco.translate(`${scopeName}.style.dashed`), name: LinePatternType.Dashed },
+    { label: this.transloco.translate(`${scopeName}.style.dotted`), name: LinePatternType.Dotted },
+    { label: this.transloco.translate(`${scopeName}.style.dashDot`), name: LinePatternType.DashDot },
   ];
-  defaultPointStyles = [
+
+  pointStyles$: Observable<any>;
+  isIndustrySelectionEnabled$: Observable<boolean>;
+  allPointStyles: any;
+  industriesDataSource: any;
+
+  private defaultPointStyles = [
     {
-      label: this.transLoco.translate('stylesFeature.style.circle'),
+      label: this.transloco.translate(`${scopeName}.style.circle`),
       pointStyle: CIRCLE_STYLES.circle,
       symbolPointId: null,
     },
     {
-      label: this.transLoco.translate('stylesFeature.style.circleOutline'),
+      label: this.transloco.translate(`${scopeName}.style.circleOutline`),
       pointStyle: CIRCLE_STYLES.circleOutline,
       symbolPointId: null,
     },
     {
-      label: this.transLoco.translate('stylesFeature.style.cross'),
+      label: this.transloco.translate(`${scopeName}.style.cross`),
       pointStyle: CIRCLE_STYLES.cross,
       symbolPointId: null,
     },
     {
-      label: this.transLoco.translate('stylesFeature.style.diagonalCross'),
+      label: this.transloco.translate(`${scopeName}.style.diagonalCross`),
       pointStyle: CIRCLE_STYLES.crossDiagonal,
       symbolPointId: null,
     },
     {
-      label: this.transLoco.translate('stylesFeature.style.square'),
+      label: this.transloco.translate(`${scopeName}.style.square`),
       pointStyle: CIRCLE_STYLES.square,
       symbolPointId: null,
     },
     {
-      label: this.transLoco.translate('stylesFeature.style.squareOutline'),
+      label: this.transloco.translate(`${scopeName}.style.squareOutline`),
       pointStyle: CIRCLE_STYLES.squareOutline,
       symbolPointId: null,
     },
     {
-      label: this.transLoco.translate('stylesFeature.style.triangle'),
+      label: this.transloco.translate(`${scopeName}.style.triangle`),
       pointStyle: CIRCLE_STYLES.triangle,
       symbolPointId: null,
     },
     {
-      label: this.transLoco.translate('stylesFeature.style.triangleOutline'),
+      label: this.transloco.translate(`${scopeName}.style.triangleOutline`),
       pointStyle: CIRCLE_STYLES.triangleOutline,
       symbolPointId: null,
     },
   ];
-
-  selectedSymbolPoints: any;
-
-  pointStyles$: Observable<any>;
-  allPointStyles;
-
   private layerIdForNewStyle: string;
   private layerNameForNewStyle: string = '';
+  private isIndustrySelectionEnabled: boolean;
 
   constructor(
     public formBuilder: FormBuilder,
-    private transLoco: TranslocoService,
+    private transloco: TranslocoService,
     private stylesFacade: StylesFacade,
-    private symbolPointsFacade: SymbolPointsFacade
+    private symbolPointsFacade: SymbolPointsFacade,
+    private stateService: StateService
   ) {
     //Join the default points styles with the selected symbol points, used on the template as the data source.
-    this.pointStyles$ = symbolPointsFacade.selectedSymbolPoints$.pipe(
+    this.pointStyles$ = this.symbolPointsFacade.selectedSymbolPoints$.pipe(
       map((points) => {
         return [
           ...this.defaultPointStyles,
@@ -120,8 +133,8 @@ export class NewStyleComponent implements OnInit {
       })
     );
 
-    this.pointStyles$.subscribe((x) => {
-      this.allPointStyles = x;
+    this.pointStyles$.subscribe((pointStyles) => {
+      this.allPointStyles = pointStyles;
     });
 
     this.stylesFacade.layerIdForNewStyle$.subscribe((layerId) => {
@@ -131,14 +144,26 @@ export class NewStyleComponent implements OnInit {
     this.stylesFacade.layerNameForNewStyle$.subscribe((layerName) => {
       this.layerNameForNewStyle = layerName;
     });
+
+    this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
+    this.isIndustrySelectionEnabled$.subscribe(
+      (isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled)
+    );
   }
 
   ngOnInit(): void {
+    this.setupStyleForm();
+  }
+
+  setupStyleForm() {
+    baseZIndex(1600);
+
+    this.setupIndustriesDataSource();
     const pointStyle = this.allPointStyles.find(
       (ps) => ps.pointStyle === this.style?.pointStyle && ps.symbolPointId === (this.style?.symbolPointId || null)
     );
 
-    this.createStyleForm = this.formBuilder.group({
+    this.styleForm = this.formBuilder.group({
       name: [this.style?.name ?? this.layerNameForNewStyle, Validators.required],
       pointStyle: [pointStyle, Validators.required],
       symbolPointId: [],
@@ -155,14 +180,52 @@ export class NewStyleComponent implements OnInit {
       highlighterColor: [this.style?.highlighterColor ?? '#FFD200'],
       pointColor: [this.style?.pointColor ?? '#002D5B'],
       fillColor: [this.style?.fillColor ?? '#009AD9'],
+      industries: [this.style?.industries ?? null, [this.industriesValidator.bind(this)]],
     });
 
     this.transparencyValue = this.style?.transparency ?? 0;
     this.styles$ = this.stylesFacade.styles$;
   }
 
-  get formControls(): { [key: string]: AbstractControl } {
-    return this.createStyleForm.controls;
+  setupIndustriesDataSource() {
+    this.industriesDataSource = new DataSource({
+      store: new ArrayStore({
+        data: this.getIndustriesData(),
+        key: 'key',
+      }),
+    });
+  }
+
+  private getIndustriesData() {
+    return [
+      {
+        key: IndustryType.Mechanical,
+        value: this.transloco.translate(`${scopeName}.style.mechanical`),
+      },
+      {
+        key: IndustryType.Electrical,
+        value: this.transloco.translate(`${scopeName}.style.electrical`),
+      },
+      {
+        key: IndustryType.HVAC,
+        value: this.transloco.translate(`${scopeName}.style.hvac`),
+      },
+      {
+        key: IndustryType.ICT,
+        value: this.transloco.translate(`${scopeName}.style.ict`),
+      },
+    ];
+  }
+
+  industriesValidator(control: AbstractControl) {
+    const value = control?.value || [];
+    const isEmpty = value.length === 0;
+
+    if (isEmpty && this.isIndustrySelectionEnabled) {
+      return { required: true };
+    }
+
+    return null;
   }
 
   onClose() {
@@ -172,12 +235,12 @@ export class NewStyleComponent implements OnInit {
 
   onCreateOrEditStyle() {
     this.submitted = true;
-    if (this.createStyleForm.invalid) {
+    if (this.styleForm.invalid) {
       return;
     }
     //form.pointStyle is an object of {label, pointStyle, symbolPointId}
     if (!this.style) {
-      const createdStyle: Style = this.parseFormData(null, this.createStyleForm);
+      const createdStyle: Style = this.parseFormData(null, this.styleForm);
 
       if (this.layerIdForNewStyle) {
         this.stylesFacade.createStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
@@ -185,8 +248,13 @@ export class NewStyleComponent implements OnInit {
         this.stylesFacade.createStyle(createdStyle);
       }
     } else {
-      const editStyle: Style = this.parseFormData(this.style.id, this.createStyleForm);
-      this.stylesFacade.editStyle(editStyle);
+      const editStyle: Style = this.parseFormData(this.style.id, this.styleForm);
+
+      if (this.isDuplicateStyle) {
+        this.stylesFacade.createStyle(editStyle);
+      } else {
+        this.stylesFacade.editStyle(editStyle);
+      }
     }
   }
 
@@ -204,27 +272,34 @@ export class NewStyleComponent implements OnInit {
     this.transparencyValue = e.target.value;
   }
 
+  get formControls(): { [key: string]: AbstractControl } {
+    return this.styleForm.controls;
+  }
+
   get circleStyle() {
     //form.pointStyle is an object of {label, pointStyle, symbolPointId}
-    return this.createStyleForm.get('pointStyle').value?.pointStyle;
+    return this.styleForm.get('pointStyle').value?.pointStyle;
   }
   get symbolPointId() {
     //form.pointStyle is an object of {label, pointStyle, symbolPointId}
-    return this.createStyleForm.get('pointStyle').value?.symbolPointId;
+    return this.styleForm.get('pointStyle').value?.symbolPointId;
   }
   get fill() {
-    return this.createStyleForm.get('fillColor').value;
+    return this.styleForm.get('fillColor').value;
   }
   get vertexStroke() {
-    return this.createStyleForm.get('pointColor').value;
+    return this.styleForm.get('pointColor').value;
   }
   get strokeWidth() {
-    return this.createStyleForm.get('strokeWidth').value;
+    return this.styleForm.get('strokeWidth').value;
   }
   get radius() {
-    return this.createStyleForm.get('pointSize').value;
+    return this.styleForm.get('pointSize').value;
   }
   get linePattern() {
-    return linePatternMap[this.createStyleForm.get('linePattern').value];
+    return linePatternMap[this.styleForm.get('linePattern').value];
+  }
+  get industries() {
+    return this.styleForm.get('industries').value;
   }
 }

@@ -1,5 +1,6 @@
 using hcui_e2e.Pages.Estimates;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -18,8 +19,9 @@ namespace hcui_e2e.Helpers.Estimates
 
     public CreateEstimateDataModel Estimate;
     public string ScenarioRegionIndustry;
+    private Spinners _spinner;
 
-    public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ScenarioContext scenarioContext, WaitHelper waitHelper)
+    public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner)
     {
       _estimatePopUpPage = estimatePopUpPage;      
       _estimatesPage = estimatesPage;      
@@ -28,6 +30,7 @@ namespace hcui_e2e.Helpers.Estimates
 
       Estimate = JsonConvert.DeserializeObject<CreateEstimateDataModel>(File.ReadAllText(@"../../../TestData/estimateData.json"));
       ScenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _spinner = spinner;
     }
 
     #region Cancel methods
@@ -73,7 +76,7 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatesPage.ClickCreateEstimateButton();
       CommonStepsToCreateOrEditAnEstimate(regionIndustry, estimateName, estimateId, status, submitDate, contentLanguage, laborUnits, measurementUnits);
       _estimatePopUpPage.ClickCreateButton();
-      _estimatesPage.WaitForSmallBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void CreateEstimateFromProjectPageNewProject(string regionIndustry, string estimateName, string estimateId, string status, string submitDate,
@@ -83,7 +86,7 @@ namespace hcui_e2e.Helpers.Estimates
       CommonStepsToCreateOrEditAnEstimate(regionIndustry, estimateName, estimateId, status, submitDate, contentLanguage, laborUnits, measurementUnits);
       _estimatePopUpPage.SelectCreatNewProject();
       _estimatePopUpPage.ClickCreateButton();
-      _estimatesPage.WaitForSmallBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void CreateEstimateFromProjectPageSelectExistingProject(string projectName, string regionIndustry, string estimateName, string estimateId,
@@ -93,7 +96,7 @@ namespace hcui_e2e.Helpers.Estimates
       CommonStepsToCreateOrEditAnEstimate(regionIndustry, estimateName, estimateId, status, submitDate, contentLanguage, laborUnits, measurementUnits);
       _estimatePopUpPage.SelectProject(projectName);
       _estimatePopUpPage.ClickCreateButton();
-      _estimatesPage.WaitForSmallBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     #endregion
@@ -105,7 +108,7 @@ namespace hcui_e2e.Helpers.Estimates
     {
       CommonStepsToCreateOrEditAnEstimate(regionIndustry, estimateName, estimateId, status, submitDate, contentLanguage, laborUnits, measurementUnits);
       _estimatePopUpPage.ClickSaveButton();
-      _estimatesPage.WaitForSmallBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _estimatesPage.WaitUntilPopUpInvisible();
     }
 

@@ -1,0 +1,32 @@
+{
+  "name": "shared-user-interface-toggle-button",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/user-interface/toggle-button/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/toggle-button/**/*.ts",
+          "libs/shared/user-interface/toggle-button/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/toggle-button/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/toggle-button/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/toggle-button/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-user-interface-toggle-button"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}

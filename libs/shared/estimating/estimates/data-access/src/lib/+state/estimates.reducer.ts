@@ -248,7 +248,7 @@ function applyPendingUpdate(nextEstimate: Estimate, pendingUpdate: EstimatesStat
     return nextEstimate;
   }
 
-  const estimate = { ...nextEstimate };
+  const estimate = cloneDeep(nextEstimate);
   if (pendingUpdate.subJobs) {
     estimate.subJobs ||= [];
     pendingUpdate.subJobs.forEach((subJob) => {

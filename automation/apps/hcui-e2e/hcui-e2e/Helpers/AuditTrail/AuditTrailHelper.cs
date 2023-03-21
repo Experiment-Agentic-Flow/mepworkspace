@@ -1,29 +1,28 @@
 using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.Pages.CustomItem;
-using MEP.automation.core.Helpers;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using static hcui_e2e.Hooks.RegionHooks;
-using Xunit;
 using hcui_e2e.TestData.CustomItems;
+using MEP.automation.core.Pages;
+using Xunit;
+using static hcui_e2e.Hooks.RegionHooks;
 
 namespace hcui_e2e.Helpers.AuditTrail
 {
   public class AuditTrailHelper
   {
     private AuditTrailPage _auditTrailPage;
+    private Spinners _spinner;
   
-    public AuditTrailHelper(AuditTrailPage auditTrailPage)
+    public AuditTrailHelper(AuditTrailPage auditTrailPage, Spinners spinner)
     {
       _auditTrailPage = auditTrailPage;
+      _spinner = spinner;
     }
+
     public void DeleteItemFromAuditTrail(int index)
     {
       _auditTrailPage.ClickOnLineItem(index);
       _auditTrailPage.WaitForDeleteIconToBeClickableAndVisible();
       _auditTrailPage.ClickOnDeleteIcon();
-      _auditTrailPage.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _auditTrailPage.WaitForNotDataTextToBeVisible();
     }
@@ -44,6 +43,10 @@ namespace hcui_e2e.Helpers.AuditTrail
       {
         Assert.Equal(customItemData.length, _auditTrailPage.ReturnTextForLength(lineItemRowindex));
       }
+      if (customItemData.wbsTag != null)
+      {
+        Assert.Equal(customItemData.wbsTag, _auditTrailPage.ReturnTextForWorkBreakdown(lineItemRowindex));
+      }
       Assert.Equal(customItemData.price, _auditTrailPage.ReturnTextForPrice(lineItemRowindex));
       Assert.Equal(customItemData.discountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
       Assert.Equal(customItemData.netPrice, _auditTrailPage.ReturnTextForNetPrice(lineItemRowindex));
@@ -54,6 +57,12 @@ namespace hcui_e2e.Helpers.AuditTrail
       Assert.Equal(customItemData.totalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(lineItemRowindex));
       Assert.Equal(customItemData.origin, _auditTrailPage.ReturnTextForOrigin(lineItemRowindex));
       Assert.Equal(customItemData.source, _auditTrailPage.ReturnTextForSource(lineItemRowindex));
+    }
+    public void SelectAnItemToReplace(int index)
+    {
+      _auditTrailPage.ClickOnLineItem(index);
+      _auditTrailPage.WaitForReplaceIconToBeClickableAndVisible();
+      _auditTrailPage.ClickOnReplaceIcon();
     }
   }
 }

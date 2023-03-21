@@ -8,4 +8,5 @@ export interface JobsModel {
   priority: string;
   assignee: string;
   lastUpdated: string;
+  priceEffectiveDate?: string;
 }

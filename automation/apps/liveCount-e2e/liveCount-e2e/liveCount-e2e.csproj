@@ -70,6 +70,9 @@
     <Compile Update="TestData\DrawingCompare\Common\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\DrawingRename\Common\Common.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\LinkedLength\AddToRun\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -292,6 +295,9 @@
     <None Update="TestData\DrawingCompare\Common\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\DrawingRename\Common\Common.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\DrawingScale.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -487,8 +493,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Features\Annotations\AutoCount\RepeatPrimaryAutoCountSearch\" />
     <Folder Include="Features\Annotations\Dimension\Modify\" />
     <Folder Include="Features\Annotations\LinkedArea\CopyPaste\" />
+    <Folder Include="Features\DrawingRename\Canvas\" />
+    <Folder Include="Features\DrawingRename\DrawingsPageList\" />
   </ItemGroup>
 
 </Project>

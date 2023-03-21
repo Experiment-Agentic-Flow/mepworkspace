@@ -1,192 +1,6 @@
 <div class="fx-layout-row" id="filter-wrapper" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
   <div class="fx-flex-80 fx-layout-align-start">
     <div class="header">{{ t('manageContractors') }}</div>
-    <div class="dropdown-wrapper">
-      <div class="dx-field">
-        <dx-drop-down-box
-          #branchDropDownBox
-          placeholder="Branch"
-          width="160"
-          [dataSource]="branchesList"
-          valueExpr="name"
-          displayExpr="name"
-          [(value)]="branchesListRef.selectedItemKeys"
-          [(opened)]="isBranchDropdownOpened"
-        >
-          <dxo-drop-down-options
-            width="250"
-            [closeOnOutsideClick]="true"
-            [showTitle]="false"
-            [wrapperAttr]="{ class: 'dropdown-options-wrapper' }"
-          >
-            <dxi-toolbar-item toolbar="bottom" location="after">
-              <dx-button
-                stylingMode="outlined"
-                type="default"
-                text="Apply"
-                height="32px"
-                [disabled]="getDisabledStatus(branchesListRef.selectedItemKeys)"
-                (onClick)="onApplyFilter(); isBranchDropdownOpened = false"
-              >
-              </dx-button>
-            </dxi-toolbar-item>
-          </dxo-drop-down-options>
-          <dx-list
-            #branchesListRef
-            [dataSource]="branchesList"
-            valueExpr="name"
-            displayExpr="name"
-            selectionMode="all"
-            selectAllMode="page"
-            [showSelectionControls]="true"
-            [selectedItemKeys]="[]"
-            [searchEnabled]="true"
-            searchExpr="name"
-            searchMode="contains"
-            selectAllText="{{ t('allBranches') }}"
-          >
-          </dx-list>
-        </dx-drop-down-box>
-      </div>
-    </div>
-    <div class="dropdown-wrapper">
-      <div class="dx-field">
-        <dx-drop-down-box
-          placeholder="Company name"
-          width="160"
-          [dataSource]="companiesList"
-          valueExpr="name"
-          displayExpr="name"
-          [(value)]="companiesListRef.selectedItemKeys"
-          [(opened)]="isCompanyDropdownOpened"
-        >
-          <dxo-drop-down-options
-            width="250"
-            [closeOnOutsideClick]="true"
-            [showTitle]="false"
-            [wrapperAttr]="{ class: 'dropdown-options-wrapper' }"
-          >
-            <dxi-toolbar-item toolbar="bottom" location="after">
-              <dx-button
-                stylingMode="outlined"
-                type="default"
-                text="Apply"
-                height="32px"
-                [disabled]="getDisabledStatus(companiesListRef.selectedItemKeys)"
-                (onClick)="onApplyFilter(); isCompanyDropdownOpened = false"
-              >
-              </dx-button>
-            </dxi-toolbar-item>
-          </dxo-drop-down-options>
-          <dx-list
-            #companiesListRef
-            [dataSource]="companiesList"
-            valueExpr="name"
-            displayExpr="name"
-            selectionMode="all"
-            selectAllMode="page"
-            [showSelectionControls]="true"
-            [selectedItemKeys]="[]"
-            [searchEnabled]="true"
-            searchExpr="name"
-            searchMode="contains"
-          >
-          </dx-list>
-        </dx-drop-down-box>
-      </div>
-    </div>
-    <div class="dropdown-wrapper">
-      <div class="dx-field">
-        <dx-drop-down-box
-          placeholder="Status"
-          width="100"
-          [dataSource]="statusList"
-          valueExpr="name"
-          displayExpr="name"
-          [(value)]="statusListRef.selectedItemKeys"
-          [(opened)]="isStatusDropdownOpened"
-        >
-          <dxo-drop-down-options
-            width="250"
-            [closeOnOutsideClick]="true"
-            [showTitle]="false"
-            [wrapperAttr]="{ class: 'dropdown-options-wrapper' }"
-          >
-            <dxi-toolbar-item toolbar="bottom" location="after">
-              <dx-button
-                stylingMode="outlined"
-                type="default"
-                text="Apply"
-                height="32px"
-                [disabled]="getDisabledStatus(statusListRef.selectedItemKeys)"
-                (onClick)="onApplyFilter(); isStatusDropdownOpened = false"
-              >
-              </dx-button>
-            </dxi-toolbar-item>
-          </dxo-drop-down-options>
-          <dx-list
-            #statusListRef
-            [dataSource]="statusList"
-            valueExpr="name"
-            displayExpr="name"
-            selectionMode="all"
-            selectAllMode="page"
-            [showSelectionControls]="true"
-            [selectedItemKeys]="[]"
-            [searchEnabled]="true"
-            searchExpr="name"
-            searchMode="contains"
-          >
-          </dx-list>
-        </dx-drop-down-box>
-      </div>
-    </div>
-    <div class="dropdown-wrapper">
-      <div class="dx-field">
-        <dx-drop-down-box
-          placeholder="Price Column"
-          width="140"
-          [dataSource]="priceColumnsList"
-          valueExpr="name"
-          displayExpr="name"
-          [(value)]="priceColumnsListRef.selectedItemKeys"
-          [(opened)]="isPriceColumnDropdownOpened"
-        >
-          <dxo-drop-down-options
-            width="250"
-            [closeOnOutsideClick]="true"
-            [showTitle]="false"
-            [wrapperAttr]="{ class: 'dropdown-options-wrapper' }"
-          >
-            <dxi-toolbar-item toolbar="bottom" location="after">
-              <dx-button
-                stylingMode="outlined"
-                type="default"
-                text="Apply"
-                height="32px"
-                [disabled]="getDisabledStatus(priceColumnsListRef.selectedItemKeys)"
-                (onClick)="onApplyFilter(); isPriceColumnDropdownOpened = false"
-              >
-              </dx-button>
-            </dxi-toolbar-item>
-          </dxo-drop-down-options>
-          <dx-list
-            #priceColumnsListRef
-            [dataSource]="priceColumnsList"
-            valueExpr="name"
-            displayExpr="name"
-            selectionMode="all"
-            selectAllMode="page"
-            [showSelectionControls]="true"
-            [selectedItemKeys]="[]"
-            [searchEnabled]="true"
-            searchExpr="name"
-            searchMode="contains"
-          >
-          </dx-list>
-        </dx-drop-down-box>
-      </div>
-    </div>
   </div>
   <div class="fx-flex-20 fx-layout-align-end">
     <dx-button
@@ -207,7 +21,6 @@
     revealMode="slide"
     template="template"
     [(opened)]="isDrawerOpen"
-    height="calc(100vh - 40px)"
     [closeOnOutsideClick]="true"
     [shading]="true"
     id="relationship-side-drawer"
@@ -229,9 +42,96 @@
         ></mep-sxui-contractors-relationship-details>
       </div>
     </div>
-    <div class="list-count">{{ filteredContractors.length }} {{ t(getTranslation(filteredContractors.length)) }}</div>
     <div id="contractors-list-container" class="mep-grid mep-grid-list" *transloco="'manageContractors'">
-      <mep-grid id="contractors-list-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+      <div id="contractors-list-grid">
+        <dx-data-grid
+          id="dataGrid"
+          [dataSource]="contractorsDataSource"
+          [remoteOperations]="false"
+          [allowColumnReordering]="false"
+          [allowColumnResizing]="true"
+          [rowAlternationEnabled]="false"
+          [showBorders]="true"
+          [showColumnLines]="true"
+          [enabled]="false"
+          (onCellClick)="onCellClick($event)"
+        >
+          <dxo-sorting mode="multiple"></dxo-sorting>
+          <dxo-scrolling mode="Standard"></dxo-scrolling>
+          <dxo-paging [enabled]="false"> </dxo-paging>
+          <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
+          <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
+          <dxo-toolbar>
+            <dxi-item
+              cssClass="custom-column-chooser-btn"
+              location="before"
+              name="columnChooserButton"
+              [options]="{
+                icon: 'assets/shared/images/column-picker.svg',
+                hint: t('showHideColumns')
+              }"
+            ></dxi-item>
+            <dxi-item location="before" cssClass="list-count" name="listCount">
+              {{ contractorsDataSource.totalCount() }} {{ t(getTranslation(contractorsDataSource.totalCount())) }}
+            </dxi-item>
+          </dxo-toolbar>
+          <dxi-column caption="{{ t('supplier') }}">
+            <dxi-column
+              dataField="branch"
+              caption="{{ t('branch') }}"
+              sortOrder="asc"
+              filterType="exclude"
+            ></dxi-column>
+            <dxi-column
+              dataField="address"
+              caption="{{ t('address') }}"
+              filterType="exclude"
+              [allowHeaderFiltering]="false"
+            ></dxi-column>
+          </dxi-column>
+          <dxi-column caption="{{ t('contractor') }}">
+            <dxi-column
+              dataField="contractorName"
+              caption="{{ t('contractorName') }}"
+              filterType="exclude"
+            ></dxi-column>
+            <dxi-column
+              dataField="user"
+              caption="{{ t('user') }}"
+              filterType="exclude"
+              [allowHeaderFiltering]="false"
+            ></dxi-column>
+            <dxi-column
+              dataField="companyAddress"
+              caption="{{ t('companyAddress') }}"
+              filterType="exclude"
+              [allowHeaderFiltering]="false"
+            ></dxi-column>
+          </dxi-column>
+          <dxi-column caption="{{ t('relationship') }}">
+            <dxi-column
+              dataField="status"
+              caption="{{ t('status') }}"
+              cellTemplate="statusTemplate"
+              filterType="exclude"
+            ></dxi-column>
+            <dxi-column
+              dataField="statusDate"
+              caption="{{ t('statusDate') }}"
+              cellTemplate="statusDateTemplate"
+              filterType="exclude"
+              [allowHeaderFiltering]="false"
+              [sortingMethod]="onSortingMethod"
+            ></dxi-column>
+            <dxi-column dataField="priceColumn" caption="{{ t('priceColumn') }}" filterType="exclude"></dxi-column>
+            <dxi-column caption="{{ t('actions') }}" cellTemplate="actionsTemplate" [allowHeaderFiltering]="false">
+            </dxi-column>
+          </dxi-column>
+          <mep-contractor-status-date-cell-template></mep-contractor-status-date-cell-template>
+          <mep-contractor-status-cell-template></mep-contractor-status-cell-template>
+          <mep-contractor-actions-cell-template></mep-contractor-actions-cell-template>
+        </dx-data-grid>
+      </div>
     </div>
   </dx-drawer>
 </div>
@@ -241,7 +141,7 @@
   [height]="400"
   [wrapperAttr]="{ class: 'assign-contact-wrapper' }"
   [dragEnabled]="false"
-  [closeOnOutsideClick]="true"
+  [hideOnOutsideClick]="true"
   [showCloseButton]="true"
   title="Assign Points of Contact"
   id="assign-popup"

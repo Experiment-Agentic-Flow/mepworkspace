@@ -27,6 +27,7 @@ export class SharedContentPricingStateService extends StateService {
       map((selectedBom) => {
         return [
           {
+            id: 'bom',
             name: 'Bom',
             path: `/bom/${selectedBom.id}`
           }

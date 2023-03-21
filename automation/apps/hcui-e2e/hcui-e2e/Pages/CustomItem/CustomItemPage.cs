@@ -1,24 +1,20 @@
-using System.Collections.Generic;
-using System.Data.Common;
-using System.Drawing;
-using System.Linq;
 using hcui_e2e.TestData.CustomItems;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
+using System.Collections.Generic;
+using System.Linq;
 using static hcui_e2e.Hooks.RegionHooks;
 
 namespace hcui_e2e.Pages.CustomItem
 {
   public class CustomItemPage : BasePageModel
   {
-    private WaitHelper _waitHelper;
     public CustomItemPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _waitHelper = new WaitHelper(webDriverManager);
     }
-    
-    // By elements
+
+    #region By elements
     private By _byCreateItemButton = By.Id("secondaryButtonContainer");
     private By _bytakeoffButton = By.Id("createContainer");
     private By _byCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
@@ -30,20 +26,21 @@ namespace hcui_e2e.Pages.CustomItem
     private By _byLaborHrs = By.CssSelector("[data-test-field=\"labor\"]");
     private By _byPriceUnit = By.CssSelector("[data-test-field=\"priceQuantity\"]");
     private By _byLaborUnit = By.CssSelector("[data-test-field=\"laborQuantity\"]");
-    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byCatalogNumberHeader = By.CssSelector("[data-test-header=\"catalogNumber\"]");
     private By _byCustomItemDataTable = By.CssSelector("#mepGrid > div > div.dx-datagrid-rowsview.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated > div > div > div.dx-scrollable-content > div > table > tbody");
     private By _byAllRowsInCustomItemGrid = By.TagName("tr");
     private By _byRowSelector = By.CssSelector(".row-selector.read-only-cell");
     private By _byGridCellInputBox = By.CssSelector("div.dx-texteditor-input-container > input");
     private By _byCellEditor = By.XPath("div[@class^='dx-editor-cell']");
-    
-    //IWebElement
+    #endregion
+
+    #region IWebElement
     private IWebElement _customItemGrid => WebDriver.FindElement(By.Id("takeoffGrid"));
     private IWebElement _customItemDataTable => _customItemGrid.FindElement(_byCustomItemDataTable);
     private IWebElement _gridCellInputBox => _customItemDataTable.FindElement(_byGridCellInputBox);
+    #endregion
 
-    // IReadOnlyCollection<IWebElement> elements
+    #region IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> _allCatalogNumbers => WebDriver.FindElements(_byCatalogNumber);
     private IReadOnlyCollection<IWebElement> _allItemDescriptions => WebDriver.FindElements(_byItemDescription);
     private IReadOnlyCollection<IWebElement> _allSizes => WebDriver.FindElements(_bySize);
@@ -55,8 +52,9 @@ namespace hcui_e2e.Pages.CustomItem
     private IReadOnlyCollection<IWebElement> _allLaborUnits => WebDriver.FindElements(_byLaborUnit);
     private IReadOnlyCollection<IWebElement> _allRowsInCustomItemGrid => _customItemDataTable.FindElements(_byAllRowsInCustomItemGrid);
     private IReadOnlyCollection<IWebElement> _allRowSelectors => _customItemDataTable.FindElements(_byRowSelector);
+    #endregion
 
-    //Methods
+    #region Methods
     public void ClickCreateButton() => ActionsHelper.Click(_byCreateItemButton);
     public void ClickTakeoffButton() => ActionsHelper.Click(_bytakeoffButton);
     public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_allCatalogNumbers.ElementAt(index), _byCatalogNumber);
@@ -69,9 +67,8 @@ namespace hcui_e2e.Pages.CustomItem
     public string ReturnTextForPriceUnit(int index) => ActionsHelper.ReturnText(_allPriceUnits.ElementAt(index), _byPriceUnit);
     public string ReturnTextForLaborUnit(int index) => ActionsHelper.ReturnText(_allLaborUnits.ElementAt(index), _byLaborUnit);
     public bool IsCreateItemButtonDisplayed() => ActionsHelper.IsElementDisplayed(_byCreateItemButton);
-    public void WaitForTakeoffButtonToBeClickableAndVisible() => _waitHelper.WaitUntilElementIsClickable(_bytakeoffButton);
-    public void WaitForCatalogNumberHeaderToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
-    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
+    public void WaitForTakeoffButtonToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_bytakeoffButton);
+    public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
     public void WaitForCreateItemButtonToBeVisibleAndClickable() => WaitHelper.WaitUntilElementIsClickable(_byCreateItemButton);
     public int ReturnNoOfRowsInGrid() => _allRowsInCustomItemGrid.Count - 1;
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_allRowSelectors.ElementAt(index));
@@ -194,5 +191,6 @@ namespace hcui_e2e.Pages.CustomItem
       }
       WaitHelper.WaitUntilElementStalenessOf(_gridCellInputBox);
     }
+    #endregion
   }
 }

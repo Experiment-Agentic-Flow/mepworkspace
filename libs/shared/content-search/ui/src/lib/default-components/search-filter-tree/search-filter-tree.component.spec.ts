@@ -42,7 +42,7 @@ describe('SearchFilterTreeComponent', () => {
       component.dataSource
         .store()
         .load()
-        .then((rows) => items.push(...rows));
+        .then((rows) => items.push(...(rows as FilterCategory[])));
 
       expect(component.dataSource.store().key()).toEqual('id');
       expect(items).toEqual(filters);
@@ -159,6 +159,24 @@ describe('SearchFilterTreeComponent', () => {
       fixture.detectChanges();
 
       expect(selectionChangedSpy).toHaveBeenCalledOnceWith(['parent-filter-id', 'child-filter-id']);
+    });
+
+    it('should not add again a leaf node if we click on it more than once consecutively', () => {
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [{ filterKey: 'child-filter-id', filterHeading: 'child-heading', hasChildren: false }],
+        },
+      ];
+      component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id'];
+
+      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      component.onCellClick({ key: 'child-filter-id' } as Node);
+      fixture.detectChanges();
+
+      expect(selectionChangedSpy).not.toHaveBeenCalled();
     });
   });
 

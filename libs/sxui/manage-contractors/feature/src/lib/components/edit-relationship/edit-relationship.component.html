@@ -1,135 +1,143 @@
 <div *transloco="let t; read: 'manageContractors.contractorsListGrid'">
-<dx-popup
-  [width]="575"
-  [height]="400"
-  [dragEnabled]="false"
-  [closeOnOutsideClick]="true"
-  [showCloseButton]="true"
-  id="edit-popup"
-  title="{{t('editRelationship')}}"
-  [visible]="isEditPopupVisible$ | async"
-  contentTemplate="popup-content"
-  [wrapperAttr]="{ class: 'edit-relationship-wrap' }"
-  (onHiding)="onEditPopUpClose()"
->
-  <div *dxTemplate="let data of 'popup-content'">
-    <div id="edit-relationship-container">
-      <div class="fx-layout-column">
-        <form autocomplete="off" (ngSubmit)="onFormSubmit()" [formGroup]="editRelationShipForm">
-          <div class="fx-layout-row">
-            <div class="fx-flex fx-layout-align-start">
-              <div class="edit-relationship-details-wrapper">
-                <label class="edit-relationship-label">{{ t('contractor') }}</label>
-                <div class="edit-relationship-value">{{ relationShipData.contractorName }}</div>
+  <dx-popup
+    [width]="575"
+    [height]="400"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="true"
+    [showCloseButton]="true"
+    id="edit-popup"
+    title="{{ t('editRelationship') }}"
+    [visible]="isEditPopupVisible$ | async"
+    contentTemplate="popup-content"
+    [wrapperAttr]="{ class: 'edit-relationship-wrap' }"
+    (onHiding)="onEditPopUpClose()"
+  >
+    <div *dxTemplate="let data of 'popup-content'">
+      <div id="edit-relationship-container">
+        <div class="fx-layout-column">
+          <form autocomplete="off" (ngSubmit)="onFormSubmit()" [formGroup]="editRelationShipForm">
+            <div class="fx-layout-row">
+              <div class="fx-flex fx-layout-align-start">
+                <div class="edit-relationship-details-wrapper">
+                  <label class="edit-relationship-label">{{ t('contractor') }}</label>
+                  <div class="edit-relationship-value">{{ relationShipData.contractorName }}</div>
+                </div>
+              </div>
+              <div class="fx-flex fx-layout-align-start">
+                <div class="edit-relationship-details-wrapper margin-right-10">
+                  <label class="edit-relationship-label">{{ t('requestedDate') }}</label>
+                  <div class="edit-relationship-value">{{ relationShipData.requestedDate | translocoDate }}</div>
+                </div>
               </div>
             </div>
-            <div class="fx-flex fx-layout-align-start">
-              <div class="edit-relationship-details-wrapper margin-right-10">
-                <label class="edit-relationship-label">{{ t('requestedDate') }}</label>
-                <div class="edit-relationship-value">{{ relationShipData.requestedDate | translocoDate  }}</div>
+            <div class="fx-layout-row">
+              <div class="fx-flex">
+                <div class="edit-relationship-details-wrapper margin-right-10">
+                  <label class="edit-relationship-label">{{ t('status') }}</label>
+                  <div class="edit-relationship-value status-wrapper">
+                    <ng-select
+                      [searchable]="false"
+                      [clearable]="false"
+                      [ngModelOptions]="{ standalone: true }"
+                      [(ngModel)]="relationShipData.status"
+                      [ngClass]="getStatusColor(relationShipData.status)"
+                    >
+                      <ng-option *ngFor="let status of statusList | keyvalue" [value]="status.value">{{
+                        status.value
+                      }}</ng-option>
+                    </ng-select>
+                  </div>
+                </div>
+              </div>
+              <div class="fx-flex fx-layout-align-start">
+                <div class="edit-relationship-details-wrapper">
+                  <label class="edit-relationship-label">{{ t('statusDate') }}</label>
+                  <div class="edit-relationship-value">{{ relationShipData.statusDate | translocoDate }}</div>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="fx-layout-row">
-            <div class="fx-flex">
-              <div class="edit-relationship-details-wrapper margin-right-10">
-                <label class="edit-relationship-label">{{ t('status') }}</label>
-                <div class="edit-relationship-value status-wrapper">
-                  <ng-select
-                    [searchable]="false"
-                    [clearable]="false"
-                    [ngModelOptions]="{ standalone: true }"
-                    [(ngModel)]="relationShipData.status"
-                    [ngClass]="getStatusColor(relationShipData.status)"
+            <div class="fx-layout-row">
+              <div class="fx-flex">
+                <div class="edit-relationship-details-wrapper margin-right-10">
+                  <label class="edit-relationship-label"
+                    >{{ t('companyBranch') }}<span class="dx-field-item-required-mark">&nbsp;*</span></label
                   >
-                    <ng-option *ngFor="let status of statusList | keyvalue" [value]="status.value">{{
-                      status.value
-                    }}</ng-option>
-                  </ng-select>
+                  <div class="edit-relationship-value">
+                    <dx-select-box
+                      id="custom-templates"
+                      [dataSource]="branchesList"
+                      displayExpr="name"
+                      valueExpr="id"
+                      placeholder="{{ t('select') }}"
+                      formControlName="companyBranchName"
+                      [value]="getStatusOrValue(branchesList, false)"
+                      [disabled]="getStatusOrValue(branchesList, true)"
+                    ></dx-select-box>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="fx-flex fx-layout-align-start">
-              <div class="edit-relationship-details-wrapper">
-                <label class="edit-relationship-label">{{ t('statusDate') }}</label>
-                <div class="edit-relationship-value">{{ relationShipData.statusDate | translocoDate }}</div>
-              </div>
-            </div>
-          </div>
-          <div class="fx-layout-row">
-            <div class="fx-flex">
-              <div class="edit-relationship-details-wrapper margin-right-10">
-                <label class="edit-relationship-label">{{t('companyBranch')}}<span class="dx-field-item-required-mark">&nbsp;*</span></label>
-                <div class="edit-relationship-value">
-                  <dx-select-box
-                    id="custom-templates"
-                    [dataSource]="branchesList"
-                    displayExpr="name"
-                    valueExpr="id"
-                    placeholder="{{t('select')}}"
-                    formControlName="companyBranchName"
-                    [value]="getStatusOrValue(branchesList,false)"
-                    [disabled]="getStatusOrValue(branchesList,true)"
-                  ></dx-select-box>
-                </div>
-              </div>
-            </div>
-            <div class="fx-flex">
-              <div class="edit-relationship-details-wrapper margin-right-10">
-                <label class="edit-relationship-label"></label>
-                <div class="edit-relationship-value">
-                  <dx-radio-group
-                    class="margin-top-10"
-                    [items]="categoryList"
-                    formControlName="categoryType"
-                    layout="horizontal"
-                    (onValueChanged)="onCategoryChange($event.value)"
-                  >
-                  </dx-radio-group>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="fx-layout-row">
-            <div class="fx-flex fx-flex-50">
-              <div class="edit-relationship-details-wrapper margin-right-10">
-                <label class="edit-relationship-label">{{t('priceColumn')}}</label>
-                <div class="edit-relationship-value">
-                  <dx-select-box
-                  [dataSource]="priceColumnsList"
-                  displayExpr="name"
-                  valueExpr="id"
-                  placeholder="{{t('select')}}"
-                  formControlName="priceColumn"
-                ></dx-select-box>
-                </div>
-              </div>
-            </div>
-            <div class="fx-flex-50" *ngIf="editRelationShipForm.value.categoryType === 'Pricing'">
-              <div class="edit-relationship-details-wrapper margin-right-10">
-                <label class="edit-relationship-label">{{t('accountNumber')}}</label>
-                <div class="edit-relationship-value">
-                  <div>
-                    <dx-text-box
-                      maxLength="50"
-                      placeholder="{{t('enterAccountNumber')}}"
-                      formControlName="accountNumber"
-                    ></dx-text-box>
+              <div class="fx-flex">
+                <div class="edit-relationship-details-wrapper margin-right-10">
+                  <label class="edit-relationship-label"></label>
+                  <div class="edit-relationship-value checkbox-group">
+                    <dx-check-box
+                      class="direct-pricing-checkbox"
+                      (onValueChanged)="onDirectPricingCheck($event.value)"
+                      formControlName="directPricing"
+                      text="{{ t('directConnectPricing') }}"
+                    ></dx-check-box>
+                    <dx-check-box
+                      text="{{ t('ordering') }}"
+                      (onValueChanged)="onOrderingCheck()"
+                      formControlName="ordering"
+                    ></dx-check-box>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </form>
+            <div class="fx-layout-row">
+              <div class="fx-flex fx-flex-50">
+                <div class="edit-relationship-details-wrapper margin-right-10">
+                  <label class="edit-relationship-label">{{ t('priceColumn') }}</label>
+                  <div class="edit-relationship-value">
+                    <dx-select-box
+                      [dataSource]="priceColumnsList"
+                      displayExpr="name"
+                      valueExpr="id"
+                      placeholder="{{ t('select') }}"
+                      formControlName="priceColumn"
+                    ></dx-select-box>
+                  </div>
+                </div>
+              </div>
+              <div class="fx-flex-50">
+                <div class="edit-relationship-details-wrapper margin-right-10">
+                  <label class="edit-relationship-label">{{ t('accountNumber') }}</label>
+                  <div class="edit-relationship-value">
+                    <div>
+                      <input
+                        class="theme-input"
+                        maxLength="50"
+                        placeholder="{{ t('enterAccountNumber') }}"
+                        formControlName="accountNumber"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
-  </div>
-  <dxi-toolbar-item toolbar="bottom" location="after">
-    <button class="theme-button-outline" id="btnCancelProject" (click)="onEditPopUpClose()">{{t('cancel')}}</button>
-  </dxi-toolbar-item>
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-outline" id="btnCancelProject" (click)="onEditPopUpClose()">{{ t('cancel') }}</button>
+    </dxi-toolbar-item>
 
-  <dxi-toolbar-item toolbar="bottom" location="after">
-    <button class="theme-button-primary" id="btnCreateProject">{{t('submit')}}</button>
-  </dxi-toolbar-item>
-</dx-popup>
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-primary" id="btnCreateProject" type="submit" [disabled]="submitDisabled">
+        {{ t('submit') }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
 </div>

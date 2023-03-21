@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasStyle, linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -26,9 +25,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
   providedIn: 'root',
 })
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
-  enableCopyPasteAnnotations$: Observable<boolean>;
   enableMergeSplitAnnotations$: Observable<boolean>;
-  enableArrowTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
   enableManualLinkedCountTool$: Observable<boolean>;
   enableLengthTool$: Observable<boolean>;
@@ -37,7 +34,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableAreaTool$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
-  enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
   enableDrawingCompare$: Observable<boolean>;
@@ -68,17 +64,11 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     const environmentFeatures = environment.features;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
 
-    this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
-    );
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
     );
     this.enableDrawingCompare$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
-    );
-    this.enableArrowTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_ArrowAnnotation || environmentFeatures.arrowTool)
     );
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
@@ -103,9 +93,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DrawingLegend || environmentFeatures.drawingLegend)
-    );
-    this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)

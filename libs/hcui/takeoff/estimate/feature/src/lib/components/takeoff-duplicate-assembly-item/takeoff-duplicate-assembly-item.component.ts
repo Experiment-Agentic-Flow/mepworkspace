@@ -18,12 +18,12 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffItemBasicDetail } from '@hcworkspace/takeoff/estimate/ui';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
 @Component({
   selector: 'mep-takeoff-duplicate-assembly-item',
@@ -36,7 +36,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   @Input() isOpen = false;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() duplicateItem: EstimateLineItem;
-  @Input() panelTopPosition = '39px';
+  @Input() topPosition: string;
   @Input() isDrawingSelectionEnabled = false;
   @Output() duplicationSuccess = new EventEmitter();
 
@@ -80,7 +80,6 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   ) {
     this.duplicateAuditTrailForm = this.formBuilder.group({});
   }
-
   ngAfterViewInit() {}
 
   ngOnChanges(changes) {

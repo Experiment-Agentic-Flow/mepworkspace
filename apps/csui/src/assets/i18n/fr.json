@@ -13,13 +13,14 @@
     "signOut": "Se déconnecter",
     "signOutConfirm": "Voulez-vous vraiment vous déconnecter?",
     "signOutCancel": "Annuler",
+    "manageMyTrimbleAccount": "[Manage MyTrimble Account]",
     "tooltip": {
       "mainMenu": "Menu principal",
       "home": "Accueil",
       "help": "Aide",
       "profile": "Profil"
     },
-    "companySettings": "Paramètres de l'enterprise"
+    "userSettings": "[User Settings]"
   },
   "leftNavigation": {
     "projects": "Projets",
@@ -29,6 +30,7 @@
   "yesDelete": "Oui, supprimer",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
   "cancelButton": "Annuler",
+  "saveButton": "Enregistrer",
   "calendar": {
     "today": "Aujourd'hui"
   },

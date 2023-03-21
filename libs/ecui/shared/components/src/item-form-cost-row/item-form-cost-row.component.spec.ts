@@ -23,9 +23,11 @@ import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/share
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { UiCommonModule } from '../../../../ui-common/src/lib/ui-common.module';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { DataEntryMode, DataType, FieldPath, FormatParse } from '@hcworkspace/ecui/utils-common';
-import { DataEntryInfo, DataEntryLogic, SnackbarService, TextInputLogic, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
+import { DataEntryMode, DataType, FieldPath, FormatParse, Undefined } from '@hcworkspace/ecui/utils-common';
+import { BsComponentModalComponent, DataEntryInfo, DataEntryLogic, SnackbarService, TextInputLogic, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
 import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { LabEqRateTableDto, LabEqType, LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDataLoader , LabEqAllData, ChooseCrewComponent, ChooseCrewResult} from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
@@ -40,12 +42,13 @@ describe(ItemFormCostRowComponent.name, () => {
     const createComponentStub = <any>{};
 
     await TestBed.configureTestingModule({
-      declarations: [ItemFormCostRowComponent],
+      declarations: [ItemFormCostRowComponent, ChooseCrewComponent],
       imports: [RouterTestingModule, FormsModule, UiCommonModule, HttpClientTestingModule],
       providers: [
         { provide: Store },
         { provide: ItemFormCostRowComponent, useFactory: () => createComponentStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
+        { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
       ],
     }).compileComponents();
   });
@@ -128,11 +131,36 @@ describe(ItemFormCostRowComponent.name, () => {
   });
 
   it('should create', () => {
+    
     fixture.detectChanges();
     expect(component).toBeTruthy();
     expect(component.dataEntryLogics.length).toBeGreaterThan(0);
   });
 
+  it("should load choose crew dropdown data on ngAfterViewInit",()=>{
+    let db = {
+      id: "1", name: "labor", type: LabEqType.Labor, isDeleted: false, lastModified: new Date()
+    }
+    let rateTable = new LabEqRateTableDto();
+    rateTable.id = "rt1";
+    rateTable.databaseId = "1";
+    rateTable.name = "rt1";
+
+    component.labEqData = {crews: [], databases: [db], rateTableMembers: [], rateTables: [rateTable], trades: []};
+    
+    const chooseCrewComponent = jasmine.createSpyObj('ChooseCrewComponent', ['state', 'showSelectedValues']);
+    const stateInit = jasmine.createSpy('state.init');
+    const stateLoad = jasmine.createSpy('state.loadData');
+    chooseCrewComponent.state.init = stateInit;
+    chooseCrewComponent.state.loadData = stateLoad;
+    chooseCrewComponent.loadData = ()=> {};
+    component.chooseCrewComponent = chooseCrewComponent;
+    
+    let spy = spyOn(component.chooseCrewComponent,'loadData');
+
+    component.ngAfterViewInit();
+    expect(spy).toHaveBeenCalled();
+  })
   it('should display required UI items', () => {
     fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);
@@ -325,6 +353,70 @@ describe(ItemFormCostRowComponent.name, () => {
     expect(foundName).toBeTruthy();
   });
 
+  it('should handle Labor, which willhave button', () => {
+    const costItem = new CostItem();
+    const jobCostCategoryWbsItems: WbsItem[] = [];
+    const item = new Item();
+    item.id = '1';
+    item.costs = {};
+    item.wbses = {};
+
+    const costType = CostTypeTemplates.getMockCostTypes()[1];
+
+    const costCenter = new CostCenter();
+
+    costCenter.id = '1';
+    costCenter.name = costCenterName;
+
+    costItem.costCenter = costCenter;
+
+    costItem.costType = costType;
+
+    costItem.rate = testRate;
+    costItem.conversion = testProd;
+    costItem.unitCost = testUnitCost;
+    costItem.unit = 'cm';
+
+    const key = CostType.composeCostKey(costType, costCenter);
+    item.costs[key] = costItem;
+
+    component.item = item;
+    component.costItem = costItem;
+
+    // this will execise some code with JobCostCodes
+    const jcc = new WbsItem();
+    jcc.name = 'dummy';
+    jcc.code = 'dummy';
+    component.jobCostCategoryWbsItems = [jcc];
+
+    const collections: ItemRowCollections = {
+      labEqDbs: [],
+      wbsTypes: [],
+      costCenters: [],
+      systemCostTypes: [costType],
+      keyQuantityTypes: [],
+      formulas: [],
+      units: [ UnitWithCode.createBasic('1','cm', 'cm', '')]
+    } as ItemRowCollections;
+    component.itemRow = new ItemRow(item, collections, []);
+
+    const snackbarService = TestBed.inject(SnackbarService);
+    const spy = spyOn(snackbarService, 'show');
+
+    component.initFromInputs();
+
+    const logicUnit = component.dataEntryLogics.firstOrDefault(
+      del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>('unitCost')
+    );
+    expect(logicUnit).toBeTruthy();
+    expect(logicUnit.showPlaceHolders).toBe(false);
+    expect(spy).not.toHaveBeenCalled();
+
+    // check that the costcentername is
+    const foundName = component.label.indexOf(costType.name) >= 0;
+    expect(foundName).toBeTruthy();
+  });
+
   it('should handle estimate cost item', () => {
     const estimate = new Estimate('', '');
 
@@ -447,4 +539,63 @@ describe(ItemFormCostRowComponent.name, () => {
 
   });
 
+  it("should show Crew Selection Modal on button click",()=>{
+
+    component.chooseCrewDialog = new BsComponentModalComponent();
+    let crewSpy = spyOn(component.chooseCrewDialog,'show');
+    component.showCrewSelectionModal('','', null,null);
+    expect(crewSpy).toHaveBeenCalled();
+
+  });
+
+  it("should get choose Crew Dialog Style",()=>{
+    expect(component.chooseCrewDialogStyle).toEqual({ width: '800px', left: 'calc(50% - 400px)', height: '500px', top: 'calc(50% - 250px)' });
+  });
+
+  it("should hide Choose Crew",()=>{
+    component.chooseCrewDialog = new BsComponentModalComponent();
+    let crewSpy = spyOn(component.chooseCrewDialog,'hide');
+    component.hideChooseCrew();
+    expect(crewSpy).toHaveBeenCalled();
+  });
+
+  it("should assign Chosen Crew and rate on ok",()=>{
+    let chooseCrewResult : ChooseCrewResult = {
+      databaseId: '1',
+      crewCode: 'crew',
+      rateTableName: 'rt1',
+      rateTableColumnName: 'rtc1',
+      rate: 5
+    };
+    component.chooseCrewDialog = new BsComponentModalComponent();
+    let crewSpy = spyOn(component.chooseCrewDialog,'hide');
+
+    let crewData = new DataEntryInfo(DataEntryMode.TextInput, 'crew', 1, "Crew", '123px', '', '', undefined, true);
+    let rateData = new DataEntryInfo(DataEntryMode.TextInput, 'rate', 1, "rate", '123px', '', '', undefined, true);
+
+    component.dataEntryLogics.push(new DataEntryLogic('1','new', crewData, ()=>{}));
+    component.dataEntryLogics.push(new DataEntryLogic('1','3', rateData, ()=>{}));
+
+    let crewDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldDisplayName === "Crew");
+    let rateDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldName === "rate");
+
+    component.assignChosenCrew(chooseCrewResult);
+    expect(crewDataEntryLogic.textInputLogic.value).toEqual('crew');
+    expect(rateDataEntryLogic.textInputLogic.value).toEqual('5.00');
+    expect(crewSpy).toHaveBeenCalled();
+
+    chooseCrewResult = {
+      databaseId: '1',
+      crewCode: undefined,
+      rateTableName: '',
+      rateTableColumnName: 'rtc1',
+      rate: 0
+    }
+    
+    component.assignChosenCrew(chooseCrewResult);
+    expect(crewDataEntryLogic.textInputLogic.value).toEqual('');
+    expect(rateDataEntryLogic.textInputLogic.value).toEqual('');
+    expect(crewSpy).toHaveBeenCalledTimes(2);
+
+  })
 });

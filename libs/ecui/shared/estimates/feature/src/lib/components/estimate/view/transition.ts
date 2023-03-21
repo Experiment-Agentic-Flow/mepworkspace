@@ -188,6 +188,10 @@ export class Transition {
         this.setupProdUnit();
         this.wbsDisplayCategoryLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
         // fieldinfo displaynames are translated
+        this.fieldDisplayNameChanged(viewTypeId);
+    }
+
+    public fieldDisplayNameChanged(viewTypeId: TypeId) {
         this.setupFieldInfos(this.estimate);
         this.viewState.insertColumnManager.displayCategories = this.getFieldDisplayCategories(viewTypeId);
     }

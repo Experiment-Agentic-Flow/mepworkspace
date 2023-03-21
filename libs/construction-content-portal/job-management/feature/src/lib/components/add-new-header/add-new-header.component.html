@@ -10,7 +10,6 @@
         [multiple]="false"
         [clearable]="false"
         [searchable]="true"
-        (mousewheel)="mousewheel($event)"
         placeholder="{{t('select')}}"
         [appendTo]="'body'"
         [(ngModel)]="selectedMappedTo"
@@ -21,18 +20,18 @@
     <div class="divider"></div>
     <div class="property-value" *ngFor="let col of columns; let i = index">
       <div *ngIf="i > 0">
-        <label>{{t('seperator')}}*</label>
+        <label>{{t('separator')}}*</label>
         <ng-select
           class="mapped-to"
-          [items]="seperators"
+          [items]="headerSeparators"
           bindLabel="name"
+          bindValue="value"
           [multiple]="false"
           [clearable]="false"
           [searchable]="true"
           placeholder="{{t('select')}}"
           [appendTo]="'body'"
-          (mousewheel)="mousewheel($event)"
-          [(ngModel)]="col.seperator"
+          [(ngModel)]="col.separator"
           ngDefaultControl
         >
         </ng-select>
@@ -49,7 +48,6 @@
             [searchable]="true"
             [appendTo]="'body'"
             placeholder="{{t('select')}}"
-            (mousewheel)="mousewheel($event)"
             [(ngModel)]="col.name"
             ngDefaultControl
           >
@@ -65,7 +63,7 @@
         class="new-column-btn"
         stylingMode="outlined"
         type="default"
-        text="{{t('addColumn')}}"
+        text="{{t('addHeader')}}"
         icon="/assets/images/Vector.svg"
         (click)="onNewColumn()"
       >
@@ -91,7 +89,7 @@
         type="default"
         text="{{t('add')}}"
         (click)="addNewHeader()"
-        [disabled]="!selectedMappedTo || !columns[0].name"
+        [disabled]="disabledAddButton()"
       >
       </dx-button>
     </div>

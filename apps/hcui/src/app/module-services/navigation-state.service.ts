@@ -43,8 +43,14 @@ export class NavigationStateService implements StateService {
       this.applicationSettingsFacade.applicationSettings$,
     ]).pipe(map(([featureLMP, companySettings]) => !(featureLMP && companySettings.region === 'UK')));
 
-    this.myTrimbleAccountURI$ = this.licenseFacade.featureLMP$.pipe(
-      map((featureLMP) => (featureLMP ? environment.lmpURI : environment.ampURI))
+    this.myTrimbleAccountURI$ = combineLatest([this.licenseFacade.featureLMP$, this.licenseFacade.isEmsV4$]).pipe(
+      map(([featureLMP, isEmsV4]) => {
+        let myTrimbleURI = featureLMP ? environment.lmpURI : environment.ampURI;
+        if (isEmsV4) {
+          myTrimbleURI = environment.myTrimbleURI;
+        }
+        return myTrimbleURI;
+      })
     );
 
     this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
