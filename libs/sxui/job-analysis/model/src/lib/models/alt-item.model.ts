@@ -6,4 +6,8 @@ export class AltItem {
   description!: string;
   price!: string;
   uom!: string;
+  parentreqManufacturer!: string;
+  parentresManufacturer!: string;
+  parentMatchStatus!: string;
+  parentResponseStatus!: string;
 }
