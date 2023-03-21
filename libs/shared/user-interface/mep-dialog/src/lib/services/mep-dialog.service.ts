@@ -57,6 +57,7 @@ export class MepDialogService {
         primaryButtonText: dialogOptions.primaryButtonText,
         secondaryButtonText: dialogOptions.secondaryButtonText,
         isCloseButtonDisabled: dialogOptions.isCloseDisabled,
+        closeButtonTooltipText: dialogOptions.closeButtonTooltipText
       },
     });
 
@@ -77,7 +78,9 @@ export class MepDialogService {
     translatedDialogOptions.secondaryButtonText = !!options.secondaryButtonText
       ? this.translocoService.translate(`${featureScopeName}.${options.secondaryButtonText}`)
       : null;
-
+    translatedDialogOptions.closeButtonTooltipText = !!options.closeButtonTooltipText
+      ? this.translocoService.translate(`${featureScopeName}.${options.closeButtonTooltipText}`)
+      : null;
     return translatedDialogOptions;
   }
 }
