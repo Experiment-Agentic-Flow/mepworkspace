@@ -71,6 +71,30 @@ describe('JobManagement Reducer', () => {
     });
   });
 
+  describe('open job config rework dialog', () => {
+    it('should open job config rework dialog', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        jobConfigData: [{
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: "Approved"
+        }]
+      };
+      const action = JobManagementActions.handleJobConfigReworkDialog({ JobConfigReworkDialog: data });
+
+      const result = jobManagementReducer({ jobConfigReviewDialog: { name: '', flag: true } } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
   describe('open job transform dialog', () => {
     it('should open job transform dialog', () => {
       const data = {

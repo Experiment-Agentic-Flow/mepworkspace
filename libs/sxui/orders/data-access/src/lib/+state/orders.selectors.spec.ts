@@ -1,4 +1,4 @@
-import { OrderLineViewModel, OrderStatusEnum, OrderSummary, OrderViewModel, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress, OrderLineResponse, OrderResponse, OrderStatusEnum, OrderSummary, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { OrdersState } from './orders.reducer';
 import * as OrdersSelectors from './orders.selectors';
 
@@ -7,9 +7,18 @@ describe('Orders Selectors', () => {
     orders: OrdersState;
   };
 
+  const mockAddress = {
+    address1: 'address-1-test',
+    address2: 'address-2-test',
+    city: 'city-test',
+    country: 'country-test',
+    stateProvince: 'state-test',
+    postalCode: 'postal-code-test'
+  } as CivicAddress;
+
   const mockOrder1 = {
-    accountNo: 'account-no-1',
-    billingAddress: 'billing-address-1',
+    accountNumber: 'account-no-1',
+    billing: mockAddress,
     bomName: 'bom-name-1',
     contactEmails: ['contact-email-1'],
     id: 'id-1',
@@ -17,14 +26,14 @@ describe('Orders Selectors', () => {
     isDigital: false,
     isEmailToSupplier: false,
     projectName: 'project-name-1',
-    purchaseOrderNo: 'purchase-order-no-1',
+    number: 'purchase-order-no-1',
     requiredByDate: new Date(),
-    shippingAddress: 'shipping-address-1',
-    status: OrderStatusEnum.Draft,
+    delivery: mockAddress,
+    status: { value: OrderStatusEnum.Draft },
     supplierName: 'supplier-name-1',
-    totalOrderCost: 1000,
-    totalOrderQuantity: 10
-  } as OrderViewModel;
+    totalCost: 1000,
+    totalQuantity: 10,
+  } as OrderResponse;
 
   const mockOrderSummary1 = {
     id: 'id-1',
@@ -65,23 +74,21 @@ describe('Orders Selectors', () => {
     pageSize: 2
   } as Paginated<OrderSummary>
 
-  const mockOrderLineViews = [
-    {
-      bomLineId: 'bom-line-id-1',
-      catalogNumber: 'catalog-number-1',
-      componentId: 'component-id-1',
-      currency: 'USD',
-      description: 'description-1',
-      id: 'id-1',
-      manufacturer: 'manufacturer-1',
-      orderId: 'order-id-1',
-      quantity: 10,
-      size: 'size-1',
-      totalPrice: 100,
-      unitPrice: 10,
-      uom: 1,
-    },
-  ] as OrderLineViewModel[];
+  const mockOrderLine = {
+    bomLineId: 'bom-line-id-1',
+    catalogNumber: 'catalog-number-1',
+    componentId: 'component-id-1',
+    currency: 'USD',
+    componentName: 'component-name-1',
+    id: 'id-1',
+    manufacturerName: 'manufacturer-name-1',
+    orderId: 'order-id-1',
+    quantity: 10,
+    size: 'size-1',
+    totalCost: 100,
+    unitPrice: 10,
+    uomQuantity: 1,
+  } as OrderLineResponse;
 
   const mockProjectInfo = {
     id: 'test-id',
@@ -94,7 +101,7 @@ describe('Orders Selectors', () => {
         orderIds: [],
         order: undefined,
         orderSummaries: undefined,
-        orderLines: [],
+        orderLines: undefined,
         ordersBreadcrumbs: [],
         projectInfo: undefined
       },
@@ -148,12 +155,12 @@ describe('Orders Selectors', () => {
       storeState = {
         orders: {
           ...storeState.orders,
-          orderLines: mockOrderLineViews
+          orderLines: { items: [mockOrderLine] } as Paginated<OrderLineResponse>
         }
       }
       const result = OrdersSelectors.getOrderLines(storeState);
 
-      expect(result).toEqual(mockOrderLineViews);
+      expect(result.items[0]).toEqual(mockOrderLine);
     });
   });
 
@@ -165,15 +172,15 @@ describe('Orders Selectors', () => {
           catalogNumber: 'catalog-number-1',
           componentId: 'component-id-1',
           currency: 'USD',
-          description: 'description-1',
+          componentName: 'componentName-1',
           id: 'id-1',
-          manufacturer: 'manufacturer-1',
+          manufacturerName: 'manufacturer-1',
           orderId: 'order-id-1',
           quantity: 10,
           size: 'size-1',
-          totalPrice: 100,
+          totalCost: 100,
           unitPrice: 10,
-          uom: 1,
+          uomQuantity: 1,
           isDeleted: true
         },
         {
@@ -181,22 +188,22 @@ describe('Orders Selectors', () => {
           catalogNumber: 'catalog-number-2',
           componentId: 'component-id-2',
           currency: 'USD',
-          description: 'description-2',
+          componentName: 'componentName-2',
           id: 'id-2',
-          manufacturer: 'manufacturer-2',
+          manufacturerName: 'manufacturer-2',
           orderId: 'order-id-1',
           quantity: 20,
           size: 'size-2',
-          totalPrice: 200,
+          totalCost: 200,
           unitPrice: 20,
-          uom: 1,
+          uomQuantity: 1,
         },
-      ] as OrderLineViewModel[];
+      ] as OrderLineResponse[];
 
       storeState = {
         orders: {
           ...storeState.orders,
-          orderLines: orderLineViews
+          orderLines: { items: orderLineViews } as Paginated<OrderLineResponse>
         }
       }
       const result = OrdersSelectors.getActiveOrderLines(storeState);
