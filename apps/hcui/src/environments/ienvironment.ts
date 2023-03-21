@@ -81,7 +81,6 @@ export interface IEnvironment {
   readonly scalesURI: string;
   readonly sitesURI: string;
   readonly symbolPointsURI: string;
-  readonly summaryV2_URI: string;
   readonly systemURI: string;
   readonly takeoffOrchestratorURI: string;
   readonly takeoffSagaHubConfig: { hubName: string; url: string };
@@ -207,7 +206,6 @@ export class IEnvironmentTest implements IEnvironment {
   scalesURI = null;
   sitesURI = null;
   symbolPointsURI = null;
-  summaryV2_URI = null;
   systemURI = null;
   takeoffOrchestratorURI = null;
   takeoffSagaHubConfig = null;

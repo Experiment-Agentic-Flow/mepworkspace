@@ -1,19 +1,23 @@
 import { Observable } from 'rxjs';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { SummaryDataAccessConfig } from '../config/summary.config';
 import { CompositeObjectPutModel } from '../models/composite-object-put-model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CompositeObjectGetModel } from '../models/composite-object-get-model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MantaEmailRequestModel } from '../models/send-quote.model';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { SummaryConfigService } from '../config/summary-config.service';
+import { ISummaryDataAccessConfig } from '../config/summary.config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SummaryService {
-  constructor(private summaryConfig: SummaryDataAccessConfig, private httpClient: HttpClient) {}
+  summaryConfig: ISummaryDataAccessConfig;
+  constructor(@Inject(SummaryConfigService) private summaryConfigService: SummaryConfigService, private httpClient: HttpClient) {
+    this.summaryConfig = this.summaryConfigService.serviceConfig;
+  }
 
   applyPricingUpdate(estimateId: string): Observable<boolean> {
     return this.httpClient.get<any>(`${this.summaryConfig.pricingUpdateURI}/PriceUpdate/${estimateId}`);

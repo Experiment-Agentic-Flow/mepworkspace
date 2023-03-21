@@ -118,7 +118,6 @@ export const environment: IEnvironment = {
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   sitesURI: 'https://euservices.trimbleplatform.com/sites/site',
   symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
-  summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffOrchestratorURI: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
   takeoffSagaHubConfig: {
