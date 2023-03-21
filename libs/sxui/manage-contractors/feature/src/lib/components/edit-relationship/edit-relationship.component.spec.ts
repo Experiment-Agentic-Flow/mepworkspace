@@ -71,6 +71,7 @@ describe('EditRelationshipComponent', () => {
   const checkBoxStatus = [true, false];
 
   beforeEach(async () => {
+    const formBuilder: FormBuilder = new FormBuilder();
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
       openEditPopUp: () => {},
       closeEditPopUp: () => {},
@@ -80,6 +81,7 @@ describe('EditRelationshipComponent', () => {
       imports:[FormsModule, ReactiveFormsModule],
       declarations: [EditRelationshipComponent],
       providers: [
+        { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
       ],
     }).compileComponents();
