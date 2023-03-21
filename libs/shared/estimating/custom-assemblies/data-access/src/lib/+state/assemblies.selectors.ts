@@ -11,7 +11,11 @@ const getRootFoldersLoaded = createSelector(getAssembliesState, (state) => state
 const getSelectedRootFolderId = createSelector(getAssembliesState, (state) => state.selectedRootFolderId);
 
 const getAssemblyItems = createSelector(getAssembliesState, (state) => state.assemblyItems);
-const getSelectedFolder = createSelector(getAssembliesState, (state) => state.selectedFolder);
+
+const getSelectedFolder = createSelector(getAssembliesState, (state) => {
+  const selectedFolderId = state.selectedFolders[state.selectedRootFolderId];
+  return state.folders.find((item) => item.id === selectedFolderId);
+});
 const getSelectedAssembly = createSelector(getAssembliesState, (state) => state.selectedAssembly);
 const getError = createSelector(getAssembliesState, (state) => state.error);
 const getSaveFolderStatus = createSelector(getAssembliesState, (state) => state.saveFolderStatus);
