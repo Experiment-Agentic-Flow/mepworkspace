@@ -47,7 +47,7 @@ export class BomBreadcrumbsService {
           path: '/orders/myorders'
         },
         {
-          id: 'bom',
+          id: 'bomName',
           name: bom.name,
           path: `/bom/${bom.id}`
         }
@@ -70,11 +70,11 @@ export class BomBreadcrumbsService {
       },
       {
         id: 'orderList',
-        name: this.translocoService.translate('procurementProjects.orders'),
+        name: this.translocoService.translateObject('procurementProjects.orders'),
         path: '/orders/orderlist'
       },
       {
-        id: 'bom',
+        id: 'bomName',
         name: bom.name,
         path: `/bom/${bom.id}`
       },
