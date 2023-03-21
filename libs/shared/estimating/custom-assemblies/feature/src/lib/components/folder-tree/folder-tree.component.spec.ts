@@ -75,17 +75,17 @@ describe('FolderTreeComponent', () => {
     [
       {
         selectedFolder: { id: '1234' },
-        newFolder: [{ id: '123', folderName: 'Folder 1' } as any],
+        newFolder: [{ id: '123', folderName: 'Folder 1' } as AssemblyFolder],
         shouldBeCalledTimes: 1,
       },
       {
         selectedFolder: { id: '1234' },
-        newFolder: [{ id: '1234', folderName: 'Folder 1' } as any],
+        newFolder: [{ id: '1234', folderName: 'Folder 1' } as AssemblyFolder],
         shouldBeCalledTimes: 0,
       },
       {
         selectedFolder: { id: '1234' },
-        newFolder: [<any>{ folderName: 'Folder 1' }, <any>{ folderName: 'Folder 2' }],
+        newFolder: [{ folderName: 'Folder 1' } as AssemblyFolder, { folderName: 'Folder 2' } as AssemblyFolder],
         shouldBeCalledTimes: 0,
       },
     ].forEach((testData) => {
@@ -94,7 +94,7 @@ describe('FolderTreeComponent', () => {
       }call assembliesFacade selectedFolderChanged, depending if is only one row selected and the folder is currently the selected one`, () => {
         initializeComponent();
 
-        component.selectedFolder = testData.selectedFolder as any;
+        component.selectedFolder = testData.selectedFolder as AssemblyFolder;
 
         component.onSelectionChanged({
           selectedRowsData: testData.newFolder,
@@ -786,7 +786,7 @@ describe('FolderTreeComponent', () => {
     it('should call deleteConfirmation', async () => {
       const deleteSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
       initializeComponent();
-      component.deleteSelectedFolder(<any>'123456');
+      component.deleteSelectedFolder({ id: '123456' } as AssemblyFolder);
 
       await fixture.whenStable();
 
@@ -833,7 +833,7 @@ describe('FolderTreeComponent', () => {
       spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
       initializeComponent();
-      component.deleteSelectedFolder(<any>'123456');
+      component.deleteSelectedFolder({ id: '123456' } as AssemblyFolder);
       await fixture.whenStable();
 
       expect(mepDialogService.customDialog).toHaveBeenCalledWith({
