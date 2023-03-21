@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, of } from 'rxjs';
+import { CompanySettings, Region } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
-import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { map, pluck } from 'rxjs/operators';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
@@ -30,17 +30,18 @@ export class EstimatesStateService extends StateService {
   companySettings$: Observable<CompanySettings>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
-  selectedProjectId$ = of(null);
-  allUserProjects$: Observable<any>;
-  defaultMeasurementUnits$: Observable<MeasurementUnits>;
   featureCreateJobs$: Observable<boolean>;
-  selectedProject$: Observable<ProjectResponse>;
+
+  selectedProject$ = this.projectsFacade.selectedProject$;
+  selectedProjectId$ = this.projectsFacade.selectedProjectId$;
+  allUserProjects$ = this.projectsFacade.allUserProjects$;
 
   constructor(
     licenseFacade: LicenseFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
     appSettingsFacade: ApplicationSettingsFacade,
-    private drawingFacade: DrawingsFacade
+    private drawingFacade: DrawingsFacade,
+    private projectsFacade: ProjectsFacade
   ) {
     super();
     const environmentFeatures = environment.features;
@@ -53,16 +54,15 @@ export class EstimatesStateService extends StateService {
     this.userName$ = mepAuthenticateFacade.userName$;
     this.companySettings$ = appSettingsFacade.applicationSettings$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
-    this.defaultMeasurementUnits$ = appSettingsFacade.applicationSettings$.pipe(
-      pluck('estimationSettings', 'defaultMeasurementUnits')
-    );
     this.featureCreateJobs$ = licenseFacade.featureFlagData$.pipe(
       map((data) => data.LC_CreateJobs || environmentFeatures.createJobs)
     );
     this.applicationId$ = of(environment.applicationId);
   }
 
-  setProjectId(projectId: string) {}
+  setProjectId(projectId: string) {
+    this.projectsFacade.selectProject(projectId);
+  }
 
   resetUsedWorkBreakdowns() {}
 }

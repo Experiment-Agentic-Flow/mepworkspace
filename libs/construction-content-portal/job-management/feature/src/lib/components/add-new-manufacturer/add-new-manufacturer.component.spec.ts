@@ -16,7 +16,7 @@ describe('AddNewManufacturerComponent', () => {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {},
+      handleConfirmationDialog: () => {}
     });
 
     TestBed.configureTestingModule({

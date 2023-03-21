@@ -12,12 +12,12 @@ import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryUKElectricalContentProvider implements ContentProvider {
-  providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
+  providerKey = TOPAZ_COMPONENT_PROVIDER_KEY; 
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
-    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
+    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory
   ) {
     this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK).subscribe((config) => {
       this.contentSearchConfig = config;

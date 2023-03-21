@@ -5,11 +5,11 @@ import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffItemBasicDetail } from '@hcworkspace/takeoff/estimate/ui';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Guid } from 'guid-typescript';
 import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
 @Component({
   selector: 'mep-takeoff-duplicate-item',
@@ -20,7 +20,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   @Input() isOpen = false;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() duplicateItem: EstimateLineItem;
-  @Input() panelTopPosition = '39px';
+  @Input() topPosition: string;
   @Input() isDrawingSelectionEnabled = false;
   @Output() duplicationSuccess = new EventEmitter();
 

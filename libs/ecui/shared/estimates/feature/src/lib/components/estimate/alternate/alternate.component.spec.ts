@@ -16,6 +16,10 @@ import { WbsHierarchy } from "../../../data/WbsHierarchy";
 import { WbsItem } from "../../../data/WbsItem";
 import { WbsItemFlags } from "../../../data/WbsItemFlags"
 import { ChangeType } from '@hcworkspace/ecui/utils-common';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { HttpClientModule } from '@angular/common/http';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 // Export the setup of async beforeEach for secondary spec files to use
 export async function alterCompBeforeEachAsync() {
@@ -25,11 +29,15 @@ export async function alterCompBeforeEachAsync() {
       RouterTestingModule,
       TranslocoTestingModule,
       UiCommonModule,
-      TwineSharedComponentsModule
+      StoreModule.forRoot({}),
+      EffectsModule.forRoot([]),
+      TwineSharedComponentsModule,
+      HttpClientModule
     ],
     declarations: [AlternateComponent, ChangeTableComponent],
     providers: [
-      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
     ]
   }).compileComponents();
 }

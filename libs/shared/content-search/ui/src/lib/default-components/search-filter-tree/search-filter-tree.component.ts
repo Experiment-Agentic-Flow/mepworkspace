@@ -56,7 +56,7 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
       ? this.treeList.instance.collapseRow(currentNode.key)
       : this.treeList.instance.expandRow(currentNode.key);
 
-    if (!currentNode?.hasChildren) {
+    if (!currentNode?.hasChildren && this.expandedNodeKeys[this.expandedNodeKeys.length - 1] !== e.key) {
       this.selectionChanged.emit([...this.expandedNodeKeys, e.key]);
     }
   }

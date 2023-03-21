@@ -14,6 +14,7 @@ using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 using System.Threading;
+using liveCount_e2e.Helper;
 
 
 namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
@@ -56,6 +57,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private CanvasToasterPage _canvasToasterPage;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasStyleHelper _canvasStyleHelper;
+    private CanvasSetupHelper _canvasSetupHelper;
 
     public RectangleAnnotationFeatureSteps
       (
@@ -71,7 +73,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       CanvasLayerHelper canvasLayerHelper,
       CanvasToasterPage canvasToasterPage,
       CanvasContextMenuHelper canvasContextMenuHelper,
-      CanvasStyleHelper canvasStyleHelper
+      CanvasStyleHelper canvasStyleHelper,
+      CanvasSetupHelper canvasSetupHelper
       )
     {
       _drawingsHelper = drawingsHelper;
@@ -87,6 +90,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasToasterPage = canvasToasterPage;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasStyleHelper = canvasStyleHelper;
+      _canvasSetupHelper = canvasSetupHelper;
     }
 
     [Given(@"the estimator uploads the drawing and set (.*) scale")]
@@ -120,9 +124,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
         xy200CanvasCoordinates.yCoord
       };
 
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
     }
 
@@ -289,9 +291,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsMoveAnnotation);
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsSelectAnnotation);
     }
     [When(@"the estimator updates layer and style to new value")]
@@ -308,9 +308,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       Thread.Sleep(300);
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
     }

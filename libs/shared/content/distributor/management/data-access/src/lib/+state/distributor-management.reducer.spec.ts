@@ -7,19 +7,24 @@ describe('DistributorManagement Reducer', () => {
 
   beforeEach(() => {
     initialState = {
-      myDistributors: [],
-      distributors: undefined
+      distributors: [],
+      myDistributors: undefined
     };
   });
 
-  describe('loadMyDistributors', () => {
+  describe('loadMyDistributor', () => {
     it('should reset to initial state when starting to load my distributors', () => {
+      const myDistributors: Paginated<MyDistributor> = <any>{
+        items: [
+          { distributorId: '1' }
+        ],
+      }
       const newState = distributorManagementReducer(
         {
           ...initialState,
-          myDistributors: <MyDistributor[]>[{ distributorId: '1' }],
+          myDistributors: myDistributors
         },
-        DistributorManagementActions.loadMyDistributors()
+        DistributorManagementActions.loadMyDistributors({pageNumber: 1, pageSize: 1})
       );
 
       expect(newState).toEqual(initialState);
@@ -28,49 +33,6 @@ describe('DistributorManagement Reducer', () => {
 
   describe('loadMyDistributorsSuccess', () => {
     it('should load MyDistributors successfully', () => {
-      const dummyDistributors: MyDistributor[] = <any>[
-        {
-          distributorId: '1',
-          name: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          name: 'Distributor two',
-        },
-      ];
-
-      const newState = distributorManagementReducer(
-        initialState,
-        DistributorManagementActions.loadMyDistributorsSuccess({ payload: dummyDistributors })
-      );
-
-      expect(newState.myDistributors).toEqual(dummyDistributors);
-    });
-  });
-
-  describe('loadDistributor', () => {
-    it('should reset to initial state when starting to load distributors', () => {
-      const distributors: Paginated<MyDistributor> = <any>{
-        items: [
-          { distributorId: '1' }
-        ],
-
-      }
-      const newState = distributorManagementReducer(
-        {
-          ...initialState,
-          distributors: distributors
-        },
-        DistributorManagementActions.loadDistributors({pageNumber: 1, pageSize: 1})
-      );
-
-      expect(newState).toEqual(initialState);
-    });
-  });
-
-
-  describe('loadDistributorsSuccess', () => {
-    it('should load Distributors successfully', () => {
       const dummyDistributors: Paginated<MyDistributor> = <any>{
         items: [
           {
@@ -91,35 +53,37 @@ describe('DistributorManagement Reducer', () => {
 
       const newState = distributorManagementReducer(
         initialState,
-        DistributorManagementActions.loadDistributorsSuccess({ payload: dummyDistributors })
+        DistributorManagementActions.loadMyDistributorsSuccess({ payload: dummyDistributors })
       );
 
-      expect(newState.distributors).toEqual(dummyDistributors);
+      expect(newState.myDistributors).toEqual(dummyDistributors);
     });
   });
 
   describe('distributorDeleted', () => {
     it('should remove distributor', () => {
-      const distributors = <MyDistributor[]>[
-        {
-          relationshipId: '1',
-          name: 'Distributor one',
-        },
-        {
-          relationshipId: '2',
-          name: 'Distributor two',
-        },
-      ];
+      const myDistributors: Paginated<MyDistributor> = <any>{
+        items: [
+          {
+            relationshipId: '1',
+            name: 'Distributor one',
+          },
+          {
+            relationshipId: '2',
+            name: 'Distributor two',
+          },
+        ],
+      }
 
       const newState = distributorManagementReducer(
         {
           ...initialState,
-          myDistributors: distributors,
+          myDistributors: myDistributors,
         },
         DistributorManagementActions.distributorDeleted({ relationshipId: '1' })
       );
 
-      expect(newState.myDistributors).toEqual(<MyDistributor[]>[
+      expect(newState.distributors).toEqual(<MyDistributor[]>[
         {
           relationshipId: '2',
           name: 'Distributor two',

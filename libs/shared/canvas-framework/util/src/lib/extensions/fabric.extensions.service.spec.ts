@@ -8,17 +8,19 @@ import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled'
 import { FabricExtensionsLinkedView } from './fabric.extensions.linked-view';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
+import { FabricExtensionsRect } from './fabric.extensions.rect';
 import { FabricExtensionsRectangleWorkspace } from './fabric.extensions.rectangle-workspace';
 import { FabricExtensionsService } from './fabric.extensions.service';
 import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
 
 describe('FabricExtensionsService', () => {
-  let fabricExtensionsAnnotationCanvas: FabricExtensionsAnnotationCanvas;
   let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
-  let fabricExtensionsCircleStyled: FabricExtensionsCircleStyled;
-  let fabricExtensionsService: FabricExtensionsService;
+  let fabricExtensionsAnnotationCanvas: FabricExtensionsAnnotationCanvas;
   let fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline;
+  let fabricExtensionsCircleStyled: FabricExtensionsCircleStyled;
   let fabricExtensionsLinkedView: FabricExtensionsLinkedView;
+  let fabricExtensionsRect: FabricExtensionsRect;
+  let fabricExtensionsService: FabricExtensionsService;
 
   beforeEach(() => {
     fabricExtensionsActiveSelection = MockService(FabricExtensionsActiveSelection);
@@ -36,6 +38,9 @@ describe('FabricExtensionsService', () => {
     fabricExtensionsAnnotationOutline = MockService(FabricExtensionsAnnotationOutline);
     spyOnAllFunctions(fabricExtensionsAnnotationOutline);
 
+    fabricExtensionsRect = MockService(FabricExtensionsRect);
+    spyOnAllFunctions(fabricExtensionsRect);
+
     spyOn(FabricExtensionsAmorphousVertex, 'initialize');
     spyOn(FabricExtensionsObject, 'initialize');
     spyOn(FabricExtensionsPolyVertex, 'initialize');
@@ -46,9 +51,10 @@ describe('FabricExtensionsService', () => {
       providers: [
         { provide: FabricExtensionsActiveSelection, useValue: fabricExtensionsActiveSelection },
         { provide: FabricExtensionsAnnotationCanvas, useValue: fabricExtensionsAnnotationCanvas },
-        { provide: FabricExtensionsCircleStyled, useValue: fabricExtensionsCircleStyled },
         { provide: FabricExtensionsAnnotationOutline, useValue: fabricExtensionsAnnotationOutline },
+        { provide: FabricExtensionsCircleStyled, useValue: fabricExtensionsCircleStyled },
         { provide: FabricExtensionsLinkedView, useValue: fabricExtensionsLinkedView },
+        { provide: FabricExtensionsRect, useValue: fabricExtensionsRect },
       ],
     }).inject(FabricExtensionsService);
   });
@@ -98,9 +104,15 @@ describe('FabricExtensionsService', () => {
       fabricExtensionsService.initialize();
       expect(fabricExtensionsAnnotationOutline.initializeExtension).toHaveBeenCalledWith();
     });
+
     it('should initialize FabricExtensionsLinkedView', () => {
       fabricExtensionsService.initialize();
       expect(fabricExtensionsLinkedView.initialize).toHaveBeenCalledWith();
+    });
+    
+    it('should initialize FabricExtensionsRect', () => {
+      fabricExtensionsRect.initializeExtension();
+      expect(fabricExtensionsRect.initializeExtension).toHaveBeenCalledWith();
     });
   });
 });
