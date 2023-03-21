@@ -27,7 +27,10 @@ describe('SharedStylesDataAccessStateService', () => {
     const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
     estimatesFacadeStub.selectedEstimateId$ = of('MOCK_ESTIMATE_ID');
 
+    let result;
     const subject = TestBed.inject(SharedStylesDataAccessStateService);
-    subject.estimateId$.subscribe((estimateId) => expect(estimateId).toEqual('MOCK_ESTIMATE_ID'));
+    subject.estimateId$.subscribe((estimateId) => (result = estimateId));
+
+    expect(result).toEqual('MOCK_ESTIMATE_ID');
   });
 });
