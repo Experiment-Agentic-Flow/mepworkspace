@@ -37,7 +37,17 @@ export const initialJobManagementState: JobManagementState = {
       notes: null,
       mapStatus: null,
       approvalStatus: null
-    }
+    },
+    jobConfigData: [{
+      id: null,
+      importedFileHeader: null,
+      sampleValue: null,
+      mappedTo: null,
+      businessRule: null,
+      notes: null,
+      mapStatus: null,
+      approvalStatus: null
+    }]
   },
   addNewPropertyDialog: {
     selectedIndex: null,
