@@ -24,3 +24,7 @@ export const getSelected = createSelector(getSupplyEntities, getSelectedId, (ent
 export const fetchedSupply= createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState);
 export const fetchedPhaseOptions= createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phase);
 export const fetchedFrequencyOptions= createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.frequency);
+export const isLoaded = createSelector(getSupplyState, (state: SupplyState) => state.loaded);
+export const fetchedSystemEarthingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.systemEarthing);
+
+// export const supplySystem = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState.)

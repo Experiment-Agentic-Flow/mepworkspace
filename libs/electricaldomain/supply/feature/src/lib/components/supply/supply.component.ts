@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { SupplyEntity, SupplyFacade, addSupply, selectSupply, deleteSupply, initializeSupply, updateSupply, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
-import { Observable, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { Phase, SelectionOption, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Phase, SelectionOption, SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-supply',
@@ -11,13 +11,16 @@ import { Phase, SelectionOption, SelectionOptions } from 'libs/electricaldomain/
 })
 export class SupplyComponent implements OnInit {
   
-  constructor(private supplyFacade: SupplyFacade,
-    private readonly store: Store<SupplyEntity>) {
+  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
     this.supplies = [];
-    this.supply$ = {};
-    this.supplyEntity$ = {};
-    this.phaseOptions$ = {} as SelectionOptions<Phase>;
-    this.frequencyOptions$ = {} as SelectionOptions<number>;
+    this.supply = {};
+    this.supplyEntity = {};
+    this.phaseOptions = {} as SelectionOptions<Phase>;
+    this.frequencyOptions = {} as SelectionOptions<number>;
+    this.isLoaded$ = of(false);
+    // this.supplySystems = ['TN', 'TT'];
+    this.selectedSupplySystem = 'TN';
+    this.systemEarthingOptions = {} as SelectionOptions<SystemEarthing>;
     }
 
   supplies: SupplyEntity[];
@@ -25,18 +28,19 @@ export class SupplyComponent implements OnInit {
   acquiredSupply: SupplyEntity | undefined;
   private ngUnSubscribe = new Subject();
 
-supply$: ViewSupply;
-supplyEntity$: SupplyEntity;
-phaseOptions$: SelectionOptions<Phase> | undefined;
-frequencyOptions$: SelectionOptions<number> | undefined;
+supply: ViewSupply;
+supplyEntity: SupplyEntity;
+phaseOptions: SelectionOptions<Phase> | undefined;
+frequencyOptions: SelectionOptions<number> | undefined;
+isLoaded$ : Observable<boolean>;
+// supplySystems: string[] = ['TN', 'TT'];
+systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
+selectedSupplySystem: string;
   //supply$: Observable<ViewSupply | null | undefined>;
   ngOnInit(): void {
-    this.supplyFacade.allSupply$.pipe().subscribe(supplies => {
-      this.supplies = supplies;
-    });
-    this.supplyFacade.selectedSupply$.pipe().subscribe(supply => {
-      this.selectedSupply = supply;
-    });
+    this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
+    this.isLoaded$ = this.supplyFacade.isLoaded$;
+    this.supplyFacade.selectedSupply$.pipe().subscribe(supply => {this.selectedSupply = supply;});
   }
 
   // addSupply(newId: string,newName: string): void {
@@ -55,17 +59,14 @@ frequencyOptions$: SelectionOptions<number> | undefined;
     this.store.dispatch(initializeSupply({projectId: prjId, supplyId: supId}));
     this.supplyFacade.fetchedSupply$.pipe().subscribe((supply => { 
       if(supply !== null && supply !== undefined)
-      this.supply$ = supply;
+      this.supply = supply;
     }));
-    this.supplyFacade.fetchedPhaseOptions$.pipe().subscribe(phaseOptions => {this.phaseOptions$ = phaseOptions});
-    this.supplyFacade.fetchedFrequencyOptions$.pipe().subscribe(frqOpts => {this.frequencyOptions$ = frqOpts});
+    this.supplyFacade.fetchedPhaseOptions$.pipe().subscribe(phaseOptions => {this.phaseOptions = phaseOptions});
+    this.supplyFacade.fetchedFrequencyOptions$.pipe().subscribe(frqOpts => {this.frequencyOptions = frqOpts});
+    this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarth => {this.systemEarthingOptions = sysEarth});
   }
 
   saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {
-//     const supply : ViewSupply = {
-// id: supplyId,
-// description: description
-//     }
     this.store.dispatch(updateSupply({projectId: projectId, supplyId: supplyId, viewSupply: supply}));
     console.log(supply);
   }
