@@ -35,6 +35,7 @@ describe('LandingPageComponent', () => {
       internalProjectId: 'internalProjectId',
       accountProjectId: 'accountProjectId',
       suppliers: [],
+      erpJobCode: 'erpJobCode'
     },
   };
 
@@ -366,6 +367,7 @@ describe('LandingPageComponent', () => {
           internalProjectId: '',
           accountProjectId: '',
           suppliers: [],
+          erpJobCode: ''
         },
       };
 

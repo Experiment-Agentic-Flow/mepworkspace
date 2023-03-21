@@ -1,6 +1,6 @@
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssigneeListModel, JobsModel, NewPropertyDialog, ConfirmationDialog, JobConfigDialog, JobTransformDialog, AddNewHeaderDialog , JobManagementStatus, DialogNameEnum, JobConfigReviewDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AssigneeListModel, JobsModel, NewPropertyDialog, ConfirmationDialog, JobConfigDialog, JobTransformDialog, AddNewHeaderDialog , JobManagementStatus, DialogNameEnum, JobConfigReviewDialog, JobConfigReworkDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import assigneeMockData from './../../assets/json/assigneeList.json';
@@ -9,6 +9,7 @@ import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
 import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
 import jobConfigReviewMock1 from './../../assets/json/jobConfigurationReviewMock1.json';
 import jobTransformMockData from './../../assets/json/jobTransformationMock1.json';
+import jobConfigReWorkMock1 from './../../assets/json/jobConfigurationReworkMock1.json'
 @Component({
   selector: 'mep-job-management-summary-grid',
   templateUrl: './job-management-summary-grid.component.html',
@@ -29,6 +30,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
   public isJobTransformDialogVisible$: Observable<JobTransformDialog>;
   public isJobConfigReviewDialogVisible$: Observable<JobConfigReviewDialog>;
+  public isJobConfigReworkDialogVisible$: Observable<JobConfigReworkDialog>;
   public isToastVisibleFlag = false;
   public isConfigExistsFlag = false;
   public manufacturerName: string;
@@ -51,6 +53,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.isJobTransformDialogVisible$ = this.jobManagamentFacade.isJobTransformDialogVisible$;
     this.isConfirmationDialogVisible$ = this.jobManagamentFacade.isConfirmationDialogVisible$;
     this.isJobConfigReviewDialogVisible$ = this.jobManagamentFacade.isJobConfigReviewDialogVisible$;
+    this.isJobConfigReworkDialogVisible$ = this.jobManagamentFacade.isJobConfigReworkDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -94,6 +97,14 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         }
         this.jobManagamentFacade.handleJobConfigReviewDialog(onJobOpen);
         break;
+      case JobManagementStatus.ConfigurationReworkRequired:
+        onJobOpen = {
+          name: data.name,
+          flag: true,
+          jobConfigData: jobConfigReWorkMock1
+        }
+        this.jobManagamentFacade.handleJobConfigReworkDialog(onJobOpen);
+        break;
     }
   }
 
@@ -106,6 +117,8 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       case JobManagementStatus.DerivedHeaderInProgress:
         return true;
       case JobManagementStatus.ConfigurationApprovalPending:
+        return true;
+      case JobManagementStatus.ConfigurationReworkRequired:
         return true;
     }
   }
