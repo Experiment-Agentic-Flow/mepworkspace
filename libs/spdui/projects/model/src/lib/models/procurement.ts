@@ -5,5 +5,6 @@ export interface Procurement {
   projectManager: string;
   accountProjectId: string;
   internalProjectId: string;
-  suppliers: Supplier[]
+  suppliers: Supplier[];
+  erpJobCode: string;
 }

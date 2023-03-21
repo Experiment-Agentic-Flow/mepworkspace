@@ -107,7 +107,8 @@
         class="theme-button-primary"
         id="submitButton"
         form="itemForm"
-        type="submit"
+        type="button"
+        (click)="onSubmit()"
         [disabled]="isSubmitDisabled"
       >
         {{ t('commit') }}

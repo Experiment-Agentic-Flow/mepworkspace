@@ -386,14 +386,14 @@ describe('AssembliesGridComponent', () => {
 
       expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
         jasmine.objectContaining({
-          template: 'customAction',
+          template: 'deleteAction',
           location: 'after',
         })
       );
 
       expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
         jasmine.objectContaining({
-          template: 'deleteAction',
+          template: 'editAction',
           location: 'after',
         })
       );
@@ -420,7 +420,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[2].tooltipText$.subscribe(
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
           (tooltipText) => (deleteTooltipText = tooltipText)
         );
 
@@ -436,7 +436,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[2].tooltipText$.subscribe(
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
           (tooltipText) => (deleteTooltipText = tooltipText)
         );
 
@@ -448,7 +448,7 @@ describe('AssembliesGridComponent', () => {
         assembliesFacade.selectedAssembly$ = of(null);
         initializeComponent();
 
-        component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((result) => {
+        component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((result) => {
           expect(result).toBeTrue();
           done();
         });
@@ -470,7 +470,7 @@ describe('AssembliesGridComponent', () => {
 
         spyOn(component, 'deleteSelectedAssembly');
 
-        component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
+        component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
 
         expect(component.deleteSelectedAssembly).toHaveBeenCalledWith('1');
       });
@@ -506,7 +506,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let expected: boolean;
-        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+        component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((disabled) => (expected = disabled));
 
         expect(expected).toEqual(true);
       });
@@ -516,7 +516,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let expected: boolean;
-        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+        component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((disabled) => (expected = disabled));
 
         expect(expected).toEqual(false);
       });
@@ -525,7 +525,7 @@ describe('AssembliesGridComponent', () => {
         assembliesFacade.selectedAssembly$ = of({ id: 'selectedAssemblyId' } as Assembly);
         initializeComponent();
 
-        component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+        component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
 
         expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId');
       });
@@ -539,7 +539,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let editTooltipText = '';
-        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(
+        component.gridOptions.toolbarOptions.items[2].tooltipText$.subscribe(
           (tooltipText) => (editTooltipText = tooltipText)
         );
 
@@ -556,7 +556,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let editTooltipText = '';
-        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(
+        component.gridOptions.toolbarOptions.items[2].tooltipText$.subscribe(
           (tooltipText) => (editTooltipText = tooltipText)
         );
 
@@ -816,7 +816,7 @@ describe('AssembliesGridComponent', () => {
       initializeComponent();
       component.gridOptions.dataSource = [{}, {}, { id: '1' }] as any;
 
-      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
+      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
       expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith('1');
     });
 
@@ -828,7 +828,7 @@ describe('AssembliesGridComponent', () => {
       initializeComponent();
 
       let duplicateTooltipText = '';
-      component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(
         (tooltipText) => (duplicateTooltipText = tooltipText)
       );
 
@@ -844,7 +844,7 @@ describe('AssembliesGridComponent', () => {
       initializeComponent();
 
       let duplicateTooltipText = '';
-      component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(
         (tooltipText) => (duplicateTooltipText = tooltipText)
       );
 
