@@ -12,7 +12,7 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   const discoveryItem = new DiscoveryItem();
   discoveryItem.catalogNumber = response.references.catalogNumber;
   discoveryItem.id = response.componentId;
-  discoveryItem.itemType = response.product.class;
+  discoveryItem.itemType = response.product.type;
   discoveryItem.itemDescription = response.product.name;
   discoveryItem.manufacturerName = response.product.manufacturerName;
   discoveryItem.measureType = response.attributes.measureType;
