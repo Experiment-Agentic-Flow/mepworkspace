@@ -19,10 +19,6 @@ export class GaugesGridColumnDefinition {
       caption: 'Gauge', //TODO translation
       dataField: 'gaugeNumber',
       name: 'gauge',
-      // customCellTemplate : {
-      //   templateName: 'gaugeTemplate',
-      //   component: GaugeCellTemplateComponent
-      // },
     })
   }
 
@@ -51,15 +47,11 @@ export class GaugesGridColumnDefinition {
       caption: 'Flat Sheet Price', //TODO currency //TODO translation
       dataField: 'cost',
       name: 'cost',
-      // customCellTemplate : {
-      //   templateName: 'flatSheetPriceTemplate', //TODO - needed?
-      //   component: ???CellTemplateComponent
-      // },
     })
   }
 
   // AC 3
-  getWeightsCaption() { 
-    return 'Weight ' + (this.isMetric ? '(kg/sqm)' : '(lb/sqft)'); //TODO
+  private getWeightsCaption() { 
+    return 'Weight ' + (this.isMetric ? '(kg/sqm)' : '(lb/sqft)');
   }
 }
