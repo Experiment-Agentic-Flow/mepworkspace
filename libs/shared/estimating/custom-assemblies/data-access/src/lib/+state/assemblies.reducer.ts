@@ -3,7 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
-  TopazItem
+  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
@@ -174,10 +174,12 @@ const assembliesReducer = createReducer(
         : folder
     );
     updateFolderPathChildren(action.movedFolder, updatedFolders);
+    let folders = { ...state.selectedFolders };
+    folders[state.selectedRootFolderId] = action.movedFolder.id;
     return {
       ...state,
       folders: updatedFolders,
-      selectedFolder: action.movedFolder,
+      selectedFolders: folders,
       expandedFoldersKeys: [action.movedFolder.parentId, ...state.expandedFoldersKeys],
       isSpinnerVisible: false,
     };
@@ -240,7 +242,7 @@ const assembliesReducer = createReducer(
       }
       deletedFolders = toBeDeleted;
     }
-    let currentSelectedFolders = {...state.selectedFolders};
+    let currentSelectedFolders = { ...state.selectedFolders };
     delete currentSelectedFolders[state.selectedRootFolderId];
 
     return {
@@ -251,7 +253,7 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.selectFolder, (state, action) => {
-    let folders = {...state.selectedFolders};
+    let folders = { ...state.selectedFolders };
     folders[action.rootFolderId] = action.selectedFolder.id;
 
     return {
