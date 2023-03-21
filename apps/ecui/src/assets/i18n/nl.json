@@ -61,7 +61,7 @@
     "help": "nl - Help",
     "collapseNav": "Het deelvenster Navigatie samenvouwen",
     "expandNav": "Het deelvenster Navigatie uitvouwen",
-    "alertMessage": "nl - The Parent Tab has been closed/refreshed. Please close and reopen from estimate to use drawings again!"
+    "alertMessage": "nl - The Parent Tab has been closed or refreshed. Please close and reopen from estimate to use drawings again!"
   },
   "licenseError": {
     "notAcceptable": "nl - License - Access Denied! You don't have permission to access Twine application.",
