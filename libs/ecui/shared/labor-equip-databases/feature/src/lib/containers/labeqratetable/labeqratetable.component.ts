@@ -1962,7 +1962,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     const selection = this.viewState.getSelection();
     const columIndex = selection.range.column1;
     const rowIndex = selection.range.row1;
-    this.gridCellClicked({event: {} as MouseEvent, rowIndex: rowIndex? rowIndex : -1, columnIndex: columIndex? columIndex : -1});
+    this.gridCellClicked({event: {} as MouseEvent, rowIndex: rowIndex, columnIndex: columIndex});
   }
 
   recalcOnChanges(isSettingsChanged: boolean) {
