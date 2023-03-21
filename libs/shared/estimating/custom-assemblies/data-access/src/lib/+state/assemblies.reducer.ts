@@ -54,7 +54,7 @@ export const initialState: AssembliesState = {
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
-  const defaultConfigAssemblies: SplitterConfig = {
+  const defaultAssembliesConfig: SplitterConfig = {
     name: 'Assemblies',
     columns: [
       {
@@ -70,11 +70,11 @@ function getDefaultConfigAssemblies(): SplitterConfig {
     ],
   };
 
-  return defaultConfigAssemblies;
+  return defaultAssembliesConfig;
 }
 
 function getDefaultConfigAssemblyBuilder(): SplitterConfig {
-  const defaultConfigAssemblyBuilder: SplitterConfig = {
+  const defaultAssemblyBuilderConfig: SplitterConfig = {
     name: 'AssemblyBuilder',
     columns: [
       {
@@ -96,7 +96,7 @@ function getDefaultConfigAssemblyBuilder(): SplitterConfig {
     ],
   };
 
-  return defaultConfigAssemblyBuilder;
+  return defaultAssemblyBuilderConfig;
 }
 
 function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {

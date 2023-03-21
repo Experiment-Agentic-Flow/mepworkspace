@@ -523,7 +523,7 @@ describe('AssembliesFacade', () => {
   });
 
   describe('saveSplitterConfiguration', () => {
-    it('should should dispatch saveSplitterConfiguration action', () => {
+    it('should dispatch saveSplitterConfiguration action', () => {
       const subject = TestBed.inject(AssembliesFacade);
       const config: SplitterConfig = {
         name: 'AssemblyBuilder',

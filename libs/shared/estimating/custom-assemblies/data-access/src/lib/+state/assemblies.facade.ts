@@ -34,8 +34,10 @@ export class AssembliesFacade {
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
 
-  splitterConfigurationForAssemblies = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
-  splitterConfigurationForAssemblyBuilder = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblyBuilder);
+  splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
+  splitterConfigurationForAssemblyBuilder$ = this.store.select(
+    assembliesQuery.getSplitterConfigurationForAssemblyBuilder
+  );
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));

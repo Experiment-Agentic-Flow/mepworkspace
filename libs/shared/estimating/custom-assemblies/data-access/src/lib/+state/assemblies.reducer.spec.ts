@@ -7,7 +7,7 @@ import {
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
-import { AssembliesState, reducer, initialState as initial } from './assemblies.reducer';
+import { AssembliesState, reducer, initialState as defaultInitialState } from './assemblies.reducer';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -1359,31 +1359,31 @@ describe('Assemblies Reducer', () => {
 
   describe('splitter Configurations', () => {
     it('should have defaults ', () => {
-      expect(initial.splitterConfigurations.length).toEqual(2);
+      expect(defaultInitialState.splitterConfigurations.length).toEqual(2);
 
-      expect(initial.splitterConfigurations[0].name).toEqual('Assemblies');
-      expect(initial.splitterConfigurations[0].columns.length).toEqual(2);
-      expect(initial.splitterConfigurations[0].columns[0].size).toEqual(25);
-      expect(initial.splitterConfigurations[0].columns[0].minSize).toEqual(25);
-      expect(initial.splitterConfigurations[0].columns[1].size).toEqual(75);
-      expect(initial.splitterConfigurations[0].columns[1].minSize).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[0].name).toEqual('Assemblies');
+      expect(defaultInitialState.splitterConfigurations[0].columns.length).toEqual(2);
+      expect(defaultInitialState.splitterConfigurations[0].columns[0].size).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[0].columns[0].minSize).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[0].columns[1].size).toEqual(75);
+      expect(defaultInitialState.splitterConfigurations[0].columns[1].minSize).toEqual(25);
 
-      expect(initial.splitterConfigurations[1].name).toEqual('AssemblyBuilder');
-      expect(initial.splitterConfigurations[1].columns.length).toEqual(2);
-      expect(initial.splitterConfigurations[1].columns[0].size).toEqual(25);
-      expect(initial.splitterConfigurations[1].columns[0].minSize).toEqual(25);
-      expect(initial.splitterConfigurations[1].columns[1].size).toEqual(75);
-      expect(initial.splitterConfigurations[1].columns[1].minSize).toEqual(25);
-      expect(initial.splitterConfigurations[1].columns[1].rows.length).toEqual(2);
-      expect(initial.splitterConfigurations[1].columns[1].rows[0].size).toEqual(50);
-      expect(initial.splitterConfigurations[1].columns[1].rows[0].minSize).toEqual(25);
-      expect(initial.splitterConfigurations[1].columns[1].rows[1].size).toEqual(50);
-      expect(initial.splitterConfigurations[1].columns[1].rows[1].minSize).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[1].name).toEqual('AssemblyBuilder');
+      expect(defaultInitialState.splitterConfigurations[1].columns.length).toEqual(2);
+      expect(defaultInitialState.splitterConfigurations[1].columns[0].size).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[1].columns[0].minSize).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].size).toEqual(75);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].minSize).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].rows.length).toEqual(2);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].rows[0].size).toEqual(50);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].rows[0].minSize).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].rows[1].size).toEqual(50);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].rows[1].minSize).toEqual(25);
     });
 
     describe('saveSplitterConfiguration', () => {
       it('should replace changed configuration', () => {
-        const state = Object.freeze({ ...initial });
+        const state = Object.freeze({ ...defaultInitialState });
 
         const splitterConfig: SplitterConfig = {
           name: 'AssemblyBuilder',
@@ -1404,7 +1404,7 @@ describe('Assemblies Reducer', () => {
           config: splitterConfig,
         });
 
-        const expanded = [initial.splitterConfigurations[0], splitterConfig]
+        const expanded = [defaultInitialState.splitterConfigurations[0], splitterConfig]
 
         const newState = reducer(state, saveSplitterConfigurationAction);
 

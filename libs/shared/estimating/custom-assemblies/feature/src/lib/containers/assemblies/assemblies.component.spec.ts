@@ -1,8 +1,8 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -18,9 +18,27 @@ describe('AssembliesComponent', () => {
     stateService = MockService(StateService, {
       applicationSettings$: EMPTY,
     });
+
+    const defaultAssembliesConfig: SplitterConfig = {
+      name: 'Assemblies',
+      columns: [
+        {
+          size: 25,
+          minSize: 25,
+          rows: [],
+        },
+        {
+          size: 75,
+          minSize: 25,
+          rows: [],
+        },
+      ],
+    };
+
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
+    assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -106,6 +124,35 @@ describe('AssembliesComponent', () => {
 
         expect(assembliesFacade.setRootFolderId).toHaveBeenCalledWith(testData.id);
       });
+    });
+  });
+
+  describe('onDragEnd', () => {
+    it('should call save splitter configuration from assemblies facade', () => {
+      const e = {
+        gutterNum: 1,
+        sizes: [66, 33],
+      };
+      const expected: SplitterConfig = {
+        name: 'Assemblies',
+        columns: [
+          {
+            size: 66,
+            minSize: 25,
+            rows: [],
+          },
+          {
+            size: 33,
+            minSize: 25,
+            rows: [],
+          },
+        ],
+      };
+
+      initComponent();
+      component.onDragEnd(e);
+
+      expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expected);
     });
   });
 });
