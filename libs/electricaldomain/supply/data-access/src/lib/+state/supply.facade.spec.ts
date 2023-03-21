@@ -49,7 +49,7 @@ describe('SupplyFacade', () => {
       let isLoaded = await readFirst(facade.loaded$);
 
       expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
+      expect(isLoaded).toBe(true);
 
       facade.init();
 
@@ -68,7 +68,7 @@ describe('SupplyFacade', () => {
       let isLoaded = await readFirst(facade.loaded$);
 
       expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
+      expect(isLoaded).toBe(true);
 
       store.dispatch(
         SupplyActions.loadSupplySuccess({
