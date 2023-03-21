@@ -19,6 +19,7 @@ describe('styles Reducer', () => {
       lineColor: '#084a91',
       highlighterColor: '#ffff00',
       transparency: 0,
+      opacity: 1,
     },
   ];
   const DEFAULT_COMPANY_STYLE_MOCK: Style = {
@@ -50,6 +51,7 @@ describe('styles Reducer', () => {
     lineColor: '#084a91',
     highlighterColor: '#ffff00',
     transparency: 0,
+    opacity: 1,
   };
   const COMPANY_STYLES_MOCK_UNORDERED = <any>[
     {
@@ -187,6 +189,7 @@ describe('styles Reducer', () => {
       lineColor: '#084a91',
       highlighterColor: '#ffff00',
       transparency: 0,
+      opacity: 1,
     },
   ];
   const DEFAULT_JOB_STYLE_MOCK: Style = {
@@ -220,6 +223,7 @@ describe('styles Reducer', () => {
     lineColor: '#084a91',
     highlighterColor: '#ffff00',
     transparency: 0,
+    opacity: 1,
   };
   const JOB_STYLES_MOCK_UNORDERED = <any>[
     {
@@ -437,9 +441,10 @@ describe('styles Reducer', () => {
 
     TRANSPARENCY_TO_OPACITY_TEST_CASES.forEach((testCase) => {
       it('should set the correct opacity value', () => {
-        const COMPANY_STYLES_WITH_TRANSPARENCY_MOCK: Style[] = <any>[
+        const COMPANY_STYLES_WITH_CUSTOM_TRANSPARENCY_MOCK: Style[] = <any>[
           {
             id: 'some-id',
+            jobId: null,
             name: 'Default',
             pointStyle: CIRCLE_STYLES.circle,
             linePattern: LinePatternType.Solid,
@@ -453,11 +458,31 @@ describe('styles Reducer', () => {
             transparency: testCase.transparencyValue,
           },
         ];
-        const action = stylesActions.loadCompanyStylesSuccess({ payload: COMPANY_STYLES_WITH_TRANSPARENCY_MOCK });
+        const COMPANY_STYLES_WITH_CUSTOM_OPACITY_MOCK: Style[] = <any>[
+          {
+            id: 'some-id',
+            jobId: null,
+            name: 'Default',
+            pointStyle: CIRCLE_STYLES.circle,
+            linePattern: LinePatternType.Solid,
+            pointSize: 3,
+            strokeWidth: 3,
+            highlighterWidth: 20,
+            pointColor: '#084a91',
+            fillColor: '#084a91',
+            lineColor: '#084a91',
+            highlighterColor: '#ffff00',
+            transparency: testCase.transparencyValue,
+            opacity: testCase.expectedOpacity,
+          },
+        ];
+        const action = stylesActions.loadCompanyStylesSuccess({
+          payload: COMPANY_STYLES_WITH_CUSTOM_TRANSPARENCY_MOCK,
+        });
         const result: StylesState = reducer(initialState, action);
 
         expect(result).toBeDefined();
-        expect(result.companyStyles).toEqual(COMPANY_STYLES_WITH_TRANSPARENCY_MOCK);
+        expect(result.companyStyles).toEqual(COMPANY_STYLES_WITH_CUSTOM_OPACITY_MOCK);
         expect(result.companyStyles[0].opacity).toEqual(testCase.expectedOpacity);
       });
     });
@@ -499,7 +524,7 @@ describe('styles Reducer', () => {
 
     TRANSPARENCY_TO_OPACITY_TEST_CASES.forEach((testCase) => {
       it('should set the correct opacity value', () => {
-        const JOB_STYLES_WITH_TRANSPARENCY_MOCK: Style[] = <any>[
+        const JOB_STYLES_WITH_CUSTOM_TRANSPARENCY_MOCK: Style[] = <any>[
           {
             id: 'some-id',
             jobId: 'job-id',
@@ -516,11 +541,29 @@ describe('styles Reducer', () => {
             transparency: testCase.transparencyValue,
           },
         ];
-        const action = stylesActions.loadJobStylesSuccess({ payload: JOB_STYLES_WITH_TRANSPARENCY_MOCK });
+        const JOB_STYLES_WITH_CUSTOM_OPACITY_MOCK: Style[] = <any>[
+          {
+            id: 'some-id',
+            jobId: 'job-id',
+            name: 'Default',
+            pointStyle: CIRCLE_STYLES.circle,
+            linePattern: LinePatternType.Solid,
+            pointSize: 3,
+            strokeWidth: 3,
+            highlighterWidth: 20,
+            pointColor: '#084a91',
+            fillColor: '#084a91',
+            lineColor: '#084a91',
+            highlighterColor: '#ffff00',
+            transparency: testCase.transparencyValue,
+            opacity: testCase.expectedOpacity,
+          },
+        ];
+        const action = stylesActions.loadJobStylesSuccess({ payload: JOB_STYLES_WITH_CUSTOM_TRANSPARENCY_MOCK });
         const result: StylesState = reducer(initialState, action);
 
         expect(result).toBeDefined();
-        expect(result.jobStyles).toEqual(JOB_STYLES_WITH_TRANSPARENCY_MOCK);
+        expect(result.jobStyles).toEqual(JOB_STYLES_WITH_CUSTOM_OPACITY_MOCK);
         expect(result.jobStyles[0].opacity).toEqual(testCase.expectedOpacity);
       });
     });
