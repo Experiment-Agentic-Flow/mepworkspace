@@ -1,28 +1,28 @@
 <div class="modus-content p-4">
-  <em (click)="closeAlert()" class="modus-icon material-icons">close</em>
-  <h1 class="alert-name">{{alert.name}}</h1>
+  <em (click)="closeAlert()" class="modus-icon material-icons" id="alert-button-close">close</em>
+  <h1 class="alert-name" id="alert-name">{{alert.name}}</h1>
   <div class="header-body">
-    <p>Create and manage alerts to receive an email notification for product-related activity.
+    <p id="alert-text-setup">Create and manage alerts to receive an email notification for product-related activity.
     </p>
     <div>
-      <em class="modus-icon material-icons" (click)="editAlert()">edit</em>
-      <em class="modus-icon material-icons" (click)="deleteAlert()">delete</em>
+      <em class="modus-icon material-icons" (click)="editAlert()" id="alert-button-edit">edit</em>
+      <em class="modus-icon material-icons" (click)="deleteAlert()" id="alert-button-delete">delete</em>
     </div>
   </div>
   <hr>
-  <strong>Alert Details</strong>
+  <strong id="alert-header-details">Alert Details</strong>
   <p *ngIf="alert.emailSharing !== null">You will receive an email if this alert's <strong>{{triggerType}}</strong> was reached.</p>
   <table>
     <tr class="row-one">
-      <th class="card-subtitle-2">Trigger<hr></th>
-      <th class="card-subtitle-2">Notifications<hr></th>
-      <th class="card-subtitle-2">Email Notifications End Date<hr></th>
+      <th class="card-subtitle-2" id="alert-details-label-trigger">Trigger<hr></th>
+      <th class="card-subtitle-2" id="alert-details-label-notifications">Notifications<hr></th>
+      <th class="card-subtitle-2" id="alert-details-label-endDate">Email Notifications End Date<hr></th>
     </tr>
     <tr class="row-one">
-      <td>{{trigger}}</td>
-      <td>
+      <td id="alert-details-trigger">{{trigger}}</td>
+      <td id="alert-details-emails">
         <div class="btn-group" dropdown *ngIf="alert.emailSharing !== null">
-        <button id="button-basic" dropdownToggle type="button" class="btn btn-outline-dark dropdown-toggle"
+        <button id="button-basic alert-details-button-emails" dropdownToggle type="button" class="btn btn-outline-dark dropdown-toggle"
                 aria-controls="dropdown-basic">
           Recipients <span class="caret"></span>
         </button>
@@ -35,22 +35,22 @@
         Portal
       </div>
       </td>
-      <td>{{formatDate(alert.notificationEndDate)}}</td>
+      <td id="alert-details-endDate">{{formatDate(alert.notificationEndDate)}}</td>
     </tr>
     <tr>
-      <th class="card-subtitle-2">Monitoring<hr></th>
-      <th class="card-subtitle-2">Content Date Range<hr></th>
-      <th *ngIf="isAdType(alert.monitor)" class="card-subtitle-2">Data Filters<hr></th>
-      <th *ngIf="isSearchType(alert.monitor)" class="card-subtitle-2">Products in Filter<hr></th>
-      <th *ngIf="isSearchType(alert.monitor)" class="card-subtitle-2">Regions in Filter<hr></th>
+      <th class="card-subtitle-2" id="alert-details-label-monitoring">Monitoring<hr></th>
+      <th class="card-subtitle-2" id="alert-details-label-dateRange">Content Date Range<hr></th>
+      <th *ngIf="isAdType(alert.monitor)" class="card-subtitle-2" id="alert-details-label-adFilters">Data Filters<hr></th>
+      <th *ngIf="isSearchType(alert.monitor)" class="card-subtitle-2" id="alert-details-label-productFilters">Products in Filter<hr></th>
+      <th *ngIf="isSearchType(alert.monitor)" class="card-subtitle-2" id="alert-details-label-regionFilters">Regions in Filter<hr></th>
     </tr>
     <tr>
-      <td>{{monitor}}</td>
-      <td>{{formatDate(alert.dataStartDate)}} - {{formatDate(alert.dataEndDate)}}</td>
-      <td *ngIf="isAdType(alert.monitor)">{{dataFilter}}</td>
-      <td *ngIf="isSearchType(alert.monitor)">
+      <td id="alert-details-monitoring">{{monitor}}</td>
+      <td id="alert-details-dateRange">{{formatDate(alert.dataStartDate)}} - {{formatDate(alert.dataEndDate)}}</td>
+      <td *ngIf="isAdType(alert.monitor)" id="alert-details-adsFilter">{{dataFilter}}</td>
+      <td *ngIf="isSearchType(alert.monitor)" id="alert-details-products">
         <div class="btn-group" dropdown *ngIf="catalogKeys.length > 0">
-          <button id="button-basic" dropdownToggle type="button" class="btn btn-outline-dark dropdown-toggle"
+          <button id="button-basic alert-details-button-products" dropdownToggle type="button" class="btn btn-outline-dark dropdown-toggle"
                   aria-controls="dropdown-basic">
             Filters Applied <span class="caret"></span>
           </button>
@@ -61,9 +61,9 @@
         </div>
         <div *ngIf="catalogKeys.length === 0">All</div>
       </td>
-      <td *ngIf="isSearchType(alert.monitor)">
+      <td *ngIf="isSearchType(alert.monitor)" id="alert-details-regions">
         <div class="btn-group" dropdown *ngIf="(regions.length + regionsAll.length) > 0">
-          <button id="button-basic" dropdownToggle type="button" class="btn btn-outline-dark dropdown-toggle"
+          <button id="button-basic alert-details-button-regions" dropdownToggle type="button" class="btn btn-outline-dark dropdown-toggle"
                   aria-controls="dropdown-basic">
             Filters Applied <span class="caret"></span>
           </button>
@@ -78,6 +78,10 @@
 
     </tr>
   </table>
-  <p><strong>Report Details</strong><a routerLink="{{reportLink}}" style="float:right">More Details</a></p>
+  <p><strong id="alert-report-header">
+    Report Details
+  </strong><a routerLink="{{reportLink}}" style="float:right" id="alert-report-link">
+    More Details
+  </a></p>
   <div class="report" #report></div>
 </div>
