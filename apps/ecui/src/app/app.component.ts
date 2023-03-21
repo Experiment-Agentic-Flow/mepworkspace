@@ -442,8 +442,8 @@ export class AppComponent implements OnInit {
 
   setEstimateId(id: string) {
     this.estimateId = id;
-    if (this.location.path().match(this.drawingsURL)) {
-      this.multiWindowService.name = this.estimateId;
+    if (this.location.path().includes(this.drawingsURL)) {
+      this.multiWindowService.name = location.href.split('=')[1];
     }
   }
 
