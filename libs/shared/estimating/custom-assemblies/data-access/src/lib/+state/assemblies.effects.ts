@@ -7,6 +7,7 @@ import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-as
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
@@ -16,6 +17,7 @@ import { AssetManagerService } from '../services/assetmanager.service';
 import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
+import { AssembliesState } from './assemblies.reducer';
 
 function mapDiscoveryItemResponseToTopazItem(item: DiscoveryItemResponse): TopazItem {
   const itemSources = discoveryItemMapper.determineModelSources(item);
@@ -47,7 +49,8 @@ export class AssembliesEffects {
     private assembliesFacade: AssembliesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
-    private stateService: StateService
+    private stateService: StateService,
+    private assembliesStateStore: Store<AssembliesState>
   ) {}
 
   loadFolders$ = createEffect(() =>
@@ -110,10 +113,16 @@ export class AssembliesEffects {
   moveFolder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.moveFolder),
-      concatMap((action) => {
+      withLatestFrom(this.assembliesFacade.expandedFoldersKeys$),
+      switchMap(([action, expandedKeys]) => {
         return this.assembliesService.moveFolder(action.folderId, action.folderName, action.destinationFolderId).pipe(
           map((movedFolder) => {
             this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.folderMovedSuccess'));
+            if (!expandedKeys.find((key) => action.destinationFolderId === key)) {
+              this.assembliesStateStore.dispatch(
+                AssembliesActions.loadFolders({ parentFolderId: action.destinationFolderId })
+              );
+            }
             return AssembliesActions.moveFolderSuccess({ movedFolder });
           }),
           catchError((error) => {
