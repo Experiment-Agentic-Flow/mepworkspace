@@ -1,20 +1,22 @@
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import * as WorkspaceAPI from "trimble-connect-workspace-api";
 
 import {TokenConfig,ExplorerConfig } from '@hcworkspace/fmsconnect/model';
+import { FmsEnvironmentsConfig } from '../config/fms-environments.config';
 
 
 @Component({
-  selector: 'app-fms-component',
+  selector: 'mep-fms-component',
   templateUrl: './fms-component.component.html',
   styleUrls: ['./fms-component.component.css']
 })
-export class FmsComponentComponent implements OnInit,AfterViewInit {
-  constructor(private route: ActivatedRoute) { }
-  
+export class FmsComponent implements OnInit {
+  constructor(private route: ActivatedRoute,
+    @Inject(FmsEnvironmentsConfig) private fmsConfig: FmsEnvironmentsConfig) { }
+  fmsEnvironmentConfig = this.fmsConfig.fmsConnectEnvironment as FMSEnvironment;
   ngOnInit(): void {
-    this.route.queryParamMap
+    this.route.queryParams
     .subscribe((params) => {
       let tokenConfig: TokenConfig = {
         accessToken: "",
@@ -26,27 +28,26 @@ export class FmsComponentComponent implements OnInit,AfterViewInit {
         projectId: "",
         folderId:""
       };
-     tokenConfig.accessToken = params.get("accesstoken") as string;
-      explorerConfig.projectId =  params.get("projectid") as string;
+     tokenConfig.accessToken = params["accesstoken"] as string;
+      explorerConfig.projectId =  params["projectid"] as string;
       var currentIframe = document.getElementById('explorerIframe') as HTMLIFrameElement;
-      currentIframe.src = WorkspaceAPI.getConnectEmbedUrl('stage');
+
+      currentIframe.src = WorkspaceAPI.getConnectEmbedUrl(this.fmsEnvironmentConfig);
       currentIframe.hidden = false;
 
       WorkspaceAPI.connect(currentIframe,(event:any, args:any) => {
         
-        this.messageController(args);
+        this.eventHandler(args);
       },
       30000,
     ).then(async (API) => {
       await API.embed.setTokens({ ...tokenConfig });
       await API.embed.initFileExplorer({ ...explorerConfig });
-    })
-    .catch(error => console.log(error));
-    }
+    })}
   );
   }
 
-  messageController = (event: any) => {
+  eventHandler = (event: any) => {
     if (event && event.data && event.action) {
       if (event.action === 'file.selected') {
         window.open(event.data[0].link, '_blank');
@@ -54,8 +55,6 @@ export class FmsComponentComponent implements OnInit,AfterViewInit {
     }
   };
 
-  ngAfterViewInit()
-  {
-    
-  }
 }
+
+type FMSEnvironment = 'int' | 'qa' | 'stage' | 'prod';
