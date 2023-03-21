@@ -14,13 +14,7 @@ import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/da
 export class EditRelationshipComponent implements OnInit, OnDestroy {
   relationShipData: Contractor;
   statusList = ContractorStatusEnum;
-  set editRelationShipForm(value: FormGroup) {
-    this._editRelationShipForm = value;
-  }
-  get editRelationShipForm(): FormGroup {
-    return this._editRelationShipForm;
-  }
-  private _editRelationShipForm: FormGroup;
+  editRelationShipForm: FormGroup;
   branchesList: Branch[] = mockData.branchesListMockData;
   priceColumnsList: Price[] = mockData.priceColumnsListMockData;
 
@@ -28,27 +22,27 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   isEditPopupVisible$: Observable<boolean>;
   @Output() editRelationShipFormStatus = new EventEmitter();
 
-  public get companyBranchName() {
+  get companyBranchName() {
     return this.editRelationShipForm?.get('companyBranchName');
   }
 
-  public get priceColumn() {
+  get priceColumn() {
     return this.editRelationShipForm?.get('priceColumn');
   }
 
-  public get accountNumber() {
+  get accountNumber() {
     return this.editRelationShipForm?.get('accountNumber');
   }
 
-  public get directPricing() {
+  get directPricing() {
     return this.editRelationShipForm?.get('directPricing');
   }
 
-  public get ordering() {
+  get ordering() {
     return this.editRelationShipForm?.get('ordering');
   }
 
-  public get submitDisabled() {
+  get submitDisabled() {
     return this.editRelationShipForm.invalid;
   }
   constructor(private manageContractorsFacade: ManageContractorsFacade, private formBuilder: FormBuilder) {
@@ -56,13 +50,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.editRelationShipForm = this.formBuilder.group({
-      companyBranchName: new FormControl(null, [Validators.required, Validators.maxLength(50)]),
-      priceColumn: new FormControl(null, [Validators.required]),
-      accountNumber: new FormControl({ value: '', disabled: true }),
-      directPricing: new FormControl(false),
-      ordering: new FormControl(false)
-    });
+    this.setEditRelationShipForm();
     this.manageContractorsFacade.editRelationShipData$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((res: Contractor) => {
@@ -72,6 +60,16 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  private setEditRelationShipForm() {
+    this.editRelationShipForm = this.formBuilder.group({
+      companyBranchName: new FormControl(null, [Validators.required, Validators.maxLength(50)]),
+      priceColumn: new FormControl(null, [Validators.required]),
+      accountNumber: new FormControl({ value: '', disabled: true }),
+      directPricing: new FormControl(false),
+      ordering: new FormControl(false)
+    });
   }
 
   getStatusColor(status: string) {
