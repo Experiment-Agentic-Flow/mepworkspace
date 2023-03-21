@@ -488,6 +488,7 @@ describe('AssemblyBuilderComponent', () => {
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
+        closeButtonTooltipText: 'en.assemblies.assembliesBuilder.closeDialogTooltipText'
       } as MEPDialogOptions);
       result$.subscribe((result) => {
         expect(result).toBeFalse();
@@ -515,6 +516,7 @@ describe('AssemblyBuilderComponent', () => {
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
+        closeButtonTooltipText: 'en.assemblies.assembliesBuilder.closeDialogTooltipText'
       } as MEPDialogOptions);
       result$.subscribe((result) => {
         expect(result).toBeTrue();

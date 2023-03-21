@@ -1,8 +1,8 @@
 ﻿{
   "assembliesGrid": {
     "description": "Description de l'assemblage",
-    "creationDate": "Date de création",    
-    "modificationDate": "Date de modification",    
+    "creationDate": "Date de création",
+    "modificationDate": "Date de modification",
     "selectFolder": "Sélectionner un dossier",
     "selectFolderDescription": "Sélectionnez un dossier sur la gauche pour voir vos assemblages.",
     "createInitialFolder": "Créer un dossier initial",
@@ -47,7 +47,8 @@
     "closeDialogTitle": "Quitter?",
     "closeDialogMessage": "Votre travail ne sera pas enregistré",
     "closeDialogLeaveButton": "Oui, quitter",
-    "closeDialogStayButton": "Rester"
+    "closeDialogStayButton": "Rester",
+    "closeDialogTooltipText": "Fermer"
   },
   "assembliesContentSearch": {
     "library": "Bibliothèque",

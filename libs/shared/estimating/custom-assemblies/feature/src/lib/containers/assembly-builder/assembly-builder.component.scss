@@ -47,3 +47,7 @@
   height: 100%;
   width: 100%;
 }
+
+::ng-deep .dx-tooltip-wrapper {
+  z-index: 15001 !important;
+}
