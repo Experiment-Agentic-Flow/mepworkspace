@@ -11,7 +11,7 @@
 .side-panel {
   z-index: 1501;
   position: fixed;
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   transition: 0.3s;
 }
 
@@ -19,7 +19,7 @@
   position: fixed;
   top: 0;
   z-index: 1501;
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   overflow-x: hidden;
   transition: 0.3s;
   margin-top: 119px !important;
@@ -31,7 +31,7 @@
   display: flex;
   flex-direction: column;
   width: calc(100% - 48px) !important;
-  border: 1px solid $col_gray_2;
+  border: 1px solid $col_neutral_gray_2;
 
   &-top {
     height: 300px;
@@ -56,7 +56,7 @@
   top: 0;
   display: flex;
   flex-direction: column;
-  border: 1px solid $col_gray_2;
+  border: 1px solid $col_neutral_gray_2;
 
   &-right {
     right: -400px;
@@ -89,8 +89,8 @@
     font-size: 20px;
     align-items: center;
     padding: 0 10px;
-    color: $col_gray_7;
-    background-color: $col_white;
+    color: $col_neutral_gray_5;
+    background-color: $col_neutral_white;
   }
 }
 
@@ -117,8 +117,8 @@
   align-items: center;
   margin-left: -1px;
   padding: 10px;
-  background-color: $col_white;
-  border-left: 1px solid $col_gray_2;
+  background-color: $col_neutral_white;
+  border-left: 1px solid $col_neutral_gray_2;
   min-height: 60px;
 }
 
@@ -128,5 +128,5 @@
   right: 0;
   bottom: 0;
   top: 0;
-  background-color: rgba($col_gray_8, 0.6);
+  background-color: rgba($col_neutral_gray_8, 0.6);
 }
