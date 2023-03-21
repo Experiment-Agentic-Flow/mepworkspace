@@ -93,6 +93,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'manufacturer',
+        expected: {
+          dataField: 'manufacturer',
+          allowSorting: false,
+          allowFiltering: true,
+        },
+      },
+      {
         propertyName: 'count',
         expected: {
           dataField: 'count',

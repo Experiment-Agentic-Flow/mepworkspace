@@ -53,7 +53,7 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
   }
 
   onCellPrepared(e) {
-    if (e.rowType === 'data' && e.column.dataField === 'alt' && e.row.node.children.length > 0) {
+    if (e.rowType === 'data' && e.column.dataField === 'alt' && e.row?.node?.children.length > 0) {
       e.cellElement.style.background = e.data.alt > 0 ? '#F1F1F6' : '#fff';
     }
   }
@@ -61,7 +61,8 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
   getParentRowsCount() {
     if (this.dataGrid) {
       const visibleRows = this.dataGrid.instance.getVisibleRows();
-      const count = visibleRows.filter((row) => row.level === 0).length;
+       const filteredArray = visibleRows.filter((row) => row.level === 0);
+       const count = filteredArray?.length;
       const translation = this.translocoService.translate(
         `jobAnalysis.jobAnalysisListGrid.${this.getTranslation(count)}`
       );

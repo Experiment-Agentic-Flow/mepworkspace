@@ -1,4 +1,5 @@
 export class AltItem {
+  id!: number;
   resUpc!: number;
   resManufacturer!: string;
   resManufacturerCatalogCode!: string;
