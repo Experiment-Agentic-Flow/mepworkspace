@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.Content;
-using hcui_e2e.Helpers.FavoritesLists;
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.TakeoffOptions;
