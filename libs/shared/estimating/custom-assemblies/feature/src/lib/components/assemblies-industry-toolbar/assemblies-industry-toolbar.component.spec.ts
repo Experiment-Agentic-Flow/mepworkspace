@@ -161,6 +161,17 @@ describe('AssembliesIndustryToolbarComponent', () => {
   });
 
   describe('onToolbarItemClick', () => {
+    it('should not do anything if the user clicks on the same industry tab that was previously selected ', () => {
+      initComponent();
+      const selectedIndustry = DiscriminatorIndustry.Electrical;
+      component.activeAssembliesIndustryTab = selectedIndustry;
+
+      component.onToolbarItemClick(selectedIndustry);
+
+      expect(component.activeAssembliesIndustryTab).toEqual(selectedIndustry);
+      expect(assembliesFacade.setRootFolderId).not.toHaveBeenCalled();
+    });
+
     [
       { initialValue: DiscriminatorIndustry.HVAC, newValue: DiscriminatorIndustry.Electrical },
       { initialValue: DiscriminatorIndustry.HVAC, newValue: DiscriminatorIndustry.Mechanical },

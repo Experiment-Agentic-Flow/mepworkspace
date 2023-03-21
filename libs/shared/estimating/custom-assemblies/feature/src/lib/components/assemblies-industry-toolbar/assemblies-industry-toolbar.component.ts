@@ -40,6 +40,9 @@ export class AssembliesIndustryToolbarComponent implements OnInit {
   }
 
   onToolbarItemClick(toolbarSelection: DiscriminatorIndustry) {
+    if (this.activeAssembliesIndustryTab === toolbarSelection) {
+      return;
+    }
     this.activeAssembliesIndustryTab = toolbarSelection;
     this.setRootFolderId(this.activeAssembliesIndustryTab);
   }
