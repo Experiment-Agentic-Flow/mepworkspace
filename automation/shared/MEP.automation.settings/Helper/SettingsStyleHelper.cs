@@ -81,7 +81,7 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickPickFillColorSelector();
       _settingsStylePage.ClickPickFillColorBlue();
       _settingsStylePage.ClickCreateDefinedStyleButton();
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("medium");
 
     }
 
