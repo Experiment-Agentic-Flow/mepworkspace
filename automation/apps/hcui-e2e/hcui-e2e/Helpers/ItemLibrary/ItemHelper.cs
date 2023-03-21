@@ -4,15 +4,12 @@ namespace hcui_e2e.Helpers.ItemLibrary
 {
   public class ItemHelper
   {
-
     private ItemsPage _itemsPage;
-
+ 
 
     public ItemHelper(ItemsPage itemsPage)
     {
-
       _itemsPage = itemsPage;
-
     }
 
     public void CreateItem(ItemLibrary region)
