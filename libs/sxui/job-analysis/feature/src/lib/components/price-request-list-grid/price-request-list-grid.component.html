@@ -35,14 +35,23 @@
           {{ priceRequestListDataSource.totalCount() }} {{ t(getTranslation(priceRequestListDataSource.totalCount())) }}
         </dxi-item>
         <dxi-item location="after">
-          <dx-button
+          <dx-drop-down-button
             class="export-btn"
-            stylingMode="outlined"
-            type="default"
             text="{{ t('export') }}"
+            [dropDownOptions]="{ width: 260 }"
             icon="/assets/images/export.svg"
+            [items]="exportItems"
+            (onItemClick)="onItemClick($event)"
+            itemTemplate="dataItems"
+            [showArrowIcon]="false"
           >
-          </dx-button>
+            <div *dxTemplate="let item of 'dataItems'" class="job-analysis-export-btn-options">
+              <div class="fx-layout-row">
+                <div class="fx-flex-20 item-icon"><img [src]="item.icon" class="custom-icon" /></div>
+                <div class="fx-flex-80 item-name">{{ item.name }}</div>
+              </div>
+            </div>
+          </dx-drop-down-button>
 
           <dx-button
             class="import-btn"
