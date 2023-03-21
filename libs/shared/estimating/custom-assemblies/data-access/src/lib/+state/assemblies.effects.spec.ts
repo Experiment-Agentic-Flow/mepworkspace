@@ -13,6 +13,7 @@ import {
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -44,6 +45,7 @@ describe('AssembliesEffects', () => {
     spyOnAllFunctions(stateService);
 
     assembliesFacade = MockService(AssembliesFacade);
+    assembliesFacade.expandedFoldersKeys$ = EMPTY;
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.selectedFolder$ = EMPTY;
     assembliesFacade.selectedAssembly$ = EMPTY;
@@ -932,7 +934,7 @@ describe('AssembliesEffects', () => {
 
       expect(subject.moveAssembly$).toBeObservable(
         hot('-a', {
-          a: AssembliesActions.moveAssemblySuccess({assemblyId: 'id'}),
+          a: AssembliesActions.moveAssemblySuccess({ assemblyId: 'id' }),
         })
       );
       expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
@@ -962,7 +964,7 @@ describe('AssembliesEffects', () => {
   });
 
   describe('moveFolder', () => {
-    it('should dispatch an action to moveFolderSuccess after move folder to other location', () => {
+    it('should dispatch an action to moveFolderSuccess after folder was moved to other location', () => {
       const serviceStub = TestBed.inject(AssembliesService);
       const returnedFolder = {
         id: '1',
@@ -972,6 +974,10 @@ describe('AssembliesEffects', () => {
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'success');
+      assembliesFacade.expandedFoldersKeys$ = of(['folderId']);
+
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(AssembliesEffects);
 
@@ -990,6 +996,42 @@ describe('AssembliesEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith('id', 'name', 'folderId');
       expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedSuccess');
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to moveFolderSuccess and loadFolders after folder was moved to other location', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const returnedFolder = {
+        id: '1',
+        parentId: 'parentId',
+      } as AssemblyFolder;
+      const serviceSpy = spyOn(serviceStub, 'moveFolder').and.returnValue(of(returnedFolder));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'success');
+      assembliesFacade.expandedFoldersKeys$ = of(['folderId1']);
+
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveFolder({
+          folderId: 'id',
+          folderName: 'name',
+          destinationFolderId: 'folderId',
+        }),
+      });
+
+      expect(subject.moveFolder$).toBeObservable(
+        hot('-a', {
+          a: AssembliesActions.moveFolderSuccess({ movedFolder: returnedFolder }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith('id', 'name', 'folderId');
+      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedSuccess');
+      expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.loadFolders({ parentFolderId: 'folderId' }));
     });
 
     it('should dispatch an action to moveFolderFailure after move folder to other location has failed due to error from server', () => {
@@ -998,7 +1040,7 @@ describe('AssembliesEffects', () => {
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
-
+      assembliesFacade.expandedFoldersKeys$ = of(['folderId']);
       const subject = TestBed.inject(AssembliesEffects);
 
       actions$ = hot('-a', {
