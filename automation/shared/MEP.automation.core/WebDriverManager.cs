@@ -39,7 +39,7 @@ namespace MEP.automation.core
     {
       this.StartWebDriver(driverKey);
     }
-    public void StartWebDriver(string driverKey)
+    public void StartWebDriver(string driverKey, int horizontalSize= 1920, int verticalSize= 1080)
     {
       ChromeDriver webDriver;
       var featureDriverKey = driverKey;
@@ -73,7 +73,8 @@ namespace MEP.automation.core
           ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
 
           webDriver = new ChromeDriver(service, options);
-          webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
+          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
+          //webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
 
         }
         else
@@ -86,8 +87,8 @@ namespace MEP.automation.core
             "--lang=en-US" // to set the region to US region for dev/stg run
  );
           webDriver = new ChromeDriver(co);
-         
-          webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
+          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
+          //webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
         }
         webDriver.Navigate().GoToUrl(env.BaseUrl + "/?automation=true");
         WebDrivers.TryAdd(featureDriverKey, webDriver);
