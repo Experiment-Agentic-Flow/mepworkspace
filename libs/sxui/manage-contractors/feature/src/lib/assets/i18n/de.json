@@ -52,6 +52,8 @@
         "priceColumnName":"Price Column Name",
         "upload":"Upload",
         "showHideColumns": "Show or hide columns",
-        "apply": "Apply"
+        "apply": "Apply",
+        "directConnectPricing":"Direct Connect Pricing",
+        "ordering":"Ordering"
     }
 }

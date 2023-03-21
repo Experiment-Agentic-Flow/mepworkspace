@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderLineResponse, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
@@ -42,7 +42,7 @@ export class OrdersEffects {
     this.actions$.pipe(
       ofType(OrdersActions.loadOrdersByOrderIds),
       map((action) => {
-        return OrdersActions.loadOrder({ id: action.orderIds[0] });
+        return OrdersActions.loadOrder({ orderId: action.orderIds[0] });
       })
     )
   );
@@ -69,7 +69,7 @@ export class OrdersEffects {
       ofType(OrdersActions.syncOrderSuccess),
       concatMapTo(this.ordersFacade.order$.pipe(take(1))),
       mergeMap((order, _) => {
-        return [OrdersActions.saveOrder(), OrdersActions.loadOrder({ id: order.id })];
+        return [OrdersActions.saveOrder(), OrdersActions.loadOrder({ orderId: order.id })];
       })
     )
   );
@@ -99,11 +99,11 @@ export class OrdersEffects {
       ofType(OrdersActions.loadOrder),
       switchMap((action) => {
         return forkJoin([
-          this.orderService.getOrderById(action.id),
-          this.orderService.getOrderLinesByOrderId(action.id),
+          this.orderService.getOrderById(action.orderId),
+          this.orderService.getOrderLinesByOrderId(action.orderId, action.pageNumber, action.pageSize),
         ]).pipe(
-          map(([orderView, orderLineViews]) => {
-            return OrdersActions.loadOrderSuccess({ orderView, orderLineViews });
+          map(([orderResponse, orderLineResponse]) => {
+            return OrdersActions.loadOrderSuccess({ orderResponse, orderLineResponse });
           }),
           catchError(() => {
             return of(OrdersActions.loadOrderFailure());
@@ -189,7 +189,7 @@ export class OrdersEffects {
   orderSelected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.orderSelected),
-      map((action) => OrdersActions.loadOrder({ id: action.id }))
+      map((action) => OrdersActions.loadOrder({ orderId: action.id }))
     )
   );
 
@@ -198,15 +198,15 @@ export class OrdersEffects {
       ofType(OrdersActions.orderLineQuantityUpdated),
       withLatestFrom(this.ordersFacade.orderLines$),
       switchMap(([action, orderLines]) => {
-        let orderLineItem = orderLines.find((ol) => ol.id === action.lineId);
+        let orderLineItem = orderLines.items.find((ol) => ol.id === action.lineId);
         return this.orderService
-          .calculateOrderLineTotalPrice(orderLineItem.unitPrice, orderLineItem.uom, action.newQuantity)
+          .calculateOrderLineTotalPrice(orderLineItem.unitPrice, orderLineItem.uomQuantity, action.newQuantity)
           .pipe(
             map((totalPrice) =>
               OrdersActions.orderLineRecalculateSuccess({
                 lineId: action.lineId,
                 newQuantity: action.newQuantity,
-                newTotalPrice: totalPrice,
+                newTotalCost: totalPrice,
               })
             ),
             catchError(() => {
