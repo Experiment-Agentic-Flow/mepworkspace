@@ -29,8 +29,7 @@ describe('TakeoffAuditTrailComponent', () => {
     },
     get estimateWbsTrees$() {
       return of(<any>[]);
-    },
-    featureDevBreadcrumbs$: of(false)
+    }
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
@@ -445,17 +444,5 @@ describe('TakeoffAuditTrailComponent', () => {
     fixture.detectChanges();
 
     expect(selectedItemId).toHaveBeenCalledWith(eventMock);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs with stateService.featureDevBreadcrumbs$', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureDevBreadcrumbs$ = of(testcase);
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.featureDevBreadcrumbs).toEqual(testcase);
-    });
   });
 });
