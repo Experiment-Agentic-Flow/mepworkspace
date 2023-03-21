@@ -1581,9 +1581,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         } else {
           this.valueAmountLogic.setInitialValue("");
         }
-      } else {
-        this.onCloseSidePanel();
-      }
+      } 
     }
    }
 
@@ -1957,7 +1955,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     } else {
       this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
       this.recalcOnChanges(true);
+      this.getSelectedCellValue();
     }
+  }
+  getSelectedCellValue() {
+    const selection = this.viewState.getSelection();
+    const columIndex = selection.range.column1;
+    const rowIndex = selection.range.row1;
+    this.gridCellClicked({event: {} as MouseEvent, rowIndex: rowIndex, columnIndex: columIndex});
   }
 
   recalcOnChanges(isSettingsChanged: boolean) {

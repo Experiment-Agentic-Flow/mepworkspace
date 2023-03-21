@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from './order-selection.component';
 
 describe('OrderSelectionComponent', () => {
@@ -41,7 +41,7 @@ describe('OrderSelectionComponent', () => {
 
   describe('Orders Navigation', () => {
     let ordersFacade: OrdersFacade;
-    let orderSubject = new Subject<OrderViewModel>();
+    let orderSubject = new Subject<OrderResponse>();
 
     beforeEach(() => {
       ordersFacade = TestBed.inject(OrdersFacade);
@@ -55,7 +55,7 @@ describe('OrderSelectionComponent', () => {
     });
 
     it('should disable previous order button selection if selected first order', () => {
-      orderSubject.next(<OrderViewModel>{ id: '1' });
+      orderSubject.next(<OrderResponse>{ id: '1', status: { value: OrderStatusEnum.Draft } });
       fixture.detectChanges();
 
       const previousOrderSelection = fixture.debugElement.query(By.css('.previous-order-selection'))
@@ -65,7 +65,7 @@ describe('OrderSelectionComponent', () => {
     });
 
     it('should disable next order button selection if selected last order', () => {
-      orderSubject.next(<OrderViewModel>{ id: '3' });
+      orderSubject.next(<OrderResponse>{ id: '3', status: { value: OrderStatusEnum.Draft } });
       fixture.detectChanges();
 
       const nextOrderSelection = fixture.debugElement.query(By.css('.next-order-selection'))
@@ -75,7 +75,7 @@ describe('OrderSelectionComponent', () => {
     });
 
     it('should emit order selected event when previous order selection button is clicked', () => {
-      orderSubject.next(<OrderViewModel>{ id: '2' });
+      orderSubject.next(<OrderResponse>{ id: '2', status: { value: OrderStatusEnum.Draft } });
       fixture.detectChanges();
 
       const previousOrderSelection = fixture.debugElement.query(By.css('.previous-order-selection'))
@@ -86,7 +86,7 @@ describe('OrderSelectionComponent', () => {
     });
 
     it('should emit order selected event when next order selection button is clicked', () => {
-      orderSubject.next(<OrderViewModel>{ id: '1' });
+      orderSubject.next(<OrderResponse>{ id: '1', status: { value: OrderStatusEnum.Draft } });
       fixture.detectChanges();
 
       const nextOrderSelection = fixture.debugElement.query(By.css('.next-order-selection'))

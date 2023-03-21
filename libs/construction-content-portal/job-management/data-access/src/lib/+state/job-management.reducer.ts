@@ -1,4 +1,4 @@
-import { JobConfigDialog, JobTransformDialog, NewPropertyDialog, AddNewHeaderDialog, ConfirmationDialog, JobConfigReviewDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigDialog, JobTransformDialog, NewPropertyDialog, AddNewHeaderDialog, ConfirmationDialog, JobConfigReviewDialog, JobConfigReworkDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 
@@ -16,9 +16,21 @@ export interface JobManagementState {
   addNewHeaderDialog: AddNewHeaderDialog;
   addNewPropertyDialog: NewPropertyDialog;
   confirmationDialog: ConfirmationDialog;
+  jobConfigReworkDialog: JobConfigReworkDialog;
 }
 export interface JobManagementPartialState {
   readonly [JOB_MANAGEMENT_FEATURE_KEY]: JobManagementState;
+}
+
+const jobConfigurationData = {
+  id: null,
+  importedFileHeader: null,
+  sampleValue: null,
+  mappedTo: null,
+  businessRule: null,
+  notes: null,
+  mapStatus: null,
+  approvalStatus: null
 }
 
 export const initialJobManagementState: JobManagementState = {
@@ -27,16 +39,8 @@ export const initialJobManagementState: JobManagementState = {
   addNewMfrDialogFlag: false,
   addNewHeaderDialog: {
     flag: false,
-    newHeaderData: {
-      id: null,
-      importedFileHeader: null,
-      sampleValue: null,
-      mappedTo: null,
-      businessRule: null,
-      notes: null,
-      mapStatus: null,
-      approvalStatus: null
-    }
+    newHeaderData: jobConfigurationData,
+    jobConfigData: [jobConfigurationData]
   },
   addNewPropertyDialog: {
     selectedIndex: null,
@@ -45,16 +49,7 @@ export const initialJobManagementState: JobManagementState = {
   jobConfigDialog: {
     name: null,
     flag: false,
-    jobConfigData: [{
-      id: null,
-      importedFileHeader: null,
-      sampleValue: null,
-      mappedTo: null,
-      businessRule: null,
-      notes: null,
-      mapStatus: null,
-      approvalStatus: null
-    }]
+    jobConfigData: [jobConfigurationData]
   },
   jobTransformDialog: {
     name: null,
@@ -88,6 +83,11 @@ export const initialJobManagementState: JobManagementState = {
       approvalStatus: null
     }]
   },
+  jobConfigReworkDialog: {
+    name: null,
+    flag: false,
+    jobConfigData: [jobConfigurationData]
+  }
 };
 
 const reducer = createReducer(
@@ -100,6 +100,7 @@ const reducer = createReducer(
   on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({ ...state, addNewPropertyDialog: action.NewPropertyDialog })),
   on(JobManagementActions.handleConfirmationDialog, (state, action) => ({ ...state, confirmationDialog: action.ConfirmationDialog })),
   on(JobManagementActions.handleJobConfigReviewDialog, (state, action) => ({ ...state, jobConfigReviewDialog: action.JobConfigReviewDialog })),
+  on(JobManagementActions.handleJobConfigReworkDialog, (state, action) => ({ ...state, jobConfigReworkDialog: action.JobConfigReworkDialog }))
 );
 
 export function jobManagementReducer(state: JobManagementState | undefined, action: Action) {
