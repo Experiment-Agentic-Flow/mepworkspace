@@ -9,6 +9,18 @@ interface TestSchema {
 }
 
 describe('JobManagementFacade', () => {
+
+  const jobConfigData = {
+    id: 1,
+    importedFileHeader: "UPC",
+    sampleValue: "123",
+    mappedTo: "UPC Number",
+    businessRule: "Rule 2",
+    notes: "",
+    mapStatus: "User Input",
+    approvalStatus: "Appoved"
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [JobManagementFacade, provideMockStore({})],
@@ -60,30 +72,12 @@ describe('JobManagementFacade', () => {
       {
         name: 'Signify',
         flag: false,
-        jobConfigData: [{
-          id: 1,
-          importedFileHeader: "UPC",
-          sampleValue: "123",
-          mappedTo: "UPC Number",
-          businessRule: "Rule 2",
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: "Approved"
-        }]
+        jobConfigData: [jobConfigData]
       },
       {
         name: 'Eaton',
         flag: true,
-        jobConfigData: [{
-          id: 2,
-          importedFileHeader: "GTIN",
-          sampleValue: "345",
-          mappedTo: "GTIN Number",
-          businessRule: 'Rule 1',
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: "Not Approved"
-        }]
+        jobConfigData: [jobConfigData]
       }
     ]
     cases.forEach((data) => {
@@ -158,30 +152,12 @@ describe('JobManagementFacade', () => {
       {
         name: 'Signify',
         flag: false,
-        jobConfigData: [{
-          id: 1,
-          importedFileHeader: "UPC",
-          sampleValue: "123",
-          mappedTo: "UPC Number",
-          businessRule: "Rule 2",
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: "Approved"
-        }]
+        jobConfigData: [jobConfigData]
       },
       {
         name: 'Eaton',
         flag: true,
-        jobConfigData: [{
-          id: 2,
-          importedFileHeader: "GTIN",
-          sampleValue: "345",
-          mappedTo: "GTIN Number",
-          businessRule: 'Rule 1',
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: "Not Approved"
-        }]
+        jobConfigData: [jobConfigData]
       }
     ]
     cases.forEach((data) => {
@@ -251,49 +227,13 @@ describe('JobManagementFacade', () => {
     const cases = [
       {
         flag: false,
-        newHeaderData: {
-          id: 1,
-          importedFileHeader: "UPC",
-          sampleValue: "123",
-          mappedTo: "UPC Number",
-          businessRule: "Rule 2",
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: "Approved"
-        },
-        jobConfigData: [{
-          id: 1,
-          importedFileHeader: "UPC",
-          sampleValue: "123",
-          mappedTo: "UPC Number",
-          businessRule: "Rule 2",
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: "Approved"
-        }]
+        newHeaderData: jobConfigData,
+        jobConfigData: [jobConfigData]
       },
       {
         flag: true,
-        newHeaderData: {
-          id: 2,
-          importedFileHeader: "GTIN",
-          sampleValue: "345",
-          mappedTo: "GTIN Number",
-          businessRule: 'Rule 1',
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: "Not Approved"
-        },
-        jobConfigData: [{
-          id: 1,
-          importedFileHeader: "UPC",
-          sampleValue: "123",
-          mappedTo: "UPC Number",
-          businessRule: "Rule 2",
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: "Approved"
-        }]
+        newHeaderData: jobConfigData,
+        jobConfigData: [jobConfigData]
       }
     ]
     cases.forEach((data) => {
