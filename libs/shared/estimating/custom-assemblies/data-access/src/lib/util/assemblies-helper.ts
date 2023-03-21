@@ -11,6 +11,16 @@ export class AssembliesHelper {
     region: string,
     industries: DiscriminatorIndustry[]
   ): boolean {
+    const industriesResult = this.getOrderedRegionIndustries(regionsIndustries, region, industries);
+
+    return industriesResult.length > 0;
+  }
+
+  getOrderedRegionIndustries(
+    regionsIndustries: RegionIndustries[],
+    region: string,
+    industries: DiscriminatorIndustry[]
+  ): DiscriminatorIndustry[] {
     for (let i = 0; i < regionsIndustries.length; i++) {
       if (regionsIndustries[i].region === region) {
         const allIndustries = [industries, regionsIndustries[i].industries];
@@ -18,10 +28,20 @@ export class AssembliesHelper {
         const industriesResult = allIndustries.reduce((a, b) => a.filter((c) => b.includes(c)));
 
         if (industriesResult.length > 0) {
-          return true;
+          return this.sortIndustriesByPreferredOrder(industriesResult as DiscriminatorIndustry[]);
         }
       }
     }
-    return false;
+    return [];
+  }
+
+  private sortIndustriesByPreferredOrder(industries: DiscriminatorIndustry[]) {
+    const orderedIndustries: DiscriminatorIndustry[] = [
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.Mechanical,
+      DiscriminatorIndustry.HVAC,
+    ];
+    industries.sort((a, b) => orderedIndustries.indexOf(a) - orderedIndustries.indexOf(b));
+    return industries;
   }
 }
