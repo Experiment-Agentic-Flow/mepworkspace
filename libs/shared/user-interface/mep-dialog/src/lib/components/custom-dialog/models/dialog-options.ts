@@ -9,6 +9,7 @@ export interface MEPDialogOptions {
   dialogHeight: string;
   dialogMinHeight: string;
   dialogWidth: string;
+  closeButtonTooltipText?: string;
 }
 
 export const defaultDialogOptions: MEPDialogOptions = {
@@ -28,6 +29,7 @@ export const defaultOkConfirmationDialog: MEPDialogOptions = createDialogOptions
   message: null,
   primaryButtonText: 'ok',
   secondaryButtonText: null,
+  closeButtonTooltipText: null
 });
 
 export const defaultDeleteConfirmationDialog: MEPDialogOptions = createDialogOptions({
@@ -35,6 +37,7 @@ export const defaultDeleteConfirmationDialog: MEPDialogOptions = createDialogOpt
   message: null,
   primaryButtonText: 'yesDelete',
   secondaryButtonText: 'cancelButton',
+  closeButtonTooltipText: 'Close'
 });
 
 export const defaultQuitEditingConfirmationDialog: MEPDialogOptions = createDialogOptions({
@@ -44,6 +47,7 @@ export const defaultQuitEditingConfirmationDialog: MEPDialogOptions = createDial
   secondaryButtonText: 'keepEditing',
   dialogHeight: '162px',
   dialogMinHeight: '162px',
+  closeButtonTooltipText: 'Close'
 });
 
 export const defaultQuitCreatingConfirmationDialog: MEPDialogOptions = createDialogOptions({
@@ -53,4 +57,5 @@ export const defaultQuitCreatingConfirmationDialog: MEPDialogOptions = createDia
   secondaryButtonText: 'keepCreating',
   dialogHeight: '162px',
   dialogMinHeight: '162px',
+  closeButtonTooltipText: 'Close'
 });
