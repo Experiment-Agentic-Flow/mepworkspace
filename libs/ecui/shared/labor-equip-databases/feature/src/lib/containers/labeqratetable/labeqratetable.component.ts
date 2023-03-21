@@ -1862,12 +1862,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   //   }
   // }
 
-  updateBaseRateColumnRow(event: { row: BaseRateColumnRow; fieldName: string }) {
+  updateBaseRateColumnRow(event: { row: BaseRateColumnRow; fieldName: string; oldValue: string }) {
     const fieldName = event.fieldName;
     const baseRateColumnRow = event.row;
+    const oldValue = event.oldValue;
 
     if (fieldName === FieldPath.nameof<BaseRateColumnRow>("name"))
-      this.changeBaseRateColumnName(baseRateColumnRow);
+      this.changeBaseRateColumnName(baseRateColumnRow, oldValue);
   }
 
   deleteBaseRateColumnRow(event: { row: BaseRateColumnRow }) {
@@ -1930,7 +1931,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
   }
 
-  changeBaseRateColumnName(baseRateColumnRow: BaseRateColumnRow) {
+  changeBaseRateColumnName(baseRateColumnRow: BaseRateColumnRow, oldValue:string) {
     const index = this.baseRateColumnRows.indexOf(baseRateColumnRow);
     const newName = baseRateColumnRow.nameLogic.value.trim();
     let dupBaseRateColumnName = this.baseRateColumnRows.firstOrDefault((bcr) => bcr != baseRateColumnRow && bcr.name == newName);
@@ -1963,12 +1964,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
   }
 
-  updateUserRateColumnRow(event: { row: UserRateColumnRow; fieldName: string }) {
+  updateUserRateColumnRow(event: { row: UserRateColumnRow; fieldName: string; oldValue?: string }) {
     const fieldName = event.fieldName;
     const userRateColumnRow = event.row;
+    const oldValue = event.oldValue;
 
     if (fieldName === FieldPath.nameof<UserRateColumnRow>("name")) {
-      this.changeUserRateColumnName(userRateColumnRow);
+      this.changeUserRateColumnName(userRateColumnRow, oldValue);
     } else {
       this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
       this.recalcOnChanges(true);
@@ -2017,7 +2019,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.userRateColumnRows.forEach(i=> i.isExpanded = false);
   }
 
-  changeUserRateColumnName(userRateColumnRow: UserRateColumnRow) {
+  changeUserRateColumnName(userRateColumnRow: UserRateColumnRow, oldValue:string) {
     const index = this.userRateColumnRows.indexOf(userRateColumnRow);
     const newName = userRateColumnRow.nameLogic.value.trim();
     let dupNameInUserRateColumn = this.userRateColumnRows.firstOrDefault((ucr) => ucr != userRateColumnRow && ucr.name == newName);

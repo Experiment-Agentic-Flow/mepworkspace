@@ -448,8 +448,8 @@ describe(LabEqRateTableComponent.name, () => {
     component.baseRateColumnRows.push(new BaseRateColumnRow(br));
     component.baseRateColumnRows[0].nameLogic = new TextInputLogic();
     component.baseRateColumnRows[0].nameLogic.value = "hello";
-    component.updateBaseRateColumnRow({row: component.baseRateColumnRows[0], fieldName: 'name'});
-    component.changeBaseRateColumnName(component.baseRateColumnRows[0]);
+    component.updateBaseRateColumnRow({row: component.baseRateColumnRows[0], fieldName: 'name', oldValue: 'name1'});
+    component.changeBaseRateColumnName(component.baseRateColumnRows[0], 'name1' );
     expect(component.baseRateColumnRows[0].name).toBe("hello");
 
     let ur = new UserRateColumn();
@@ -490,7 +490,7 @@ describe(LabEqRateTableComponent.name, () => {
     component.userRateColumnRows[0].nameLogic = new TextInputLogic();
     component.userRateColumnRows[0].nameLogic.value = "hello";
     component.updateUserRateColumnRow({row: component.userRateColumnRows[0], fieldName: 'name'});
-    component.changeUserRateColumnName(component.userRateColumnRows[0]);
+    component.changeUserRateColumnName(component.userRateColumnRows[0], 'name1');
     expect(component.userRateColumnRows[0].name).toBe("hello");
     expect(component.userRateColumnRows[0].isExpanded).toBe(true);
 
@@ -749,4 +749,12 @@ describe(LabEqRateTableComponent.name, () => {
     titleBarService.selectTitleBarItem("1");
     expect(component.rateTableIsLoading).toBeTruthy();
   })
+  it("should clear errorcode when there is no duplicate", () => {
+    component.addBaseRateColumn();
+    component.baseRateColumnRows[0].name = 'name';
+    component.baseRateColumnRows[0].nameLogic.errorCode = 'nameAlreadyExists2';
+    component.changeBaseRateColumnName(component.baseRateColumnRows[0],'name');
+    expect(component.baseRateColumnRows[0].nameLogic.errorCode).toBe('');
+
+  });
 });
