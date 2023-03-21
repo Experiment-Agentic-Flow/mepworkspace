@@ -21,7 +21,6 @@ describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
     folders: [],
     assemblyItems: [],
-    selectedFolder: undefined,
     selectedRootFolderId: undefined,
     selectedAssembly: undefined,
     error: null,
@@ -34,6 +33,7 @@ describe('AssembliesFacade', () => {
     assemblies: [],
     assembliesLoaded: false,
     splitterConfigurations: [],
+    selectedFolders: {},
   };
 
   const router: Router = {
@@ -161,10 +161,13 @@ describe('AssembliesFacade', () => {
   it('selectedFolderChanged should dispatch a selectFolder action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedAssemblyFolder = { id: '123456', path: 'Folder1' } as AssemblyFolder;
+    const rootFolderId = 'Electrical';
 
-    subject.selectedFolderChanged(expectedAssemblyFolder);
+    subject.selectedFolderChanged(expectedAssemblyFolder, rootFolderId);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.selectFolder({ folder: expectedAssemblyFolder }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.selectFolder({ selectedFolder: expectedAssemblyFolder, rootFolderId })
+    );
   });
 
   it('getError$ should return  error', () => {
@@ -420,7 +423,7 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expectedAssemblies);
   });
 
-  it('loadAsemblies should dispatch a loadAsemblies action', () => {
+  it('loadAssemblies should dispatch a loadAssemblies action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedFolderId = '123456';
 

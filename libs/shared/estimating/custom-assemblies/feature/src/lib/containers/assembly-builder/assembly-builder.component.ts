@@ -1,6 +1,5 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import {
   ASSEMBLIES_HIDDEN_ROOT_FOLDER,
   AssembliesFacade,
@@ -17,8 +16,6 @@ import { combineLatest, Observable, Subject } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { cloneDeep } from 'lodash';
-
-export const ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER = DiscriminatorIndustry.Electrical;
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -43,6 +40,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     afterClosed$: Observable<boolean>;
   };
   config: SplitterConfig;
+  assembliesHiddenIndustryFolder: string;
 
   constructor(
     private assetManager: AssetManagerService,
@@ -52,9 +50,17 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService
   ) {
-    this.assembliesFacade.selectedFolder$
+    combineLatest([
+      this.assembliesFacade.selectedRootFolderId$,
+      this.assembliesFacade.rootFolders$,
+      this.assembliesFacade.selectedFolder$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((folder) => (this.selectedFolderPath = folder?.path));
+      .subscribe(([rootFolderId, rootFolders, selectedFolder]) => {
+        this.selectedFolderPath = selectedFolder?.path;
+        this.assembliesHiddenIndustryFolder = rootFolders.find((rootFolder) => rootFolder.id === rootFolderId).folderName;
+      });
+
     this.stateService.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
@@ -190,7 +196,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       '/',
       ASSEMBLIES_HIDDEN_ROOT_FOLDER,
       '/',
-      ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER
+      this.assembliesHiddenIndustryFolder
     );
     const indexToRemoveFrom = this.selectedFolderPath.indexOf(pathToFilterOut) + pathToFilterOut.length;
 

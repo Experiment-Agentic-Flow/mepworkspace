@@ -1,10 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { cloneDeep } from 'lodash';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFeatureConfig } from '../../config/assemblies-feature.config';
 
 @Component({
   selector: 'mep-assemblies',
@@ -15,16 +17,21 @@ export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
   config: SplitterConfig;
 
-  private selectedIndustries: DiscriminatorIndustry[] = [];
-  private rootFolders: AssemblyFolder[] = [];
+  selectedIndustries: DiscriminatorIndustry[] = [];
 
-  constructor(private stateService: StateService, private assembliesFacade: AssembliesFacade) {
+  constructor(
+    private stateService: StateService,
+    private assembliesHelper: AssembliesHelper,
+    private assembliesFacade: AssembliesFacade,
+    @Inject(AssembliesFeatureConfig) private assembliesFeatureConfig: AssembliesFeatureConfig
+  ) {
     this.stateService.applicationSettings$.pipe(take(1)).subscribe((settings) => {
-      this.selectedIndustries = settings.selectedIndustries;
-    });
-
-    this.assembliesFacade.rootFolders$.pipe(take(1)).subscribe((rootFolders) => {
-      this.rootFolders = rootFolders;
+      const regionsIndustriesConfig = this.assembliesFeatureConfig.regionsIndustriesConfig.regionsIndustries;
+      this.selectedIndustries = this.assembliesHelper.getOrderedRegionIndustries(
+        regionsIndustriesConfig,
+        settings.region,
+        settings.selectedIndustries
+      );
     });
 
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
@@ -32,20 +39,6 @@ export class AssembliesComponent {
     });
   }
 
-  shouldShowTab(industry: DiscriminatorIndustry) {
-    return this.selectedIndustries.includes(industry);
-  }
-
-  get discriminatorIndustries() {
-    return DiscriminatorIndustry;
-  }
-
-  onIndustryChanged(selectedIndustry: DiscriminatorIndustry) {
-    const industryFolderId = this.rootFolders.find(
-      (folder) => folder.folderName.toLowerCase() === selectedIndustry.toLowerCase()
-    ).id;
-    this.assembliesFacade.setRootFolderId(industryFolderId);
-  }
 
   onDragEnd(e: { gutterNum: number; sizes: number[] }) {
     this.config.columns.forEach((column, index) => (column.size = e.sizes[index]));
