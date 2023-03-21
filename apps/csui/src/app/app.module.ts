@@ -71,7 +71,11 @@ import { SharedHvacSpecificationsDataAccessModule } from '@hcworkspace/shared/hv
 import {
   StateService as SharedHvacSpecificationsFeatureStateServiceInterface,
 } from '@hcworkspace/shared/hvac/specifications/feature';
+import {
+  StateService as SharedHvacSettingsFeatureStateServiceInterface,
+} from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { HvacSpecificationsFeatureStateService } from './module-services/hvac-specifications-feature-state.service';
+import { HvacSettingsStateService } from './module-services/hvac-settings-state.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -100,6 +104,7 @@ import { HvacSpecificationsFeatureStateService } from './module-services/hvac-sp
       useValue: mepEmailConfig,
     },
     { provide: SharedHvacSpecificationsFeatureStateServiceInterface, useExisting: HvacSpecificationsFeatureStateService },
+    { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },
   ],
   imports: [
     BrowserModule,
