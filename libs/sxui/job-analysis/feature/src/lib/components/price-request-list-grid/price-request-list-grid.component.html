@@ -36,6 +36,7 @@
         </dxi-item>
         <dxi-item location="after">
           <dx-drop-down-button
+            id="jobAnalysisExportBtn"
             class="export-btn"
             text="{{ t('export') }}"
             [dropDownOptions]="{ width: 260 }"
@@ -47,7 +48,9 @@
           >
             <div *dxTemplate="let item of 'dataItems'" class="job-analysis-export-btn-options">
               <div class="fx-layout-row">
-                <div class="fx-flex-20 item-icon"><img [src]="item.icon" class="custom-icon" /></div>
+                <div class="fx-flex-20 item-icon">
+                  <img id="exportItemIcon" [src]="item.icon" />
+                </div>
                 <div class="fx-flex-80 item-name">{{ item.name }}</div>
               </div>
             </div>
