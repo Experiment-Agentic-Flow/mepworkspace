@@ -260,7 +260,17 @@ describe('JobManagementFacade', () => {
           notes: "",
           mapStatus: "User Input",
           approvalStatus: "Approved"
-        }
+        },
+        jobConfigData: [{
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: "Approved"
+        }]
       },
       {
         flag: true,
@@ -273,7 +283,17 @@ describe('JobManagementFacade', () => {
           notes: "",
           mapStatus: "User Input",
           approvalStatus: "Not Approved"
-        }
+        },
+        jobConfigData: [{
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: "Approved"
+        }]
       }
     ]
     cases.forEach((data) => {
