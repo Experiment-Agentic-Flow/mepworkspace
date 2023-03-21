@@ -2,7 +2,7 @@ import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-inter
 import { CommonModule, DatePipe } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
-import { SharedLegacyUiModule, UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -17,7 +17,6 @@ import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { EditDialogComponent as EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
-import { GaugeCellTemplateComponent } from './components/material-details/templates/gauge-cell-template.component';
 import { MaterialDetailsComponent } from './components/material-details/material-details.component';
 
 @NgModule({
@@ -38,7 +37,7 @@ import { MaterialDetailsComponent } from './components/material-details/material
     SharedUserInterfaceMepCardModule,
     SharedUserInterfaceMepTreeModule
   ],
-  declarations: [ShellComponent, MaterialsComponent, EditDialogComponent, MaterialDetailsComponent, WeightCellTemplateComponent, GaugeCellTemplateComponent],
+  declarations: [ShellComponent, MaterialsComponent, EditDialogComponent, MaterialDetailsComponent, WeightCellTemplateComponent],
   providers: [
     DatePipe,
     {

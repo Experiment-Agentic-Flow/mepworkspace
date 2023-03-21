@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions, createGridOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from "@ngneat/transloco";
 import { GaugesGridColumnDefinition } from "./gauges-grid-column-definition";
 
@@ -15,7 +15,7 @@ export class GaugesGridConfig {
       columns: this.getGridColumns()
     });
 
-  private getGridColumns() {
+  private getGridColumns() : MEPColumnOptions[] {
     return [
       this.columnDefinitions.gauge,
       this.columnDefinitions.weight,

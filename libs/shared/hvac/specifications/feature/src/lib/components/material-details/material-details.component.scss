@@ -1,17 +1,18 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 #gaugesGridContainer {
-  margin: 16px;
+  padding: 16px;
+  width: 100%;
+  height: 100%;
 }
 
-::ng-deep #gaugesGrid {
+:host ::ng-deep #gaugesGrid {
+  //max-height: 400px;
+  //display: block;
+
   & .grid-column-header {
-    font-family: 'Open Sans';
     font-style: normal;
     font-weight: 400;
-    font-size: 12px;
-    line-height: 18px;
-    letter-spacing: 0.0025em;
     color: $col_neutral_gray_10;
     //background-color: $col_neutral_gray_light; // TODO Everything seems to work without it
   }
