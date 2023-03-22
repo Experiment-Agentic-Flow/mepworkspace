@@ -89,7 +89,7 @@ export class WbsSettingsLevelComponent {
     return true;
   }
 
-  hierarchyLevelNameEditCompleted() {
+  hierarchyLevelNameChanged() {
       if (!this.hierarchyLevel.nameLogic.hasValue) {
         this.hierarchyLevel.nameLogic.setValueDirect(this.translation.translate<string>('wbs.settingLevel.settingLevelValue', { value: this.hierarchyLevel.levelNumber}));
         this.validateHierarchyLevelBlur();
