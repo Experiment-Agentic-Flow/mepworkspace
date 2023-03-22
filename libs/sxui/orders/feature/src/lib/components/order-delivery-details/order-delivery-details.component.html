@@ -82,7 +82,7 @@
               <input
                 #postalCode
                 id="{{ isShippingForm ? 'shippingPostalCode' : 'billingPostalCode' }}"
-                class="theme-input input-with-clear border-radius-2"
+                class="theme-input input-with-clear border-radius-2 truncate"
                 name="postalCode"
                 formControlName="postalCode"
                 [placeholder]="t('postalCodePlaceholder')"/>

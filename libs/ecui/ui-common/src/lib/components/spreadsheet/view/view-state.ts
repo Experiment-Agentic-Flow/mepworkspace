@@ -429,15 +429,17 @@ export class ViewState {//extends SpreadsheetViewState {
     }
 
     setViewInfo(viewInfo: ViewInfo, reason?: ViewTableRowsChangedReason): boolean {
-        let refreshRows = true;
-        //let previousViewInfo = this._viewInfo;
+        // deal with bad tests
+        if ( ! viewInfo)
+          viewInfo = new ViewInfo("", "empty");
 
-        // Fix MEPTW-1824: Force refresh during view switch
-        // Dan, please double check when you have time
-        // let match = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
-        /*if (match) {
-            refreshRows = false;
-        }*/
+        let refreshRows = true;
+        let previousViewInfo = this._viewInfo;
+        const sameViewRecTypeId = viewInfo.viewRecTypeId === previousViewInfo.viewRecTypeId;
+
+        const sameSortsAndConditions = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
+        if (sameSortsAndConditions && sameViewRecTypeId)
+          refreshRows = false;
 
         this._viewInfo = viewInfo;
         this.viewRecTypeId = viewInfo.viewRecTypeId;
@@ -450,8 +452,10 @@ export class ViewState {//extends SpreadsheetViewState {
         //this._freezeColumnsFieldName = viewInfo.freezeColumnsFieldName;
         this.resetDetailItemLevel();
 
-        this.createFooterRowDataItem();
-        this.updateFooterRow();
+        if ( ! sameViewRecTypeId) {        
+          this.createFooterRowDataItem();
+          this.updateFooterRow();
+        }
 
         if (this.forceNextRowRefresh) {
             this.forceNextRowRefresh = false;

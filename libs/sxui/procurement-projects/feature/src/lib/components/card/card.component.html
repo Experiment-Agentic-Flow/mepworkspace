@@ -1,13 +1,13 @@
-<article class="card fx-layout-column fx-flex-none" *transloco="let t" (click)="openCard()"  >
-  <header class="fx-flex-46">{{ t(cardModel.title) }}</header>
+<article id="{{ cardModel.id }}" class="card fx-layout-column fx-flex-none" *transloco="let t" (click)="openCard()"  >
+  <header id="{{ cardModel.titleId }}" class="fx-flex-46">{{ t(cardModel.title) }}</header>
 
   <section class="body fx-flex-align-stretch">
     <div class="image">
-      <img src="assets/images/cards/{{ cardModel.image }}.svg" />
+      <img id="{{ cardModel.imageId }}" src="assets/images/cards/{{ cardModel.image }}.svg" />
     </div>
 
     <div class="text">
-      <span>{{ cardModel.totalsText }}</span>
+      <span id="{{ cardModel.totalId }}">{{ cardModel.totalsText }}</span>
     </div>
   </section>
 

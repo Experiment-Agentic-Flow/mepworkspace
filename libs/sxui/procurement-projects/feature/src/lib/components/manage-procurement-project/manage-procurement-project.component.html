@@ -45,4 +45,17 @@
       mepClearButton
     />
   </div>
+
+  <div class="form-group" [formGroup]="projectForm">
+    <label class="theme-input-label">{{ t('erpJobCode') }}</label>
+    <input
+      #erpJobCode
+      id="erpJobCode"
+      formControlName="erpJobCode"
+      name="erpJobCode"
+      class="theme-input input-with-clear"
+      maxlength="50"
+      mepClearButton
+    />
+  </div>
 </div>
