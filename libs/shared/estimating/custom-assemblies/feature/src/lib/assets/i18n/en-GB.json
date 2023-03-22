@@ -91,7 +91,8 @@
     "createNewFolderSuccess": "New folder was successfully created",
     "createNewFolderFailure": "New folder was not added",
     "invalidFolderName": "You entered an invalid name",
-    "uniqueFolderNameRequired": "Unique folder name is required"
+    "uniqueFolderNameRequired": "Unique folder name is required",
+    "closeButtonTooltip": "Close"
   },
   "assembliesIndustryToolbar": {
     "electrical": "Electrical",
