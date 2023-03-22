@@ -218,7 +218,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onRowExpanding(treeFolder) {
     if (!this.folders.find((folder) => folder.id === treeFolder.key && !folder.parentId)) {
-      this.assembliesFacade.loadFolders(treeFolder.key);
       this.assembliesFacade.addExpandedFolderKey(treeFolder.key);
     }
   }

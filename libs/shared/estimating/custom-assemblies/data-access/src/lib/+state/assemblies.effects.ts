@@ -7,9 +7,8 @@ import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-as
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, exhaustMap, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
@@ -17,7 +16,6 @@ import { AssetManagerService } from '../services/assetmanager.service';
 import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
-import { AssembliesState } from './assemblies.reducer';
 
 function mapDiscoveryItemResponseToTopazItem(item: DiscoveryItemResponse): TopazItem {
   const itemSources = discoveryItemMapper.determineModelSources(item);
@@ -49,8 +47,7 @@ export class AssembliesEffects {
     private assembliesFacade: AssembliesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
-    private stateService: StateService,
-    private assembliesStateStore: Store<AssembliesState>
+    private stateService: StateService
   ) {}
 
   loadFolders$ = createEffect(() =>
@@ -110,19 +107,30 @@ export class AssembliesEffects {
     )
   );
 
+  addExpandedFolderKey$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.addExpandedFolderKey),
+      switchMap((action) => {
+        return this.assembliesService.getFoldersByParentId(action.folderKey).pipe(
+          map((folders) => {
+            return AssembliesActions.loadFoldersSuccess({ folders });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.loadFoldersFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   moveFolder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.moveFolder),
-      withLatestFrom(this.assembliesFacade.expandedFoldersKeys$),
-      switchMap(([action, expandedKeys]) => {
+      switchMap((action) => {
         return this.assembliesService.moveFolder(action.folderId, action.folderName, action.destinationFolderId).pipe(
           map((movedFolder) => {
             this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.folderMovedSuccess'));
-            if (!expandedKeys.find((key) => action.destinationFolderId === key)) {
-              this.assembliesStateStore.dispatch(
-                AssembliesActions.loadFolders({ parentFolderId: action.destinationFolderId })
-              );
-            }
             return AssembliesActions.moveFolderSuccess({ movedFolder });
           }),
           catchError((error) => {
@@ -131,6 +139,19 @@ export class AssembliesEffects {
           })
         );
       })
+    )
+  );
+
+  moveFolderSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.moveFolderSuccess),
+      withLatestFrom(this.assembliesFacade.expandedFoldersKeys$, this.assembliesFacade.selectedRootFolderId$),
+      filter(
+        ([action, expandedKeys, selectedRootFolderId]) =>
+          action.movedFolder.parentId !== selectedRootFolderId &&
+          !expandedKeys.find((key) => action.movedFolder.parentId === key)
+      ),
+      map(([action, _]) => AssembliesActions.addExpandedFolderKey({ folderKey: action.movedFolder.parentId }))
     )
   );
 

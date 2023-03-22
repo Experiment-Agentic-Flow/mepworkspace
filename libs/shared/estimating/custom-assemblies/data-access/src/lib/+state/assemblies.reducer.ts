@@ -180,7 +180,6 @@ const assembliesReducer = createReducer(
       ...state,
       folders: updatedFolders,
       selectedFolders: folders,
-      expandedFoldersKeys: [action.movedFolder.parentId, ...state.expandedFoldersKeys],
       isSpinnerVisible: false,
     };
   }),
