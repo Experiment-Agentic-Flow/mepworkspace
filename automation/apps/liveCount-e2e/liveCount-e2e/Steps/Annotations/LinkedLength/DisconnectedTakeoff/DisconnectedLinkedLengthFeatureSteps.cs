@@ -62,19 +62,19 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.DisconnectedTakeoff
     [Then(@"the estimator validates the disconnected linked length Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheDisconnectedLinkedLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      var expectedBasicLinkedLengthData = BasicDrawData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaultDisconnectedTakeoffData = DisconnectedTakeoffData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultDisconnectedTakeoffData = DisconnectedTakeoffLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
 
-      DisconnectedTakeoffData expectedDisconnectedTakeoffData;
+      DisconnectedTakeoffLinkedLengthData expectedDisconnectedTakeoffData;
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          expectedDisconnectedTakeoffData = DisconnectedTakeoffData.GetAnnotationImperialLinkedLength();
+          expectedDisconnectedTakeoffData = DisconnectedTakeoffLinkedLengthData.GetAnnotationImperialLinkedLength();
           break;
 
         case "Metric (centimeters, meters)":
-          expectedDisconnectedTakeoffData = DisconnectedTakeoffData.GetAnnotationMetriclLinkedLength();
+          expectedDisconnectedTakeoffData = DisconnectedTakeoffLinkedLengthData.GetAnnotationMetriclLinkedLength();
           break;
 
         default:

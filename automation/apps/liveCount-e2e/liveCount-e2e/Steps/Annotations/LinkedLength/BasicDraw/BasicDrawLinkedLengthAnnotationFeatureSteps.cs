@@ -96,18 +96,18 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [Then(@"the estimator validates the linked one segment on compare to drawing for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheLinkedOneSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      var expectedDefaultLinkedLengthData = BasicDrawData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
 
-      BasicDrawData expectedBasicLinkedLengthData;
+      BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          expectedBasicLinkedLengthData = BasicDrawData.GetAnnotationImperialLinkedLength();
+          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationImperialLinkedLength();
           break;
 
         case "Metric (centimeters, meters)":
-          expectedBasicLinkedLengthData = BasicDrawData.GetAnnotationMetriclLinkedLength();
+          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationMetriclLinkedLength();
           break;
 
         default:
@@ -157,18 +157,18 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [Then(@"the estimator validates the linked three segment length Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesTheLinkedThreeSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      var expectedDefaultLinkedLengthData = BasicDrawData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
 
-      BasicDrawData expectedBasicLinkedLengthData;
+      BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          expectedBasicLinkedLengthData = BasicDrawData.GetAnnotationImperialLinkedLength();
+          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationImperialLinkedLength();
           break;
 
         case "Metric (centimeters, meters)":
-          expectedBasicLinkedLengthData = BasicDrawData.GetAnnotationMetriclLinkedLength();
+          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationMetriclLinkedLength();
           break;
 
         default:
@@ -187,7 +187,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
       Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
       Assert.Equal(expectedBasicLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedDefaultLinkedLengthData.TotalSegmentsThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal(expectedDefaultLinkedLengthData.TotalSegmentsDrawThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal(expectedDefaultLinkedLengthData.TotalCountDrawThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal(expectedBasicLinkedLengthData.TotalLengthDrawThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
 
@@ -221,18 +221,18 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [Then(@"the estimator validates the linked one segment length drawn on custom layer and style on the Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesTheLinkedOneSegmentLengthDrawnOnCustomLayerAndStyleOnTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      var expectedDefaultLinkedLengthData = BasicDrawData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
 
-      BasicDrawData expectedBasicLinkedLengthData;
+      BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          expectedBasicLinkedLengthData = BasicDrawData.GetAnnotationImperialLinkedLength();
+          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationImperialLinkedLength();
           break;
 
         case "Metric (centimeters, meters)":
-          expectedBasicLinkedLengthData = BasicDrawData.GetAnnotationMetriclLinkedLength();
+          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationMetriclLinkedLength();
           break;
 
         default:
@@ -292,18 +292,18 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [Then(@"the estimator validates the linked three segment length drawn on custom layer and style on the Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesTheLinkedThreeSegmentLengthDrawnOnCustomLayerAndStyleOnTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      var expectedDefaultLinkedLengthData = BasicDrawData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
 
-      BasicDrawData expectedBasicLinkedLengthData;
+      BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          expectedBasicLinkedLengthData = BasicDrawData.GetAnnotationImperialLinkedLength();
+          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationImperialLinkedLength();
           break;
 
         case "Metric (centimeters, meters)":
-          expectedBasicLinkedLengthData = BasicDrawData.GetAnnotationMetriclLinkedLength();
+          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationMetriclLinkedLength();
           break;
 
         default:
@@ -322,7 +322,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       Assert.Equal(expectedCustomData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
       Assert.Equal(expectedCustomData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
       Assert.Equal(expectedBasicLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedDefaultLinkedLengthData.TotalSegmentsThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal(expectedDefaultLinkedLengthData.TotalSegmentsDrawThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal(expectedDefaultLinkedLengthData.TotalCountDrawThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal(expectedBasicLinkedLengthData.TotalLengthDrawThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
 
