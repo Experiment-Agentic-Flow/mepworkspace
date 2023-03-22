@@ -20,4 +20,9 @@ describe('AssemblyTakeoffFacade', () => {
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
   });
+
+  it('should create', () => {
+    const subject = TestBed.inject(AssemblyTakeoffFacade);
+    expect(subject).toBeTruthy();
+  });
 });

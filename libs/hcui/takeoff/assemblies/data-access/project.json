@@ -1,5 +1,6 @@
 {
   "name": "hcui-takeoff-assemblies-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/assemblies/data-access/src",
   "prefix": "mep",
@@ -20,9 +21,13 @@
         "tsConfig": "libs/hcui/takeoff/assemblies/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/takeoff/assemblies/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-takeoff-assemblies-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-assemblies-data-access"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
   "tags": ["scope:hcui", "type:data-access"]
 }
