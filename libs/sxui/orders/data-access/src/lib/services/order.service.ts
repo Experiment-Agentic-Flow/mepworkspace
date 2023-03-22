@@ -105,6 +105,7 @@ export class OrderService {
       requiredByDate: order.requiredByDate,
       shippingAddress: order?.delivery?.address1,
       status: order.status.value,
+      supplierId: order.supplierId,
       supplierName: order.supplierName,
       syncDateTime: order?.erpSync?.syncDateTime ?? undefined,
       totalOrderCost: order.totalCost,
