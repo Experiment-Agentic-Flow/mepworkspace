@@ -4,6 +4,7 @@
   <mep-takeoff-audit-trail-grid
     [dataSource]="auditTrail"
     [gridStoreKey]="gridStoreKey"
+    [hasGraphicalTakeoff]="hasGraphicalTakeoff"
     (removeRow)="onRemoveRow($event)"
     (selectedItemId)="onSelectItemId($event)"
     (showAttachments)="onShowAttachments($event)"

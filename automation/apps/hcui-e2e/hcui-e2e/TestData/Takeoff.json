@@ -79,5 +79,14 @@
     "itemType": "Distribution",
     "manufacturer": "",
     "itemSource": "Trimble Assemblies"
+  },
+  {
+    "RegionIndustry": "USElec",
+    "catalogNumber": "TP7102723",
+    "searchKey": "SES 06630201000 Parallel Connector Blue",
+    "size": "2xDx1/2",
+    "itemType": "item type",
+    "manufacturer": "manufacturer",
+    "itemSource": "Item Library"
   }
 ]
