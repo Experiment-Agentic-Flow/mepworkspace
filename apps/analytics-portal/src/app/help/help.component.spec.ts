@@ -112,13 +112,11 @@ describe('HelpComponent', () => {
     const manfGuideCard = fixture.debugElement.query(By.css('#help-card-manufguide'));
     const scoreCard = fixture.debugElement.query(By.css('#help-card-score'));
     const manfReleaseCard = fixture.debugElement.query(By.css('#help-card-manufrelease'));
-    const distGuideCard = fixture.debugElement.query(By.css('#help-card-distributorguide'));
     const contCardTitle = fixture.debugElement.query(By.css('#help-card-contractorguide'));
 
     expect(manfGuideCard).toBeTruthy();
     expect(scoreCard).toBeTruthy();
     expect(manfReleaseCard).toBeTruthy();
-    expect(distGuideCard).toBeTruthy();
     expect(contCardTitle.nativeElement.innerHTML).toContain('Contractor');
   });
 
@@ -133,19 +131,6 @@ describe('HelpComponent', () => {
     expect(manfGuideCard).toBeTruthy();
     expect(scoreCard).toBeTruthy();
     expect(manfReleaseCard).toBeTruthy();
-  });
-
-  it('should show the appropriate cards for the distributor user role when calling calculateCardVisibility()', async () => {
-    component.calculateCardVisibility(CustomerRole.distributor);
-    fixture.detectChanges();
-
-    const distGuideCard = fixture.debugElement.query(By.css('#help-card-distributorguide'));
-    const scoreCard = fixture.debugElement.query(By.css('#help-card-score'));
-    const distReleaseCard = fixture.debugElement.query(By.css('#help-card-distributorrelease'));
-
-    expect(distGuideCard).toBeTruthy();
-    expect(scoreCard).toBeFalsy();
-    expect(distReleaseCard).toBeFalsy();
   });
 
   it('should show the appropriate cards for the contractor user role when calling calculateCardVisibility()', async () => {

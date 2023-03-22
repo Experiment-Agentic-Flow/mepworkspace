@@ -1,4 +1,5 @@
 using hcui_e2e.Helpers.Content;
+using hcui_e2e.Helpers.FavoritesLists;
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.TakeoffOptions;
@@ -16,15 +17,15 @@ namespace hcui_e2e.Steps.TakeOffSteps
   public class ItemLibrary_Take_off_Steps
   {
     private AuditTrailPage _auditTrailPage;
-    private TakeoffOptionsPage _takeoffOptionsPage;
     private ContentSearchHelper _contentSearchHelper;
     private EstimateFeatureSteps _estimateFeatureSteps;
     private ItemLibraryHelper _itemLibraryHelper;
     private ProjectHelper _projectHelper;
+    private TakeoffOptionsPage _takeoffOptionsPage;
 
     private int index = 0;
     private string quantity = "10";
-    
+
     ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
 
     public ItemLibrary_Take_off_Steps(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, EstimateFeatureSteps estimateFeatureSteps, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage)
@@ -34,15 +35,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _estimateFeatureSteps = estimateFeatureSteps;
       _itemLibraryHelper = itemLibraryHelper;
       _projectHelper = projectHelper;
-      _takeoffOptionsPage = takeoffOptionsPage;   
+      _takeoffOptionsPage = takeoffOptionsPage;
     }
 
-    [When(@"the estmator take off an item without drawing")]
-    public void WhenTheEstmatorTakeOffAnItemWithoutDrawing()
+    [When(@"the estimator take off an item without drawing")]
+    public void WhenTheEstimatorTakeOffAnItemWithoutDrawing()
     {
-      _projectHelper.NavigateToProjects();
-      _estimateFeatureSteps.GivenTheEstimatorHasCreatedAnEstimateInAProject();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      CommonStepsTillTakeOffWithoutDrawings();
       _contentSearchHelper.SearchForItemLibrary(naElecItem.Source);
       _contentSearchHelper.TakeoffContent(quantity);
     }
@@ -51,16 +50,20 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheItemIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
-
       Assertions(naElecItem);
-
       _projectHelper.DeleteAllProjects();
       _itemLibraryHelper.DeleteAllItemLists();
-
     }
 
+    [When(@"the estimator take off a favorites item")]
+    public void WhenTheEstimatorTakeOffAFavoritesItem()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _contentSearchHelper.SearchForFavorites();
+      _contentSearchHelper.TakeoffContent(quantity);
+    }
 
-    #region private method
+    #region private method #1
     private void Assertions(ItemLibrary region)
     {
       Assert.Equal(region.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(index));
@@ -79,6 +82,15 @@ namespace hcui_e2e.Steps.TakeOffSteps
       Assert.Equal(region.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
       Assert.Equal(region.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
 
+    }
+    #endregion
+
+    #region private method #2
+    private void CommonStepsTillTakeOffWithoutDrawings()
+    {
+      _projectHelper.NavigateToProjects();
+      _estimateFeatureSteps.GivenTheEstimatorHasCreatedAnEstimateInAProject();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
     #endregion
 
