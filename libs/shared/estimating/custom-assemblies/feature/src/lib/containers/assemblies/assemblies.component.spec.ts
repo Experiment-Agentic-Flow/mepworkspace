@@ -1,11 +1,18 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import {
+  AssemblyFolder,
+  RegionIndustries,
+  RegionsIndustriesConfig,
+  SplitterConfig,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { AssembliesFeatureConfig } from '../../config/assemblies-feature.config';
 import { AssembliesComponent } from './assemblies.component';
 
 describe('AssembliesComponent', () => {
@@ -18,9 +25,38 @@ describe('AssembliesComponent', () => {
     stateService = MockService(StateService, {
       applicationSettings$: EMPTY,
     });
+
+    const defaultAssembliesConfig: SplitterConfig = {
+      name: 'Assemblies',
+      columns: [
+        {
+          size: 25,
+          minSize: 25,
+          rows: [],
+        },
+        {
+          size: 75,
+          minSize: 25,
+          rows: [],
+        },
+      ],
+    };
+
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
+    assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
+    const config: AssembliesFeatureConfig = {
+      regionsIndustriesConfig: <RegionsIndustriesConfig>{
+        regionsIndustries: [],
+      },
+    };
+
+    const assembliesHelperMock = {
+      getOrderedRegionIndustries() {
+        return [];
+      },
+    };
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -30,6 +66,8 @@ describe('AssembliesComponent', () => {
           provide: StateService,
           useValue: stateService,
         },
+        { provide: AssembliesFeatureConfig, useValue: () => config },
+        { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
         {
           provide: AssembliesFacade,
           useValue: assembliesFacade,
@@ -56,56 +94,53 @@ describe('AssembliesComponent', () => {
     expect(component.assembliesDragAndDropGroup).toEqual('AssembliesDragAndDropGroup');
   });
 
-  describe('shouldShowTab', () => {
-    it('should return true for Electrical when applicationSettings$.selectedIndustries contains it', () => {
-      stateService.applicationSettings$ = of({
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
-      } as ApplicationSettings);
+  it('should set selectedIndustries', () => {
+    const expectedIndustries = [
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.Mechanical,
+    ] as DiscriminatorIndustry[];
+    const assembliesHelper = TestBed.inject(AssembliesHelper);
+    const spyAssembliesHelper = spyOn(assembliesHelper, 'getOrderedRegionIndustries').and.returnValue(
+      expectedIndustries
+    );
+    const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
+    assembliesFeatureConfig.regionsIndustriesConfig = {
+      regionsIndustries: [] as RegionIndustries[],
+    };
+    stateService.applicationSettings$ = of({} as ApplicationSettings);
 
-      initComponent();
+    initComponent();
 
-      const result = component.shouldShowTab(DiscriminatorIndustry.Electrical);
-      expect(result).toBeTrue();
-    });
-
-    it('should return false for Electrical when applicationSettings$.selectedIndustries does not contain it', () => {
-      stateService.applicationSettings$ = of({
-        selectedIndustries: [DiscriminatorIndustry.Mechanical],
-      } as ApplicationSettings);
-
-      initComponent();
-
-      const result = component.shouldShowTab(DiscriminatorIndustry.Electrical);
-      expect(result).toBeFalse();
-    });
+    expect(component.selectedIndustries).toEqual(expectedIndustries);
+    expect(spyAssembliesHelper).toHaveBeenCalled();
   });
 
-  describe('discriminatorIndustries', () => {
-    it('should return a list with DiscriminatorIndustry items ', () => {
+  describe('onDragEnd', () => {
+    it('should call save splitter configuration from assemblies facade', () => {
+      const e = {
+        gutterNum: 1,
+        sizes: [66, 33],
+      };
+      const expected: SplitterConfig = {
+        name: 'Assemblies',
+        columns: [
+          {
+            size: 66,
+            minSize: 25,
+            rows: [],
+          },
+          {
+            size: 33,
+            minSize: 25,
+            rows: [],
+          },
+        ],
+      };
+
       initComponent();
+      component.onDragEnd(e);
 
-      expect(component.discriminatorIndustries).toEqual(DiscriminatorIndustry);
-    });
-  });
-
-  describe('onIndustryChanged', () => {
-    [
-      { id: '1', folderName: 'electrical', industry: DiscriminatorIndustry.Electrical },
-      { id: '2', folderName: 'mechanical', industry: DiscriminatorIndustry.Mechanical },
-      { id: '3', folderName: 'hvac', industry: DiscriminatorIndustry.HVAC },
-    ].forEach((testData) => {
-      it('should call selectedRootFolderChanged with correct rootFolderId for received industry', () => {
-        const mockFolders = [
-          { id: '1', folderName: 'electrical', path: 'customer/assemblies' },
-          { id: '2', folderName: 'Mechanical', path: 'customer/assemblies' },
-          { id: '3', folderName: 'HVAC', path: 'customer/assemblies' },
-        ] as AssemblyFolder[];
-        assembliesFacade.rootFolders$ = of(mockFolders);
-        initComponent();
-        component.onIndustryChanged(testData.industry);
-
-        expect(assembliesFacade.setRootFolderId).toHaveBeenCalledWith(testData.id);
-      });
+      expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expected);
     });
   });
 });

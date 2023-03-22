@@ -4,7 +4,7 @@ import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Observable } from 'rxjs';
-import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({ providedIn: 'root' })
 export class EcuiGraphicalTakeoffStateService extends StateService {
@@ -45,4 +45,12 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
   deleteAnnotationGroupById(id: string) {
     this.annotationsFacade.deleteAnnotationGroupById(id);
   }
+
+  public unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {
+    this.annotationsFacade.unlinkTakeoffs(unlinkTakeoffIds)
+  }
+
+  public linkAnnotationGroup(groupId: string, takeoffId: string) {
+    this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
+  }  
 }
