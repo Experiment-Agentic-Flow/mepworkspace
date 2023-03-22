@@ -8,8 +8,10 @@ import * as SupplyActions from './supply.actions';
 import { SupplyEffects } from './supply.effects';
 import { SupplyFacade } from './supply.facade';
 import { SupplyEntity } from './supply.models';
+import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
 import { SUPPLY_FEATURE_KEY, SupplyState, initialSupplyState, supplyReducer } from './supply.reducer';
 import * as SupplySelectors from './supply.selectors';
+import { SupplyDataAccessConfig } from '../config/supply.config';
 
 interface TestSchema {
   supply: SupplyState;
@@ -18,16 +20,17 @@ interface TestSchema {
 describe('SupplyFacade', () => {
   let facade: SupplyFacade;
   let store: Store<TestSchema>;
-  const createSupplyEntity = (id: string, name = ''): SupplyEntity => ({
-    id,
+  const createSupplyEntity = (id: string, name = '', prjid = ''): SupplyEntity => ({
+    supplyId: id,
+    projectId: prjid,
     name: name || `name-${id}`,
   });
 
   describe('used in NgModule', () => {
     beforeEach(() => {
       @NgModule({
-        imports: [StoreModule.forFeature(SUPPLY_FEATURE_KEY, supplyReducer), EffectsModule.forFeature([SupplyEffects])],
-        providers: [SupplyFacade],
+        imports: [StoreModule.forFeature(SUPPLY_FEATURE_KEY, supplyReducer), EffectsModule.forFeature([SupplyEffects]), HttpClientModule],
+        providers: [SupplyFacade, SupplyDataAccessConfig],
       })
       class CustomFeatureModule {}
 

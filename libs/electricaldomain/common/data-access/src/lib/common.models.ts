@@ -1,0 +1,203 @@
+export enum SystemEarthing
+{
+  Unspecified,
+  Tn,
+  Tt,
+}
+
+export interface BooleanOptions{
+    available: boolean;
+    notAvailableReason: string;
+}
+
+export interface NumberOptions{
+    minValue: number;
+    minValueInclusive: boolean;
+    maxValue: number;
+    maxValueInclusive: boolean;
+    available: boolean;
+    notAvailableReason: string;
+    decimalPlaces: number;
+}
+
+export enum Phase {
+    SingleA = 1,
+    SingleB = 2,
+    SingleC = 3,
+    Three = 4,
+}
+
+export interface SelectionOptions<T>{
+    availableOptions: Array<T>;
+    available: boolean;
+    notAvailableReason: string;
+}
+
+export interface SelectionOption<T>{
+    value: T | null;
+    displayValue: string | null;
+    available: boolean;
+    notAvailableReason: string;
+}
+
+export interface IBondingConductorSettingsOptions{
+cableLength: NumberOptions;
+cableSize: NumberOptions;
+cableTypeId: SelectionOptions<string>;
+nonEditableProperties: Array<string>;
+}
+
+export class BondingConductorSettingsOptions implements IBondingConductorSettingsOptions{
+    private _cableLength!: NumberOptions;
+    public get cableLength(): NumberOptions {
+        return this._cableLength;
+    }
+    public set cableLength(value: NumberOptions) {
+        this._cableLength = value;
+    }
+    private _cableSize!: NumberOptions;
+    public get cableSize(): NumberOptions {
+        return this._cableSize;
+    }
+    public set cableSize(value: NumberOptions) {
+        this._cableSize = value;
+    }
+    cableTypeId!: SelectionOptions<string>;
+    nonEditableProperties: string[] = ['restance','reactance'];
+
+    constructor(cblLen: NumberOptions, cblSize: NumberOptions, cblTypeId: SelectionOptions<string>){
+        this.cableLength = cblLen;
+        this.cableSize = cblSize;
+        this.cableTypeId = cblTypeId;
+    }
+
+}
+
+export enum ElectrodeType{
+    Plate,
+    Rod
+}
+
+export enum RodLayout
+  {
+    Inline,
+    HollowSquare,
+  }
+
+export enum TnEarthingSupply
+{
+  ThreePhaseLowVoltageDistributionMain,
+  ThreePhaseLowVoltageSubStation,
+  SinglePhaseCopperCable,
+  SinglePhaseAluminiumCable,
+}
+
+export interface BondingConductorSettings{
+    resistance : number;
+    reactance: number;
+    cableLength: number;
+    cableSize: number;
+    cableTypeId: string;
+}
+
+export class ElectrodeSettingsOptions {
+    electrodeType: SelectionOptions<ElectrodeType>;
+rodLayout: SelectionOptions<RodLayout>;
+soilResitivity: NumberOptions;
+plateHeight: NumberOptions;
+plateWidth: NumberOptions;
+plateArea: NumberOptions;
+plateSpacing: SelectionOptions<number>;
+rodLength : NumberOptions;
+rodDiameter: NumberOptions;
+rodSpacing: NumberOptions;
+numberOfElectrodes: NumberOptions;
+nonEditableProperties : string[] = ['resistance'];
+    constructor(elType: SelectionOptions<ElectrodeType>, 
+                rodLayout: SelectionOptions<RodLayout>,
+                soilResistivity: NumberOptions,
+                plateHeight: NumberOptions,
+                plateWidth: NumberOptions,
+                plateArea: NumberOptions,
+                plateSpacing: SelectionOptions<number>,
+                rodLength: NumberOptions,
+                rodDiameter: NumberOptions,
+                rodSpacing: NumberOptions,
+                numberOfElectrodes: NumberOptions){
+        this.electrodeType = elType;
+        this.rodLayout = rodLayout;
+        this.rodDiameter = rodDiameter;
+        this.rodLength = rodLength;
+        this.rodSpacing = rodSpacing;
+        this.soilResitivity = soilResistivity;
+        this.plateArea = plateArea;
+        this.plateHeight = plateHeight;
+        this.plateWidth = plateWidth;
+        this.plateSpacing = plateSpacing;
+        this.numberOfElectrodes = numberOfElectrodes;
+    }
+}
+
+export interface TnEarthingSettings{
+    earthingSupply : TnEarthingSupply
+    cableLength: number
+    cableSize: number;
+}
+
+export interface TnEarthingSettingsOptions{
+    earthingSupply : SelectionOptions<TnEarthingSettingsOptions>;
+    cableLength: SelectionOptions<number>;
+    cableSize: SelectionOptions<number>;
+}
+
+export interface TtEarthingSettingsOptions{
+    protectiveEquipotentialBonding: BooleanOptions;
+    bondingConductor: BondingConductorSettingsOptions;
+    electrode: ElectrodeSettingsOptions;
+    bondingConductorResistance: NumberOptions;
+    bondingConductorReactance: NumberOptions;
+    electrodeResistance: NumberOptions;
+    electrodeReactance: NumberOptions;
+}
+
+export interface TtEarthingSettings{
+    protectiveEquipotentialBonding: boolean;
+    bondingConductor: BondingConductorSettings;
+    electrode: ElectrodeSettings;
+    bondingConductorResistance: number;
+    bondingConductorReactance: number;
+    electrodeResistance: number;
+    electrodeReactance: number;
+}
+
+
+export interface ElectrodeSettings{
+    resistance: number
+    electrodeType : ElectrodeType
+soilResitivity: number;
+plateHeight: number;
+plateWidth: number;
+plateArea: number;
+plateSpacing: number;
+rodLength : number;
+rodDiameter: number;
+rodSpacing: number;
+rodLayout: RodLayout;
+numberOfElectrodes: number;
+}
+
+export interface FaultLevelOptions{
+    faultCurrent: NumberOptions;
+    powerFactor: NumberOptions;
+    ze: NumberOptions;
+    re: NumberOptions;
+    xe: NumberOptions;
+}
+
+export interface FaultLevels{
+    faultCurrent: number;
+    powerFactor: number;
+    ze: number;
+    re: number;
+    xe: number;
+}
