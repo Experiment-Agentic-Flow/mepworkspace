@@ -10,6 +10,8 @@ import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { EstimatesPartialState, HcuiEstimatesState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
+import { MockService } from 'ng-mocks';
+import { StateService } from '../application-services/state.service';
 
 describe('HcuiEstimatesFacade', () => {
   beforeEach(() => {
@@ -47,6 +49,10 @@ describe('HcuiEstimatesFacade', () => {
       isActionResultSuccessfull: false,
     };
 
+    let stateServiceStub = MockService(StateService, {
+      isShowV1Estimates$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -54,6 +60,7 @@ describe('HcuiEstimatesFacade', () => {
         provideMockStore({
           initialState,
         }),
+        { provide: StateService, useFactory: () => stateServiceStub }
       ],
     });
   });
@@ -61,15 +68,65 @@ describe('HcuiEstimatesFacade', () => {
   describe('hasEstimatesWithoutAProject$', () => {
     it('hasEstimatesWithoutAProject$ should return true if there are estimates without a project', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const stateService = TestBed.inject(StateService);
+
+      const estimates = [
+        <HcuiEstimate>{
+          id: 'estimateId',
+          name: 'estname',
+          isDeleted: false,
+          measurementSystem: null,
+          projectId: '',
+          estimateid: 'estimateid',
+          estimatorName: 'estimatorName',
+          dueDate: null,
+          createdDate: new Date(),
+          laborUnits: LaborUnits.TrimbleLabor,
+          priceUpdateAvailable: null,
+          datePriceUpdateAvailable: new Date(),
+          physicalDrawings: [],
+          currency: null,
+          mcaaLaborChosen: false,
+          region: 'US',
+          industry: 'Mechanical',
+          status: DRAFT,
+          contentLanguage: 'en',
+          version: 2
+        },
+        {
+          id: 'estimateId1',
+          name: 'estname',
+          isDeleted: false,
+          measurementSystem: null,
+          projectId: 'projectId1',
+          estimateid: 'estimateid1',
+          estimatorName: 'estimatorName',
+          dueDate: null,
+          createdDate: new Date(),
+          laborUnits: LaborUnits.TrimbleLabor,
+          priceUpdateAvailable: null,
+          datePriceUpdateAvailable: new Date(),
+          physicalDrawings: [],
+          currency: null,
+          mcaaLaborChosen: false,
+          region: 'US',
+          industry: 'Mechanical',
+          status: DRAFT,
+          contentLanguage: 'en',
+          version: 1
+        }
+      ];
+
+      stateService.isShowV1Estimates$ = of(true);
 
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
-          return of(true);
+          return of(estimates);
         }
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = new HcuiEstimatesFacade(store, stateService);
       const emits = [];
 
       subject.hasEstimatesWithoutAProject$.subscribe((result) => {
@@ -78,11 +135,155 @@ describe('HcuiEstimatesFacade', () => {
 
       expect(emits[0]).toEqual(true);
     });
+
+    it('hasEstimatesWithoutAProject$ should return true if there are estimates that are not V1 without a project', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const stateService = TestBed.inject(StateService);
+
+      const estimates = [
+        <HcuiEstimate>{
+          id: 'estimateId',
+          name: 'estname',
+          isDeleted: false,
+          measurementSystem: null,
+          projectId: '',
+          estimateid: 'estimateid',
+          estimatorName: 'estimatorName',
+          dueDate: null,
+          createdDate: new Date(),
+          laborUnits: LaborUnits.TrimbleLabor,
+          priceUpdateAvailable: null,
+          datePriceUpdateAvailable: new Date(),
+          physicalDrawings: [],
+          currency: null,
+          mcaaLaborChosen: false,
+          region: 'US',
+          industry: 'Mechanical',
+          status: DRAFT,
+          contentLanguage: 'en',
+          version: 2
+        },
+        {
+          id: 'estimateId1',
+          name: 'estname',
+          isDeleted: false,
+          measurementSystem: null,
+          projectId: 'projectId1',
+          estimateid: 'estimateid1',
+          estimatorName: 'estimatorName',
+          dueDate: null,
+          createdDate: new Date(),
+          laborUnits: LaborUnits.TrimbleLabor,
+          priceUpdateAvailable: null,
+          datePriceUpdateAvailable: new Date(),
+          physicalDrawings: [],
+          currency: null,
+          mcaaLaborChosen: false,
+          region: 'US',
+          industry: 'Mechanical',
+          status: DRAFT,
+          contentLanguage: 'en',
+          version: 1
+        }
+      ];
+
+      stateService.isShowV1Estimates$ = of(false);
+
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
+          return of(estimates);
+        }
+        return EMPTY;
+      });
+
+      const subject = new HcuiEstimatesFacade(store, stateService);
+      const emits = [];
+
+      subject.hasEstimatesWithoutAProject$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(true);
+    });
+
+    it('hasEstimatesWithoutAProject$ should return false if there are not estimates without a project', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const stateService = TestBed.inject(StateService);
+
+      const estimates = [];
+
+      stateService.isShowV1Estimates$ = of(true);
+
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
+          return of(estimates);
+        }
+        return EMPTY;
+      });
+
+      const subject = new HcuiEstimatesFacade(store, stateService);
+      const emits = [];
+
+      subject.hasEstimatesWithoutAProject$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('hasEstimatesWithoutAProject$ should return false if there are only estimates without a project that are V1', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const stateService = TestBed.inject(StateService);
+
+      const estimates = [
+        {
+          id: 'estimateId1',
+          name: 'estname',
+          isDeleted: false,
+          measurementSystem: null,
+          projectId: 'projectId1',
+          estimateid: 'estimateid1',
+          estimatorName: 'estimatorName',
+          dueDate: null,
+          createdDate: new Date(),
+          laborUnits: LaborUnits.TrimbleLabor,
+          priceUpdateAvailable: null,
+          datePriceUpdateAvailable: new Date(),
+          physicalDrawings: [],
+          currency: null,
+          mcaaLaborChosen: false,
+          region: 'US',
+          industry: 'Mechanical',
+          status: DRAFT,
+          contentLanguage: 'en',
+          version: 1
+        }
+      ];
+
+      stateService.isShowV1Estimates$ = of(false);
+
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
+          return of(estimates);
+        }
+        return EMPTY;
+      });
+
+      const subject = new HcuiEstimatesFacade(store, stateService);
+      const emits = [];
+
+      subject.hasEstimatesWithoutAProject$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(false);
+    });
   });
 
   describe('estimatesForProjectStatus$', () => {
     it('estimatesForProjectStatus$ should return the status for the the estimates in a project', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const stateService = TestBed.inject(StateService);
 
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === hcuiEstimatesQuery.getEstimatesForProjectStatus) {
@@ -91,7 +292,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = new HcuiEstimatesFacade(store, stateService);
       const emits = [];
 
       subject.estimatesForProjectStatus$.subscribe((result) => {
@@ -105,6 +306,7 @@ describe('HcuiEstimatesFacade', () => {
   describe('wbsTreeList$', () => {
     it('should provide the selected estimate wbs tree list from state', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const stateService = TestBed.inject(StateService);
 
       const wbsTreeList = <WorkBreakdownTree[]>[
         {
@@ -122,7 +324,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = new HcuiEstimatesFacade(store, stateService);
 
       const emits = [];
       subject.wbsTreeList$.subscribe((val) => {
@@ -140,6 +342,7 @@ describe('HcuiEstimatesFacade', () => {
       };
 
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const stateService = TestBed.inject(StateService);
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === hcuiEstimatesQuery.getPendingEstimate) {
           return of(pendingEstimate);
@@ -148,7 +351,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = new HcuiEstimatesFacade(store, stateService);
 
       const emits = [];
       subject.pendingEstimate$.subscribe((estimate) => {
@@ -162,6 +365,7 @@ describe('HcuiEstimatesFacade', () => {
   describe('pendingEstimateMode$', () => {
     it('should provide the pending estimate mode from state', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const stateService = TestBed.inject(StateService);
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === hcuiEstimatesQuery.getPendingEstimateMode) {
           return of(PendingEstimateMode.Create);
@@ -170,7 +374,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = new HcuiEstimatesFacade(store, stateService);
 
       const emits = [];
       subject.pendingEstimateMode$.subscribe((estimate) => {
@@ -184,9 +388,10 @@ describe('HcuiEstimatesFacade', () => {
   describe('methods', () => {
     it('should dispatch a manageEstimateWithNewProject action when manageEstimateWithNewProject is called', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+      const stateService = TestBed.inject(StateService);
+      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => { });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = new HcuiEstimatesFacade(store, stateService);
       subject.manageEstimateWithNewProject(<any>{ id: 'test' }, PendingEstimateMode.Create);
 
       expect(dispatchSpy).toHaveBeenCalledWith(

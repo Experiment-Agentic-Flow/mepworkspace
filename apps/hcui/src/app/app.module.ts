@@ -1,3 +1,4 @@
+import { EstimatesDataAccessStateService } from './module-services/estimates-data-access-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -203,6 +204,7 @@ import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddres
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
+import { StateService as EstimatesDataAccessStateServiceInterface } from '@hcworkspace/hcui/estimates/data-access'
 import {
   SharedLegacyUtilsCommonModule,
   StateService as UtilsCommonStateServiceInterface,
@@ -520,6 +522,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
       provide: TakeoffOrchestratorDataAccessStateServiceInterface,
       useExisting: TakeoffOrchestratorDataAccessStateService,
     },
+    {
+      provide: EstimatesDataAccessStateServiceInterface,
+      useExisting: EstimatesDataAccessStateService,
+    }
   ],
   imports: [
     HcuiContentProviderLuckinsFeatureModule,
@@ -635,5 +641,5 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }

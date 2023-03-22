@@ -98,6 +98,9 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
               allEstimates = allEstimates.filter((e: HcuiEstimate) => e.projectId === this.projectId);
               this.hideCreateEstimateButton$.next(false);
             }
+            if (!ffData.TruEst_DEV_ShowV1Estimates) {
+              allEstimates = allEstimates.filter((e: HcuiEstimate) => e.version != 1);
+            }
           }
           if (this.applicationId === ApplicationType.LiveCount) {
             if (ffData.LC_TrimbleConnectProjects) {
