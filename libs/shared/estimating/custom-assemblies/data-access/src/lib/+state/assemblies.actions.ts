@@ -3,6 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   MeasureType,
+  SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createAction, props } from '@ngrx/store';
@@ -185,3 +186,8 @@ export const duplicateAssemblySuccess = createAction(
   props<{ assembly: Assembly }>()
 );
 export const duplicateAssemblyFailure = createAction('[Assemblies] Duplicate Assembly Failure');
+
+export const saveSplitterConfiguration = createAction(
+  '[Assemblies] Save Splitter Configuration',
+  props<{ config: SplitterConfig }>()
+);

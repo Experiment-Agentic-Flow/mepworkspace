@@ -3,10 +3,11 @@ import {
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
+  SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
-import { AssembliesState, reducer } from './assemblies.reducer';
+import { AssembliesState, reducer, initialState as defaultInitialState } from './assemblies.reducer';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -26,6 +27,7 @@ describe('Assemblies Reducer', () => {
       expandedFoldersKeys: [],
       assemblies: [],
       assembliesLoaded: false,
+      splitterConfigurations: [],
       selectedFolders: {} as { [key: string]: string },
     };
   });
@@ -1134,11 +1136,11 @@ describe('Assemblies Reducer', () => {
         { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
         { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
       ] as Assembly[];
-      const loadassembliesAction = AssembliesActions.loadAssembliesSuccess({
+      const loadAssembliesAction = AssembliesActions.loadAssembliesSuccess({
         assemblies: expectedAssemblies,
       });
 
-      const newState = reducer(state, loadassembliesAction);
+      const newState = reducer(state, loadAssembliesAction);
       expect(newState).toEqual({
         ...state,
         assemblies: expectedAssemblies,
@@ -1150,11 +1152,11 @@ describe('Assemblies Reducer', () => {
     it('should set assembliesLoaded to true', () => {
       const state = Object.freeze({ ...initialState });
       const expectedAssemblies = [];
-      const loadassembliesAction = AssembliesActions.loadAssembliesSuccess({
+      const loadAssembliesAction = AssembliesActions.loadAssembliesSuccess({
         assemblies: expectedAssemblies,
       });
 
-      const newState = reducer(state, loadassembliesAction);
+      const newState = reducer(state, loadAssembliesAction);
       expect(newState).toEqual({ ...state, assemblies: expectedAssemblies, assembliesLoaded: true });
     });
 
@@ -1171,11 +1173,11 @@ describe('Assemblies Reducer', () => {
         },
       ] as Assembly[];
       const state = Object.freeze({ ...initialState });
-      const loadassembliesAction = AssembliesActions.loadAssembliesSuccess({
+      const loadAssembliesAction = AssembliesActions.loadAssembliesSuccess({
         assemblies: expectedAssemblies,
       });
 
-      const newState = reducer(state, loadassembliesAction);
+      const newState = reducer(state, loadAssembliesAction);
       expect(newState).toEqual({ ...state, assemblies: expectedAssemblies, assembliesLoaded: true });
     });
   });
@@ -1375,6 +1377,66 @@ describe('Assemblies Reducer', () => {
         selectedAssembly: duplicateAssembly,
         assemblies: expectedAssemblies,
         isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('splitter Configurations', () => {
+    it('should have defaults ', () => {
+      expect(defaultInitialState.splitterConfigurations.length).toEqual(2);
+
+      expect(defaultInitialState.splitterConfigurations[0].name).toEqual('Assemblies');
+      expect(defaultInitialState.splitterConfigurations[0].columns.length).toEqual(2);
+      expect(defaultInitialState.splitterConfigurations[0].columns[0].size).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[0].columns[0].minSize).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[0].columns[1].size).toEqual(75);
+      expect(defaultInitialState.splitterConfigurations[0].columns[1].minSize).toEqual(25);
+
+      expect(defaultInitialState.splitterConfigurations[1].name).toEqual('AssemblyBuilder');
+      expect(defaultInitialState.splitterConfigurations[1].columns.length).toEqual(2);
+      expect(defaultInitialState.splitterConfigurations[1].columns[0].size).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[1].columns[0].minSize).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].size).toEqual(75);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].minSize).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].rows.length).toEqual(2);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].rows[0].size).toEqual(50);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].rows[0].minSize).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].rows[1].size).toEqual(50);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].rows[1].minSize).toEqual(25);
+    });
+
+    describe('saveSplitterConfiguration', () => {
+      it('should replace changed configuration', () => {
+        const state = Object.freeze({ ...defaultInitialState });
+
+        const splitterConfig: SplitterConfig = {
+          name: 'AssemblyBuilder',
+          columns: [
+            { size: 35, minSize: 20, rows: [] },
+            {
+              size: 65,
+              minSize: 15,
+              rows: [
+                { size: 45, minSize: 33 },
+                { size: 55, minSize: 22 },
+              ],
+            },
+          ],
+        };
+
+        const saveSplitterConfigurationAction = AssembliesActions.saveSplitterConfiguration({
+          config: splitterConfig,
+        });
+
+        const expanded = [defaultInitialState.splitterConfigurations[0], splitterConfig]
+
+        const newState = reducer(state, saveSplitterConfigurationAction);
+
+        expect(newState).toEqual({
+          ...state,
+          splitterConfigurations: expanded,
+        });
+
       });
     });
   });

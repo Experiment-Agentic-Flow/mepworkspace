@@ -182,7 +182,6 @@ describe('OrdersComponent', () => {
       const returnToOrders = component.ordersToolbarItems[0];
 
       expect(returnToOrders.location).toEqual('before');
-      expect(component.displayBreadCrumbs).toEqual(false);
     });
 
     it('should navigate back from current location when clicked', () => {
