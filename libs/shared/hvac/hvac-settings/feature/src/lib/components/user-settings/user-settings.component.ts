@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { StateService } from '../../application-services/state.service';
 
@@ -20,18 +20,25 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    this.stateService.userSettings$.pipe(take(1)).subscribe((userSettings) => {
-      this.measurementUnit = userSettings.measurementUnit;
+    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((userSettings) => {
+      if(userSettings) {
+        this.measurementUnit = userSettings.measurementUnit;
+      }
       this.showBusy = false;
     });
   }
 
+  onMeasurementUnitChanged(event: any) {
+    this.measurementUnit = event.target.value;
+  }
 
-  onUserSettingsFormSubmit($event: any) {
+  onUserSettingsFormSubmit(event: any) {
+    const measurementUnit = {measurementUnit: this.measurementUnit};
+    this.stateService.saveUserSettings(measurementUnit);
     this.router.navigateByUrl('/');
   }
 
-  onUserSettingsFormCancel($event: any) {
+  onUserSettingsFormCancel(event: any) {
     this.router.navigateByUrl('/');
   }
 

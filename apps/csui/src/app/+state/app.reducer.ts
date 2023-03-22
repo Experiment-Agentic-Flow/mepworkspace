@@ -6,6 +6,7 @@ import {
     MepAuthenticateActionTypes,
     MEP_AUTHENTICATE_FEATURE_KEY
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -38,6 +39,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       MEP_AUTHENTICATE_FEATURE_KEY,
       CUSTOMER_FEATURE_KEY,
       LICENSE_FEATURE_KEY,
+      USER_SETTINGS_FEATURE_KEY,
       APPLICATION_SETTINGS_FEATURE_KEY,
       TERMS_FEATURE_KEY,
     ];
