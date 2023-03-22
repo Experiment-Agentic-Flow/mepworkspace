@@ -23,13 +23,13 @@ namespace liveCount_e2e.Helper
     public CanvasSetupHelper(WebDriverManager webDriverManager)
   
     {
+      _webDriverManager = webDriverManager;
       _canvasLayerHelper = new CanvasLayerHelper(webDriverManager);
       _canvasLeftHandNavigationToolbarPage = new CanvasLeftHandNavigationToolbarPage(webDriverManager);
       _headerPage = new HeaderPage(webDriverManager); 
       _leftHandNavigationPanelPage = new LeftHandNavigationPanelPage(webDriverManager);
-      _waitHelper = new WaitHelper(webDriverManager);
       _settingsStyleHelper = new SettingsStyleHelper(webDriverManager);
-      _webDriverManager = webDriverManager;
+      _waitHelper = new WaitHelper(webDriverManager);
     }
 
     public void LaunchCanvasSetActualSize()

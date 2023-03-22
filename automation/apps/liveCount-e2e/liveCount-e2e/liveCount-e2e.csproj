@@ -298,7 +298,7 @@
     <None Update="TestData\DrawingRename\Common\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\DrawingScale.json">
+    <None Update="TestData\Canvas\DrawingScale.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\LinkedLength\AddToRun\Imperial.json">
