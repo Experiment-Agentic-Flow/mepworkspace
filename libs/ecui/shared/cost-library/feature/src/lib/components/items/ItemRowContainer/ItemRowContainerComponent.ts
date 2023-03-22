@@ -27,6 +27,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { RowHelperColors, RowHelper, FieldUtils, nameof } from '@hcworkspace/ecui/utils-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { LabEqAllData } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -53,6 +54,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   @Input() updated$: Observable<ItemUpdate<Item>>;
   @Input() selectedChipCostCenter: CostCenter[];
   @Input() imgSrc: string | ArrayBuffer;
+  @Input() labEqData: LabEqAllData;
 
   @Input("highlightRow") set setHighlightRow(item: Item) {
     if (item) {

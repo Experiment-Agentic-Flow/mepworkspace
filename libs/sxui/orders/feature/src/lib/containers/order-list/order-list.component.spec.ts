@@ -88,7 +88,8 @@ describe('OrderListComponent', () => {
   });
 
   const orderServiceStub = MockService(OrderService, {
-    getOrderSummaries: () => EMPTY
+    getOrderSummaries: () => EMPTY,
+    getOrderLinesByOrderId: () => EMPTY
   });
 
   beforeEach(async () => {

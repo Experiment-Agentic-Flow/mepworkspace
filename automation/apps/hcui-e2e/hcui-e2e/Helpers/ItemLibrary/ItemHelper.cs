@@ -4,36 +4,32 @@ namespace hcui_e2e.Helpers.ItemLibrary
 {
   public class ItemHelper
   {
+    private ItemsPage _itemsPage;
+ 
 
-    private CreateItemPage _createItemPage;
-
-
-    public ItemHelper(CreateItemPage createItemPage)
+    public ItemHelper(ItemsPage itemsPage)
     {
-
-      _createItemPage = createItemPage;
-
+      _itemsPage = itemsPage;
     }
 
     public void CreateItem(ItemLibrary region)
     {
-      _createItemPage.EnterItemDescription(region.ItemDescription);
-      _createItemPage.EnterCatalogueNumber(region.CatalogNumber);
-      _createItemPage.EnterPrice(region.Price);
-      _createItemPage.EnterLabor(region.Labor);
-      _createItemPage.EnterPriceUnit(region.PriceUnit);
-      _createItemPage.EnterLaborUnit(region.LaborUnit);
-      _createItemPage.EnterSizeOne(region.SizeOne);
-      _createItemPage.EnterSizeTwo(region.SizeTwo);
-      _createItemPage.EnterSizeThree(region.SizeThree);
-      _createItemPage.EnterMaterial(region.Material);
-      _createItemPage.EnterItemType(region.ItemType);
-      _createItemPage.EnterManufacturer(region.Manufacturer);
-      _createItemPage.SelectCountQuantityIs(region.QuantityIs);
-
+      _itemsPage.DoubleClickItemListDisplayed();
+      _itemsPage.ClickCreateItemButton();
+      _itemsPage.EnterItemDescription(region.ItemDescription);
+      _itemsPage.EnterCatalogueNumber(region.CatalogNumber);
+      _itemsPage.EnterPrice(region.Price);
+      _itemsPage.EnterLabor(region.Labor);
+      _itemsPage.EnterPriceUnit(region.PriceUnit);
+      _itemsPage.EnterLaborUnit(region.LaborUnit);
+      _itemsPage.EnterSizeOne(region.SizeOne);
+      _itemsPage.EnterSizeTwo(region.SizeTwo);
+      _itemsPage.EnterSizeThree(region.SizeThree);
+      _itemsPage.EnterMaterial(region.Material);
+      _itemsPage.EnterItemType(region.ItemType);
+      _itemsPage.EnterManufacturer(region.Manufacturer);
+      _itemsPage.SelectCountQuantityIs(region.QuantityIs);
+      _itemsPage.ClickAddNewCustomItemButton();
     }
-
-
-
   }
 }

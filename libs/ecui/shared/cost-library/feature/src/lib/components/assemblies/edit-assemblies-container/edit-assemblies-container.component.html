@@ -7,7 +7,7 @@
         <div class="col">
         <!-- [columnHeadersLogic]="membersColumnHeadersLogic" -->
           <twineworkspace-table
-            [id]="'assemblyMember'"
+            id="assemblyMember"
             tableTitle="{{ tl('costLibrary.createAssembly.assemblyMembersCardTitle') }}"
             buttonText="{{ tl('costLibrary.createAssembly.addMemberButtonText') }}"
             [columnInfos]="membersColumnInfos"
@@ -24,7 +24,7 @@
             (onRowOrderChange)="onMembersRowOrderChange()"
             [emptyStateData]="emptyStateDataMembers"
             [showDragVertIcon]="true"
-            showRowNumberColumn="true"
+            [showRowNumberColumn]="true"
             [getRowInfo]="tableGetRowInfo"
             [notSortable]="true"               
           ></twineworkspace-table>
@@ -35,7 +35,7 @@
         <div class="col">
           <!-- [columnHeadersLogic]="variablesColumnHeadersLogic" -->
           <twineworkspace-table
-            [id]="'assemblyVariable'"
+            id="assemblyVariable"
             tableTitle="{{ tl('costLibrary.createAssembly.variablesCardTitle') }}"
             buttonText="{{ tl('costLibrary.createAssembly.addVariableButtonText') }}"
             [columnInfos]="variablesColumnInfos"
@@ -51,7 +51,7 @@
             (onRowOrderChange)="onVariablesRowOrderChange()"
             [emptyStateData]="emptyStateDataVariables"
             [showDragVertIcon]="true"
-            showRowNumberColumn="true"
+            [showRowNumberColumn]="true"
             [notSortable]="true"               
           >
             <!-- 
@@ -235,14 +235,14 @@
   </div>
   <bs-confirm-modal
     #assemblyMemberDeleteConfirmModal
-    [id]="'assemblyMemberDeleteConfirmModal'"
+    id="assemblyMemberDeleteConfirmModal"
     (okClicked)="assemblyMemberDeleteConfirmOk()"
     [isBubbleErrorToolTip]="true"
   >
   </bs-confirm-modal>
   <bs-confirm-modal
     #assemblyVariableDeleteConfirmModal
-    [id]="'assemblyVariableDeleteConfirmModal'"
+    id="assemblyVariableDeleteConfirmModal"
     (okClicked)="assemblyVariableDeleteConfirmOk()"
     [isBubbleErrorToolTip]="true"
   >

@@ -899,6 +899,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.showDrawingCompareDrawingListDialog();
   }
 
+  currentOverlayChanged(currentOverlay: DrawingOverlay) {
+    this.currentDrawingOverlay = currentOverlay;
+  }
+
   onCloseCurrentOverlay() {
     this.currentDrawingOverlay = null;
     this.savedOverlaysService.closeOverlayClicked();
