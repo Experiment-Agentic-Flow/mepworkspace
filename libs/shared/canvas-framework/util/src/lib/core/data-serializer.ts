@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectStyler,
@@ -7,14 +8,14 @@ import {
   AnnotationSerializer,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import groupBy from 'lodash/groupBy';
+import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import CallbackInvoker from './callback-invoker';
 import Selector from './selector';
 import Utilities from './utilities';
-import ActiveCanvas from '../+state/active-canvas';
+import WorkspaceUtil from './utilities.workspace';
 
 /**
  * data persistence functions
@@ -28,7 +29,8 @@ export default class DataSerializer {
     private annotationObjectStyler: AnnotationObjectStyler,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSerializer: AnnotationSerializer,
-    private utilities: Utilities
+    private utilities: Utilities,
+    private workspaceUtil: WorkspaceUtil
   ) {}
 
   serializeObject(objectToSerialize) {
@@ -47,7 +49,7 @@ export default class DataSerializer {
    */
   serializeAllObjects(objectsToSerialize: any[]) {
     let objects = [];
-    objectsToSerialize.forEach(obj => {
+    objectsToSerialize.forEach((obj) => {
       const object = this.serializeObject(obj);
       objects.push(object);
     });
@@ -259,6 +261,30 @@ export default class DataSerializer {
         ObjectUtils.destroy(objectsToDelete[obj]);
       }
     }
+  }
+
+  updateAndSaveCollidingObjects(workspace) {
+    if (!workspace) {
+      return;
+    }
+
+    const collidingObjects = this.workspaceUtil.getCollidingObjects(workspace);
+    if (!collidingObjects) {
+      return;
+    }
+
+    const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects([...collidingObjects]);
+    if (!objectsToSave) {
+      return;
+    }
+
+    this.saveObjects([...objectsToSave], {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      recalcOrdinal: true,
+    });
   }
 }
 

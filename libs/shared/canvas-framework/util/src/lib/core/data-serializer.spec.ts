@@ -1,18 +1,20 @@
 import { TestBed } from '@angular/core/testing';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectStyler,
   AnnotationQuantityProcessor,
+  AnnotationsConstants,
   AnnotationSerializer,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
+import ActiveCanvas from '../+state/active-canvas';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import CallbackInvoker from './callback-invoker';
 import DataSerializer from './data-serializer';
 import Utilities from './utilities';
-import ActiveCanvas from '../+state/active-canvas';
-import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import WorkspaceUtil from './utilities.workspace';
 
 describe('DataSerializer', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
@@ -20,6 +22,7 @@ describe('DataSerializer', () => {
   let annotationSerializer: AnnotationSerializer;
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
+  let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
@@ -33,6 +36,9 @@ describe('DataSerializer', () => {
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
+
+    workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
@@ -56,6 +62,10 @@ describe('DataSerializer', () => {
         {
           provide: Utilities,
           useValue: utilities,
+        },
+        {
+          provide: WorkspaceUtil,
+          useValue: workspaceUtil,
         },
       ],
     }).inject(DataSerializer);
@@ -410,6 +420,112 @@ describe('DataSerializer', () => {
         },
       ]);
       expect(callbackArgs.data.options).toEqual({ actionType: ActionType.split });
+    });
+  });
+
+  describe('updateAndSaveCollidingObjects', () => {
+    it('should update the annotations inside workspace', () => {
+      const workspace = { groupType: AnnotationsConstants.GROUP_TYPE.rectangle };
+      const collidingObjects = [
+        { type: AnnotationsConstants.TYPE.line },
+        { type: AnnotationsConstants.TYPE.circle },
+        { type: AnnotationsConstants.TYPE.circle },
+      ];
+      const objectsToSave = [
+        { type: AnnotationsConstants.TYPE.line },
+        { type: AnnotationsConstants.TYPE.circle },
+        { type: AnnotationsConstants.TYPE.circle },
+      ];
+      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
+      (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.returnValue(objectsToSave);
+      spyOn(dataSerializer, 'saveObjects');
+
+      dataSerializer.updateAndSaveCollidingObjects(workspace);
+
+      expect(workspaceUtil.getCollidingObjects).toHaveBeenCalled();
+      expect(workspaceUtil.updateWorkspaceOnObjects).toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(objectsToSave, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        recalcOrdinal: true,
+      });
+    });
+
+    it('should return if no workspace', () => {
+      const workspace = null;
+      const collidingObjects = [
+        { type: AnnotationsConstants.TYPE.line },
+        { type: AnnotationsConstants.TYPE.circle },
+        { type: AnnotationsConstants.TYPE.circle },
+      ];
+      const objectsToSave = [
+        { type: AnnotationsConstants.TYPE.line },
+        { type: AnnotationsConstants.TYPE.circle },
+        { type: AnnotationsConstants.TYPE.circle },
+      ];
+      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
+      (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.returnValue(objectsToSave);
+      spyOn(dataSerializer, 'saveObjects');
+
+      dataSerializer.updateAndSaveCollidingObjects(workspace);
+
+      expect(workspaceUtil.getCollidingObjects).not.toHaveBeenCalled();
+      expect(workspaceUtil.updateWorkspaceOnObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalledWith(objectsToSave, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        recalcOrdinal: true,
+      });
+    });
+
+    it('should return if no annotations inside workspace', () => {
+      const workspace = { groupType: AnnotationsConstants.GROUP_TYPE.rectangle };
+      const collidingObjects = null;
+      const objectsToSave = null;
+      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
+      (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.returnValue(objectsToSave);
+      spyOn(dataSerializer, 'saveObjects');
+
+      dataSerializer.updateAndSaveCollidingObjects(workspace);
+
+      expect(workspaceUtil.getCollidingObjects).toHaveBeenCalled();
+      expect(workspaceUtil.updateWorkspaceOnObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalledWith(objectsToSave, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        recalcOrdinal: true,
+      });
+    });
+
+    it('should return if no objects to save', () => {
+      const workspace = { groupType: AnnotationsConstants.GROUP_TYPE.rectangle };
+      const collidingObjects = [
+        { type: AnnotationsConstants.TYPE.line },
+        { type: AnnotationsConstants.TYPE.circle },
+        { type: AnnotationsConstants.TYPE.circle },
+      ];
+      const objectsToSave = null;
+      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
+      (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.returnValue(objectsToSave);
+      spyOn(dataSerializer, 'saveObjects');
+
+      dataSerializer.updateAndSaveCollidingObjects(workspace);
+
+      expect(workspaceUtil.getCollidingObjects).toHaveBeenCalled();
+      expect(workspaceUtil.updateWorkspaceOnObjects).toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalledWith(objectsToSave, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        recalcOrdinal: true,
+      });
     });
   });
 });
