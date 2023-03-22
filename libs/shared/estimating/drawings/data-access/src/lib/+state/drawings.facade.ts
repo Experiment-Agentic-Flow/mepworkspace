@@ -43,6 +43,7 @@ import {
   SaveDrawingOverlay,
   GetDrawingOverlays,
   DeleteDrawingOverlay,
+  SaveAndSwapDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -255,10 +256,15 @@ export class DrawingsFacade {
     this.store.dispatch(new SetDrawingsListFilterText(text));
   }
 
-  saveDrawingOverlay(overlay: DrawingOverlay) {
-    this.store.dispatch(new SaveDrawingOverlay(overlay));
+  saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
+    if (onCopyAnnotations){
+      this.store.dispatch(new SaveAndSwapDrawingOverlay(overlay));
+    }
+    else{
+      this.store.dispatch(new SaveDrawingOverlay(overlay));
+    }
   }
-
+  
   getDrawingOverlays(estimateId: string) {
     this.store.dispatch(new GetDrawingOverlays(estimateId));
   }

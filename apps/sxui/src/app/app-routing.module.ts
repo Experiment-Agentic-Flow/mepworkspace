@@ -142,7 +142,7 @@ const routes: Routes = [
     },
   },
   {
-    path: 'jobanalysis',
+    path: 'jobAnalysis',
     canActivate: [MepAuthenticateGuard, AccessGuard],
     loadChildren: () => import('@hcworkspace/sxui/job-analysis/feature').then((m) => m.SxuiJobAnalysisFeatureModule),
     data: {

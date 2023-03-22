@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
+import { discardPeriodicTasks, fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
 import { JobManagementFacade } from "@hcworkspace/construction-content-portal/job-management/data-access";
 import { DevExtremeModule, DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MockService } from "ng-mocks";
@@ -69,7 +69,6 @@ describe('MappedToCellTemplateComponent', ()=> {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {},
       handleAddNewPropertyDialog: () => {}
     });
 
@@ -79,22 +78,25 @@ describe('MappedToCellTemplateComponent', ()=> {
     }).compileComponents();
   }));
 
-  it('should allow scroll inside ngselect', () => {
+  it('should open add new property dialog', fakeAsync(() => {
     const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
     const component = fixture.componentInstance;
-    const event = { stopPropagation: () => {}, preventDefault: () =>  {} } as MouseEvent;
-    spyOn(component, 'mousewheel').and.callThrough();
-    component.mousewheel(event);
-    expect(component.mousewheel).toHaveBeenCalled();
-  });
-
-  it('should open add new property dialog', () => {
-    const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
-    const component = fixture.componentInstance;
-
+    let index = 1;
     spyOn(component, 'onAddNewPropertyDialogOpen').and.callThrough();
-    component.onAddNewPropertyDialogOpen();
+    component.onAddNewPropertyDialogOpen(index);
+    tick(500);
     expect(component.onAddNewPropertyDialogOpen).toHaveBeenCalled();
+    discardPeriodicTasks();
+  }));
+
+  it('should emit the mappedTo value', () => {
+    const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
+    const component = fixture.componentInstance;
+    const spy = spyOn(component.emitMappedToValue, 'emit');
+    spyOn(component, 'updateMappedToColumn').and.callThrough();
+    component.updateMappedToColumn();
+    expect(spy).toHaveBeenCalled();
+    expect(component.updateMappedToColumn).toHaveBeenCalled();
   });
 
 });

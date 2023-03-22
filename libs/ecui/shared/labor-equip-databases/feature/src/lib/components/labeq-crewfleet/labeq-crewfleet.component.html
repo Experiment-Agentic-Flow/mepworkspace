@@ -1,4 +1,4 @@
-<div class="container-fluid">
+<div class="container-fluid" *transloco="let tl;">
   <div class="row heightCss mt-3">
     <div class="col-9">
       <div class="card h-100 crewHeader">
@@ -9,21 +9,21 @@
         </div>
         <div *ngIf="isCrew" class="row setPadding ml-1 mb-3" style="align-items: flex-end">
           <div class="col-2 mr-3">
-            <label class="text-area-label" for="crewTextInput"> Code </label>
+            <label class="text-area-label" for="crewTextInput"> {{ tl('labEqCrewFleet.code') }} </label>
             <text-input #crewCodeTextInput [id]="'crew-text-input'" [textInput]="crewCodeLogic" placeHolder=""
               [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [isBubbleErrorToolTip]="true"
               [maxLength]="crewCodeMaxLength + 1" [restoreFocusOnError]="false" [escapeKeyReverts]="false"
               [backgroundColor]="'white'" [divWidth]="'300px'" (editingComplete)="onCrewCodeChanged()"  (initialized)="crewCodeTextInput.autoFocus(false)"></text-input>
           </div>
           <div class="col-3 mr-3">
-            <label class="text-area-label" for="crewTextInput"> Name </label>
+            <label class="text-area-label" for="crewTextInput"> {{ tl('labEqCrewFleet.name') }} </label>
             <text-input #crewNameTextInput [id]="'crew-text-input'" [textInput]="crewNameLogic" placeHolder=""
               [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [isBubbleErrorToolTip]="true"
               [maxLength]="crewNameMaxLength + 1" [restoreFocusOnError]="false" [escapeKeyReverts]="false"
               [backgroundColor]="'white'" [divWidth]="'300px'" [disabled]="crewCodeLogic.hasError" (editingComplete)="onCrewNameChanged()"></text-input>
           </div>
           <div class="col-3 mr-3">
-            <label class="text-area-label" for="crewTextInput"> Show Rates Based On </label>
+            <label class="text-area-label" for="crewTextInput"> {{ tl('labEqCrewFleet.showRatesBasedOn') }} </label>
             <auto-complete rightIconIsMaterial="true" [rightIcon]="'arrow_drop_down'" iconSize="24px" height="38px"
               width="100%" menuWidth="100%" [id]="'rateTable-combo'" label="" includeMagicLabel="true" placeHolder=""
               [textInput]="rateTableLogic" [title]="rateTableLogic.value" [isBubbleErrorToolTip]="true"
@@ -33,12 +33,12 @@
             </auto-complete>
           </div>
           <div class="col-3 mr-3">
-            <label class="text-area-label" for="crewTextInput"> Labor Rate Column </label>
+            <label class="text-area-label" for="crewTextInput"> {{ tl('labEqCrewFleet.baseRateColumn') }} </label>
             <auto-complete rightIconIsMaterial="true" [rightIcon]="'arrow_drop_down'" iconSize="24px" height="38px"
-              width="100%" menuWidth="100%" [id]="'rateTableColumn-combo'" label="" includeMagicLabel="true"
+              width="100%" menuWidth="100%" [id]="'baserateTableColumn-combo'" label="" includeMagicLabel="true"
               placeHolder="" [textInput]="baseRateTableLogic" [title]="baseRateTableLogic.value"
               [isBubbleErrorToolTip]="true" [searchProvider]="baseRateSearchProvider" [overrideCss]="true"
-              [escapeKeyReverts]="rateTableEscapeKeyReverts" [disabled]="crewCodeLogic.hasError" (suggestionSelected)="onRateTableSelected($event)"
+              [escapeKeyReverts]="baseRateEscapeKeyReverts" [disabled]="crewCodeLogic.hasError" (suggestionSelected)="onBaseRateColumnSelected($event)"
               (suggestionEntered)="onRateTableLogicEntered()">
             </auto-complete>
           </div>
@@ -50,7 +50,7 @@
               [columnInfos]="columnInfos" [rowCollection]="memberRows" [textInputFieldNames]="textInputFieldNames"
               [moreMenuItems]="moreMenuItems" (onMoreMenuItem)="invokeCommandOnRow($event)"
               [moreMenuAsToolbarButtons]="true" [border]="true" [notDraggable]="true" [selectedRow]="selectedRow"
-              [validateInputField]="validateInputField" [notSortable]="true" [findState]="findState" [disabled]="crewCodeLogic.hasError"
+              [validateInputField]="validateInputField" [initialSortFieldName]="initialSortFieldName" [findState]="findState" [disabled]="crewCodeLogic.hasError"
               (rowClick)="onRowClick($event)"
               (rowDoubleClick)="onRowDoubleClick($event)" (nonRowClick)="onNonRowClick()"
               (textEditChanged)="onTextEditChanged($event)" buttonType="None"></twineworkspace-table>
@@ -71,8 +71,7 @@
       <div class="card h-100">
         <div class="panel-title mt-3 mb-3 ml-3">Trades</div>
         <tradepiecelist-sidepanel [tradePieceList]="tradesList" [labEqType]="labEqType" [includeAllCheck]="false"
-          (checkBoxChanged)="onTradeOrPieceChecked($event)"
-          (searchTextChanged)="onSearchTextChanged($event)"></tradepiecelist-sidepanel>
+          [includeSearchFilter]="true" (checkBoxChanged)="onTradeOrPieceChecked($event)"></tradepiecelist-sidepanel>
       </div>
     </div>
   </div>

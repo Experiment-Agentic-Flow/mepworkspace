@@ -34,16 +34,6 @@ describe('AssembliesGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'createdBy',
-        expected: {
-          dataField: 'createdBy',
-          caption: 'caption',
-          allowSorting: false,
-          allowFiltering: false,
-          visible: false,
-        },
-      },
-      {
         propertyName: 'modificationDate',
         expected: {
           dataField: 'modifiedDate',
@@ -53,16 +43,6 @@ describe('AssembliesGridColumnDefinition', () => {
           allowSorting: false,
           allowFiltering: false,
           width: '50%',
-        },
-      },
-      {
-        propertyName: 'modifiedBy',
-        expected: {
-          dataField: 'modifiedBy',
-          caption: 'caption',
-          allowSorting: false,
-          allowFiltering: false,
-          visible: false,
         },
       },
     ];

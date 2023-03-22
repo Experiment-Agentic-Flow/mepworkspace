@@ -16,6 +16,7 @@ import { ChangeMethod, WbsHierarchyNotifier, WbsTypeNotifier } from '@hcworkspac
 import { Estimate } from '../../../../data/Estimate';
 import { EstimateDataAccess } from '../../../../services/EstimateDataAccess';
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
+import { WbsType } from '../../../../data/WbsType';
 import { EstimateChangeHelper } from '../../helpers/EstimateChangeHelper';
 
 @Component({
@@ -94,6 +95,39 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     //     }*/
     //   }
     // });
+
+    this.systemWbsesFacade.getUpdated$
+    .pipe(
+      filter((updatedWbsType) => !!updatedWbsType),
+      takeUntil(this.unsubscribe)
+    )
+    .subscribe((updatedWbsType) => {
+      let wbsTypeId = updatedWbsType.id;
+      let oldWbsName = "";
+      let newWbsName = "";
+      this.estimate.wbsHierarchies.forEach((wbsHierarchy) => {
+        if (wbsHierarchy.id === updatedWbsType.id) { // Wbs type header name update
+          oldWbsName = wbsHierarchy.name;
+          newWbsName = updatedWbsType.name;
+          
+          wbsHierarchy.name = updatedWbsType.name;
+        } else if (
+          updatedWbsType.parentWorkBreakDownTypeId &&
+          updatedWbsType.rootWorkBreakDownTypeId === wbsHierarchy.id // Wbs hierarchy's Wbs type name update
+        ) {
+          wbsHierarchy.wbsTypes.forEach((wbsType) => {
+            if (wbsType.id === updatedWbsType.id) {
+              oldWbsName = wbsType.name;
+              newWbsName = updatedWbsType.name;
+    
+              wbsType.name = updatedWbsType.name;
+            }
+          });
+        }
+      });
+
+      this.wbsTypeNotifier.itemsUpdated.emit({ wbsTypeId: wbsTypeId, changeType: ChangeType.Update,  fieldName: WbsType.nameof("name"), oldValue: oldWbsName, newValue: newWbsName});
+    });
 
     this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {

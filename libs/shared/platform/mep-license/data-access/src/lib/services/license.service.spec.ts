@@ -228,6 +228,47 @@ describe('LicenseService', () => {
           expect(mapLicenseToTrimbleLicenseSpy).toHaveBeenCalledTimes(1);
         });
       });
+
+      [
+        LicenseType.EmsNamed,
+        LicenseType.EmsPooled,
+      ].forEach(
+        (licenseType: LicenseType) => {
+          it(`should checkout a license by calling License with set licenseType ${licenseType}`, () => {
+            const config = TestBed.inject(MepLicenseConfig);
+            config.useLicenseV4 = LicenseV4Using.On;
+            const service: LicenseService = TestBed.inject(LicenseService);
+            const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+            const date = new Date();
+
+            const license: License = {
+              licenseType: licenseType,
+              customerId: 'CUSTOMER-1',
+              feature: 'TEST-CORE-FEATURE',
+              userId: '',
+              email: '',
+            };
+
+            const responseLicense: TrimbleLicense = {
+              id: 'test',
+              accountName: 'test',
+              features: [],
+              accountId: 'test',
+              uuid: 'test',
+              expires: date,
+              productSku: '',
+            };
+
+            const emissions = [];
+            service.checkoutLicense(license, true).subscribe((license) => {
+              emissions.push(license);
+            });
+            const testRequest = httpTestingController.expectOne(configStub.licenseURIv4 + `/license`);
+            testRequest.flush(responseLicense);
+            expect(emissions[0].licenseType).toEqual(licenseType);
+          });
+        }
+      );
   });
 
   describe('renewLicense', () => {

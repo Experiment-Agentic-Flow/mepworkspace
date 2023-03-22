@@ -23,10 +23,13 @@ export class UserRateColumn {
 }
 
 export class LabEqRateTableDto {
-  static constraints = { name: { minLength: 0, maxLength: 80 } };
+  static constraints = { name: { minLength: 0, maxLength: 80 }, notes: { minLength: 0, maxLength: 100 } };
   id: string;
   databaseId: string;
   name: string;
+  currency: string;
+  multiplier: number;
+  notes: string;
   baseRateColumns: BaseRateColumn[];
   userRateColumns: UserRateColumn[];
   isDeleted: boolean;
@@ -58,55 +61,61 @@ export class MockLabEqRateTableDto {
     const rateTables: LabEqRateTableDto[] = [];
 
     let rateTable = new LabEqRateTableDto();
-    rateTable.baseRateColumns = [];
-    rateTable.userRateColumns = [];
-
     rateTable.id = "rt1";
     rateTable.databaseId = "db1";
     rateTable.name = "Seattle";
     let brt1 = new BaseRateColumn();
     let brt2 = new BaseRateColumn();
+    brt1.id = 'brc1'
     brt1.name = "Base rate"
+    brt2.id = 'brc2'
     brt2.name = "Overtime"
     rateTable.baseRateColumns = [ brt1, brt2 ];
-    rateTable.userRateColumns = [];
+
+    let ur = new UserRateColumn();
+    ur.id = 'urc1';
+    ur.name = 'User Rate 1';
+    ur.sumTo = ['brc1', 'brc2'];
+    ur.valueType = 'amount';
+
+    let ur1 = new UserRateColumn();
+    ur1.id = 'urc2';
+    ur1.name = 'User Rate 2';
+    ur1.sumTo = ['brc1'];
+    ur1.applyTo = 'urc1';
+    ur1.valueType = 'Percent';
+    rateTable.userRateColumns = [ur, ur1];
     rateTables.push(rateTable);
 
-    rateTable = new LabEqRateTableDto();
-    // rateTable.baseRateColumns = [];
-    // rateTable.userRateColumns = [];
-    rateTable.id = "rt2";
-    rateTable.databaseId = "db1";
-    rateTable.name = "Los Angeles";
-    // brt1 = new BaseRateColumn();
-    // brt2 = new BaseRateColumn();
-    // brt1.name = "Base rate"
-    // brt2.name = "Overtime"
-    // rateTable.baseRateColumns = [ brt1, brt2 ];
-    // rateTable.userRateColumns = [];
-    rateTables.push(rateTable);
+    //second rt
+    let rateTable1 = new LabEqRateTableDto();
+    rateTable1.baseRateColumns = [];
+    rateTable1.userRateColumns = [];
+    rateTable1.id = "rt2";
+    rateTable1.databaseId = "db1";
+    rateTable1.name = "Los Angeles";
+    rateTables.push(rateTable1);
 
-    rateTable = new LabEqRateTableDto();
-    rateTable.baseRateColumns = [];
-    rateTable.userRateColumns = [];
-    rateTable.id = "rt3";
-    rateTable.databaseId = "db1";
-    rateTable.name = "Phoenix";
-    rateTable.baseRateColumns = [];
-    rateTable.userRateColumns = [];
-    rateTables.push(rateTable);
+    //third rt
+    let rateTable2 = new LabEqRateTableDto();
+    rateTable2.id = "rt3";
+    rateTable2.databaseId = "db1";
+    rateTable2.name = "Phoenix";
+    rateTable2.baseRateColumns = [];
+    rateTable2.userRateColumns = [];
+    rateTables.push(rateTable2);
 
-    rateTable = new LabEqRateTableDto();
-    rateTable.baseRateColumns = [];
-    rateTable.userRateColumns = [];
-    rateTable.id = "rt4";
-    rateTable.databaseId = "db2";
-    rateTable.name = "Denver";
+    // fourth rt
+    let rateTable3 = new LabEqRateTableDto();
+    rateTable3.id = "rt4";
+    rateTable3.databaseId = "db2";
+    rateTable3.name = "Denver";
     brt1 = new BaseRateColumn();
+    brt1.id = 'brc1';
     brt1.name = "Base rate";
-    rateTable.baseRateColumns = [brt1];
-    rateTable.userRateColumns = [];
-    rateTables.push(rateTable);
+    rateTable3.baseRateColumns = [brt1];
+    rateTable3.userRateColumns = [];
+    rateTables.push(rateTable3);
 
 
     return rateTables;

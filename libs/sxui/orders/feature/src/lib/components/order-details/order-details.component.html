@@ -10,22 +10,24 @@
           <h3 id="orderDetailsHeader">{{ t('orderDetails') }}</h3>
           <ng-select
             *ngIf="!order.isDigital; else showStatusAsLabel"
-            id="orderStatus"
+            id="dropDownOrderStatus"
             class="order-status-select"
             [items]="orderStatuses"
             bindLabel="translation"
             bindValue="key"
             name="status"
             formControlName="status"
-            [(ngModel)]="order.status"
             [multiple]="false"
             [clearable]="false"
             [searchable]="false"
             (change)="onStatusChanged($event)"
           >
+            <ng-template ng-label-tmp let-item="item">
+              <span id="selectedStatus">{{ item.key }}</span>
+            </ng-template>
           </ng-select>
           <ng-template #showStatusAsLabel>
-            <label class="order-field-value">{{ getStatusTranslation(order.status) }}</label>
+            <label id="orderStatus" class="order-field-value">{{ getStatusTranslation(order.status.value) }}</label>
           </ng-template>
         </div>
 
@@ -306,7 +308,7 @@
             <h3 id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</h3>
               <div class="margin-top-15">
                 <p class="order-field-value margin-bottom-10">{{t("billingAddress")}}</p>
-                <mep-sxui-order-delivery-details></mep-sxui-order-delivery-details>
+                <mep-sxui-order-delivery-details [billing]="billing$ | async" ></mep-sxui-order-delivery-details>
               </div>
 
               <p class="order-field-value margin-bottom-13">{{t("shippingAddress")}}</p>
@@ -323,7 +325,7 @@
               <div class="theme-input-label">{{ t('sameAddress') }}</div>
             </div>
 
-            <mep-sxui-order-delivery-details [sameAddressIsCheck]="sameAddressIsCheck"></mep-sxui-order-delivery-details>
+            <mep-sxui-order-delivery-details [delivery]="delivery$ | async" [sameAddressIsCheck]="sameAddressIsCheck"></mep-sxui-order-delivery-details>
           </div>
         </div>
       </div>

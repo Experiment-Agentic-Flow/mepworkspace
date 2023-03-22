@@ -16,7 +16,6 @@ export class LicenseFacade {
   flagsLoaded$ = this.store.select(licenseQuery.getFlagsLoaded);
 
   isUkLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
-  featureTopazDiscovery$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscovery));
   featureTopazDiscoveryUK$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscoveryUK));
   isEmsV4$ = this.store.select(licenseQuery.getEmsV4Flag);
 
@@ -47,6 +46,8 @@ export class LicenseFacade {
   featureMeasurementSummary$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_MeasurementSummary));
   featureDevBreadcrumbs$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Breadcrumbs));
   featureDevRefactorTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RefactorTakeoff));
+  featureDevRefactorAssemblyTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RefactorAssemblyTakeoff));
+  featureLinkUnlinkAnnotation$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LinkUnlinkAnnotation));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

@@ -1,10 +1,16 @@
 import { Injectable } from '@angular/core';
-import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
+import { RetryRunner } from '@hcworkspace/shared/utilities/retry-strategy';
+import {
+  HttpTransportType,
+  HubConnection,
+  HubConnectionBuilder,
+  HubConnectionState,
+  LogLevel,
+} from '@microsoft/signalr';
 import { Subject } from 'rxjs';
-import { filter, map, take } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
-import { RetryRunner } from './retry-runner';
 
 enum SIGNALR_COMMANDS {
   conversionError = 'conversion.error',
@@ -67,9 +73,14 @@ export class TrimbleNotificationsService {
     }
 
     this.connection = new signalR.HubConnectionBuilder()
-      .withUrl(`${this.drawingsConfig.trimbleNotificationsURI}/notification?userId=${userId}&authToken=${authToken}`)
+      .withUrl(`${this.drawingsConfig.trimbleNotificationsURI}/notification?userId=${userId}&authToken=${authToken}`, {
+        skipNegotiation: true,
+        transport: HttpTransportType.WebSockets,
+      })
       .configureLogging(LogLevel.Information)
       .build();
+
+    this.connection.serverTimeoutInMilliseconds = 100000; //100 seconds
 
     this.connection.start().catch((err) => {
       console.error('Trimble.Notifications connection failed to start', err);
