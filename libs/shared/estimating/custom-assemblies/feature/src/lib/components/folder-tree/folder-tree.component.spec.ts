@@ -439,7 +439,6 @@ describe('FolderTreeComponent', () => {
 
       component.onRowExpanding(testFolderStructure);
 
-      expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('123');
       expect(assembliesFacade.addExpandedFolderKey).toHaveBeenCalledWith('123');
     });
 

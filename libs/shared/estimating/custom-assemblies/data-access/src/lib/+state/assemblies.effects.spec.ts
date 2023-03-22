@@ -13,7 +13,6 @@ import {
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -45,10 +44,11 @@ describe('AssembliesEffects', () => {
     spyOnAllFunctions(stateService);
 
     assembliesFacade = MockService(AssembliesFacade);
-    assembliesFacade.expandedFoldersKeys$ = EMPTY;
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.selectedFolder$ = EMPTY;
     assembliesFacade.selectedAssembly$ = EMPTY;
+    assembliesFacade.expandedFoldersKeys$ = EMPTY;
+    assembliesFacade.selectedRootFolderId$ = EMPTY;
 
     assetManagerService = MockService(AssetManagerService);
 
@@ -974,10 +974,6 @@ describe('AssembliesEffects', () => {
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'success');
-      assembliesFacade.expandedFoldersKeys$ = of(['folderId']);
-
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(AssembliesEffects);
 
@@ -996,42 +992,6 @@ describe('AssembliesEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith('id', 'name', 'folderId');
       expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedSuccess');
-      expect(mockStore.dispatch).not.toHaveBeenCalled();
-    });
-
-    it('should dispatch an action to moveFolderSuccess and loadFolders after folder was moved to other location', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const returnedFolder = {
-        id: '1',
-        parentId: 'parentId',
-      } as AssemblyFolder;
-      const serviceSpy = spyOn(serviceStub, 'moveFolder').and.returnValue(of(returnedFolder));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'success');
-      assembliesFacade.expandedFoldersKeys$ = of(['folderId1']);
-
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(AssembliesEffects);
-
-      actions$ = hot('-a', {
-        a: AssembliesActions.moveFolder({
-          folderId: 'id',
-          folderName: 'name',
-          destinationFolderId: 'folderId',
-        }),
-      });
-
-      expect(subject.moveFolder$).toBeObservable(
-        hot('-a', {
-          a: AssembliesActions.moveFolderSuccess({ movedFolder: returnedFolder }),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalledWith('id', 'name', 'folderId');
-      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedSuccess');
-      expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.loadFolders({ parentFolderId: 'folderId' }));
     });
 
     it('should dispatch an action to moveFolderFailure after move folder to other location has failed due to error from server', () => {
@@ -1040,7 +1000,6 @@ describe('AssembliesEffects', () => {
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
-      assembliesFacade.expandedFoldersKeys$ = of(['folderId']);
       const subject = TestBed.inject(AssembliesEffects);
 
       actions$ = hot('-a', {
@@ -1054,6 +1013,28 @@ describe('AssembliesEffects', () => {
       expect(subject.moveFolder$).toBeObservable(hot('-a', { a: AssembliesActions.moveFolderFailure() }));
       expect(serviceSpy).toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedFailure');
+    });
+  });
+
+  describe('moveFolderSuccess$', () => {
+    it(`should dispatch addExpandedFolderKey action when movedFolder.parentId is not rootFolder and it's not in expandedFoldersKeys list`, () => {
+      assembliesFacade.expandedFoldersKeys$ = of(['folderId']);
+      assembliesFacade.selectedRootFolderId$ = of('rootFolderId');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveFolderSuccess({
+          movedFolder: {
+            id: '1',
+            parentId: 'parentId',
+          } as AssemblyFolder,
+        }),
+      });
+
+      expect(subject.moveFolderSuccess$).toBeObservable(
+        cold('-b', { b: AssembliesActions.addExpandedFolderKey({ folderKey: 'parentId' }) })
+      );
     });
   });
 
@@ -1262,6 +1243,58 @@ describe('AssembliesEffects', () => {
 
       expect(subject.duplicateAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.duplicateAssemblyFailure() }));
       expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('addExpandedFolderKey$', () => {
+    it('should dispatch an action to loadFoldersSuccess after success retrieving folders', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const foldersResponse = of([
+        {
+          id: '123',
+          path: 'Folder',
+        },
+        {
+          id: '1234',
+          path: 'Folder1',
+        },
+      ] as AssemblyFolder[]);
+
+      const folderServiceResponse = cold('a', { a: foldersResponse });
+      const serviceSpy = spyOn(serviceStub, 'getFoldersByParentId').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.addExpandedFolderKey({
+          folderKey: '123',
+        }),
+      });
+
+      expect(subject.addExpandedFolderKey$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: <any>foldersResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to loadFoldersFailure when there has been error retrieving folders', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const folderServiceResponse = cold('#', null, errorResponse);
+      spyOn(serviceStub, 'getFoldersByParentId').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.addExpandedFolderKey({
+          folderKey: '123',
+        }),
+      });
+
+      expect(subject.addExpandedFolderKey$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadFoldersFailure({ error: errorResponse }) })
+      );
     });
   });
 });
