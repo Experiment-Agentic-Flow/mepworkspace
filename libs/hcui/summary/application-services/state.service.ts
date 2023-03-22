@@ -11,8 +11,8 @@ import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-   abstract allDrawings$:Observable<Drawing[]>;
-   abstract alterActionContactStatus$: Observable<boolean>;
+  abstract allDrawings$:Observable<Drawing[]>;
+  abstract alterActionContactStatus$: Observable<boolean>;
   abstract contacts$: Observable<Contact[]>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract currency$: Observable<Currency>;

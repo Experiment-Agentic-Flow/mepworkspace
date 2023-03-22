@@ -5,6 +5,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SummaryEffects } from './+state/summary.effects';
 import { SummaryDataAccessConfig } from './config/summary.config';
+
 @NgModule({
   imports: [
     CommonModule,

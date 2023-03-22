@@ -40,7 +40,7 @@ import { EstimateLineItemSummaryService } from '../services/estimate-line-item-s
 import { SummaryNotification } from '../models/summary-notification-model';
 import { SummaryFacade } from './summary.facade';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
-import { StateService} from '../../../../application-services/state.service';
+import { StateService } from '../../../../application-services/state.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('SummaryEffects', () => {
