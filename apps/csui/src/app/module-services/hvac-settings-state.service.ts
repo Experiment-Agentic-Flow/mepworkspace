@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
-import { combineLatest, filter, map, Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { Discriminator, Region } from '@hcworkspace/shared/application-settings/model';
+import { Discriminator, MeasurementUnits, Region } from '@hcworkspace/shared/application-settings/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { filter, map, tap } from 'rxjs/operators';
 
 
 @Injectable({
@@ -32,23 +33,23 @@ export class HvacSettingsStateService extends StateService {
       map(([userSettings, region, isLoaded]) => {
         let settings: any;
 
-        this.defaultMeasurementUnit = region === Discriminator.US ?
-          this.getEnumKeyAsString(MeasurementSystem.UsScale) :
-          this.getEnumKeyAsString(MeasurementSystem.MetricScale);
+        this.defaultMeasurementUnit =
+          this.getEnumKeyAsString(region === Discriminator.US ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale);
 
-        if (userSettings) {
-          const measurementUnit: MeasurementSystem = userSettings.measurementUnit ?? this.defaultMeasurementUnit;
+        const measurementUnit: MeasurementSystem = userSettings?.measurementUnit ?? this.defaultMeasurementUnit;
 
-          settings = {
-            measurementUnit: measurementUnit
-          };
-
-          return settings;
+        settings = {
+          measurementUnit: measurementUnit
         }
+
+        return settings;
       })
     );
   }
 
+  public saveUserSettings(settings) {
+    this.sharedUserSettingsFacade.saveUserSettings(settings);
+  }
 
   private getEnumKeyAsString(system: MeasurementSystem) {
     return Object.keys(MeasurementSystem).filter((key) => MeasurementSystem[key] === system)[0];

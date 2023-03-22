@@ -11,6 +11,7 @@
           <mep-csui-measurement-units
             class="full-width"
             [selectedMeasurementUnit]="measurementUnit"
+            (selectionChangedEvent)="onMeasurementUnitChanged($event)"
           ></mep-csui-measurement-units>
 
           <div class="full-width button-container">
