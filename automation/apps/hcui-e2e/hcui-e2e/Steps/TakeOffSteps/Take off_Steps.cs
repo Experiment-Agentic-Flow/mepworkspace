@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.Content;
-using hcui_e2e.Helpers.FavoritesLists;
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.TakeoffOptions;
@@ -28,6 +27,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
 
+    ItemLibrary naElecFavItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+
     public ItemLibrary_Take_off_Steps(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, EstimateFeatureSteps estimateFeatureSteps, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage)
     {
       _auditTrailPage = auditTrailPage;
@@ -54,6 +55,16 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
       _itemLibraryHelper.DeleteAllItemLists();
     }
+
+    [Then(@"the favorite item is displayed in the audit trail")]
+    public void ThenTheFavoriteItemIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      Assertions(naElecFavItem);
+      _projectHelper.DeleteAllProjects();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
 
     [When(@"the estimator take off a favorites item")]
     public void WhenTheEstimatorTakeOffAFavoritesItem()
