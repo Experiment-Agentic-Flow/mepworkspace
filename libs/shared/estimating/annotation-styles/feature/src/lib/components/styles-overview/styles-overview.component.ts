@@ -8,7 +8,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 
@@ -39,6 +39,8 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   tabs: any[];
   estimateId: string;
 
+  private isIndustrySelectionEnabled: boolean;
+
   constructor(
     private stylesFacade: StylesFacade,
     private stylesGridConfig: StylesOverviewGridConfig,
@@ -63,7 +65,13 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.estimateId = estimateId));
 
-    this.setupStyleTabs(this.isJobStyleLevelVisible ? StyleLevel.Job : StyleLevel.Company);
+    this.isIndustrySelectionEnabled$
+      .pipe(take(1))
+      .subscribe((isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled));
+
+    this.setupStyleTabs(
+      this.isJobStyleLevelVisible && this.isIndustrySelectionEnabled ? StyleLevel.Job : StyleLevel.Company
+    );
 
     this.stylesFacade.companyStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
       this.companyStyles = styles;
