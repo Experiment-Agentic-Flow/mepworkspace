@@ -4,12 +4,11 @@ import {
   AssemblyItem,
   FolderStatusMode,
   SplitterConfig,
-  TopazItem
+  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
-
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
