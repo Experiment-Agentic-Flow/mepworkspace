@@ -14,8 +14,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { WbsCreateHierarchyLevel, WbsCreationComponentConsts, WbsTypeClients, WbsTypeDto, WbsTypeService  } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 //import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { KeyboardEventKey, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode, WbsHierarchyNotifier } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { ChangeType, FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { WbsHierarchyNotifier } from "../wbs/wbs.component";
 
 export class WbsClientInfo { 
   constructor(public clientType: WbsTypeClients, public clientId: string, public caller: string) {}
