@@ -7,9 +7,9 @@ import { TestOptions } from './playwright.base';
 
 const config: PlaywrightTestConfig<TestOptions> = {
   testDir: './src/integration',
-  timeout: 30 * 9000,
+  timeout: 80,
   expect: {
-    timeout: 10 * 5000,
+    timeout: 10 * 3750,
   },
   use: {
     viewport: {
@@ -24,7 +24,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
   webServer: {
     command: `nx run elementselector:serve:${process.env.npm_lifecycle_script.match('project=([A-Za-z]*)')[1]}`,
     port: 4200,
-    timeout: 240 * 1000,
+    timeout: 240 * 3750,
   },
   projects: [
     {
