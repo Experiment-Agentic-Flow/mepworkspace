@@ -4,18 +4,13 @@ import { SummaryService } from './summary.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TakeoffSummary, TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SummaryConfigService } from '../config/summary-config.service';
+import { SummaryDataAccessConfig } from '../config/summary.config';
 
 describe('Summary Service', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [SummaryService, { provide: SummaryConfigService, useValue: { serviceConfig: { production: false,
-        summaryV2_URI: '',
-        pricingUpdateURI: '',
-        estimateLineItemURI: '',
-        estimateLineItemURIV2: '',
-        contentProcurementManagerURI: '' }} }],
+      providers: [SummaryService, { provide: SummaryDataAccessConfig, useValue: {} }],
     });
   });
 
@@ -26,8 +21,8 @@ describe('Summary Service', () => {
 
   describe('applyPricingUpdate', () => {
     it('should call the price update endpoint with the correct estimate id.', () => {
-      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
-      config.serviceConfig.pricingUpdateURI = 'http://priceupdate.service';
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.pricingUpdateURI = 'http://priceupdate.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -36,7 +31,7 @@ describe('Summary Service', () => {
       subject.applyPricingUpdate('estimate-id').subscribe();
 
       const estimateId = 'estimate-id';
-      const expectedUrl = config.serviceConfig.pricingUpdateURI + '/PriceUpdate/' + estimateId;
+      const expectedUrl = config.pricingUpdateURI + '/PriceUpdate/' + estimateId;
       const request = httpTestingController.expectOne(expectedUrl);
 
       expect(request.request.method).toEqual('GET');
@@ -46,8 +41,8 @@ describe('Summary Service', () => {
 
   describe('getSummaryWithDrawings', () => {
     it('should call httpClient get with correct URL.', () => {
-      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
-      config.serviceConfig.summaryV2_URI = 'http://summary.service';
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.summaryV2_URI = 'http://summary.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -64,15 +59,15 @@ describe('Summary Service', () => {
 
       subject.getSummaryWithDrawings(drawings, estimate).subscribe();
 
-      const req = httpTestingController.expectOne(config.serviceConfig.summaryV2_URI + '/summaryget');
+      const req = httpTestingController.expectOne(config.summaryV2_URI + '/summaryget');
       expect(req.request.method).toEqual('POST');
       expect(req.request.body.estimate).toEqual(estimate);
       expect(req.request.body.drawingList).toEqual(drawings);
     });
 
     it('should return an observable that emits the result.', () => {
-      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
-      config.serviceConfig.summaryV2_URI = 'http://summary.service';
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.summaryV2_URI = 'http://summary.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -93,7 +88,7 @@ describe('Summary Service', () => {
 
       const resultToReturn = <any>{ id: 'summary-item-id' };
 
-      const testRequest = httpTestingController.expectOne(config.serviceConfig.summaryV2_URI + '/summaryget');
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + '/summaryget');
       expect(testRequest.request.method).toEqual('POST');
       testRequest.flush(resultToReturn);
       expect(data).toEqual(resultToReturn);
@@ -102,8 +97,8 @@ describe('Summary Service', () => {
 
   describe('putSummaryWithDrawings', () => {
     it('should call httpClient get with correct URL.', () => {
-      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
-      config.serviceConfig.summaryV2_URI = 'http://summary.service';
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.summaryV2_URI = 'http://summary.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -123,13 +118,13 @@ describe('Summary Service', () => {
 
       subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe();
 
-      const req = httpTestingController.expectOne(config.serviceConfig.summaryV2_URI);
+      const req = httpTestingController.expectOne(config.summaryV2_URI);
       expect(req.request.method).toEqual('PUT');
     });
 
     it('should return an observable that emits.', () => {
-      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
-      config.serviceConfig.summaryV2_URI = 'https://dev-services.summary/vendorquote';
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.summaryV2_URI = 'https://dev-services.summary/vendorquote';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -150,7 +145,7 @@ describe('Summary Service', () => {
       summary.id = '789';
       subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe((_) => (hasEmitted = true));
 
-      const req = httpTestingController.expectOne(config.serviceConfig.summaryV2_URI);
+      const req = httpTestingController.expectOne(config.summaryV2_URI);
       req.flush('');
 
       expect(hasEmitted).toBeTruthy();
@@ -159,24 +154,24 @@ describe('Summary Service', () => {
 
   describe('postVendorQuote()', () => {
     it('should call postVendorQuote() and httpClient post with correct URL', () => {
-      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
-      config.serviceConfig.summaryV2_URI = 'https://dev-services.summary';
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.summaryV2_URI = 'https://dev-services.summary';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const service: SummaryService = TestBed.inject(SummaryService);
       const mantaEmailRequest = <any>{};
       service.postVendorQuote(mantaEmailRequest).subscribe();
 
-      const testRequest = httpTestingController.expectOne(config.serviceConfig.summaryV2_URI + `/vendorquote`);
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `/vendorquote`);
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.serviceConfig.summaryV2_URI + `/vendorquote`);
+      expect(testRequest.request.url).toEqual(config.summaryV2_URI + `/vendorquote`);
       expect(testRequest.request.body).toEqual(mantaEmailRequest);
     });
 
     it('should return an observable that emits the result.', () => {
-      const config: SummaryConfigService = TestBed.inject(SummaryConfigService);
-      config.serviceConfig.summaryV2_URI = 'https://dev-services.summary';
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.summaryV2_URI = 'https://dev-services.summary';
 
       const service: SummaryService = TestBed.inject(SummaryService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -184,7 +179,7 @@ describe('Summary Service', () => {
       const mantaEmailRequest = <any>{};
       service.postVendorQuote(mantaEmailRequest).subscribe((summaryResult) => (result = summaryResult));
 
-      const testRequest = httpTestingController.expectOne(config.serviceConfig.summaryV2_URI + `/vendorquote`);
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `/vendorquote`);
       const expectedSummaryResult = <any>{};
       testRequest.flush(expectedSummaryResult);
 

@@ -1,8 +1,8 @@
-// NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
+import { Injectable } from '@angular/core';
 
-export interface ISummaryDataAccessConfig {
+@Injectable()
+export class SummaryDataAccessConfig {
   production: boolean;
-  type: string;
   summaryV2_URI: string;
   pricingUpdateURI: string;
   estimateLineItemURI: string;
