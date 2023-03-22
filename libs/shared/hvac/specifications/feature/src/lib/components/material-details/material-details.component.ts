@@ -1,10 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { GaugesGridColumnDefinition } from './configuration/gauges-grid-column-definition';
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
-import { Gauge } from '@hcworkspace/shared/hvac/specifications/model';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
 import { takeUntil, withLatestFrom } from 'rxjs/operators';
 
@@ -22,7 +20,6 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
-    private readonly translocoService: TranslocoService, //TODO - needed?
     private gridConfig: GaugesGridConfig
   ) {
     console.log(new Date().toLocaleTimeString(), 'MaterialDetailsComponent', 'constructor'); // TODO remove logging
@@ -50,7 +47,7 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
         if (selectedMaterialId && gauges?.length > 0) {
           this.isSpinnerVisible = false;
 
-          this.gridOptions.dataSource = gauges.sort((a, b) => a.gaugeNumber.localeCompare(b.gaugeNumber)); //TODO sort
+          this.gridOptions.dataSource = gauges.sort((a, b) => a.gaugeNumber.localeCompare(b.gaugeNumber)); //TODO improve sorting after decision is taken
           this.isGaugesGridVisible$.next(true);
         }
       });

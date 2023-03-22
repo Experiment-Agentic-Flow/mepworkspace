@@ -11,28 +11,56 @@ describe('GaugesGridColumnDefinition', () => {
   });
 
   describe('configure gauges columns', () => {
-    const cases = [
-      {
-        isMetric: true,
-        expectedCaption: 'Weight (kg/sqm)'
-      },
-      {
-        isMetric: false,
-        expectedCaption: 'Weight (lb/sqft)'
-      },
-    ];
-    cases.forEach((testData) => {
-      it(`should configure the weight caption according to the isMetric value`, () => {
-        const transloco = TestBed.inject(TranslocoService);
-        transloco.translate = () => {
-          return <any>'caption'; //TODO use translations
-        };
+    describe('weight column', () => { 
+      const cases = [
+        {
+          isMetric: true,
+          expectedCaption: 'metric (metric/metric)'
+        },
+        {
+          isMetric: false,
+          expectedCaption: 'imperial (imperial/imperial)'
+        },
+      ];
+      cases.forEach((testData) => {
+        it(`should configure the weight caption according to the isMetric value`, () => {
+          const transloco = TestBed.inject(TranslocoService);
+          transloco.translate = () => {
+            return testData.isMetric ? <any>'metric' : 'imperial';
+          };
 
-        const definitions = TestBed.inject(GaugesGridColumnDefinition);
-        definitions.isMetric = testData.isMetric;
+          const definitions = TestBed.inject(GaugesGridColumnDefinition);
+          definitions.isMetric = testData.isMetric;
 
-        expect(definitions.weight.caption).toEqual(testData.expectedCaption);
+          expect(definitions.weight.caption).toEqual(testData.expectedCaption);
+        });
       });
     });
-  });
+
+    describe('flat sheet price column', () => { 
+      const cases = [
+        {
+          isMetric: true,
+          expectedCaption: 'metric ($/metric)'
+        },
+        {
+          isMetric: false,
+          expectedCaption: 'imperial ($/imperial)'
+        },
+      ];
+      cases.forEach((testData) => {
+        it(`should configure the weight caption according to the isMetric value`, () => {
+          const transloco = TestBed.inject(TranslocoService);
+          transloco.translate = () => {
+            return testData.isMetric ? <any>'metric' : 'imperial';
+          };
+
+          const definitions = TestBed.inject(GaugesGridColumnDefinition);
+          definitions.isMetric = testData.isMetric;
+
+          expect(definitions.flatSheetPrice.caption).toEqual(testData.expectedCaption);
+        });
+      });
+    });
+  })
 });

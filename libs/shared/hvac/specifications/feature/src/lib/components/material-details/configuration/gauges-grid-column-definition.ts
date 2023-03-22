@@ -2,11 +2,12 @@ import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
+import { featureScopeName } from '../../../transloco.scope';
 
-@Injectable()
+@Injectable({ providedIn: 'root' }) // TODO Should this be provided in root?
 export class GaugesGridColumnDefinition {
   
-  isMetric: boolean = false; // AC 3 TODO
+  isMetric = false; // TODO - take this from the appropriate place
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -16,7 +17,7 @@ export class GaugesGridColumnDefinition {
       allowResizing: true,
       allowReordering: false,
       allowEditing: false,
-      caption: 'Gauge', //TODO translation
+      caption: this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.gauge`),
       dataField: 'gaugeNumber',
       name: 'gauge',
     })
@@ -28,7 +29,7 @@ export class GaugesGridColumnDefinition {
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
-      caption: this.getWeightsCaption(),// AC 3 //TODO translation
+      caption: this.getWeightsCaption(),
       dataField: 'weight',
       name: 'weight',
       customCellTemplate : {
@@ -44,14 +45,35 @@ export class GaugesGridColumnDefinition {
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
-      caption: 'Flat Sheet Price', //TODO currency //TODO translation
+      caption: this.geFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
     })
   }
 
-  // AC 3
-  private getWeightsCaption() { 
-    return 'Weight ' + (this.isMetric ? '(kg/sqm)' : '(lb/sqft)');
+  private getWeightsCaption() {
+    console.log(new Date().toLocaleTimeString(), 'GaugesGridColumnDefinition', 'geFlatSheetPriceCaption'); // TODO remove logging
+
+    const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.kilogramAbbreviated`)
+     : this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.poundsAbbreviated`);
+     const areaUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.squareMetersAbbreviated`)
+     : this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.squareFeetAbbreviated`);
+
+    // TODO - shouldn't these translations be computed only once (maybe in the constructor). Note that the user can change the measurement unit.
+    const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.weight`) + ' ' + `(${weightUnitSymbol}/${areaUnitSymbol})`;
+    return caption;
+  }
+
+  private geFlatSheetPriceCaption() {
+    console.log(new Date().toLocaleTimeString(), 'GaugesGridColumnDefinition', 'geFlatSheetPriceCaption'); // TODO remove logging
+
+    const currencySymbol = '$'; // TODO currency implement this properly when the approach is decided
+    const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.kilogramAbbreviated`)
+     : this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.poundsAbbreviated`);
+
+    // TODO - shouldn't these translations be computed only once (maybe in the constructor). Note that the user can change the measurement unit.
+    const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.flatSheetPrice`)
+      + ' ' + `(${currencySymbol}/${weightUnitSymbol})`;
+    return caption;
   }
 }

@@ -6,7 +6,7 @@ import { GaugesGridConfig } from './gauges-grid-config';
 describe('GaugesGridConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule], //TODO test fails if this is not provided, but why?
       providers: [
         GaugesGridConfig,
         GaugesGridColumnDefinition,
