@@ -6,7 +6,7 @@ import {
   AssetManagerService,
   ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItem, BaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItem, BaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
@@ -14,8 +14,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
-
 import { StateService } from '../../application-services/state.service';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -39,6 +39,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   leaveDialog: {
     afterClosed$: Observable<boolean>;
   };
+  config: SplitterConfig;
   assembliesHiddenIndustryFolder: string;
 
   constructor(
@@ -158,6 +159,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       });
 
     this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
+
+    this.assembliesFacade.splitterConfigurationForAssemblyBuilder$.pipe(take(1)).subscribe((config) => {
+      this.config = cloneDeep(config);
+    });
   }
 
   onValidateAssembly(e) {
@@ -206,6 +211,17 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
   onCloseAssembly() {
     this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
+  }
+
+  onDragEnd(columnIndex: number, e: { gutterNum: number; sizes: number[] }) {
+    if (columnIndex === -1) {
+      // Column dragged
+      this.config.columns.forEach((column, index) => (column.size = e.sizes[index]));
+    } else {
+      //Row drag
+      this.config.columns[columnIndex].rows.forEach((row, index) => (row.size = e.sizes[index]));
+    }
+    this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 
   //use HostListener to ensure that we clearInMemoryDatabase also when close the tab or the browser

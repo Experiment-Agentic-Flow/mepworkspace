@@ -32,10 +32,7 @@
   "moreButtonTooltip": "More Options",
   "somethingWentWrong": "Something Went Wrong",
   "importButton": "Import",
-  "add": "Add",
   "addButton": "Add",
-  "subtractButton": "Subtract",
-  "takeoff2DButton": "2D Takeoff",
   "search": "Search",
   "searchButton": "Search",
   "apply": "Apply",
@@ -53,6 +50,7 @@
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "yesDelete": "Yes, Delete",
   "chooseFile": "Browse...",
+  "optionalPlaceholder": "Optional",
   "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",
   "emptyStateNoRowsTitle": "No rows to display",
   "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new row.",
@@ -801,6 +799,7 @@
     "existingValues": "Existing Values",
     "resultingChanges": "Resulting Changes",
     "variableValues": "Takeoff Calculator Variable Values",
+    "remark": "Remark",
     "deletedItem": "Deleted item",
     "rowNumberPrefix": "Row [[value]] - ",
     "to": "to",
@@ -831,6 +830,8 @@
     "subtractQuantity": "by subtracting",
     "addQuantity2": "by adding [[value]] with the Takeoff Calculator",
     "subtractQuantity2": "by subtracting [[value]] with the Takeoff Calculator",
+    "replacePass": "by replacing Pass",
+    "removePass": "by removing Pass",
     "undo": "by undoing",
     "redo": "by redoing",
     "editItem": "by editing in the Item Explorer",
@@ -852,8 +853,12 @@
     "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
     "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
     "quantityResult": "Quantity Result",
-    "okButton": "OK",
-    "Takeoff2D": "2D Takeoff",
+    "passRemark": "Remark",
+    "addButton": "Add",
+    "subtractButton": "Subtract",
+    "replaceButton": "Replace",
+    "removeButton": "Remove",      
+    "takeoff2DButton": "2D Takeoff",
     "pressToLink": "Press to link",
     "linked": "Linked",
     "emptyStateInnerText": "Dimension variables associated with selected estimate items will be shown here."
@@ -886,6 +891,20 @@
     "placeholderToSelectWbs": "Select a field to filter",
     "and": "AND",
     "or": "OR"
+  },
+
+  "passes": {
+    "linkedToCanvas": "(Linked to Canvas)",
+    "passPreviousButton": "<  Previous Pass",
+    "passNextButton": "Next Pass >",
+    "passNewButton": "New Pass",
+    "passNewTitle": "New Pass",
+    "passNumberTitleAdd": "Pass [[index]] - Add",
+    "passNumberTitleSubtract": "Pass [[index]] - Subtract",
+    "passNumberTitleReplace": "Pass [[index]] - Replace",
+    "passNumberTitleRemove": "Pass [[index]] - Remove",
+    "passNumberTitleEdit": "Pass [[index]] - Edit",
+    "passNumberTitle": "Pass [[index]]"
   },
 
   "estimates": {
@@ -1033,8 +1052,8 @@
           "panelTitle": "Takeoff Calculator"
         },
         "changeHistory": {
-          "itemCaption": "Change History",
-          "panelTitle": "Change History"
+          "itemCaption": "History of Changes",
+          "panelTitle": "History of Changes"
         },
         "alternate": {
           "itemCaption": "Alternate",
@@ -1265,6 +1284,7 @@
       "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",
       "takeoffQuantityMultiplier": "Takeoff Multiplier",
       "takeoffUnit": "Takeoff Unit",
+      "numberOfPasses": "Number of Passes",
       "keyQuantityType": "Key Quantity Type",
       "isTaxable": "Taxable",
       "description": "Description",
