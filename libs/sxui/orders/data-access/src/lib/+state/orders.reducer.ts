@@ -1,8 +1,6 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
-  OrderLineViewModel,
   OrderStatusEnum,
-  OrderViewModel,
   OrderSummary,
   Paginated,
   ProjectInfo,
@@ -127,7 +125,7 @@ const ordersReducer = createReducer(
         ...state.order,
         status: {value: status},
       },
-      orderLines: orderLines
+      orderLines: { items: orderLines } as Paginated<OrderLineResponse>
     };
   }),
   on(OrdersActions.refreshStatus, (state) => {
