@@ -20,14 +20,16 @@ export class TranslationLanguageChanged {
 
   constructor(private translation: TranslocoService, private languageChanged: (event?: TranslocoEvents) => void) {
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      if (this.languageChanged) this.languageChanged();
+      if (this.languageChanged)
+        this.languageChanged();
     });
 
     this.translation.events$
       .pipe(filter((e) => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((e) => {
-        if (this.languageChanged) this.languageChanged(e);
+        if (this.languageChanged)
+          this.languageChanged(e);
       });
   }
 
