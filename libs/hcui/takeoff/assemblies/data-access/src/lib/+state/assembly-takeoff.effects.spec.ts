@@ -61,6 +61,25 @@ describe('AssemblyTakeoffEffects', () => {
 
         expect(getContentDetailsSpy).toHaveBeenCalledTimes(1);
       });
+
+      it('should not call getContentDetails if no provider is found', () => {
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
+
+        const expectedProvider = {
+          providerKey: 'other-provider',
+          getContentDetails: (): any => {},
+        };
+
+        const getContentDetailsSpy = spyOn(expectedProvider, 'getContentDetails').and.returnValue(of({}));
+        const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+        mockStateService.contentProviders$ = of([expectedProvider] as any);
+
+        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
+        const effect = TestBed.inject(AssemblyTakeoffEffects);
+        effect.loadDetails$.subscribe();
+
+        expect(getContentDetailsSpy).not.toHaveBeenCalled();
+      });
     });
 
     describe('Dispatched Actions', () => {
@@ -76,7 +95,6 @@ describe('AssemblyTakeoffEffects', () => {
           catalogNumber: 'cat-no',
           itemDescription: 'desc',
           itemId: 'item-id-1',
-          itemType: 'item-type',
           measureType: 'count',
           manufacturerName: 'manu',
         };
@@ -98,7 +116,6 @@ describe('AssemblyTakeoffEffects', () => {
                 catalogNumber: 'cat-no',
                 description: 'desc',
                 itemId: 'item-id-1',
-                itemType: 'item-type',
                 measureType: 'count',
                 manufacturer: 'manu',
               },

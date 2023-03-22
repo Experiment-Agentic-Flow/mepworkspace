@@ -1,13 +1,22 @@
 {
   "extends": "../../../../../.eslintrc.json",
-  "ignorePatterns": ["!**/*"],
+  "ignorePatterns": [
+    "!**/*"
+  ],
   "overrides": [
     {
-      "files": ["*.ts"],
+      "files": [
+        "*.ts"
+      ],
       "parserOptions": {
-        "project": ["libs/hcui/takeoff/assemblies/data-access/tsconfig.*?.json"]
+        "project": [
+          "libs/hcui/takeoff/assemblies/data-access/tsconfig.*?.json"
+        ]
       },
-      "extends": ["plugin:@nrwl/nx/angular", "plugin:@angular-eslint/template/process-inline-templates"],
+      "extends": [
+        "plugin:@nrwl/nx/angular",
+        "plugin:@angular-eslint/template/process-inline-templates"
+      ],
       "rules": {
         "@angular-eslint/component-selector": [
           "error",
@@ -46,7 +55,9 @@
       }
     },
     {
-      "files": ["*.html"],
+      "files": [
+        "*.html"
+      ],
       "rules": {}
     }
   ]
