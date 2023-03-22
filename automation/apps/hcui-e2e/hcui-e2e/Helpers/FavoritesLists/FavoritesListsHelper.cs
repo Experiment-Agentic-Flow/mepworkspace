@@ -432,6 +432,16 @@ namespace hcui_e2e.Helpers.FavoritesLists
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void CommonMethodToCreateFavoriteList(string regionIndustry, string FavoritesListName)
+    {
+     DeleteAllFavoritesLists();
+     WaitForAllThreeSpinnersToBeInvisible();
+     CreateFavoritesList(regionIndustry, FavoritesListName);
+     WaitForAllThreeSpinnersToBeInvisible();
+     SelectAFavoritesList(FavoritesListName);
+     WaitForAllThreeSpinnersToBeInvisible();
+    }
+
     private void CommonStepsToClickItemToAFavoritesList(SearchItem searchItem)
     {
       _addItemsPage.WaitForCatalogNumberToBeVisible();

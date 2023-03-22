@@ -11,7 +11,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
     private ProjectsPage _projectsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
-
+ 
     public ItemLibraryHelper(ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
     {
       _itemLibraryPage = itemLibraryPage;
