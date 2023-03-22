@@ -18,9 +18,7 @@
     </as-split-area>
 
     <as-split-area size="*">
-      <div *ngIf="selectedMaterialItem; else noSelectedMaterial">
-        <hvac-specifications-material-details #materialDetails id="materialDetails"></hvac-specifications-material-details>
-      </div>
+      <hvac-specifications-material-details #materialDetails id="materialDetails" *ngIf="selectedMaterialItem; else noSelectedMaterial"></hvac-specifications-material-details>
 
       <ng-template #noSelectedMaterial>
         <div id="noItemsCardContainer">
