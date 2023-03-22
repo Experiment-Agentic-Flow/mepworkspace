@@ -77,6 +77,7 @@
     "fontWeightBold": "Fett"
   },
   "styleSelector": {
-    "manageStyles": "Verwalten von Stile"
+    "manageStyles": "Verwalten von Stile",
+    "filterStyles": "Stile filtern"
   }
 }

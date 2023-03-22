@@ -11,7 +11,7 @@
   bindValue="id"
   [closeOnSelect]="true"
   [dropdownPosition]="dropdownPosition"
-  *transloco="let t; read: 'drawingsFeature.graphicalTakeoff'"
+  *transloco="let t; read: 'stylesFeature.styleSelector'"
 >
   <ng-template ng-loadingspinner-tmp>
     <span></span>
@@ -36,7 +36,7 @@
       ></button>
     </div>
   </ng-template>
-  <ng-template ng-footer-tmp *transloco="let t; read: 'stylesFeature.styleSelector'">
+  <ng-template ng-footer-tmp>
     <div id="manage-styles" (click)="onManageStyleClicked()">
       {{ t('manageStyles') }}
     </div>
