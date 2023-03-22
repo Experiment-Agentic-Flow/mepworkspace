@@ -1945,7 +1945,13 @@
     "nameLabel": "Database Name",
     "createSuccessMessage": "Labor Database successfully created",
     "nameRequiredMessage": "Labor Database name must be entered before other changes are allowed.",
-    "laborDatabase": "Labor Database"
+    "laborDatabase": "Labor Database",
+    "modalPopup": {
+      "deleteConfirmationTitle": "Confirm Delete Labor DataBase",
+      "deleteConfirmationDescription": "Deleting the selected database will delete Database and all its associated data. This operation cannot be undone.",
+      "deleteText": "Type \"{{keywordToType}}\" to confirm",
+      "keywordToType": "delete"
+    }
   },
   "labeqdbtables": {
     "title": "Labor Database Tables",

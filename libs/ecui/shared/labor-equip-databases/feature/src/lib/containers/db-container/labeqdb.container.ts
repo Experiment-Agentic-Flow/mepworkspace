@@ -101,14 +101,14 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
       const data = new ConfirmModalData();
       data.width = '500px';
 
-      data.title = this.translation.translate('libraries.costLibraries.view.modalPopup.deleteConfirmationTitle');
+      data.title = this.translation.translate('labeqdbs.modalPopup.deleteConfirmationTitle');
       data.paragraphs = [
-        this.translation.translate('libraries.costLibraries.view.modalPopup.deleteConfirmationDescription'),
+        this.translation.translate('labeqdbs.modalPopup.deleteConfirmationDescription'),
       ];
 
-      const keywordToType = this.translation.translate("libraries.costLibraries.view.modalPopup.keywordToType");
+      const keywordToType = this.translation.translate("labeqdbs.modalPopup.keywordToType");
       data.confirmText = keywordToType;
-      data.inputLabel = this.translation.translate('libraries.costLibraries.view.modalPopup.deleteText', {
+      data.inputLabel = this.translation.translate('labeqdbs.modalPopup.deleteText', {
         keywordToType: keywordToType,
       });
 
