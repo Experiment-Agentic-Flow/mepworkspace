@@ -69,8 +69,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
   }
 
-  selectedFolderChanged(selectedFolder: AssemblyFolder) {
-    this.store.dispatch(AssembliesActions.selectFolder({ folder: selectedFolder }));
+  selectedFolderChanged(selectedFolder: AssemblyFolder, rootFolderId: string) {
+    this.store.dispatch(AssembliesActions.selectFolder({ selectedFolder, rootFolderId }));
   }
 
   resetError() {
