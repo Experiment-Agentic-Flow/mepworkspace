@@ -3,32 +3,41 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { combineLatest, filter, map, Observable } from 'rxjs';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
+import { Discriminator, Region } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 
 
 @Injectable({
   providedIn: 'root',
 })
 export class HvacSettingsStateService extends StateService {
-  defaultMeasurementUnit$: Observable<MeasurementSystem>;
+  region$: Observable<Region>;
+  defaultMeasurementUnit: string;
   userSettings$: Observable<any>;
 
   constructor(
-    private sharedUserSettingsDataAccessStateService: SharedUserSettingsDataAccessStateService,
-    private sharedUserSettingsFacade: SharedUserSettingsFacade
+    private sharedUserSettingsFacade: SharedUserSettingsFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
   ) {
     super();
 
+    this.region$ = this.applicationSettingsFacade.region$;
+
     this.userSettings$ = combineLatest([
       this.sharedUserSettingsFacade.userSettings$,
-      this.sharedUserSettingsDataAccessStateService.defaultMeasurementUnit$,
+      this.region$,
       this.sharedUserSettingsFacade.IsUserSettingsLoaded$,
     ]).pipe(
-      filter(([userSettings, defaultMeasurementUnit, isLoaded]) => isLoaded),
-      map(([userSettings, defaultMeasurementUnit, isLoaded]) => {
+      filter(([userSettings, region, isLoaded]) => isLoaded),
+      map(([userSettings, region, isLoaded]) => {
         let settings: any;
+
+        this.defaultMeasurementUnit = region === Discriminator.US ?
+          this.getEnumKeyAsString(MeasurementSystem.UsScale) :
+          this.getEnumKeyAsString(MeasurementSystem.MetricScale);
+
         if (userSettings) {
-          const measurementUnit: MeasurementSystem = userSettings.measurementUnit ?? defaultMeasurementUnit;
+          const measurementUnit: MeasurementSystem = userSettings.measurementUnit ?? this.defaultMeasurementUnit;
 
           settings = {
             measurementUnit: measurementUnit
@@ -37,6 +46,11 @@ export class HvacSettingsStateService extends StateService {
           return settings;
         }
       })
-    )
+    );
+  }
+
+
+  private getEnumKeyAsString(system: MeasurementSystem) {
+    return Object.keys(MeasurementSystem).filter((key) => MeasurementSystem[key] === system)[0];
   }
 }

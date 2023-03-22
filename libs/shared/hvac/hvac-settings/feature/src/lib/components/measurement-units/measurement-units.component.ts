@@ -7,7 +7,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
   styleUrls: ['./measurement-units.component.scss'],
 })
 export class MeasurementUnitsComponent {
-  @Input() selectedMeasurementUnit: string;
+  @Input() selectedMeasurementUnit: string | undefined;
   @Output() selectionChangedEvent = new EventEmitter<any>();
 
   measurementSystemKeys = Object.keys(MeasurementSystem);
@@ -15,7 +15,7 @@ export class MeasurementUnitsComponent {
   constructor(
   ) { }
 
-  onSelectionChanged(e) {
+  onSelectionChanged(e: any) {
     this.selectionChangedEvent.emit(e);
   }
 }

@@ -6,5 +6,4 @@ import { of } from 'rxjs';
   providedIn: 'root',
 })
 export class SharedUserSettingsDataAccessStateService {
-  defaultMeasurementUnit$ = of(MeasurementSystem.UsScale);
 }

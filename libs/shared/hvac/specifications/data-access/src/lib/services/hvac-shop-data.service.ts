@@ -1,10 +1,8 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { concatMap, delay, Observable, of } from 'rxjs';
 import { Metal, UpdateMetalRequest, Shop, CreateShopRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
-import { delay } from 'rxjs/internal/operators';
-import { concatMap } from 'rxjs/internal/operators';
 //import { LogsFacade } from '@hcworkspace/shared/legacy/logger'; // TODO - add later, see feature flags
 
 @Injectable({ providedIn: 'root' })
