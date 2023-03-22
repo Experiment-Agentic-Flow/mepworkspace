@@ -768,6 +768,16 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('currentOverlayChanged', () => {
+    it('Should set currentDrawingOverlay to the overlay passed in ', () => {
+      component.currentDrawingOverlay = null;
+
+      component.currentOverlayChanged(<any>{id: "123"});
+
+      expect(component.currentDrawingOverlay).toEqual(<any>{id: "123"});
+    });
+  });
+
   describe('onLinkedViewNextBtnClicked', () => {
     it('Should resume the linked view process ', () => {
       component.onLinkedViewNextBtnClicked();

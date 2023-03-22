@@ -4,7 +4,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { UiCommonModule, WbsItemNotifier  } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 
 import { AlternateComponent } from './alternate.component';
@@ -20,6 +20,7 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HttpClientModule } from '@angular/common/http';
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { WbsItemNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 
 // Export the setup of async beforeEach for secondary spec files to use
 export async function alterCompBeforeEachAsync() {

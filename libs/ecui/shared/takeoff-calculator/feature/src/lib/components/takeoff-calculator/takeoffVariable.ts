@@ -4,11 +4,12 @@ import { TextInputLogic, TextInputLogicMode } from 'libs/ecui/ui-common/src/lib/
 export class TakeoffVariable {
   variable: Variable;
   textInputLogic: TextInputLogic;
-  linked: boolean = false;
+  isLinkable: boolean = false;
   annotationId: string;
   drawingId: string;
 
-  constructor(variable: Variable) {
+  constructor(variable: Variable, isLinkable = false) {
+    this.isLinkable = isLinkable;
     this.variable = variable;
     this.textInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
     this.textInputLogic.completeEditAfterMillisecondDelay = 750;
@@ -21,6 +22,10 @@ export class TakeoffVariable {
   }
   get toolTip() {
     return this.variable.note ? this.variable.note : '';
+  }
+
+  get linked(): boolean {
+    return !!this.annotationId;
   }
 
   validateValue() {
