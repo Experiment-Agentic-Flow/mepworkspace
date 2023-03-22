@@ -66,10 +66,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
+  isLinkUnlinkAnnotationEnabled: boolean;
   unsubscribe$ = new Subject();
 
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
+  @Input() hasGraphicalTakeoff: boolean = false;
 
   @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
@@ -157,6 +159,24 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'unlink',
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0 && rows[0].annotationGroupId != null
+                ? this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
+            )
+          ),
+        visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
+        imageSrc: 'assets/estimation/images/link-off.svg',
+      },
       {
         ...defaultCustomButtonToolbarItem,
         id: 'attachments',
@@ -272,6 +292,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemAttachmentsEnabled = enabled;
+    });
+
+    this.stateService.featureLinkUnlinkAnnotation$.pipe(take(1)).subscribe((enabled) => {
+      this.isLinkUnlinkAnnotationEnabled = enabled;
     });
 
     this.stateService.userId$

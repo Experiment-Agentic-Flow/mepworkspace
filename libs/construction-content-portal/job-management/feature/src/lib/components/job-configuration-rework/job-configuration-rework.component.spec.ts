@@ -16,6 +16,8 @@ describe('JobConfigurationReworkComponent', () => {
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobConfigReworkDialog: () => {},
+      handleAddNewHeaderDialog: () => {},
+      handleConfirmationDialog: () => {},
       isJobConfigReworkDialogVisible$: of({
         name: 'Signify',
         flag: true,
@@ -67,5 +69,11 @@ describe('JobConfigurationReworkComponent', () => {
     spyOn(component, 'downloadSourceFile').and.callThrough();
     component.downloadSourceFile();
     expect(component.downloadSourceFile).toHaveBeenCalled();
+  });
+
+  it('should open add new header dialog', () => {
+    spyOn(component, 'onAddNewHeaderDialogOpen').and.callThrough();
+    component.onAddNewHeaderDialogOpen();
+    expect(component.onAddNewHeaderDialogOpen).toHaveBeenCalled();
   });
 });
