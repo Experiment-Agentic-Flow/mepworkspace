@@ -196,9 +196,14 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.deleteStyleSuccess, (state, action) => {
+    const deletedStyleId = action.styleId;
+    const isDeletedCompanyStyle = !!state.companyStyles.find((style) => style.id === deletedStyleId);
+    const isDeletedJobStyle = !isDeletedCompanyStyle;
+
     return {
       ...state,
-      companyStyles: state.companyStyles.filter((style) => style.id !== action.styleId),
+      companyStyles: isDeletedCompanyStyle ? state.companyStyles.filter((style) => style.id !== deletedStyleId) : state.companyStyles,
+      jobStyles: isDeletedJobStyle ? state.jobStyles.filter((style) => style.id !== deletedStyleId) : state.jobStyles,
       selectedStyleId: null,
     };
   }),
