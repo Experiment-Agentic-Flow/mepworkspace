@@ -1,7 +1,7 @@
 <div
   class="replace-item-container"
   (click)="clickOnOutsideOfSliderPanel($event)"
-  *transloco="let t; read: 'estimateTakeoff.replaceItem'"
+  *transloco="let t; read: 'estimateTakeoffFeature.replaceItem'"
 >
   <mep-slider-panel
     id="replaceItemSlider"
@@ -41,7 +41,7 @@
           target="#replaceItemDiv"
           position="left"
           [visible]="isTooltipVisible && !(isReplaceItemButtonEnabled$ | async) && selectedReplacementItem != null"
-          [closeOnOutsideClick]="false"
+          [hideOnOutsideClick]="false"
         >
           <div *dxTemplate="let data of 'content'">
             <p>{{ t('replaceItemTooltip') }}</p>

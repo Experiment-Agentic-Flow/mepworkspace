@@ -11,16 +11,22 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
   [Binding]
   public sealed class ItemLibrarySteps
   {
+
+    private ItemsPage _itemsPage;
+    private ItemHelper _itemHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private ItemLibraryPage _itemLibraryPage;
     private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
     private ItemLibrary _updatedItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[1];
     private string _noItemFound = "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.";
 
-    public ItemLibrarySteps(ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
+    ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+    public ItemLibrarySteps(ItemsPage itemsPage, ItemHelper itemHelper, ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
     {
       _itemLibraryHelper = itemLibraryHelper;
       _itemLibraryPage = itemLibraryPage;
+      _itemsPage = itemsPage;
+      _itemHelper = itemHelper;
     }
 
     [When(@"the estimator creates a folder")]
@@ -67,7 +73,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"the folder is edited")]
     public void ThenTheFolderIsEdited()
     {
-      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _itemLibrary.FolderName);
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _updatedItem.FolderName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
@@ -119,6 +125,22 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), _itemLibrary.ItemListName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [When(@"the estimator creates an item in an item list")]
+    public void WhenTheEstimatorCreatesAnItemInAnItemList()
+    {
+      WhenTheEstimatorCreatesAnItemList();
+      _itemHelper.CreateItem(naElecItem);
+    }
+
+    [When(@"the estimator creates an item in a folder")]
+    public void WhenTheEstimatorCreatesAnItemInAFolder()
+    {
+      WhenTheEstimatorCreatesAFolder();
+      _itemsPage.DoubleClickFolderDisplayed();
+      _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem);
     }
   }
 }

@@ -3,23 +3,16 @@ using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomItem;
-using hcui_e2e.Pages.Summary;
-using hcui_e2e.Pages.Takeoff;
-using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData.CustomItems;
+using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
-using System.Text;
 using TechTalk.SpecFlow;
 using Xunit;
-using Xunit.Abstractions;
-using static hcui_e2e.Hooks.RegionHooks;
 
 namespace hcui_e2e.Steps.TakeoffSteps
 {
@@ -29,39 +22,37 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private CustomItemPage _customItemPage;
-    private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
-    private TakeoffOptionsPage _takeoffOptionsPage;
-    private TakeoffPage _takeoffPage;
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
     private ProjectHelper _projectHelper;
     private CustomItemHelper _customItemHelper;
     private AuditTrailHelper _auditTrailHelper;
+    private Spinners _spinner;
 
     CustomItemsData _customCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     CustomItemsData _editCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[2];
     CustomItemsData _reTakeoffCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[3];
 
-    public CustomItemExtendedSteps(ScenarioContext scenarioContext, CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, TakeoffOptionsPage takeoffOptionsPage, TakeoffPage takeoffPage, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage, ProjectHelper projectHelper, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper)
+    public CustomItemExtendedSteps(ScenarioContext scenarioContext, CustomItemPage customItemPage, 
+      AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
+      ProjectHelper projectHelper, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, Spinners spinner)
     {
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _customItemPage = customItemPage;
-      _createAndTakeoffItemSliderPage = createAndTakeoffItemSliderPage;
-      _takeoffOptionsPage = takeoffOptionsPage;
-      _takeoffPage = takeoffPage;
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
       _projectHelper = projectHelper;
       _customItemHelper = customItemHelper;
       _auditTrailHelper = auditTrailHelper;
+      _spinner = spinner;
     }
 
     [Given(@"the estimator creates a custom item")]
     public void GivenTheEstimatorCreatesACustomItem()
     {
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customCountItem.itemDescription, _customCountItem.catalogueNumber, _customCountItem.itemIs, _customCountItem.quantity, _customCountItem.sizeOne, _customCountItem.sizeTwo, _customCountItem.sizeThree, _customCountItem.itemType, _customCountItem.manufacturer, _customCountItem.price, _customCountItem.labor);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customCountItem);
     }
  
     [When(@"the estimator edits custom item values")]
@@ -108,7 +99,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     public void ThenTheCustomItemIsDeletedInCustomItemsPage()
     {
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemPage.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _customItemPage.WaitForCatalogNumberHeaderToBeVisible();
        Assert.Equal(0, _customItemPage.ReturnNoOfRowsInGrid());
       _projectHelper.DeleteAllProjects();
@@ -128,7 +119,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
        Assert.Equal(2, _auditTrailPage.ReturnNoOfRowsInGrid());
       _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _reTakeoffCustomItem, 0);
       _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 1);
-      //_projectHelper.DeleteAllProjects();
+      _projectHelper.DeleteAllProjects();
     }
   }
 }

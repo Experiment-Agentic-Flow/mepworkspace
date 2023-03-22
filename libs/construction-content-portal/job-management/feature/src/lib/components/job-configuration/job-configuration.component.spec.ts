@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { JobConfigurationComponent } from './job-configuration.component';
 
 describe('JobConfigurationComponent', () => {
@@ -16,7 +17,33 @@ describe('JobConfigurationComponent', () => {
       handleAddNewMfrDialog: () => {},
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleAddNewHeader: () => {},
+      handleConfirmationDialog: () => {},
+      isJobConfigDialogVisible$: of({
+        name: "Signify",
+        flag: true,
+        jobConfigData: [
+          {
+          id: 1,
+          importedFileHeader: 'UPC',
+          sampleValue: '1223',
+          mappedTo: 'UPC',
+          businessRule: 'Rule 1',
+          notes: null,
+          mapStatus: 'User Input',
+          approvalStatus: "Not Approved",
+        },
+        {
+          id: 2,
+          importedFileHeader: 'UPC',
+          sampleValue: '1223',
+          mappedTo: 'UPC',
+          businessRule: 'Rule 1',
+          notes: null,
+          mapStatus: 'Suggested Map',
+          approvalStatus: "Not Approved",
+        }
+      ]
+      }),
     });
 
     TestBed.configureTestingModule({
@@ -156,4 +183,40 @@ describe('JobConfigurationComponent', () => {
     component.onAddNewHeaderDialogOpen();
     expect(component.onAddNewHeaderDialogOpen).toHaveBeenCalled();
   });
+
+  it('should receive emitted flag based on mappedTo value', ()=>{
+    let data = true;
+    spyOn(component, 'receiveSubmitButtonStatus').and.callThrough();
+    component.receiveSubmitButtonStatus(data);
+    expect(component.receiveSubmitButtonStatus).toHaveBeenCalled();
+  });
+
+  describe('submit button behaviour', () => {
+    const cases: any = [
+      {
+        primaryKey: "abc",
+        priceEffectiveDate: "Group 1",
+        mappedToValueCheck: true,
+        expected: false
+      },
+      {
+        primaryKey: "abc",
+        priceEffectiveDate: "Group 1",
+        mappedToValueCheck: false,
+        expected: true
+      }
+    ]
+
+    cases.forEach(data => {
+      it('should disable/enable submit button', () => {
+        component.primaryKey = data.primaryKey;
+        component.priceEffectiveDate = data.priceEffectiveDate;
+        component.mappedToValueCheck = data.mappedToValueCheck;
+        spyOn(component, 'disabledSubmitButton').and.callThrough();
+        const result = component.disabledSubmitButton();
+        expect(result).toEqual(data.expected);
+      });
+    });
+  });
+
 });

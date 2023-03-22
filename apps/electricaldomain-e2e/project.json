@@ -17,6 +17,12 @@
         }
       },
       "defaultConfiguration": "development"
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["apps/electricaldomain-e2e//**/*.ts", "apps/electricaldomain-e2e//**/*.html"]
+      }
     }
   },
   "implicitDependencies": ["electricaldomain"],

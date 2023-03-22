@@ -70,6 +70,7 @@
     'hcui-canvas-container': hasBottomPanel
   }"
 >
+
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
     <dx-popup
       #deleteTakeoffDialog
@@ -79,7 +80,7 @@
       title="{{ d('title') }}"
       [dragEnabled]="false"
       [shading]="true"
-      [closeOnOutsideClick]="true"
+      [hideOnOutsideClick]="true"
       [showCloseButton]="false"
       [(visible)]="isDeleteTakeoffDialogVisible"
       (onHidden)="hideDeleteTakeoffDialog()"
@@ -108,7 +109,7 @@
     [showTitle]="false"
     [dragEnabled]="false"
     [shading]="true"
-    [closeOnOutsideClick]="false"
+    [hideOnOutsideClick]="false"
     [showCloseButton]="false"
     [visible]="isAutoCountSearchPatternVisible$ | async"
     (onContentReady)="onContentReady($event)"
@@ -127,7 +128,7 @@
     [width]="'calc(100% - 56px)'"
     [height]="'calc(100% - 112px)'"
     [showTitle]="false"
-    [closeOnOutsideClick]="false"
+    [hideOnOutsideClick]="false"
     (onContentReady)="onContentReady($event)"
   >
     <!-- https://js.devexpress.com/Documentation/ApiReference/Common/Object_Structures/PositionConfig/offset/ -->
@@ -148,7 +149,7 @@
     [showTitle]="false"
     [dragEnabled]="false"
     [shading]="true"
-    [closeOnOutsideClick]="false"
+    [hideOnOutsideClick]="false"
     [showCloseButton]="false"
     [visible]="isAutoCountRepeatSearchVisible"
     (onContentReady)="onContentReady($event)"
@@ -161,6 +162,15 @@
 
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
     <mep-canvas-alert *ngIf="takeoffEditingDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
+  </div>
+
+  <div *transloco="let d; read: 'sharedAnnotations.drawingCompare.overlayShownAlert'" class="canvas-alert-container overlay-alert-container">
+    <mep-canvas-alert
+      *ngIf="(currentDrawingOverlay !== null)"
+      [message]="d('message')"
+      [closeButtonText]="d('closeButton')"
+      (closeButtonClicked)="onCloseCurrentOverlay()">
+    </mep-canvas-alert>
   </div>
 
   <mep-link-takeoff class="action-bar"></mep-link-takeoff>
@@ -257,7 +267,7 @@
       title="{{ d('title') }}"
       [dragEnabled]="false"
       [shading]="true"
-      [closeOnOutsideClick]="false"
+      [hideOnOutsideClick]="false"
       [showCloseButton]="false"
       [(visible)]="isDrawingCompareListDialogVisible"
       (onHidden)="cancelDrawingCompareDialog()"
@@ -296,7 +306,6 @@
 
 <mep-annotation-properties
   *ngIf="isAnnotationPropertiesVisible"
-  [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block' : 'none'"
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
@@ -317,6 +326,7 @@
   [isOpen]="isDrawingComparePanelOpen"
   (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
   (compareDrawingClicked)="onCompareDrawingClicked()"
+  (currentOverlayChange)="currentOverlayChanged($event)"
 >
 </mep-drawing-compare-side-panel>
 
@@ -398,7 +408,7 @@
   [showTitle]="true"
   title="Create Style"
   [dragEnabled]="false"
-  [closeOnOutsideClick]="false"
+  [hideOnOutsideClick]="false"
   [showCloseButton]="true"
   (onHiding)="onCreateStyleCanceled()"
   [visible]="isStylePopupVisible$ | async"

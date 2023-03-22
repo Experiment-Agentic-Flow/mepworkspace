@@ -1,5 +1,6 @@
 <div style="padding: 0 8px" *transloco="let tl;">
-  <div class="ml-2 mb-2"> {{ tl('labEqRateTable.panelToolbar.tradeList.selectTradesPlaceholder') }} </div>
+  <ng-container *ngIf="allTradePieceList?.length ; else noTrade">
+  <div class="ml-2 title"> {{ isRateTable ? tl('labEqRateTable.panelToolbar.tradeList.selectTradePieceListPlaceholder') : tl('labEqRateTable.panelToolbar.tradeList.selectTradesPlaceholder') }} </div>
   <div class="ml-1">
     <text-input
     #searchTextInput
@@ -10,6 +11,7 @@
     [title]="searchTextLogic?.value"
     [isCssMedium]="true"
     [restoreFocusOnError]="false"
+    [isBubbleErrorToolTip]="true"
     [simulateNextInputControlOnEnter]="false"
     leftIcon="search"
     [leftIconFontSize]="15"  
@@ -17,7 +19,7 @@
     [rightIconIsMaterial]="true"
     [rightIconTabIndex]="0"
     (keyup)="onKeyUp($event)"
-    (editingComplete)="onSearchTextChanged()"
+    (focusout)="onSearchTextChanged()"
   >
   </text-input>
   </div>
@@ -76,5 +78,22 @@
       </div>
     </div>
   </div>
+</ng-container>
+<ng-template #noTrade>
+  <div style="padding-top: 50%;">
+    <twineworkspace-empty-state 
+          [id]="'emptyStateTrade'"
+          [icon]="'emptyStateTrade.svg'"
+          [iconWidth]="'121px'"
+          [iconHeight]="'83px'"
+          [titleWidth]="'280px'"
+          [isHorizontal]="false"
+          maxTextWidth="320px"
+          [title]="'labEqRateTable.panelToolbar.tradeList.emptyStateTradeTitle' | transloco"
+          [innerText]="'labEqRateTable.panelToolbar.tradeList.emptyStateTradeText' | transloco"
+          [backgroundColor]="transparent">
+    </twineworkspace-empty-state>
+  </div>
+</ng-template>
 
 </div>

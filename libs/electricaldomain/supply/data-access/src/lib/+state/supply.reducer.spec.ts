@@ -5,8 +5,9 @@ import { SupplyEntity } from './supply.models';
 import { SupplyState, initialSupplyState, supplyReducer } from './supply.reducer';
 
 describe('Supply Reducer', () => {
-  const createSupplyEntity = (id: string, name = ''): SupplyEntity => ({
-    id,
+  const createSupplyEntity = (id: string, name = '', prjId = ''): SupplyEntity => ({
+    supplyId: id,
+    projectId: prjId,
     name: name || `name-${id}`,
   });
 

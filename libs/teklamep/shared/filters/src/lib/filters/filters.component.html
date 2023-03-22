@@ -1,13 +1,14 @@
-<div class="filters-container" *transloco="let t">
+<div id="filters-container-area" class="filters-container" *transloco="let t">
   <div class="label-area">
     <div>{{ t('filters.label') }}</div>
     <button class="reset-filters-button" id="resetButton" (click)="resetFilters()" [disabled]="disableResetButton()">
       Reset filters
     </button>
   </div>
-  <div *ngFor="let filter of filters.dataSource">
+  <div *ngFor="let filter of filters.dataSource; let i = index">
     <div *ngIf="filter.filterType === filterType.CheckboxDropdown || filter.filterType === filterType.SearchDropdown">
       <mep-dropdown
+        id="mep-dropdown {{i}}"
         [data]="filter.data"
         [filterData]="filter"
         [resetFiltersSubject]="resetFiltersSubject"
@@ -17,6 +18,7 @@
     </div>
     <div *ngIf="filter.filterType === filterType.Slider">
       <mep-slider
+        id="mep-slider {{i}}"
         [data]="filter.data"
         [filterData]="filter"
         [resetFiltersSubject]="resetFiltersSubject"

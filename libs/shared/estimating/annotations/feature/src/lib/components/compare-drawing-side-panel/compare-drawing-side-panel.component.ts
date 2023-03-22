@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -15,20 +15,17 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
 
   @Output() drawingComparePanelCancelled = new EventEmitter();
   @Output() compareDrawingClicked = new EventEmitter();
-  @Output() showOverlayClicked = new EventEmitter<{
-    show: boolean,
-    overlayId: string
-  }>();
+  @Output() showOverlayClicked = new EventEmitter<{ show: boolean; overlayId: string }>();
+  @Output() currentOverlayChange = new EventEmitter<DrawingOverlay>();
 
   private readonly unsubscribe = new Subject();
+
+  currentOverlay: DrawingOverlay = null;
   savedOverlays$: Observable<DrawingOverlay[]>;
   savedOverlays: DrawingOverlay[];
-  currentOverlay: DrawingOverlay;
+  activeDrawing: Drawing;
 
-  constructor(
-    private stateService: StateService,
-    private canvasManager: CanvasManager
-  ) {
+  constructor(private stateService: StateService, private canvasManager: CanvasManager) {
     stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.stateService.getDrawingOverlays(estimateId);
     });
@@ -36,6 +33,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
     this.savedOverlays$ = combineLatest([stateService.drawingOverlays$, stateService.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
+        this.activeDrawing = selectedDrawing;
         this.savedOverlays = savedOverlays.filter(
           (overlay) =>
             overlay.initialDrawingId === selectedDrawing.id || overlay.revisedDrawingId === selectedDrawing.id
@@ -43,10 +41,6 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
         return this.savedOverlays;
       })
     );
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe.next();
   }
 
   onPanelClosed() {
@@ -57,22 +51,30 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
     this.compareDrawingClicked.emit();
   }
 
-  onDeleteClicked(e){
-    if (this.currentOverlay?.id === e.id){
-      this.canvasManager.removeOverlayImage();
+  onDeleteClicked(e) {
+    if (this.currentOverlay?.id === e.id) {
+      this.currentOverlay = null;
+      this.setCurrentOverlay(null);
     }
     this.stateService.deleteDrawingOverlay(e.id);
   }
-  
-  onShowOverlayClicked(e){
-    const overlay = this.savedOverlays.find(x => x.id === e.overlayId)
-    if (overlay && e.show === true){
-      this.canvasManager.setOverlayImage(overlay);
-      this.currentOverlay = overlay;
+
+  onShowOverlayClicked(e) {
+    const overlay = e.show === true ? this.savedOverlays.find((x) => x.id === e.overlayId) : null;
+    this.setCurrentOverlay(overlay ? overlay : null);
+  }
+
+  setCurrentOverlay(drawingOverlay: DrawingOverlay) {
+    if (!drawingOverlay) {
+      this.canvasManager.removeOverlayImage(this.activeDrawing);
+    } else {
+      this.canvasManager.setOverlayImage(drawingOverlay, this.activeDrawing.id);
     }
-    else{
-      this.canvasManager.removeOverlayImage();
-      this.currentOverlay = null;
-    }
+    this.currentOverlay = drawingOverlay;
+    this.currentOverlayChange.emit(drawingOverlay);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

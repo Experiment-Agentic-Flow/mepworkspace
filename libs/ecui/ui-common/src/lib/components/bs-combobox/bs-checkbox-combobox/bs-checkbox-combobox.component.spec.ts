@@ -121,7 +121,11 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
     component.itemsSource =[];
     component.setIncludeSelectAllOption = {id:"All", name: 'All'};
     expect(component.selectAllItem).toBeDefined();
-    expect(component.itemsSource.length).toBe(1);
+    expect(component.itemsSource.length).toBe(0);
+
+    component.setIncludeSelectAllOption = {id:"All", name: 'All'};
+    expect(component.selectAllItem).toEqual({id:"All", name: 'All'});
+    expect(component.itemsSource.length).toBe(0);
   });
 
   it('can be disabled', () => {

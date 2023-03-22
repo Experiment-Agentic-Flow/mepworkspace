@@ -5,13 +5,23 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { StoreModule, Store } from "@ngrx/store";
 import { UiCommonModule, KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { BaseRateColumnRow, UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
-import { LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqDbsFacade, LabEqRateTableDto, LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { EventEmitter } from "@angular/core";
 import { BaseRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { of } from "rxjs";
 
 describe(LabEqUserRateColumnRowComponent.name, () => {
   let component: LabEqUserRateColumnRowComponent;
   let fixture: ComponentFixture<LabEqUserRateColumnRowComponent>;
+
+  const LabEqDbFacadeStub = <any>{
+    get getUpdatedRateTableSettings$() {
+        return of();
+    },
+    get getUpdatedRateTable$() {
+      return of();
+  }
+};
 
   beforeEach(async() => {
 
@@ -20,7 +30,8 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
       declarations: [LabEqUserRateColumnRowComponent],
       providers: [
         { provide: Store },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub }
       ]
     }).compileComponents();
   });
@@ -121,11 +132,47 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     expect(component.selectedType).toBe(undefined);
 
     const updateSpy = spyOn(component.rowUpdated, 'emit');
-    component.userRateColumnRow = new UserRateColumnRow(new UserRateColumn());
+    let urc = new UserRateColumnRow(new UserRateColumn());
+    urc.id = '1';
+    urc.name ='urc1';
+    urc.userRateColumn = new UserRateColumn();
+    component.userRateColumnRow = urc ;
     component.typeChanged(LabEqUserRateColumnType.Percent);
     expect(component.selectedType).toEqual(component.customRateColumnValueType[1]);
     expect(updateSpy).toHaveBeenCalled();
+
+    component.expandOrCollapseRow();
+    expect(component.selectedType).toEqual(component.customRateColumnValueType[1]);
+
   });
+
+  it('should call facade to update user rate column settings', () => {
+    let labEqRateTableDto = new LabEqRateTableDto();
+    labEqRateTableDto.id = '1';
+    labEqRateTableDto.name = 'Test 1';
+
+    const userRateColumn = new UserRateColumn()
+    userRateColumn.id = '11';
+    userRateColumn.name = 'UR1';
+    userRateColumn.valueType = LabEqUserRateColumnType.Amount;
+    userRateColumn.sumTo = [];
+    userRateColumn.applyTo = '';
+    labEqRateTableDto.userRateColumns = [userRateColumn];
+    labEqRateTableDto.baseRateColumns = [];
+
+    let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+    const getUpdatedRateTableSpy = spyOnProperty(labEqDbsFacade, 'getUpdatedRateTable$', 'get').and.returnValue(of(labEqRateTableDto));
+    spyOnProperty(labEqDbsFacade, 'getUpdatedRateTableSettings$', 'get').and.returnValue(of(labEqRateTableDto));
+
+    component.ngOnInit();
+    expect(getUpdatedRateTableSpy).toHaveBeenCalled();
+    expect(component.allUserRateColumnRows.length).toBe(1);
+    expect(component.allColumns.length).toBe(1);
+
+    component.setAllUserRateColumnRows = [new UserRateColumnRow(userRateColumn)];
+    expect(component.allUserRateColumnRows.length).toBe(1);
+    expect(component.allColumns.length).toBe(1);
+  }); 
 
   it('should check typeChanged', () => {
     component.selectedRateColumn = undefined;
@@ -158,7 +205,8 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
 
     component.setUserRateColumnRow = userRateColumn ;
     expect(component.userRateColumnRow).toEqual(userRateColumn);
-
+    expect(component.allBaseRateAndCustomRateColumns).not.toContain(userRateColumn);
+    
     component.updateSumToColumnName(userRateColumn.userRateColumn.sumTo);
     expect(component.checkedBaseRateColumnIds.length).toBe(1);
 

@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "sourceRoot": "apps/electricaldomain/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
@@ -80,6 +80,13 @@
         "styles": [],
         "scripts": [],
         "assets": []
+      },
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["apps/electricaldomain//**/*.ts", "apps/electricaldomain//**/*.html"]
       }
     }
   },

@@ -2,9 +2,7 @@
   "assembliesGrid": {
     "description": "Beschreibung der Baugruppe",
     "creationDate": "Datum der Erstellung",
-    "createdBy": "Erstellt von",
     "modificationDate": "Datum der Änderung",
-    "modifiedBy": "Geändert von",
     "selectFolder": "Ordner auswählen",
     "selectFolderDescription": "Wählen Sie einen Ordner auf der linken Seite aus, um Ihre Baugruppen zu sehen",
     "createInitialFolder": "Ersten Ordner erstellen",
@@ -49,7 +47,8 @@
     "closeDialogTitle": "Verlassen?",
     "closeDialogMessage": "Ihre Arbeit wird nicht gespeichert",
     "closeDialogLeaveButton": "Ja, verlassen",
-    "closeDialogStayButton": "Bleiben"
+    "closeDialogStayButton": "Bleiben",
+    "closeDialogTooltipText": "Schliessen"
   },
   "assembliesContentSearch": {
     "library": "Bibliothek",
@@ -93,6 +92,10 @@
     "createNewFolderFailure": "Neuer Ordner wurde nicht hinzugefügt",
     "invalidFolderName": "Sie haben einen ungültigen Namen eingegeben",
     "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich"
+  },
+  "assembliesIndustryToolbar": {
+    "electrical": "Elektro",
+    "mechanical": "Gebäudetechnik"
   },
   "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
   "deleteConfirmButtonText": "Löschen",

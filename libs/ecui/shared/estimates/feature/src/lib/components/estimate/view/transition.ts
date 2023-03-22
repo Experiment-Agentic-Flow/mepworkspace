@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from "@angular/core";
 import { DisplayCategory, RepositoryById } from "@hcworkspace/ecui/utils-common";
-import { ViewState, ViewTableRowsChangedReason, EstimateItemNotifier, UndoRedoStack, WbsItemNotifier, ViewInfo, AddSubtractZero } from "@hcworkspace/ecui/ui-common";
+import { ViewState, ViewTableRowsChangedReason, UndoRedoStack, ViewInfo, AddSubtractZero } from "@hcworkspace/ecui/ui-common";
 import { WbsDto as WbsItemDto, WbsService } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { WbsTypeDto, WbsTypeClients } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 //import { CostType, CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
@@ -17,7 +17,7 @@ import { WbsType } from "../../../data/WbsType";
 import { WbsItem } from "../../../data/WbsItem";
 import { TotalsPageItem } from "../../../data/totalspageitem";
 import { Estimate } from "../../../data/Estimate";
-import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
+import { EstimateItemNotifier, EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
 import { EstimateDataSource, EstimateDataSourceParts } from "../../../data/EstimateDataSource";
 import { EstimateLoader } from "../../../services/EstimateLoader";
 import { EstimateDataAccess } from "../../../services/EstimateDataAccess";
@@ -34,6 +34,7 @@ import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { WbsEstimateIntersectDto } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect";
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { EstimatingEntity } from "../../../data/TwineRec";
+import { WbsItemNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed
@@ -188,6 +189,10 @@ export class Transition {
         this.setupProdUnit();
         this.wbsDisplayCategoryLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
         // fieldinfo displaynames are translated
+        this.fieldDisplayNameChanged(viewTypeId);
+    }
+
+    public fieldDisplayNameChanged(viewTypeId: TypeId) {
         this.setupFieldInfos(this.estimate);
         this.viewState.insertColumnManager.displayCategories = this.getFieldDisplayCategories(viewTypeId);
     }
@@ -279,7 +284,7 @@ export class Transition {
         if (this._mepEstimateDto && this._estimate && this.estimateService && this.estimateItemsService && this.estimateTotalsService) {
             this.estimateViewRecManager.estimateDataAccess = new EstimateDataAccess(this._mepEstimateDto, this.estimate, this.estimateService, this.estimateItemsService, 
                 this.estimateTotalsService, this.wbsService, this.eiNotifier, this.wbsItemNotifier);
-            this._estimate.fromDto(this._mepEstimateDto);
+            this._estimate.fromMepEstimateDto(this._mepEstimateDto);
             if ( ! this._estimate.info.alternateBaseEstimateName)
                 this._estimate.info.alternateBaseEstimateName = this.translation.translate("estimates.estimate.alternate.baseEstimateName");            
         }

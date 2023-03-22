@@ -2,7 +2,8 @@
   <div id="contact-select-container">
     <form [formGroup]="contactSelectForm">
       <ng-select
-        id="inputContactEmail"
+        id="contactEmail"
+        [inputAttrs]="{ 'data-test-field': 'inputContactEmail' }"
         class="contact-select"
         [ngClass]="{
           'ng-select-option-marked-white': isMouseOnContactSelectorFooter === true,

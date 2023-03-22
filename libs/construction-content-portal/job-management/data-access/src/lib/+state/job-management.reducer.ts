@@ -1,4 +1,4 @@
-import { JobConfigDialog, ImportedFileHeader } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigDialog, JobTransformDialog, NewPropertyDialog, AddNewHeaderDialog, ConfirmationDialog, JobConfigReviewDialog, JobConfigReworkDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 
@@ -10,34 +10,83 @@ export interface JobManagementState {
   error?: string | null; // last known error (if any)
   jobImportDialogFlag: boolean;
   jobConfigDialog: JobConfigDialog;
+  jobConfigReviewDialog: JobConfigReviewDialog;
+  jobTransformDialog: JobTransformDialog;
   addNewMfrDialogFlag: boolean;
-  addNewHeaderDialogFlag: boolean;
-  addNewPropertyDialogFlag: boolean;
-  addNewHeader: ImportedFileHeader;
+  addNewHeaderDialog: AddNewHeaderDialog;
+  addNewPropertyDialog: NewPropertyDialog;
+  confirmationDialog: ConfirmationDialog;
+  jobConfigReworkDialog: JobConfigReworkDialog;
 }
 export interface JobManagementPartialState {
   readonly [JOB_MANAGEMENT_FEATURE_KEY]: JobManagementState;
+}
+
+const jobConfigurationData = {
+  id: null,
+  importedFileHeader: null,
+  sampleValue: null,
+  mappedTo: null,
+  businessRule: null,
+  notes: null,
+  mapStatus: null,
+  approvalStatus: null
 }
 
 export const initialJobManagementState: JobManagementState = {
   loaded: false,
   jobImportDialogFlag: false,
   addNewMfrDialogFlag: false,
-  addNewHeaderDialogFlag: false,
-  addNewPropertyDialogFlag: false,
-  jobConfigDialog: {
-    name: null,
+  addNewHeaderDialog: {
+    flag: false,
+    newHeaderData: jobConfigurationData,
+    jobConfigData: [jobConfigurationData]
+  },
+  addNewPropertyDialog: {
+    selectedIndex: null,
     flag: false
   },
-  addNewHeader: {
-    id: null,
-    importedFileHeader: null,
-    sampleValue: null,
-    mappedTo: null,
-    businessRule: null,
-    notes: null,
-    mapStatus: null,
-    approvalStatus: false
+  jobConfigDialog: {
+    name: null,
+    flag: false,
+    jobConfigData: [jobConfigurationData]
+  },
+  jobTransformDialog: {
+    name: null,
+    flag: false,
+    jobTransformData:[{
+      id: null,
+      derivedHeaderName: null,
+      derivedHeaderValue: null,
+      derivedValueName: null,
+      derivedSampleValue: null,
+      derivedUomName: null,
+      derivedUomValue: null
+    }]
+  },
+  confirmationDialog: {
+    flag: false,
+    parentName: null
+  },
+  jobConfigReviewDialog: {
+    name: null,
+    flag: false,
+    jobConfigReviewData: [{
+      id: null,
+      propertyGroup:null,
+      importedFileHeader: null,
+      sampleValue: null,
+      mappedTo: null,
+      businessRule: null,
+      notes: null,
+      mapStatus: null,
+      approvalStatus: null
+    }]
+  },
+  jobConfigReworkDialog: {
+    name: null,
+    flag: false,
+    jobConfigData: [jobConfigurationData]
   }
 };
 
@@ -46,9 +95,12 @@ const reducer = createReducer(
   on(JobManagementActions.handleJobImportDialog, (state, action) => ({ ...state, jobImportDialogFlag: action.flag })),
   on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, addNewMfrDialogFlag: action.flag })),
   on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog })),
-  on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialogFlag: action.flag})),
-  on(JobManagementActions.addNewHeader, (state, action) => ({...state, addNewHeader: action.AddNewHeader})),
-  on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({ ...state, addNewPropertyDialogFlag: action.flag })),
+  on(JobManagementActions.handleJobTransformDialog, (state, action) => ({ ...state, jobTransformDialog: action.JobTransformDialog })),
+  on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({...state, addNewHeaderDialog: action.AddNewHeaderDialog})),
+  on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({ ...state, addNewPropertyDialog: action.NewPropertyDialog })),
+  on(JobManagementActions.handleConfirmationDialog, (state, action) => ({ ...state, confirmationDialog: action.ConfirmationDialog })),
+  on(JobManagementActions.handleJobConfigReviewDialog, (state, action) => ({ ...state, jobConfigReviewDialog: action.JobConfigReviewDialog })),
+  on(JobManagementActions.handleJobConfigReworkDialog, (state, action) => ({ ...state, jobConfigReworkDialog: action.JobConfigReworkDialog }))
 );
 
 export function jobManagementReducer(state: JobManagementState | undefined, action: Action) {

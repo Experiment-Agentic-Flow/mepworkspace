@@ -5,6 +5,7 @@
   "performance": "Leistung",
   "canvasSettings": {
     "userSettings": "Benutzereinstellungen",
+    "companySettings": "Unternehmenseinstellungen",
     "verticalLength": "Vertikale Länge",
     "elevation": "Höhe",
     "adder": "Addierer",
@@ -37,11 +38,6 @@
     "noDataFound": "Keine Daten gefunden",
     "symbolPointsUpdated": "Symbol Punkte aktualisiert",
     "symbolPointsCouldNotBeUpdated": "Symbol Punkte konnten nicht aktualisiert werden"
-  },
-  "measurementUnits": {
-    "defaultMeasurementUnits": "Standardmengeneinheiten",
-    "metricMeasurementUnits": "Metrisch (Zentimeter, Meter)",
-    "imperialMeasurementUnits": "Imperial (Fuss, Zoll)"
   },
   "performanceSettings": {
     "performance": "Leistung",
@@ -101,5 +97,6 @@
     "strokeWidthPlaceholderText": "Strichstärke eingeben",
     "strokeWidthRequired": "Strichstärke ist erforderlich",
     "strokeWidthValidation": "Strichstärke muss eine Zahl zwischen 1 und 50 sein"
-  }
+  },
+  "takeoff": "2D-Mengenermittlung"
 }

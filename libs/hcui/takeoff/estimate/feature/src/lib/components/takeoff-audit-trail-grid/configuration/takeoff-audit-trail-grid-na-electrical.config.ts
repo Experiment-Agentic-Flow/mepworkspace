@@ -40,6 +40,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
+      this.columnDefinitions.manufacturer,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantityCountLength,
@@ -67,10 +68,6 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       {
         key: Catalog.ItemLibrary,
         translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
-      },
-      {
-        key: Catalog.TopazComponent,
-        translation: this.translocoService.translate(`source.${Catalog.TopazComponent}`),
       },
       {
         key: Catalog.TopazNaElectrical,

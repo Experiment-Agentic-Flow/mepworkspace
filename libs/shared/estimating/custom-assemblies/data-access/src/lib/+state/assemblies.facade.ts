@@ -4,6 +4,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   MeasureType,
+  SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
@@ -19,6 +20,7 @@ export class AssembliesFacade {
 
   folders$ = this.store.select(assembliesQuery.getAllFolders);
   rootFolders$ = this.store.select(assembliesQuery.getRootFolders);
+  selectedRootFolderId$ = this.store.select(assembliesQuery.getSelectedRootFolderId);
   isRootFoldersLoaded$ = this.store.select(assembliesQuery.getRootFoldersLoaded);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
   selectedFolder$ = this.store.select(assembliesQuery.getSelectedFolder);
@@ -27,18 +29,22 @@ export class AssembliesFacade {
   saveFolderStatus$ = this.store.select(assembliesQuery.getSaveFolderStatus);
   topazItems$ = this.store.select(assembliesQuery.getTopazItems);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
-  isAssemblyMovedSuccessfully$ = this.store.select(assembliesQuery.getIsAssemblyMoved);
   isCreatorInitialized$ = this.store.select(assembliesQuery.getIsCreatorInitialized);
   expandedFoldersKeys$ = this.store.select(assembliesQuery.getExpandedFoldersKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
 
+  splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
+  splitterConfigurationForAssemblyBuilder$ = this.store.select(
+    assembliesQuery.getSplitterConfigurationForAssemblyBuilder
+  );
+
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
   }
 
-  createFolder(newFolderName: string, parentFolderId: string, addToState = true) {
-    this.store.dispatch(AssembliesActions.createFolder({ newFolderName, parentFolderId, addToState }));
+  createFolder(newFolderName: string, parentFolderId: string) {
+    this.store.dispatch(AssembliesActions.createFolder({ newFolderName, parentFolderId }));
   }
 
   editFolder(selectedFolder, newFolderName) {
@@ -69,8 +75,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
   }
 
-  selectedFolderChanged(selectedFolder: AssemblyFolder) {
-    this.store.dispatch(AssembliesActions.selectFolder({ folder: selectedFolder }));
+  selectedFolderChanged(selectedFolder: AssemblyFolder, rootFolderId: string) {
+    this.store.dispatch(AssembliesActions.selectFolder({ selectedFolder, rootFolderId }));
   }
 
   resetError() {
@@ -137,4 +143,19 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.removeExpandedFolderKey({ folderKey: folderKey }));
   }
 
+  deleteAssembly(assemblyId: string) {
+    this.store.dispatch(AssembliesActions.deleteAssembly({ assemblyId }));
+  }
+
+  setRootFolderId(folderId: string) {
+    this.store.dispatch(AssembliesActions.setRootFolderId({ folderId }));
+  }
+
+  duplicateAssembly(assemblyId: string) {
+    this.store.dispatch(AssembliesActions.duplicateAssembly({ assemblyId }));
+  }
+
+  saveSplitterConfiguration(config: SplitterConfig) {
+    this.store.dispatch(AssembliesActions.saveSplitterConfiguration({ config }));
+  }
 }

@@ -3,6 +3,7 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.core;
 using MEP.automation.graphicalTakeoff.Pages;
 using System.Threading;
+using MEP.automation.core.Pages;
 
 namespace MEP.automation.drawingCompare.Helper
 {
@@ -12,18 +13,20 @@ namespace MEP.automation.drawingCompare.Helper
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasToasterPage _canvasToasterPage;
     private DrawingComparePage _drawingComparePage;
+    private Spinners _spinner;
 
-    public DrawingCompareHelper(WebDriverManager WebDriverManager)
+    public DrawingCompareHelper(WebDriverManager WebDriverManager, Spinners spinner)
     {
       _webDriverManager = WebDriverManager;
       _canvasAnnotationHelper = new CanvasAnnotationHelper(_webDriverManager);
       _canvasToasterPage = new CanvasToasterPage(_webDriverManager);
       _drawingComparePage = new DrawingComparePage(_webDriverManager);
+      _spinner = spinner;
     }
     private void WaitForDrawingCompareSpinner()
     {
-      _drawingComparePage.WaitForVisibilityOfDrawingCompareSpinner();
-      _drawingComparePage.WaitForInvisibilityOfDrawingCompareSpinner();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
     }
 
     private void ManualAlignDrawings()

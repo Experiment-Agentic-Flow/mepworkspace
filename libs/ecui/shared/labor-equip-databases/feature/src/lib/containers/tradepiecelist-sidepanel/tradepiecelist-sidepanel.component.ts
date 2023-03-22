@@ -39,13 +39,19 @@ export class TradePieceListCheckBoxChange {
 export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, AfterViewChecked*/ {
     allCheckBoxId = TradePieceListCheckBoxChange.allCheckBoxId; // non-static property for access inside this component's HTML
 
-    @Input() tradePieceList: TradePieceListCheckBox[] =  [];
+    tradePieceList: TradePieceListCheckBox[] =  [];
+    allTradePieceList: TradePieceListCheckBox[] =  [];
+    @Input('tradePieceList') set  setTradePieceList(trades: TradePieceListCheckBox[]) {
+      this.tradePieceList = trades;
+      this.allTradePieceList = this.tradePieceList;
+    }
+
     @Input() labEqType: LabEqType;
     @Input() includeAllCheck: boolean = true;
     @Input() includeSearchFilter: boolean = false; // TODO: this needs to be implemented
     @Input() allChecked: boolean = false;
+    @Input() isRateTable = false;
     @Output() checkBoxChanged = new EventEmitter<TradePieceListCheckBoxChange>();
-    @Output() searchTextChanged = new EventEmitter<string>();
 
     private translationLanguageChanged: TranslationLanguageChanged;
     //private focusHelper = new FocusHelper();
@@ -130,7 +136,13 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
   }
 
   onSearchTextChanged() {
-    this.searchTextChanged.emit(this.searchTextLogic.value);
+    if(this.includeSearchFilter) {
+      let searchText = this.searchTextLogic.value;
+      this.tradePieceList = this.allTradePieceList.filter(trade => trade.name.toLowerCase().includes(searchText.toLowerCase()) || trade.code.toLowerCase().includes(searchText.toLowerCase()));
+      if(this.tradePieceList.length <= 0) {
+        this.searchTextLogic.errorCode = 'noMatchesFound'
+      }
+    }
   }
 
 }
