@@ -155,7 +155,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
       console.log(new Date().toLocaleTimeString(), 'MaterialsComponent', 'onItemClick', 'this.selectedMaterialItem: ', this.selectedMaterialItem, 'event.itemData:', event.itemData); // TODO remove logging
-      if (this.selectedMaterialItem?.metalId === event.itemData.metalId) { // TODO - fails if selectedMaterialItem is undefined
+      if (this.selectedMaterialItem?.metalId === event.itemData.metalId) {
         // Same item selected, nothing to do
         console.log(new Date().toLocaleTimeString(), 'MaterialsComponent', 'onItemClick', 'Same id. Returning early');
         return;

@@ -28,6 +28,15 @@
       "editMaterial": "Edit Material",
       "materialName": "Material Name",
       "duplicateNameMessage": "Material name must be unique"
+    },
+    "gaugesGrid": {
+      "gauge": "Gauge",
+      "weight": "Weight",
+      "kilogramAbbreviated": "kg",
+      "squareMetersAbbreviated": "sqm",
+      "poundsAbbreviated": "lb",
+      "squareFeetAbbreviated": "sqf",
+      "flatSheetPrice": "Flat Sheet Price"
     }
   },
   "shops": {
