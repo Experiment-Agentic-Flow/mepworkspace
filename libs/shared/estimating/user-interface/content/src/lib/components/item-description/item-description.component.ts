@@ -1,4 +1,5 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-item-description',
@@ -6,9 +7,22 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./item-description.component.scss'],
 })
 export class ItemDescriptionComponent {
+  @Input() form: FormGroup;
   @Input() description: string;
+  @Input() isEditable = false;
+  @Input() isMultiLine = false;
+  @Input() isRequired = false;
+  @Input() placeholder = '';
 
-  constructor() {
-    
+  @Output() itemDescriptionChanged = new EventEmitter<string>();
+
+  get descriptionControl() {
+    return this.form.get('description');
+  }
+
+  constructor() {}
+
+  handleItemDescriptionChanged($event) {
+    this.itemDescriptionChanged.emit($event);
   }
 }
