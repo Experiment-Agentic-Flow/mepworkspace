@@ -35,10 +35,8 @@ export class ReleaseNotesComponent implements OnInit {
     if (this.userRole === 'MANUFACTURER' || this.userRole === 'INTERNAL') {
       this.currentReleaseNotes = this.releaseNotesService.currentReleaseNotes;
       this.historicalReleaseNotes = this.releaseNotesService.historicalReleaseNotes;
-    } else if (this.userRole === 'DISTRIBUTOR') {
-      this.currentReleaseNotes = this.releaseNotesService.currentReleaseNotesDistributor;
-      this.historicalReleaseNotes = this.releaseNotesService.historicalReleaseNotesDistributor;
-    } else if (this.userRole === 'CONTRACTOR'){
+    }
+    else if (this.userRole === 'CONTRACTOR'){
       this.currentReleaseNotes = this.releaseNotesService.currentReleaseNotesContractor;
       this.historicalReleaseNotes = this.releaseNotesService.historicalReleaseNotesContractor;
     }

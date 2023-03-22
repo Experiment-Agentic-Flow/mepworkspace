@@ -890,6 +890,17 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         }
       });
 
+      this.titleBarService.selectedId$.subscribe((id) => {
+        this.rateTableIsLoading = true;
+        setTimeout(() => {
+          const routerRateTableId =  this.parseRateTableFromUrl(this.router.url)
+          if(id === routerRateTableId.rateTableId) {
+            this.onCloseSidePanel();
+            this.acquireAllData(id);
+          } 
+        }, 1000);
+      });
+
     this.undoRedoStack.clear();
   }
 
@@ -1015,6 +1026,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.viewRecManager.viewRecParent = this.labEqRateTable;
 
     this.gotLaborRateTableData();
+    this.labEqRateTable.memberRows.forEach(member=> {
+      if(member.isNewItem) {
+        this.addBaseRateAndCustomRateColumnId(member);
+      }
+    })
   }
 
   assignMemberRows() {
@@ -1565,9 +1581,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         } else {
           this.valueAmountLogic.setInitialValue("");
         }
-      } else {
-        this.onCloseSidePanel();
-      }
+      } 
     }
    }
 
@@ -1941,7 +1955,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     } else {
       this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
       this.recalcOnChanges(true);
+      this.getSelectedCellValue();
     }
+  }
+  getSelectedCellValue() {
+    const selection = this.viewState.getSelection();
+    const columIndex = selection.range.column1;
+    const rowIndex = selection.range.row1;
+    this.gridCellClicked({event: {} as MouseEvent, rowIndex: rowIndex, columnIndex: columIndex});
   }
 
   recalcOnChanges(isSettingsChanged: boolean) {

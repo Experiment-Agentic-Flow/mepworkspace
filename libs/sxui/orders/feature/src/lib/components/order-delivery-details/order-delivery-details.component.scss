@@ -41,3 +41,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

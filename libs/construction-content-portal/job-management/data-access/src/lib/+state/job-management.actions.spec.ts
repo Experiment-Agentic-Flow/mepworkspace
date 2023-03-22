@@ -43,4 +43,10 @@ describe('Job Management Actions', () => {
     );
   });
 
+  it('should handle job config rework dialog action', () => {
+    expect(JobManagementActions.handleJobConfigReworkDialog.type).toEqual(
+      '[JobManagement Page] HandleJobConfigReworkDialog'
+    );
+  });
+
 });

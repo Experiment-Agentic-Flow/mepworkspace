@@ -387,6 +387,7 @@ export class CostItem extends CostItemBase {
           delete this["costItemFlags"];*/
 
     }
+    
     /* Uncomment if needed
     fromCostDto(costDto: {conversion: number, rate: number, quantityAdjustment: number, unitCost: number}): void {
         this.fromDto(costDto);
