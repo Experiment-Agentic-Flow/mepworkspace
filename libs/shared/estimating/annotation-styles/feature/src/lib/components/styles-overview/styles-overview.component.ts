@@ -193,7 +193,11 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   }
 
   deleteStyle() {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation(`${scopeName}.style.deleteStyleDescription`);
+    const deleteCompanyStyleDescription = `${scopeName}.style.deleteCompanyStyleDescription`;
+    const deleteJobStyleDescription = `${scopeName}.style.deleteJobStyleDescription`;
+    const deleteStyleDescription = this.activeTab === StyleLevel.Job ? deleteJobStyleDescription : deleteCompanyStyleDescription;
+
+    const deleteDialog = this.confirmationDialog.deleteConfirmation(deleteStyleDescription);
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.stylesFacade.deleteStyle();

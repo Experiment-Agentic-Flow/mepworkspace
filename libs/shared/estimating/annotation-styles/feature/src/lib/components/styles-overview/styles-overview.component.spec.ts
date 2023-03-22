@@ -478,6 +478,32 @@ describe('StylesOverviewComponent', () => {
       stylesFacadeStub.setSelectedStyle = jasmine.createSpy('setSelectedStyle');
     });
 
+    it('should present user with delete company style confirmation message when a company style is deleted', () => {
+      const DELETE_COMPANY_STYLE_DESCRIPTION_TRANSLATION_KEY = 'stylesFeature.style.deleteCompanyStyleDescription';
+      const deleteConfirmationSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({
+        afterClosed$: of(true),
+      });
+      component.activeTab = StyleLevel.Company;
+      fixture.detectChanges();
+
+      component.deleteStyle();
+
+      expect(deleteConfirmationSpy).toHaveBeenCalledWith(DELETE_COMPANY_STYLE_DESCRIPTION_TRANSLATION_KEY);
+    });
+
+    it('should present user with delete job style confirmation message when job style is deleted', () => {
+      const DELETE_JOB_STYLE_DESCRIPTION_TRANSLATION_KEY = 'stylesFeature.style.deleteJobStyleDescription';
+      const deleteConfirmationSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({
+        afterClosed$: of(true),
+      });
+      component.activeTab = StyleLevel.Job;
+      fixture.detectChanges();
+
+      component.deleteStyle();
+
+      expect(deleteConfirmationSpy).toHaveBeenCalledWith(DELETE_JOB_STYLE_DESCRIPTION_TRANSLATION_KEY);
+    });
+
     it('should call stylesFacade.deleteStyle if dialogResult is true', () => {
       spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteStyle');
@@ -512,7 +538,7 @@ describe('StylesOverviewComponent', () => {
       expect(deleteStyleSpy).not.toHaveBeenCalled();
     });
 
-    it('should call deleteStyle when create button is clicked', () => {
+    it('should call deleteStyle when delete button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
