@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.FavoritesLists;
 using hcui_e2e.Helpers.Takeoff;
 using hcui_e2e.Pages.FavoritesLists;
+using hcui_e2e.Pages.Takeoff;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -15,7 +16,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
   public class FavoritesListsSteps
   {
     private FavoritesListsHelper _favoritesListsHelper;
-    private FavoritesListsPage _favoritesListsPage;    
+    private FavoritesListsPage _favoritesListsPage;
 
     private string _favoritesListName = "TestFirstListName";
     private string _scenarioRegionIndustry;
@@ -52,7 +53,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     {
       Assert.True(_favoritesListsHelper.CheckFavoritesListDeleted());
     }
-        
+
     [When(@"the estimator edits a Favorites List")]
     public void WhenTheEstimatorEditsAFavoritesList()
     {
@@ -66,7 +67,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     {
       Assert.True(_favoritesListsHelper.CheckFavoritesListEdited(_favoritesListNameEdited));
     }
-        
+
     [When(@"the estimator adds items to a Favorites List")]
     public void WhenTheEstimatorAddsItemsToAFavoritesList()
     {
@@ -96,7 +97,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
 
     [When(@"the estimator deletes items from a Favorites List")]
     public void WhenTheEstimatorDeletesItemsFromAFavoritesList()
-    {    
+    {
       _favoritesListsHelper.SelectAFavoritesList(_favoritesListName);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsHelper.DeleteItemsFromAFavoritesList(_scenarioRegionIndustry);
@@ -107,6 +108,29 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     {
       _favoritesListsPage.WaitUntilNoItemsMessageIsVisible();
       Assert.Equal("There are no items here! Click \"Add Items\" to add your first item to this list.", _favoritesListsPage.NoItemsMessageValue());
+    }
+
+
+    [When(@"the estimator adds the item to the favourites list")]
+    public void WhenTheEstimatorAddsTheItemToTheFavouritesList()
+    {
+      CommonMethodToCreateFavoriteList();
+      _favoritesListsHelper.AddItemToFavoritesFromItemLibrary();
+
+    }
+
+
+    #region private method
+    private void CommonMethodToCreateFavoriteList()
+    {
+      _favoritesListsHelper.DeleteAllFavoritesLists();
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
+      _favoritesListsHelper.CreateFavoritesList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
+      _favoritesListsHelper.SelectAFavoritesList(_favoritesListName);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
+
+      #endregion
     }
   }
 }
