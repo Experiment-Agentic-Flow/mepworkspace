@@ -42,19 +42,19 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.AddToRun
     [Then(@"the estimator validates the Annotation Properties Side Panel for (.*) linked length increased by add to run")]
     public void ThenTheEstimatorValidatesTheAnnotationPropertiesSidePanelForLinkedLengthIncreasedByAddToRun(string unitOfMeasure)
     {
-      var expectedBasicLinkedLengthData = BasicDrawData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaultAddToRunData = AddToRunDrawData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultAddToRunData = AddToRunLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
 
-      AddToRunDrawData expectedAddToRunData;
+      AddToRunLinkedLengthData expectedAddToRunData;
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          expectedAddToRunData = AddToRunDrawData.GetAnnotationImperialLinkedLength();
+          expectedAddToRunData = AddToRunLinkedLengthData.GetAnnotationImperialLinkedLength();
           break;
 
         case "Metric (centimeters, meters)":
-          expectedAddToRunData = AddToRunDrawData.GetAnnotationMetriclLinkedLength();
+          expectedAddToRunData = AddToRunLinkedLengthData.GetAnnotationMetriclLinkedLength();
           break;
 
         default:
