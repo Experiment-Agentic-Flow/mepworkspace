@@ -44,11 +44,13 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
         console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'hvacSpecificationsFacade.gauges$', 'selectedMaterialId:', 
           selectedMaterialId, 'gauges:', gauges); // TODO remove logging
 
-        if (selectedMaterialId && gauges?.length > 0) {
+        if (selectedMaterialId) {
           this.isSpinnerVisible = false;
-
-          this.gridOptions.dataSource = gauges.sort((a, b) => a.gaugeNumber.localeCompare(b.gaugeNumber)); //TODO improve sorting after decision is taken
-          this.isGaugesGridVisible$.next(true);
+          
+          if (gauges?.length > 0) {
+            this.gridOptions.dataSource = gauges.sort((a, b) => a.gaugeNumber.localeCompare(b.gaugeNumber)); //TODO improve sorting after decision is taken
+            this.isGaugesGridVisible$.next(true);
+          }
         }
       });
 
