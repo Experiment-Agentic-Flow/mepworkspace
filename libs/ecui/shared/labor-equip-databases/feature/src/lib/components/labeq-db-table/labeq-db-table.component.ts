@@ -417,13 +417,14 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       this.removeItemRow(row);
       this.disableCreateButton = false;
     } else {
-      if (this.deleteItem)
-        this.deleteItem.emit(row?.labEqItem.id);
-      if (this.showConfirmDeleteDialog) {
-        this.deleteConfirmModalData = row;
-        this.showDeleteConfirmModalData();
-      } else {
-        this.removeItemRow(row);
+      if (this.deleteItem) {
+        if (this.showConfirmDeleteDialog) {
+          this.deleteConfirmModalData = row;
+          this.showDeleteConfirmModalData();
+        } else {
+          this.removeItemRow(row);
+          this.deleteItem.emit(row?.labEqItem.id);
+        }
       }
     }
   }
