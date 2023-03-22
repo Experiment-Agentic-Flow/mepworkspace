@@ -16,6 +16,7 @@ export class OrderViewModel {
   requiredByDate: Date;
   shippingAddress: string;
   status: OrderStatusEnum;
+  supplierId: string;
   supplierName: string;
   syncDateTime: Date;
   totalOrderCost: number;
