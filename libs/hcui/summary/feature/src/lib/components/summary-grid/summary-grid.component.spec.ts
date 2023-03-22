@@ -11,7 +11,7 @@ import {
   ProcurementService,
   QuoteCreateRequestModel,
   StateService,
-  SummaryConfigService,
+  SummaryDataAccessConfig,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -137,15 +137,6 @@ describe('SummaryGridComponent', () => {
     const dialogServiceStub = <any>{ open() {} };
     const procurementServiceStub = { publishItemsForContentProcurement() {} };
 
-    const summaryConfigService = {
-      production: false,
-      summaryV2_URI: '',
-      pricingUpdateURI: '',
-      estimateLineItemURI: '',
-      estimateLineItemURIV2: '',
-      contentProcurementManagerURI: '' 
-    };
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [
@@ -164,7 +155,7 @@ describe('SummaryGridComponent', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: Router, useFactory: () => routerStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
-        { provide: SummaryConfigService, useValue: { serviceConfig: summaryConfigService } },
+        { provide: SummaryDataAccessConfig, useValue: {} },
         { provide: FilteringService, useFactory: () => filteringServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: NotificationService, useFactory: () => notificationServiceStub },

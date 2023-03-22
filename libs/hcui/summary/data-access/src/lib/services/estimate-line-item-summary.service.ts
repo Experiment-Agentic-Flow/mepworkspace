@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Store } from '@ngrx/store';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
@@ -10,8 +10,7 @@ import { map } from 'rxjs/operators';
 
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
 import { SummaryPartialState } from '../+state/summary.reducer';
-import { SummaryConfigService } from '../config/summary-config.service';
-import { ISummaryDataAccessConfig } from '../config/summary.config';
+import { SummaryDataAccessConfig } from '../config/summary.config';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { SummaryNotification } from '../models/summary-notification-model';
@@ -22,16 +21,13 @@ import { SummaryRequestOptions } from '../models/summary-request-options';
 })
 export class EstimateLineItemSummaryService {
   private rollUpKeys = ['itemId', 'sizeString'];
-  summaryConfig: ISummaryDataAccessConfig;
 
   constructor(
-    @Inject(SummaryConfigService) private summaryConfigService: SummaryConfigService,
     private httpClient: HttpClient,
+    private summaryConfig: SummaryDataAccessConfig,
     private logsFacade: LogsFacade,
     private store: Store<SummaryPartialState>
-  ) {
-    this.summaryConfig = this.summaryConfigService.serviceConfig;
-  }
+  ) {}
 
   getDataSourceConfiguration(requestOptions: SummaryRequestOptions): { store: CustomStore; dataSource: DataSource } {
     if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
