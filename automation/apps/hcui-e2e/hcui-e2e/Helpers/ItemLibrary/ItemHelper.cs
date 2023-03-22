@@ -4,19 +4,18 @@ namespace hcui_e2e.Helpers.ItemLibrary
 {
   public class ItemHelper
   {
-
     private ItemsPage _itemsPage;
-
+ 
 
     public ItemHelper(ItemsPage itemsPage)
     {
-
       _itemsPage = itemsPage;
-
     }
 
     public void CreateItem(ItemLibrary region)
     {
+      _itemsPage.DoubleClickItemListDisplayed();
+      _itemsPage.ClickCreateItemButton();
       _itemsPage.EnterItemDescription(region.ItemDescription);
       _itemsPage.EnterCatalogueNumber(region.CatalogNumber);
       _itemsPage.EnterPrice(region.Price);
