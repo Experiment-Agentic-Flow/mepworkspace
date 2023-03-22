@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { TranslocoService } from '@ngneat/transloco';
 import {
     ChangeModel, ChangeHelper, ChangeHistoryGroup, DataType, FieldPath, FieldInfo, FieldUtils, FormatParse, HistoryFieldChange,
-    TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChange, TwineException, ChangeType, ValueToText, ChangeMethod, TranslationLanguageChanged
+    TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChange, TwineException, ChangeType, ValueToText, ChangeMethod, TranslationLanguageChanged, CanvasLink
 } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { Estimate } from '../../../data/Estimate';
@@ -23,14 +23,17 @@ import * as cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({ providedIn: "root" })
 export class EstimateChangeHelper extends ChangeHelper {
+    static passesByNumberKey = EstimateItem.nameof("passesByNumber");  
     private levelText: string;
     private noneText: string;
     private defaultText: string;
     private resultText: string;
+    private remarkText: string;
     private unassignedWbsText: string = "";
     private toText: string = "";
     private deletedItemText: string = "";
     private missingWbsText: string = "";
+	private linkedToCanvas: string = "";
 
     //wbsChangeCodeName: string;
     //static readonly keyChangedEntityName = 'changedEntityName';
@@ -74,10 +77,12 @@ export class EstimateChangeHelper extends ChangeHelper {
       this.noneText = this.translation.translate("emptyArray");
       this.defaultText = this.translation.translate("default");
       this.resultText = this.translation.translate("takeoffCalculator.quantityResult");
+      this.remarkText = this.translation.translate("takeoffCalculator.passRemark");
       this.unassignedWbsText = this.translation.translate("wbsRow.Unassigned_Wbs");
       this.toText = this.translation.translate("changeHistory.to");
       this.deletedItemText = this.translation.translate("changeHistory.deletedItem");
       this.missingWbsText = this.translation.translate("changeHistory.missingWBS");
+      this.linkedToCanvas = this.translation.translate("passes.linkedToCanvas");
 
       this.groups[0].displayName = this.translation.translate("changeHistory.item");
       this.groups[1].displayName = this.translation.translate("changeHistory.totalsPage");
@@ -125,13 +130,13 @@ export class EstimateChangeHelper extends ChangeHelper {
 
     private formatChangeType(cm: ChangeModel): string {
       const type = cm.changeType.toString();
-      const key = FieldUtils.toLocaleLowerCase(type[0]) + type.substring(1);
+      const key = type[0].toLowerCase() + type.substring(1);
       return this.translation.translate("changeHistoryChangeType." + key);
     }
 
     formatChangeMethod(cm: ChangeModel): string {
       const method = cm.changeMethod.toString();
-      const key = FieldUtils.toLocaleLowerCase(method[0]) + method.substring(1);
+      const key = method[0].toLowerCase() + method.substring(1);
       return this.translation.translate("changeHistoryChangeMethod." + key);
     }
 
@@ -363,9 +368,17 @@ export class EstimateChangeHelper extends ChangeHelper {
 
       fieldNames.forEach(key => {
         const initialValue = addedRecord instanceof TwineRec ? addedRecord.getFieldValue(key) : FieldPath.getValueFromPropertyPath(addedRecord, key);
-        const fc = this.createHistoryFieldChange(key, cm.objectTypeId, initialValue, undefined);
-        this.initFieldChange(fc, cm.objectTypeId);
-        cm.values.push(fc);
+        if (key === EstimateChangeHelper.passesByNumberKey && typeId == EstimateItem.typeId) {
+          key = EstimateItem.nameof("numberOfPasses");
+          const passesCount = initialValue ? Object.keys(initialValue).length : 0;
+          const fc = this.createHistoryFieldChange(key, cm.objectTypeId, passesCount, undefined);
+          this.initFieldChange(fc, cm.objectTypeId);
+          cm.values.push(fc);
+        } else {
+          const fc = this.createHistoryFieldChange(key, cm.objectTypeId, initialValue, undefined);
+          this.initFieldChange(fc, cm.objectTypeId);
+          cm.values.push(fc);
+        }
       });
     }
 
@@ -438,15 +451,51 @@ export class EstimateChangeHelper extends ChangeHelper {
 
         const passKey = "pass";
         if (dto.fromValues[passKey]) {
-            let result = dto.fromValues[passKey].result as PassValue;
-            let values = dto.fromValues[passKey].values as PassValue[];
+            let estimateItem = estimate.estimateItems.getById(dto.idOfRecord);
+            let pass = dto.fromValues[passKey] as Pass;
+            let result = pass.result as PassValue;
+            let values = pass.values as PassValue[];
+
+            Object.setPrototypeOf(pass, Pass.prototype);
 
             if (result)
                 Object.setPrototypeOf(result, PassValue.prototype);
 
             if (values && Array.isArray(values))
-                values.forEach(value => Object.setPrototypeOf(value, PassValue.prototype));
+                values.forEach(value => {
+                  Object.setPrototypeOf(value, PassValue.prototype);
+                  // if (estimateItem) {
+                  //   const key = CanvasLink.composeKey(pass.passNumber, value.name);
+                  //   if (estimateItem.canvasLinks[key])
+                  //     value.linkedToCanvas = true;
+                  // }
+                });
         }
+
+        if (dto.fromValues[EstimateChangeHelper.passesByNumberKey] || dto.toValues[EstimateChangeHelper.passesByNumberKey]) {
+            let fromPasses = dto.fromValues[EstimateChangeHelper.passesByNumberKey] as { [passNumberAsString: string]: Pass };
+            let toPasses = dto.toValues[EstimateChangeHelper.passesByNumberKey] as { [passNumberAsString: string]: Pass };
+            let passes = [];
+            if (fromPasses)
+              passes = Object.values(fromPasses);
+            if (toPasses)
+              passes = [...passes, ...Object.values(toPasses)];
+
+            Object.values(passes).forEach(pass => {
+              let result = pass.result as PassValue;
+              let values = pass.values as PassValue[];
+
+              Object.setPrototypeOf(pass, Pass.prototype);
+
+              if (result)
+                  Object.setPrototypeOf(result, PassValue.prototype);
+
+              if (values && Array.isArray(values))
+                  values.forEach(value => {
+                    Object.setPrototypeOf(value, PassValue.prototype);
+                  });
+              });
+            }
 
         this.propToChangeModel(dto.baseChangeFieldName, dto, cm);
       }
@@ -458,7 +507,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     static stringifyFields(trackableChangeUpdate: TrackableChangeUpdate) {
       let keys: string[];
       if (trackableChangeUpdate.typeIdOfRecord === EstimateItem.typeId) {
-        keys = ['costItemsByCode', 'wbsItemsByCode','pass'];
+        keys = [EstimateItem.nameof("costItemsByCode"), EstimateItem.nameof("wbsItemsByCode"), EstimateItem.nameof("passesByNumber")];
       } else {
         // TotalsPageItem for now
         keys = ['restrictToCostTypes', 'applyToMarkupsAndTotals', 'conditions'];
@@ -477,7 +526,8 @@ export class EstimateChangeHelper extends ChangeHelper {
 
     private static parseStringifiedFields(estimate: Estimate, dto: TrackableChangeDto) {
       if (dto.typeIdOfRecord === EstimateItem.typeId) {
-        ['costItemsByCode', 'wbsItemsByCode','pass'].forEach(key => {
+        const keys = [EstimateItem.nameof("costItemsByCode"), EstimateItem.nameof("wbsItemsByCode"), EstimateItem.nameof("passesByNumber")];
+        keys.forEach(key => {
           let value = dto.fromValues[key];
           if (value && typeof value === 'string') {
             dto.fromValues[key] = JSON.parse(value);
@@ -818,11 +868,11 @@ export class EstimateChangeHelper extends ChangeHelper {
         paths.forEach(path => {
           if (path != baseFieldName) {
             if (tcu.typeIdOfRecord == EstimateItem.typeId && path.startsWith("pass.")) {
-              let pass = tcu.fromValues["pass"] as Pass;
+              let pass = tcu.toValues["pass"] as Pass;
               if (path == "pass.values") {
                 let index = 0;
                 pass.values.forEach(pv => {
-                  let fc = new HistoryFieldChange({fieldName: "pass.values[" + index + "]", fieldDisplayName: pv.name, dataType: DataType.Object, valueToTextMap: undefined, format: undefined }, pv, undefined)
+                  let fc = new HistoryFieldChange({fieldName: this.makeArrayPath("pass.values", index), fieldDisplayName: pv.name, dataType: DataType.Object, valueToTextMap: undefined, format: undefined }, pv, undefined)
                   fc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => { return this.estimateItemObjectHandler(fc, value, first)} ;
                   cm.values.push(fc);
                 });
@@ -832,6 +882,94 @@ export class EstimateChangeHelper extends ChangeHelper {
                   fc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => { return this.estimateItemObjectHandler(fc, value, first)} ;
                   cm.values.push(fc);
               }
+            } else if (tcu.typeIdOfRecord == EstimateItem.typeId && path.startsWith(EstimateChangeHelper.passesByNumberKey + ".")) {
+                const fromValues  = tcu.fromValues[EstimateChangeHelper.passesByNumberKey];
+                const toValues  = tcu.toValues[EstimateChangeHelper.passesByNumberKey];
+                const hasFrom = fromValues != undefined;
+                const hasTo = toValues != undefined;
+                const createPass = !hasFrom && hasTo;
+                const replacePass = hasFrom && hasTo;
+                const removePass = hasFrom && !hasTo;
+                const allPassKeys = Object.keys({...(toValues ?? {}),  ...(fromValues ?? {})});
+
+                allPassKeys.forEach(key => {
+                  const valuesKey = FieldPath.nameof<Pass>("values");
+                  const resultKey = FieldPath.nameof<Pass>("result");
+                  const nameKey = FieldPath.nameof<PassValue>("name");
+                  const remarkKey = FieldPath.nameof<Pass>("remark");
+                  const fieldNameValues = FieldPath.makeObjectPath(EstimateChangeHelper.passesByNumberKey, key, valuesKey);
+                  const fieldNameResultName = FieldPath.makeObjectPath(EstimateChangeHelper.passesByNumberKey, key, resultKey, nameKey);
+                  const fieldNameRemark = FieldPath.makeObjectPath(EstimateChangeHelper.passesByNumberKey, key, remarkKey);
+
+                  if (path == fieldNameValues) {
+                    if (replacePass) {
+                      const toPass = toValues[key] as Pass;
+                      const fromPass = fromValues[key] as Pass;
+                      const toValueNames = toPass.values.map(pv => pv.name);
+                      fromPass.values.forEach((pvFrom, index) => {
+                          const pvTo = toPass.values.firstOrDefault(pv => pvFrom.name == pv.name);
+                          if (pvTo)
+                            toValueNames.remove(pvTo.name);
+                          
+                          let fc = new HistoryFieldChange({fieldName: this.makeArrayPath(fieldNameValues, index), fieldDisplayName: pvFrom.name, dataType: DataType.Object, valueToTextMap: undefined, format: undefined }, pvFrom, pvTo);
+                          fc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => { return this.estimateItemObjectHandler(fc, value, first)} ;
+                          cm.values.push(fc);
+                      });
+                      // in case the pass values don't have identical names - unlikey, but be ready
+                      toValueNames.forEach((toValueName, index) => {
+                        const pvTo = toPass.values.firstOrDefault(pv => toValueName == pv.name);
+                        let fc = new HistoryFieldChange({fieldName: this.makeArrayPath(fieldNameValues, index), fieldDisplayName: pvTo.name, dataType: DataType.Object, valueToTextMap: undefined, format: undefined }, pvTo, undefined);
+                        fc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => { return this.estimateItemObjectHandler(fc, value, first)} ;
+                        cm.values.push(fc);
+                      });
+                    } else if (createPass) {
+                      const toPass = toValues[key] as Pass;
+                      toPass.values.forEach((pvTo, index) => {
+                          let fc = new HistoryFieldChange({fieldName: this.makeArrayPath(fieldNameValues, index), fieldDisplayName: pvTo.name, dataType: DataType.Object, valueToTextMap: undefined, format: undefined }, pvTo, undefined);
+                          fc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => { return this.estimateItemObjectHandler(fc, value, first)} ;
+                          cm.values.push(fc);
+                      });
+                    } else if (removePass) {
+                      const fromPass = fromValues[key] as Pass;
+                      // anything to do?
+                    }
+                } else if (path === fieldNameResultName) {
+                  if (replacePass) {
+                    const fromPass = fromValues[key] as Pass;
+                    //const toPass = toValues[key] as Pass;
+                    const fieldNameResult = FieldPath.makeObjectPath(EstimateChangeHelper.passesByNumberKey, key, resultKey);
+                    
+                    let fc = new HistoryFieldChange({fieldName: fieldNameResult, fieldDisplayName: this.resultText, dataType: DataType.Number, valueToTextMap: undefined, format: undefined }, fromPass.passNumber, undefined)
+                    //fc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => { return this.estimateItemObjectHandler(fc, value, first)} ;
+                    cm.values.push(fc);
+                  } else if (createPass) {
+                      const toPass = toValues[key] as Pass;
+                      const fieldNameResult = FieldPath.makeObjectPath(EstimateChangeHelper.passesByNumberKey, key, resultKey);
+                      let result = toPass.result;
+                      let fc = new HistoryFieldChange({fieldName: fieldNameResult, fieldDisplayName: this.resultText, dataType: DataType.Object, valueToTextMap: undefined, format: undefined }, result, undefined)
+                      fc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => { return this.estimateItemObjectHandler(fc, value, first)} ;
+                      cm.values.push(fc);
+                  } else if (removePass) {
+                    const fromPass = fromValues[key] as Pass;
+                    // anything to do?
+                  }
+                } else if (path === fieldNameRemark) {
+                  if (replacePass) {
+                    const fromPass = fromValues[key] as Pass;
+                    const toPass = toValues[key] as Pass;
+                    
+                    let fc = new HistoryFieldChange({fieldName: fieldNameRemark, fieldDisplayName: this.resultText, dataType: DataType.Object, valueToTextMap: undefined, format: undefined }, fromPass.remark, toPass.remark)
+                    cm.values.push(fc);
+                  } else if (createPass) {
+                      const toPass = toValues[key] as Pass;
+                      let fc = new HistoryFieldChange({fieldName: fieldNameRemark, fieldDisplayName: this.resultText, dataType: DataType.Object, valueToTextMap: undefined, format: undefined }, toPass.remark, undefined)
+                      cm.values.push(fc);
+                  } else if (removePass) {
+                    const fromPass = fromValues[key] as Pass;
+                    // anything to do?
+                  }
+                }
+              });
             } else {
               const fromValueNonBase = FieldPath.getValueFromPropertyPath(tcu.fromValues, path);
               const toValueNonBase = FieldPath.getValueFromPropertyPath(tcu.toValues, path);
@@ -856,6 +994,9 @@ export class EstimateChangeHelper extends ChangeHelper {
         text = '"' + text + '"';
       } else if (value instanceof PassValue) {
         text = FormatParse.getFormattedNumberText(value.value, "V8:S+:Z+") + " " + value.unit;
+        if (value.annotationId) {
+          text += " " + this.linkedToCanvas;
+        }
       }
       return text;
   }
@@ -939,6 +1080,15 @@ export class EstimateChangeHelper extends ChangeHelper {
     return new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, fromText, toText);
   }
 
+  isPassFieldName(fieldName: string) {
+    return (fieldName.startsWith("pass.") || fieldName.startsWith(EstimateChangeHelper.passesByNumberKey + "."));
+  }
+
+  makeArrayPath(fieldName: string, index: number) {
+    return fieldName + "[" + index.toString() + "]";
+  }
+
+
   load(changeHistoryRow: ChangeHistoryRow, cm: ChangeModel, label = "") {
     changeHistoryRow.dateOfChange = cm.dateOfChange;
     changeHistoryRow.userName = cm.userName;
@@ -947,11 +1097,12 @@ export class EstimateChangeHelper extends ChangeHelper {
     changeHistoryRow.objectId = cm.objectId;
     changeHistoryRow.rowTitle = label;
     changeHistoryRow.changeType = cm.changeType;
+    changeHistoryRow.changeMethod = cm.changeMethod;
 
     // Hide Update per Tim
-    if (cm.changeType !== ChangeType.Update) {
+    //if (cm.changeType !== ChangeType.Update) {
       changeHistoryRow.changeTypeText = cm.changeTypeText;
-    }
+    //}
 
     changeHistoryRow.toText = this.toText;
     changeHistoryRow.changeMethodText = cm.changeMethodText;
@@ -973,26 +1124,43 @@ export class EstimateChangeHelper extends ChangeHelper {
     const remainder = cm.values.filter(item => item != fieldChange);
 
     if (cm.changeType == ChangeType.Update) {
-      const passEntries = remainder.filter(v => v.fieldName.startsWith("pass."));
+      const passEntries = remainder.filter(v => this.isPassFieldName(v.fieldName));
       const recalcValues = remainder.filter(item => passEntries.indexOf(item) < 0 && !( item.fieldName.endsWith("costCategory") || item.fieldName === "id" || item.fieldName.endsWith("Id") || item.fieldName.endsWith("AdjustmentMethod")));
 
       if (passEntries.length) {
-        const expandedSection = new ChangeHistoryRowSection(this.translate("variableValues"));
-        const passValues = passEntries.filter(entry => entry.fieldName.startsWith("pass.values"));
-        const passResult = passEntries.firstOrDefault(entry => entry.fieldName.startsWith("pass.result"));
+        const remarkKey = FieldPath.nameof<Pass>("remark");
+        const valuesKey = FieldPath.nameof<Pass>("values");
+        const resultKey = FieldPath.nameof<Pass>("result");
+        const passRemark = passEntries.firstOrDefault(entry => this.isPassFieldName(entry.fieldName) && entry.fieldName.includes("." + remarkKey));
+        const passValues = passEntries.filter(entry => this.isPassFieldName(entry.fieldName) && entry.fieldName.includes("." + valuesKey));
+        const passResult = passEntries.firstOrDefault(entry => this.isPassFieldName(entry.fieldName) && entry.fieldName.endsWith("." + resultKey));
 
-        if (passResult)
+        if (passResult) {
           changeHistoryRow.changeMethodText += " " + passResult.formatFromValue();
+        }
 
-        changeHistoryRow.expandedSections.push(expandedSection);
-        passValues.forEach(fieldChange => {
-           const entryText = fieldChange.formatFromValue();
-           const entry = new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, entryText);
-           entry.toText = this.toText;
-           expandedSection.entries.push(entry);
-        });
-        //let entryText = passResult.formatFromValue();
-        //expandedSection.entries.push(new ChangeHistoryRowEntry(passResult.fieldDisplayName, entryText));
+        if (passRemark && passRemark.fromValue) {
+          const remarkSection = new ChangeHistoryRowSection(this.translate("remark"));
+          changeHistoryRow.expandedSections.push(remarkSection);
+          const entry = new ChangeHistoryRowEntry(undefined, passRemark.fromValue, passRemark.toValue);
+          remarkSection.entries.push(entry);
+       }
+
+       if (passValues.length) {
+          const variableValuesSection = new ChangeHistoryRowSection(this.translate("variableValues"));
+          changeHistoryRow.expandedSections.push(variableValuesSection);
+          passValues.forEach(fieldChange => {
+            const entryText = fieldChange.formatFromValue();
+            let toEntryText;
+            if (changeHistoryRow.changeMethod === ChangeMethod.ReplacePass)
+              toEntryText = fieldChange.formatToValue();
+            const entry = new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, entryText, toEntryText);
+            entry.toText = this.toText;
+            variableValuesSection.entries.push(entry);
+          });
+          //let entryText = passResult.formatFromValue();
+          //expandedSection.entries.push(new ChangeHistoryRowEntry(passResult.fieldDisplayName, entryText));
+        }
       }
 
       if (recalcValues.length) {
@@ -1008,8 +1176,19 @@ export class EstimateChangeHelper extends ChangeHelper {
         changeHistoryRow.expandedSections.push(expandedSection);
         recalcValues.forEach(fieldChange => {
           const entry = this.createChangeHistoryRowEntry(fieldChange);
-          entry.toText = this.toText;
-          expandedSection.entries.push(entry);
+
+          // try to catch smae values slipping through
+          let skip = fieldChange.fromValue === fieldChange.toValue;
+          if ( ! skip) {
+            skip = (! fieldChange.fromValue && ! fieldChange.toValue);
+          }
+
+          if (skip) {
+            console.log("load changehistory, changes for " + fieldChange.fieldName + " has same value:" + fieldChange.toValue);
+          } else {
+            entry.toText = this.toText;
+            expandedSection.entries.push(entry);
+          }
         });
       }
     } else if (cm.changeType == ChangeType.Add) {

@@ -32,14 +32,23 @@ import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+
   const takeoffSubject = new Subject<ActiveTakeoff>();
+  const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
+  const takeoffCancelledSubject = new Subject<void>();
+  const takeoffQtyClearedSubject = new Subject<void>();
 
   beforeEach(async () => {
     const navigationFacadeStub = MockService(NavigationFacade);
     const localStorageServiceStub = MockService(LocalStorageService);
     const toastServiceStub = MockService(ToastService);
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
+      activeTakeoff$: takeoffSubject.asObservable(),
       takeoffStarted$: takeoffSubject.asObservable(),
+      isTakeoffLoaded$: of(false),
+      measureTypeChanged$: measureTypeChangedSubject.asObservable(),
+      takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
+      takeoffCancelled$: takeoffCancelledSubject.asObservable(),
     });
 
     const stateServiceStub = MockService(StateService, {
@@ -61,6 +70,7 @@ describe('GraphicalTakeoffComponent', () => {
       hvacIndustryEnabled$: of(false),
       featureDevBreadcrumbs$: of(false),
       featureDevRefactorTakeoff$: of(false),
+      featureDevRefactorAssemblyTakeoff$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
@@ -137,6 +147,74 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('takeoffCancelled$', () => {
+    it('should open the bottom panel and call the cancelCurrentTakeoff service', fakeAsync(() => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'cancelCurrentTakeoff');
+      spyOn(component, 'openBottomPanel');
+      fixture.detectChanges();
+
+      takeoffCancelledSubject.next();
+
+      expect(component.openBottomPanel).toHaveBeenCalled();
+      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+    }));
+  });
+
+  describe('measureTypeChanged$', () => {
+    it('should reset takeoff and create a new annotation group', fakeAsync(() => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'resetCurrentTakeoff');
+      spyOn(stateService, 'createAnnotationGroup');
+      component.activeDrawing = {
+        id: 'Draw1',
+        isDigitalDrawing: true,
+      };
+      fixture.detectChanges();
+
+      takeoffSubject.next(<any>{
+        id: '12345',
+        measureType: ItemMeasureType.Count,
+      });
+      measureTypeChangedSubject.next({ measureType: ItemMeasureType.Length });
+
+      tick();
+
+      expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
+      expect(stateService.createAnnotationGroup).toHaveBeenCalled();
+    }));
+  });
+
+  describe('takeoffQuantityCleared$', () => {
+    it('should reset takeoff and create a new annotation group', fakeAsync(() => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'resetCurrentTakeoff');
+      spyOn(stateService, 'createAnnotationGroup');
+      component.activeDrawing = {
+        id: 'Draw1',
+        isDigitalDrawing: true,
+      };
+      fixture.detectChanges();
+
+      takeoffSubject.next(<any>{
+        id: '12345',
+        measureType: ItemMeasureType.Count,
+      });
+      takeoffQtyClearedSubject.next();
+
+      tick();
+
+      expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
+      expect(stateService.createAnnotationGroup).toHaveBeenCalled();
+    }));
+  });
+
   describe('takeoffStarted$', () => {
     it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group and set a flag to tell the that it is using the new takeoff panel', fakeAsync(() => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -159,7 +237,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       //Create annotation group is called from a setTimeout
-      tick(10);
+      tick();
 
       expect(component.isNewTakeoffPanel).toEqual(true);
       expect(component.closeBottomPanel).toHaveBeenCalled();
@@ -194,7 +272,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       //Create annotation group is called from a setTimeout
-      tick(10);
+      tick();
 
       expect(component.isNewTakeoffPanel).toEqual(true);
       expect(component.closeBottomPanel).toHaveBeenCalled();
@@ -1084,12 +1162,12 @@ describe('GraphicalTakeoffComponent', () => {
       it('should call cancelCurrentTakeoff when takeoffCancelled$ emits when featureDevRefactorTakeoff$ enabled', () => {
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
-    
+
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
         takeoffBottomPanelComponent.takeoffCancelled.emit();
-    
+
         expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       });
 
@@ -1358,6 +1436,109 @@ describe('GraphicalTakeoffComponent', () => {
         canvasAssemblyQuantitiesChangeSubject.next(undefined);
 
         expect(stateService.updateSelectedAssemblyQuantities).not.toHaveBeenCalled();
+      }));
+
+      it('should call updateTakeoffCount() on the shared takeoff facade when count changes', fakeAsync(() => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        spyOn(sharedTakeoffFacade, 'updateTakeoffCount');
+
+        takeoffSubject.next(<any>{
+          id: '12345',
+          measureType: ItemMeasureType.Count,
+        });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 1 });
+
+        tick();
+
+        expect(sharedTakeoffFacade.updateTakeoffCount).toHaveBeenCalledWith(1);
+      }));
+
+      it('should call updateTakeoffCount() on the shared takeoff facade when count changes if count is 0', fakeAsync(() => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        spyOn(sharedTakeoffFacade, 'updateTakeoffCount');
+
+        takeoffSubject.next(<any>{
+          id: '12345',
+          measureType: ItemMeasureType.Count,
+        });
+
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 0 });
+
+        tick();
+
+        expect(sharedTakeoffFacade.updateTakeoffCount).toHaveBeenCalledWith(0);
+      }));
+
+      it('should call updateTakeoffLength() on the shared takeoff facade when length changes', fakeAsync(() => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        spyOn(sharedTakeoffFacade, 'updateTakeoffLength');
+
+        takeoffSubject.next(<any>{
+          id: '12345',
+          measureType: ItemMeasureType.Length,
+        });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 1 });
+
+        tick();
+
+        expect(sharedTakeoffFacade.updateTakeoffLength).toHaveBeenCalledWith(1);
+      }));
+
+      it('should call updateTakeoffLength() on the shared takeoff facade when length changes if length is 0', fakeAsync(() => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        const updateTakeoffLengthSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffLength');
+
+        takeoffSubject.next(<any>{
+          id: '12345',
+          measureType: ItemMeasureType.Length,
+        });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 0 });
+
+        tick();
+
+        expect(sharedTakeoffFacade.updateTakeoffLength).toHaveBeenCalledWith(0);
+      }));
+
+      it('should not call updateTakeoffCount() on the shared takeoff facade when the count is the same as the pevious count', fakeAsync(() => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        const updateTakeoffCountSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffCount');
+
+        takeoffSubject.next(<any>{
+          id: '12345',
+          measureType: ItemMeasureType.Count,
+        });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 1 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 1 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 1 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 0 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 0 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 5 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 5 });
+
+        tick();
+
+        expect(updateTakeoffCountSpy.calls.allArgs()).toEqual([[1], [0], [5]])
+      }));
+
+      it('should not call updateTakeoffLength() on the shared takeoff facade when the length is the same as the pevious length', fakeAsync(() => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        const updateTakeoffLengthSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffLength');
+
+        takeoffSubject.next(<any>{
+          id: '12345',
+          measureType: ItemMeasureType.Length,
+        });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 19.5 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 19.5 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 19.5 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 0 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 0 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 55.23 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 55.23 });
+
+        tick();
+
+        expect(updateTakeoffLengthSpy.calls.allArgs()).toEqual([[19.5], [0], [55.23]])
       }));
     });
 

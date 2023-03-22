@@ -1,58 +1,53 @@
 using hcui_e2e.Helpers.FavoritesLists;
+using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff;
 using hcui_e2e.Pages.FavoritesLists;
-using MEP.automation.core;
 using Newtonsoft.Json;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit;
 
 namespace hcui_e2e.Steps.FavoritesListsSteps
 {
   [Binding]
-  public sealed class FavoritesListsSteps
+  public class FavoritesListsSteps
   {
-    private WebDriverManager _webDriverManager;
     private FavoritesListsHelper _favoritesListsHelper;
     private FavoritesListsPage _favoritesListsPage;
-    private FavoritesListsHelper _favoritesListsSetup;
-    public string favoritesListName = "TestFirstListName";
-    public string favoritesListNameEdited = "TestFirstListNameEdited";
+    private ItemHelper _itemHelper;
+    private ItemLibraryHelper _itemLibraryHelper;
+    private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
 
-    public FavoritesListsSteps(WebDriverManager webDriverManager, FavoritesListsHelper favoritesListsHelper, FavoritesListsPage favoritesListsPage, ScenarioContext scenarioContext)
+    private string _favoritesListName = "TestFirstListName";
+    private string _scenarioRegionIndustry;
+    private string _favoritesListNameEdited = "TestFirstListNameEdited";
+
+    ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+
+    public FavoritesListsSteps(FavoritesListsHelper favoritesListsHelper, FavoritesListsPage favoritesListsPage, ItemHelper itemHelper, ItemLibrary itemLibrary, ItemLibraryHelper itemLibraryHelper, ScenarioContext scenarioContext)
     {
-      _webDriverManager = webDriverManager;
       _favoritesListsHelper = favoritesListsHelper;
       _favoritesListsPage = favoritesListsPage;
-      _favoritesListsSetup = new FavoritesListsHelper(webDriverManager, scenarioContext);
-
+      _itemHelper = itemHelper;
+      _itemLibrary = itemLibrary;
+      _itemLibraryHelper = itemLibraryHelper;
+      _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
     [When(@"the estimator creates a favorites list")]
     public void WhenTheEstimatorCreatesAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
-      _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
+      _favoritesListsHelper.CreateFavoritesList(_scenarioRegionIndustry, _favoritesListName);
     }
 
     [Then(@"the favorites list is created")]
     public void ThenTheFavoritesListIsCreated()
     {
-      Assert.True(_favoritesListsHelper.CheckFavoritesListCreated(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName));
-    }
-
-    [When(@"the estimator deletes a favorites list")]
-    public void WhenTheEstimatorDeletesAFavoritesList()
-    {
-      _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
-      _favoritesListsHelper.DeleteAFavoritesList(favoritesListName);
-    }
-
-    [Then(@"the favorites list is deleted")]
-    public void ThenTheFavoritesListIsDeleted()
-    { 
-      _favoritesListsHelper.CheckFavoritesListDeleted(favoritesListName);
+      Assert.True(_favoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, _favoritesListName));
     }
 
     [When(@"the estimator deletes all favorites lists")]
@@ -64,48 +59,36 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [Then(@"all the favorites lists are deleted")]
     public void ThenAllTheFavoritesListsAreDeleted()
     {
-      _favoritesListsHelper.CheckFavoritesListDeleted(favoritesListName);
-    }
-
-    [When(@"the estimator searches for a Favorites List")]
-    public void WhenTheEstimatorSearchesForAFavoritesList()
-    {
-      _favoritesListsHelper.FindAFavoritesList(favoritesListName);
-    }
-
-    [Then(@"the favorites list is found")]
-    public void ThenTheFavoritesListIsFound()
-    {
-      Equals(1, 1);
+      Assert.True(_favoritesListsHelper.CheckFavoritesListDeleted());
     }
 
     [When(@"the estimator edits a Favorites List")]
     public void WhenTheEstimatorEditsAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
-      _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
-      _favoritesListsHelper.EditAFavoritesList(favoritesListName, favoritesListNameEdited);
+      _favoritesListsHelper.CreateFavoritesList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.EditAFavoritesList(_favoritesListName, _favoritesListNameEdited);
     }
 
     [Then(@"the favorites list is edited")]
     public void ThenTheFavoritesListIsEdited()
     {
-      Assert.True(_favoritesListsHelper.CheckFavoritesListEdited(favoritesListNameEdited));
+      Assert.True(_favoritesListsHelper.CheckFavoritesListEdited(_favoritesListNameEdited));
     }
 
+    [When(@"the estimator adds the item to the favourites list from Trade service")]
     [When(@"the estimator adds items to a Favorites List")]
     public void WhenTheEstimatorAddsItemsToAFavoritesList()
     {
-      _favoritesListsHelper.DeleteAllFavoritesLists();
-      _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
-      _favoritesListsHelper.SelectAFavoritesList(favoritesListName);
-      _favoritesListsHelper.AddItemsToAFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
     }
 
     [Then(@"the items are added to the Favorites List")]
     public void ThenTheItemsAreAddedToTheFavoritesList()
     {
-      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[_favoritesListsHelper.GetRegionIndex(_favoritesListsSetup.ScenarioRegionIndustry)];
+      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[_favoritesListsHelper.GetRegionIndex(_scenarioRegionIndustry)];
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.ClickFirstInFavoritesList();
       Assert.Equal(searchItem.CatalogNumber, _favoritesListsPage.CatalogNumberDisplayed(0));
@@ -116,32 +99,27 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       Assert.Equal(searchItem.ItemSource, _favoritesListsPage.SourceDisplayed(0));
     }
 
-    [Given(@"the estimator adds items to a Favorites List")]
-    public void GivenTheEstimatorAddsItemsToAFavoritesList()
-    {
-      _favoritesListsHelper.DeleteAllFavoritesLists();
-      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
-      _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
-      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
-      _favoritesListsHelper.SelectAFavoritesList(favoritesListName);
-      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
-      _favoritesListsHelper.AddItemsToAFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry);
-      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
-      _favoritesListsPage.ClickFavoritesListsLink();
-    }
-
     [When(@"the estimator deletes items from a Favorites List")]
     public void WhenTheEstimatorDeletesItemsFromAFavoritesList()
-    {    
-      _favoritesListsHelper.SelectAFavoritesList(favoritesListName);
+    {
+      _favoritesListsHelper.SelectAFavoritesList(_favoritesListName);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
-      _favoritesListsHelper.DeleteItemsFromAFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry);
+      _favoritesListsHelper.DeleteItemsFromAFavoritesList(_scenarioRegionIndustry);
     }
 
     [Then(@"the items are deleted from the Favorites List")]
     public void ThenTheItemsAreDeletedFromTheFavoritesList()
     {
-      _favoritesListsHelper.CheckNoItemsMessage();     
+      _favoritesListsPage.WaitUntilNoItemsMessageIsVisible();
+      Assert.Equal("There are no items here! Click \"Add Items\" to add your first item to this list.", _favoritesListsPage.NoItemsMessageValue());
+    }
+
+    [When(@"the estimator adds the item to the favourites list from Item Library")]
+    [When(@"the estimator adds the item to the favourites list")]
+    public void WhenTheEstimatorAddsTheItemToTheFavouritesList()
+    {
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.AddItemToFavoritesFromItemLibrary();
     }
   }
 }

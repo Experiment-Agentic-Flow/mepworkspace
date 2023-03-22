@@ -146,7 +146,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   imageId: string;
   imageName: string;
   imageUploaded = false;
-  disableApply = true;
   units: UnitWithCode[] = [];
   formulas: Formula[] = [];
   wbsHierarchies: WbsHierarchy[] = [];
@@ -308,11 +307,11 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   updateMemoOrNote(){
     if (this.memo !== this.estimateItem.memo) {
       this.memo = this.memo.trim();
-      this.disableApply = false;
+      this.itemHasChanged = true;
     }
     if (this.note !== this.estimateItem.note) {
       this.note = this.note.trim();
-      this.disableApply = false;
+      this.itemHasChanged = true;
     }
   }
 
@@ -355,7 +354,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     });
 
     this.onClose(this.estimateItem);
-    this.disableApply = true;
   }
 
   onClose(estimateItem?: EstimateItem) {
@@ -363,12 +361,11 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     this.imgSrc = '';
     this.imageId = '';
     this.imageName = '';
-    this.close.emit(estimateItem);
+    this.itemHasChanged? this.close.emit(estimateItem):this.close.emit(undefined) ;
   }
   
   onCancel() {
     this.onClose();
-    this.disableApply = true;
   }
 
 
@@ -380,10 +377,10 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     });*/
   }
   textFieldChanged(event){
-    this.disableApply = false;
+    this.itemHasChanged = true;
   }
   selectWbs(event){
-    this.disableApply = false;
+    this.itemHasChanged = true;
   }
 
   onFocusOut(event: FocusEvent) {
@@ -475,7 +472,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     Object.keys(itemValues).forEach(key => {
       itemRow.itemUpdated(key);
     });
-    this.disableApply = false;
   }
 
   // TODO: Uncomment when grandCostItem is needed
@@ -503,7 +499,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     Object.keys(itemValues).forEach(key => {
       itemRow.itemUpdated(key);
     });
-    this.disableApply = false;
   }
 
   onAddImageDivClick(event: MouseEvent) {
@@ -557,7 +552,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
         );
       }
     }
-    this.disableApply = false;
+    this.itemHasChanged = true;
   }
 
     // Snackbar stuff
@@ -596,6 +591,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       this.fileRemoved = true;
       this.imageId = '';
       this.imageName = '';
+      this.itemHasChanged = true;
     }
   }
 }

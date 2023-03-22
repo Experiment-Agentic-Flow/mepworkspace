@@ -1,8 +1,10 @@
-import { NgModule } from '@angular/core';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Route } from '@angular/router';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
-import { ProjectsComponent } from './projects/projects.component';
 import {
   initialState,
   ProjectsEffects,
@@ -10,10 +12,14 @@ import {
   reducer,
   SharedPlatformProjectsDataAccessModule,
 } from '@hcworkspace/shared/platform/projects/data-access';
+import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
-import { Route } from '@angular/router';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StoreModule } from '@ngrx/store';
+import { DxPopupModule } from 'devextreme-angular';
+import { SetProjectComponent } from './components/set-project/set-project.component';
+import { ProjectsComponent } from './components/projects/projects.component';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 export const projectRoutes: Route[] = [{ path: '', component: ProjectsComponent, canActivate: [MepAuthenticateGuard] }];
 
@@ -23,9 +29,20 @@ export const projectRoutes: Route[] = [{ path: '', component: ProjectsComponent,
     SharedLegacyUiModule,
     SharedPlatformProjectsFeatureModule,
     SharedPlatformProjectsDataAccessModule,
+    DxPopupModule,
+    TranslocoModule,
+    FormsModule,
+    ScrollingModule,
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, reducer, { initialState: initialState }),
     EffectsModule.forFeature([ProjectsEffects]),
   ],
-  declarations: [ProjectsComponent],
+  declarations: [ProjectsComponent, SetProjectComponent],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      multi: true,
+    },
+  ],
 })
 export class LivecountProjectsFeatureModule {}

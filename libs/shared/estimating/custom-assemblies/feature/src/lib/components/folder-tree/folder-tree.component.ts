@@ -1,8 +1,7 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
   defaultAddToolbarItem,
@@ -15,7 +14,7 @@ import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
@@ -42,7 +41,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   isEditFolder = false;
   rootValue = '';
   selectedAssemblyId: string;
-
+  folders: AssemblyFolder[];
 
   constructor(
     private translocoService: TranslocoService,
@@ -58,23 +57,21 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isSpinnerVisible = true;
     this.noDataText = this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
 
-    this.assembliesFacade.rootFolders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
-      if (!this.rootValue) {
-        this.rootValue = folders.find(
-          (item) => item.folderName.toLowerCase() === DiscriminatorIndustry.Electrical.toLowerCase()
-        ).id;
-        this.assembliesFacade.loadFolders(this.rootValue);
-      }
-    });
-
-    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
-      this.assembliesFoldersDataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: folders.filter((item) => Boolean(item.parentId)),
-        }),
+    combineLatest([this.assembliesFacade.selectedRootFolderId$, this.assembliesFacade.folders$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([rootFolderId, folders]) => {
+        this.rootValue = rootFolderId;
+        if (!folders.find((folder) => folder.parentId === this.rootValue)) {
+          this.assembliesFacade.loadFolders(this.rootValue);
+        }
+        this.folders = folders;
+        this.assembliesFoldersDataSource = new DataSource({
+          store: new ArrayStore({
+            key: 'id',
+            data: folders.filter((item) => Boolean(item.parentId)),
+          }),
+        });
       });
-    });
 
     this.setToolbarItems();
 
@@ -93,12 +90,18 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       )
       .subscribe((selectedAssembly) => (this.selectedAssemblyId = selectedAssembly.id));
 
-      this.assembliesFacade.expandedFoldersKeys$
+    this.assembliesFacade.expandedFoldersKeys$.pipe(takeUntil(this.unsubscribe$)).subscribe((expandedFoldersKeys) => {
+      this.folderIdsToExpand = expandedFoldersKeys;
+    });
+
+    combineLatest([this.assembliesFacade.saveFolderStatus$, this.assembliesFacade.selectedFolder$])
       .pipe(
-        takeUntil(this.unsubscribe$),
+        takeUntil(this.unsubscribe$)
       )
-      .subscribe((expandedFoldersKeys) =>  {
-        this.folderIdsToExpand = expandedFoldersKeys;
+      .subscribe(([status, selectedFolder]) => {
+        if (status === FolderStatusMode.Done && selectedFolder && !this.treeList.instance.isRowExpanded(selectedFolder.id)) {
+          this.onRowExpanding({ key: selectedFolder.id });
+        }
       });
   }
 
@@ -134,7 +137,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   onSelectionChanged(e) {
     const selectedRowData: any[] = e.selectedRowsData;
     if (selectedRowData.length === 1) {
-      this.assembliesFacade.selectedFolderChanged(selectedRowData[0]);
+      this.assembliesFacade.selectedFolderChanged(selectedRowData[0], this.rootValue);
       //this is needed when the page is reached from a redirect, from assembly-builder with "Close" for ex.
       //because the selected folder might be outside the view (somwhere down in the list)
       e.component.navigateToRow(e.selectedRowKeys[0]);
@@ -154,7 +157,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.treeList.instance.deselectRows(selectedRowData[0].id);
       }
     }
-
   }
 
   isParentForNode(collapsedId, parentId) {
@@ -195,13 +197,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         },
       }),
       createToolbarItem({
-        ...defaultAddToolbarItem,
-        tooltipText: this.translocoService.translate('assemblies.assembliesFoldersTree.addAssembliesFolder'),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.isManageFolderPopUpVisible = true;
-        },
-      }),
-      createToolbarItem({
         ...defaultEditToolbarItem,
         disableItem$: this.assembliesFacade.selectedFolder$.pipe(map((val) => !Boolean(val))),
         tooltipText$: this.assembliesFacade.selectedFolder$.pipe(
@@ -215,21 +210,28 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
           this.editFolder();
         },
       }),
+      createToolbarItem({
+        ...defaultAddToolbarItem,
+        tooltipText: this.translocoService.translate('assemblies.assembliesFoldersTree.addAssembliesFolder'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.isManageFolderPopUpVisible = true;
+        },
+      }),
     ] as MEPToolbarItem[];
   }
 
   onRowExpanding(treeFolder) {
-    this.assembliesFacade.loadFolders(treeFolder.key);
-    this.assembliesFacade.addExpandedFolderKey(treeFolder.key);
+    if (!this.folders.find((folder) => folder.id === treeFolder.key && !folder.parentId)) {
+      this.assembliesFacade.loadFolders(treeFolder.key);
+      this.assembliesFacade.addExpandedFolderKey(treeFolder.key);
+    }
   }
 
   onFolderAdded(newFolderData) {
-    let addToState = false;
     if (newFolderData.topLevelFolder) {
       this.assembliesFacade.createFolder(newFolderData.folderName, this.rootValue);
     } else {
-      addToState = this.treeList.instance.isRowExpanded(this.selectedFolder.id);
-      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.id, addToState);
+      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.id);
     }
   }
 
@@ -244,7 +246,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.treeList.instance.refresh();
 
     if ((e.itemData as AssemblyFolder).id !== this.selectedFolder?.id) {
-      this.assembliesFacade.selectedFolderChanged(e.itemData);
+      this.assembliesFacade.selectedFolderChanged(e.itemData, this.rootValue);
     }
   }
 

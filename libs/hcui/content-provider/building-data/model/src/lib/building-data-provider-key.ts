@@ -1,1 +1,1 @@
-export const BUILDING_DATA_PROVIDER_KEY = "BuildingData";
+export const BUILDING_DATA_PROVIDER_KEY = 'BuildingData';

@@ -1,9 +1,11 @@
+import { HttpClientModule } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable } from 'rxjs';
+import { SupplyDataAccessConfig } from '../config/supply.config';
 
 import * as SupplyActions from './supply.actions';
 import { SupplyEffects } from './supply.effects';
@@ -14,8 +16,8 @@ describe('SupplyEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [],
-      providers: [SupplyEffects, provideMockActions(() => actions), provideMockStore()],
+      imports: [HttpClientModule],
+      providers: [SupplyEffects, provideMockActions(() => actions), provideMockStore(), SupplyDataAccessConfig],
     });
 
     effects = TestBed.inject(SupplyEffects);

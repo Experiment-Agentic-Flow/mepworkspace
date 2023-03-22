@@ -1,10 +1,13 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
-  OrderLineViewModel,
   OrderStatusEnum,
-  OrderViewModel,
   OrderSummary,
-  Paginated} from '@hcworkspace/sxui/orders/model';
+  Paginated,
+  ProjectInfo,
+  OrderResponse,
+  OrderLineResponse,
+  ProgressStatusEnum,
+  ErpSync} from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -14,10 +17,11 @@ export const ORDERS_FEATURE_KEY = 'orders';
 
 export interface OrdersState {
   orderIds: string[];
-  order: OrderViewModel;
+  order: OrderResponse;
   orderSummaries: Paginated<OrderSummary>;
-  orderLines: OrderLineViewModel[];
+  orderLines: Paginated<OrderLineResponse>;
   ordersBreadcrumbs: Breadcrumb[];
+  projectInfo: ProjectInfo;
 }
 
 export interface OrdersPartialState {
@@ -28,8 +32,9 @@ export const initialState: OrdersState = {
   orderIds: [],
   order: undefined,
   orderSummaries: undefined,
-  orderLines: [],
+  orderLines: undefined,
   ordersBreadcrumbs: [],
+  projectInfo: undefined
 };
 
 const ordersReducer = createReducer(
@@ -39,28 +44,28 @@ const ordersReducer = createReducer(
   on(OrdersActions.syncOrder, (state) => ({ ...state })),
   on(OrdersActions.syncOrderSuccess, (state, { order }) => ({
     ...state,
-    order: { ...order, hasSynced: true, syncDateTime: new Date() },
+    order: { ...order, erpSync: { status: { value: ProgressStatusEnum.InProgress }, syncDateTime: new Date() } as ErpSync },
   })),
   on(OrdersActions.deleteOrderSuccess, (state, { id }) => ({
     ...state,
     orderIds: [...state.orderIds.filter((orderId) => orderId !== id)],
     order: undefined,
-    orderLines: [],
+    orderLines: undefined,
   })),
   on(OrdersActions.deleteOrderLine, (state, { id }) => {
     const orderLines = cloneDeep(state.orderLines);
-    const orderLine = orderLines.find((orderLine) => orderLine.id === id);
+    const orderLine = orderLines.items.find((orderLine) => orderLine.id === id);
     orderLine.isDeleted = true;
     return {
       ...state,
       orderLines: orderLines,
     };
   }),
-  on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLines: [] })),
-  on(OrdersActions.loadOrderSuccess, (state, { orderView, orderLineViews }) => ({
+  on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLines: undefined })),
+  on(OrdersActions.loadOrderSuccess, (state, { orderResponse, orderLineResponse }) => ({
     ...state,
-    order: orderView,
-    orderLines: orderLineViews,
+    order: orderResponse,
+    orderLines: orderLineResponse
   })),
   on(OrdersActions.loadOrderSummaries, (state) => ({ ...state, orderSummaries: undefined })),
   on(OrdersActions.loadOrderSummariesSuccess, (state, action) => ({
@@ -72,11 +77,11 @@ const ordersReducer = createReducer(
     ...state,
     orderSummaries: action.orderSummaries,
   })),
-  on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
-    const orderLines: OrderLineViewModel[] = cloneDeep(state.orderLines);
-    const orderLine = orderLines.find((orderLine) => orderLine.id === lineId);
+  on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalCost }) => {
+    const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
+    const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
     orderLine.quantity = newQuantity;
-    orderLine.totalPrice = newTotalPrice;
+    orderLine.totalCost = newTotalCost;
 
     return {
       ...state,
@@ -85,7 +90,7 @@ const ordersReducer = createReducer(
   }),
   on(OrdersActions.orderLineRecalculateFailure, (state, { lineId, oldQuantity }) => {
     const orderLines = cloneDeep(state.orderLines);
-    const orderLine = orderLines.find((orderLine) => orderLine.id === lineId);
+    const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
     orderLine.quantity = oldQuantity;
     return {
       ...state,
@@ -93,8 +98,8 @@ const ordersReducer = createReducer(
     };
   }),
   on(OrdersActions.setOrderLinesResolution, (state, { linesIds, resolution }) => {
-    const orderLines: OrderLineViewModel[] = cloneDeep(state.orderLines);
-    orderLines
+    const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
+    orderLines.items
       .filter((orderLine) => linesIds.includes(orderLine.id))
       .forEach((selectedOrderLine) => (selectedOrderLine.resolution = resolution));
     return {
@@ -103,30 +108,34 @@ const ordersReducer = createReducer(
     };
   }),
   on(OrdersActions.saveOrderSuccess, (state) => {
+    const cloneOrderLines = cloneDeep(state.orderLines);
+    const orderLines = cloneOrderLines.items.filter((orderLine) => !orderLine.isDeleted);
     return {
       ...state,
-      orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
+      orderLines: { items: orderLines } as Paginated<OrderLineResponse>
     };
   }),
   on(OrdersActions.sendOrderSuccess, (state) => {
-    const status = state.order.status === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status;
+    const status = state.order.status.value === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status.value;
+    const cloneOrderLines = cloneDeep(state.orderLines);
+    const orderLines = cloneOrderLines.items.filter((orderLine) => !orderLine.isDeleted);
     return {
       ...state,
       order: {
         ...state.order,
-        status: status,
+        status: {value: status},
       },
-      orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
+      orderLines: { items: orderLines } as Paginated<OrderLineResponse>
     };
   }),
   on(OrdersActions.refreshStatus, (state) => {
     const orderLines = cloneDeep(state.orderLines);
-    setupMockSupplierValues(orderLines);
+    setupMockSupplierValues(orderLines.items);
     return {
       ...state,
       order: {
         ...state.order,
-        status: OrderStatusEnum.ChangesPending,
+        status: { value: OrderStatusEnum.ChangesPending },
       },
       orderLines,
     };
@@ -140,7 +149,7 @@ const ordersReducer = createReducer(
       ...state,
       order: {
         ...state.order,
-        status: OrderStatusEnum.Resubmitted,
+        status: { value: OrderStatusEnum.Resubmitted },
       },
     };
   }),
@@ -152,35 +161,39 @@ const ordersReducer = createReducer(
         ...order,
       },
     };
-  })
+  }),
+  on(OrdersActions.loadProjectInfo, (state, action) => ({
+    ...state,
+    projectInfo: action.projectInfo,
+  }))
 );
 
 export function reducer(state: OrdersState | undefined, action: Action) {
   return ordersReducer(state, action);
 }
 
-function setupMockSupplierValues(orderLines: OrderLineViewModel[]) {
+function setupMockSupplierValues(orderLines: OrderLineResponse[]) {
   const mockValue = 1;
-  orderLines.forEach((order: OrderLineViewModel, index) => {
+  orderLines.forEach((order: OrderLineResponse, index) => {
     switch (index) {
       case 1:
-        order.supplierPrice = order.totalPrice;
+        order.supplierPrice = order.totalCost;
         order.supplierQuantity = 0;
         break;
       case 2:
-        order.supplierPrice = order.totalPrice - mockValue;
+        order.supplierPrice = order.totalCost - mockValue;
         order.supplierQuantity = order.quantity;
         break;
       case 3:
-        order.supplierPrice = order.totalPrice;
+        order.supplierPrice = order.totalCost;
         order.supplierQuantity = order.quantity - mockValue;
         break;
       case 4:
-        order.supplierPrice = order.totalPrice - mockValue;
+        order.supplierPrice = order.totalCost - mockValue;
         order.supplierQuantity = order.quantity - mockValue;
         break;
       default:
-        order.supplierPrice = order.totalPrice;
+        order.supplierPrice = order.totalCost;
         order.supplierQuantity = order.quantity;
         break;
     }

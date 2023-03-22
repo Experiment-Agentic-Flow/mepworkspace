@@ -2,20 +2,69 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PriceRequestListGridComponent } from './components/price-request-list-grid/price-request-list-grid.component';
 import { Route, RouterModule } from '@angular/router';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { DistributorPriceAltCellTemplateComponent } from './components/price-request-list-grid/templates/distributor-price-alt-cell-template.component';
+import { DistributorPriceItemCellTemplateComponent } from './components/price-request-list-grid/templates/distributor-price-item-cell-template.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTooltipModule,DxTreeListModule } from 'devextreme-angular';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
+import { PriceRequestDetailsListGridComponent } from './components/price-request-details-list-grid/price-request-details-list-grid.component';
+import { ResponseActionsCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-actions-cell-template.component';
+import { ResponseStatusCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-status-cell-template.component';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { CrossReferenceListGridComponent } from './components/cross-reference-list-grid/cross-reference-list-grid.component';
+import { AltCellTemplateComponent } from './components/price-request-details-list-grid/templates/alt-cell-template.component';
+import { AlternateListGridComponent } from './components/alternate-list-grid/alternate-list-grid.component';
+import { AddAlternateItemComponent } from './components/add-alternate-item/add-alternate-item.component';
+import { DxDropDownButtonModule} from 'devextreme-angular';
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
     path: '',
     component: PriceRequestListGridComponent,
   },
+  {
+    path: 'priceRequestDetail',
+    component: PriceRequestDetailsListGridComponent,
+  },
 ];
 
 @NgModule({
   imports: [
     CommonModule,
-    RouterModule.forChild(JobAnalysisFeatureRoute)
+    RouterModule.forChild(JobAnalysisFeatureRoute),
+    TranslocoModule,
+    TranslocoLocaleModule,
+    SharedUserInterfaceMepGridModule,
+    DxButtonModule,
+    SharedUserInterfaceMepChipsModule,
+    DxDataGridModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    DxPopupModule,
+    DxTooltipModule,
+    DxTreeListModule,
+    DxDropDownButtonModule
   ],
-  declarations:[PriceRequestListGridComponent]
+  declarations: [
+    PriceRequestListGridComponent,
+    DistributorPriceItemCellTemplateComponent,
+    DistributorPriceAltCellTemplateComponent,
+    PriceRequestDetailsListGridComponent,
+    ResponseActionsCellTemplateComponent,
+    ResponseStatusCellTemplateComponent,
+    CrossReferenceListGridComponent,
+    AltCellTemplateComponent,
+    AlternateListGridComponent,
+    AddAlternateItemComponent
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      multi: true,
+    },
+  ],
 })
-
 export class SxuiJobAnalysisFeatureModule {}

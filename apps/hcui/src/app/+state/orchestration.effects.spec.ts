@@ -2,7 +2,7 @@ import { Router } from '@angular/router';
 import { TestBed, inject } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
+import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import {
   BuildingDataSearchService,
@@ -758,8 +758,8 @@ describe('Orchestration effects', () => {
   });
 
   describe('selectOrCreateEstimate$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} 
-          and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
+    it(`should dispatch ${LayersActions.initializeEstimateTree}
+          and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
           and ${ItemManagerActions.clearSelectedFavorite} actions on ${EstimateActions.selectEstimate}`, () => {
       actions$ = hot('a', { a: EstimateActions.selectEstimate({ id: 'some-id' }) });
 

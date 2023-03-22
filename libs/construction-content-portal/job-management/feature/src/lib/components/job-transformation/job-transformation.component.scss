@@ -1,0 +1,252 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.tab-content {
+  margin: 25px;
+  background-color: $col_white;
+  .tab-pane {
+    padding: 10px;
+    margin-top: 35px;
+  }
+
+  
+
+  .job-transform-header{
+    label{
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 15px;
+      letter-spacing: 0.005em;
+      color: $col_gray_8;
+    }
+
+    .add-new-header {
+      margin-top: 24px;
+      button {
+        border: 1px solid $col_blue_light_1;
+        margin-top: 24px;
+        height: 35px;
+        line-height: 18px;
+        width: 160px;
+      }
+      .download-btn {
+        height: 35px;
+        width: 160px;
+      }
+    }
+
+    .source-file {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: row-reverse;
+      .source-btn {
+        height: 35px;
+        width: 160px;
+      }
+    }
+    @media screen and (min-width: 1200px) {
+      .add-new-map{
+        margin-left: -30px;
+      }
+    }
+  }
+
+  .job-transform-footer {
+    width: 100%;
+    height: 56px;
+    position: fixed;
+    bottom: 0;
+    background-color: $col_white;
+    margin-left: -40px;
+    padding: 10px;
+    justify-content: flex-end;
+    box-shadow: 0px -1px 4px rgba(206, 206, 223, 0.3);
+    .save-btn {
+      margin-left: 10px;
+      height: 35px;
+      width: 140px;
+    }
+    .submit-btn {
+      margin-left: 10px;
+      height: 35px;
+      width: 140px;
+    }
+    .cancel-btn {
+      height: 35px;
+      width: 140px;
+    }
+  }
+
+  .job-transform-grid{
+    margin-bottom: 3%;
+    margin-left: 3%;
+  }
+  .mlNegetive {
+    margin-left: -7%;;
+  }
+
+  .status-count {
+    padding: 5px;
+    font-family: "Open Sans";
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    align-items: center;
+    letter-spacing: 0.15px;
+    color: $col_gray_14;
+    &-user{
+      margin-right: 10px;
+      &-label{
+        margin: auto;
+        &-text {
+          font-family: 'Open Sans';
+          font-style: normal;
+          font-weight: 600;
+          font-size: 12px;
+          line-height: 18px;
+        }
+      }
+      .modus-icons {
+        margin-right: 2px;
+        color: #FBAD26;
+      }
+    }
+    &-suggested {
+      margin-right: 10px;
+      &-label{
+        margin: auto;
+        &-text {
+          font-family: 'Open Sans';
+          font-style: normal;
+          font-weight: 600;
+          font-size: 12px;
+          line-height: 18px;
+        }
+      }
+      .modus-icons {
+        margin-right: 2px;
+        color: #349C44;
+      }
+    }
+  }
+
+  .dx-fieldset {
+    margin: 0 !important;
+    .dx-field-value {
+      width: 100%;
+    }
+  }
+
+  .dx-button {
+    font-weight: 600;
+  }
+  
+
+}
+
+::ng-deep .imported-header{
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 21px;
+  align-items: center;
+  color: $col_gray_14;
+  &-value {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 15px;
+    color: $col_gray_16;
+  }
+}
+
+::ng-deep .primary-key.ng-dropdown-panel:not(.ignore-overrides) {
+  margin-top: 4px;
+  border-radius: 0px;
+  box-shadow: 0px 0px 3px rgba(54, 53, 69, 0.4);
+  z-index: 10100 !important;
+
+  & .ng-option {
+    white-space: normal;
+
+    &.ng-option-selected {
+      background-color: $col_white;
+      color: $col_blue_dark;
+      font-weight: bold;
+
+      &::before {
+        font-family: trimble-icons !important;
+        content: '\f177'; /* ticons-check */
+        position: absolute;
+        right: 8px;
+        font-weight: bold;
+      }
+    }
+
+    &.ng-option-marked:not(.ng-option-selected) {
+      background-color: $col_blue_pale_2;
+      font-weight: 600;
+    }
+  }
+}
+
+::ng-deep .primary-key .ng-select-container {
+  min-height: 36px !important;
+  border-radius: 0px !important;
+}
+::ng-deep #jobTransformDerivedHeader, ::ng-deep #jobTransformDerivedValue,::ng-deep #jobTransformDerivedUom  {
+  .dx-datagrid-table .dx-sort-down::before {
+    content: '\f053';
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+
+  .dx-datagrid-table .dx-sort-up::before {
+    content: '\f054';
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+
+  .dx-sort-none::before {
+    content: '\f053';
+    font-family: DXIcons, sans-serif;
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+
+  .dx-sort-none {
+    display: inline-block !important;
+    color: $col_gray_14;
+  }
+
+  .dx-column-indicators {
+    padding: 14px 54px 0px 0px !important;
+    float: right;
+  }
+
+  .dx-datagrid-text-content {
+    float: left;
+  }
+  
+  .dx-datagrid-text-content {
+    font-family: "Open Sans" !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    color: $col_gray_14 !important;
+  }
+
+  .dx-header-row {
+    td {
+      background-color: $col_white !important;
+    }
+  }
+
+  .dx-last-data-cell {
+    text-align: left !important;
+  }
+}

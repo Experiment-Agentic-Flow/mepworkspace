@@ -4,11 +4,11 @@ import { HttpClientModule } from "@angular/common/http";
 import { StoreModule } from "@ngrx/store";
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { BreadcrumbItem, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, UiCommonModule } from "@hcworkspace/ecui/ui-common";
-import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
-import { CrewMember, LabEqCrewDto, LabEqTradeDto, MockLabEqCrewDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { BreadcrumbItem, ISearchType, MoreKeys, NameSearchProvider, NameSearchType, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, SuggestionSelection, UiCommonModule, ViewColumnInfo } from "@hcworkspace/ecui/ui-common";
+import { FieldPath, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
+import { BaseRateColumn, CrewMember, LabEqCrewDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, MemberBaseRate, MockLabEqCrewDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqCrewFleetComponent, LabEqCrewMemberRow } from "./labeq-crewfleet.component";
-import { TradePieceListCheckBox } from "../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
+import { TradePieceListCheckBox, TradePieceListCheckBoxChange } from "../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
 
 
 describe(LabEqCrewFleetComponent.name, () => {
@@ -101,13 +101,26 @@ describe(LabEqCrewFleetComponent.name, () => {
 
     describe("addTradeOrPiece", () => {
         it("should addTradeOrPiece and removeTradeOrPiece", () => {
-            component.addTradeOrPiece(trades[0].id);
+            let tradePieceIsChecked = new TradePieceListCheckBoxChange(trades[0].id, true);
+            let tradePieceIsNotChecked = new TradePieceListCheckBoxChange(trades[1].id, false);
+
+            component.onTradeOrPieceChecked(tradePieceIsChecked);
             let row = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[0].id);
             expect(row).toBeInstanceOf(LabEqCrewMemberRow);
-            expect(row).toBe(component.selectedRow);
-            component.removeTradeOrPiece(trades[0].id);
-            row = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[0].id);
+            expect(row.member.tradeId).toBe(component.selectedRow.member.tradeId);
+            component.onTradeOrPieceChecked(tradePieceIsNotChecked);
+            row = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[1].id);
             expect(row).toBeUndefined();
+
+            let memberRow = new LabEqCrewMemberRow(member1, trades);
+            let memberRow_1 = new LabEqCrewMemberRow(member2, trades);
+            component.memberRows = [memberRow, memberRow_1];
+
+            let row1 = component.memberRows.firstOrDefault(mr => mr.tradeId === trades[1].id);
+            component.selectedRow = row1;            
+            expect( component.memberRows[1]).toEqual(component.selectedRow);
+            component.onTradeOrPieceChecked(tradePieceIsChecked);;
+            expect( component.memberRows[1].member.tradeId).toEqual(trades[0].id);
         });
     });
 
@@ -264,22 +277,50 @@ describe(LabEqCrewFleetComponent.name, () => {
         });
 
         it('on RateTable value Entered', ()=> {
-            const spy = spyOn(component.selectedRateTable,'emit');
+            component.rateTableLogic.value = '';
             component.onRateTableLogicEntered();
-            expect(spy).toHaveBeenCalled();
+            expect(component.rateTableLogic.errorCode).toBe('');
+            expect(component.selectedBaseRate).toBe('');
+
+            const rt = new LabEqRateTableDto();
+            rt.name = "new";
+            rt.baseRateColumns = [new BaseRateColumn()];
+
+            const rateTables = [rt];
+            component.rateTableSearchProvider.setItems(rateTables, false);           
+
+            component.rateTableLogic.value = 'test';
+            component.onRateTableLogicEntered();
+            expect(component.rateTableLogic.errorCode).toBe('noMatchesFound');
+            expect(component.selectedBaseRate).toBe('');
         });
 
         it('on Rate Table Selected', ()=> {
+            const rateTables = [{ id: "1", name: "new" }];
+
+            const rt = new LabEqRateTableDto();
+            rt.name = "new";
+            rt.baseRateColumns = [new BaseRateColumn()];
+
+            let suggest = new SuggestionSelection();
+            suggest.suggestion = new NameSearchType(rt);
+            component.rateTableSearchProvider.setItems(rateTables, false);
+
             const spy = spyOn(component.selectedRateTable,'emit');
-            component.onRateTableSelected();
+            component.onRateTableSelected(suggest);
             expect(spy).toHaveBeenCalled();
+            expect(component.selectedBaseRate).toBe('');
         });
 
-        it('on Search Text Changed', ()=> {
-            component.tradesOrPieces = trades;
-            component.ngOnInit();   
-            component.onSearchTextChanged('ELEV');
-            expect(component.tradesList.length).toBe(1);
+        it('on baseRate column Selected', () => {
+            const baseRate = [{ id: "1", name: "base_1" }];
+            let suggest = new SuggestionSelection();
+            suggest.suggestion = new NameSearchType(baseRate[0]);
+            component.rateTableSearchProvider.setItems(baseRate, false);
+
+            const spy = spyOn(component.selectedRateTable,'emit');
+            component.onBaseRateColumnSelected(suggest);
+            expect(component.selectedBaseRate).toBe('1');
         });
 
         it('validate Crew Name', () => {
@@ -344,6 +385,87 @@ describe(LabEqCrewFleetComponent.name, () => {
             expect(component.crewCodeLogic.validatorBlur()).toBeFalsy();
         });
 
+        it('determine the member rate and total the member rate.', ()=> {
+            let memberBaseRate = new MemberBaseRate();
+            memberBaseRate.baseRateColumnId = 'baseRate_1';
+            memberBaseRate.rates = [1];
+            memberBaseRate.totalRate = 24;
+
+            let memberBaseRate_1 = new MemberBaseRate();
+            memberBaseRate_1.baseRateColumnId = 'baseRate_2';
+            memberBaseRate_1.rates = [1];
+            memberBaseRate_1.totalRate = 1;
+
+            let memberBaseRates = [memberBaseRate, memberBaseRate_1];
+
+            let rateTableMember = new LabEqRateTableMemberDto();
+            rateTableMember.id = '1';
+            rateTableMember.rateTableId = 'rateTable_1';
+            rateTableMember.tradeId = 't1';
+            rateTableMember.memberBaseRates = memberBaseRates;
+
+            let rateTableMember_1 = new LabEqRateTableMemberDto();
+            rateTableMember_1.id = '1';
+            rateTableMember_1.rateTableId = 'rateTable_1';
+            rateTableMember_1.tradeId = 't2';
+
+            let rateTableMember_2 = new LabEqRateTableMemberDto();
+            rateTableMember_2.id = '1';
+            rateTableMember_2.rateTableId = 'rateTable_2';
+            rateTableMember_2.tradeId = 't3';
+
+            component.rateTableMembers = [rateTableMember, rateTableMember_1, rateTableMember_2];
+            component.selectedBaseRate = 'baseRate_1';        
+            component.crewOrFleet = crews[0];
+            component.tradesOrPieces = trades;
+            component.ngOnInit(); 
+
+            expect(component.memberRows[0].tradeId).toBe('t1');                    
+            expect(component.memberRows[0].quantity).toBe(2);
+            expect(component.memberRows[0].memberRate).toBe(24);
+            expect(component.memberRows[0].totalMembersRate).toBe(48);
+        });
+
+        it('calculates the total number of crew members, the total crew rate, and the total composite rate', () => {
+            let memberBaseRate = new MemberBaseRate();
+            memberBaseRate.baseRateColumnId = 'baseRate_1';
+            memberBaseRate.rates = [1];
+            memberBaseRate.totalRate = 24;
+
+            let memberBaseRate_1 = new MemberBaseRate();
+            memberBaseRate_1.baseRateColumnId = 'baseRate_1';
+            memberBaseRate_1.rates = [1];
+            memberBaseRate_1.totalRate = 1;
+
+            let memberBaseRates = [memberBaseRate, memberBaseRate_1];
+
+            let rateTableMember = new LabEqRateTableMemberDto();
+            rateTableMember.id = '1';
+            rateTableMember.rateTableId = 'rateTable_1';
+            rateTableMember.tradeId = 't1';
+            rateTableMember.memberBaseRates = memberBaseRates;
+
+            let rateTableMember_1 = new LabEqRateTableMemberDto();
+            rateTableMember_1.id = '1';
+            rateTableMember_1.rateTableId = 'rateTable_1';
+            rateTableMember_1.tradeId = 't3';
+            rateTableMember_1.memberBaseRates = memberBaseRates;
+
+            let rateTableMember_2 = new LabEqRateTableMemberDto();
+            rateTableMember_2.id = '1';
+            rateTableMember_2.rateTableId = 'rateTable_2';
+            rateTableMember_2.tradeId = 't4';
+
+            let rateTableMembers = [rateTableMember, rateTableMember_1, rateTableMember_2];
+            let selectedBaseRate = 'baseRate_1';   
+            let memberRow = new LabEqCrewMemberRow(crews[0].crewMembers[0], trades, rateTableMembers, selectedBaseRate);
+            let memberRow_1 = new LabEqCrewMemberRow(crews[0].crewMembers[1], trades, rateTableMembers, selectedBaseRate);
+            component.memberRows = [memberRow, memberRow_1];
+
+            expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCrewMembers + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewMembers") } as ViewColumnInfo)).toBe('$4');
+            expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCrewRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate") } as ViewColumnInfo)).toBe('$96');
+            expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCompositeRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate") } as ViewColumnInfo)).toBe('$24');           
+        });
     })
 
 });

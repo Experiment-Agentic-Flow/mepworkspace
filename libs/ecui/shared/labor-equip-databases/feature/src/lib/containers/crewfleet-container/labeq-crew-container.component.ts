@@ -18,12 +18,13 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
 
   public crew: LabEqCrewDto;
   public allCrews: LabEqCrewDto[] = [];
+  crewId: string;
   public allTrades: LabEqTradeDto[] = [];
   public trades: LabEqTradeDto[] = [];
   public labEqType = LabEqType.Labor;
   database: LabEqDbDto;
   public allRateTable: LabEqRateTableDto[] = [];
-  public allRateTableMembers: LabEqRateTableMemberDto[] = [];
+  public selectedRateTableMembers: LabEqRateTableMemberDto[] = [];
 
   crewNameLogic: TextInputLogic = new TextInputLogic();
   crewCodeLogic: TextInputLogic = new TextInputLogic();
@@ -63,17 +64,12 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     this.labEqDbsFacade.allRateTables$.pipe(takeUntil(this.unsubscribe)).subscribe((allRateTables) => {
       this.allRateTable = allRateTables;
       this.filterRateTable();
-    });
+    });   
 
-    this.labEqDbsFacade.allRateTableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe((allRateTableMembers) => {
-      this.allRateTableMembers = allRateTableMembers;
+    this.labEqDbsFacade.allRateTableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe((rateTableMembers) => {
+      this.selectedRateTableMembers =  rateTableMembers;
     });
     
-    this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
-        const crewId = params["crewId"];
-        this.initData(crewId);
-    });
-
     this.labEqDbsFacade.selectedDb$.pipe(takeUntil(this.unsubscribe)).subscribe(currentDb => {
       if (currentDb) {
         this.database = currentDb;
@@ -81,8 +77,15 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
       }
     });
 
-    this.labEqDbsFacade.allCrews$.subscribe(dtos => {
-      this.allCrews = dtos;
+    this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
+      this.crewId = params["crewId"];
+  });
+    
+    this.labEqDbsFacade.allCrews$.pipe(takeUntil(this.unsubscribe)).subscribe(dtos => {
+      if(dtos) {
+        this.allCrews = dtos;
+        this.crewsLoaded(this.crewId,this.allCrews);         
+        }
     });
   }
   
@@ -97,29 +100,20 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     );
     this.breadcrumbItems.push(
       BreadcrumbItem.createRouteItem(this.translation.translate(this.database?.name), routeToTables+'/'+ this.crew?.databaseId)
-    );
-    if(this.crew?.name) {
-      this.breadcrumbItems.push(
-        BreadcrumbItem.createLabelItem(this.translation.translate(this.crew.name))
       );
-    }
+    this.breadcrumbItems.push(
+      BreadcrumbItem.createLabelItem(this.translation.translate(this.crew?.code))
+    );
     this.breadcrumbItems = [...this.breadcrumbItems];
   }
   
   crewsLoaded(crewId: string, crews: LabEqCrewDto[]) {
-    this.crew = crews.firstOrDefault(crew => crew.id == crewId);
-    this.filterTrades();
-    this.filterRateTable();
-  }
-
-  initData(crewId: string) {
-    if (crewId) {
-      this.labEqDbsFacade.allCrews$.pipe(take(1)).subscribe((crews) => {
-        this.crewsLoaded(crewId, crews);
-      },
-      error => {
-
-      });
+    let crew = crews.firstOrDefault(crew => crew.id == crewId);
+    if (crew) {
+      this.crew = crew as LabEqCrewDto;
+      this.filterTrades();
+      this.filterRateTable();
+      this.setBreadcrumbs();
     }
   }
 
@@ -145,11 +139,8 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     this.labEqDbsFacade.updateCrew(crew);
   }
 
-  rateTableSelected(rateTable) {    
-    //TODO:    
-    if(this.allRateTableMembers) {
-      this.allRateTableMembers.find(rateTableMember => rateTableMember.databaseId === rateTable)
-    }
+  rateTableSelected(selectedRateTableId) {  
+    this.labEqDbsFacade.loadAllRateTableMembers(selectedRateTableId);     
   }
 
   onUpdateCrewCode(code: string) {
@@ -160,7 +151,6 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   onUpdateCrewName(name: string) {
     this.crew.name = name;
     this.onUpdateCrew(this.crew);    
-    this.setBreadcrumbs();
   }
   
 }

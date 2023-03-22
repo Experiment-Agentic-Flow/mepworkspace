@@ -1,4 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { cloneDeep } from 'lodash';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFeatureConfig } from '../../config/assemblies-feature.config';
 
 @Component({
   selector: 'mep-assemblies',
@@ -7,6 +15,33 @@ import { Component } from '@angular/core';
 })
 export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
+  config: SplitterConfig;
 
-  constructor() {}
+  selectedIndustries: DiscriminatorIndustry[] = [];
+
+  constructor(
+    private stateService: StateService,
+    private assembliesHelper: AssembliesHelper,
+    private assembliesFacade: AssembliesFacade,
+    @Inject(AssembliesFeatureConfig) private assembliesFeatureConfig: AssembliesFeatureConfig
+  ) {
+    this.stateService.applicationSettings$.pipe(take(1)).subscribe((settings) => {
+      const regionsIndustriesConfig = this.assembliesFeatureConfig.regionsIndustriesConfig.regionsIndustries;
+      this.selectedIndustries = this.assembliesHelper.getOrderedRegionIndustries(
+        regionsIndustriesConfig,
+        settings.region,
+        settings.selectedIndustries
+      );
+    });
+
+    this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
+      this.config = cloneDeep(config);
+    });
+  }
+
+
+  onDragEnd(e: { gutterNum: number; sizes: number[] }) {
+    this.config.columns.forEach((column, index) => (column.size = e.sizes[index]));
+    this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
+  }
 }
