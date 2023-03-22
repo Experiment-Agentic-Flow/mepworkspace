@@ -8,7 +8,7 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { GetSuggestionsDataSourceComponent } from '../../data-sources/get-suggestions-data-source/get-suggestions-data-source';
 import { SelectedItemDataSourceComponent } from '../../data-sources/selected-item-data-source/selected-item-data-source.component';
 import { KeysDownDirective } from '../../directives/on-keys/keysdown.directive';
-import { SimpleTextInputWithAutoSuggestOptionsComponent } from '@hcworkspace/ecui/ui-common';
+//import { SimpleTextInputWithAutoSuggestOptionsComponent } from '@hcworkspace/ecui/ui-common';
 
 
 describe('GetSuggestionsDataSourceComponent', () => {
@@ -17,7 +17,7 @@ describe('GetSuggestionsDataSourceComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [SimpleTextInputWithAutoSuggestOptionsComponent,GetSuggestionsDataSourceComponent,SelectedItemDataSourceComponent,KeysDownDirective],
+      declarations: [GetSuggestionsDataSourceComponent,SelectedItemDataSourceComponent,KeysDownDirective],
       imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
     }).compileComponents();
   });

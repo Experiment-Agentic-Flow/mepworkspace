@@ -183,7 +183,7 @@
     ],
     "priceRequestDetailMockData": [
         {
-            "id": 1,
+            "id": 1001,
             "qty": 2314,
             "reqUpc": 119,
             "reqManufacturer": "Industry-1",
@@ -265,7 +265,7 @@
             ]
         },
         {
-            "id": 2,
+            "id": 1002,
             "qty": 2315,
             "reqUpc": 113,
             "reqManufacturer": "Industry-2",
@@ -363,7 +363,7 @@
             ]
         },
         {
-            "id": 3,
+            "id": 1003,
             "qty": 2316,
             "reqUpc": 105,
             "reqManufacturer": "Industry-3",
@@ -380,7 +380,7 @@
             "altItems": []
         },
         {
-            "id": 4,
+            "id": 1004,
             "qty": 2317,
             "reqUpc": 110,
             "reqManufacturer": "Industry-4",
@@ -414,7 +414,7 @@
             ]
         },
         {
-            "id": 5,
+            "id": 1005,
             "qty": 2318,
             "reqUpc": 111,
             "reqManufacturer": "Industry",
@@ -431,7 +431,7 @@
             "altItems": []
         },
         {
-            "id": 6,
+            "id": 1006,
             "qty": 2319,
             "reqUpc": 119,
             "reqManufacturer": "KC-Industry-1",
@@ -481,7 +481,7 @@
             ]
         },
         {
-            "id": 7,
+            "id": 1007,
             "qty": 2320,
             "reqUpc": 113,
             "reqManufacturer": "AIG-Industry-8",
@@ -498,7 +498,7 @@
             "altItems": []
         },
         {
-            "id": 8,
+            "id": 1008,
             "qty": 2321,
             "reqUpc": 150,
             "reqManufacturer": "AR-Industry-9",
@@ -642,6 +642,57 @@
                     "responseStatus": ""
                 }
             ]
+        },
+        {
+            "id": 1009,
+            "qty": 2316,
+            "reqUpc": 105,
+            "reqManufacturer": "Industry-3",
+            "reqManufacturerCatalogCode": "DC",
+            "alt": 0,
+            "resUpc": 12347,
+            "resManufacturer": "ANIndustries",
+            "resManufacturerCatalogCode": "SG38",
+            "description": "3/8 Saddle Grip",
+            "price": "$44.84",
+            "uom": "D",
+            "matchStatus": "Main Price",
+            "responseStatus": "Matched by UPC",
+            "altItems": []
+        },
+        {
+            "id": 1010,
+            "qty": 2316,
+            "reqUpc": 105,
+            "reqManufacturer": "Industry-3",
+            "reqManufacturerCatalogCode": "DC",
+            "alt": 0,
+            "resUpc": 12347,
+            "resManufacturer": "ANIndustries",
+            "resManufacturerCatalogCode": "SG38",
+            "description": "3/8 Saddle Grip",
+            "price": "$44.84",
+            "uom": "D",
+            "matchStatus": "No Match",
+            "responseStatus": "No Match: UPC Not Found",
+            "altItems": []
+        },
+        {
+            "id": 1011,
+            "qty": 2316,
+            "reqUpc": 105,
+            "reqManufacturer": "Industry-3",
+            "reqManufacturerCatalogCode": "DC",
+            "alt": 0,
+            "resUpc": 12347,
+            "resManufacturer": "ANIndustries",
+            "resManufacturerCatalogCode": "SG38",
+            "description": "3/8 Saddle Grip",
+            "price": "$44.84",
+            "uom": "D",
+            "matchStatus": "Main Price",
+            "responseStatus": "Matched by Item ID",
+            "altItems": []
         }
     ]
 }
