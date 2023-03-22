@@ -12,7 +12,6 @@ import { environment } from '../../environments/environment';
 export class HvacSpecificationsFeatureStateService extends StateService {
   customer$: Observable<Customer>;
   applicationSettings$: Observable<ApplicationSettings>;
-  region$: Observable<Region>;
   readonly applicationId$: Observable<string>;
   applicationName: string;
   featureShowSiteUnderConstruction$: Observable<boolean>;
@@ -26,7 +25,6 @@ export class HvacSpecificationsFeatureStateService extends StateService {
 
     this.customer$ = this.customerFacade.customer$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$; // TODO Might be needed for the region (for showing the currency)
-    this.region$ = this.applicationSettingsFacade.region$;
     this.featureShowSiteUnderConstruction$ = this.licenseFacade.featureFlagData$
       .pipe(map((data) => data.CSUI_ShowSiteUnderConstruction || environment.features.showSiteUnderConstruction));
   }
