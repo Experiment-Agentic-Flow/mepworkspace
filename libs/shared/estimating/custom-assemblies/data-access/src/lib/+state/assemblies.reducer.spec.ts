@@ -1428,7 +1428,7 @@ describe('Assemblies Reducer', () => {
           config: splitterConfig,
         });
 
-        const expanded = [defaultInitialState.splitterConfigurations[0], splitterConfig]
+        const expanded = [defaultInitialState.splitterConfigurations[0], splitterConfig];
 
         const newState = reducer(state, saveSplitterConfigurationAction);
 
@@ -1436,7 +1436,6 @@ describe('Assemblies Reducer', () => {
           ...state,
           splitterConfigurations: expanded,
         });
-
       });
     });
   });
