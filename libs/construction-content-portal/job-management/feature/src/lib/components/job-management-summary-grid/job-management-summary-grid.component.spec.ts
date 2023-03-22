@@ -198,6 +198,10 @@ describe('JobManagementSummaryGridComponent', () => {
         flag: true,
         parentName: 'Job Configuration Review',
       },
+      {
+        flag: true,
+        parentName: 'Job Configuration Rework',
+      }
     ];
 
     cases.forEach((data: any) => {

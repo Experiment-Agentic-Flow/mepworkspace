@@ -32,4 +32,8 @@ export class EcuiSharedEstimatesStateService extends StateService {
   public unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {
     this.annotationsFacade.unlinkTakeoffs(unlinkTakeoffIds)
   }
+
+  public linkAnnotationGroup(groupId: string, takeoffId: string) {
+    this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
+  }
 }
