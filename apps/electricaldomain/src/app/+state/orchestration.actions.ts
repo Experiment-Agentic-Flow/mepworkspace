@@ -1,0 +1,10 @@
+import { createAction, props } from '@ngrx/store';
+
+export const navigateToHome = createAction('[Orchestration] Navigate to home');
+export const sendGainsightInfo = createAction('[Orchestration] Send Gainsight Info');
+export const checkNextActionWithFeatureFlag = createAction('[Orchestration] Check Next Action With Feature Flag');
+
+export const doWorkBehindFeatureFlag = createAction('[Orchestration] Do Work Behind Feature Flag');
+export const workBehindFeatureFlagDone = createAction('[Orchestration] Work Behind Feature Flag Done');
+
+export const loginAndCustomerSetupDone = createAction('[Orchestration] Login And Customer Setup Done');

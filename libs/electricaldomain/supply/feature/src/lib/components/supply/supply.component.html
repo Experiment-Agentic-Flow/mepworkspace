@@ -1,0 +1,13 @@
+<p>Selected Supply</p>
+Id: <span class="id">{{selectedSupply?.id}}</span>, 
+      Name: <span class="name">{{selectedSupply?.name}}</span>
+<ul>
+<li *ngFor="let supply of supplies">
+      Id: <span class="id">{{supply.id}}</span>, 
+      Name: <span class="name">{{supply.name}}</span>
+      <button (click)="selectSupply(supply.id)">Select</button>
+  </li>
+</ul>
+<input type="text" #newSupplyId />
+<input type="text" #newSupplyName />
+<button type="button" (click)="addSupply(newSupplyId.value,newSupplyName.value)">Add New</button>
