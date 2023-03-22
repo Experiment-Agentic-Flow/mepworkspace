@@ -3,7 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
-  TopazItem,
+  TopazItem
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
@@ -15,7 +15,6 @@ export interface AssembliesState {
   folders: AssemblyFolder[];
   selectedRootFolderId: string;
   assemblyItems: AssemblyItem[];
-  selectedFolder: AssemblyFolder;
   selectedAssembly: Assembly;
   error: any;
   saveFolderStatus: string;
@@ -26,6 +25,7 @@ export interface AssembliesState {
   expandedFoldersKeys: string[];
   assemblies: Assembly[];
   assembliesLoaded: boolean;
+  selectedFolders: { [key: string]: string };
 }
 
 export interface AssembliesPartialState {
@@ -36,7 +36,6 @@ export const initialState: AssembliesState = {
   folders: [],
   selectedRootFolderId: null,
   assemblyItems: [],
-  selectedFolder: null,
   selectedAssembly: null,
   error: null,
   saveFolderStatus: null,
@@ -47,6 +46,7 @@ export const initialState: AssembliesState = {
   expandedFoldersKeys: [],
   assemblies: [],
   assembliesLoaded: false,
+  selectedFolders: {},
 };
 
 function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
@@ -155,7 +155,6 @@ const assembliesReducer = createReducer(
     folders: state.folders.map((item) => (item.id === action.editedFolder.id ? action.editedFolder : item)),
     error: null,
     saveFolderStatus: FolderStatusMode.Done,
-    selectedFolder: action.editedFolder,
     isSpinnerVisible: false,
   })),
   on(AssembliesActions.editFolderFailure, (state, action) => ({
@@ -178,7 +177,6 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       folders: updatedFolders,
-      selectedFolder: action.movedFolder,
       isSpinnerVisible: false,
     };
   }),
@@ -240,17 +238,25 @@ const assembliesReducer = createReducer(
       }
       deletedFolders = toBeDeleted;
     }
+    let currentSelectedFolders = {...state.selectedFolders};
+    delete currentSelectedFolders[state.selectedRootFolderId];
+
     return {
       ...state,
       folders: [...stateFolders],
-      selectedFolder: null,
+      selectedFolders: currentSelectedFolders,
       selectedAssembly: null,
     };
   }),
-  on(AssembliesActions.selectFolder, (state, action) => ({
-    ...state,
-    selectedFolder: action.folder,
-  })),
+  on(AssembliesActions.selectFolder, (state, action) => {
+    let folders = {...state.selectedFolders};
+    folders[action.rootFolderId] = action.selectedFolder.id;
+
+    return {
+      ...state,
+      selectedFolders: folders,
+    };
+  }),
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
     selectedAssembly: action.assembly,
@@ -396,6 +402,8 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.setRootFolderId, (state, action) => ({
     ...state,
     selectedRootFolderId: action.folderId,
+    assemblies: [],
+    selectedAssembly: null,
   })),
   on(AssembliesActions.duplicateAssemblySuccess, (state, action) => {
     let currentAssemblies = [...state.assemblies];

@@ -1,19 +1,38 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import {
+  CivicAddress,
   CreateOrdersRequest,
+  ErpSync,
   OrderEmailRequestModel,
-  OrderLineViewModel,
+  OrderLineResponse,
+  OrderResponse,
   OrderStatusEnum,
-  OrderViewModel
+  Paginated,
+  ProgressStatusEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
 
 describe('OrderService', () => {
+  const mockAddress = {
+    address1: 'address-1-test',
+    address2: 'address-2-test',
+    city: 'city-test',
+    country: 'country-test',
+    stateProvince: 'state-test',
+    postalCode: 'postal-code-test'
+  } as CivicAddress;
+
+  const mockErpSync = {
+    glCode: 'gl-code',
+    vendorCode: 'vendor-code',
+    erpJobCode: 'erp-job-code'
+  } as ErpSync
+
   const mockOrder1 = {
-    accountNo: 'account-no-1',
-    billingAddress: 'billing-address-1',
+    accountNumber: 'account-no-1',
+    billing: mockAddress,
     bomName: 'bom-name-1',
     contactEmails: ['contact-email-1'],
     id: 'id-1',
@@ -21,18 +40,19 @@ describe('OrderService', () => {
     isDigital: false,
     isEmailToSupplier: false,
     projectName: 'project-name-1',
-    purchaseOrderNo: 'purchase-order-no-1',
+    number: 'purchase-order-no-1',
     requiredByDate: new Date(),
-    shippingAddress: 'shipping-address-1',
-    status: OrderStatusEnum.Draft,
+    delivery: mockAddress,
+    status: { value: OrderStatusEnum.Draft },
     supplierName: 'supplier-name-1',
-    totalOrderCost: 1000,
-    totalOrderQuantity: 10,
-  } as OrderViewModel;
+    totalCost: 1000,
+    totalQuantity: 10,
+    erpSync: mockErpSync
+  } as OrderResponse;
 
   const mockOrder2 = {
-    accountNo: 'account-no-2',
-    billingAddress: 'billing-address-2',
+    accountNumber: 'account-no-2',
+    billing: mockAddress,
     bomName: 'bom-name-2',
     contactEmails: ['contact-email-2'],
     id: 'id-2',
@@ -40,36 +60,35 @@ describe('OrderService', () => {
     isDigital: false,
     isEmailToSupplier: false,
     projectName: 'project-name-2',
-    purchaseOrderNo: 'purchase-order-no-2',
+    number: 'purchase-order-no-2',
     requiredByDate: new Date(),
-    shippingAddress: 'shipping-address-2',
-    status: OrderStatusEnum.Draft,
+    delivery: mockAddress,
+    status: { value: OrderStatusEnum.Draft },
     supplierName: 'supplier-name-2',
-    totalOrderCost: 1000,
-    totalOrderQuantity: 10,
-  } as OrderViewModel;
+    totalCost: 1000,
+    totalQuantity: 10,
+  } as OrderResponse;
 
-  const mockOrderViews = [mockOrder1, mockOrder2] as OrderViewModel[];
+  const mockOrderViews = [mockOrder1, mockOrder2] as OrderResponse[];
 
-  const mockOrderLineViews = [
-    {
-      bomLineId: 'bom-line-id-1',
-      catalogNumber: 'catalog-number-1',
-      componentId: 'component-id-1',
-      currency: 'USD',
-      description: 'description-1',
-      id: 'id-1',
-      manufacturer: 'manufacturer-1',
-      orderId: 'order-id-1',
-      quantity: 10,
-      size: 'size-1',
-      totalPrice: 100,
-      unitPrice: 10,
-      uom: 1,
-    },
-  ] as OrderLineViewModel[];
+  const mockOrderLine = {
+    bomLineId: 'bom-line-id-1',
+    catalogNumber: 'catalog-number-1',
+    componentId: 'component-id-1',
+    currency: 'USD',
+    componentName: 'component-name-1',
+    id: 'id-1',
+    manufacturerName: 'manufacturer-name-1',
+    orderId: 'order-id-1',
+    quantity: 10,
+    size: 'size-1',
+    totalCost: 100,
+    unitPrice: 10,
+    uomQuantity: 1,
+  } as OrderLineResponse;
 
   const defaultVersion = "v1";
+  const secondVersion = "v2";
 
   beforeEach(() => {
     const config: OrdersDataAccessConfig = <any>{};
@@ -142,24 +161,30 @@ describe('OrderService', () => {
   });
 
   describe('Save Order', () => {
-    it('should save order', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
+    [
+      { status: undefined },
+      { status: ProgressStatusEnum.InProgress }
+    ].forEach((event) => {
+      it('should save order', () => {
+        const config = TestBed.inject(OrdersDataAccessConfig);
+        config.procurementOrderURI = 'http://procurementorderuri';
 
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(OrderService);
+        const httpTestingController = TestBed.inject(HttpTestingController);
+        const subject = TestBed.inject(OrderService);
 
-      const results = [];
-      subject
-        .saveOrder({ id: '1' } as OrderViewModel, [{ id: '1' }] as OrderLineViewModel[])
-        .subscribe((result) => results.push(result));
+        const results = [];
+        mockOrder1.erpSync.status = { value: event.status };
+        subject
+          .saveOrder(mockOrder1, { items: [mockOrderLine] } as Paginated<OrderLineResponse>)
+          .subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/saveorder`);
-      request.flush(true);
+        const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/saveorder`);
+        request.flush(true);
 
-      expect(results[0]).toBeTruthy();
-      expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/saveorder`);
+        expect(results[0]).toBeTruthy();
+        expect(request.request.method).toEqual('POST');
+        expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/saveorder`);
+      });
     });
   });
 
@@ -169,22 +194,12 @@ describe('OrderService', () => {
       config.procurementOrderURI = 'http://procurementorderuri';
       const httpTestingController = TestBed.inject(HttpTestingController);
 
-      const order = { id: '1' } as OrderViewModel;
       const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
-      const orderLines = [
-        {
-          id: '1',
-        },
-        {
-          id: '2',
-          isDeleted: true,
-        },
-      ] as OrderLineViewModel[];
 
       const subject = TestBed.inject(OrderService);
       const results = [];
       subject
-        .sendOrder(order, orderLines, emailRequest)
+        .sendOrder(mockOrder1, { items: [mockOrderLine] } as Paginated<OrderLineResponse>, emailRequest)
         .subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/sendorder`);
@@ -207,12 +222,12 @@ describe('OrderService', () => {
       const results = [];
       subject.getOrderById('1').subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/1`);
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/1`);
       request.flush(mockOrder1);
 
       expect(results[0]).toEqual(mockOrder1);
       expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/1`);
+      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/1`);
     });
   });
 
@@ -236,12 +251,12 @@ describe('OrderService', () => {
           subject.getOrderSummaries(event.pageNumber, event.pageSize, event.projectId).subscribe((result) => results.push(result));
         }
 
-        const request = httpTestingController.expectOne(`http://procurementorderuri/v2/orders/summaries?pageNumber=${event.pageNumber}&pageSize=${event.pageSize}&projectId=${event.projectId}`);
+        const request = httpTestingController.expectOne(`http://procurementorderuri/v2/orders/summaries?PageNumber=${event.pageNumber}&PageSize=${event.pageSize}&ProjectId=${event.projectId}`);
         request.flush(mockOrderViews);
 
         expect(results[0]).toEqual(mockOrderViews);
         expect(request.request.method).toEqual('GET');
-        expect(request.request.url).toEqual(`http://procurementorderuri/v2/orders/summaries?pageNumber=${event.pageNumber}&pageSize=${event.pageSize}&projectId=${event.projectId}`);
+        expect(request.request.url).toEqual(`http://procurementorderuri/v2/orders/summaries?PageNumber=${event.pageNumber}&PageSize=${event.pageSize}&ProjectId=${event.projectId}`);
       });
     });
 
@@ -256,34 +271,17 @@ describe('OrderService', () => {
 
       subject.getOrderSummaries().subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/v2/orders/summaries?pageNumber=1&pageSize=100&projectId=`);
+      const request = httpTestingController.expectOne(`http://procurementorderuri/v2/orders/summaries?PageNumber=1&PageSize=100&ProjectId=`);
       request.flush(mockOrderViews);
 
       expect(results[0]).toEqual(mockOrderViews);
       expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual(`http://procurementorderuri/v2/orders/summaries?pageNumber=1&pageSize=100&projectId=`);
+      expect(request.request.url).toEqual(`http://procurementorderuri/v2/orders/summaries?PageNumber=1&PageSize=100&ProjectId=`);
     });
   });
 
   describe('getOrderLinesByOrderId', () => {
     it('should get order lines by order id', () => {
-      const orderLineViews = [
-        {
-          bomLineId: 'bom-line-id-1',
-          catalogNumber: 'catalog-number-1',
-          componentId: 'component-id-1',
-          currency: 'USD',
-          description: 'description-1',
-          id: 'id-1',
-          manufacturer: 'manufacturer-1',
-          orderId: 'order-id-1',
-          quantity: 10,
-          size: 'size-1',
-          totalPrice: 100,
-          unitPrice: 10,
-          uom: 1,
-        },
-      ] as OrderLineViewModel[];
       const config = TestBed.inject(OrdersDataAccessConfig);
       config.procurementOrderURI = 'http://procurementorderuri';
 
@@ -291,14 +289,33 @@ describe('OrderService', () => {
       const subject = TestBed.inject(OrderService);
 
       const results = [];
+      subject.getOrderLinesByOrderId('1', 1, 10,).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orderLines?PageNumber=1&PageSize=10&OrderId=1`);
+      request.flush(mockOrderLine);
+
+      expect(results[0]).toEqual(mockOrderLine);
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orderLines?PageNumber=1&PageSize=10&OrderId=1`);
+    });
+
+    it('should get order lines by order id with default pageSize and pageNumber', () => {
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.procurementOrderURI = 'http://procurementorderuri';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(OrderService);
+
+      const results = [];
+
       subject.getOrderLinesByOrderId('1').subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/orderline/getorderlinesbyorderid/1`);
-      request.flush(mockOrderLineViews);
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orderLines?PageNumber=1&PageSize=100&OrderId=1`);
+      request.flush(mockOrderViews);
 
-      expect(results[0]).toEqual(mockOrderLineViews);
+      expect(results[0]).toEqual(mockOrderViews);
       expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/orderline/getorderlinesbyorderid/1`);
+      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orderLines?PageNumber=1&PageSize=100&OrderId=1`);
     });
   });
 

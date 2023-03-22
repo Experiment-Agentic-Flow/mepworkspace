@@ -11,6 +11,10 @@
     "title": "Specifications",
     "link": "Manage Specifications"
   },
+  "underConstruction" : {
+    "title": "Site Under Construction",
+    "text": "This application is currently under construction. Thank you for your patience!"
+  },
   "materials": {
     "title": "Materials",
     "link": "Manage Materials",
