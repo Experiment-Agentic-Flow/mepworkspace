@@ -40,7 +40,6 @@ export interface IFeatureToggle {
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
-  LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
   Twine_CostLib: boolean;
   Twine_Project: boolean;
@@ -70,7 +69,10 @@ export interface IFeatureToggle {
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
+  CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
+  TruEst_LinkUnlinkAnnotation: boolean;
+  TruEst_DEV_ShowV1Estimates: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -122,7 +124,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
-  LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
   Twine_CostLib: boolean;
   Twine_Project: boolean;
@@ -154,7 +155,10 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
+  CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
+  TruEst_LinkUnlinkAnnotation: boolean;
+  TruEst_DEV_ShowV1Estimates: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -206,7 +210,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
   TruEst_HVAC: false,
-  LC_BetaTesting: false,
   Twine_Estimate: false,
   Twine_CostLib: false,
   Twine_Project: false,
@@ -238,5 +241,8 @@ export const initialFeatureData: FeatureToggleData = {
   LC_TrimbleConnectProjects: false,
   TruEst_LC_DEV_DiffLevelsStyles: false,
   TruEst_DEV_Assemblies_UK: false,
+  CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
+  TruEst_LinkUnlinkAnnotation: false,
+  TruEst_DEV_ShowV1Estimates: false,
 };

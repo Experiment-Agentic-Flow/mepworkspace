@@ -47,6 +47,8 @@
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez d'abord une ligne",
   "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
+  "unlinkButtonTooltip": "Dissocier un article d'une annotation",
+  "disabledUnlinkButtonTooltip": "Pour dissocier un article d'une annotation, sélectionnez un article associé",
   "automaticFittingsLabel": "Raccords générés automatiquement",
   "grid": {
     "source": "Source",
