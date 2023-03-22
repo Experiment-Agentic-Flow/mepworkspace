@@ -170,6 +170,13 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  /**
+   * To add a new report, add it to the array for its role here, and match the "name" to the name for the report id in environment.ts
+   * disabled: Displays the tab as greyed out, and displays the text rather than a report.
+   * dormant: Tab appears normal but displays "under construction" symbol along with the text.
+   * report: Power BI embedReport details.
+   * element: The html element where the tab's report will be displayed.
+   */
   public createManufacturerTabs() {
     this.reportTabs = [
       {
@@ -281,6 +288,10 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
   public createInternalTabs(){
     this.reportTabs = [
       {
+        title: 'Trimble Construction Content', name: 'trimbleConstructionContent', disabled: null, report: null, element: null,
+      	tooltip: 'Click to go to Trimble Construction Content', dormant: null
+      },
+      {
         title: 'Trimble Components', name: 'trimbleComponents', disabled: null, report: null, element: null,
       	tooltip: 'Click to go to Trimble Components', dormant: null
       },
@@ -351,7 +362,7 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.subscriptions.push(this.stateService.settingClaims.subscribe(
       setting => {
         if(!setting){
-          if(this.reportTabs[0].report !== null){
+          if(this.activeTab.report !== null){
             return;
           }
           if (this.isUserInternal) {
@@ -485,6 +496,7 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
     // if token already expired, generate new token and set the access token
 
     if (timeout <= 0) {
+      this.activeTab.report = null;
       this.displayReport(() => {
         this.logService.writeLine('displayReport() called to update the expired embed token');
       });
@@ -495,12 +507,10 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
         // whichever timer runs out first will reset everything
         this.expirationTimers.forEach(e => clearInterval(e));
         this.reportTabs.forEach(t => {
-          if(t.name !== this.activeTab.name){
             if(t.report){
               this.reportsService.resetHtmlElement(t.element.nativeElement);
             }
               t.report = null;
-          }
         });
 
         this.displayReport(() => {

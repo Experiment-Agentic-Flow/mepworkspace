@@ -3,6 +3,7 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  ampURI: 'https://ecom-stg.trimblepaas.com/account',
   applicationHome: '',
   applicationId: 'csui',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
@@ -11,17 +12,17 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   consumerKey: 'b020abc0-4d73-497c-bad5-9324dbe4e508',
-  hvacShopURI: '',
+  hvacShopDataURI: '',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: '',
-  loggerURI: '', 
+  loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/csui',
   productId: 'ef52986c-a476-4473-a742-1228c056d946',
   production: false,
-  redirectUrl: 'https://dev-csui.trimbleplatform.ninja/login', 
+  redirectUrl: 'https://dev-csui.trimbleplatform.ninja/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
@@ -32,6 +33,7 @@ export const environment: IEnvironment = {
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
+    showSiteUnderConstruction: false
   }
 };

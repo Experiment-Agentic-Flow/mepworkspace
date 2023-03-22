@@ -1,10 +1,8 @@
 ﻿{
   "assembliesGrid": {
     "description": "Description de l'assemblage",
-    "creationDate": "Date de création",
-    "createdBy": "Créé par",
-    "modificationDate": "Date de modification",
-    "modifiedBy": "Modifié par",
+    "creationDate": "Date de création",    
+    "modificationDate": "Date de modification",    
     "selectFolder": "Sélectionner un dossier",
     "selectFolderDescription": "Sélectionnez un dossier sur la gauche pour voir vos assemblages.",
     "createInitialFolder": "Créer un dossier initial",
@@ -93,6 +91,9 @@
     "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout",
     "invalidFolderName": "Vous avez saisi un nom invalide",
     "uniqueFolderNameRequired": "Un nom de dossier unique est requis"
+  },
+  "assembliesIndustryToolbar": {
+    "electrical": "Électricité"
   },
   "noDataText": "Il n'y a pas d'articles à afficher.",
   "deleteConfirmButtonText": "Supprimer",

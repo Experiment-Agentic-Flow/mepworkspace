@@ -63,8 +63,9 @@ libs/construction-content-portal/                                   @@Clams
 libs/electricaldomain/                                              @@Rocket
 
 libs/hcui/	                                                        @@EstimationGroup
-libs/hcui/automatic-fittings                                        @@Quantum
+libs/hcui/takeoff/automatic-fittings                                @@Quantum
 libs/hcui/closeout/	                                                @@EstimationGroup
+libs/hcui/content-provider/	                                        @@Willow
 libs/hcui/content-providers/	                                    @@Willow
 libs/hcui/drawings/	                                                @@EstimationGroup
 libs/hcui/estimate-export/	                                        @@Quantum
@@ -112,10 +113,12 @@ libs/shared/content-providers/                                      @@Willow
 libs/shared/content-search/	                                        @@Willow
 libs/shared/feature-flags/                             	            @@Beethoven
 libs/shared/gainsight/                                              @@EstimationGroup
+libs/shared/hvac/specifications/                                    @@Atom
 libs/shared/platform/mep-authenticate/	                            @@EstimationGroup
 libs/shared/platform/mep-sites/	                                    @@EstimationGroup
 libs/shared/platform/terms-of-service/	                            @@Quantum
 libs/shared/user-interface/                     	                @@EstimationGroup
+libs/shared/user-interface/mep-tree/                                @@Atom
 libs/shared/utilities/                                              @@EstimationGroup
 libs/shared/application/navigation                                  @@Beethoven
 libs/shared/platform/projects/                                      @@Beethoven @@Phoenix

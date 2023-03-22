@@ -27,6 +27,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       catalogNumber: { dataField: 'catalogNumber', name: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription', name: 'itemDescription' },
       size: { dataField: 'sizeString', name: 'sizeString' },
+      manufacturer: { dataField: 'manufacturer', name: 'manufacturer' },
       workBreakdownExtendedColumns: [
         { dataField: 'wbs-extended-1', name: 'wbs-extended-1' },
         { dataField: 'wbs-extended-2', name: 'wbs-extended-2' },
@@ -69,6 +70,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       'catalogNumber',
       'itemDescription',
       'sizeString',
+      'manufacturer',
       'wbs-extended-1',
       'wbs-extended-2',
       'drawingId',
@@ -105,10 +107,6 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       },
       {
         key: Catalog.Luckins,
-        translation: translocoService.translate(`source.${Catalog.Luckins}`),
-      },
-      {
-        key: Catalog.TopazComponent,
         translation: translocoService.translate(`source.${Catalog.Luckins}`),
       },
     ];

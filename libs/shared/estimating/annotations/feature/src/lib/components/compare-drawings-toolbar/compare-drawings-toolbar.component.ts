@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
@@ -23,9 +24,12 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Output() copyAllAnnotations = new EventEmitter<void>();
   @Output() saveOverlay = new EventEmitter<void>();
 
+  constructor(private annotationsFacade: AnnotationsFacade) {}
+
   drawingNamesText: string;
   DrawingCompareMode: any = DrawingCompareMode;
-  
+  isAutoAlignComplete$ = this.annotationsFacade.isAutoAlignComplete$;
+
   ngOnInit() {
     if (this.originalDrawingName && this.revisedDrawingName) {
       this.drawingNamesText = `${this.originalDrawingName} vs. ${this.revisedDrawingName}`;
@@ -35,8 +39,7 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   onCancel(): void {
     if (this.isInManualAlignMode) {
       this.manualAlignCancel.emit();
-    }
-    else {
+    } else {
       this.cancelDrawingCompareMode.emit();
     }
   }
@@ -57,7 +60,7 @@ export class CompareDrawingsToolbarComponent implements OnInit {
     this.copyAllAnnotations.emit();
   }
 
-  onSaveOverlay(){
+  onSaveOverlay() {
     this.saveOverlay.emit();
   }
 }

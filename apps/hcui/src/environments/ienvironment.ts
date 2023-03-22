@@ -17,7 +17,6 @@ export interface IEnvironment {
   readonly productId: string;
   readonly aptrinsicKey: string;
   readonly productSKUs: Array<Product>;
-  readonly trialproductSKUs: Array<Product>;
   readonly trimbleConnectEnvironment: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
@@ -74,6 +73,7 @@ export interface IEnvironment {
   readonly luckinsURIv2: string;
   readonly measurementReportURI: string;
   readonly mcaaWebLemURI: string;
+  readonly myTrimbleURI: string;
   readonly nodesolverURI: string;
   readonly organizerURI: string;
   readonly picklistURI: string;
@@ -105,21 +105,13 @@ export interface IEnvironment {
 }
 
 interface IEnvironmentFeatures {
-  copyPasteAnnotations: boolean;
   addersElevation: boolean;
   settings: boolean;
-  dimensionTool: boolean;
-  arrowTool: boolean;
-  highlighterTool: boolean;
-  rectangularWorkspaceTool: boolean;
   showOnDrawing: boolean;
   drawingLegend: boolean;
-  polarModeSettings: boolean;
   symbolPoints: boolean;
-  polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
-  annotationProperties: boolean;
   drawingExport: boolean;
   autoCountTool: boolean;
   areaTool: boolean;
@@ -156,7 +148,6 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   aptrinsicKey = null;
   productSKUs = null;
-  trialproductSKUs = null;
   trimbleConnectEnvironment = null;
   regionLocales = null;
   workbenchRegionsIndustriesConfig = null;
@@ -208,6 +199,7 @@ export class IEnvironmentTest implements IEnvironment {
   luckinsURIv2 = null;
   measurementReportURI = null;
   mcaaWebLemURI = null;
+  myTrimbleURI = null;
   nodesolverURI = null;
   organizerURI = null;
   picklistURI = null;

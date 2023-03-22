@@ -85,5 +85,19 @@
       "https://www.youtube.com/c/TrimbleMEP",
       "https://www.linkedin.com/showcase/trimble-mep"
     ]
+  },
+  "HelpPagePDFs": {
+    "ManufacturerUserGuidePDF": [
+      "Construction Analytics\nManufacturer User Guide\nWhat is Construction Analytics?",
+      "8"
+    ],
+    "AnalyticsScoreOverviewPDF": [
+      "Score v2.0\nAn overview of the Construction Analytics \nManufacturer Score\nOverview",
+      "2"
+    ],
+    "ContractorOverviewPDF": [
+      "Construction Analytics\nfor Contractors\nT rimble’s Construction Analytics for \ncontractors",
+      "2"
+    ]
   }
 }

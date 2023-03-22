@@ -11,7 +11,7 @@ test.describe('Content Browser edit tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
   const ballValveId = '5e68045a-91da-45a7-b420-e5da092532bd';
-  const category = ' Ball Valve ';
+  const category = 'Ball Valve';
 
   test.beforeAll(async ({ url, username, password }) => {
     pageObject = new AppPage(url, username, password);
@@ -70,7 +70,7 @@ test.describe('Content Browser edit tests', () => {
   });
 
   test('Test should check if the details list is populated', async () => {
-    const groupedProperties = await pageObject.getDetailListProperties();
+    const groupedProperties = await pageObject.getDetailsList();
 
     expect(await groupedProperties.count()).toBeGreaterThan(0);
   });

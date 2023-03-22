@@ -14,12 +14,16 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
 })
 export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
+  @Input() isValidationEnabled = false;
 
   @ViewChild('countInput') countInput: DxNumberBoxComponent;
   @ViewChild('lengthInput') lengthInput: DxNumberBoxComponent;
 
   private unsubscribe$ = new Subject();
   readonly formControlName = 'takeoffMeasure';
+
+  private isTakeoffMeasureTypeReadOnly = false;
+  private ignoreMeasureTypeChange = false;
 
   readonly measureForm = this.formBuilder.group({
     measureType: [ItemMeasureType.Count],
@@ -56,6 +60,14 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     this.takeoffForm.addControl(this.formControlName, this.measureForm, { emitEvent: false });
 
     this.focusQuantityInput();
+
+    this.takeoffMeasureFacade.updateTakeoffCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
+      this.countInput.value = count.quantity;
+    });
+
+    this.takeoffMeasureFacade.updateTakeoffLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
+      this.lengthInput.value = length.quantity;
+    });
   }
 
   ngOnDestroy(): void {
@@ -100,6 +112,19 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
         this.measureForm.controls.count.setValue(takeoff.count, { emitEvent: false });
         this.measureForm.controls.length.setValue(takeoff.length, { emitEvent: false });
       });
+
+    this.takeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$
+      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
+      .subscribe((isTakeoffMeasureTypeReadOnly) => {
+        this.isTakeoffMeasureTypeReadOnly = isTakeoffMeasureTypeReadOnly;
+        this.ignoreMeasureTypeChange = true;
+        if (isTakeoffMeasureTypeReadOnly) {
+          this.measureForm.controls.measureType.disable();
+        } else {
+          this.measureForm.controls.measureType.enable();
+        }
+        this.ignoreMeasureTypeChange = false;
+      });
   }
 
   private updateTakeoffOnFormEdits() {
@@ -114,7 +139,9 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     this.measureForm.controls.measureType.valueChanges
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((measureType: ItemMeasureType) => {
-        this.takeoffMeasureFacade.measureTypeSelected(measureType);
+        if (!this.ignoreMeasureTypeChange) {
+          this.takeoffMeasureFacade.measureTypeSelected(measureType);
+        }
       });
   }
 }

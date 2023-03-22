@@ -8,7 +8,7 @@ import {
   Output,
   QueryList,
   ViewChild,
-  ViewChildren
+  ViewChildren,
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -18,17 +18,18 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
-  TakeoffCommittedEventArgs
+  TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-takeoff-create-custom-item',
@@ -52,7 +53,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   @Input() annotationGroupId: string;
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
-  @Input() panelTopPosition = '39px';
+  @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;
@@ -64,9 +65,9 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   public get isSubmitDisabled() {
     return Boolean(
       !this.quantityControl ||
-      (!this.quantityControl.value && this.quantityControl.value !== 0) ||
-      this.quantityControl.invalid ||
-      this.quantityControl.errors
+        (!this.quantityControl.value && this.quantityControl.value !== 0) ||
+        this.quantityControl.invalid ||
+        this.quantityControl.errors
     );
   }
 
@@ -104,7 +105,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     private stateService: StateService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private takeoffWbsService: TakeoffWbsBuilderService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.initPriceLaborQuantity();
@@ -166,7 +167,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
 
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+      .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
 
     this.stateService.userId$.pipe(take(1)).subscribe((result) => (this.userId = result));
     this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
@@ -233,6 +234,9 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
 
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(customLineItem, wbsNodes);
+    if (this.currentAnnotation) {
+      this.currentAnnotation.description = customLineItem.itemDescription;
+    }
 
     if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
       if (!this.currentAnnotation.user) {

@@ -85,7 +85,7 @@
         <div *ngIf="selectedType?.id == valueTypeIsPercent" class="row wizard-combo prevent-dragdrop mb-3"
           draggable="false">
           <div class="col">
-            <bs-combo-box #bsComboBoxRateColumns [id]="rateColumns" [itemsSource]="allColumns"
+            <bs-combo-box #bsComboBoxRateColumns [id]="rateColumns" [itemsSource]="allBaseRateAndCustomRateColumns"
               [selectedValue]="selectedRateColumn? selectedRateColumn.id : undefined"
               (onItem)="applyToRateColumnChanged($event)" height="37px" width="100%" menuWidth="100%"
               placeholder="{{ tl('labEqRateTable.customRateSidePanelLabels.chooseRateColumns') }}"

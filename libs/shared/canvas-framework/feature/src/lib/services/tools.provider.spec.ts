@@ -245,18 +245,6 @@ describe('ToolsProvider', () => {
     });
   });
 
-  describe('render PDF on canvas', () => {
-    it('should define COMMAND.renderPDFOnCanvas', () => {
-      const canvasCommand = toolsProvider.renderPDFOnCanvas;
-      expect(canvasCommand.id).toEqual('renderPDFOnCanvas');
-      expect(canvasCommand.type).toEqual(TOOL_TYPE.toggle);
-      expect(canvasCommand.command).toEqual(COMMAND.renderPDFOnCanvas);
-      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.debug);
-      expect(canvasCommand.enabled).toEqual(true);
-      expect(canvasCommand.active).toEqual(false);
-    });
-  });
-
   describe('combineTools', () => {
     it('should return a tool that combines ids, names, commands and hotkeys', () => {
       const result = toolsProvider.combineTools([

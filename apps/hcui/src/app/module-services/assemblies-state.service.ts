@@ -7,7 +7,8 @@ import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/f
 import { Observable } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
-import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesStateService extends StateService {
@@ -20,7 +21,8 @@ export class AssembliesStateService extends StateService {
     private contentProviderFactory: AssembliesContentProviderFactory,
     private customerFacade: CustomerFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private assembliesHelper: AssembliesHelper
   ) {
     super();
 
@@ -30,9 +32,17 @@ export class AssembliesStateService extends StateService {
     this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.CT_Access3DViewer));
     const license$ = this.licenseFacade.license$;
     this.accessCraftTableEnabled$ = this.licenseFacade.featureFlagData$.pipe(
-      withLatestFrom(license$),
-      map(([featureFlagData, license]) => {
-        return featureFlagData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1;
+      withLatestFrom(license$, this.applicationSettingsFacade.applicationSettings$),
+      map(([featureFlagData, license, applicationSettings]) => {
+        return (
+          featureFlagData.TruEst_AccessCraftTable &&
+          license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
+          this.assembliesHelper.checkRegionWithIndustries(
+            environment.workbenchRegionsIndustriesConfig.regionsIndustries,
+            applicationSettings.region,
+            applicationSettings.selectedIndustries
+          )
+        );
       })
     );
   }

@@ -100,6 +100,7 @@ export interface AnnotationsState {
   isEstimatingFilteringEnabled: boolean;
   isMeasurementReportInProgress: boolean;
   currentAdderOrElevationValue?: number;
+  isAutoAlignComplete: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -132,6 +133,7 @@ export const initialState: AnnotationsState = {
   isEstimatingFilteringEnabled: true,
   isMeasurementReportInProgress: false,
   currentAdderOrElevationValue: null,
+  isAutoAlignComplete: false
 };
 
 export interface AnnotationsPartialState {
@@ -611,6 +613,7 @@ export function annotationsReducer(
       state = {
         ...state,
         currentDrawingCompareMatrix: matrix,
+        isAutoAlignComplete: true,
       };
       break;
     }
@@ -632,6 +635,7 @@ export function annotationsReducer(
       state = {
         ...state,
         currentDrawingCompareMatrix: null,
+        isAutoAlignComplete: false,
       };
       break;
     }

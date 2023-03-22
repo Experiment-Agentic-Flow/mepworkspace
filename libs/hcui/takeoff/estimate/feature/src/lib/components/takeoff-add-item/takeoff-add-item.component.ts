@@ -1,22 +1,22 @@
-import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { StateService } from '../../application-services/state.service';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import cloneDeep from 'lodash/cloneDeep';
+import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { filter, map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
   TakeoffCommittedEventArgs,
 } from './takeoff-add-item-event-args.model';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import cloneDeep from 'lodash/cloneDeep';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-takeoff-item',
@@ -31,7 +31,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Input() isQuantityReadOnly: boolean;
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
-  @Input() panelTopPosition = '39px';
+  @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
   @Input() showAutomaticFittings = false;
 
@@ -266,6 +266,9 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.showBusy = true;
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
     this.estimateLineItem.origin = Origin.Manual;
+    if (this.currentAnnotation) {
+      this.currentAnnotation.description = this.estimateLineItem.itemDescription;
+    }
 
     let wbsNodes: WbsNodeExtended[] = [];
     if (this.addTakeoffForm.value.workBreakdowns != null) {

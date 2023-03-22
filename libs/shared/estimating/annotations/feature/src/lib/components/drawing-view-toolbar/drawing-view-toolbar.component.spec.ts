@@ -253,7 +253,7 @@ describe('DrawingViewToolbarComponent', () => {
       createComponent();
 
       const emitSpy = spyOn(component.viewsSelected, 'emit');
-      
+
       component.drawingsActive = true;
       component.filterActive = true;
       component.viewsActive = true;
@@ -272,7 +272,7 @@ describe('DrawingViewToolbarComponent', () => {
       createComponent();
 
       const emitSpy = spyOn(component.filterSelected, 'emit');
-      
+
       component.drawingsActive = true;
       component.filterActive = true;
       component.viewsActive = true;
@@ -285,13 +285,13 @@ describe('DrawingViewToolbarComponent', () => {
       expect(emitSpy).toHaveBeenCalledWith(false);
     });
   });
-  
+
   describe('onDrawingsSelected', () => {
     it('should toggle the drawingsActive state and emit a drawingsSelected event and set drawingsActive to false', () => {
       createComponent();
 
       const emitSpy = spyOn(component.drawingsSelected, 'emit');
-      
+
       component.drawingsActive = true;
       component.filterActive = true;
       component.viewsActive = true;

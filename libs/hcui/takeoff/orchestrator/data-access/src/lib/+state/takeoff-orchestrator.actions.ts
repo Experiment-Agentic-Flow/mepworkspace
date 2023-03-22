@@ -1,6 +1,16 @@
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
+
+export const generateLineItem = createAction(
+  '[TakeoffOrchestrator] Generate Line Item',
+  props<{ estimateLineItem: Partial<EstimateLineItem> }>()
+);
+
+export const lineItemGenerated = createAction(
+  '[TakeoffOrchestrator] LineItem Generated',
+  props<{ estimateLineItem: EstimateLineItem | undefined }>()
+);
 
 export const takeoffOrchestratorConnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Connected');
 
