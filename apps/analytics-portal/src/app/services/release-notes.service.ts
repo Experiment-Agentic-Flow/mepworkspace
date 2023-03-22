@@ -186,24 +186,6 @@ export class ReleaseNotesService {
     return arr;
   }
 
-  get allReleaseNotesDistributor(): ReleaseNote[] {
-    const rn = [
-    ];
-    return rn;
-  }
-
-  // Returns the first release note from all release notes
-  get currentReleaseNotesDistributor(): ReleaseNote {
-    return this.allReleaseNotesDistributor[0];
-  }
-
-  // Returns all release notes except the first one
-  get historicalReleaseNotesDistributor(): ReleaseNote[] {
-    const arr = this.allReleaseNotesDistributor;
-    arr.splice(0, 1);
-    return arr;
-  }
-
   get allReleaseNotesContractor(): ReleaseNote[] {
     const rn = [
     ];

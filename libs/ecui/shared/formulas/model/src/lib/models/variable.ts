@@ -47,6 +47,17 @@ export class Variable {
     return nv;
   }
 
+  static toVariableValue(variable: Variable): VariableValue {
+    const initialValue = variable.initialValue ?? 0;
+    const vv = new VariableValue(variable.name, initialValue, variable.unit);
+    if (variable.choices && variable.choices.length) {
+      const choice = variable.choices.firstOrDefault(c => c.code === initialValue);
+      if (choice)
+        vv.valueName = choice.name;
+    }
+    return vv;    
+  }
+
   static hasMinimum(variable: Variable): boolean {
     if (!variable) return false;
 
@@ -71,11 +82,21 @@ export class Variable {
 export class VariableValue {
   name: string;
   value: number;
+  valueName: string;
   unit: string;
-  constructor(name: string, value: number, unit: string) {
+  drawingId: string;
+  annotationId: string;
+  
+  constructor(name: string, value: number, unit: string, valueName?: string, drawingId?: string, annotationId?: string) {
     this.name = name;
     this.unit = unit;
     this.value = value;
+    if (valueName)
+      this.valueName = valueName;
+    if (drawingId)
+      this.drawingId = drawingId;
+    if (annotationId)
+      this.annotationId = annotationId;
   }
 }
 

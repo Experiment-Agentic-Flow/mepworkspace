@@ -403,6 +403,7 @@ describe('StylesOverviewComponent', () => {
       const tabSelected = { detail: StyleLevel.Job };
       component.onTabChange(tabSelected);
       fixture.detectChanges();
+      component.onTabChange(tabSelected);
 
       expect(component.activeTab).toEqual(StyleLevel.Job);
     });
@@ -566,7 +567,7 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('Styles tabs', () => {
-    it('should show two tabs when industry selection feature is enabled and job context is present', () => {
+    it('should show company and job tabs when industry selection feature is enabled and job context is present', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isIndustrySelectionEnabled$ = of(true);
 
@@ -580,17 +581,25 @@ describe('StylesOverviewComponent', () => {
       expect(component.tabs[1].id).toEqual(StyleLevel.Company);
     });
 
-    it('should show one tab when industry selection feature is enabled and job context is not present', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(true);
+    [
+      { isIndustrySelectionEnabled: true, isJobStyleLevelVisible: false },
+      { isIndustrySelectionEnabled: false, isJobStyleLevelVisible: true },
+      { isIndustrySelectionEnabled: false, isJobStyleLevelVisible: false },
+    ].forEach((testCase) => {
+      it(`should show company tab only when industry selection feature is ${
+        testCase.isIndustrySelectionEnabled ? 'enabled' : 'disabled'
+      } and job context is ${testCase.isJobStyleLevelVisible ? 'present' : 'not present'}`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isIndustrySelectionEnabled$ = of(testCase.isIndustrySelectionEnabled);
 
-      const fixture = TestBed.createComponent(StylesOverviewComponent);
-      const component = fixture.componentInstance;
-      component.isJobStyleLevelVisible = false;
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(StylesOverviewComponent);
+        const component = fixture.componentInstance;
+        component.isJobStyleLevelVisible = testCase.isJobStyleLevelVisible;
+        fixture.detectChanges();
 
-      expect(component.tabs.length).toEqual(1);
-      expect(component.tabs[0].id).toEqual(StyleLevel.Company);
+        expect(component.tabs.length).toEqual(1);
+        expect(component.tabs[0].id).toEqual(StyleLevel.Company);
+      });
     });
   });
 
@@ -619,7 +628,7 @@ describe('StylesOverviewComponent', () => {
       expect(grid).toBeTruthy();
     });
 
-    it('should show the job styles grid when industry selection feature is enabled and current tab is job', () => {
+    it('should show the job styles grid when industry selection feature is enabled, job context is present, and current tab is job', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isIndustrySelectionEnabled$ = of(true);
 
@@ -629,8 +638,8 @@ describe('StylesOverviewComponent', () => {
       component.activeTab = StyleLevel.Job;
       fixture.detectChanges();
 
-      const jobContainer = fixture.debugElement.query(By.css(`#jobStylesGrid`)).nativeElement;
-      expect(jobContainer).toBeTruthy();
+      const grid = fixture.debugElement.query(By.css(`#jobStylesGrid`)).injector.get(MEPGridComponent);
+      expect(grid).toBeTruthy();
     });
   });
 });

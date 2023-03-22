@@ -93,7 +93,8 @@
     "uniqueFolderNameRequired": "Unique folder name is required"
   },
   "assembliesIndustryToolbar": {
-    "electrical": "Electrical"
+    "electrical": "Electrical",
+    "mechanical": "Mechanical"
   },
   "noDataText": "There are no items to display.",
   "deleteConfirmButtonText": "Delete",
