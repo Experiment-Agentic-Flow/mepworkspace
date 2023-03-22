@@ -864,6 +864,7 @@ describe('BomGridComponent', () => {
       spyOn(stateService, 'createOrders');
       stateService.isCreateOrdersSuccess$ = isCreateOrdersSuccessSubject.asObservable();
       stateService.isCreateOrdersFailure$ = isCreateOrdersFailureSubject.asObservable();
+      stateService.projectInfo$ = of({ id: undefined, name: undefined } as ProjectInfo);
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       projectsFacade.selectedBom$ = of(<BomModel>{ id: 'bom-id-1', name: 'bom-name-1' });
       projectsFacade.selectedProject$ = of(<ProjectResponse>{ id: 'project-id-1', name: 'project-name-1' });

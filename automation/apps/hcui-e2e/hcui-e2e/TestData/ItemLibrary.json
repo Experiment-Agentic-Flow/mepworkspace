@@ -29,8 +29,34 @@
     "WorkBreakdown": "",
     "NetPrice": "2,804.82",
     "CountQuantity": "10.00",
-    "Size":"2xDx1/2",
+    "Size": "2xDx1/2",
     "TotalLaborHrs": "5.000",
     "TotalPrice": "280.48"
+  },
+  {
+
+    "CatalogNumber": "54C3-1-1/4", 
+    "ItemDescription": "4\" Octagon Plaster Ring w/ Round Opening - Steel", 
+    "Price": "10,137.15",
+    "Labor": "10.000",
+    "LaborUnit": "100",
+    "PriceUnit": "100",
+    "Material": "material",
+    "ItemType": "Plaster Rings",
+    "Manufacturer": "ABB Steel City",
+    "SizeOne": "2",
+    "SizeTwo": "D",
+    "SizeThree": "1/2",
+    "Source": "Trade Service",
+    "QuantityIs": "Count Based",
+    "Drawing": "No drawing",
+    "Origin": "Manual",
+    "DiscountMultiplier": "1.000",
+    "WorkBreakdown": "",
+    "NetPrice": "10,137.15",
+    "CountQuantity": "10.00",
+    "Size": "1-1/4\" D",
+    "TotalLaborHrs": "1.000",
+    "TotalPrice": "1,013.72"
   }
 ]

@@ -93,6 +93,7 @@
     "hcui-shared-ui": "libs/hcui/shared/ui",
     "hcui-summary-data-access": "libs/hcui/summary/data-access",
     "hcui-summary-feature": "libs/hcui/summary/feature",
+    "hcui-takeoff-assemblies-data-access": "libs/hcui/takeoff/assemblies/data-access",
     "hcui-takeoff-assemblies-feature": "libs/hcui/takeoff/assemblies/feature",
     "hcui-takeoff-automatic-fittings-data-access": "libs/hcui/takeoff/automatic-fittings/data-access",
     "hcui-takeoff-automatic-fittings-feature": "libs/hcui/takeoff/automatic-fittings/feature",

@@ -47,6 +47,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _bySource = By.CssSelector("[data-test-field=\"source\"]");
     private By _byUniqueWarningMessage = By.CssSelector("[class=\"text-danger\"]");
 
+
     #endregion
 
     #region Methods
@@ -104,6 +105,8 @@ namespace hcui_e2e.Pages.FavoritesLists
     }
 
     public void ClickSaveButton() => ActionsHelper.Click(_byModalSubmit);
+
+    public void ClickClosePanel() => ActionsHelper.Click(_byClosePanel);
 
     public void ClickTitleName(string title) => ActionsHelper.Click(By.CssSelector("[title=\"" + title + "\"]"));
 
