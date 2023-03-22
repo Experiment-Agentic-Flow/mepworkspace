@@ -19,7 +19,7 @@ export interface SupplyPartialState {
 }
 
 export const supplyAdapter: EntityAdapter<SupplyEntity> = createEntityAdapter<SupplyEntity>({
-  selectId: (supplyEntity: SupplyEntity) => supplyEntity.supplyId
+  selectId: (supplyEntity: SupplyEntity) => supplyEntity.supplyId || 'def_value'
 });
 
 export const initialSupplyState: SupplyState = supplyAdapter.getInitialState({
