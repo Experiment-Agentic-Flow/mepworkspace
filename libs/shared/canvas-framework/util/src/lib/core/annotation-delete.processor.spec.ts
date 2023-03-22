@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { CanvasTool, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectStyler,
@@ -6,7 +7,6 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CanvasTool, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -18,6 +18,7 @@ import Connection, { ObjectConnection, ObjectConnectionIds } from './connection'
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
+import WorkspaceUtil from './utilities.workspace';
 
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -28,6 +29,7 @@ describe('AnnotationDeleteProcessor', () => {
   let connection: Connection;
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
+  let workspaceUtil: WorkspaceUtil;
   let destroySpy;
 
   let spyResults;
@@ -46,6 +48,9 @@ describe('AnnotationDeleteProcessor', () => {
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
+
+    workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveTool.setTool({ name: '' } as CanvasTool);
@@ -89,6 +94,10 @@ describe('AnnotationDeleteProcessor', () => {
         {
           provide: Utilities,
           useValue: utilities,
+        },
+        {
+          provide: WorkspaceUtil,
+          useValue: workspaceUtil,
         },
       ],
     }).inject(AnnotationDeleteProcessor);
@@ -745,6 +754,39 @@ describe('AnnotationDeleteProcessor', () => {
         expect(previousCircle.connections as ObjectConnection[]).toEqual([
           { attach: 'end', line: previousCircleEndLine },
         ]);
+      });
+    });
+
+    describe('updating colliding objects', () => {
+      beforeEach(() => {
+        (ObjectUtils.destroy as jasmine.Spy).and.callFake((obj) => {
+          obj && delete obj.canvas;
+          const group = spyResults.Selector.getObjectGroup;
+          const index = group.indexOf(obj);
+          if (index >= 0) {
+            group.splice(index, 1);
+          }
+        });
+      });
+
+      it('should update the objects inside annotation if annotation is workspace', () => {
+        const objectToDelete = AnnotationsHelper.generateRectangleWorkspace();
+        spyResults.Selector.getObjectGroup = [objectToDelete];
+
+        annotationDeleteProcessor.deleteObjects([objectToDelete]);
+
+        expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
+        expect(dataSerializer.updateAndSaveCollidingObjects).toHaveBeenCalled();
+      });
+
+      it('should NOT update the objects inside annotation if annotation is NOT workspace', () => {
+        const objectToDelete = AnnotationsHelper.generateAnnotationObjects_connectedLine(3);
+        spyResults.Selector.getObjectGroup = [objectToDelete];
+
+        annotationDeleteProcessor.deleteObjects([objectToDelete]);
+
+        expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
+        expect(dataSerializer.updateAndSaveCollidingObjects).not.toHaveBeenCalled();
       });
     });
   });
