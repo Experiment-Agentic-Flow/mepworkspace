@@ -1,0 +1,27 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/electricaldomain/supply/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/electricaldomain/supply/data-access/**/*.ts",
+          "libs/electricaldomain/supply/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/supply/data-access/src/test.ts",
+        "tsConfig": "libs/electricaldomain/supply/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/supply/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/electricaldomain-supply-data-access"]
+    }
+  },
+  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "tags": ["scope:electricaldomain", "type:data-access"]
+}
