@@ -96,6 +96,7 @@
   },
   "graphicalTakeoff": {
     "filterList": "Filtrer la liste",
+    "filterStyles": "Filtrer les styles",
     "footer": {
       "scale": "Échelle"
     },
