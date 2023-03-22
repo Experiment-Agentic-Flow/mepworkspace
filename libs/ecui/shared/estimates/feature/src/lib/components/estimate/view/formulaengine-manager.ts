@@ -361,20 +361,24 @@ export class FormulaEngineManager {
         for (let ix = 0; ix < formula.variables.length; ++ix) {
             const variable = formula.variables[ix];
             const value = valueMap[variable.name];
-            const unit = getUnitByKey(value.unit);
-            let convertedValue = value.value;
-            if (unit)
-                convertedValue = convertedValue * unit.convertMultiply / unit.convertDivide;
+            if ( ! value) {
+              console.log("evaluateFormulaLocally: failed to find mayching value for " + variable.name);
+            } else {
+              const unit = getUnitByKey(value.unit);
+              let convertedValue = value.value;
+              if (unit)
+                  convertedValue = convertedValue * unit.convertMultiply / unit.convertDivide;
 
-            const indexname = "@@@" + ix + "@@@";
+              const indexname = "@@@" + ix + "@@@";
 
-            while (definition.indexOf(variable.name) >= 0)
-                definition = definition.replace(variable.name, indexname);
+              while (definition.indexOf(variable.name) >= 0)
+                  definition = definition.replace(variable.name, indexname);
 
-            const varRef = FormulaEngineManager.evaluationStateObjectName + "." + variable.name;
-            evaluateState[variable.name] = convertedValue;
-            while (definition.indexOf(indexname) >= 0)
-                definition = definition.replace(indexname, varRef);
+              const varRef = FormulaEngineManager.evaluationStateObjectName + "." + variable.name;
+              evaluateState[variable.name] = convertedValue;
+              while (definition.indexOf(indexname) >= 0)
+                  definition = definition.replace(indexname, varRef);
+            }
         }
 
         let convertedValue = 0;
