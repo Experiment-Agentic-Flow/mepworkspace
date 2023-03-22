@@ -15,6 +15,7 @@ using System.IO;
 using System.Collections.Generic;
 using TechTalk.SpecFlow;
 using Xunit;
+using liveCount_e2e.TestData.Canvas;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
 {
@@ -33,8 +34,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
     CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
 
     //Scale Data
-    DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[0];
-    DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[1];
+    DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
+    DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[1];
 
     //Annotation Properties Data - Imperial
     Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[0];
