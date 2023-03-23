@@ -13,6 +13,7 @@ export class JobConfigurationReworkComponent implements OnInit {
   readonly translationBaseSelector = 'jobManagement';
   public importedHeadersCount: number;
   public jobConfigReworkData: JobConfigurationModel[];
+  public reSubmitButtonStatus: boolean = true;
   private unsubscribe = new Subject<void>();
 
   constructor(private jobManagamentFacade: JobManagementFacade) {}
@@ -61,6 +62,16 @@ export class JobConfigurationReworkComponent implements OnInit {
     }
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
+  }
+
+  public receiveApprovalStatusValue() {
+    this.reSubmitButtonStatus = false;
+    this.jobConfigReworkData.filter(res=>{
+      if(res.approvalStatus === 'Not Approved'){
+        this.reSubmitButtonStatus = true;
+        return;
+      }
+    })
   }
 
   private onJobConfigReworkPopulateData() {

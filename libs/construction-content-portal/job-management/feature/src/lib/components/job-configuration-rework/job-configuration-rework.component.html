@@ -32,7 +32,7 @@
     <!-- First Tab -->
     <div class="tab-pane fade show active" id="headerMappingRework" role="tabpanel" aria-labelledby="headerMappingReworkTab">
       <div class="row job-config-header">
-        <div class="col-xl-2">
+        <!-- <div class="col-xl-2">
           <label for="Input1">{{ t('priceEffective') }}*</label>
           <div class="dx-fieldset">
             <div class="dx-field">
@@ -41,8 +41,8 @@
               </div>
             </div>
             </div>
-        </div>
-        <div class="col-xl-2">
+        </div> -->
+        <!-- <div class="col-xl-2">
           <label for="Input1">{{ t('primaryKey') }}*</label>
           <ng-select
             class="primary-key"
@@ -56,7 +56,7 @@
             placeholder="{{t('select')}}"
           >
         </ng-select>
-        </div>
+        </div> -->
         <div class="col-xl-2 add-new-header">
           <dx-button
             id="addNewHeader"
@@ -68,7 +68,7 @@
           >
           </dx-button>
         </div>
-        <div class="col-xl-6 source-file">
+        <div class="col-xl-10 source-file">
           <dx-button
             class="source-btn"
             stylingMode="outlined"
@@ -126,7 +126,7 @@
           <mep-mapped-to-cell-template></mep-mapped-to-cell-template>
           <mep-business-rules-cell-template></mep-business-rules-cell-template>
           <mep-notes-cell-template></mep-notes-cell-template>
-          <mep-approval-status-cell-template></mep-approval-status-cell-template>
+          <mep-approval-status-cell-template (emitApprovalStatusValue)="receiveApprovalStatusValue()"></mep-approval-status-cell-template>
         </dx-data-grid>
       </div>
       <div class="job-config-footer d-flex">
@@ -155,6 +155,7 @@
             stylingMode="contained"
             type="default"
             text="{{t('reSubmit')}}"
+            [disabled]="reSubmitButtonStatus"
           >
           </dx-button>
         </div>
