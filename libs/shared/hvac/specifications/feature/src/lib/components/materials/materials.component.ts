@@ -41,7 +41,6 @@ export class MaterialsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.hvacSpecificationsFacade.setSelectedMaterial(undefined);
-    console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'before isSpinnerVisible'); // TODO remove logging
     this.isSpinnerVisible = true;
 
     this.hvacSpecificationsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
@@ -51,9 +50,6 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     this.hvacSpecificationsFacade.metals$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacSpecificationsFacade.selectedMaterialId$))
       .subscribe(([metals, selectedMaterialId]) => {
-        console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'hvacSpecificationsFacade.metals$', 'selectedMaterialId:', 
-          selectedMaterialId); // TODO remove logging
-
         if (metals) {
           this.isSpinnerVisible = false;
 
@@ -154,10 +150,8 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
-      console.log(new Date().toLocaleTimeString(), 'MaterialsComponent', 'onItemClick', 'this.selectedMaterialItem: ', this.selectedMaterialItem, 'event.itemData:', event.itemData); // TODO remove logging
       if (this.selectedMaterialItem?.metalId === event.itemData.metalId) {
         // Same item selected, nothing to do
-        console.log(new Date().toLocaleTimeString(), 'MaterialsComponent', 'onItemClick', 'Same id. Returning early');
         return;
       }
       this.selectedMaterialItem = event.itemData;
