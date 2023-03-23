@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -7,6 +7,7 @@ import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultDeleteToolbarItem,
+  defaultEditToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -44,18 +45,22 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private gridConfig: AssembliesGridConfig,
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
-    private assembliesFacade: AssembliesFacade
+    private assembliesFacade: AssembliesFacade,
   ) {
     this.setToolbarItems();
   }
 
   ngOnInit(): void {
     this.setupGridOptions();
-    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
-      const countWithoutDefaultFolders = folders.filter((e) => e.parentId !== null).length;
+    combineLatest([this.assembliesFacade.folders$, this.assembliesFacade.selectedRootFolderId$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([folders, selectedRootFolderId]) => {
+        const countWithoutDefaultFolders = folders.filter(
+          (e) => e.parentId !== null && e.parentId === selectedRootFolderId
+        ).length;
 
-      this.hasNoFolders = countWithoutDefaultFolders === 0;
-    });
+        this.hasNoFolders = countWithoutDefaultFolders === 0;
+      });
 
     this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
       this.clearDataSource();
@@ -83,6 +88,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           setTimeout(() => {
             this.mepGrid?.dxGrid.instance.selectRows([this.selectedAssemblyId], false);
           }, 500);
+        } else {
+          this.gridOptions.selectedRowKeys = [];
         }
       });
 
@@ -113,6 +120,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.hasAssemblies = false;
     if (this.gridOptions) {
       this.gridOptions.dataSource = null;
+      this.gridOptions.selectedRowKeys = [];
     }
   }
 
@@ -130,22 +138,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     });
     this.gridOptions.stateStoring.enabled = false;
     this.gridOptions.toolbarOptions.items = [
-      {
-        ...defaultCustomButtonToolbarItem,
-        disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
-        tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
-          map((row) =>
-            row
-              ? this.translocoService.translate('assemblies.assembliesGrid.editButtonTooltip')
-              : this.translocoService.translate('assemblies.assembliesGrid.editButtonDisabledTooltip')
-          )
-        ),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.editAssembly();
-        },
-        id: 'editAssembly',
-        templateCssClass: 't-input-icon t-input-icon-new ticons ticons-edit action-icon',
-      },
       {
         ...defaultCustomButtonToolbarItem,
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
@@ -175,6 +167,20 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedAssembly(this.selectedAssemblyId);
+        },
+      },
+      {
+        ...defaultEditToolbarItem,
+        disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
+        tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
+          map((row) =>
+            row
+              ? this.translocoService.translate('assemblies.assembliesGrid.editButtonTooltip')
+              : this.translocoService.translate('assemblies.assembliesGrid.editButtonDisabledTooltip')
+          )
+        ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editAssembly();
         },
       },
       this.createAssemblyButton(),

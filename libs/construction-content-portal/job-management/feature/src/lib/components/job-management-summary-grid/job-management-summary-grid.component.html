@@ -109,7 +109,6 @@
     [position]="'top'"
     [width]="450"
     [height]="'auto'"
-    [maxHeight]="550"
     [dragEnabled]="false"
     [showTitle]="true"
     [title]="t('createMfr')"
@@ -152,6 +151,23 @@
   >
   <dx-scroll-view class="scroll-view">
     <mep-job-configuration-review *ngIf="jobConfigReview.flag"></mep-job-configuration-review>
+  </dx-scroll-view>
+  </dx-popup>
+
+  <!-- Job Configuration Rework Dialog -->
+  <dx-popup *ngIf="isJobConfigReworkDialogVisible$ | async as jobConfigRework"
+    [position]="'top'"
+    [fullScreen]="true"
+    [dragEnabled]="false"
+    [height]="'auto'"
+    [showTitle]="true"
+    [title]="jobConfigRework.name + ': ' + t('configurationRework') "
+    [visible]="jobConfigRework.flag"
+    [showCloseButton]="false"
+    [wrapperAttr]="{ class: 'job-management-grid' }"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-job-configuration-rework *ngIf="jobConfigRework.flag"></mep-job-configuration-rework>
   </dx-scroll-view>
   </dx-popup>
 

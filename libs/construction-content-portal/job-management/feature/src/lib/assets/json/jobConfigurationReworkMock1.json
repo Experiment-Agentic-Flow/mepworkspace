@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "importedFileHeader": "U.P.C",
+    "sampleValue": "44624619834",
+    "mappedTo": "UPC Number",
+    "businessRule": "Rule 1",
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": "Not Approved"
+  },
+  {
+    "id": 2,
+    "importedFileHeader": "GTIN",
+    "sampleValue": "00724619834",
+    "mappedTo": "GTIN",
+    "businessRule": "Rule 2",
+    "notes": null,
+    "mapStatus": "Suggested Map",
+    "approvalStatus": "Not Approved"
+  },
+  {
+    "id": 3,
+    "importedFileHeader": "Price Field",
+    "sampleValue": "$98.45, $46.54",
+    "mappedTo": "Price Field",
+    "businessRule": "Rule 1",
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": "Not Approved"
+  },
+  {
+    "id": 4,
+    "importedFileHeader": "Field Example",
+    "sampleValue": "Example..",
+    "mappedTo": "UPC Number 11",
+    "businessRule": "Rule 2",
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": "Not Approved"
+  },
+  {
+    "id": 5,
+    "importedFileHeader": "Inner Quality",
+    "sampleValue": "2017-21, 460.198",
+    "mappedTo": "ProductLine",
+    "businessRule": "Rule 3",
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": "Not Approved"
+  },
+  {
+    "id": 6,
+    "importedFileHeader": "U.P.C",
+    "sampleValue": "44624619834",
+    "mappedTo": "UPC Number 11",
+    "businessRule": "Rule 1",
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": "Not Approved"
+  },
+  {
+    "id": 7,
+    "importedFileHeader": "GTIN",
+    "sampleValue": "00724619834",
+    "mappedTo": "GTIN",
+    "businessRule": "Rule 3",
+    "notes": null,
+    "mapStatus": "Suggested Map",
+    "approvalStatus": "Not Approved"
+  },
+  {
+    "id": 8,
+    "importedFileHeader": "Price Field",
+    "sampleValue": "$98.45, $46.54",
+    "mappedTo": "Price Field",
+    "businessRule": "Rule 3",
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": "Not Approved"
+  },
+  {
+    "id": 9,
+    "importedFileHeader": "Field Example",
+    "sampleValue": "Example..",
+    "mappedTo": "UPC Number 11",
+    "businessRule": "Rule 2",
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": "Not Approved"
+  },
+  {
+    "id": 10,
+    "importedFileHeader": "Inner Quality",
+    "sampleValue": "2017-21, 460.198",
+    "mappedTo": "ProductLine",
+    "businessRule": "Rule 2",
+    "notes": null,
+    "mapStatus": "User Input",
+    "approvalStatus": "Not Approved"
+  }
+]

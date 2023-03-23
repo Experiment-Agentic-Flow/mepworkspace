@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { TakeoffCalculatorComponent, TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorService, TakeoffQuantityResultKey, GraphicalTakeoffUtils, AnnotationsChange } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
@@ -33,7 +33,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   @Input() showAddersElevation = false;
   @Input() selectedEstimateItem: EstimateItem;
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
-  @Input() unlinkDetails: {itemId: string, annotationGroupId: string};
   @Output() isInvalidLink = new EventEmitter<boolean>();
   @Output() onSelectedAnnotationGroup = new EventEmitter<AnnotationGroup>();
 
@@ -42,7 +41,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   estimate: Estimate;  
   showOnlyTakeoffCalc = false;
   showItemPicker = false;
-  takeoffQuantityResultKey = 'takeoffQuantityResult';
+
   variableKey = 'variable';
   itemLogic: TextInputLogic = new TextInputLogic();
   showAddItemScreen: boolean;
@@ -57,7 +56,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   showAnnotationDetails = false;
 
   constructor(
-    private stateService: StateService,
+    public stateService: StateService,
     private translocoService: TranslocoService,
     public takeoffCalculatorService: TakeoffCalculatorService,
     private canvasManager: CanvasManager,
@@ -102,6 +101,13 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     if (isEmptyEstimateItemSelected) {
       this.onEmptyEstimateItemSelected();
     }
+
+    if (this.takeoffCalculatorService) {
+      this.takeoffCalculatorService.changes$.subscribe((change) => {
+        if (change)
+          this.processTakeoffCalculatorServiceChange(change.key, change.value);
+      });    
+    }
   }
 
   ngOnDestroy(): void {
@@ -109,20 +115,46 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     this.unsubscribe$.next();
   }
 
-  onAdd(result: number) {
-    this.takeoffCalculatorService.clear(this.takeoffQuantityResultKey);
+  onAdd(results: TakeoffCalculatorResult) {
+    this.takeoffCalculatorService.clear(TakeoffQuantityResultKey.Add);
 
-    let value = JSON.stringify({ resultValue: result, subtract: false });
-    this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, { value });
+    this.takeoffCalculatorService.store(TakeoffQuantityResultKey.Add, results);
   }
 
-  onSubtract(result: number) {
-    this.takeoffCalculatorService.clear(this.takeoffQuantityResultKey);
+  onSubtract(results: TakeoffCalculatorResult) {
+    this.takeoffCalculatorService.clear(TakeoffQuantityResultKey.Subtract);
 
-    let value = JSON.stringify({ resultValue: result, subtract: true });
-    this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, { value });
+    this.takeoffCalculatorService.store(TakeoffQuantityResultKey.Subtract, results);
   }
 
+  onReplacePass(results: TakeoffCalculatorResult) {
+    this.takeoffCalculatorService.clear(TakeoffQuantityResultKey.ReplacePass);
+
+    this.takeoffCalculatorService.store(TakeoffQuantityResultKey.ReplacePass, results);
+  }
+
+  onRemovePass(results: TakeoffCalculatorResult) {
+    this.takeoffCalculatorService.clear(TakeoffQuantityResultKey.RemovePass);
+
+    this.takeoffCalculatorService.store(TakeoffQuantityResultKey.RemovePass, results);
+  }
+
+  public processTakeoffCalculatorServiceChange(key: string, value: any) {
+    if (key === TakeoffQuantityResultKey.AnnotationsChanged) {
+      if (value) {
+        let changes: AnnotationsChange[];
+        if (typeof value === "string")
+          changes = JSON.parse(value) as AnnotationsChange[];
+        else
+          changes = value;
+
+        if (Array.isArray(changes)) {
+          GraphicalTakeoffUtils.annotationsChanged(this.stateService, changes);
+        }
+      }
+    }
+  }
+  
   showAddItemPopup() {
     if (this.estimateAddItemPopup) {
       this.showAddItemScreen = true;
@@ -157,6 +189,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     return this.itemLogic.hasValue ? this.itemLogic.value : "";
   }
 
+  // TODO: DineshDanDiscuss
   addEstimateItem(isLinked: boolean) {
     this.keepAnnotationSelected = isLinked;
     if (this.showItemPicker && isLinked) {
