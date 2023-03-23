@@ -503,7 +503,7 @@ describe('DataSerializer', () => {
       });
     });
 
-    it('should return if no objects to save', () => {
+    it('should return if objects in nullify state', () => {
       const workspace = { groupType: AnnotationsConstants.GROUP_TYPE.rectangle };
       const collidingObjects = [
         { type: AnnotationsConstants.TYPE.line },
@@ -519,13 +519,26 @@ describe('DataSerializer', () => {
 
       expect(workspaceUtil.getCollidingObjects).toHaveBeenCalled();
       expect(workspaceUtil.updateWorkspaceOnObjects).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalledWith(objectsToSave, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        recalcOrdinal: true,
-      });
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+    });
+
+    it('should return if no objects to save', () => {
+      const workspace = { groupType: AnnotationsConstants.GROUP_TYPE.rectangle };
+      const collidingObjects = [
+        { type: AnnotationsConstants.TYPE.line },
+        { type: AnnotationsConstants.TYPE.circle },
+        { type: AnnotationsConstants.TYPE.circle },
+      ];
+      const objectsToSave = new Set();
+      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
+      (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.returnValue(objectsToSave);
+      spyOn(dataSerializer, 'saveObjects');
+
+      dataSerializer.updateAndSaveCollidingObjects(workspace);
+
+      expect(workspaceUtil.getCollidingObjects).toHaveBeenCalled();
+      expect(workspaceUtil.updateWorkspaceOnObjects).toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
     });
   });
 });
