@@ -2,7 +2,7 @@ import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { StateService } from '../../application-services/state.service';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -45,7 +45,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private stylesFacade: StylesFacade,
     private stylesGridConfig: StylesOverviewGridConfig,
     private translocoService: TranslocoService,
-    private confirmationDialog: ConfirmationDialog,
+    private dialogService: MepDialogService,
     private fabricExtensionsService: FabricExtensionsService,
     private stateService: StateService
   ) {
@@ -194,8 +194,20 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   }
 
   deleteStyle() {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation(`${scopeName}.style.deleteStyleDescription`);
-    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+    const deleteCompanyStyleDescription = `${scopeName}.style.deleteCompanyStyleDescription`;
+    const deleteJobStyleDescription = `${scopeName}.style.deleteJobStyleDescription`;
+    const deleteStyleDescription = this.activeTab === StyleLevel.Job ? deleteJobStyleDescription : deleteCompanyStyleDescription;
+
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate('permanentlyDeleteItem'),
+      message: this.translocoService.translate(deleteStyleDescription),
+      primaryButtonText: this.translocoService.translate('yesDelete'),
+      secondaryButtonText: this.translocoService.translate('cancelButton'),
+      dialogWidth: '307px'
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+    result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.stylesFacade.deleteStyle();
         this.mepGrid.dxGrid?.instance?.deselectAll();
