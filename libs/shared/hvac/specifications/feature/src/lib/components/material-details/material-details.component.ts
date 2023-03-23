@@ -24,14 +24,9 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    console.log(new Date().toLocaleTimeString(), 'MaterialDetailsComponent', 'ngOnInit'); // TODO remove logging
-
     this.hvacSpecificationsFacade.selectedMaterialId$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedMaterialId) => {
-        console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'hvacSpecificationsFacade.selectedMaterialId$', 'selectedMaterialId:', 
-          selectedMaterialId); // TODO remove logging
-
         this.isSpinnerVisible = true;
         this.clearGaugesDataSource();
     });
@@ -39,14 +34,11 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
     this.hvacSpecificationsFacade.gauges$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacSpecificationsFacade.selectedMaterialId$))
       .subscribe(([gauges, selectedMaterialId]) => {
-        console.log(new Date().toLocaleTimeString(), 'MaterialsComponent:', 'ngOnInit', 'hvacSpecificationsFacade.gauges$', 'selectedMaterialId:', 
-          selectedMaterialId, 'gauges:', gauges); // TODO remove logging
-
         if (selectedMaterialId) {
           this.isSpinnerVisible = false;
           
           if (gauges?.length > 0) {
-            this.gridOptions.dataSource = gauges.sort((a, b) => a.gaugeNumber.localeCompare(b.gaugeNumber)); //TODO improve sorting after decision is taken
+            this.gridOptions.dataSource = gauges;
             this.isGaugesGridVisible$.next(true);
           }
         }
@@ -57,8 +49,6 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
 
   private setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
-
-    console.log(new Date().toLocaleTimeString(), 'MaterialDetailsComponent:', 'setupGridOptions', this.gridOptions); // TODO remove logging
 
     this.gridOptions['editing'].mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;

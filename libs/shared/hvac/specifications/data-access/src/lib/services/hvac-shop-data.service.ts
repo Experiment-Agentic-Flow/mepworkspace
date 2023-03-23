@@ -61,7 +61,7 @@ export class HvacShopDataService {
   }
 
   getMockShopId(): string {
-    //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest); //TODO enable when the service is running
+    //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest);
 
     return 'dummyShopId';
   }
@@ -170,7 +170,7 @@ export class HvacShopDataService {
   }
 
   getAllMetals(shopId: string): Observable<Metal[]> {
-    //return this.httpClient.get<Metal[]>(`${this.config.hvacShopDataURI}/metals/${shopId}`); //TODO
+    //return this.httpClient.get<Metal[]>(`${this.config.hvacShopDataURI}/metals/${shopId}`);
 
     const mockMetals = this.getMockMetals();
 
@@ -200,7 +200,7 @@ export class HvacShopDataService {
 
   getGauges(metalId: string): Observable<Gauge[]> {
     console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getGauges start'); // TODO remove logging
-    //return this.httpClient.get<Gauge[]>(`${this.config.hvacShopDataURI}/gauges/${metalId}`); //TODO enable when the service is running
+    //return this.httpClient.get<Gauge[]>(`${this.config.hvacShopDataURI}/gauges/${metalId}`);
 
     const availableGauges : Gauge[] = this.getMockGauges(metalId);
 
