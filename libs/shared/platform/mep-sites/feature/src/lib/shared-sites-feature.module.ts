@@ -15,6 +15,7 @@ import { SitesPanelComponent } from './sites-panel/sites-panel.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 export const sharedSitesFeatureRoutes: Route[] = [
   {
@@ -40,6 +41,7 @@ export const sharedSitesFeatureRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     SharedUserInterfaceMepSliderPanelModule,
+    SharedUserInterfaceMepDialogModule,
   ],
   declarations: [SitesComponent, SitesPanelComponent],
   providers: [SitesFacade, SitesResolverService],
