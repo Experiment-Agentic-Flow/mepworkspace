@@ -182,7 +182,6 @@ const assembliesReducer = createReducer(
         folders: [...uniqueFolders],
       };
     }
-
   }),
   on(AssembliesActions.createFolder, (state) => ({
     ...state,
