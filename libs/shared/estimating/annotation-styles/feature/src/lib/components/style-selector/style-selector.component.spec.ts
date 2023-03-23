@@ -110,7 +110,7 @@ describe('StyleSelectorComponent', () => {
 
   describe('style filtering', () => {
     it('should filter styles based on filter text and return filtered list', () => {
-      stylesFacadeStub.styles$ = of([
+      stylesFacadeStub.companyStyles$ = of([
         { id: 'styleId1', name: 'style1' },
         { id: 'styleId2', name: 'style2' },
         { id: 'styleId3', name: 'style3' },
@@ -134,7 +134,7 @@ describe('StyleSelectorComponent', () => {
           { id: 'styleId3', name: 'style3' },
           { id: 'styleId4', name: 'style4' },
         ];
-        stylesFacadeStub.styles$ = of(stylesArray);
+        stylesFacadeStub.companyStyles$ = of(stylesArray);
 
         createComponent();
 
@@ -147,7 +147,7 @@ describe('StyleSelectorComponent', () => {
     });
 
     it('should reset filter when clear is called', () => {
-      stylesFacadeStub.styles$ = of([
+      stylesFacadeStub.companyStyles$ = of([
         { id: 'styleId1', name: 'style1' },
         { id: 'styleId2', name: 'style2' },
         { id: 'styleId3', name: 'style3' },
