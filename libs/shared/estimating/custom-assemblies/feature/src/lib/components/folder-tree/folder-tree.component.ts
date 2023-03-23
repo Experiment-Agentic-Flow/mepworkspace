@@ -57,21 +57,21 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isSpinnerVisible = true;
     this.noDataText = this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
 
-    combineLatest([this.assembliesFacade.selectedRootFolderId$, this.assembliesFacade.folders$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([rootFolderId, folders]) => {
-        this.rootValue = rootFolderId;
-        if (!folders.find((folder) => folder.parentId === this.rootValue)) {
-          this.assembliesFacade.loadFolders(this.rootValue);
-        }
-        this.folders = folders;
-        this.assembliesFoldersDataSource = new DataSource({
-          store: new ArrayStore({
-            key: 'id',
-            data: folders.filter((item) => Boolean(item.parentId)),
-          }),
-        });
+    this.assembliesFacade.selectedRootFolderId$.pipe(takeUntil(this.unsubscribe$)).subscribe((rootFolderId) => {
+      this.rootValue = rootFolderId;
+      if (!this.folders || !this.folders.find((folder) => folder.parentId === this.rootValue)) {
+        this.assembliesFacade.loadFolders(this.rootValue);
+      }
+    });
+    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
+      this.folders = folders;
+      this.assembliesFoldersDataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: folders.filter((item) => Boolean(item.parentId)),
+        }),
       });
+    });
 
     this.setToolbarItems();
 
@@ -95,11 +95,13 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     combineLatest([this.assembliesFacade.saveFolderStatus$, this.assembliesFacade.selectedFolder$])
-      .pipe(
-        takeUntil(this.unsubscribe$)
-      )
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([status, selectedFolder]) => {
-        if (status === FolderStatusMode.Done && selectedFolder && !this.treeList.instance.isRowExpanded(selectedFolder.id)) {
+        if (
+          status === FolderStatusMode.Done &&
+          selectedFolder &&
+          !this.treeList.instance.isRowExpanded(selectedFolder.id)
+        ) {
           this.onRowExpanding({ key: selectedFolder.id });
         }
       });
@@ -221,7 +223,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowExpanding(treeFolder) {
-    if (!this.folders.find((folder) => folder.id === treeFolder.key && !folder.parentId)) {
+    if (!this.folders?.find((folder) => folder.id === treeFolder.key && !folder.parentId)) {
       this.assembliesFacade.loadFolders(treeFolder.key);
       this.assembliesFacade.addExpandedFolderKey(treeFolder.key);
     }
