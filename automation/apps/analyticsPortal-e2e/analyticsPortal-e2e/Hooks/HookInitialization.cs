@@ -42,7 +42,6 @@ namespace analyticsPortal_e2e.Hooks
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
         webDriverManager.StartWebDriver(scenarioRegionIndustry, 1280, 825);
-        //webDriverManager.WebDriver.Manage().Window.Size = new System.Drawing.Size(1280, 825);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {

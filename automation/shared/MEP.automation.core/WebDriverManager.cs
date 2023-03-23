@@ -31,7 +31,7 @@ namespace MEP.automation.core
       }
       else
       {
-        // sholdn't be possible, all started drivers should have a status of false.
+        // shouldn't be possible, all started drivers should have a status of false.
         throw new Exception($"Missing driver for key { driverKey }");
       }
     }
@@ -73,9 +73,7 @@ namespace MEP.automation.core
           ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
 
           webDriver = new ChromeDriver(service, options);
-          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
-          //webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
-
+          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);   
         }
         else
         {
@@ -88,7 +86,6 @@ namespace MEP.automation.core
  );
           webDriver = new ChromeDriver(co);
           webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
-          //webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
         }
         webDriver.Navigate().GoToUrl(env.BaseUrl + "/?automation=true");
         WebDrivers.TryAdd(featureDriverKey, webDriver);
