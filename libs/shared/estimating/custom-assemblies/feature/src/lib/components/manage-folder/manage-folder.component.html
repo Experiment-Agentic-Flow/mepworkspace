@@ -20,8 +20,19 @@
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeManageFolderPopUp" type="button" class="btn close-icon-holder" (click)="closePopUp()">
-        <i class="ticons ticons-content_close"></i>
+        <i #closeIconBtn class="ticons ticons-content_close"></i>
       </button>
+      <dx-tooltip
+      [target]="closeIconBtn"
+      position="top"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+      [hideOnOutsideClick]="false"
+    >
+      <div *dxTemplate="let data of 'content'">
+        <p>{{t('assemblies.manageFolder.closeButtonTooltip')}}</p>
+      </div>
+    </dx-tooltip>
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
