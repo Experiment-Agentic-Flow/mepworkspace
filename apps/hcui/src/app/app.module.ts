@@ -100,7 +100,8 @@ import {
   StateService as SummaryStateServiceDataAccessInterface,
 } from '@hcworkspace/hcui/summary/data-access';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
-import { TakeoffAssembliesStateService as TakeoffAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { AssemblyTakeoffDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import {
   HcuiAutomaticFittingsDataAccessModule,
   StateService as AutomaticFittingsDataAccessStateServiceInterface,
@@ -154,8 +155,8 @@ import {
   SharedLayersDataAccessModule,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { StateService as SharedStylesStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
@@ -305,7 +306,8 @@ import { ApplicationSettingsApiService } from './module-services/application-set
 import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
 import { AssembliesStateService } from './module-services/assemblies-state.service';
 import { AssemblyLibrarySearchStateService } from './module-services/assembly-library-search-state.service';
-import { TakeoffAssembliesStateService } from './module-services/assembly-takeoff-state.service';
+import { TakeoffAssembliesFeatureStateService } from './module-services/assembly-takeoff-feature-state.service';
+import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
 import { AutomaticFittingsDataAccessStateService } from './module-services/automatic-fittings-data-access-state.service';
 import { CloseoutStateApiService } from './module-services/closeout-state.service';
@@ -348,9 +350,9 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
+import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
-import { SharedStylesStateService } from './module-services/shared-styles-state.service';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { TakeoffHvacStateService } from './module-services/takeoff-hvac-state.service';
 import { TakeoffLibraryStateService } from './module-services/takeoff-library-state.service';
@@ -381,7 +383,8 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: TakeoffHvacStateServiceInterface, useExisting: TakeoffHvacStateService },
-    { provide: TakeoffAssembliesStateServiceInterface, useExisting: TakeoffAssembliesStateService },
+    { provide: TakeoffAssembliesFeatureStateServiceInterface, useExisting: TakeoffAssembliesFeatureStateService },
+    { provide: AssemblyTakeoffDataAccessStateServiceInterface, useExisting: AssemblyTakeoffDataAccessStateService },
     { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
     { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
@@ -406,7 +409,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
-    { provide: SharedStylesStateServiceInterface, useExisting: SharedStylesStateService },
+    { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
     { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },

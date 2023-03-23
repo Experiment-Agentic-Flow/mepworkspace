@@ -200,6 +200,10 @@ export class SharedAnnotationStateService extends StateService {
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
   }
 
+  replaceDrawingOverlay(overlay: DrawingOverlay) {
+    this.drawingsFacade.replaceDrawingOverlay(overlay);
+  }
+
   public getDrawingOverlays(estimateId: string) {
     this.drawingsFacade.getDrawingOverlays(estimateId);
   }

@@ -63,6 +63,7 @@ describe('AnnotationDeleteProcessor', () => {
 
     spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
     spyOn(CallbackInvoker, 'invokeDeletePrevented');
+    spyOn(CallbackInvoker, 'invokeToggleLegendCallBack');
     spyOn(CallbackInvoker, 'invoke');
 
     // TODO: test without connection call through
@@ -754,6 +755,17 @@ describe('AnnotationDeleteProcessor', () => {
         expect(previousCircle.connections as ObjectConnection[]).toEqual([
           { attach: 'end', line: previousCircleEndLine },
         ]);
+      });
+    });
+
+    describe('delete legend', () => {
+      it('should hide legend on canvas if group type is legend', () => {
+        const objs = [];
+        objs.push(AnnotationsHelper.generateLegend());
+
+        const result = annotationDeleteProcessor.deleteObjects(objs);
+        expect(CallbackInvoker.invokeToggleLegendCallBack).toHaveBeenCalled();
+        expect(result).toBeFalse();
       });
     });
 

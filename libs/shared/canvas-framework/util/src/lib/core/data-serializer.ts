@@ -274,7 +274,7 @@ export default class DataSerializer {
     }
 
     const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects([...collidingObjects]);
-    if (!objectsToSave) {
+    if (!objectsToSave || objectsToSave.size === 0) {
       return;
     }
 
