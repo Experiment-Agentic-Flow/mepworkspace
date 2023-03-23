@@ -9,6 +9,7 @@ import { Customer } from "@hcworkspace/shared/platform/mep-license/model";
 import { of } from "rxjs";
 import { Discriminator } from "@hcworkspace/data-models/estimate-models";
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from "@angular/core";
+import { MeasurementSystem } from "@hcworkspace/shared/estimating/estimates/model";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -26,13 +27,12 @@ describe('UserSettingsComponent', () => {
   let fixture: ComponentFixture<UserSettingsComponent>;
 
   beforeEach(async(() => {
-
+  //   abstract userSettings$: Observable<any>;
+  //   abstract region$: Observable<Region>;
+  //   abstract saveUserSettings(settings);
     mockStateService = MockService(StateService, {
-      featureShowSiteUnderConstruction$: of(true),
-      customer$: of(<Customer>{
-        accountName: 'DummyCustomerAccountNameInit'
-      }),
-      applicationSettings$: null,
+      saveUserSettings: function (){},
+      userSettings$: of(null),
       region$: of(null)
     });
 
@@ -59,17 +59,15 @@ describe('UserSettingsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    [
-      { region: Discriminator.US, unit: 'UsScale' },
-      { region: Discriminator.UK, unit: 'MetricScale' },
-      { region: Discriminator.CA, unit: 'MetricScale' },
-      { region: Discriminator.CH, unit: 'MetricScale' },
-    ].forEach((testCase) => {
-      it(`should set measurementUnit to '${testCase.unit}' if region is ${testCase.region}`, () => {
-        mockStateService.region$ = of(testCase.region);
-        component.ngOnInit();
-        expect(component.measurementUnit).toEqual(testCase.unit);
-      });
+
+    it('should set the measurementUnit from the userSettings', () => {
+      const unit = MeasurementSystem.UsScale;
+      mockStateService.userSettings$ = of({measurementUnit: unit});
+      component.measurementUnit = MeasurementSystem.MetricScale;
+
+      component.ngOnInit();
+
+      expect(component.measurementUnit).toBe(unit);
     });
 
     it('should set showBusy to false', () => {
@@ -108,8 +106,16 @@ describe('UserSettingsComponent', () => {
   });
 
 
-  xdescribe('ngOnDestroy', () => {
+  describe('onMeasurementUnitChanged', () => {
+    it('should set the measurementUnit to the event value', () => {
+      const system = MeasurementSystem.UsScale;
+      component.measurementUnit = MeasurementSystem.MetricScale;
+      const event = { target: { value: system } };
 
+      component.onMeasurementUnitChanged(event);
+
+      expect(component.measurementUnit).toBe(system);
+    });
   });
 
 });
