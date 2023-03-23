@@ -163,6 +163,31 @@ describe('AssembliesGridComponent', () => {
       expect(selectRowsSpy).toHaveBeenCalledWith([assembly.id], false);
     }));
 
+    it('should set selectedRowKeys empty and selectAssembly to null when data is loaded and selectedAssembly does not exist', () => {
+      const assembly = {
+        id: '123',
+        path: '',
+        assemblyDescription: 'assemblyDescription',
+        createdDate: null,
+        modifiedDate: null,
+        assetName: 'name',
+      };
+
+      assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
+      assembliesFacade.selectedAssembly$ = of(null);
+      assembliesFacade.selectedFolder$ = of({
+        id: '1',
+        folderName: 'fName',
+      } as AssemblyFolder);
+
+      initializeComponent();
+
+      (assembliesFacade.assemblies$ as BehaviorSubject<Assembly[]>).next([assembly]);
+
+      expect(component.gridOptions.selectedRowKeys.length).toEqual(0);
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null);
+    });
+
     describe('on selectedFolder$ emits', () => {
       it('should call translation to display folder name', () => {
         const translateService = TestBed.inject(TranslocoService);
