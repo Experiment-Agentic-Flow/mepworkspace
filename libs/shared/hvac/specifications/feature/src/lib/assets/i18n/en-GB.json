@@ -20,6 +20,7 @@
     "link": "Manage Materials",
     "selectAMaterial": "Select a Material",
     "noItemsBody": "Select a material in the left panel to see its settings.",
+    "loadGaugesError": "Failed to load gauges.",
     "loadMetalsError": "Failed to load metals.",
     "editMetalError": "Failed to edit metal.",
     "editMaterialTooltip": "Edit Material",
@@ -27,6 +28,15 @@
       "editMaterial": "Edit Material",
       "materialName": "Material Name",
       "duplicateNameMessage": "Material name must be unique"
+    },
+    "gaugesGrid": {
+      "gauge": "Gauge",
+      "weight": "Weight",
+      "kilogramAbbreviated": "kg",
+      "squareMetersAbbreviated": "sqm",
+      "poundsAbbreviated": "lb",
+      "squareFeetAbbreviated": "sqft",
+      "flatSheetPrice": "Flat Sheet Price"
     }
   },
   "userSettings": {
