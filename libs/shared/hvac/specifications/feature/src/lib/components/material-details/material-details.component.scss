@@ -17,15 +17,12 @@
   }
 
   & .dx-header-row td {
-    border-color: red;
-
     & .dx-datagrid-text-content {
       background-color: $col_neutral_gray_light; // Without this there is a white edge around the text in the table header
     }
   }
 
   .dx-datagrid .dx-datagrid-rowsview {
-    //border-top: none;
     border: none;
   }
   

@@ -7,7 +7,7 @@ import { featureScopeName } from '../../../transloco.scope';
 @Injectable()
 export class GaugesGridColumnDefinition {
   
-  isMetric = false; // TODO - take this from the appropriate place
+  isMetric = false;
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -52,26 +52,20 @@ export class GaugesGridColumnDefinition {
   }
 
   private getWeightsCaption() {
-    console.log(new Date().toLocaleTimeString(), 'GaugesGridColumnDefinition', 'geFlatSheetPriceCaption'); // TODO remove logging
-
     const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.kilogramAbbreviated`)
      : this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.poundsAbbreviated`);
      const areaUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.squareMetersAbbreviated`)
      : this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.squareFeetAbbreviated`);
 
-    // TODO - shouldn't these translations be computed only once (maybe in the constructor). Note that the user can change the measurement unit.
     const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.weight`) + ' ' + `(${weightUnitSymbol}/${areaUnitSymbol})`;
     return caption;
   }
 
   private getFlatSheetPriceCaption() {
-    console.log(new Date().toLocaleTimeString(), 'GaugesGridColumnDefinition', 'geFlatSheetPriceCaption'); // TODO remove logging
-
-    const currencySymbol = '$'; // TODO currency implement this properly when the approach is decided
+    const currencySymbol = '$';
     const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.kilogramAbbreviated`)
      : this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.poundsAbbreviated`);
 
-    // TODO - shouldn't these translations be computed only once (maybe in the constructor). Note that the user can change the measurement unit.
     const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.flatSheetPrice`)
       + ' ' + `(${currencySymbol}/${weightUnitSymbol})`;
     return caption;
