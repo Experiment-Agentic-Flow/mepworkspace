@@ -43,6 +43,7 @@ import {
   PreviousDrawingSuccess,
   QueryUploadedDrawingsSuccess,
   RefreshDrawingsSuccess,
+  ReplaceDrawingOverlaySuccess,
   RequestUploadDrawingBatch,
   SaveAndSwapDrawingOverlaySuccess,
   SaveDocumentToConvert,
@@ -1479,6 +1480,23 @@ describe('Drawings Reducer', () => {
     });
   });
 
+  describe('ReplaceDrawingOverlaySuccess', () => {
+    it('should replace the overlay that has the same initial and revised drawing ida overlay from state', () => {
+      const action = new ReplaceDrawingOverlaySuccess( { id: '789', name: 'fake_new', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay);
+      const state: DrawingsState = <DrawingsState>{
+        drawingOverlayList: [
+          { id: '123', name: 'fake', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay,
+          { id: '456', name: 'fake-2' } as DrawingOverlay,
+        ],
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingOverlayList).toEqual( [
+        { id: '456', name: 'fake-2' } as DrawingOverlay,
+        { id: '789', name: 'fake_new', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay,
+      ]);
+    });
+  });
   describe('DeleteDrawingOverlaySuccess', () => {
     it('should remove the deleted overlay from state', () => {
       const action = new DeleteDrawingOverlaySuccess('456');
