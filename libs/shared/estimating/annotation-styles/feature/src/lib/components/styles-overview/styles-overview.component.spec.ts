@@ -13,7 +13,6 @@ import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'modus-tabs', template: '' })
