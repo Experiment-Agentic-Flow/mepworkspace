@@ -1,6 +1,6 @@
 import { using } from 'jasmine-test-cases';
 import { hvacSpecificationsQuery } from './hvac-specifications.selectors';
-import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
+import { Gauge, Metal } from '@hcworkspace/shared/hvac/specifications/model';
 
 describe('Hvac specifications Selectors', () => {
   describe('getSelectedShopId', () => {
@@ -29,6 +29,22 @@ describe('Hvac specifications Selectors', () => {
         const result : string = hvacSpecificationsQuery.getSelectedMaterialId(storeState);
         expect(result).toEqual(expectedResult);
       });
+  });
+
+  describe('getGauges', () => {
+    it('should return the metals', () => {
+      const gauges : Gauge[] = [
+        { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+        { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+      ];
+      const storeState = {
+        'hvac-specifications': {
+          gauges: gauges
+        }
+      };
+      const result = hvacSpecificationsQuery.getGauges(storeState);
+      expect(result).toEqual(gauges);
+    });
   });
 
   describe('getMetals', () => {
