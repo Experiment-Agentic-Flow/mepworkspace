@@ -150,11 +150,12 @@
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "14.2.0",
+    "@angular-devkit/core": "14.2.0",
     "@angular-eslint/builder": "13.1.0",
     "@angular-eslint/eslint-plugin": "15.0.0",
     "@angular-eslint/eslint-plugin-template": "15.0.0",
     "@angular-eslint/template-parser": "15.0.0",
-    "@angular/cli": "14.2.0",
+    "@angular/cli": "~15.2.0",
     "@angular/compiler-cli": "14.2.2",
     "@angular/language-service": "14.2.2",
     "@ngrx/schematics": "14.0.2",
@@ -163,6 +164,7 @@
     "@nrwl/eslint-plugin-nx": "15.8.7",
     "@nrwl/workspace": "15.8.7",
     "@playwright/test": "1.22.2",
+    "@schematics/angular": "14.2.0",
     "@trimbleinc/modus-framework": "0.9.1",
     "@types/bootstrap": "4.3.1",
     "@types/jasmine": "4.0.1",
@@ -231,4 +233,3 @@
     }
   }
 }
-
