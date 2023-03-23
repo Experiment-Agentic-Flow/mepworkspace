@@ -62,7 +62,7 @@ export class JobConfigurationComponent implements OnInit {
         businessRule: null,
         notes: null,
         mapStatus: null,
-        approvalStatus: "Not Approved"
+        approvalStatus: null
     }
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
