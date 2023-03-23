@@ -1,8 +1,8 @@
 ﻿{
   "assembliesGrid": {
     "description": "Description de l'assemblage",
-    "creationDate": "Date de création",    
-    "modificationDate": "Date de modification",    
+    "creationDate": "Date de création",
+    "modificationDate": "Date de modification",
     "selectFolder": "Sélectionner un dossier",
     "selectFolderDescription": "Sélectionnez un dossier sur la gauche pour voir vos assemblages.",
     "createInitialFolder": "Créer un dossier initial",
@@ -47,7 +47,8 @@
     "closeDialogTitle": "Quitter?",
     "closeDialogMessage": "Votre travail ne sera pas enregistré",
     "closeDialogLeaveButton": "Oui, quitter",
-    "closeDialogStayButton": "Rester"
+    "closeDialogStayButton": "Rester",
+    "closeDialogTooltipText": "Fermer"
   },
   "assembliesContentSearch": {
     "library": "Bibliothèque",
@@ -90,7 +91,8 @@
     "createNewFolderSuccess": "Le nouveau dossier a été créé avec succès.",
     "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout",
     "invalidFolderName": "Vous avez saisi un nom invalide",
-    "uniqueFolderNameRequired": "Un nom de dossier unique est requis"
+    "uniqueFolderNameRequired": "Un nom de dossier unique est requis",
+    "closeButtonTooltip": "Fermer"
   },
   "assembliesIndustryToolbar": {
     "electrical": "Électricité",

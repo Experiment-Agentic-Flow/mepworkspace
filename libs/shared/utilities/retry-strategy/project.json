@@ -1,4 +1,5 @@
 {
+  "name": "shared-utilities-retry-strategy",
   "projectType": "library",
   "sourceRoot": "libs/shared/utilities/retry-strategy/src",
   "prefix": "mep",
@@ -22,6 +23,10 @@
       "outputs": ["testreports/shared-utilities-retry-strategy"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": []
 }
