@@ -65,6 +65,11 @@ export class AnnotationDeleteProcessor {
     const canDelete = Object.keys(objectsByGroupId).every((groupId) => {
       const group = objectsByGroupId[groupId];
 
+      if (group[0].groupType === GROUP_TYPE.legend) {
+        CallbackInvoker.invokeToggleLegendCallBack();
+        return false;
+      }
+
       const connectedObjects = Selector.getObjectGroup(groupId);
 
       let removeGroup = removeGroups;
