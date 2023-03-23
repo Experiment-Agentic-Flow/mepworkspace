@@ -1,5 +1,5 @@
 import { EstimateItem } from "@hcworkspace/ecui/shared/estimates/feature";
-import { AnnotationGroup, AnnotationGroupSaveObject } from "@hcworkspace/shared/estimating/annotations/model";
+import { AnnotationGroup, AnnotationGroupSaveObject, UnlinkTakeoffId } from "@hcworkspace/shared/estimating/annotations/model";
 import { Observable } from "rxjs";
 
 export abstract class StateService {
@@ -15,4 +15,7 @@ export abstract class StateService {
   abstract toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean);
   abstract clearSelectedAnnotationIds();
   abstract deleteAnnotationGroupById(id: string);
+
+  abstract linkAnnotationGroup(groupId: string, takeoffId: string);
+  abstract unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]);
 }
