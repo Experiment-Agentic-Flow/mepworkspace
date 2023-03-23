@@ -10,6 +10,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { ShellComponent } from './components/shell/shell.component';
+import { UnderConstructionComponent } from './components/under-construction/under-construction.component';
 import { SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import { MaterialsComponent } from './components/materials/materials.component';
 import { AngularSplitModule } from 'angular-split';
@@ -35,7 +36,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     SharedUserInterfaceMepCardModule,
     SharedUserInterfaceMepTreeModule
   ],
-  declarations: [ShellComponent, MaterialsComponent, EditDialogComponent],
+  declarations: [ShellComponent, MaterialsComponent, EditDialogComponent, UnderConstructionComponent],
   providers: [
     DatePipe,
     {

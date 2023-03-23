@@ -10,7 +10,7 @@ import { TopBarElements } from '@hcworkspace/shared/application/navigation/model
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { MaterialsComponent, ShellComponent } from '@hcworkspace/shared/hvac/specifications/feature';
+import { MaterialsComponent, ShellComponent, UnderConstructionComponent } from '@hcworkspace/shared/hvac/specifications/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -34,6 +34,19 @@ const routes: Routes = [
     path: 'materials',
     component: MaterialsComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'underconstruction',
+    component: UnderConstructionComponent,
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
