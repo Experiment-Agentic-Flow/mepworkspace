@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { JobConfigurationModel, MappedToModel, AddNewHeaderDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigurationModel, MappedToModel, AddNewHeaderDialog, ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import mappedToMock from '../../assets/json/mappedToHeaders.json';
@@ -89,7 +89,7 @@ export class AddNewHeaderComponent implements OnInit, OnDestroy {
         businessRule: null,
         notes: null,
         mapStatus: 'User Created',
-        approvalStatus: "Not Approved"
+        approvalStatus: ApprovalStatusEnum.NotApproved
     };
 
     this.jobManagamentFacade.isAddNewHeaderDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe((res) => {
