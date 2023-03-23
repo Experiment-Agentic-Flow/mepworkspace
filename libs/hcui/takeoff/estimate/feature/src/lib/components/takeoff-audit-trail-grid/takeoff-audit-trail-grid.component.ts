@@ -36,6 +36,7 @@ import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-a
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -68,6 +69,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isLineItemAttachmentsEnabled: boolean;
   isLinkUnlinkAnnotationEnabled: boolean;
   unsubscribe$ = new Subject();
+  currentAnnotation: AnnotationGroup;
 
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
@@ -174,6 +176,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
             )
           ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.unlinkAnnotation();
+        },
         visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
         imageSrc: 'assets/estimation/images/link-off.svg',
       },
@@ -305,6 +310,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
+    this.stateService.currentAnnotation$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
+
     this.prepareGridToolBar();
   }
 
@@ -379,6 +388,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   replaceSelectedRow() {
     this.replaceSelectedRowClicked.emit(this.selectedRows.value[0]);
+  }
+
+  unlinkAnnotation() {
+    this.stateService.unlinkAnnotation([this.selectedRows.value[0]], this.currentAnnotation);
   }
 
   openAttachmentsPanel() {
