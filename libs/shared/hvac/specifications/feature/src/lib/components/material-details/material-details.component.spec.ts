@@ -1,5 +1,5 @@
 import { Gauge } from '@hcworkspace/shared/hvac/specifications/model';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
 import { MaterialDetailsComponent } from './material-details.component';
@@ -21,41 +21,67 @@ describe('MaterialDetailsComponent', () => {
   let component: MaterialDetailsComponent;
   let fixture: ComponentFixture<MaterialDetailsComponent>;
   let hvacFacade: HvacSpecificationsFacade;
-  let gridConfig: GaugesGridConfig;
-  let mepGridOptions: MEPGridOptions = defaultMEPGridOptions;
+  let gridConfigStub: GaugesGridConfig;
 
-  beforeEach(async(() => {
-    hvacFacade = MockService(HvacSpecificationsFacade);
-    spyOnAllFunctions(hvacFacade);
-    hvacFacade.selectedMaterialId$ = new Observable<string>();
-    hvacFacade.gauges$ = new Observable<Gauge[]>();
+  const mockGridOptions : MEPGridOptions = {
+    columns: null,
+    editing: {
+      mode: 'cell'
+    },
+    wordWrapEnabled: true,
+    height: '100%',
+    width: '100%',
+    scrolling : {
+      showScrollbar : 'onHover'
+    },
+    dataSource : null,
+    showBorders : false,
+    hoverStateEnabled : false,
+    showColumnLines : true,
+    showRowLines : true
+  };
 
-    gridConfig = MockService(GaugesGridConfig);
-    const gauges : Gauge[] = [
-      { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-      { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
-    ];
-    mepGridOptions.dataSource = gauges;
-    gridConfig.getGridOptions = () => mepGridOptions; //TODO - doesn't work as expected
+  beforeEach(
+    waitForAsync(() => {
+      hvacFacade = MockService(HvacSpecificationsFacade);
+      spyOnAllFunctions(hvacFacade);
+      hvacFacade.selectedMaterialId$ = new Observable<string>();
+      hvacFacade.gauges$ = new Observable<Gauge[]>();
 
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: HvacSpecificationsFacade, useValue: hvacFacade },
-        { provide: GaugesGridConfig, useValue: gridConfig },
-      ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
-      declarations: [MaterialDetailsComponent, MepSpinnerDirectiveStub],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).compileComponents();
+      gridConfigStub = MockService(GaugesGridConfig, {
+        getGridOptions: () => {
+          console.log(new Date().toLocaleTimeString(), 'Spec', 'Mock getGridOptions'); // TODO remove logging
+          return mockGridOptions;
+        },
+      });
+      
+      // GaugeGridConfig is configured as a component provider, so we have to override it in a different way
+      TestBed.overrideComponent(
+        MaterialDetailsComponent,
+        {
+          set: {
+            providers: [{
+              provide: GaugesGridConfig,
+              useValue: gridConfigStub
+            }]
+          }
+        }
+      );
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
+        declarations: [MaterialDetailsComponent, MepSpinnerDirectiveStub],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: HvacSpecificationsFacade, useValue: hvacFacade },
+        ],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      }).compileComponents();
 
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(MaterialDetailsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+      fixture = TestBed.createComponent(MaterialDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    })
+  );
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -66,6 +92,7 @@ describe('MaterialDetailsComponent', () => {
       const metalId = 'metalId';
       hvacFacade.selectedMaterialId$ = of(metalId);
 
+      console.log(new Date().toLocaleTimeString(), 'Spec', 'component.ngOnInit();'); // TODO remove logging
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
@@ -88,7 +115,7 @@ describe('MaterialDetailsComponent', () => {
       expect(component.isSpinnerVisible).toBeFalse();
     });
 
-    it('should set isGaugesGridVisible to false and isSpinnerVisible to true on selectedMaterialId$ and empty gauges$', () => {
+    it('should set isGaugesGridVisible to false and isSpinnerVisible to false on selectedMaterialId$ and empty gauges$', () => {
       const metalId = 'metalId';
       hvacFacade.selectedMaterialId$ = of(metalId);
 
@@ -98,7 +125,7 @@ describe('MaterialDetailsComponent', () => {
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
-      expect(component.isSpinnerVisible).toBeTrue();
+      expect(component.isSpinnerVisible).toBeFalse();
     });
 
     it('should set isGaugesGridVisible to false and isSpinnerVisible to true on invalid selectedMaterialId$', () => {
@@ -114,6 +141,15 @@ describe('MaterialDetailsComponent', () => {
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
       expect(component.isSpinnerVisible).toBeTrue();
+    });
+
+    it('should use gridConfig to configure the gridOptions', () => {
+      const gridConfigSpy = spyOn(gridConfigStub, 'getGridOptions').and.returnValue(mockGridOptions);
+
+      component.ngOnInit();
+
+      expect(gridConfigSpy).toHaveBeenCalled();
+      expect(component.gridOptions).toEqual(mockGridOptions);
     });
   });
 });

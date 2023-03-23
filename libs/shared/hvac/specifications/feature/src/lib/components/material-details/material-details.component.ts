@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { GaugesGridColumnDefinition } from './configuration/gauges-grid-column-definition';
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
@@ -14,16 +14,14 @@ import { takeUntil, withLatestFrom } from 'rxjs/operators';
 })
 export class MaterialDetailsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
-  gridOptions: MEPGridOptions = defaultMEPGridOptions;
+  gridOptions: MEPGridOptions;
   isGaugesGridVisible$ = new BehaviorSubject(false);
   isSpinnerVisible = false;
 
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
-    private gridConfig: GaugesGridConfig
-  ) {
-    console.log(new Date().toLocaleTimeString(), 'MaterialDetailsComponent', 'constructor'); // TODO remove logging
-  }
+    private readonly gridConfig: GaugesGridConfig
+  ) {}
 
   ngOnInit(): void {
     console.log(new Date().toLocaleTimeString(), 'MaterialDetailsComponent', 'ngOnInit'); // TODO remove logging
@@ -60,7 +58,7 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
   private setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
 
-    //console.log(new Date().toLocaleTimeString(), 'MaterialDetailsComponent:', 'setupGridOptions', this.gridOptions); // TODO remove logging
+    console.log(new Date().toLocaleTimeString(), 'MaterialDetailsComponent:', 'setupGridOptions', this.gridOptions); // TODO remove logging
 
     this.gridOptions['editing'].mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;

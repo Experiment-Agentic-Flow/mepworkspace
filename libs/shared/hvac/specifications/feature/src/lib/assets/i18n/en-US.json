@@ -35,7 +35,7 @@
       "kilogramAbbreviated": "kg",
       "squareMetersAbbreviated": "sqm",
       "poundsAbbreviated": "lb",
-      "squareFeetAbbreviated": "sqf",
+      "squareFeetAbbreviated": "sqft",
       "flatSheetPrice": "Flat Sheet Price"
     }
   },

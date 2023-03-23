@@ -6,10 +6,10 @@ import { GaugesGridConfig } from './gauges-grid-config';
 describe('GaugesGridConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule], //TODO test fails if this is not provided, but why?
+      imports: [TranslocoTestingModule],
       providers: [
         GaugesGridConfig,
-        GaugesGridColumnDefinition,
+        GaugesGridColumnDefinition, //Remove also transloco if this is mocked
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });

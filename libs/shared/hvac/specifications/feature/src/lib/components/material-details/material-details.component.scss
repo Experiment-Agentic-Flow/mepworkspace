@@ -17,8 +17,19 @@
   }
 
   & .dx-header-row td {
+    border-color: red;
+
     & .dx-datagrid-text-content {
-      background-color: $col_neutral_gray_light; // TODO - without this there is a white edge around the text in the table header
+      background-color: $col_neutral_gray_light; // Without this there is a white edge around the text in the table header
     }
+  }
+
+  .dx-datagrid .dx-datagrid-rowsview {
+    //border-top: none;
+    border: none;
+  }
+  
+  .dx-datagrid .dx-datagrid-headers {
+    border: none;
   }
 }
