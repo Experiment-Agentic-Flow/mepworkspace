@@ -89,7 +89,7 @@ export class AddNewHeaderComponent implements OnInit, OnDestroy {
         businessRule: null,
         notes: null,
         mapStatus: 'User Created',
-        approvalStatus: ApprovalStatusEnum.Not_Approved
+        approvalStatus: ApprovalStatusEnum.NotApproved
     };
 
     this.jobManagamentFacade.isAddNewHeaderDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe((res) => {
