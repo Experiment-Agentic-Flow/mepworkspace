@@ -1,6 +1,6 @@
 import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 export default class CallbackInvoker {
   static invoke = function (args: {
@@ -50,6 +50,13 @@ export default class CallbackInvoker {
 
   static invokeDeleteAnnotationCallBack(args: { groupId: string; takeoffId?: string }) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, args);
+  }
+  
+  static invokeToggleLegendCallBack() {
+    CallbackInvoker.invoke({
+      type: CANVAS_CALLBACK_TYPE.legend,
+      name: CANVAS_CALLBACK_NAME.toggleLegend,
+    });
   }
 
   static invokePresentCalibratedScaleCallBack(calculatedScale: {

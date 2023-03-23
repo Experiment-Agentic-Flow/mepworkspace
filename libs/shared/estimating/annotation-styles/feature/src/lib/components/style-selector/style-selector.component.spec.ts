@@ -15,7 +15,8 @@ describe('StyleSelectorComponent', () => {
   let component: StyleSelectorComponent;
   let fixture: ComponentFixture<StyleSelectorComponent>;
   const stylesFacadeStub = {
-    styles$: of(),
+    companyStyles$: of(),
+    jobStyles$: of(),
   };
 
   const router: Router = <any>{

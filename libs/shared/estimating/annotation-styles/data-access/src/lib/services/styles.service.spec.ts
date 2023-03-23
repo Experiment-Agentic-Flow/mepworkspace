@@ -8,7 +8,20 @@ describe('StylesService', () => {
   let httpTestingController: HttpTestingController;
   let config: StylesConfig;
   let service: StylesService;
-  let mockStyle: Style;
+
+  const STYLE_MOCK = <Style>{
+    name: 'style-name',
+    pointStyle: 'text',
+    strokeWidth: 1,
+    highlighterWidth: 1,
+    linePattern: LinePatternType.Solid,
+    pointSize: 1,
+    lineColor: 'red',
+    highlighterColor: 'blue',
+    transparency: 1,
+    pointColor: 'red',
+    fillColor: 'blue',
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -20,65 +33,67 @@ describe('StylesService', () => {
     config = TestBed.inject(StylesConfig);
     config.annotationsStylesURI = 'http://styles.service';
     service = TestBed.inject(StylesService);
-
-    mockStyle = <Style>{
-      name: 'style-name',
-      pointStyle: 'text',
-      strokeWidth: 1,
-      highlighterWidth: 1,
-      linePattern: LinePatternType.Solid,
-      pointSize: 1,
-      lineColor: 'red',
-      highlighterColor: 'blue',
-      transparency: 1,
-      pointColor: 'red',
-      fillColor: 'blue',
-    };
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('getStyles', () => {
-    it('should call the styles service GET endpoint', (done) => {
-      service.getStyles().subscribe((result) => {
-        expect(result).toEqual([mockStyle]);
+  describe('getCompanyStyles', () => {
+    it('should call the styles service GET endpoint for company styles', (done) => {
+      service.getCompanyStyles().subscribe((result) => {
+        expect(result).toEqual([STYLE_MOCK]);
         done();
       });
 
-      const req = httpTestingController.expectOne({ url: 'http://styles.service/styles', method: 'GET' });
+      const req = httpTestingController.expectOne({ url: 'http://styles.service/styles/companyStyles', method: 'GET' });
       expect(req.request.method).toEqual('GET');
-      req.flush([mockStyle]);
+      req.flush([STYLE_MOCK]);
+    });
+  });
+
+  describe('getJobStyles', () => {
+    it('should call the styles service GET endpoint for job styles', (done) => {
+      const JOB_ID_MOCK = 'job-id';
+      service.getJobStyles(JOB_ID_MOCK).subscribe((result) => {
+        expect(result).toEqual([STYLE_MOCK]);
+        done();
+      });
+
+      const req = httpTestingController.expectOne({
+        url: `http://styles.service/styles/jobStyles?jobId=${JOB_ID_MOCK}`,
+        method: 'GET',
+      });
+      expect(req.request.method).toEqual('GET');
+      req.flush([STYLE_MOCK]);
     });
   });
 
   describe('createStyle', () => {
     it('should call the styles service POST endpoint', (done) => {
-      service.createStyle(mockStyle).subscribe((style) => {
+      service.createStyle(STYLE_MOCK).subscribe((style) => {
         expect(style).toEqual({
           id: 'style-id-created',
-          ...mockStyle,
+          ...STYLE_MOCK,
         });
         done();
       });
 
       const req = httpTestingController.expectOne({ url: 'http://styles.service/styles', method: 'POST' });
-      expect(req.request.body).toEqual(mockStyle);
+      expect(req.request.body).toEqual(STYLE_MOCK);
       expect(req.request.method).toEqual('POST');
       req.flush({
         id: 'style-id-created',
-        ...mockStyle,
+        ...STYLE_MOCK,
       });
     });
   });
 
   describe('updateStyle', () => {
     it('should call the styles service PUT endpoint', () => {
-      const mockStyle = <any>{ name: { payload: 'sample' } };
       const results = [];
 
-      service.updateStyle(mockStyle).subscribe((result) => results.push(result));
+      service.updateStyle(STYLE_MOCK).subscribe((result) => results.push(result));
 
       const req = httpTestingController.expectOne('http://styles.service/styles');
       expect(req.request.method).toEqual('PUT');

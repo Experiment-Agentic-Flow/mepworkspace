@@ -248,7 +248,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   private getActiveStyle(activeStyleId: string): Style {
     let selectedStyle: Style;
 
-    this.stylesFacade.styles$
+    this.stylesFacade.companyStyles$
       .pipe(map((styles) => styles.find((style) => style.id === activeStyleId)))
       .subscribe((value) => (selectedStyle = value));
 

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { JobConfigurationModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigurationModel, AddNewHeaderDialog, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -22,12 +22,12 @@ export class JobConfigurationReworkComponent implements OnInit {
   }
 
   public onJobConfigReworkDialogClose() {
-    let jobConfigReworkClose = {
-      name: '',
-      flag: false,
-      jobConfigData: [],
-    };
-    this.jobManagamentFacade.handleJobConfigReworkDialog(jobConfigReworkClose);
+    let confirmDialogObj = {
+      flag: true,
+      parentName: DialogNameEnum.JobConfigurationRework
+    }
+    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
+
   }
 
   public ngOnDestroy(): void {
@@ -43,6 +43,24 @@ export class JobConfigurationReworkComponent implements OnInit {
     document.body.appendChild(link);
     link.click();
     link.remove();
+  }
+
+  public onAddNewHeaderDialogOpen() {
+    let newHeader: AddNewHeaderDialog = {
+      flag: true,
+      jobConfigData: this.jobConfigReworkData,
+      newHeaderData: {
+        id: null,
+        importedFileHeader: null,
+        sampleValue: null,
+        mappedTo: null,
+        businessRule: null,
+        notes: null,
+        mapStatus: null,
+        approvalStatus: "Not Approved"
+    }
+  };
+    this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
   }
 
   private onJobConfigReworkPopulateData() {
