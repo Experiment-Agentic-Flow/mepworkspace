@@ -81,9 +81,18 @@ describe('MappedToCellTemplateComponent', ()=> {
   it('should open add new property dialog', fakeAsync(() => {
     const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
     const component = fixture.componentInstance;
-    let index = 1;
+    let data = {
+      id: 1,
+      importedFileHeader: "GTIN",
+      sampleValue: "",
+      mappedTo: "GTIN 11",
+      businessRule: "",
+      notes: "",
+      mapStatus: "",
+      approvalStatus: ""
+    }
     spyOn(component, 'onAddNewPropertyDialogOpen').and.callThrough();
-    component.onAddNewPropertyDialogOpen(index);
+    component.onAddNewPropertyDialogOpen(data);
     tick(500);
     expect(component.onAddNewPropertyDialogOpen).toHaveBeenCalled();
     discardPeriodicTasks();
