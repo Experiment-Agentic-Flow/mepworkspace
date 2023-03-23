@@ -43,8 +43,8 @@ export const initialJobManagementState: JobManagementState = {
     jobConfigData: [jobConfigurationData]
   },
   addNewPropertyDialog: {
-    selectedIndex: null,
-    flag: false
+    flag: false,
+    jobConfigData: jobConfigurationData
   },
   jobConfigDialog: {
     name: null,
