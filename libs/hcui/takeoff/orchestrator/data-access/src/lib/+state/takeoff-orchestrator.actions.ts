@@ -35,12 +35,23 @@ export const saveTakeoff = createAction(
   props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
 );
 
+export const unlinkAnnotation = createAction(
+  '[TakeoffOrchestrator] Unlink Annotation',
+  props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
+);
+
+export const unlinkAnnotationSuccess = createAction(
+  '[TakeoffOrchestrator] Unlink Annotation Success',
+);
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
   takeoffCreated,
   takeoffError,
   saveTakeoff,
+  unlinkAnnotation,
+  unlinkAnnotationSuccess
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

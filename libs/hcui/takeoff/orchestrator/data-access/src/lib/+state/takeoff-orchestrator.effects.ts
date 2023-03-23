@@ -13,7 +13,7 @@ import {
   createReconnectEffect,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { map, switchMap, catchError } from 'rxjs/operators';
+import { map, switchMap, catchError, concatMap } from 'rxjs/operators';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 
@@ -115,4 +115,14 @@ export class TakeoffOrchestratorEffects {
   );
 
   whenDisconnected$ = ngrxSignalr.createReconnectEffect(this.actionsHub$);
+
+  unlinkAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.unlinkAnnotation),
+      concatMap((action) => {
+        this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert'));
+        return of(TakeoffOrchestratorActions.unlinkAnnotationSuccess());
+      })
+    )
+  );
 }
