@@ -20,8 +20,17 @@ describe('AddNewPropertyMapComponent', () => {
       handleAddNewHeaderDialog: () => {},
       handleAddNewPropertyDialog: () => {},
       isAddNewPropertyDialogVisible$: of({
-        selectedIndex: 0,
-        flag: true
+        flag: true,
+        jobConfigData: {
+          id: 1,
+          importedFileHeader: "GTIN",
+          sampleValue: "",
+          mappedTo: "GTIN 11",
+          businessRule: "",
+          notes: "",
+          mapStatus: "",
+          approvalStatus: ""
+        }
       })
     });
 

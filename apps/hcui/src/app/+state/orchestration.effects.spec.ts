@@ -768,7 +768,23 @@ describe('Orchestration effects', () => {
 
       const subject = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.selectEstimate$).toBeObservable(
+      expect(subject.selectOrCreateEstimate$).toBeObservable(
+        cold('(abc)', {
+          a: LayersActions.initializeEstimateTree(),
+          b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: ItemManagerActions.clearSelectedFavorite()
+        })
+      );
+    });
+
+    it(`should dispatch ${LayersActions.initializeEstimateTree} 
+        and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
+        and ${ItemManagerActions.clearSelectedFavorite}
+    actions on ${EstimateActions.createEstimateSuccess}`, () => {
+      actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.selectOrCreateEstimate$).toBeObservable(
         cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),

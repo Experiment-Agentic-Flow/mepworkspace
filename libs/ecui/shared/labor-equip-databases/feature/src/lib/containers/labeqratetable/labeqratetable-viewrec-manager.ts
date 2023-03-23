@@ -231,6 +231,7 @@ export class LabEqRateTableMemberRow {
             if (mur && mur.valueType == LabEqUserRateColumnType.Amount) {
               if (userRate && userRate.value != 0) {
                 userRate.value = 0;
+                userRate.amount = 0;
                 if (mur.applyTo) mur.applyTo = ''
               }
             }

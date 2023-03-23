@@ -366,7 +366,7 @@ export class NotificationsHandler {
   }
 
   private trySetStyleOnLayerByName(layer: LayerNode) {
-    this.stylesFacade.styles$
+    this.stylesFacade.companyStyles$
       .pipe(
         map((styles) => styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase())),
         take(1)

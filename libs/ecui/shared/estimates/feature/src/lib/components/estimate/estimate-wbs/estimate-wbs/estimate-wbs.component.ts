@@ -12,12 +12,13 @@ import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { ChangeMethod, WbsHierarchyNotifier, WbsTypeNotifier } from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
 import { Estimate } from '../../../../data/Estimate';
 import { EstimateDataAccess } from '../../../../services/EstimateDataAccess';
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
 import { WbsType } from '../../../../data/WbsType';
 import { EstimateChangeHelper } from '../../helpers/EstimateChangeHelper';
+import { WbsTypeNotifier, WbsHierarchyNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 
 @Component({
   selector: 'twineworkspace-estimate-wbs',
