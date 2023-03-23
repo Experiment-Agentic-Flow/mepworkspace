@@ -37,7 +37,7 @@ export const saveTakeoff = createAction(
 
 export const unlinkAnnotation = createAction(
   '[TakeoffOrchestrator] Unlink Annotation',
-  props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
+  props<{ estimateLineItemId: string, annotationId: string }>()
 );
 
 export const unlinkAnnotationSuccess = createAction(
