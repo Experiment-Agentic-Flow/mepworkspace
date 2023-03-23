@@ -62,7 +62,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   isGridLoadPanelDisabled = true;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
   isDigitalOrdersEnabled: boolean;
-  projectInfo: ProjectInfo;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -91,10 +90,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupGridOptions();
     this.setupToolbarOptions();
-
-    this.stateService.projectInfo$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-      this.projectInfo = response;
-    });
 
     this.stateService.sessionToken$
       .pipe(
@@ -301,8 +296,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private createOrder(items: CreateOrderLineViewModel[]) {
     this.isBusy = true;
     this.stateService.createOrders({
-      projectId:  this.projectInfo.id ?? this.selectedProject.id,
-      projectName: this.projectInfo.name ?? this.selectedProject.name,
+      projectId: this.selectedProject.id,
+      projectName: this.selectedProject.name,
       bomId: this.selectedBom.id,
       bomName: this.selectedBom.name,
       items: items,
