@@ -131,6 +131,7 @@ describe('OrderItemsComponent', () => {
       unitPrice: 10,
       uomQuantity: 1,
       costCode: 'cost-code-test',
+      isDeleted: false
     },
   ],
   totalItems: 1,
@@ -499,7 +500,7 @@ describe('OrderItemsComponent', () => {
   describe('Datasource', () => {
     it('should show order lines which are not deleted', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.orderLines$ = of(mockOrderLines);
+      ordersFacade.orderLines$ = of(mockOrderLine);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
@@ -507,7 +508,7 @@ describe('OrderItemsComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       fixture.componentInstance.ngOnChanges();
 
-      expect(mepGrid.gridOptions.dataSource).toEqual([mockOrderLines.items[0]]);
+      expect(mepGrid.gridOptions.dataSource).toEqual(mockOrderLine.items);
     });
 
     it('should show order lines which are not deleted from multiple pages', () => {
@@ -888,6 +889,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
 
       stateService.isSendToERPEnabled$ = of(true);
+      mockOrder.erpSync.status = { value: ProgressStatusEnum.Pending };
       ordersFacade.order$ = of(mockOrder);
 
       const translocoService = TestBed.inject(TranslocoService);

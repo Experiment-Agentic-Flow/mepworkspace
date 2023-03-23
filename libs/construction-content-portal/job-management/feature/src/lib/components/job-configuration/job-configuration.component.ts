@@ -20,6 +20,7 @@ export class JobConfigurationComponent implements OnInit {
   public userInputCount: number = 0;
   public suggestedMapCount: number = 0;
   public tabDisabled: boolean = true;
+  public jobConfigurationData: JobConfigurationModel[];
   private unsubscribe = new Subject<void>();
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
@@ -51,6 +52,7 @@ export class JobConfigurationComponent implements OnInit {
   public onAddNewHeaderDialogOpen() {
     let newHeader: AddNewHeaderDialog = {
       flag: true,
+      jobConfigData: this.jobConfigurationData,
       newHeaderData: {
         id: null,
         importedFileHeader: null,
@@ -79,6 +81,7 @@ export class JobConfigurationComponent implements OnInit {
 
   private onJobConfigPopulateData() {
     this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
+      this.jobConfigurationData = res.jobConfigData;
       res.jobConfigData.forEach(el=> {
         switch(el.mapStatus) {
           case 'User Input':

@@ -13,16 +13,53 @@ import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { Component, Input } from '@angular/core';
+
+@Component({ selector: 'modus-tabs', template: '' })
+export class ModusTabsComponentStub {
+  @Input() tabs: any[];
+}
 
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
   let fixture: ComponentFixture<StylesOverviewComponent>;
-
   let fabricExtensionsService: FabricExtensionsService;
 
+  const JOB_STYLES_MOCK = [
+    {
+      id: 132556,
+      jobId: 'job-id',
+      name: 'CUSTOM RANK',
+      pointStyle: '',
+      strokeWidth: 25,
+      highlighterWidth: 8,
+      linePattern: 'Solid',
+      pointSize: 15,
+      lineColor: '',
+      highlighterColor: '',
+    },
+  ];
+
+  const COMPANY_STYLES_MOCK = [
+    {
+      id: 132556,
+      jobId: null,
+      name: 'CUSTOM RANK',
+      pointStyle: '',
+      strokeWidth: 25,
+      highlighterWidth: 8,
+      linePattern: 'Solid',
+      pointSize: 15,
+      lineColor: '',
+      highlighterColor: '',
+    },
+  ];
+
   const stylesFacadeStub = {
-    loadStyles: () => {},
-    styles$: of(),
+    loadCompanyStyles: () => {},
+    loadJobStyles: (jobId) => {},
+    companyStyles$: of(),
+    jobStyles$: of(),
     isStylesLoaded$: of(),
     isPopupVisible$: of(),
     toggleCreateStyleDialog() {},
@@ -62,6 +99,7 @@ describe('StylesOverviewComponent', () => {
 
   const stateServiceStub = MockService(StateService, {
     isIndustrySelectionEnabled$: EMPTY,
+    estimateId$: of('estimateId'),
   });
 
   beforeEach(async () => {
@@ -69,7 +107,12 @@ describe('StylesOverviewComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [StylesOverviewComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
+      declarations: [
+        StylesOverviewComponent,
+        ModusTabsComponentStub,
+        MockComponent(MEPGridComponent),
+        MockDirective(SpinnerDirective),
+      ],
       providers: [
         { provide: FabricExtensionsService, useFactory: () => fabricExtensionsService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
@@ -151,43 +194,35 @@ describe('StylesOverviewComponent', () => {
     expect(component.isStyleSaving$).toEqual(stylesFacade.isStyleSaving$);
   });
 
-  it('should assign styles data to gridOptions dataSource when on Company Tab', () => {
+  it('should assign company styles data to gridOptions dataSource when on Company Tab', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
-    stylesFacade.styles$ = of([
-      {
-        id: '132556',
-        name: 'CUSTOM RANK',
-        pointStyle: 'circle',
-        strokeWidth: 25,
-        highlighterWidth: 8,
-        linePattern: LinePatternType.Dotted,
-        pointSize: 15,
-        lineColor: '',
-        highlighterColor: '',
-        transparency: 20,
-        pointColor: '',
-        fillColor: '',
-      },
-    ]);
-
+    stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
+
     component.activeTab = StyleLevel.Company;
     fixture.detectChanges();
-    stylesFacade.styles$.subscribe((data) => {
+
+    stylesFacade.companyStyles$.subscribe((data) => {
       expect(component.gridOptions.dataSource).toEqual(data);
     });
   });
 
-  it('should not assign styles data to gridOptions dataSource when on Job Tab', () => {
+  it('should assign job styles data to gridOptions dataSource when on Job Tab', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.estimateId$ = of('estimate-id');
     const stylesFacade = TestBed.inject(StylesFacade);
-    stylesFacade.styles$ = of([]);
-
+    stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
+    spyOn(stylesFacade, 'loadJobStyles');
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
+
+    component.isJobStyleLevelVisible = true;
     component.activeTab = StyleLevel.Job;
     fixture.detectChanges();
-    stylesFacade.styles$.subscribe((data) => {
+
+    expect(stylesFacade.loadJobStyles).toHaveBeenCalledOnceWith('estimate-id');
+    stylesFacade.jobStyles$.subscribe((data) => {
       expect(component.gridOptions.dataSource).toEqual(data);
     });
   });
@@ -201,19 +236,7 @@ describe('StylesOverviewComponent', () => {
         store: {
           type: 'array',
           key: 'id',
-          data: [
-            {
-              id: 132556,
-              name: 'CUSTOM RANK',
-              pointStyle: '',
-              strokeWidth: 25,
-              highlighterWidth: 8,
-              linePattern: 'Solid',
-              pointSize: 15,
-              lineColor: '',
-              highlighterColor: '',
-            },
-          ],
+          data: COMPANY_STYLES_MOCK,
         },
       });
       fixture.detectChanges();
@@ -374,23 +397,30 @@ describe('StylesOverviewComponent', () => {
     it('should set the selected tab when a tab is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      const tabSelected = { detail: StyleLevel.Job };
+      component.activeTab = StyleLevel.Company;
+      fixture.detectChanges();
 
+      const tabSelected = { detail: StyleLevel.Job };
       component.onTabChange(tabSelected);
       fixture.detectChanges();
+      component.onTabChange(tabSelected);
 
       expect(component.activeTab).toEqual(StyleLevel.Job);
     });
 
     it('should set the dataSource of the grid', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      const tabSelected = { detail: StyleLevel.Job };
+      component.activeTab = StyleLevel.Job;
+      fixture.detectChanges();
 
+      const tabSelected = { detail: StyleLevel.Company };
       component.onTabChange(tabSelected);
       fixture.detectChanges();
 
-      expect(component.gridOptions.dataSource).toEqual([]);
+      expect(component.gridOptions.dataSource).toEqual(COMPANY_STYLES_MOCK);
     });
   });
 
@@ -537,7 +567,7 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('Styles tabs', () => {
-    it('should show two tabs when industry selection feature is enabled and job context is present', () => {
+    it('should show company and job tabs when industry selection feature is enabled and job context is present', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isIndustrySelectionEnabled$ = of(true);
 
@@ -551,17 +581,25 @@ describe('StylesOverviewComponent', () => {
       expect(component.tabs[1].id).toEqual(StyleLevel.Company);
     });
 
-    it('should show one tab when industry selection feature is enabled and job context is not present', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(true);
+    [
+      { isIndustrySelectionEnabled: true, isJobStyleLevelVisible: false },
+      { isIndustrySelectionEnabled: false, isJobStyleLevelVisible: true },
+      { isIndustrySelectionEnabled: false, isJobStyleLevelVisible: false },
+    ].forEach((testCase) => {
+      it(`should show company tab only when industry selection feature is ${
+        testCase.isIndustrySelectionEnabled ? 'enabled' : 'disabled'
+      } and job context is ${testCase.isJobStyleLevelVisible ? 'present' : 'not present'}`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isIndustrySelectionEnabled$ = of(testCase.isIndustrySelectionEnabled);
 
-      const fixture = TestBed.createComponent(StylesOverviewComponent);
-      const component = fixture.componentInstance;
-      component.isJobStyleLevelVisible = false;
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(StylesOverviewComponent);
+        const component = fixture.componentInstance;
+        component.isJobStyleLevelVisible = testCase.isJobStyleLevelVisible;
+        fixture.detectChanges();
 
-      expect(component.tabs.length).toEqual(1);
-      expect(component.tabs[0].id).toEqual(StyleLevel.Company);
+        expect(component.tabs.length).toEqual(1);
+        expect(component.tabs[0].id).toEqual(StyleLevel.Company);
+      });
     });
   });
 
@@ -590,17 +628,18 @@ describe('StylesOverviewComponent', () => {
       expect(grid).toBeTruthy();
     });
 
-    it('should show the job styles grid when industry selection feature is enabled and current tab is job', () => {
+    it('should show the job styles grid when industry selection feature is enabled, job context is present, and current tab is job', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isIndustrySelectionEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
+      component.isJobStyleLevelVisible = true;
       component.activeTab = StyleLevel.Job;
       fixture.detectChanges();
 
-      const jobContainer = fixture.debugElement.query(By.css(`#jobStylesGrid`)).nativeElement;
-      expect(jobContainer).toBeTruthy();
+      const grid = fixture.debugElement.query(By.css(`#jobStylesGrid`)).injector.get(MEPGridComponent);
+      expect(grid).toBeTruthy();
     });
   });
 });

@@ -61,7 +61,17 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void SearchContent(string scenarioRegionIndustry, string contentSearchData, bool searchAssembly = false)
+    public void SearchForFavorites()
+    {
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _contentSearchPage.ClickFavoritesLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/favorites");
+      _contentSearchPage.ClickFavoritesFirstItem();   
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+
+      public void SearchContent(string scenarioRegionIndustry, string contentSearchData, bool searchAssembly = false)
     {
       Content naMechContent = JsonConvert.DeserializeObject<List<Content>>(contentSearchData)[0];
       Content naElecContent = JsonConvert.DeserializeObject<List<Content>>(contentSearchData)[1];

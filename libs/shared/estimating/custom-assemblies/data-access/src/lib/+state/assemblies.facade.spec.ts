@@ -6,6 +6,7 @@ import {
   AssemblyItem,
   FolderStatusMode,
   MeasureType,
+  SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
@@ -20,7 +21,6 @@ describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
     folders: [],
     assemblyItems: [],
-    selectedFolder: undefined,
     selectedRootFolderId: undefined,
     selectedAssembly: undefined,
     error: null,
@@ -32,6 +32,8 @@ describe('AssembliesFacade', () => {
     expandedFoldersKeys: [],
     assemblies: [],
     assembliesLoaded: false,
+    splitterConfigurations: [],
+    selectedFolders: {},
   };
 
   const router: Router = {
@@ -159,10 +161,13 @@ describe('AssembliesFacade', () => {
   it('selectedFolderChanged should dispatch a selectFolder action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedAssemblyFolder = { id: '123456', path: 'Folder1' } as AssemblyFolder;
+    const rootFolderId = 'Electrical';
 
-    subject.selectedFolderChanged(expectedAssemblyFolder);
+    subject.selectedFolderChanged(expectedAssemblyFolder, rootFolderId);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.selectFolder({ folder: expectedAssemblyFolder }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.selectFolder({ selectedFolder: expectedAssemblyFolder, rootFolderId })
+    );
   });
 
   it('getError$ should return  error', () => {
@@ -418,7 +423,7 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expectedAssemblies);
   });
 
-  it('loadAsemblies should dispatch a loadAsemblies action', () => {
+  it('loadAssemblies should dispatch a loadAssemblies action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedFolderId = '123456';
 
@@ -518,5 +523,36 @@ describe('AssembliesFacade', () => {
     subject.duplicateAssembly(expectedId);
 
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.duplicateAssembly({ assemblyId: '123456' }));
+  });
+
+  describe('saveSplitterConfiguration', () => {
+    it('should dispatch saveSplitterConfiguration action', () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const config: SplitterConfig = {
+        name: 'AssemblyBuilder',
+        columns: [
+          {
+            size: 25,
+            minSize: 25,
+            rows: [],
+          },
+          {
+            size: 75,
+            minSize: 25,
+            rows: [
+              {
+                size: 50,
+                minSize: 25,
+              },
+              { size: 50, minSize: 25 },
+            ],
+          },
+        ],
+      };
+
+      subject.saveSplitterConfiguration(config);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.saveSplitterConfiguration({ config }));
+    });
   });
 });
