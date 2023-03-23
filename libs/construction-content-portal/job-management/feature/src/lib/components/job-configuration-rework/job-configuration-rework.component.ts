@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { JobConfigurationModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigurationModel, AddNewHeaderDialog, DialogNameEnum, ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -13,21 +13,24 @@ export class JobConfigurationReworkComponent implements OnInit {
   readonly translationBaseSelector = 'jobManagement';
   public importedHeadersCount: number;
   public jobConfigReworkData: JobConfigurationModel[];
+  public reSubmitButtonStatus: boolean = true;
   private unsubscribe = new Subject<void>();
+  public tabDisabled: boolean = true;
 
   constructor(private jobManagamentFacade: JobManagementFacade) {}
 
   ngOnInit(): void {
     this.onJobConfigReworkPopulateData();
+    this.receiveApprovalStatusValue();
   }
 
   public onJobConfigReworkDialogClose() {
-    let jobConfigReworkClose = {
-      name: '',
-      flag: false,
-      jobConfigData: [],
-    };
-    this.jobManagamentFacade.handleJobConfigReworkDialog(jobConfigReworkClose);
+    let confirmDialogObj = {
+      flag: true,
+      parentName: DialogNameEnum.JobConfigurationRework
+    }
+    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
+
   }
 
   public ngOnDestroy(): void {
@@ -43,6 +46,34 @@ export class JobConfigurationReworkComponent implements OnInit {
     document.body.appendChild(link);
     link.click();
     link.remove();
+  }
+
+  public onAddNewHeaderDialogOpen() {
+    let newHeader: AddNewHeaderDialog = {
+      flag: true,
+      jobConfigData: this.jobConfigReworkData,
+      newHeaderData: {
+        id: null,
+        importedFileHeader: null,
+        sampleValue: null,
+        mappedTo: null,
+        businessRule: null,
+        notes: null,
+        mapStatus: null,
+        approvalStatus: null
+    }
+  };
+    this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
+  }
+
+  public receiveApprovalStatusValue() {
+    this.reSubmitButtonStatus = false;
+    this.jobConfigReworkData.filter(res=>{
+      if(res.approvalStatus === ApprovalStatusEnum.NotApproved){
+        this.reSubmitButtonStatus = true;
+        return;
+      }
+    })
   }
 
   private onJobConfigReworkPopulateData() {

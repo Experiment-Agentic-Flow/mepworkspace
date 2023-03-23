@@ -51,7 +51,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private previousRoute: string;
   private readonly ADDRESS: string = 'mep@buildings.trimble.com';
 
-  displayBreadCrumbs = true;
   order: OrderResponse;
   isOrdered: boolean;
   breadCrumbs: Breadcrumb[];
@@ -243,22 +242,14 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private setupBreadCrumbs() {
-    this.displayBreadCrumbs = JSON.parse(sessionStorage.getItem('displayBreadCrumbs'));
-
-    if(this.displayBreadCrumbs){
-      this.ordersFacade.ordersBreadcrumbs$
-      .pipe(
-        map((breadCrumbs) => [
-          ...breadCrumbs,
-          {
-            id: 'ordering',
-            name: this.translocoService.translateObject('orders.ordering'),
-            path: null
-          },
-        ])
-      )
-      .subscribe((breadCrumbs) => (this.breadCrumbs = breadCrumbs));
-    }
+    this.ordersFacade.ordersBreadcrumbs$.pipe(map((breadCrumbs) => [
+      ...breadCrumbs,
+      {
+        id: 'ordering',
+        name: this.translocoService.translateObject('orders.ordering'),
+        path: null
+      },
+    ])).subscribe((breadCrumbs) => (this.breadCrumbs = breadCrumbs));
   }
 
   private setupToolbar() {

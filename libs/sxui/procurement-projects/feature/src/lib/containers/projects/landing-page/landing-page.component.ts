@@ -33,13 +33,21 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.bomsCardModel = {
+      id: 'bomCard',
+      titleId: 'bomCardTitle',
       title: 'procurementProjects.boms',
+      imageId: 'bomCardImage',
       image: 'bom',
+      totalId: 'bomTotal',
       totalsText: '',
     };
     this.ordersCardModel = {
+      id: 'orderCard',
+      titleId: 'orderCardTitle',
       title: 'procurementProjects.orders',
+      imageId: 'orderCardImage',
       image: 'orders',
+      totalId: 'orderTotal',
       totalsText: '',
     };
     this.projectsFacade.selectedProject$

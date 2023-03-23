@@ -1,0 +1,31 @@
+<div *transloco="let t; read: translationBaseSelector">
+  <dx-data-grid
+    id="jobsPreviewGrid"
+    [dataSource]="jobsPreviewData"
+    [remoteOperations]="false"
+    [allowColumnReordering]="false"
+    [rowAlternationEnabled]="false"
+    [showBorders]="true"
+    [showRowLines]="true"
+    [showColumnLines]="true"
+    [hoverStateEnabled]="true"
+  >
+    <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
+    <dxi-column
+      [minWidth]="270"
+      caption="{{ t('importedFile') }}"
+      dataField="importedFileHeaderPreview"
+      [showBorders]="true"
+    ></dxi-column>
+    <dxi-column
+      [minWidth]="220"
+      caption="{{ t('mapped') }}"
+      [showBorders]="true"
+      dataField="mappedToPreview"
+    ></dxi-column>
+    <dxi-column 
+      caption="{{ t('exampleofValues') }}" 
+      [columns]="columns">
+    </dxi-column>
+  </dx-data-grid>
+</div>
