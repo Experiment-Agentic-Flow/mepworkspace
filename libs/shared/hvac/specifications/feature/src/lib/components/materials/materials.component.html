@@ -1,12 +1,13 @@
 <div class="materials" *transloco="let t; read: 'hvacSpecifications.materials'"
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="medium">
+
   <as-split direction="horizontal" unit="pixel" gutterSize="0">
     <as-split-area size="284" id="materialsTreeArea">
       <mep-tree
         #mepTree
         [toolbarItems]="toolbarItems"
-        [dataSource]="dataSource"
+        [dataSource]="materialsDataSource"
         [idPrefix]="'materials'"
         [displayExpr]="'name'"
         [keyExpr]="'metalId'"
@@ -17,14 +18,18 @@
     </as-split-area>
 
     <as-split-area size="*">
-      <div id="noItemsCardContainer">
-        <div id="noItemsCard">
-          <div id="noItemsMessage">
-            <div id="noItemsTitle">{{ t('selectAMaterial') }}</div>
-            <div id="noItemsBody">{{ t('noItemsBody') }}</div>
+      <hvac-specifications-material-details #materialDetails id="materialDetails" *ngIf="selectedMaterialItem; else noSelectedMaterial"></hvac-specifications-material-details>
+
+      <ng-template #noSelectedMaterial>
+        <div id="noItemsCardContainer">
+          <div id="noItemsCard">
+            <div id="noItemsMessage">
+              <div id="noItemsTitle">{{ t('selectAMaterial') }}</div>
+              <div id="noItemsBody">{{ t('noItemsBody') }}</div>
+            </div>
           </div>
         </div>
-      </div>
+      </ng-template>
     </as-split-area>
   </as-split>
 

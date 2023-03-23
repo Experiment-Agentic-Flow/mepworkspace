@@ -32,10 +32,7 @@
   "moreButtonTooltip": "nl - More Options",
   "somethingWentWrong": "nl - Something Went Wrong",
   "importButton": "nl - Import",
-  "add": "nl - Add",
   "addButton": "nl - Add",
-  "subtractButton": "nl - Subtract",
-  "takeoff2DButton": "nl - 2D Takeoff",
   "search": "nl -Search",
   "searchButton": "nl - Search",
   "apply": "nl - Apply",
@@ -53,6 +50,7 @@
   "permanentlyDeleteItem": "nl - Permanently Delete Item?",
   "yesDelete": "nl - Yes, Delete",
   "chooseFile": "nl - Browse...",
+  "optionalPlaceHolder": "nl - Optional",  
   "enterFieldDisplayNamePlaceholder": "nl - Enter {{fieldDisplayName}}",
   "emptyStateNoRowsTitle": "nl - No rows to display",
   "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new row.",
@@ -802,6 +800,7 @@
     "existingValues": "nl - Existing Values",
     "resultingChanges": "nl - Resulting Changes",
     "variableValues": "nl - Takeoff Calculator Variable Values",
+    "remark": "nl - Remark",
     "deletedItem": "nl - Deleted item",
     "rowNumberPrefix": "nl - Row [[value]] - ",
     "to": "nl - to",
@@ -832,6 +831,8 @@
     "subtractQuantity": "nl - by subtracting",
     "addQuantity2": "nl - by adding [[value]] with the Takeoff Calculator",
     "subtractQuantity2": "nl - by subtracting [[value]] with the Takeoff Calculator",
+    "replacePass": "nl - by replacing Pass",
+    "removePass": "nl - by removing Pass",    
     "undo": "nl - by undoing",
     "redo": "nl - by redoing",
     "editItem": "nl - by editing in the Item Explorer",
@@ -853,7 +854,11 @@
     "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
     "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
     "quantityResult": "nl - Quantity Result",
-    "okButton": "OK",
+    "passRemark": "nl - Remark",
+    "addButton": "nl - Add",
+    "subtractButton": "nl - Subtract",
+    "replaceButton": "nl - Replace",
+    "removeButton": "nl - Remove",          
     "Takeoff2D": "nl - 2D Takeoff",
     "pressToLink": "nl - Press to link",
     "linked": "nl - Linked",
@@ -887,6 +892,20 @@
     "placeholderToSelectWbs": "nl - Select a field to filter",
     "and": "nl - AND",
     "or": "nl - OR"
+  },
+
+  "passes": {
+    "linkedToCanvas": "nl - (Linked to Canvas)",
+    "passPreviousButton": "nl - <  Previous Pass",
+    "passNextButton": "nl - Next Pass  >",
+    "passNewButton": "nl - New Pass",
+    "passNewTitle": "nl - New Pass",
+    "passNumberTitleAdd": "nl - Pass [[index]] - Add",
+    "passNumberTitleSubtract": "nl - Pass [[index]] - Subtract",
+    "passNumberTitleReplace": "nl - Pass [[index]] - Replace",
+    "passNumberTitleRemove": "nl - Pass [[index]] - Remove",
+    "passNumberTitleEdit": "nl - Pass [[index]] - Edit",    
+    "passNumberTitle": "nl - Pass [[index]]"
   },
 
   "estimates": {
@@ -1034,8 +1053,8 @@
           "panelTitle": "nl - Takeoff Calculator"
         },
         "changeHistory": {
-          "itemCaption": "nl - Change History",
-          "panelTitle": "nl - Change History"
+          "itemCaption": "nl - History of Changes",
+          "panelTitle": "nl - History of Changes"
         },
         "alternate": {
           "itemCaption": "nl - Alternate",
@@ -1268,6 +1287,7 @@
       "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",
       "takeoffQuantityMultiplier": "nl - Takeoff Multiplier",
       "takeoffUnit": "nl - Takeoff Unit",
+      "numberOfPasses": "nl - Number of Passes",
       "keyQuantityType": "nl - Key Quantity Type",
       "isTaxable": "nl - Taxable",
       "description": "nl - Description",
@@ -1928,7 +1948,13 @@
     "nameLabel": "nl - Database Name",
     "createSuccessMessage": "nl - Labor Database successfully created",
     "nameRequiredMessage": "nl - Labor Database name must be entered before other changes are allowed.",
-    "laborDatabase": "nl - Labor Database"
+    "laborDatabase": "nl - Labor Database",
+    "modalPopup": {
+      "deleteConfirmationTitle": "nl - Confirm Delete Labor DataBase",
+      "deleteConfirmationDescription": "nl - Deleting the selected database will delete Database and all its associated data. This operation cannot be undone.",
+      "deleteText": "nl - Type \"{{keywordToType}}\" to confirm",
+      "keywordToType": "nl - delete"
+    }
   },
   "labeqdbtables": {
     "title": "nl - Labor Database Tables",

@@ -46,5 +46,7 @@
       </div>
     </div>
   </div>
-
+  <bs-confirm-modal #deleteConfirmModal [id]="'deleteConfirmModal'" (okClicked)="confirmOk()"
+  (cancelClicked)="confirmCancel()" [isBubbleErrorToolTip]="true">
+</bs-confirm-modal>
 </div>

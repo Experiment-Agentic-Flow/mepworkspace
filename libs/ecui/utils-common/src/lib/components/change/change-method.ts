@@ -18,6 +18,8 @@ export enum ChangeMethod {
     SelectFromList = "SelectFromList",
     AddQuantity = "AddQuantity",
     SubtractQuantity = "SubtractQuantity",
+    ReplacePass = "ReplacePass",
+    RemovePass = "RemovePass",
     AddItemFromBrowser = "AddItemFromBrowser",
     ReferencedItemDeleted = "ReferencedItemDeleted",
     ReferencedItemDeactivated = "ReferencedItemDeactivated",
