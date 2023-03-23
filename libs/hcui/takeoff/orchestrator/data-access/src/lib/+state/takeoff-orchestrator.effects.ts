@@ -120,8 +120,14 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.unlinkAnnotation),
       concatMap((action) => {
-        this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert'));
-        return of(TakeoffOrchestratorActions.unlinkAnnotationSuccess());
+        return this.takeoffOrchestratorService.unlinkAnnotation(action.estimateLineItemId, action.annotationId).pipe(
+          switchMap(() => {
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.successUnlink')
+            );
+            return of(TakeoffOrchestratorActions.unlinkAnnotationSuccess());
+          })
+        );
       })
     )
   );

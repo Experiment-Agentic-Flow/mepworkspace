@@ -47,7 +47,7 @@ export class TakeoffOrchestratorFacade {
     );
   }
 
-  unlinkAnnotation(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
-    this.store.dispatch(TakeoffOrchestratorActions.unlinkAnnotation({ lineItems, annotationGroup }));
+  unlinkAnnotation(estimateLineItemId: string, annotationId: string) {
+    this.store.dispatch(TakeoffOrchestratorActions.unlinkAnnotation({ estimateLineItemId, annotationId }));
   }
 }

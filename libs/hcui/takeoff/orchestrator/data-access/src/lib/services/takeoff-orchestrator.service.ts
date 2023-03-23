@@ -23,4 +23,13 @@ export class TakeoffOrchestratorService {
 
     return this.httpClient.post<any>(this.takeoffOrchestratorConfig.takeoffOrchestratorURI, request);
   }
+
+  unlinkAnnotation(estimateLineItemId: string, annotationId: string) {
+    const request = {
+      annotationId: annotationId,
+      estimateLineItemId: estimateLineItemId,
+    };
+
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorConfig.takeoffOrchestratorURI}/unlink`, request);
+  }
 }
