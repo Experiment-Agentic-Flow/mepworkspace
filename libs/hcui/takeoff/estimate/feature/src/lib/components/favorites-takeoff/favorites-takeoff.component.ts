@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { filter, take, withLatestFrom } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import {
@@ -14,6 +14,7 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
   TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 @Component({
   selector: 'mep-favorites-takeoff',
@@ -42,13 +43,14 @@ export class FavoritesTakeoffComponent implements OnInit {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private takeoffContentService: TakeoffContentService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
-  ) {}
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private toastService: MepToastService
+  ) { }
 
   ngOnInit() {
     this.contentSearchOptions.breadcrumbsEnabled = false;
     this.contentSearchOptions.actions.addSearchItem.text =
-    this.translocoService.translateObject('estimateTakeoffFeature.addTakeoffButton');
+      this.translocoService.translateObject('estimateTakeoffFeature.addTakeoffButton');
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
 
     this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {
@@ -78,6 +80,11 @@ export class FavoritesTakeoffComponent implements OnInit {
           catalog = addedItem.providerKey as Catalog;
         }
 
+        if (catalog == Catalog.Luckins) {
+          this.toastService.error(
+            this.translocoService.translate('estimateTakeoffFeature.addItem.takeoffFavoritesLuckinsError'));
+          return;
+        }
         this.takeoffContentService.prepareContentForTakeoff(itemId, catalog);
         this.showAddTakeoffPanel$.next(true);
         this.takeoffPanelOpenChange.emit(true);
