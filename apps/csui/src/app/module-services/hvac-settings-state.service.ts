@@ -3,9 +3,9 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { combineLatest, Observable } from 'rxjs';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { Discriminator, MeasurementUnits, Region } from '@hcworkspace/shared/application-settings/model';
+import { Discriminator, Region } from '@hcworkspace/shared/application-settings/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { filter, map, tap } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
 
 
 @Injectable({
@@ -13,7 +13,6 @@ import { filter, map, tap } from 'rxjs/operators';
 })
 export class HvacSettingsStateService extends StateService {
   region$: Observable<Region>;
-  defaultMeasurementUnit: string;
   userSettings$: Observable<any>;
 
   constructor(
@@ -29,14 +28,14 @@ export class HvacSettingsStateService extends StateService {
       this.region$,
       this.sharedUserSettingsFacade.IsUserSettingsLoaded$,
     ]).pipe(
-      filter(([userSettings, region, isLoaded]) => isLoaded),
-      map(([userSettings, region, isLoaded]) => {
+      filter(([,, isLoaded]) => isLoaded),
+      map(([userSettings, region,]) => {
         let settings: any;
 
-        this.defaultMeasurementUnit =
+        const defaultMeasurementUnit =
           this.getEnumKeyAsString(region === Discriminator.US ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale);
 
-        const measurementUnit: MeasurementSystem = userSettings?.measurementUnit ?? this.defaultMeasurementUnit;
+        const measurementUnit: MeasurementSystem = userSettings?.measurementUnit ?? defaultMeasurementUnit;
 
         settings = {
           measurementUnit: measurementUnit
