@@ -4,8 +4,8 @@ import { AssembliesState, ASSEMBLIES_FEATURE_KEY } from './assemblies.reducer';
 const getAssembliesState = createFeatureSelector<AssembliesState>(ASSEMBLIES_FEATURE_KEY);
 
 const getAllFolders = createSelector(getAssembliesState, (state) => state.folders);
-const getRootFolders = createSelector(getAssembliesState, (state) => {
-  return state.folders.filter((item) => !Boolean(item.parentId));
+const getRootFolders = createSelector(getAllFolders, (state) => {
+  return state.filter((item) => !Boolean(item.parentId));
 });
 const getRootFoldersLoaded = createSelector(getAssembliesState, (state) => state.isRootFoldersLoaded);
 const getSelectedRootFolderId = createSelector(getAssembliesState, (state) => state.selectedRootFolderId);
@@ -26,6 +26,14 @@ const getExpandedFoldersKeys = createSelector(getAssembliesState, (state) => sta
 const getAllAssemblies = createSelector(getAssembliesState, (state) => state.assemblies);
 const getAssembliesLoadedStatus = createSelector(getAssembliesState, (state) => state.assembliesLoaded);
 
+const getSplitterConfigurations = createSelector(getAssembliesState, (state) => state.splitterConfigurations);
+const getSplitterConfigurationForAssemblies = createSelector(getSplitterConfigurations, (state) =>
+  state.find((item) => item.name === 'Assemblies')
+);
+const getSplitterConfigurationForAssemblyBuilder = createSelector(getSplitterConfigurations, (state) =>
+  state.find((item) => item.name === 'AssemblyBuilder')
+);
+
 export const assembliesQuery = {
   getAllFolders,
   getRootFolders,
@@ -42,4 +50,7 @@ export const assembliesQuery = {
   getExpandedFoldersKeys,
   getAllAssemblies,
   getAssembliesLoadedStatus,
+  getSplitterConfigurations,
+  getSplitterConfigurationForAssemblies,
+  getSplitterConfigurationForAssemblyBuilder,
 };
