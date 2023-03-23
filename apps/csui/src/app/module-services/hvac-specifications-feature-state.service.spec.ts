@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 
 import { HvacSpecificationsFeatureStateService } from './hvac-specifications-feature-state.service';
@@ -9,6 +10,11 @@ describe('HvacSpecificationsFeatureStateService', () => {
   const mockCustomer = {accountName: 'DummyCustomerAccountName'};
 
   beforeEach(() => {
+    
+    const licenseFacadeStub = <any>{
+      featureFlagData$: of(),
+    };
+
     const customerFacadeStub = {
       get customer$() {
         return of(mockCustomer);
@@ -26,6 +32,7 @@ describe('HvacSpecificationsFeatureStateService', () => {
         HvacSpecificationsFeatureStateService,
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ],
     });
   });
@@ -51,5 +58,16 @@ describe('HvacSpecificationsFeatureStateService', () => {
       subject.applicationSettings$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual({});
     });
+  });
+
+  describe('enableShowSiteUnderConstruction', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { CSUI_ShowSiteUnderConstruction: value } });
+        const subject = TestBed.inject(HvacSpecificationsFeatureStateService);
+        expect(subject.featureShowSiteUnderConstruction$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });

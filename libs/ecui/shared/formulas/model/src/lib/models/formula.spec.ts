@@ -95,6 +95,10 @@ describe('formula', () => {
 
     has = Variable.hasMaximum(variable);
     expect(has).toBe(true);
+
+    let vv = new VariableValue("name", 2, "unit", "vname", "dId", "aId");
+    vv = Variable.toVariableValue(variable);
+    expect(vv.name).toBe(variable.name);    
   });
 
   it('should create formulaMetaData', () => {

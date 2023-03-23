@@ -172,6 +172,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   costLibraries: CostLibraryDto[] = [];
   loadLibraries = true;
   selectedItem;
+  systemWbsTypes:WbsTypeVM[];
+  costTypes:CostTypeVM[];
   labEqData: LabEqAllData;
 
   private unsubscribe = new Subject<void>();
@@ -404,7 +406,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           );
           this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice(); //.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
           this.setBreadcrumbs(this.library.name);
-
+          this.systemWbsTypes = systemWbsTypes;
+          this.costTypes = costTypes;
           if(this.assembliesContainerComponent) {
             this.assembliesContainerComponent.init(assemblies);
           }
@@ -415,46 +418,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this._chipWbsHierarchies = undefined;
           this._chipCostCenters = undefined;
           this.busy = false;
-
-          const wbsTypesForImport: WbsTypeVM[] = [];
-          systemWbsTypes.forEach((syswt) => {
-            if (this.library.wbsTypes.firstOrDefault((lwt) => lwt.wbsHierarchyId == syswt.wbsHierarchyId))
-              wbsTypesForImport.push(syswt);
-          });
-
-          // remove deleted costTypes for fieldname list
-          costTypes = costTypes.filter((ct) => !ct.isDeleted);
-
-          const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(
-            this.translation,
-            EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(),
-            costTypes,
-            wbsTypesForImport
-          );
-          const wbsLabel = this.translation.translate('fieldDisplayNames.displayCategory.wbsHeader');
-          const costItemDisplayCategories = this.categorizeEstimateItemFieldsForCostLibraryImport(
-            fieldInfos,
-            costTypes,
-            wbsTypesForImport,
-            wbsLabel
-          );
-
-          // build a list in the order the DisplayCats are, but just a fieldInfos
-          let orderedFieldInfos: FieldInfo[] = [];
-          costItemDisplayCategories.forEach((dc, index) => {
-            dc.members.forEach((mem) => {
-              let match = fieldInfos.firstOrDefault((fi) => fi.fieldName == mem[dc.memberKeyProperty]);
-              if (match) orderedFieldInfos.push(match);
-            });
-          });
-
-          const af = (this.costLibraryItemsImportOptions.availableFieldDisplayNames = []);
-          const afi = (this.costLibraryItemsImportOptions.availableFieldNames = []);
-
-          orderedFieldInfos.forEach((ofi) => {
-            af.push(ofi.fieldDisplayName);
-            afi.push(ofi.fieldName);
-          });
+          this.loadImportFields();
         }
       );
   }
@@ -1566,8 +1530,50 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         break;
     }
   }
+  loadImportFields(){
+    const wbsTypesForImport: WbsTypeVM[] = [];
+    this.systemWbsTypes.forEach((syswt) => {
+      if (this.library.wbsTypes.firstOrDefault((lwt) => lwt.wbsHierarchyId == syswt.wbsHierarchyId))
+        wbsTypesForImport.push(syswt);
+    });
+
+    // remove deleted costTypes for fieldname list
+    this.costTypes = this.costTypes.filter((ct) => !ct.isDeleted);
+
+    const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(
+      this.translation,
+      EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(),
+      this.costTypes,
+      wbsTypesForImport
+    );
+    const wbsLabel = this.translation.translate('fieldDisplayNames.displayCategory.wbsHeader');
+    const costItemDisplayCategories = this.categorizeEstimateItemFieldsForCostLibraryImport(
+      fieldInfos,
+      this.costTypes,
+      wbsTypesForImport,
+      wbsLabel
+    );
+
+    // build a list in the order the DisplayCats are, but just a fieldInfos
+    let orderedFieldInfos: FieldInfo[] = [];
+    costItemDisplayCategories.forEach((dc, index) => {
+      dc.members.forEach((mem) => {
+        let match = fieldInfos.firstOrDefault((fi) => fi.fieldName == mem[dc.memberKeyProperty]);
+        if (match) orderedFieldInfos.push(match);
+      });
+    });
+
+    const af = (this.costLibraryItemsImportOptions.availableFieldDisplayNames = []);
+    const afi = (this.costLibraryItemsImportOptions.availableFieldNames = []);
+
+    orderedFieldInfos.forEach((ofi) => {
+      af.push(ofi.fieldDisplayName);
+      afi.push(ofi.fieldName);  
+    });
+  }
 
   showCostLibraryItemsImportModal() {
+    this.loadImportFields();
     this.costLibraryItemsImportModal.show();
   }
 

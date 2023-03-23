@@ -1450,7 +1450,23 @@ describe('GraphicalTakeoffComponent', () => {
 
         tick();
 
-        expect(sharedTakeoffFacade.updateTakeoffCount).toHaveBeenCalled();
+        expect(sharedTakeoffFacade.updateTakeoffCount).toHaveBeenCalledWith(1);
+      }));
+
+      it('should call updateTakeoffCount() on the shared takeoff facade when count changes if count is 0', fakeAsync(() => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        spyOn(sharedTakeoffFacade, 'updateTakeoffCount');
+
+        takeoffSubject.next(<any>{
+          id: '12345',
+          measureType: ItemMeasureType.Count,
+        });
+
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 0 });
+
+        tick();
+
+        expect(sharedTakeoffFacade.updateTakeoffCount).toHaveBeenCalledWith(0);
       }));
 
       it('should call updateTakeoffLength() on the shared takeoff facade when length changes', fakeAsync(() => {
@@ -1465,7 +1481,64 @@ describe('GraphicalTakeoffComponent', () => {
 
         tick();
 
-        expect(sharedTakeoffFacade.updateTakeoffLength).toHaveBeenCalled();
+        expect(sharedTakeoffFacade.updateTakeoffLength).toHaveBeenCalledWith(1);
+      }));
+
+      it('should call updateTakeoffLength() on the shared takeoff facade when length changes if length is 0', fakeAsync(() => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        const updateTakeoffLengthSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffLength');
+
+        takeoffSubject.next(<any>{
+          id: '12345',
+          measureType: ItemMeasureType.Length,
+        });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 0 });
+
+        tick();
+
+        expect(sharedTakeoffFacade.updateTakeoffLength).toHaveBeenCalledWith(0);
+      }));
+
+      it('should not call updateTakeoffCount() on the shared takeoff facade when the count is the same as the pevious count', fakeAsync(() => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        const updateTakeoffCountSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffCount');
+
+        takeoffSubject.next(<any>{
+          id: '12345',
+          measureType: ItemMeasureType.Count,
+        });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 1 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 1 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 1 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 0 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 0 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 5 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedCount: 5 });
+
+        tick();
+
+        expect(updateTakeoffCountSpy.calls.allArgs()).toEqual([[1], [0], [5]])
+      }));
+
+      it('should not call updateTakeoffLength() on the shared takeoff facade when the length is the same as the pevious length', fakeAsync(() => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        const updateTakeoffLengthSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffLength');
+
+        takeoffSubject.next(<any>{
+          id: '12345',
+          measureType: ItemMeasureType.Length,
+        });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 19.5 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 19.5 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 19.5 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 0 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 0 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 55.23 });
+        canvasAssemblyQuantitiesChangeSubject.next({ countedLength: 55.23 });
+
+        tick();
+
+        expect(updateTakeoffLengthSpy.calls.allArgs()).toEqual([[19.5], [0], [55.23]])
       }));
     });
 

@@ -1,4 +1,4 @@
-import { OrderStatusEnum } from "./order-status-enum";
+import { OrderStatusEnum } from "./enum/order-status-enum";
 
 export class OrderViewModel {
   accountNo: string;
@@ -16,6 +16,7 @@ export class OrderViewModel {
   requiredByDate: Date;
   shippingAddress: string;
   status: OrderStatusEnum;
+  supplierId: string;
   supplierName: string;
   syncDateTime: Date;
   totalOrderCost: number;
