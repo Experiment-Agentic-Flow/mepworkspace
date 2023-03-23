@@ -6,6 +6,8 @@ const getHvacSpecificationsState = createFeatureSelector<HvacSpecificationsState
 
 const getSelectedShopId = createSelector(getHvacSpecificationsState, (state: HvacSpecificationsState) => state.selectedShopId);
 
+const getGauges = createSelector(getHvacSpecificationsState, (state: HvacSpecificationsState) => state.gauges);
+
 const getMetals = createSelector(getHvacSpecificationsState, (state: HvacSpecificationsState) => state.metals);
 
 const getSelectedMaterialId = createSelector(
@@ -14,6 +16,7 @@ const getSelectedMaterialId = createSelector(
 );
 
 export const hvacSpecificationsQuery = {
+  getGauges,
   getMetals,
   getSelectedMaterialId,
   getSelectedShopId,

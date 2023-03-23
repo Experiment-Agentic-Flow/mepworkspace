@@ -3,7 +3,6 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 import { NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import mockData from './../../assets/json/jobConfigurationMock1.json';
 @Component({
   selector: 'mep-add-new-property-map',
   templateUrl: './add-new-property-map.component.html',
@@ -31,8 +30,17 @@ export class AddNewPropertyMapComponent implements OnInit {
 
   public onAddNewPropertyDialogClose() {
     let newPropertyDialog = {
-      selectedIndex: null,
-      flag: false
+      flag: false,
+      jobConfigData: {
+        id: null,
+        importedFileHeader: null,
+        sampleValue: null,
+        mappedTo: null,
+        businessRule: null,
+        notes: null,
+        mapStatus: null,
+        approvalStatus: null
+      }
     }
     this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
   }
@@ -47,10 +55,8 @@ export class AddNewPropertyMapComponent implements OnInit {
 
   public onSubmitNewProperty() {
     this.isAddNewPropertyDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=> {
-      if(res.selectedIndex || res.selectedIndex === 0) {
-        mockData[res.selectedIndex].mappedTo = this.headerName;
+        res.jobConfigData.mappedTo = this.headerName;
         res.flag = false;
-      }
     });
 
     //Using static toast until API's are ready
