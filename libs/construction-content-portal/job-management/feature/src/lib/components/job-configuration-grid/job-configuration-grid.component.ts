@@ -45,7 +45,7 @@ export class JobConfigurationGridComponent implements OnInit {
   public receiveApprovalStatusValue() {
     let mappedToValueStatus: boolean = true;
     this.jobConfigData.filter(res=>{
-      if(res.approvalStatus === ApprovalStatusEnum.Not_Approved){
+      if(res.approvalStatus === ApprovalStatusEnum.NotApproved){
         mappedToValueStatus = false;
         return;
       }

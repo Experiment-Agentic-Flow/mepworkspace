@@ -1,4 +1,4 @@
 export enum ApprovalStatusEnum {
   Approved = 'Approved',
-  Not_Approved = 'Not Approved'
+  NotApproved = 'Not Approved'
 }

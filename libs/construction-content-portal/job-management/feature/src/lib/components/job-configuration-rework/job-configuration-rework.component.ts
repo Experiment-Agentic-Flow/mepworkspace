@@ -68,7 +68,7 @@ export class JobConfigurationReworkComponent implements OnInit {
   public receiveApprovalStatusValue() {
     this.reSubmitButtonStatus = false;
     this.jobConfigReworkData.filter(res=>{
-      if(res.approvalStatus === ApprovalStatusEnum.Not_Approved){
+      if(res.approvalStatus === ApprovalStatusEnum.NotApproved){
         this.reSubmitButtonStatus = true;
         return;
       }

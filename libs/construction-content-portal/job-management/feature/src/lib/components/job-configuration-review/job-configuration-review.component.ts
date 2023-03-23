@@ -56,7 +56,7 @@ export class JobConfigurationReviewComponent implements OnInit {
   public receiveApprovalStatusValue() {
     this.approveButtonStatus = false;
     this.jobConfigReviewData.filter(res=>{
-      if(res.approvalStatus === ApprovalStatusEnum.Not_Approved){
+      if(res.approvalStatus === ApprovalStatusEnum.NotApproved){
         this.approveButtonStatus = true;
         return;
       }

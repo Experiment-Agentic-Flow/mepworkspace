@@ -10,7 +10,7 @@ import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/job
       class="approval-status"
     >
       <button
-        [ngClass]="cell.data.approvalStatus === approvalStatusEnum.Not_Approved ? 'close-icon-reject' : 'close-icon'"
+        [ngClass]="cell.data.approvalStatus === approvalStatusEnum.NotApproved ? 'close-icon-reject' : 'close-icon'"
         (click)="approvalStatus(cell)"
       >
         <i class="modus-icons">close</i>
@@ -31,7 +31,7 @@ export class ApprovalStatusCellTemplateComponent {
 
   public approvalStatus(cell): void {
     cell.data.approvalStatus === ApprovalStatusEnum.Approved
-      ? (cell.data.approvalStatus = ApprovalStatusEnum.Not_Approved)
+      ? (cell.data.approvalStatus = ApprovalStatusEnum.NotApproved)
       : (cell.data.approvalStatus = ApprovalStatusEnum.Approved);
     this.emitApprovalStatusValue.emit();
   }
