@@ -1,5 +1,5 @@
 import { Action, on, createReducer } from '@ngrx/store';
-import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
+import { Gauge, Metal } from '@hcworkspace/shared/hvac/specifications/model';
 import * as hvacSpecificationsActions from './hvac-specifications.actions';
 
 export const HVAC_SPECIFICATIONS_FEATURE_KEY = 'hvac-specifications';
@@ -9,12 +9,14 @@ export interface HvacSpecificationsPartialState {
 }
 
 export interface HvacSpecificationsState {
+  gauges: Gauge[];
   metals: Metal[];
   selectedMaterialId: string;
   selectedShopId: string;
 }
 
 export const initialState: HvacSpecificationsState = {
+  gauges: null,
   metals: null,
   selectedMaterialId: null,
   selectedShopId: null,
@@ -25,6 +27,10 @@ export const hvacSpecificationsReducer = createReducer(
   on(hvacSpecificationsActions.editMetalSuccess, (state, action) => ({
     ...state,
     metals: [...state.metals.filter((metal) => metal.metalId !== action.payload.metalId), action.payload],
+  })),
+  on(hvacSpecificationsActions.loadGaugesSuccess, (state, action) => ({
+    ...state,
+    gauges: action.gauges,
   })),
   on(hvacSpecificationsActions.loadMetalsSuccess, (state, action) => ({
     ...state,

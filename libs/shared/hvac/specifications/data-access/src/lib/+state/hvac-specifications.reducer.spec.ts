@@ -5,13 +5,11 @@ import {
   initialState,
 } from './hvac-specifications.reducer';
 import * as hvacSpecificationsActions from './hvac-specifications.actions';
-import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
+import { Gauge, Metal } from '@hcworkspace/shared/hvac/specifications/model';
 
 describe('HvacSpecifications Reducer', () => {
   it('should set selectedShopId on shopSelectedSuccess', () => {
-    const previousState: HvacSpecificationsState = <any>{
-      termsOfService: null,
-    };
+    const previousState: HvacSpecificationsState = <any>{};
 
     const action = hvacSpecificationsActions.shopSelectedSuccess({ selectedShopId: 'Shop 1' });
     const result: HvacSpecificationsState = hvacSpecificationsReducer(previousState, action);
@@ -39,10 +37,23 @@ describe('HvacSpecifications Reducer', () => {
     expect(result.metals.length).toEqual(2);
   });
 
+  it('should set gauges on loadGaugesSuccess', () => {
+    const previousState: HvacSpecificationsState = <any>{};
+
+    const gauges : Gauge[] = [
+      { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+      { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+    ];
+
+    const action = hvacSpecificationsActions.loadGaugesSuccess({ gauges });
+    const result: HvacSpecificationsState = hvacSpecificationsReducer(previousState, action);
+
+    expect(result.gauges[0].gaugeNumber).toEqual('gaugeNumber1');
+    expect(result.gauges).toEqual(gauges);
+  });
+
   it('should set metals on loadMetalsSuccess', () => {
-    const previousState: HvacSpecificationsState = <any>{
-      termsOfService: null,
-    };
+    const previousState: HvacSpecificationsState = <any>{};
 
     const metals: Metal[] = [
       { metalId: 'metalId1', name: 'Metal 1' },
@@ -58,7 +69,6 @@ describe('HvacSpecifications Reducer', () => {
 
   it('should set selectedMaterialId on setSelectedMaterial', () => {
     const previousState: HvacSpecificationsState = <any>{
-      termsOfService: null,
       selectedMaterialId: null,
     };
 
