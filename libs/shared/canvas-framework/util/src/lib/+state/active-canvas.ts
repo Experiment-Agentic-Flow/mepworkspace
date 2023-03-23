@@ -118,11 +118,14 @@ export default class ActiveCanvas {
   }
 
   static getCalculatedTransformMatrixOptions(image: fabric.Image, transformMatrix: number[]) {
-    // using default transform matrix, as images that are result of pdf rendering are scaled and introduce translation errors
-    const defaultTransformMatrix = [1, 0, 0, 1, Config.DEFAULT_CENTER_LEFT, Config.DEFAULT_CENTER_TOP];
+    // using default scale in image transform matrix, as images that are result of pdf rendering are scaled and introduce translation errors
+    const defaultScale = 1;
+    let imageTransformMatrix = image.calcTransformMatrix();
+    imageTransformMatrix[0]= defaultScale;
+    imageTransformMatrix[3]= defaultScale;
 
     // multiply the matrices together to get the combined transform
-    const multipliedTransformMatrix = fabric.util.multiplyTransformMatrices(defaultTransformMatrix, transformMatrix);
+    const multipliedTransformMatrix = fabric.util.multiplyTransformMatrices(imageTransformMatrix, transformMatrix);
 
     // Unfold the matrix in a combination of scaleX, scaleY, skewX, skewY...
     var options = fabric.util.qrDecompose(multipliedTransformMatrix);
