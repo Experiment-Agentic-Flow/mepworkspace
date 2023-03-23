@@ -331,10 +331,10 @@ describe('Active Canvas', () => {
 
       expect(optionsSpy).toHaveBeenCalledWith({
         angle: 0,
-        scaleX: 1, 
-        scaleY: 1, 
-        skewX: 0, 
-        skewY: 0 
+        scaleX: 1,
+        scaleY: 1,
+        skewX: 0,
+        skewY: 0
       });
       expect(mockImage.top).toEqual(75);
       expect(mockImage.left).toEqual(150);
@@ -358,7 +358,7 @@ describe('Active Canvas', () => {
       spyOn(mockImage,'applyFilters');
 
       ActiveCanvas.removeImageColorFilters(mockImage);
-     
+
       expect(mockImage.applyFilters).toHaveBeenCalled();
       expect(mockImage.filters).toEqual([{testProperty: "#bb123", alpha: 1}]);
     });
@@ -378,7 +378,7 @@ describe('Active Canvas', () => {
       spyOn(mockImage,'applyFilters');
 
       ActiveCanvas.removeImageColorFilters(mockImage);
-     
+
       expect(mockImage.applyFilters).not.toHaveBeenCalled();
     });
   });
@@ -393,7 +393,7 @@ describe('Active Canvas', () => {
       spyOn(mockImage,'applyFilters');
 
       ActiveCanvas.applyColorToImage(mockImage,"#aa123");
-     
+
       expect(mockImage.applyFilters).toHaveBeenCalled();
       expect(mockImage.filters[0]).toEqual(jasmine.objectContaining({color: "#aa123", alpha: 1, mode: "screen"}));
     });
@@ -561,6 +561,7 @@ describe('Active Canvas', () => {
   describe('getCalculatedTransformMatrixOptions()', () => {
     it('should multiply the matrix against the image and return an options object to add to the image.', () => {
       const transformMatrix = [12, 13, 14, 15, 16, 17];
+      const defaultMatrix = [1, 0 , 0, 1, 150, 75];
       const mockImage = <any>{
         opacity: 1,
         name: ImageName.original,
@@ -568,6 +569,8 @@ describe('Active Canvas', () => {
         left: 500,
         originX: 'center',
         originY: 'center',
+        scaleX: 1,
+        scaleY: 1,
         calcTransformMatrix() {},
       };
       spyOn(fabric.util, 'multiplyTransformMatrices').and.returnValue([1, 2, 3, 4, 5, 6]);
@@ -580,12 +583,10 @@ describe('Active Canvas', () => {
         translateX: 32,
         translateY: 42,
       });
-      spyOn(mockImage, 'calcTransformMatrix').and.returnValue([5, 6, 7, 8, 9, 10]);
 
       const options = ActiveCanvas.getCalculatedTransformMatrixOptions(mockImage, transformMatrix);
 
-      expect(mockImage.calcTransformMatrix).toHaveBeenCalled();
-      expect(fabric.util.multiplyTransformMatrices).toHaveBeenCalledWith([5, 6, 7, 8, 9, 10], transformMatrix);
+      expect(fabric.util.multiplyTransformMatrices).toHaveBeenCalledWith(defaultMatrix, transformMatrix);
       expect(fabric.util.qrDecompose).toHaveBeenCalledWith([1, 2, 3, 4, 5, 6]);
       expect(options).toEqual({
         angle: 90,
