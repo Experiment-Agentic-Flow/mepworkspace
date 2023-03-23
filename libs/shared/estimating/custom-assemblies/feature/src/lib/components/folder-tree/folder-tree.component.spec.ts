@@ -13,8 +13,9 @@ import {
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
+import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
 
@@ -673,7 +674,7 @@ describe('FolderTreeComponent', () => {
       expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
     });
 
-    it(`should call loadFolders when selectedRootFolderId$ emits and the folders have not been previously loaded`, () => {
+    it(`should call loadFolders when selectedRootFolderId$ emits and the folders for this selected root folder have not been previously loaded`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
 
@@ -690,15 +691,18 @@ describe('FolderTreeComponent', () => {
       expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
     });
 
-    it(`should not call loadFolders when selectedRootFolderId$ emits and the folders have been previously loaded`, () => {
+    it(`should not call loadFolders when selectedRootFolderId$ emits and the folders for this selected root folder have been previously loaded`, () => {
+      const folders = [{ id: '3', folderName: 'folder', parentId: 'rootId' }] as AssemblyFolder[];
       const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.folders$ =  cold('-a|', { a: folders });
+      assembliesFacade.selectedRootFolderId$= cold('--a', { a: 'rootId' });
+
       initializeComponent();
-      const folders = [{ id: '3', folderName: 'folder', parentId: '2' }] as AssemblyFolder[];
+      // flush the observable
+      getTestScheduler().flush();
+      fixture.detectChanges();
 
-      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
-
-      expect(component.rootValue).toEqual('2');
+      expect(component.rootValue).toEqual('rootId');
       expect(assembliesFacade.loadFolders).not.toHaveBeenCalled();
     });
 
