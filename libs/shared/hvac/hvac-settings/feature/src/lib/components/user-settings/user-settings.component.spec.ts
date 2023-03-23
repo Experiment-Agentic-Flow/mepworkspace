@@ -27,11 +27,8 @@ describe('UserSettingsComponent', () => {
   let fixture: ComponentFixture<UserSettingsComponent>;
 
   beforeEach(async(() => {
-  //   abstract userSettings$: Observable<any>;
-  //   abstract region$: Observable<Region>;
-  //   abstract saveUserSettings(settings);
     mockStateService = MockService(StateService, {
-      saveUserSettings: function (){},
+      saveUserSettings: function () { },
       userSettings$: of(null),
       region$: of(null)
     });
@@ -62,7 +59,7 @@ describe('UserSettingsComponent', () => {
 
     it('should set the measurementUnit from the userSettings', () => {
       const unit = MeasurementSystem.UsScale;
-      mockStateService.userSettings$ = of({measurementUnit: unit});
+      mockStateService.userSettings$ = of({ measurementUnit: unit });
       component.measurementUnit = MeasurementSystem.MetricScale;
 
       component.ngOnInit();
@@ -104,7 +101,6 @@ describe('UserSettingsComponent', () => {
       });
     });
   });
-
 
   describe('onMeasurementUnitChanged', () => {
     it('should set the measurementUnit to the event value', () => {
