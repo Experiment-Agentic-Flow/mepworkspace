@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
@@ -34,6 +35,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     SharedLegacyUtilsCommonModule,
     TranslocoModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepToolbarModule,
     DxDataGridModule,
     DxPopupModule,

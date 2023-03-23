@@ -91,7 +91,8 @@
     "createNewFolderSuccess": "Le nouveau dossier a été créé avec succès.",
     "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout",
     "invalidFolderName": "Vous avez saisi un nom invalide",
-    "uniqueFolderNameRequired": "Un nom de dossier unique est requis"
+    "uniqueFolderNameRequired": "Un nom de dossier unique est requis",
+    "closeButtonTooltip": "Fermer"
   },
   "assembliesIndustryToolbar": {
     "electrical": "Électricité",
