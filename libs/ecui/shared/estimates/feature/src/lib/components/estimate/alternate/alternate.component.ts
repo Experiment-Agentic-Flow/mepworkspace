@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from "@angular/core";
-import { BsComponentModalComponent, DropdownItem, WbsItemNotifier, WbsTypeNotifier  } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -8,6 +8,7 @@ import { WbsHierarchy } from "../../../data/WbsHierarchy";
 import { WbsType } from "../../../data/WbsType";
 import { WbsItem } from "../../../data/WbsItem";
 import { Subscription } from "rxjs";
+import { WbsItemNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 
 @Component({
     selector: "twineworkspace-alternate",
