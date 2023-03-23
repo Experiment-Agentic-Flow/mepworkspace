@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
 import { featureScopeName } from '../../../transloco.scope';
 
-@Injectable({ providedIn: 'root' }) // TODO Should this be provided in root?
+@Injectable()
 export class GaugesGridColumnDefinition {
   
   isMetric = false; // TODO - take this from the appropriate place
@@ -45,7 +45,7 @@ export class GaugesGridColumnDefinition {
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
-      caption: this.geFlatSheetPriceCaption(),
+      caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
     })
@@ -64,7 +64,7 @@ export class GaugesGridColumnDefinition {
     return caption;
   }
 
-  private geFlatSheetPriceCaption() {
+  private getFlatSheetPriceCaption() {
     console.log(new Date().toLocaleTimeString(), 'GaugesGridColumnDefinition', 'geFlatSheetPriceCaption'); // TODO remove logging
 
     const currencySymbol = '$'; // TODO currency implement this properly when the approach is decided
