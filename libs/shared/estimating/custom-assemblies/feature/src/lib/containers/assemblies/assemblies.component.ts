@@ -20,11 +20,13 @@ export class AssembliesComponent implements OnInit, OnDestroy {
 
   selectedIndustries: DiscriminatorIndustry[] = [];
   private unsubscribe$ = new Subject<void>();
+  rootFolders: AssemblyFolder[];
 
   ngOnInit(): void {
     this.assembliesFacade.selectedRootFolderId$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.rootFolders$))
       .subscribe(([selectedRootFolderId, rootFolders]) => {
+        this.rootFolders = rootFolders;
         this.updateSelectedRootFolderId(selectedRootFolderId, rootFolders);
       });
   }
@@ -49,25 +51,24 @@ export class AssembliesComponent implements OnInit, OnDestroy {
     });
   }
 
-
   onDragEnd(e: { gutterNum: number; sizes: number[] }) {
     this.config.columns.forEach((column, index) => (column.size = e.sizes[index]));
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 
   private updateSelectedRootFolderId(selectedRootFolderId: string, rootFolders: AssemblyFolder[]) {
-    const firstPreferredIndustry = this.selectedIndustries[0];
-   if (selectedRootFolderId) {
-     const selectedIndustry = rootFolders.find((item) => item.id === selectedRootFolderId).folderName;
-     const firstPreferredRootFolderId = rootFolders.find((item) => item.folderName === firstPreferredIndustry).id;
-     const isSelectedIndustryAvailable = this.selectedIndustries.includes(selectedIndustry as DiscriminatorIndustry);
-     if (!isSelectedIndustryAvailable) {
-       this.assembliesFacade.setRootFolderId(firstPreferredRootFolderId);
-     }
-   }
- }
- 
- ngOnDestroy(): void {
-   this.unsubscribe$.next();
- }
+    if (selectedRootFolderId) {
+      const selectedIndustry = rootFolders.find((item) => item.id === selectedRootFolderId).folderName;
+      const isSelectedIndustryAvailable = this.selectedIndustries.includes(selectedIndustry as DiscriminatorIndustry);
+      if (!isSelectedIndustryAvailable) {
+        const firstPreferredIndustry = this.selectedIndustries[0];
+        const firstPreferredRootFolderId = rootFolders.find((item) => item.folderName === firstPreferredIndustry).id;
+        this.assembliesFacade.setRootFolderId(firstPreferredRootFolderId);
+      }
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
 }
