@@ -72,6 +72,11 @@ import {
   StateService as SharedHvacSpecificationsFeatureStateServiceInterface,
 } from '@hcworkspace/shared/hvac/specifications/feature';
 import { HvacSpecificationsFeatureStateService } from './module-services/hvac-specifications-feature-state.service';
+import {
+  SharedLegacyUtilsCommonModule,
+  StateService as UtilsCommonStateServiceInterface,
+} from '@hcworkspace/shared/legacy/utils-common';
+import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -100,6 +105,7 @@ import { HvacSpecificationsFeatureStateService } from './module-services/hvac-sp
       useValue: mepEmailConfig,
     },
     { provide: SharedHvacSpecificationsFeatureStateServiceInterface, useExisting: HvacSpecificationsFeatureStateService },
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   ],
   imports: [
     BrowserModule,
@@ -137,6 +143,7 @@ import { HvacSpecificationsFeatureStateService } from './module-services/hvac-sp
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedLegacyUtilsCommonModule,
   ],
 
   bootstrap: [AppComponent],
