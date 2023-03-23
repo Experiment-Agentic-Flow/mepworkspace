@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderSummary, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../../application-services/state.service';
@@ -18,16 +19,17 @@ import { StateService } from '../../../application-services/state.service';
 
 export class BomCellTemplateComponent {
 
-  constructor(private ordersFacade: OrdersFacade, private stateService: StateService) {}
+  constructor(
+    private stateService: StateService,
+    private router: Router,) {}
 
   public getProjectInfo(orderSummary: OrderSummary)
   {
-    let projectInfo: ProjectInfo = {
-      id: orderSummary.projectId,
-      name: orderSummary.projectName
-    }
+    let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
+    let previousRoute = { route: route };
 
-    this.ordersFacade.loadProjectInfo(projectInfo);
-    this.stateService.selectProject(null);
+    sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
+
+    this.stateService.selectProject(orderSummary.projectId);
   }
 }
