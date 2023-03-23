@@ -190,8 +190,8 @@ describe('JobManagement Selectors', () => {
   describe('isAddNewPropertyDialogVisible', () => {
     it('should return popup visibleflag and selected index', () => {
       const data = {
-        selectedIndex: 1,
         flag: true,
+        jobConfigData: jobConfigData
       };
       state = {
         jobManagement: {
