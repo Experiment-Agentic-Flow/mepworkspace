@@ -35,7 +35,7 @@ const dialogServiceStub: MepDialogService = <any>{
 };
 
 const stateServiceStub = {
-  styles$: of([]),
+  companyStyles$: of([]),
 };
 
 const layersGridConfigMock = {
