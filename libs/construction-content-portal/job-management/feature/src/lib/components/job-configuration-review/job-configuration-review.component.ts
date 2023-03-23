@@ -27,6 +27,8 @@ export class JobConfigurationReviewComponent implements OnInit {
   ngOnInit(): void {
     this.onJobConfigReviewPopulateData();
     this.importedFileHeaders = importedFileHeaders;
+    this.receiveApprovalStatusValue();
+    
     // Using static values until API's are ready..
     this.primaryKey = "UPC";
     this.priceEffectiveDate = new Date();

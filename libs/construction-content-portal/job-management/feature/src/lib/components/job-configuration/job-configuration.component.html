@@ -94,7 +94,10 @@
         </div>
       </div>
       <div class="job-config-grid">
-        <mep-job-configuration-grid (emitSubmitButtonStatus)="receiveSubmitButtonStatus($event)"></mep-job-configuration-grid>
+        <mep-job-configuration-grid 
+          (emitMappedToValue)="receiveMappedToValue($event)" 
+          (emitApprovalStatusValue)="receiveApprovalStatusValue($event)"
+        ></mep-job-configuration-grid>
       </div>
       <div class="job-config-footer d-flex">
         <div>
