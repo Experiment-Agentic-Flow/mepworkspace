@@ -12,8 +12,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
     CommonModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    SharedLegacyUiModule,
-    SharedLegacyUtilsCommonModule,
+    //SharedLegacyUiModule,
   ],
   declarations: [UserSettingsComponent, MeasurementUnitsComponent],
 })
