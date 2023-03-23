@@ -11,21 +11,29 @@
     [hoverStateEnabled]="true"
   >
     <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
-    <dxi-column
+    <dxi-column cellTemplate="importedFileTemplate"
       [minWidth]="270"
       caption="{{ t('importedFile') }}"
       dataField="importedFileHeaderPreview"
       [showBorders]="true"
     ></dxi-column>
-    <dxi-column
+    <dxi-column cellTemplate="mappedToTemplate"
       [minWidth]="220"
       caption="{{ t('mapped') }}"
       [showBorders]="true"
       dataField="mappedToPreview"
     ></dxi-column>
-    <dxi-column 
-      caption="{{ t('exampleofValues') }}" 
+    <dxi-column
+      caption="{{ t('exampleofValues') }}"
       [columns]="columns">
     </dxi-column>
+
+    <div *dxTemplate="let cell of 'importedFileTemplate'">
+      <div class="imported-header-column">{{cell.data.importedFileHeaderPreview}}</div>
+    </div>
+
+    <div *dxTemplate="let cell of 'mappedToTemplate'">
+      <div class="mapped-to-column">{{cell.data.mappedToPreview}}</div>
+    </div>
   </dx-data-grid>
 </div>
