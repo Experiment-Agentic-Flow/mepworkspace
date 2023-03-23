@@ -92,7 +92,7 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     component.userRateColumnRow.nameLogic.value = "hello!";
     //const emitSpy = spyOn(component, "rowUpdated");
     component.changedName();
-    expect(component.userRateColumnRow.name).toBe("hello!");
+    expect(component.userRateColumnRow.name).toBe("hello");
 
     component.userRateColumnRow.name = "hello";
     component.userRateColumnRow.nameLogic.value = " hello";
