@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { JobConfigurationModel, AddNewHeaderDialog, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigurationModel, AddNewHeaderDialog, DialogNameEnum, ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -59,7 +59,7 @@ export class JobConfigurationReworkComponent implements OnInit {
         businessRule: null,
         notes: null,
         mapStatus: null,
-        approvalStatus: "Not Approved"
+        approvalStatus: null
     }
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
@@ -68,7 +68,7 @@ export class JobConfigurationReworkComponent implements OnInit {
   public receiveApprovalStatusValue() {
     this.reSubmitButtonStatus = false;
     this.jobConfigReworkData.filter(res=>{
-      if(res.approvalStatus === 'Not Approved'){
+      if(res.approvalStatus === ApprovalStatusEnum.Not_Approved){
         this.reSubmitButtonStatus = true;
         return;
       }

@@ -19,3 +19,4 @@ export * from './lib/models/job-transform-derived-header-model';
 export * from './lib/models/job-transform-derived-value-model';
 export * from './lib/models/job-transform-derived-uom-model';
 export * from './lib/models/job-config-rework-dialog.model';
+export * from './lib/models/approval-status.model';

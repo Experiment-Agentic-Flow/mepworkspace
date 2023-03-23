@@ -1,4 +1,4 @@
-import { JobConfigurationModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { ApprovalStatusEnum, JobConfigurationModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { Subject } from 'rxjs';
@@ -45,7 +45,7 @@ export class JobConfigurationGridComponent implements OnInit {
   public receiveApprovalStatusValue() {
     let mappedToValueStatus: boolean = true;
     this.jobConfigData.filter(res=>{
-      if(res.approvalStatus === 'Not Approved'){
+      if(res.approvalStatus === ApprovalStatusEnum.Not_Approved){
         mappedToValueStatus = false;
         return;
       }

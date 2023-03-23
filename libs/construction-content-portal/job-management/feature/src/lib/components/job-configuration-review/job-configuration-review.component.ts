@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { DialogNameEnum, JobConfigurationModel, JobConfigurationReviewModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { ApprovalStatusEnum, DialogNameEnum, JobConfigurationModel, JobConfigurationReviewModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
@@ -56,7 +56,7 @@ export class JobConfigurationReviewComponent implements OnInit {
   public receiveApprovalStatusValue() {
     this.approveButtonStatus = false;
     this.jobConfigReviewData.filter(res=>{
-      if(res.approvalStatus === 'Not Approved'){
+      if(res.approvalStatus === ApprovalStatusEnum.Not_Approved){
         this.approveButtonStatus = true;
         return;
       }
