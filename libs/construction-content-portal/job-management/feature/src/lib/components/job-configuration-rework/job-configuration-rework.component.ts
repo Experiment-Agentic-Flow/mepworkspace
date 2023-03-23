@@ -15,6 +15,7 @@ export class JobConfigurationReworkComponent implements OnInit {
   public jobConfigReworkData: JobConfigurationModel[];
   public reSubmitButtonStatus: boolean = true;
   private unsubscribe = new Subject<void>();
+  public tabDisabled: boolean = true;
 
   constructor(private jobManagamentFacade: JobManagementFacade) {}
 
