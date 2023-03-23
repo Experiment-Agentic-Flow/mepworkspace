@@ -20,6 +20,7 @@ export class JobConfigurationReworkComponent implements OnInit {
 
   ngOnInit(): void {
     this.onJobConfigReworkPopulateData();
+    this.receiveApprovalStatusValue();
   }
 
   public onJobConfigReworkDialogClose() {
