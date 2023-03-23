@@ -52,7 +52,7 @@ describe('OrderDetailsComponent', () => {
     number: 'purchase-order-no-1',
     requiredByDate: new Date(),
     delivery: mockAddress,
-    status: { value: OrderStatusEnum.Draft },
+    status: { value: OrderStatusEnum.Ordered },
     supplierId: 'supplier-id',
     supplierName: 'supplier-name-1',
     totalCost: 1000,
@@ -1061,6 +1061,7 @@ describe('OrderDetailsComponent', () => {
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
                 fixture.detectChanges();
 
+                mockOrder.status.value = OrderStatusEnum.Draft;
                 orderSubject.next(mockOrder);
                 fixture.detectChanges();
 

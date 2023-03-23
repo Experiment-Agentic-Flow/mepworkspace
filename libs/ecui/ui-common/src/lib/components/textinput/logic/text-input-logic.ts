@@ -27,6 +27,7 @@ export class TextInputLogic extends BaseInputLogic {
     public errorStateChanged?: (inErrorState: boolean) => void
   ) {
     super();
+    this.textAlign = logicMode == TextInputLogicMode.Text ? "left" : "right";
     this.logicMode = logicMode;
     this._numberValue = 0;
     this._floatingPointFormat = floatingPointFormat;
@@ -46,6 +47,8 @@ export class TextInputLogic extends BaseInputLogic {
       this.maxNumberLength = 30;
     }
   }
+
+  public textAlign: string;
 
   private _value: string;
   private _valueOriginal: string | undefined;
