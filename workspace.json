@@ -196,7 +196,6 @@
     "shared-gainsight-data-access": "libs/shared/gainsight/data-access",
     "shared-gainsight-model": "libs/shared/gainsight/model",
     "shared-hvac-hvac-settings-feature": "libs/shared/hvac/hvac-settings/feature",
-    "shared-hvac-hvac-settings-model": "libs/shared/hvac/hvac-settings/model",
     "shared-hvac-specifications-data-access": "libs/shared/hvac/specifications/data-access",
     "shared-hvac-specifications-feature": "libs/shared/hvac/specifications/feature",
     "shared-hvac-specifications-model": "libs/shared/hvac/specifications/model",

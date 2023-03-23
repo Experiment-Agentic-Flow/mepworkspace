@@ -326,7 +326,6 @@
       "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
       "@hcworkspace/shared/gainsight/model": ["libs/shared/gainsight/model/src/index.ts"],
       "@hcworkspace/shared/hvac/hvac-settings/feature": ["libs/shared/hvac/hvac-settings/feature/src/index.ts"],
-      "@hcworkspace/shared/hvac/hvac-settings/model": ["libs/shared/hvac/hvac-settings/model/src/index.ts"],
       "@hcworkspace/shared/hvac/specifications/data-access": [
         "libs/shared/hvac/specifications/data-access/src/index.ts"
       ],
