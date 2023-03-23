@@ -1948,7 +1948,13 @@
     "nameLabel": "nl - Database Name",
     "createSuccessMessage": "nl - Labor Database successfully created",
     "nameRequiredMessage": "nl - Labor Database name must be entered before other changes are allowed.",
-    "laborDatabase": "nl - Labor Database"
+    "laborDatabase": "nl - Labor Database",
+    "modalPopup": {
+      "deleteConfirmationTitle": "nl - Confirm Delete Labor DataBase",
+      "deleteConfirmationDescription": "nl - Deleting the selected database will delete Database and all its associated data. This operation cannot be undone.",
+      "deleteText": "nl - Type \"{{keywordToType}}\" to confirm",
+      "keywordToType": "nl - delete"
+    }
   },
   "labeqdbtables": {
     "title": "nl - Labor Database Tables",
