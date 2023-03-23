@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { JobConfigurationModel, AddNewHeaderDialog, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigurationModel, AddNewHeaderDialog, DialogNameEnum, ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -13,12 +13,14 @@ export class JobConfigurationReworkComponent implements OnInit {
   readonly translationBaseSelector = 'jobManagement';
   public importedHeadersCount: number;
   public jobConfigReworkData: JobConfigurationModel[];
+  public reSubmitButtonStatus: boolean = true;
   private unsubscribe = new Subject<void>();
 
   constructor(private jobManagamentFacade: JobManagementFacade) {}
 
   ngOnInit(): void {
     this.onJobConfigReworkPopulateData();
+    this.receiveApprovalStatusValue();
   }
 
   public onJobConfigReworkDialogClose() {
@@ -57,10 +59,20 @@ export class JobConfigurationReworkComponent implements OnInit {
         businessRule: null,
         notes: null,
         mapStatus: null,
-        approvalStatus: "Not Approved"
+        approvalStatus: null
     }
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
+  }
+
+  public receiveApprovalStatusValue() {
+    this.reSubmitButtonStatus = false;
+    this.jobConfigReworkData.filter(res=>{
+      if(res.approvalStatus === ApprovalStatusEnum.NotApproved){
+        this.reSubmitButtonStatus = true;
+        return;
+      }
+    })
   }
 
   private onJobConfigReworkPopulateData() {
