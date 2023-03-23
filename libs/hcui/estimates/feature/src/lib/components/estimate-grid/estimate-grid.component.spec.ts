@@ -206,8 +206,8 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
 
-      const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-      spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
@@ -226,8 +226,8 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
 
-      const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-      spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
@@ -253,8 +253,8 @@ describe('EstimateGridComponent', () => {
         spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
         spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
-        const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-        const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+        const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+        const deleteSpy = spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
 
         const fixture = TestBed.createComponent(EstimateGridComponent);
         const component = fixture.componentInstance;

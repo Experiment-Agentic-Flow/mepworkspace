@@ -12,6 +12,7 @@ import {
 } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { StylesOverviewComponent } from './components/styles-overview/styles-overview.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
@@ -34,6 +35,7 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     TranslocoModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepDialogModule,
     DxDataGridModule,
     DxPopupModule,
     DxScrollViewModule,

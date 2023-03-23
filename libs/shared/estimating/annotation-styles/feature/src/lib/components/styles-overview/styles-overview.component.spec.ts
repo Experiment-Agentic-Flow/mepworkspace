@@ -7,12 +7,13 @@ import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
 import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
 import { LinePatternType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
@@ -56,8 +57,8 @@ describe('StylesOverviewComponent', () => {
     },
   };
 
-  const confirmationDialogStub: ConfirmationDialog = <any>{
-    deleteConfirmation() {},
+  const dialogServiceStub: MepDialogService = <any>{
+    customDialog() {},
   };
 
   const stateServiceStub = MockService(StateService, {
@@ -76,7 +77,7 @@ describe('StylesOverviewComponent', () => {
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+        { provide: MepDialogService, useValue: dialogServiceStub },
       ],
     }).compileComponents();
   });
@@ -442,22 +443,22 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('deleteStyle', () => {
-    let confirmationDialogStub: ConfirmationDialog;
-    let stylesFacadeStub: StylesFacade;
+    let dialogService: MepDialogService;
+    let stylesFacade: StylesFacade;
 
     beforeEach(() => {
-      confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      stylesFacadeStub = TestBed.inject(StylesFacade);
+      dialogService = TestBed.inject(MepDialogService);
+      stylesFacade = TestBed.inject(StylesFacade);
       fixture = TestBed.createComponent(StylesOverviewComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      stylesFacadeStub.setSelectedStyle = jasmine.createSpy('setSelectedStyle');
+      stylesFacade.setSelectedStyle = jasmine.createSpy('setSelectedStyle');
     });
 
     it('should call stylesFacade.deleteStyle if dialogResult is true', () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
-      const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteStyle');
+      spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      const deleteStyleSpy = spyOn(stylesFacade, 'deleteStyle');
 
       component.deleteStyle();
       fixture.detectChanges();
@@ -466,7 +467,7 @@ describe('StylesOverviewComponent', () => {
     });
 
     it('should deselectAll if dialogResult is true', () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
       component.mepGrid = <any>{
         dxGrid: {
@@ -480,8 +481,8 @@ describe('StylesOverviewComponent', () => {
     });
 
     it('should NOT call stylesFacade.deleteStyle with the selectedStyleId if dialogResult is false', () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
-      const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteStyle');
+      spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+      const deleteStyleSpy = spyOn(stylesFacade, 'deleteStyle');
 
       component.deleteStyle();
       fixture.detectChanges();
