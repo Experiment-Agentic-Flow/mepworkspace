@@ -130,8 +130,8 @@ describe('JobManagement Reducer', () => {
   describe('open add new property dialog', () => {
     it('should open add new property popup', () => {
       const data = {
-        selectedIndex: 1,
         flag: true,
+        jobConfigData: jobConfigData
       };
       const action = JobManagementActions.handleAddNewPropertyDialog({ NewPropertyDialog: data });
 
