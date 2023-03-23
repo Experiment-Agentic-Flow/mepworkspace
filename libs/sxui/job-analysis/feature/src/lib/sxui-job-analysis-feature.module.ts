@@ -16,6 +16,9 @@ import { ResponseStatusCellTemplateComponent } from './components/price-request-
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CrossReferenceListGridComponent } from './components/cross-reference-list-grid/cross-reference-list-grid.component';
 import { AltCellTemplateComponent } from './components/price-request-details-list-grid/templates/alt-cell-template.component';
+import { AlternateListGridComponent } from './components/alternate-list-grid/alternate-list-grid.component';
+import { AddAlternateItemComponent } from './components/add-alternate-item/add-alternate-item.component';
+import { DxDropDownButtonModule} from 'devextreme-angular';
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
@@ -41,7 +44,8 @@ export const JobAnalysisFeatureRoute: Route[] = [
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     DxPopupModule,
     DxTooltipModule,
-    DxTreeListModule
+    DxTreeListModule,
+    DxDropDownButtonModule
   ],
   declarations: [
     PriceRequestListGridComponent,
@@ -51,7 +55,9 @@ export const JobAnalysisFeatureRoute: Route[] = [
     ResponseActionsCellTemplateComponent,
     ResponseStatusCellTemplateComponent,
     CrossReferenceListGridComponent,
-    AltCellTemplateComponent
+    AltCellTemplateComponent,
+    AlternateListGridComponent,
+    AddAlternateItemComponent
   ],
   providers: [
     {

@@ -23,5 +23,9 @@
       "outputs": ["testreports/shared-user-interface-directives"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } }
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  }
 }

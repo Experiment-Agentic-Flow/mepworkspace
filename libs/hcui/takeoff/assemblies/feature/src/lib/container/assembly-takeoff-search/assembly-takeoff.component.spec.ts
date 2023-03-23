@@ -6,7 +6,7 @@ import { ContentSearchComponent } from '@hcworkspace/shared/content-search/featu
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { TakeoffAssembliesStateService } from '../../application-services/state.service';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { AssemblyTakeoffComponent } from './assembly-takeoff.component';
 
@@ -23,7 +23,7 @@ describe('AssemblyTakeoffComponent', () => {
       },
     };
 
-    const stateServiceStub = MockService(TakeoffAssembliesStateService, {
+    const stateServiceStub = MockService(TakeoffAssembliesFeatureStateServiceInterface, {
       searchProviderConfigs$: EMPTY,
     });
 
@@ -42,7 +42,7 @@ describe('AssemblyTakeoffComponent', () => {
         MockComponent(AssemblyTakeoffPanelComponent)
       ],
       providers: [
-        { provide: TakeoffAssembliesStateService, useFactory: () => stateServiceStub },
+        { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => stateServiceStub },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
@@ -86,7 +86,7 @@ describe('AssemblyTakeoffComponent', () => {
 
   describe('Assembly search configuration', () => {
     it('should add the content search configuration for each content provider', () => {
-      const stateService: TakeoffAssembliesStateService = TestBed.inject(TakeoffAssembliesStateService);
+      const stateService: TakeoffAssembliesFeatureStateServiceInterface = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
       stateService.searchProviderConfigs$ = of(<any>[{ id: '1', contentSearchConfig: { providerKey: 'Assemblies' } }]);
 
       const fixture = TestBed.createComponent(AssemblyTakeoffComponent);
