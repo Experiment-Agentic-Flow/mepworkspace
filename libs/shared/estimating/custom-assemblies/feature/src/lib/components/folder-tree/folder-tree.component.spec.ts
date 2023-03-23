@@ -692,17 +692,14 @@ describe('FolderTreeComponent', () => {
     });
 
     it(`should not call loadFolders when selectedRootFolderId$ emits and the folders for this selected root folder have been previously loaded`, () => {
-      const folders = [{ id: '3', folderName: 'folder', parentId: 'rootId' }] as AssemblyFolder[];
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      assembliesFacade.folders$ =  cold('-a|', { a: folders });
-      assembliesFacade.selectedRootFolderId$= cold('--a', { a: 'rootId' });
-
       initializeComponent();
-      // flush the observable
-      getTestScheduler().flush();
-      fixture.detectChanges();
+      const folders = [{ id: '3', folderName: 'folder', parentId: '2' }] as AssemblyFolder[];
 
-      expect(component.rootValue).toEqual('rootId');
+      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
+
+      expect(component.rootValue).toEqual('2');
       expect(assembliesFacade.loadFolders).not.toHaveBeenCalled();
     });
 
