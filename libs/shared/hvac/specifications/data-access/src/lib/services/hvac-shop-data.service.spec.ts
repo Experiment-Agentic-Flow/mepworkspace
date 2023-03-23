@@ -163,7 +163,7 @@ describe('HvacShopDataService', () => {
       const metals = service.getMockMetals();
       expect(metals[0].metalId).toBe("Aluminum");
       expect(metals[0].name).toBe("Aluminum (Mock)");
-      expect(metals.length).toBe(4);
+      expect(metals.length).toBe(36);
     });
   });
 
