@@ -14,10 +14,10 @@ import { Subject } from 'rxjs';
 export class StyleSelectorComponent implements OnChanges, OnDestroy {
   @ViewChild('styleComponent') styleComponent: NgSelectComponent;
   selectedStyleId: string = null;
-  allStyles: Style[] = [];
   filteredStyles: Style[] = [];
   searchValue = '';
 
+  private allStyles: Style[] = [];
   private unsubscribe$ = new Subject();
 
   @Input() selectedStyle: string;
@@ -26,7 +26,7 @@ export class StyleSelectorComponent implements OnChanges, OnDestroy {
   @Output() styleSelectionChanged = new EventEmitter<string>();
 
   constructor(public stylesFacade: StylesFacade, private router: Router) {
-    this.stylesFacade.styles$.pipe(takeUntil(this.unsubscribe$)).subscribe((styles) => {
+    this.stylesFacade.companyStyles$.pipe(takeUntil(this.unsubscribe$)).subscribe((styles) => {
       this.allStyles = this.filteredStyles = styles;
     });
   }
