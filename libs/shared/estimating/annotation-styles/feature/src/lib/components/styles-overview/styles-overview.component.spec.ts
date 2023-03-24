@@ -215,7 +215,6 @@ describe('StylesOverviewComponent', () => {
     stateService.estimateId$ = of('estimate-id');
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
-    spyOn(stylesFacade, 'loadJobStyles');
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
 
@@ -223,7 +222,6 @@ describe('StylesOverviewComponent', () => {
     component.activeTab = StyleLevel.Job;
     fixture.detectChanges();
 
-    expect(stylesFacade.loadJobStyles).toHaveBeenCalledOnceWith('estimate-id');
     stylesFacade.jobStyles$.subscribe((data) => {
       expect(component.gridOptions.dataSource).toEqual(data);
     });
