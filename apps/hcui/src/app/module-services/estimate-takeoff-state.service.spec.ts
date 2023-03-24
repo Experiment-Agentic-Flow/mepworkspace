@@ -112,6 +112,7 @@ describe('EstimateTakeoffStateService', () => {
 
   const takeoffOrchestratorFacadeStub = <any>{
     saveTakeoff() {},
+    unlinkAnnotation() {},
   };
 
   const projectsFacadeStub = <any>{
@@ -668,5 +669,17 @@ describe('EstimateTakeoffStateService', () => {
 
       expect(emit[0]).toEqual(testcase);
     });
+  });
+
+  it('should call unlinkAnnotation on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'unlinkAnnotation');
+    const estimateLineItemId = 'estimateLineItemId';
+    const annotationId = 'annotationId';
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.unlinkAnnotation(estimateLineItemId, annotationId);
+
+    expect(takeoffOrchestratorFacade.unlinkAnnotation).toHaveBeenCalledWith(estimateLineItemId, annotationId);
   });
 });

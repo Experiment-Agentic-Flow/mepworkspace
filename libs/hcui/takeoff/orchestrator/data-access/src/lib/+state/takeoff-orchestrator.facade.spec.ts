@@ -95,4 +95,21 @@ describe('Service: TakeoffOrchestrator', () => {
       TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotation })
     );
   });
+
+  it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item and annotation ids', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const estimateLineItemId = 'estimateLineItemId';
+    const annotationId = 'annotationId';
+
+    subject.unlinkAnnotation(estimateLineItemId, annotationId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.unlinkAnnotation({
+        estimateLineItemId: estimateLineItemId,
+        annotationId: annotationId,
+      })
+    );
+  });
 });

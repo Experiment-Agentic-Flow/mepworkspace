@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of, EMPTY, ReplaySubject, throwError } from 'rxjs';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ngrxSignalr, TakeoffOrchestratorEffects } from './takeoff-orchestrator.effects';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -274,6 +274,41 @@ describe('TakeoffOrchestratorEffects', () => {
         })
       );
       expect(createToastSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('unlinkAnnotation$', () => {
+    it('should trigger the saga orchestration workflow by performing a request using unlinkAnnotation() method', () => {
+      const estimateLineItemId = 'estimateLineItemId';
+      const annotationId = 'annotationId';
+      const message = 'Successfully unlinked item from annotation';
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.success = jasmine.createSpy('success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoffFeature.unlinkAnnotation.successUnlink')
+        .and.returnValue(message);
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.unlinkAnnotation({
+          estimateLineItemId: estimateLineItemId,
+          annotationId: annotationId,
+        }),
+      });
+
+      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = spyOn(takeoffOrchsetratorService, 'unlinkAnnotation').and.returnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.unlinkAnnotation$).toBeObservable(
+        hot('b', {
+          b: TakeoffOrchestratorActions.unlinkAnnotationSuccess(),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledOnceWith(estimateLineItemId, annotationId);
+      expect(toastService.success).toHaveBeenCalledTimes(1);
+      expect(toastService.success).toHaveBeenCalledWith(message);
     });
   });
 });
