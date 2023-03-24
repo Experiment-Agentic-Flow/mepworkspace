@@ -753,7 +753,7 @@ describe('FolderTreeComponent', () => {
       expect(items).toEqual(expectedFolderTreeSource);
     });
 
-    [{ id: '1', folderName: 'Folder1', parentId: 'pId' } as AssemblyFolder, null].forEach((testData) => {
+    [{ id: '1', folderName: 'Folder1', parentId: 'pId' } as AssemblyFolder, null, undefined].forEach((testData) => {
       it('should set selectedFolder if selectedFolder$ emits with null value', () => {
         initializeComponent();
         const initialSelectedFolder = { id: 'initialFolderId', path: '' } as AssemblyFolder;
