@@ -28,6 +28,7 @@
           <img class="" src="/assets/images/delete.svg" alt="{{ t('deleteIcon') }}" />
         </span>
         <dx-button
+          id="addItemButton"
           (onClick)="onAddItemClick()"
           icon="/assets/icons/add.svg"
           stylingMode="contained"
@@ -43,6 +44,7 @@
       <img src="/assets/images/sad.svg" alt="{{ t('noItems') }}" />
       <h3>{{ t('noItemsFound') }}</h3>
       <dx-button
+        id="addItemButton"
         (onClick)="onAddItemClick()"
         icon="/assets/icons/add.svg"
         stylingMode="contained"
