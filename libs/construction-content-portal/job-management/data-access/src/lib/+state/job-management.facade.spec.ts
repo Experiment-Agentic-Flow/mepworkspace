@@ -1,3 +1,4 @@
+import { AttributeValueMappingDialog } from './../../../../model/src/lib/models/attribute-value-mapping-dialog.model';
 import { TestBed } from '@angular/core/testing';
 import { JobManagementFacade } from './job-management.facade';
 import { Store } from '@ngrx/store';
@@ -96,6 +97,37 @@ describe('JobManagementFacade', () => {
       });
     });
   });
+
+  describe('assign attribute value mapping dialog', () => {
+    const cases = [
+      {
+        name: 'Signify',
+        flag: false,
+        attributeValueData: []
+      },
+      {
+        name: 'Eaton',
+        flag: true,
+        attributeValueData: []
+      }
+    ]
+    cases.forEach((data) => {
+        it('should dispatch an action to open/close attribute value mapping and name', () => {
+          const storeMock = TestBed.inject(Store);
+          storeMock.dispatch = jasmine.createSpy('dispatch');
+
+          const subject = TestBed.inject(JobManagementFacade);
+          subject.handleAttributeValueMappingDialog(data);
+
+          expect(storeMock.dispatch).toHaveBeenCalledWith(
+            JobManagementActions.handleAttributeValueMappingDialog({
+              AttributeValueMappingDialog: data,
+            })
+          );
+      });
+    });
+  });
+
 
   describe('assign job config review dialog', () => {
     const cases = [
@@ -256,16 +288,16 @@ describe('JobManagementFacade', () => {
   describe('assign add new property dialog', () => {
     const cases = [
       {
-        selectedIndex: 1,
-        flag: false
+        flag: false,
+        jobConfigData: jobConfigData
       },
       {
-        selectedIndex: 2,
-        flag: true
+        flag: true,
+        jobConfigData: jobConfigData
       }
     ]
     cases.forEach((data) => {
-        it('should dispatch an action to open/close add new property dialog and selected index', () => {
+        it('should dispatch an action to open/close add new property dialog', () => {
         const storeMock = TestBed.inject(Store);
         storeMock.dispatch = jasmine.createSpy('dispatch');
 
