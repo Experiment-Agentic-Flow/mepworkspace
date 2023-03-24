@@ -88,6 +88,11 @@ describe('MaterialDetailsComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    const gauges : Gauge[] = [
+      { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+      { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+    ];
+
     it('should set isGaugesGridVisible to false and isSpinnerVisible to true on selectedMaterialId$', () => {
       const metalId = 'metalId';
       hvacFacade.selectedMaterialId$ = of(metalId);
@@ -103,10 +108,6 @@ describe('MaterialDetailsComponent', () => {
       const metalId = 'metalId';
       hvacFacade.selectedMaterialId$ = of(metalId);
 
-      const gauges : Gauge[] = [
-        { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-        { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
-      ];
       hvacFacade.gauges$ = of(gauges);
 
       component.ngOnInit();
@@ -131,10 +132,6 @@ describe('MaterialDetailsComponent', () => {
     it('should set isGaugesGridVisible to false and isSpinnerVisible to true on invalid selectedMaterialId$', () => {
       hvacFacade.selectedMaterialId$ = of(undefined);
 
-      const gauges : Gauge[] = [
-        { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-        { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
-      ];
       hvacFacade.gauges$ = of(gauges);
 
       component.ngOnInit();
