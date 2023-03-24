@@ -51,6 +51,15 @@
         "allItems":"All Items",
         "itemsWithNoMatch":"Items with No Match",
         "itemsWithNoPrice":"Items with No Pricing",
-        "crossRefTemplate":"Export Cross-Ref Template"
+        "crossRefTemplate":"Export Cross-Ref Template",
+        "itemSelected": "Item Selected",
+        "search": "Search",
+        "partNumber": "Part Number",
+        "catalogNumber": "Catalog Number",
+        "applyFilters": "Apply Filters",
+        "itemType": "Item Type",
+        "size": "Size",
+        "alternateSource": "Alternate Source",
+        "deleteIcon": "deleteIcon"
     }
 }
