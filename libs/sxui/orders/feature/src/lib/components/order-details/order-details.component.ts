@@ -1,3 +1,4 @@
+import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
@@ -36,6 +37,8 @@ export class OrderDetailsComponent implements OnInit {
   isOrderReadonly = false;
   isOrderDraft = false;
   enableERPValidation = false;
+  selectedProject: ProcurementProjectResponse;
+
 
   private unsubscribe$ = new Subject();
   sameAddressIsCheck: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -129,6 +132,7 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
+        this.stateService.getProject(this.order.projectId);
         this.billing$ = of(order.billing);
         this.delivery$ = of(order.delivery);
 
@@ -149,7 +153,7 @@ export class OrderDetailsComponent implements OnInit {
             internalNotes: this.order.internalNotes,
             glCode: this.order.erpSync.glCode,
             vendorCode: this.order.erpSync.vendorCode,
-            erpJobCode: this.order.erpSync.erpJobCode,
+            erpJobCode:  this.selectedProject?.procurement?.erpJobCode,
           },
           { emitEvent: false }
         );
@@ -167,6 +171,10 @@ export class OrderDetailsComponent implements OnInit {
         this.isSubmitted = false;
         this.orderForm.markAsPristine();
       });
+
+      this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+        this.selectedProject = selectedProject as ProcurementProjectResponse;
+      })
   }
 
   onStatusChanged(_: any) {
@@ -281,7 +289,6 @@ export class OrderDetailsComponent implements OnInit {
         this.order.erpSync.glCode = this.glCodeControl.value;
         this.order.erpSync.vendorCode = this.vendorCodeControl.value;
         this.order.status.value = this.statusControl.value;
-
         this.detailsChanged.emit(this.order);
       });
 
