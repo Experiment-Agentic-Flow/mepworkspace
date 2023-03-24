@@ -10,4 +10,5 @@ export class AltItem {
   parentresManufacturer!: string;
   parentMatchStatus!: string;
   parentResponseStatus!: string;
+  alternateSource!:string;
 }
