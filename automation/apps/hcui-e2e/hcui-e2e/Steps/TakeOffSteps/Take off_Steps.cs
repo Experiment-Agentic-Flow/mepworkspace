@@ -94,44 +94,44 @@ namespace hcui_e2e.Steps.TakeOffSteps
     }
 
     #region private method #1
-    private void Assertions(ItemLibrary region)
+    private void Assertions(ItemLibrary item)
     {
-      Assert.Equal(region.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(index));
-      Assert.Equal(region.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
-      Assert.Equal(region.Size, _auditTrailPage.ReturnTextForSize(index));
-      Assert.Equal(region.CountQuantity, _auditTrailPage.ReturnTextForCount(index));
-      Assert.Equal(region.Price, _auditTrailPage.ReturnTextForPrice(index));
-      Assert.Equal(region.Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
-      Assert.Equal(region.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(index));
-      Assert.Equal(region.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(index));
-      Assert.Equal(region.Origin, _auditTrailPage.ReturnTextForOrigin(index));
-      Assert.Equal(region.Source, _auditTrailPage.ReturnTextForSource(index));
-      Assert.Equal(region.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(index));
-      Assert.Equal(region.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
-      Assert.Equal(region.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
-      Assert.Equal(region.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
-      Assert.Equal(region.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+      Assert.Equal(item.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(index));
+      Assert.Equal(item.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
+      Assert.Equal(item.Size, _auditTrailPage.ReturnTextForSize(index));
+      Assert.Equal(item.CountQuantity, _auditTrailPage.ReturnTextForCount(index));
+      Assert.Equal(item.Price, _auditTrailPage.ReturnTextForPrice(index));
+      Assert.Equal(item.Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
+      Assert.Equal(item.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(index));
+      Assert.Equal(item.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(index));
+      Assert.Equal(item.Origin, _auditTrailPage.ReturnTextForOrigin(index));
+      Assert.Equal(item.Source, _auditTrailPage.ReturnTextForSource(index));
+      Assert.Equal(item.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(index));
+      Assert.Equal(item.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
+      Assert.Equal(item.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
+      Assert.Equal(item.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
+      Assert.Equal(item.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
 
     }
     #endregion
 
     #region private method #2
-    private void Fav_Assertions(Content region)
+    private void Fav_Assertions(Content content)
     {
-      Assert.Equal(region.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(index));
-      Assert.Equal(region.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
-      Assert.Equal(region.Size, _auditTrailPage.ReturnTextForSize(index));
-      Assert.Equal(region.Price, _auditTrailPage.ReturnTextForPrice(index));
-      Assert.Equal(region.LaborHrs, _auditTrailPage.ReturnTextForLaborHrs(index));
-      Assert.Equal(region.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(index));
-      Assert.Equal(region.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(index));
-      Assert.Equal(region.Origin, _auditTrailPage.ReturnTextForOrigin(index));
-      Assert.Equal(region.Source, _auditTrailPage.ReturnTextForSource(index));
-      Assert.Equal(region.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(index));
-      Assert.Equal(region.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
-      Assert.Equal(region.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
-      Assert.Equal(region.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
-      Assert.Equal(region.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+      Assert.Equal(content.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(index));
+      Assert.Equal(content.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
+      Assert.Equal(content.Size, _auditTrailPage.ReturnTextForSize(index));
+      Assert.Equal(content.Price, _auditTrailPage.ReturnTextForPrice(index));
+      Assert.Equal(content.LaborHrs, _auditTrailPage.ReturnTextForLaborHrs(index));
+      Assert.Equal(content.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(index));
+      Assert.Equal(content.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(index));
+      Assert.Equal(content.Origin, _auditTrailPage.ReturnTextForOrigin(index));
+      Assert.Equal(content.Source, _auditTrailPage.ReturnTextForSource(index));
+      Assert.Equal(content.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(index));
+      Assert.Equal(content.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
+      Assert.Equal(content.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
+      Assert.Equal(content.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
+      Assert.Equal(content.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
     }
     #endregion
     #region private method #3

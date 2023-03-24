@@ -25,7 +25,7 @@ namespace hcui_e2e.Pages.Takeoff
     private By _byNgOptionLabel = By.ClassName("ng-option-label");
     private By _byToastMessage = By.Id("toastSuccess");
     private By _byUSCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
-    private By _byItemDescription = By.CssSelector("[class=\"grid-cell dx-template-wrapper\"]");
+    private By _byItemDescription = By.CssSelector("[data-test-field=\"name\"]");
 
     #endregion
 
