@@ -56,7 +56,7 @@ describe('JobManagement Reducer', () => {
         flag: true,
         attributeValueData: []
       };
-      const action = JobManagementActions.handleAttributeValueMappingDailog({ AttributeValueMappingDialog: data });
+      const action = JobManagementActions.handleAttributeValueMappingDialog({ AttributeValueMappingDialog: data });
 
       const result = jobManagementReducer({ attributeValueMapping: { name: '', flag: true } } as JobManagementState, action);
 

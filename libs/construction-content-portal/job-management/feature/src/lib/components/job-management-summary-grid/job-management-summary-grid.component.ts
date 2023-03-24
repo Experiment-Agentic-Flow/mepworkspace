@@ -135,7 +135,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
           flag: true,
           attributeValueData: []
         };
-        this.jobManagamentFacade.handleAttributeValueMappingDailog(onJobOpen);
+        this.jobManagamentFacade.handleAttributeValueMappingDialog(onJobOpen);
         break;
     }
   }
@@ -237,7 +237,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
           flag: false,
           attributeValueData: [],
         };
-        this.jobManagamentFacade.handleAttributeValueMappingDailog(onAttributeValueMappingClose);
+        this.jobManagamentFacade.handleAttributeValueMappingDialog(onAttributeValueMappingClose);
     }
 
     setTimeout(() => {

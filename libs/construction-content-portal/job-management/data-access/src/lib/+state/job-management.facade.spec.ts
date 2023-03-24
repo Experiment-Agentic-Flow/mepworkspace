@@ -117,10 +117,10 @@ describe('JobManagementFacade', () => {
           storeMock.dispatch = jasmine.createSpy('dispatch');
 
           const subject = TestBed.inject(JobManagementFacade);
-          subject.handleAttributeValueMappingDailog(data);
+          subject.handleAttributeValueMappingDialog(data);
 
           expect(storeMock.dispatch).toHaveBeenCalledWith(
-            JobManagementActions.handleAttributeValueMappingDailog({
+            JobManagementActions.handleAttributeValueMappingDialog({
               AttributeValueMappingDialog: data,
             })
           );
