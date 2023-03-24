@@ -62,6 +62,7 @@ describe('StyleSelectorComponent', () => {
     });
 
     it('should set _selectedStyle for the input selectedStyle is empty', () => {
+      createComponent();
       component.selectedStyleId = null;
       component.selectedStyle = null;
       component.ngOnChanges({ selectedStyle: new SimpleChange(null, null, true) });
