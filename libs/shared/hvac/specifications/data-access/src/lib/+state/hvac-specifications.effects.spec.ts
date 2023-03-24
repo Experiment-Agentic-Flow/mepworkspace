@@ -5,7 +5,7 @@ import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import * as hvacSpecificationsActions from './hvac-specifications.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HvacSpecificationsEffects } from './hvac-specifications.effects';
-import { Metal, Shop } from '@hcworkspace/shared/hvac/specifications/model';
+import { Gauge, Metal, Shop } from '@hcworkspace/shared/hvac/specifications/model';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
@@ -28,6 +28,7 @@ describe('HvacSpecificationsEffects', () => {
       createShop() { },
       getAllMetals() { },
       editMetal() { },
+      getGauges() { },
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: ToastService = <any>{
@@ -253,6 +254,51 @@ describe('HvacSpecificationsEffects', () => {
 
       expect(serviceSpy).toHaveBeenCalled();
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+  describe('setSelectedMaterial$ effect', () => {
+    const metalId = 'metalId';
+    const gauges : Gauge[] = [
+      { 'gaugeId': 'gauge1Id', 'metalId': metalId, 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+      { 'gaugeId': 'gauge2Id', 'metalId': metalId, 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+    ];
+    it('should return loadGaugesSuccess when a material is selected', () => {
+      actions$ = hot('a', { a: hvacSpecificationsActions.setSelectedMaterial({ materialId: metalId }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'getGauges').and.returnValue(of(gauges));
+
+      const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
+
+      expect(hvacSpecificationsEffects.setSelectedMaterial$).toBeObservable(
+        hot('a', {
+          a: hvacSpecificationsActions.loadGaugesSuccess({ gauges }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should return loadGaugesFailure with the error message on failure', () => {
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: hvacSpecificationsActions.setSelectedMaterial({ materialId: metalId }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'getGauges').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacSpecifications.materials.loadGaugesError', error: 'error!' };
+
+      const hvacSpecificationsEffects = TestBed.inject(HvacSpecificationsEffects);
+      expect(hvacSpecificationsEffects.setSelectedMaterial$).toBeObservable(
+        hot('(a)', {
+          a: hvacSpecificationsActions.loadGaugesFailure(),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
     });
   });
