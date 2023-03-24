@@ -8,7 +8,8 @@ import { Component } from '@angular/core';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      {{ cell.data.resManufacturer }}
+    <span *ngIf="cell.column.dataField==='parentreqManufacturer'">{{ cell.data.reqManufacturer }}</span>
+    <span *ngIf="cell.column.dataField==='parentresManufacturer'">{{ cell.data.resManufacturer }}</span>
     </div>
   `,
 })
