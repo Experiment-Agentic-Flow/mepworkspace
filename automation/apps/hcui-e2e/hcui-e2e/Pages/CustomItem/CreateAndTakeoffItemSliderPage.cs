@@ -23,7 +23,7 @@ namespace hcui_e2e.Pages.CustomItem
     private By _byManufacturerTxtBox = By.Id("manufacturerInput");
     private By _byPrice = By.CssSelector("div[data-test-field='price']");
     private By _byPriceInputBox = By.CssSelector("#tbPrice > div > div.dx-texteditor-input-container > input");
-    private By _byLabor = By.CssSelector("div[data-test-field='labor']");
+    private By _byLabor = By.CssSelector("#takeoffLaborGrid div[data-test-field=\"labor\"]");
     private By _byLaborInputBox = By.CssSelector("#tbLabor > div > div.dx-texteditor-input-container > input");
     private By _byCreateAndCommitButton = By.Id("submitButton");
     private By _byCancelButton = By.Id("cancelButton");

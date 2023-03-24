@@ -40,6 +40,11 @@ import { BusinessRulesCellTemplateComponent } from './components/job-configurati
 import { AddNewPropertyMapComponent } from './components/add-new-property-map/add-new-property-map.component';
 import { JobTransformationComponent } from './components/job-transformation/job-transformation.component';
 import { PropertyGroupTemplateComponent } from './components/job-configuration-grid/templates/property-group-template.component';
+import { DerivedHeaderGridComponent } from './components/job-transformation/draggable-grid-components/derived-header-grid.component';
+import { DerivedUomGridComponent } from './components/job-transformation/draggable-grid-components/derived-uom-grid.component';
+import { DerivedValueGridComponent } from './components/job-transformation/draggable-grid-components/derived-value-grid.component';
+import { JobConfigurationReworkComponent } from './components/job-configuration-rework/job-configuration-rework.component';
+import { JobsPreviewGridComponent } from './components/jobs-preview-grid/jobs-preview-grid.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -78,6 +83,7 @@ export const jobManagementFeatureRoutes: Route[] = [
     DndDirective,
     AddNewManufacturerComponent,
     JobConfigurationComponent,
+    JobsPreviewGridComponent,
     JobConfigurationReviewComponent,
     JobTransformationComponent,
     JobConfigurationGridComponent,
@@ -89,7 +95,11 @@ export const jobManagementFeatureRoutes: Route[] = [
     MapStatusCellTemplateComponent,
     BusinessRulesCellTemplateComponent,
     AddNewHeaderComponent,
-    AddNewPropertyMapComponent
+    AddNewPropertyMapComponent,
+    DerivedHeaderGridComponent,
+    DerivedValueGridComponent,
+    DerivedUomGridComponent,
+    JobConfigurationReworkComponent
   ],
   providers: [
     {

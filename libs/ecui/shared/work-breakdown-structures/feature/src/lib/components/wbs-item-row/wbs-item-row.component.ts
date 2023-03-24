@@ -13,7 +13,7 @@ import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-a
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { AutoCompleteComponent, ChangeMethod,NameSearchProvider,SuggestionSelection,UnitSearchProvider,WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
+import { AutoCompleteComponent, ChangeMethod,NameSearchProvider,SuggestionSelection,UnitSearchProvider } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import {
   SharedEstimateService,
@@ -36,6 +36,7 @@ import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/WbsItem';
 import { EstimateChangeHelper } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/helpers/EstimateChangeHelper';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { WbsItemNotifier } from "../../containers/wbs/wbs.component";
 
 @Component({
   // tslint:disable-next-line: component-selector
