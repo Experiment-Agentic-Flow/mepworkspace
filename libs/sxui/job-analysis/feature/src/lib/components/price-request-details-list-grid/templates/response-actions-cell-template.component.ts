@@ -30,12 +30,10 @@ export class ResponseActionsCellTemplateComponent{
 
     onCrossReferenceClick(data: PriceRequestDetails, altItems:AltItem[]) {
       data['altItems']  = altItems?.length ? altItems.map((res:any)=>res.data) : [];
-      if(data?.altItems?.length===0) {
         const crossReferencePopup: CrossReferencePopUp = {
           flag: true,
           data
         };
         this.jobAnalysisFacade.openCrossReferencePopUp(crossReferencePopup);
-      }
     }
 }
