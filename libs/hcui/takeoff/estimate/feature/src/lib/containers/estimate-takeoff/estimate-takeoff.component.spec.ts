@@ -1,19 +1,22 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router, RouterEvent } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
+import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
-import { of } from 'rxjs';
 
 describe('EstimateTakeoffComponent', () => {
-  let component: EstimateTakeoffComponent;
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
+  let component: EstimateTakeoffComponent;
+
+  let router;
+  const routerEvent$ = new BehaviorSubject<RouterEvent>(null);
 
   beforeEach(waitForAsync(() => {
     const stateService = MockService(StateService, {
@@ -32,6 +35,9 @@ describe('EstimateTakeoffComponent', () => {
         { provide: StateService, useFactory: () => stateService },
       ],
     }).compileComponents();
+
+    router = TestBed.inject(Router);
+    (<any>router).events = routerEvent$.asObservable();
   }));
 
   beforeEach(() => {
@@ -44,7 +50,7 @@ describe('EstimateTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('custom item side panel', () => {
+  describe('Custom item side panel', () => {
     it('should navigate to /estimate-takeoff/custom-item on onTakeOffToolbarCustomItem call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
@@ -131,29 +137,26 @@ describe('EstimateTakeoffComponent', () => {
 
   describe('Set active toolbar item based on takeoff url', () => {
     [
-      { page: 'Audit Trail', toolbarOption: ToolbarOptions.AuditTrail },
-      { page: 'Favorites', toolbarOption: ToolbarOptions.Favorites },
-      { page: 'Library', toolbarOption: ToolbarOptions.Search },
-      { page: 'Custom Items', toolbarOption: ToolbarOptions.CustomItem },
-      { page: 'Assemblies', toolbarOption: ToolbarOptions.Assemblies },
-    ].forEach(({ page, toolbarOption }) => {
+      { page: 'Audit Trail', path: './audit-trail', toolbarOption: ToolbarOptions.AuditTrail },
+      { page: 'Favorites', path: './favorites', toolbarOption: ToolbarOptions.Favorites },
+      { page: 'Old Library', path: './search', toolbarOption: ToolbarOptions.Search },
+      { page: 'Custom Items', path: './custom-item', toolbarOption: ToolbarOptions.CustomItem },
+      { page: 'Old Assemblies', path: './assemblies', toolbarOption: ToolbarOptions.Assemblies },
+
+      // Post-TruEst_DEV_RefactorTakeoff feature paths...
+      { page: 'New Library', path: './library/takeoff', toolbarOption: ToolbarOptions.Search },
+      { page: 'New Assemblies', path: './assembly/takeoff', toolbarOption: ToolbarOptions.Assemblies },
+    ].forEach(({ page, path, toolbarOption }) => {
       it(`should set '${toolbarOption}' as active toolbar item on '${page}' page`, () => {
-        const router = TestBed.inject(Router);
-        spyOnProperty(router, 'url').and.returnValue(`/${toolbarOption}`);
+        routerEvent$.next(new NavigationEnd(1, path, '/'));
 
         const fixture = TestBed.createComponent(EstimateTakeoffComponent);
-        const component = fixture.componentInstance;
-
-        const spyDoCheck = spyOn(component, 'ngDoCheck').and.callThrough();
-        component.ngDoCheck();
-
         fixture.detectChanges();
 
         const takeoffToolbar = fixture.debugElement
           .query(By.directive(TakeoffToolbarComponent))
           .injector.get(TakeoffToolbarComponent);
         expect(takeoffToolbar.activeToolbarItem).toEqual(toolbarOption);
-        expect(spyDoCheck).toHaveBeenCalled();
       });
     });
   });
