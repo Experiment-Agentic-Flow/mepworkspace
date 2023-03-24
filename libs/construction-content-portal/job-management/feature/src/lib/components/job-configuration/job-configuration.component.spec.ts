@@ -186,9 +186,16 @@ describe('JobConfigurationComponent', () => {
 
   it('should receive emitted flag based on mappedTo value', ()=>{
     let data = true;
-    spyOn(component, 'receiveSubmitButtonStatus').and.callThrough();
-    component.receiveSubmitButtonStatus(data);
-    expect(component.receiveSubmitButtonStatus).toHaveBeenCalled();
+    spyOn(component, 'receiveMappedToValue').and.callThrough();
+    component.receiveMappedToValue(data);
+    expect(component.receiveMappedToValue).toHaveBeenCalled();
+  });
+  
+  it('should receive emitted flag based on approval status value', ()=>{
+    let data = true;
+    spyOn(component, 'receiveApprovalStatusValue').and.callThrough();
+    component.receiveApprovalStatusValue(data);
+    expect(component.receiveApprovalStatusValue).toHaveBeenCalled();
   });
 
   describe('submit button behaviour', () => {
@@ -197,12 +204,14 @@ describe('JobConfigurationComponent', () => {
         primaryKey: "abc",
         priceEffectiveDate: "Group 1",
         mappedToValueCheck: true,
+        approvalStatusValueCheck: true,
         expected: false
       },
       {
         primaryKey: "abc",
         priceEffectiveDate: "Group 1",
         mappedToValueCheck: false,
+        approvalStatusValueCheck: false,
         expected: true
       }
     ]
@@ -212,6 +221,7 @@ describe('JobConfigurationComponent', () => {
         component.primaryKey = data.primaryKey;
         component.priceEffectiveDate = data.priceEffectiveDate;
         component.mappedToValueCheck = data.mappedToValueCheck;
+        component.approvalStatusValueCheck = data.approvalStatusValueCheck;
         spyOn(component, 'disabledSubmitButton').and.callThrough();
         const result = component.disabledSubmitButton();
         expect(result).toEqual(data.expected);

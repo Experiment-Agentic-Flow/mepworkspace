@@ -8,7 +8,7 @@ import { DistributorPriceAltCellTemplateComponent } from './components/price-req
 import { DistributorPriceItemCellTemplateComponent } from './components/price-request-list-grid/templates/distributor-price-item-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTooltipModule,DxTreeListModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTooltipModule, DxTreeListModule, DxSelectBoxModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { PriceRequestDetailsListGridComponent } from './components/price-request-details-list-grid/price-request-details-list-grid.component';
 import { ResponseActionsCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-actions-cell-template.component';
@@ -18,7 +18,10 @@ import { CrossReferenceListGridComponent } from './components/cross-reference-li
 import { AltCellTemplateComponent } from './components/price-request-details-list-grid/templates/alt-cell-template.component';
 import { AlternateListGridComponent } from './components/alternate-list-grid/alternate-list-grid.component';
 import { AddAlternateItemComponent } from './components/add-alternate-item/add-alternate-item.component';
-
+import { DxDropDownButtonModule} from 'devextreme-angular';
+import { MatchStatusCellTemplateComponent } from './components/price-request-details-list-grid/templates/match-status-cell-template.component';
+import { RequestManufacturerCellTemplateComponent } from './components/price-request-details-list-grid/templates/request-manufacturer-cell-template.component';
+import { ResponseManufacturerCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-manufacturer-cell-template.component';
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
@@ -44,7 +47,9 @@ export const JobAnalysisFeatureRoute: Route[] = [
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     DxPopupModule,
     DxTooltipModule,
-    DxTreeListModule
+    DxTreeListModule,
+    DxDropDownButtonModule,
+    DxSelectBoxModule
   ],
   declarations: [
     PriceRequestListGridComponent,
@@ -53,6 +58,9 @@ export const JobAnalysisFeatureRoute: Route[] = [
     PriceRequestDetailsListGridComponent,
     ResponseActionsCellTemplateComponent,
     ResponseStatusCellTemplateComponent,
+    MatchStatusCellTemplateComponent,
+    RequestManufacturerCellTemplateComponent,
+    ResponseManufacturerCellTemplateComponent,
     CrossReferenceListGridComponent,
     AltCellTemplateComponent,
     AlternateListGridComponent,

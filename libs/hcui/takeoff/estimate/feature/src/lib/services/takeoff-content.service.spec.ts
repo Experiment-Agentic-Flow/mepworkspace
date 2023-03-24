@@ -4,7 +4,7 @@ import { TakeoffContentService } from './takeoff-content.service';
 import { MockService } from 'ng-mocks';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { AssemblyType, Catalog, ContentItemSize, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('TakeoffContentService', () => {

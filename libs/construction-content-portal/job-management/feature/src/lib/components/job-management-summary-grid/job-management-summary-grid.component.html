@@ -188,6 +188,23 @@
   </dx-scroll-view>
   </dx-popup>
 
+  <!-- Attribute value mapping Dialog -->
+  <dx-popup *ngIf="isAttributeValueMappingDialogVisible$ | async as attribute"
+    [position]="'top'"
+    [fullScreen]="true"
+    [dragEnabled]="false"
+    [height]="'auto'"
+    [showTitle]="true"
+    [title]="attribute.name + ': ' + t('attributeValueMapping') "
+    [visible]="attribute.flag"
+    [showCloseButton]="false"
+    [wrapperAttr]="{ class: 'job-management-grid' }"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-attribute-value-mapping *ngIf="attribute.flag"></mep-attribute-value-mapping>
+  </dx-scroll-view>
+  </dx-popup>
+
   <!-- Add New Header Dialog -->
   <dx-popup *ngIf="isAddNewHeaderDialogVisible$ | async as newHeader"
     [position]="'top'"
