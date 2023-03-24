@@ -13,7 +13,8 @@ namespace sxui_e2e.Helper
   {
     private WaitHelper _waitHelper;
     private BOMDetailPage _bOMDetailPage;
-    private BOMListPage _bOMListPage;  
+    private BOMListPage _bOMListPage;
+    private MyOrdersPage _myOrdersPage;
     private OrderDetailPage _orderDetailPage;   
     private PickSuppliersPage _pickSuppliersPage;
     private PricingResultsPage _pricingResultsPage;
@@ -23,13 +24,14 @@ namespace sxui_e2e.Helper
 
     OrderFieldsData orderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[0];
 
-    public OrderHelper(BOMDetailPage bOMDetailPage, BOMListPage bOMListPage, OrderDetailPage orderDetailPage,
+    public OrderHelper(BOMDetailPage bOMDetailPage, BOMListPage bOMListPage, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage,
                       PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage, ProjectDetailPage projectDetailPage,
                       ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
     {
       _bOMDetailPage = bOMDetailPage;
-      _bOMListPage = bOMListPage;      
-      _orderDetailPage = orderDetailPage;      
+      _bOMListPage = bOMListPage;
+      _myOrdersPage = myOrdersPage;
+      _orderDetailPage = orderDetailPage;    
       _pickSuppliersPage = pickSuppliersPage;
       _pricingResultsPage = pricingResultsPage;
       _projectDetailPage = projectDetailPage;
@@ -43,7 +45,7 @@ namespace sxui_e2e.Helper
       _projectsPage.DoubleClickFirstProject();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();
-      _waitHelper.PowerNap("Large");
+      _projectDetailPage.WaitUntilBOMCountIsVisible();      
       _projectDetailPage.ClickBOMCard();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _bOMListPage.ClickCreateNewBOMButton();
@@ -62,10 +64,31 @@ namespace sxui_e2e.Helper
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
+    public void DeleteAllOrders()
+    {
+      var count = _myOrdersPage.ReturnOrderCount();
+
+      while (count > 0)
+      {
+        for (int i = 0; i < count; i++)
+        {
+          _myOrdersPage.WaitUntilOrderNumberIsVisible();
+          _myOrdersPage.ClickOrderNumber();
+          _spinner.WaitForBigBlueSpinnerToBeInvisible();
+          _orderDetailPage.ClickDeleteIcon();
+          _orderDetailPage.ClickConfirmDeleteButton();
+          _spinner.WaitForBigBlueSpinnerToBeInvisible();
+          _spinner.WaitForBigBlueSpinnerToBeInvisible();    
+        }
+        count = _myOrdersPage.ReturnOrderCount();
+      }
+    }
+
     public void FillOutOrder(string ordertype)
     {
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickOrderButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
@@ -97,7 +120,7 @@ namespace sxui_e2e.Helper
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickGetPricesButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForLoadPanelToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       var supplierCount = _pickSuppliersPage.ReturnNumberOfSuppliers();
       string supplierChoice = " ";
 
@@ -121,7 +144,7 @@ namespace sxui_e2e.Helper
       _pricingResultsPage.WaitUntilStatusContainerVisible();
       _pricingResultsPage.WaitUntilStatusContainerInvisible();
       _pricingResultsPage.ClickSelectLowestPriceButton();
-      _spinner.WaitForLoadPanelToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _waitHelper.PowerNap("large");
       _pricingResultsPage.ClickApplySelectionsButton();

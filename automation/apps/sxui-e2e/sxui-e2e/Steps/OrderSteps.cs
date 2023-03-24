@@ -1,6 +1,10 @@
+using System.Collections.Generic;
+using System.IO;
 using MEP.automation.core.Pages;
+using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
+using sxui_e2e.TestData;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -14,7 +18,8 @@ namespace sxui_e2e.Steps
     private OrderHelper _orderHelper;  
     private Spinners _spinner;
 
-    public string expectedOrder;    
+    public string expectedOrder;
+    public int numberOfOrders;
 
     public OrderSteps(MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, Spinners spinner)
     {
@@ -41,6 +46,7 @@ namespace sxui_e2e.Steps
     public void ThenTheOrderIsCreated()
     {
       Assert.Equal(expectedOrder, _myOrdersPage.ReturnOrderNumber());
+      _orderHelper.DeleteAllOrders();
     }
 
     [When(@"the user submits an order")]
@@ -55,6 +61,7 @@ namespace sxui_e2e.Steps
     {
       var orderStatus = _orderDetailPage.ReturnOrderStatus();
       Assert.Equal("Submitted", orderStatus);
+      _orderHelper.DeleteAllOrders();
     }
 
     [When(@"the user submits a digital order")]
@@ -69,7 +76,25 @@ namespace sxui_e2e.Steps
     {
       var orderStatus = _orderDetailPage.ReturnDigitalOrderStatus();
       Assert.Equal("Submitted", orderStatus);
-    }  
-   
+      _orderHelper.DeleteAllOrders();
+    }
+
+    [When(@"the user deletes an order")]
+    public void WhenTheUserDeletesAnOrder()
+    {
+      _orderHelper.SetupOrder("manual");     
+      _orderDetailPage.ClickSaveButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _orderDetailPage.ClickMyOrdersButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _orderHelper.DeleteAllOrders();
+    }
+
+    [Then(@"the order is deleted")]
+    public void ThenTheOrderIsDeleted()
+    {
+      Messages message = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];      
+      Assert.Equal(message.NoDataMessage, _myOrdersPage.ReturnNoDataMessage());
+    }
   }
 }
