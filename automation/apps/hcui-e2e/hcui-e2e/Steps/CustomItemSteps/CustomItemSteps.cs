@@ -60,7 +60,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _takeoffOptionsPage.WaitForPageLoad();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _takeoffPage.WaitForURLToContainEstimateTakeoff();
     }
