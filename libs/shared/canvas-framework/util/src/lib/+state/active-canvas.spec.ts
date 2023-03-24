@@ -567,6 +567,7 @@ describe('Active Canvas', () => {
   describe('getCalculatedTransformMatrixOptions()', () => {
     it('should multiply the matrix against the image and return an options object to add to the image.', () => {
       const transformMatrix = [12, 13, 14, 15, 16, 17];
+      const defaultMatrix = [1, 0, 0, 1, 150, 75];
       const mockImage = <any>{
         opacity: 1,
         name: ImageName.original,
@@ -574,6 +575,8 @@ describe('Active Canvas', () => {
         left: 500,
         originX: 'center',
         originY: 'center',
+        scaleX: 1,
+        scaleY: 1,
         calcTransformMatrix() {},
       };
       spyOn(fabric.util, 'multiplyTransformMatrices').and.returnValue([1, 2, 3, 4, 5, 6]);
@@ -590,13 +593,53 @@ describe('Active Canvas', () => {
 
       const options = ActiveCanvas.getCalculatedTransformMatrixOptions(mockImage, transformMatrix);
 
-      expect(mockImage.calcTransformMatrix).toHaveBeenCalled();
-      expect(fabric.util.multiplyTransformMatrices).toHaveBeenCalledWith([5, 6, 7, 8, 9, 10], transformMatrix);
+      expect(fabric.util.multiplyTransformMatrices).toHaveBeenCalledWith([1, 6, 7, 1, 9, 10], transformMatrix);
       expect(fabric.util.qrDecompose).toHaveBeenCalledWith([1, 2, 3, 4, 5, 6]);
       expect(options).toEqual({
         angle: 90,
         scaleX: 1.5,
         scaleY: 2,
+        skewX: 0.4,
+        skewY: 0.7,
+        translateX: 32,
+        translateY: 42,
+      });
+    });
+
+    it('should multiply the matrix against the image and return an options object to add to the image with correct scaling.', () => {
+      const transformMatrix = [12, 13, 14, 15, 16, 17];
+      const defaultMatrix = [1, 0, 0, 1, 150, 75];
+      const mockImage = <any>{
+        opacity: 1,
+        name: ImageName.original,
+        top: 200,
+        left: 500,
+        originX: 'center',
+        originY: 'center',
+        scaleX: 2,
+        scaleY: 2,
+        calcTransformMatrix() {},
+      };
+      spyOn(fabric.util, 'multiplyTransformMatrices').and.returnValue([1, 2, 3, 4, 5, 6]);
+      spyOn(fabric.util, 'qrDecompose').and.returnValue({
+        angle: 90,
+        scaleX: 1.5,
+        scaleY: 2,
+        skewX: 0.4,
+        skewY: 0.7,
+        translateX: 32,
+        translateY: 42,
+      });
+      spyOn(mockImage, 'calcTransformMatrix').and.returnValue([5, 6, 7, 8, 9, 10]);
+
+      const options = ActiveCanvas.getCalculatedTransformMatrixOptions(mockImage, transformMatrix);
+
+      expect(fabric.util.multiplyTransformMatrices).toHaveBeenCalledWith([1, 6, 7, 1, 9, 10], transformMatrix);
+      expect(fabric.util.qrDecompose).toHaveBeenCalledWith([1, 2, 3, 4, 5, 6]);
+      expect(options).toEqual({
+        angle: 90,
+        scaleX: 3,
+        scaleY: 4,
         skewX: 0.4,
         skewY: 0.7,
         translateX: 32,
