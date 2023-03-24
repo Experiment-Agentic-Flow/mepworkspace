@@ -14,6 +14,7 @@ export class CrossReferenceListGridComponent implements OnInit {
   isCrossReferencePopUpVisible$: Observable<boolean>;
   crossReferencePopUpData: PriceRequestDetails
   private readonly unsubscribe$ = new Subject<void>();
+  isAddItemView:boolean = false;
 
   constructor(private jobAnalysisFacade: JobAnalysisFacade) {
     this.isCrossReferencePopUpVisible$ = this.jobAnalysisFacade.isCrossReferencePopUpVisible$;
@@ -31,6 +32,9 @@ export class CrossReferenceListGridComponent implements OnInit {
     this.unsubscribe$.next();
   }
 
+  showAddItemView(value: boolean): void {
+    this.isAddItemView=true;
+  }
 
   onCrossReferencePopUpClose() {
     const crossRefPopupRequest: CrossReferencePopUp = {
@@ -39,5 +43,4 @@ export class CrossReferenceListGridComponent implements OnInit {
     };
     this.jobAnalysisFacade.closeCrossReferencePopUp(crossRefPopupRequest);
   }
-
 }

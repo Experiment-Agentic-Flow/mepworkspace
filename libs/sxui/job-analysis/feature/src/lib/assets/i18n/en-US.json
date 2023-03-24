@@ -36,6 +36,21 @@
         "actions":"Actions",
         "item": "item",
         "crossReferenceTooltip":"Cross-References",
-        "alternateItemManagementTitle":"Alternate Item Management"
+        "alternateItemManagementTitle":"Alternate Item Management",
+        "itemsFound":"Items Found",
+        "noItemsFound":"There Are No Items to Display !",
+        "addItems":"Add Items",
+        "searchIcon":"Search Icon",
+        "filterIcon":"Filter Icon",
+        "searchItems":"Enter Part number to Search Items",
+        "add":"Add",
+        "noItems":"No Items Svg",
+        "distributorCrossReference":"Distributor Cross-Reference",
+        "itemDownloaded": "Item Downloaded",
+        "templateDownloaded": "Template Downloaded",
+        "allItems":"All Items",
+        "itemsWithNoMatch":"Items with No Match",
+        "itemsWithNoPrice":"Items with No Pricing",
+        "crossRefTemplate":"Export Cross-Ref Template"
     }
 }

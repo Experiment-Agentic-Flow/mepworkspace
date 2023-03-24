@@ -35,33 +35,33 @@
     </div>
   </div>
   <div id="assemblyBuilderContainerAreas" class="fx-flex">
-    <as-split direction="horizontal">
-      <as-split-area [size]="25" minSize="25">
-        <as-split direction="vertical">
-          <as-split-area>
-            <mep-assembly-details
-              #assemblyDetails
-              (validateAssembly)="onValidateAssembly($event)"
-              (changeAssemblyName)="onChangeAssemblyName($event)"
-              [assemblyName]="assemblyName"
-            ></mep-assembly-details>
-          </as-split-area>
-        </as-split>
+    <as-split direction="horizontal" (dragEnd)="onDragEnd(-1, $event)">
+      <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
+        <mep-assembly-details
+          #assemblyDetails
+          (validateAssembly)="onValidateAssembly($event)"
+          (changeAssemblyName)="onChangeAssemblyName($event)"
+          [assemblyName]="assemblyName"
+        ></mep-assembly-details>
       </as-split-area>
 
-      <as-split-area *ngIf="access3DViewer; else no3DViewer" [size]="75" minSize="25">
-        <as-split direction="vertical">
-          <as-split-area [size]="50" minSize="25">
+      <as-split-area
+        *ngIf="access3DViewer; else no3DViewer"
+        [size]="config.columns[1].size"
+        [minSize]="config.columns[1].minSize"
+      >
+        <as-split direction="vertical" (dragEnd)="onDragEnd(1, $event)">
+          <as-split-area [size]="config.columns[1].rows[0].size" [minSize]="config.columns[1].rows[0].minSize">
             <div id="webgl-viewer" #viewerParent></div>
           </as-split-area>
-          <as-split-area [size]="50" minSize="25">
+          <as-split-area [size]="config.columns[1].rows[1].size" [minSize]="config.columns[1].rows[1].minSize">
             <mep-assembly-content-search></mep-assembly-content-search>
           </as-split-area>
         </as-split>
       </as-split-area>
 
       <ng-template #no3DViewer>
-        <as-split-area [size]="75" minSize="25">
+        <as-split-area [size]="config.columns[1].size" [minSize]="config.columns[1].minSize">
           <mep-assembly-content-search></mep-assembly-content-search>
         </as-split-area>
       </ng-template>

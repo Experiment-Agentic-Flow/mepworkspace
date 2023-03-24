@@ -721,6 +721,16 @@ describe('CanvasComponent', () => {
     );
   });
 
+  it('should call toggle legend', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.legend,
+      name: CANVAS_CALLBACK_NAME.toggleLegend,
+      data: ''
+    }
+    component.callbackDelegate(callback);
+    expect(legendProcessor.toggleLegend).toHaveBeenCalled();
+  });
+
   it('should process a mode command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.mode,
