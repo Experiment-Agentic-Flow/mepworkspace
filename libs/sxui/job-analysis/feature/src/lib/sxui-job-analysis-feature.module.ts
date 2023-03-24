@@ -8,7 +8,7 @@ import { DistributorPriceAltCellTemplateComponent } from './components/price-req
 import { DistributorPriceItemCellTemplateComponent } from './components/price-request-list-grid/templates/distributor-price-item-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTooltipModule,DxTreeListModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTooltipModule, DxTreeListModule, DxSelectBoxModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { PriceRequestDetailsListGridComponent } from './components/price-request-details-list-grid/price-request-details-list-grid.component';
 import { ResponseActionsCellTemplateComponent } from './components/price-request-details-list-grid/templates/response-actions-cell-template.component';
@@ -45,7 +45,8 @@ export const JobAnalysisFeatureRoute: Route[] = [
     DxPopupModule,
     DxTooltipModule,
     DxTreeListModule,
-    DxDropDownButtonModule
+    DxDropDownButtonModule,
+    DxSelectBoxModule
   ],
   declarations: [
     PriceRequestListGridComponent,

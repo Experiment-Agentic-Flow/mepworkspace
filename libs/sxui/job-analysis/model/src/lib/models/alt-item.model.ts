@@ -6,4 +6,5 @@ export class AltItem {
   description!: string;
   price!: string;
   uom!: string;
+  alternateSource!:string;
 }
