@@ -49,4 +49,10 @@ describe('Job Management Actions', () => {
     );
   });
 
+  it('should handle attribute value mapping dialog action', () => {
+    expect(JobManagementActions.handleAttributeValueMappingDialog.type).toEqual(
+      '[JobManagement Page] HandleAttributeValueMapping'
+    );
+  });
+
 });

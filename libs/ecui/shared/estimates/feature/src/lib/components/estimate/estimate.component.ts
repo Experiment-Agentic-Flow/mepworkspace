@@ -589,8 +589,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
               });
 
               if (changedSorts || changedColumns || changedConditions) {
-                if (viewInfo.type !== ViewInfoType.TrimbleSupplied)
-                  this.viewInfoLoader.updateViewInfo(viewInfo);
+                if (viewInfo.type !== ViewInfoType.TrimbleSupplied) {
+                  const showSnackBar = (viewInfo.id === this.selectedEstimateViewId && viewInfo.changedByUser);
+                  this.saveView(viewInfo, showSnackBar);
+                }
 
                 if (viewInfo.id === this.selectedEstimateViewId) {
                   this.viewState.setViewInfo(viewInfo);
@@ -2562,14 +2564,11 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
     }
   }
 
-  private saveView(view: ViewInfo) {
+  private saveView(view: ViewInfo, showSnackbar = true) {
     this.viewInfoLoader.updateViewInfo(view);
 
-    //For update the last modified date
-    // DVR: there is no reason to update an estimate when a view changes
-    //this.transition.updateEstimate();
-
-    this.showSnackbar(this.translation.translate("view.snackbar.viewUpdateSuccess"));
+    if (showSnackbar)
+      this.showSnackbar(this.translation.translate("view.snackbar.viewUpdateSuccess"));
   }
 
   onKeyUpGridOptions(event: KeyboardEvent) {

@@ -2,7 +2,7 @@ import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-inter
 import { CommonModule, DatePipe } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
-import { SharedLegacyUiModule, UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -14,8 +14,10 @@ import { SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-inter
 import { MaterialsComponent } from './components/materials/materials.component';
 import { AngularSplitModule } from 'angular-split';
 import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
-import { EditDialogComponent as EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
+import { EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
+import { MaterialDetailsComponent } from './components/material-details/material-details.component';
 
 @NgModule({
   imports: [
@@ -35,7 +37,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     SharedUserInterfaceMepCardModule,
     SharedUserInterfaceMepTreeModule
   ],
-  declarations: [ShellComponent, MaterialsComponent, EditDialogComponent],
+  declarations: [ShellComponent, MaterialsComponent, EditDialogComponent, MaterialDetailsComponent, WeightCellTemplateComponent],
   providers: [
     DatePipe,
     {
