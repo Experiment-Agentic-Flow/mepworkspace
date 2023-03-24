@@ -38,6 +38,7 @@ import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
 import { BehaviorSubject } from 'rxjs';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -52,6 +53,7 @@ import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import CallbackInvoker, { SaveWorkspaceCallbackData } from './core/callback-invoker';
+import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
@@ -90,20 +92,17 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { PdfLoader } from './utils/pdf-loader';
-import { PdfManager } from './utils/pdf-manager';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CanvasManager {
-  private loadedDrawingUrlBehaviorSubject = new BehaviorSubject<string>(null);
-  loadedDrawingUrl$ = this.loadedDrawingUrlBehaviorSubject.asObservable();
+  private loadedDrawingIdBehaviorSubject = new BehaviorSubject<string>(null);
+  loadedDrawingId$ = this.loadedDrawingIdBehaviorSubject.asObservable();
 
   private pasteInProgress = false;
   private copyInProgress = false;
-  private nextView;
-  private loadDrawingTimeLabel = 0;
+  private nextView: { a: number; tx: number; ty: number };
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private renderOnPdfCanvas = false;
@@ -118,6 +117,7 @@ export class CanvasManager {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationToolsHandler: AnnotationToolsHandler,
+    private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
     private confirmationDialog: ConfirmationDialog,
     private connection: Connection,
@@ -129,13 +129,11 @@ export class CanvasManager {
     private keyboardEventsHandler: KeyboardEventsHandler,
     private objectEventsHandler: ObjectEventsHandler,
     private panZoomEventsHandler: PanZoomEventsHandler,
+    private patternUtils: PatternUtils,
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
-    private patternUtils: PatternUtils,
-    private pdfLoader: PdfLoader,
-    private pdfManager: PdfManager
+    private workspaceUtil: WorkspaceUtil
   ) {
     fabricExtensionsService.initialize();
 
@@ -413,6 +411,11 @@ export class CanvasManager {
     // reset texture size to default value in case was modified during drawing compare, etc
     this.setTextureSize(2048);
 
+    this.canvasBackgroundManager.preferredRenderingMode$ = ActiveCanvas.zoom$.pipe(
+      map((zoom) => (zoom > 1 ? 'pdf' : 'png')),
+      distinctUntilChanged<'png' | 'pdf'>()
+    );
+
     this.activeCanvasService.setInitializedCanvasManager();
     return true;
   }
@@ -424,11 +427,13 @@ export class CanvasManager {
   teardown() {
     this.activeCanvasService.toggleIsCanvasViewportSet(false);
     this.activeCanvasService.resetInitializedCanvasManager();
-    this.loadedDrawingUrlBehaviorSubject.next(null);
+    this.loadedDrawingIdBehaviorSubject.next(null);
 
     this.activeCanvasService.setAnyAnnotationsLoaded(false);
 
     this.cancelRun(false);
+
+    this.canvasBackgroundManager.reset();
 
     ActiveCanvas.backgroundCanvas?.dispose();
     ActiveCanvas.canvas?.dispose();
@@ -437,16 +442,12 @@ export class CanvasManager {
     this.keyboardEventsHandler.unbindDocumentEvents();
   }
 
-  setActiveRevisionId(revisionId: string) {
-    ActiveCanvas.drawingId = revisionId;
+  setDrawingId(id: string) {
+    ActiveCanvas.drawingId = id;
   }
 
-  setActiveRevisionName(name: string) {
+  setDrawingName(name: string) {
     ActiveCanvas.drawingName = name;
-  }
-
-  setDrawingDPI(dpi: number) {
-    Config.DRAWING_DPI = dpi;
   }
 
   setActiveIndustry(industry: string) {
@@ -541,7 +542,7 @@ export class CanvasManager {
     }
   }
 
-  setView(viewport) {
+  setView(viewport: { a: number; tx: number; ty: number }) {
     ActiveCanvas.setPosition({ scale: viewport.a, x: viewport.tx, y: viewport.ty });
   }
 
@@ -564,20 +565,6 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  private async loadPdfOnCanvas(
-    pdfFilePath: string,
-    timeLabel: string,
-    transformMatrix: TransformMatrix,
-    angle: number
-  ) {
-    ActiveCanvas.backgroundCanvas.clear();
-
-    const image = await this.pdfLoader.loadPdf(pdfFilePath);
-    await ActiveCanvas.setBackgroundImageAsync(image);
-
-    this.applyBackgroundImage(transformMatrix, angle, timeLabel);
-  }
-
   async loadDrawing(drawing: Drawing, renderOnPdfCanvas: boolean) {
     if (!drawing) {
       return;
@@ -585,55 +572,29 @@ export class CanvasManager {
 
     this.renderOnPdfCanvas = renderOnPdfCanvas;
 
-    const timeLabel = renderOnPdfCanvas
-      ? 'loadPdf' + this.loadDrawingTimeLabel++
-      : 'loadImage' + this.loadDrawingTimeLabel++;
-    console.time(timeLabel);
+    const backgroundSource = {
+      pdfPath: renderOnPdfCanvas ? drawing.pdfPath : undefined,
+      pngPath: drawing.pngPath,
+      svgPath: drawing.imagePath,
+      rotation: drawing.rotation || 0,
+      transformMatrix: drawing.transformMatrix,
+    };
+    const backgroundLoaded = await this.canvasBackgroundManager.loadBackground(backgroundSource);
 
-    const currentDrawing = { ...drawing };
-    currentDrawing.rotation ||= 0;
+    this.setDrawingId(drawing.id);
+    this.setDrawingName(drawing.name);
+    this.setDrawingScale(drawing.scale);
 
-    let drawingUrl: string;
-
-    if (renderOnPdfCanvas && currentDrawing.pdfPath && this.pdfManager.canLoadPdfFileOnCanvas()) {
-      drawingUrl = currentDrawing.pdfPath;
-      this.setDrawingDPI(Config.PNG_IMAGE_DPI);
-      await this.loadPdfOnCanvas(drawingUrl, timeLabel, currentDrawing.transformMatrix, currentDrawing.rotation);
-    } else if (currentDrawing.imagePath) {
-      drawingUrl = currentDrawing.imagePath;
-      this.setDrawingDPI(Config.SVG_IMAGE_DPI);
-      await this.setBackgroundImageByUrl(
-        drawingUrl,
-        currentDrawing.rotation,
-        currentDrawing.transformMatrix,
-        timeLabel
-      );
-    } else {
-      drawingUrl = currentDrawing.pngPath;
-      this.setDrawingDPI(Config.PNG_IMAGE_DPI);
-      await this.setBackgroundImageByUrl(
-        drawingUrl,
-        currentDrawing.rotation,
-        currentDrawing.transformMatrix,
-        timeLabel
-      );
-    }
-
-    this.setActiveRevisionId(currentDrawing.id);
-    this.setActiveRevisionName(currentDrawing.name);
-    this.setDrawingScale(currentDrawing.scale);
-
-    if (this.nextView) {
-      this.setView(this.nextView);
-      this.nextView = null;
-    } else {
-      const shouldChangeZoom = this.loadedDrawingUrlBehaviorSubject.value !== drawingUrl;
-      if (shouldChangeZoom) {
+    if (backgroundLoaded) {
+      if (this.nextView) {
+        this.setView(this.nextView);
+        this.nextView = null;
+      } else {
         this.fitToViewport();
       }
-    }
 
-    this.loadedDrawingUrlBehaviorSubject.next(drawingUrl);
+      this.loadedDrawingIdBehaviorSubject.next(drawing.id);
+    }
 
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
   }
@@ -1948,35 +1909,17 @@ export class CanvasManager {
     return Selector.getAllCountedTakeoffByGroupTypes(type);
   }
 
-  async setBackgroundImageByUrl(
-    imageUrl: string,
-    rotation: number,
-    transformMatrix: TransformMatrix,
-    timeLabel: string
-  ) {
-    ActiveCanvas.backgroundCanvas.clear();
-    await ActiveCanvas.setBackgroundImageAsync(imageUrl, { crossOrigin: 'anonymous' });
-    this.applyBackgroundImage(transformMatrix, rotation, timeLabel);
-  }
-
-  private applyBackgroundImage(transformMatrix: TransformMatrix, angle: number, timeLabel: string) {
-    ActiveCanvas.applyBackgroundImageOptions(transformMatrix, angle);
-    console.timeEnd(timeLabel);
-  }
-
   async setOverlayImage(drawingOverlay: DrawingOverlay, activeDrawingId: string) {
     let overlayDrawingPath = drawingOverlay.revisedDrawingPath;
     let overlayMatrix = drawingOverlay.revisedDrawingMatrix;
 
-    if (drawingOverlay.revisedDrawingId === activeDrawingId) {
-      const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-      ActiveCanvas.applyTransform(image, drawingOverlay.revisedDrawingMatrix);
+    if (drawingOverlay.revisedDrawingId === activeDrawingId) {
+      ActiveCanvas.applyTransform(activeImage, drawingOverlay.revisedDrawingMatrix);
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
       overlayMatrix = drawingOverlay.initialDrawingMatrix;
     }
-
-    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     await ActiveCanvas.setOverlayImageAsync(overlayDrawingPath, { crossOrigin: 'anonymous' });
 
@@ -2003,10 +1946,10 @@ export class CanvasManager {
   }
 
   async removeOverlayImage(activeDrawing: Drawing) {
-    ActiveCanvas.backgroundCanvas.overlayImage = null;   
-   
+    ActiveCanvas.backgroundCanvas.overlayImage = null;
+
     //Reload active drawing
-    await this.loadDrawing(activeDrawing,this.renderOnPdfCanvas);
+    await this.loadDrawing(activeDrawing, this.renderOnPdfCanvas);
     this.fitToViewport();
   }
 
