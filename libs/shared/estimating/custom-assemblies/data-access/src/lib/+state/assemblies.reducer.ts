@@ -223,12 +223,13 @@ const assembliesReducer = createReducer(
         : folder
     );
     updateFolderPathChildren(action.movedFolder, updatedFolders);
-    let folders = { ...state.selectedFolders };
-    folders[state.selectedRootFolderId] = action.movedFolder.id;
+    let selectedFolders = { ...state.selectedFolders };
+    selectedFolders[state.selectedRootFolderId] = action.movedFolder.id;
+
     return {
       ...state,
       folders: updatedFolders,
-      selectedFolders: folders,
+      selectedFolders: selectedFolders,
       isSpinnerVisible: false,
     };
   }),
@@ -301,12 +302,12 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.selectFolder, (state, action) => {
-    let folders = { ...state.selectedFolders };
-    folders[action.rootFolderId] = action.selectedFolder.id;
+    let selectedFolders = { ...state.selectedFolders };
+    selectedFolders[action.rootFolderId] = action.selectedFolder.id;
 
     return {
       ...state,
-      selectedFolders: folders,
+      selectedFolders,
     };
   }),
   on(AssembliesActions.selectAssembly, (state, action) => ({
