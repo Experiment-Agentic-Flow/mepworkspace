@@ -19,7 +19,7 @@ export interface SupplyPartialState {
 }
 
 export const supplyAdapter: EntityAdapter<SupplyEntity> = createEntityAdapter<SupplyEntity>({
-  selectId: (supplyEntity: SupplyEntity) => supplyEntity.supplyId
+  selectId: (supplyEntity: SupplyEntity) => supplyEntity.supplyId || 'def_value'
 });
 
 export const initialSupplyState: SupplyState = supplyAdapter.getInitialState({
@@ -42,21 +42,21 @@ const reducer = createReducer(
                                                                     selectedId: supply.supplyId, 
                                                                     projectId: supply.projectId, 
                                                                     supplyEntity: supply})),
-  on(SupplyActions.initializeSupplyFailure, (state, { error }) => ({ ...state, error })),
+  on(SupplyActions.initializeSupplyFailure, (state, { error }) => ({ ...state, error, loaded: true })),
   on(SupplyActions.updateSupplyOptions, (state) => ({...state, loaded: false, error: null}) ),
   on(SupplyActions.updateSupplyOptionsSuccess,(state, {supply}) =>({...state, 
     loaded: true, 
     selectedId: supply.supplyId, 
     projectId: supply.projectId, 
     supplyEntity: supply})),
-on(SupplyActions.updateSupplyOptionsFailure, (state, { error }) => ({ ...state, error })),
+on(SupplyActions.updateSupplyOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
 on(SupplyActions.updateSupply, (state) => ({...state, loaded: false, error: null}) ),
 on(SupplyActions.updateSupplySuccess,(state, {applyResponse}) =>({...state, 
   loaded: true, 
   applySuccess: applyResponse.success,
   applyErrors: applyResponse.errors})),
-on(SupplyActions.updateSupplyFailure, (state, { error }) => ({ ...state, error })),
+on(SupplyActions.updateSupplyFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
 );
 
