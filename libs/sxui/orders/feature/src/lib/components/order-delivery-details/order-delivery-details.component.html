@@ -2,65 +2,155 @@
   <form [formGroup]="orderDeliveryForm" id="orderDeliveryForm" name="orderDeliveryForm">
     <div class="delivery-details-container">
       <div class="form-group fx-flex-50">
-        <label class="theme-input-label">{{t('country')}}</label>
-          <dx-select-box
-            [elementAttr]="{id: isShippingForm ? 'dropDownShippingCountry' : 'dropDownBillingCountry'}"
-            [inputAttr]="{id: isShippingForm ? 'inputShippingCountry' : 'inputBillingCountry'}"
-            [placeholder]="t('countryPlaceholder')"
-            [dataSource] = "countries"
-            [searchEnabled]="true"
-            formControlName="country"
-            ngDefaultControl>
+        <label
+          class="theme-input-label"
+          data-test-label="country"
+          [class.theme-input-required-asterisk]="!orderDeliveryForm.get('country').value && syncOrderEnabled && isSendToERPEnabled">
+            {{t('country')}}
+        </label>
 
-            <div *dxTemplate="let data of 'item'">
-              <div class="country-item" [attr.data-test-assign-project-select-item]="data">{{data}}</div>
-            </div>
-          </dx-select-box>
+        <dx-select-box
+          [elementAttr]="{id: isDeliveryForm ? 'dropDownShippingCountry' : 'dropDownBillingCountry'}"
+          [inputAttr]="{id: isDeliveryForm ? 'inputShippingCountry' : 'inputBillingCountry'}"
+          [placeholder]="t('countryPlaceholder')"
+          [dataSource] = "countries"
+          [searchEnabled]="true"
+          formControlName="country"
+          ngDefaultControl>
+
+          <div *dxTemplate="let data of 'item'">
+            <div class="country-item" [attr.data-test-assign-project-select-item]="data">{{data}}</div>
+          </div>
+        </dx-select-box>
+
+        <label
+          *ngIf="orderDeliveryForm.get('country').errors?.required && isSyncSubmitted"
+          class="t-input-error-message"
+          data-test-error="country"
+          >
+          {{ t('orderItems.requiredWarning') }}
+        </label>
+
+        <label
+          *ngIf="orderDeliveryForm.get('country').errors?.maxlength && (isSyncSubmitted || isDeliveryForm)"
+          class="t-input-error-message"
+          data-test-error="country"
+          >
+            {{ t('orderItems.countryLenghtWarning') }}
+          </label>
       </div>
 
       <div class="form-group">
-        <label class="theme-input-label">{{ t('addressLine1') }}</label>
+        <label
+          class="theme-input-label"
+          [class.theme-input-required-asterisk]="!orderDeliveryForm.get('addressLine1').value && syncOrderEnabled && isSendToERPEnabled">
+            {{ t('addressLine1') }}
+        </label>
+
         <input
           #addressLine1
-          id="{{ isShippingForm ? 'shippingAddress1' : 'billingAddress1' }}"
+          id="{{ isDeliveryForm ? 'shippingAddress1' : 'billingAddress1' }}"
           class="theme-input input-with-clear border-radius-2"
           name="addressLine1"
           formControlName="addressLine1"
           [placeholder]="t('adr1Placeholder')"/>
+
+          <dx-tooltip *ngIf="syncOrderEnabled" [target]="addressLine1" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            <p>
+              {{ t('orderItems.requiredWarning') }}
+            </p>
+          </dx-tooltip>
+
+          <label
+            *ngIf="orderDeliveryForm.get('addressLine1').errors?.required && isSyncSubmitted"
+            class="t-input-error-message"
+            data-test-error="addressLine1"
+            >
+              {{ t('orderItems.requiredWarning') }}
+          </label>
+
+          <label
+            *ngIf="orderDeliveryForm.get('addressLine1').errors?.maxlength && (isSyncSubmitted || isDeliveryForm)"
+            class="t-input-error-message"
+            data-test-error="addressLine1"
+          >
+            {{ t('orderItems.address1LenghtWarning') }}
+          </label>
       </div>
 
       <div class="form-group  fx-flex-50">
         <label class="theme-input-label">{{ t('addressLine2') }}</label>
+
         <input
           #addressLine2
-          id="{{ isShippingForm ? 'shippingAddress2' : 'billingAddress2' }}"
+          id="{{ isDeliveryForm ? 'shippingAddress2' : 'billingAddress2' }}"
           class="theme-input input-with-clear border-radius-2"
           name="addressLine2"
           formControlName="addressLine2"
           [placeholder]="t('adr2Placeholder')"/>
+
+          <label
+            *ngIf="orderDeliveryForm.get('addressLine2').errors?.maxlength && (isSyncSubmitted || isDeliveryForm)"
+            class="t-input-error-message"
+            data-test-error="addressLine2"
+          >
+            {{ t('orderItems.address2LenghtWarning') }}
+          </label>
       </div>
 
       <div class="fx-layout-column">
         <div class="fx-layout-row  fx-layout-align-space-between-center margin-bottom-13">
           <div class="fx-flex-50">
             <div class="form-group">
-              <label class="theme-input-label">{{ t('city') }}</label>
-              <input
-                #city
-                id="{{ isShippingForm ? 'shippingCity' : 'billingCity' }}"
-                class="theme-input input-with-clear border-radius-2"
-                name="city"
-                formControlName="city"
-                [placeholder]="t('cityPlaceholder')"/>
+              <label
+                class="theme-input-label"
+                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('city').value && syncOrderEnabled && isSendToERPEnabled">
+                  {{ t('city') }}
+                </label>
+
+                <input
+                  #city
+                  id="{{ isDeliveryForm ? 'shippingCity' : 'billingCity' }}"
+                  class="theme-input input-with-clear border-radius-2"
+                  name="city"
+                  formControlName="city"
+                  [placeholder]="t('cityPlaceholder')"/>
+
+                <dx-tooltip *ngIf="syncOrderEnabled" [target]="city" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                  <p>
+                    {{ t('orderItems.requiredWarning') }}
+                  </p>
+                </dx-tooltip>
+
+                <label
+                  *ngIf="orderDeliveryForm.get('city').errors?.required && isSyncSubmitted"
+                  class="t-input-error-message"
+                  data-test-error="city"
+                >
+                  {{ t('orderItems.requiredWarning') }}
+                </label>
+
+                <label
+                  *ngIf="orderDeliveryForm.get('city').errors?.minlength || orderDeliveryForm.get('city').errors?.maxlength && (isSyncSubmitted || isDeliveryForm)"
+                  class="t-input-error-message"
+                  data-test-error="city"
+                >
+                  {{ t('orderItems.cityLenghtWarning') }}
+                </label>
             </div>
           </div>
 
           <div class="fx-flex-22">
             <div class="form-group">
-              <label class="theme-input-label">{{ t('stateProvince') }}</label>
+              <label
+                class="theme-input-label"
+                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('state').value && syncOrderEnabled && isSendToERPEnabled">
+                  {{ t('stateProvince') }}
+                </label>
+
                 <dx-select-box
-                  [elementAttr]="{id: isShippingForm ? 'dropDownShippingState' : 'dropDownBillingState'}"
-                  [inputAttr]="{id: isShippingForm ? 'inputShippingState' : 'inputBillingState'}"
+                  [elementAttr]="{id: isDeliveryForm ? 'dropDownShippingState' : 'dropDownBillingState'}"
+                  [inputAttr]="{id: isDeliveryForm ? 'inputShippingState' : 'inputBillingState'}"
                   [placeholder]="t('statePlaceholder')"
                   [dataSource] = "states"
                   [title] = "tooltipText"
@@ -73,19 +163,53 @@
                     <div class="state-item" title="{{data}}" [attr.data-test-assign-project-select-item]="data">{{data}}</div>
                   </div>
                 </dx-select-box>
+                <label
+                  *ngIf="orderDeliveryForm.get('state').errors?.required && isSyncSubmitted"
+                  class="t-input-error-message"
+                  data-test-error="state"
+                >
+                  {{ t('orderItems.requiredWarning') }}
+                </label>
             </div>
           </div>
 
           <div class="fx-flex-22">
             <div class="form-group">
-              <label class="theme-input-label">{{ t('postalCode') }}</label>
+              <label
+                class="theme-input-label"
+                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('postalCode').value && syncOrderEnabled && isSendToERPEnabled">
+                  {{ t('postalCode') }}
+              </label>
+
               <input
                 #postalCode
-                id="{{ isShippingForm ? 'shippingPostalCode' : 'billingPostalCode' }}"
+                id="{{ isDeliveryForm ? 'shippingPostalCode' : 'billingPostalCode' }}"
                 class="theme-input input-with-clear border-radius-2 truncate"
                 name="postalCode"
                 formControlName="postalCode"
                 [placeholder]="t('postalCodePlaceholder')"/>
+
+                <dx-tooltip *ngIf="syncOrderEnabled" [target]="postalCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                  <p>
+                    {{ t('orderItems.requiredWarning') }}
+                  </p>
+                </dx-tooltip>
+
+                <label
+                  *ngIf="orderDeliveryForm.get('postalCode').errors?.required && isSyncSubmitted"
+                  class="t-input-error-message"
+                  data-test-error="postalCode"
+                >
+                  {{ t('orderItems.requiredWarning') }}
+                </label>
+
+                <label
+                  *ngIf=" orderDeliveryForm.get('postalCode').errors?.minlength || orderDeliveryForm.get('postalCode').errors?.maxlength && (isSyncSubmitted || isDeliveryForm)"
+                  class="t-input-error-message"
+                  data-test-error="postalCode"
+                >
+                  {{ t('orderItems.postalCodeLenghtWarning') }}
+                </label>
             </div>
           </div>
         </div>

@@ -1,5 +1,5 @@
 <div id="detailsContainer" class="details-container" [formGroup]="orderForm" *transloco="let t; read: 'orders'">
-  <mat-tab-group mat-align-tabs="left">
+  <mat-tab-group mat-align-tabs="left" [(selectedIndex)]="selectedTab">
     <mat-tab>
       <ng-template mat-tab-label>
         <mat-icon class="tab-icon" svgIcon="order-details"></mat-icon>
@@ -65,7 +65,7 @@
                 class="t-input-error-message"
                 data-test-error="erp-job-code"
               >
-                {{ t('orderItems.maxLenghtWarning') }}
+                {{ t('orderItems.erpJobCodeLenghtWarning') }}
               </label>
 
               <label
@@ -308,24 +308,33 @@
             <h3 id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</h3>
               <div class="margin-top-15">
                 <p class="order-field-value margin-bottom-10">{{t("billingAddress")}}</p>
-                <mep-sxui-order-delivery-details [billing]="billing$ | async" ></mep-sxui-order-delivery-details>
+                  <mep-sxui-order-delivery-details
+                    [syncOrderEnabled]="syncOrderEnabled"
+                    (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)"
+                    [isSendToERPEnabled]="isSendToERPEnabled$ | async" >
+                  </mep-sxui-order-delivery-details>
               </div>
 
               <p class="order-field-value margin-bottom-13">{{t("shippingAddress")}}</p>
 
-            <div class="fx-layout-row margin-bottom-10">
-              <dx-check-box class="margin-right-10"
-                [attr.data-test-checkbox]="'same-address'"
-                id="sameAddressCheckbox"
-                name="sameAddress"
-                (onValueChanged)="onSameAddressCheckChange($event)"
-                [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
-              ></dx-check-box>
+              <div class="fx-layout-row margin-bottom-10">
+                <dx-check-box class="margin-right-10"
+                  [attr.data-test-checkbox]="'same-address'"
+                  id="sameAddressCheckbox"
+                  name="sameAddress"
+                  (onValueChanged)="onSameAddressCheckChange($event)"
+                  [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
+                ></dx-check-box>
 
-              <div class="theme-input-label">{{ t('sameAddress') }}</div>
-            </div>
+                <div class="theme-input-label">{{ t('sameAddress') }}</div>
+              </div>
 
-            <mep-sxui-order-delivery-details [delivery]="delivery$ | async" [sameAddressIsCheck]="sameAddressIsCheck"></mep-sxui-order-delivery-details>
+              <mep-sxui-order-delivery-details
+                [isDeliveryForm] = "true"
+                [sameAddressEvent]="sameAddressEvent"
+                [isSendToERPEnabled]="isSendToERPEnabled$ | async"
+                (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
+              </mep-sxui-order-delivery-details>
           </div>
         </div>
       </div>

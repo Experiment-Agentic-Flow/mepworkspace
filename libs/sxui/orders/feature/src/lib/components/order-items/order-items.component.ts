@@ -86,7 +86,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
       this.setupToolbar();
-      this.setVisibilityOfSyncButton();
       this.setVisibilityOfAcceptAllChangesButton();
       this.setupDatasource();
     });
@@ -115,6 +114,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     if(this.order) {
       this.setupDatasource();
       this.isOrderSynchronized();
+      this.setVisibilityOfSyncButton();
     }
   }
 
@@ -200,7 +200,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isOrderSynchronized(): void {
-    if (this.order.erpSync.status.value !== ProgressStatusEnum.Pending) {
+    if (this.order.erpSync.status && this.order.erpSync.status.value !== ProgressStatusEnum.Pending) {
       this.isOrderSync = true;
       this.syncDateTime = this.order.erpSync.syncDateTime;
     } else {
@@ -291,6 +291,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         if (orderLines.id === event.oldData.id) {
           orderLines.costCode = event.newData.costCode;
         }
+
+        this.ordersFacade.orderLines$ = of({ items: this.orderLines } as Paginated<OrderLineResponse>)
       });
     }
   };
@@ -499,7 +501,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private setVisibilityOfSyncButton() {
     this.isSendToERPEnabled$ = combineLatest([
       this.stateService.isSendToERPEnabled$,
-      this.ordersFacade.order$.pipe(map((order) => order?.erpSync.status.value === ProgressStatusEnum.Pending)),
+      this.ordersFacade.order$.pipe(map((order) => {
+        return order.erpSync.status && order.erpSync.status.value !== ProgressStatusEnum.Pending ? false : true;
+      })),
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && orderHasSynced));
   }
 
