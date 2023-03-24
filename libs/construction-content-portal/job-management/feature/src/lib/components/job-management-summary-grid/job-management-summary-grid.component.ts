@@ -13,6 +13,7 @@ import {
   JobConfigReviewDialog,
   JobConfigReworkDialog,
   JobConfigurationModel,
+  AttributeValueMappingDialog,
 } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -42,6 +43,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public isJobTransformDialogVisible$: Observable<JobTransformDialog>;
   public isJobConfigReviewDialogVisible$: Observable<JobConfigReviewDialog>;
   public isJobConfigReworkDialogVisible$: Observable<JobConfigReworkDialog>;
+  public isAttributeValueMappingDialogVisible$: Observable<AttributeValueMappingDialog>
   public isToastVisibleFlag = false;
   public isConfigExistsFlag = false;
   public manufacturerName: string;
@@ -75,6 +77,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.isConfirmationDialogVisible$ = this.jobManagamentFacade.isConfirmationDialogVisible$;
     this.isJobConfigReviewDialogVisible$ = this.jobManagamentFacade.isJobConfigReviewDialogVisible$;
     this.isJobConfigReworkDialogVisible$ = this.jobManagamentFacade.isJobConfigReworkDialogVisible$;
+    this.isAttributeValueMappingDialogVisible$ = this.jobManagamentFacade.isAttributeValueMappingDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -126,6 +129,14 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         };
         this.jobManagamentFacade.handleJobConfigReworkDialog(onJobOpen);
         break;
+      case JobManagementStatus.AttributeValueMapping:
+        onJobOpen = {
+          name: this.manufacturerName,
+          flag: true,
+          attributeValueData: []
+        };
+        this.jobManagamentFacade.handleAttributeValueMappingDialog(onJobOpen);
+        break;
     }
   }
 
@@ -140,6 +151,8 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       case JobManagementStatus.ConfigurationApprovalPending:
         return true;
       case JobManagementStatus.ConfigurationReworkRequired:
+        return true;
+      case JobManagementStatus.AttributeValueMapping:
         return true;
     }
   }
@@ -218,6 +231,13 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
           jobConfigData: [],
         };
         this.jobManagamentFacade.handleJobConfigReworkDialog(onJobConfigReworkDialogClose);
+      case DialogNameEnum.AttributeValueMapping:
+        const onAttributeValueMappingClose = {
+          name: '',
+          flag: false,
+          attributeValueData: [],
+        };
+        this.jobManagamentFacade.handleAttributeValueMappingDialog(onAttributeValueMappingClose);
     }
 
     setTimeout(() => {
