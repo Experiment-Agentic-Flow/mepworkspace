@@ -1,14 +1,14 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from "@angular/core";
 import { BsComponentModalComponent, DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { ContentTreeItem } from "@hcworkspace/ecui/shared/components";
 import { WbsHierarchy } from "../../../data/WbsHierarchy";
 import { WbsType } from "../../../data/WbsType";
 import { WbsItem } from "../../../data/WbsItem";
 import { Subscription } from "rxjs";
-import { WbsItemNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
+import { WbsItemNotifier, WbsTypeNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 
 @Component({
     selector: "twineworkspace-alternate",
@@ -35,6 +35,7 @@ export class AlternateComponent {
     ctItems: ContentTreeItem[] = [];
     alternateHierarchyName = "";
     private wbsItemChangedSubscription: Subscription;
+    private wbsTypeChangedSubscription: Subscription;
     
     get anAlternateIsSelected(): boolean {
       return !!this.selectedWbsHierarchyId;
@@ -45,6 +46,7 @@ export class AlternateComponent {
 
     constructor(
       private translation: TranslocoService,
+      private wbsTypeNotifier: WbsTypeNotifier,
       private wbsItemNotifier: WbsItemNotifier) {
 
         this.wbsItemChangedSubscription = this.wbsItemNotifier.itemsUpdated.subscribe(data => {
@@ -61,6 +63,26 @@ export class AlternateComponent {
           }
         });        
         
+        this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe(data => {
+          console.log("AlternateComponent wbsTypeNotifier: " + JSON.stringify(data))
+          if (this.selectedWbsHierarchyId) {
+            const wbsHierarchy = this.wbsHierarchiesPlusEmpty.firstOrDefault(wh => wh.isMyIdOrTypeId(data.wbsTypeId));         
+            if (wbsHierarchy) {
+              if (wbsHierarchy.id === data.wbsTypeId) {
+                if (data.fieldName === FieldPath.nameof<WbsHierarchy>("name")) {
+                  wbsHierarchy.name = data.newValue;
+                  this.alternateHierarchyName = wbsHierarchy.name;
+                }
+              } else {
+                const wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id === data.wbsTypeId);
+                if (wbsType && data.fieldName === FieldPath.nameof<WbsType>("name")) {
+                  wbsType.name = data.newValue;
+                }
+              }
+            }
+          }
+        });        
+
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
         this.languageChanged();
     }
@@ -116,6 +138,11 @@ export class AlternateComponent {
         if (this.wbsItemChangedSubscription) {
           this.wbsItemChangedSubscription.unsubscribe();
           this.wbsItemChangedSubscription = undefined;
+        }
+
+        if (this.wbsTypeChangedSubscription) {
+          this.wbsTypeChangedSubscription.unsubscribe();
+          this.wbsTypeChangedSubscription = undefined;
         }
     }
 
