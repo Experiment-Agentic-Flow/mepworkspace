@@ -1,4 +1,4 @@
-import { JobConfigDialog, NewPropertyDialog, AddNewHeaderDialog, JobTransformDialog, ConfirmationDialog, JobConfigReviewDialog, JobConfigReworkDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigDialog, NewPropertyDialog, AddNewHeaderDialog, JobTransformDialog, ConfirmationDialog, JobConfigReviewDialog, JobConfigReworkDialog, AttributeValueMappingDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createAction, props } from '@ngrx/store';
 
 export const handleJobImportDialog = createAction('[JobManagement Page] HandleJobImportDialog', props<{ flag: boolean }>());
@@ -18,3 +18,5 @@ export const handleConfirmationDialog = createAction('[JobManagement Page] Handl
 export const handleJobConfigReviewDialog = createAction('[JobManagement Page] HandleJobConfigReviewDialog', props<{ JobConfigReviewDialog: JobConfigReviewDialog }>());
 
 export const handleJobConfigReworkDialog = createAction('[JobManagement Page] HandleJobConfigReworkDialog', props<{ JobConfigReworkDialog: JobConfigReworkDialog }>());
+
+export const handleAttributeValueMappingDailog = createAction('[JobManagement Page] HandleAttributeValueMapping', props<{ AttributeValueMappingDialog: AttributeValueMappingDialog }>());

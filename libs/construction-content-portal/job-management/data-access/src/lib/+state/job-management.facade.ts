@@ -1,3 +1,5 @@
+import { AttributeValueMappingDialog } from './../../../../model/src/lib/models/attribute-value-mapping-dialog.model';
+import { AttributeValueMapping } from './../../../../model/src/lib/models/attribute-value-mapping.model';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
@@ -19,7 +21,7 @@ export class JobManagementFacade {
   isConfirmationDialogVisible$ = this.store.select(JobManagementSelectors.isConfirmationDialogVisible);
   isJobConfigReviewDialogVisible$ = this.store.select(JobManagementSelectors.isJobConfigReviewDialogVisible);
   isJobConfigReworkDialogVisible$ = this.store.select(JobManagementSelectors.isJobConfigReworkDialogVisible);
-
+  isAttributeValueMappingDialogVisible$ = this.store.select(JobManagementSelectors.isAttributeValueMappingDialogVisible);
   constructor(private readonly store: Store) {}
 
   /**
@@ -36,5 +38,5 @@ export class JobManagementFacade {
   handleConfirmationDialog = (ConfirmationDialog : ConfirmationDialog) => this.store.dispatch(JobManagementActions.handleConfirmationDialog({ConfirmationDialog}));
   handleJobConfigReviewDialog = (JobConfigReviewDialog : JobConfigReviewDialog) => this.store.dispatch(JobManagementActions.handleJobConfigReviewDialog({JobConfigReviewDialog}));
   handleJobConfigReworkDialog = (JobConfigReworkDialog : JobConfigReworkDialog) => this.store.dispatch(JobManagementActions.handleJobConfigReworkDialog({JobConfigReworkDialog}));
-
+  handleAttributeValueMappingDailog = (AttributeValueMappingDialog: AttributeValueMappingDialog) => this.store.dispatch(JobManagementActions.handleAttributeValueMappingDailog({AttributeValueMappingDialog}))
 }
