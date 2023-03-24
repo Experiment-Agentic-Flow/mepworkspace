@@ -13,8 +13,8 @@ import {
   PropertyPath,
   ViewBodyFilter,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { Observable, Subject } from 'rxjs';
-import { first, map } from 'rxjs/operators';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
+import { first, map, switchMap } from 'rxjs/operators';
 import { stringEmpty, stabiContributorName, materiaContributorName } from './util-data';
 
 @Injectable()
@@ -39,7 +39,12 @@ export class ContentDataService {
    * @param fileIds
    */
   getComponentFiles(fileIds: string[]): Observable<FileResponse> {
-    return this.contentService.getFiles(fileIds);
+    const result = this.contentService.getFiles(fileIds);
+    if (!result) {
+      return EMPTY;
+    } else {
+      return result;
+    }
   }
 
   /**
@@ -47,7 +52,12 @@ export class ContentDataService {
    * @param fileIds
    */
   createView(filters: FilterProperties): Observable<any> {
-    return this.contentService.getView(this.createViewFilters(filters));
+    const result = this.contentService.getView(this.createViewFilters(filters));
+    if (!result) {
+      return EMPTY;
+    } else {
+      return result;
+    }
   }
 
   /**
@@ -56,89 +66,111 @@ export class ContentDataService {
    * @returns component
    */
   getComponentById(id: string): Observable<any> {
-    return this.contentService.getProductById(id);
+    const result = this.contentService.getProductById(id);
+    if (!result) {
+      return EMPTY;
+    } else {
+      return result;
+    }
   }
 
   /**
    * Get the manufacturers and disciplines data
    */
-  async getInitialData() {
-    let disciplines: SearchFilterCategory[];
-    let manufacturers: SearchFilterCategory[];
-    await this.getAllDisciplines().then(async (result) => {
-      disciplines = this.convertToFilterCategory(result, true);
-      return await this.getAllManufacturers(result).then(
-        (resultedManufacturers) => (manufacturers = resultedManufacturers)
-      );
-    });
-    const mockedFilterCategories: SearchFilterCategory[] = [
-      {
-        filterKey: 'disciplines',
-        filterHeading: this.discipline,
-        filterValue: 'disciplines',
-        hasChildren: true,
-        id: this.disciplineId,
-        children: disciplines,
-      },
-      {
-        filterKey: 'manufacturers',
-        filterHeading: this.manufacturer,
-        filterValue: 'manufacturers',
-        hasChildren: true,
-        id: this.manufacturerId,
-        children: manufacturers,
-      },
-    ];
-    return mockedFilterCategories;
+  getInitialData(): Observable<SearchFilterCategory[]> {
+    return this.getAllDisciplines().pipe(
+      switchMap((result) => {
+        return this.getAllManufacturers(result).pipe(
+          map((resultMa) => {
+            let disciplines = this.convertToFilterCategory(result, true);
+            return [
+              {
+                filterKey: 'disciplines',
+                filterHeading: this.discipline,
+                filterValue: 'disciplines',
+                hasChildren: true,
+                id: this.disciplineId,
+                children: disciplines,
+              },
+              {
+                filterKey: 'manufacturers',
+                filterHeading: this.manufacturer,
+                filterValue: 'manufacturers',
+                hasChildren: true,
+                id: this.manufacturerId,
+                children: resultMa,
+              },
+            ];
+          })
+        );
+      })
+    );
   }
 
   /**
    * Get all manufacturers
    */
-  async getAllManufacturers(disciplines: string[]): Promise<SearchFilterCategory[]> {
+  getAllManufacturers(disciplines: string[]): Observable<SearchFilterCategory[]> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
       values: disciplines,
     };
-    return await this.getProductClassificationsItems(PropertyConstants.ComponentGroup, [disciplineFilter]).then(
-      async (result) => {
+    return this.getProductClassificationsItems(PropertyConstants.ComponentGroup, [disciplineFilter]).pipe(
+      switchMap((result) => {
         const componentGroups = result.filter((item: string) => !this.hiddenComponentGroups.includes(item));
         const componentGroupsFilter: ViewBodyFilter = {
           property: PropertyConstants.ComponentGroup,
           values: componentGroups,
         };
-        return this.convertToFilterCategory(
-          await this.getProductClassificationsItems(PropertyConstants.ManufacturerName, [componentGroupsFilter]),
-          true
+        return this.getProductClassificationsItems(PropertyConstants.ManufacturerName, [componentGroupsFilter]).pipe(
+          map((resultBasedOnCG) => this.convertToFilterCategory(resultBasedOnCG, true))
         );
-      }
+      })
     );
   }
 
   /**
    * get all disciplines
    */
-  async getAllDisciplines(): Promise<string[]> {
-    return await this.getProductClassificationsItems(PropertyConstants.TradeDisciplines);
+  getAllDisciplines(): Observable<string[]> {
+    return this.getProductClassificationsItems(PropertyConstants.TradeDisciplines);
   }
 
   /**
    * Get the component group based on the discipline of manufacturer
    * @param headingsList
    */
-  async getManufacturerOrDisciplineFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
+  getManufacturerOrDisciplineFilteredList(headingsList: string[]): Observable<SearchFilterCategory[]> {
     const disciplineOrManufacturer = headingsList[0];
     const filterValue = headingsList[1];
 
-    return this.convertToFilterCategory(
-      (
-        await this.getFilteredDataByManufacturerOrDiscipline(
-          PropertyConstants.ComponentGroup,
-          disciplineOrManufacturer,
-          filterValue
-        )
-      ).filter((componentGroup) => !this.hiddenComponentGroups.includes(componentGroup)),
-      true
+    return this.getFilteredDataByManufacturerOrDiscipline(
+      PropertyConstants.ComponentGroup,
+      disciplineOrManufacturer,
+      filterValue
+    ).pipe(
+      map((componentGroupList) => {
+        console.log(componentGroupList);
+
+        var filterResult = componentGroupList?.filter(
+          (componentGroupList) => !this.hiddenComponentGroups.includes(componentGroupList)
+        );
+
+        console.log(filterResult);
+
+        // const filterResult = Array.isArray(componentGroupList)
+        //   ? componentGroupList.filter((componentGroupList) => this.hiddenComponentGroups.includes(componentGroupList))
+        //   : [];
+
+        // if (filterResult.length == 0) {
+        //   return EMPTY;
+        // } else {
+        //   return this.convertToFilterCategory(filterResult, true);
+        // }
+        const var1 = this.convertToFilterCategory(filterResult, true);
+        console.log(var1);
+        return var1;
+      })
     );
   }
 
@@ -146,7 +178,7 @@ export class ContentDataService {
    * Get the product type based on discipline or manufacturer and component group
    * @param headingsList
    */
-  async getComponentGroupFilteredList(headingsList: string[]): Promise<SearchFilterCategory[]> {
+  getComponentGroupFilteredList(headingsList: string[]): Observable<SearchFilterCategory[]> {
     const disciplineOrManufacturer = headingsList[0];
     const manufacturerOrCategoryParam = headingsList[1];
     const componentGroup = headingsList[2];
@@ -154,15 +186,13 @@ export class ContentDataService {
       property: PropertyConstants.ComponentGroup,
       values: [componentGroup],
     };
-    return this.convertToFilterCategory(
-      await this.getFilteredDataByManufacturerOrDiscipline(
-        PropertyConstants.ProductType,
-        disciplineOrManufacturer,
-        manufacturerOrCategoryParam,
-        [componentGroupFilter]
-      ),
-      false
-    );
+
+    return this.getFilteredDataByManufacturerOrDiscipline(
+      PropertyConstants.ProductType,
+      disciplineOrManufacturer,
+      manufacturerOrCategoryParam,
+      [componentGroupFilter]
+    ).pipe(map((result) => this.convertToFilterCategory(result, false)));
   }
 
   /**
@@ -171,24 +201,37 @@ export class ContentDataService {
    * @param pageIndex
    * @param numberOfItemsOnPage
    */
-  async getPaginatedDataByFilters(filterProperties: FilterProperties, pageIndex: number, numberOfItemsOnPage: number) {
-    const results = this.checkPaginatedDataInCache(filterProperties, pageIndex, numberOfItemsOnPage) ??
-      (await this.contentService
+  getPaginatedDataByFilters(
+    filterProperties: FilterProperties,
+    pageIndex: number,
+    numberOfItemsOnPage: number
+  ): Observable<any> {
+    if (!filterProperties) {
+      return of();
+    }
+    var items = this.checkPaginatedDataInCache(filterProperties, pageIndex, numberOfItemsOnPage);
+    if (!items) {
+      this.contentService
         .getPaginatedDataByFilters(
           this.createViewFilters(filterProperties),
           this.createComponentFilters(filterProperties),
           pageIndex,
           numberOfItemsOnPage
         )
-        .toPromise()) ?? { items: [] };
+        .pipe(
+          map((results) => {
+            if (!results || !results.items) {
+              return { data: [], usedFilters: filterProperties };
+            }
 
-    results.items
-      .filter((item) => !item.trimbimUrl)
-      .forEach((element) => {
-        this.setImageAndGeometry(element);
-      });
-
-    return { data: results.items, usedFilters: filterProperties };
+            results.items.filter((items) => !items.trimbimUrl);
+            results.items.forEach((element) => this.setImageAndGeometry(element));
+            return { data: results.items, usedFilters: filterProperties };
+          })
+        );
+    } else {
+      return of(items);
+    }
   }
 
   /**
@@ -211,22 +254,27 @@ export class ContentDataService {
    * Get all disciplines based on component group
    * @param filters
    */
-  getDisciplinesByComponentGroup(comonentGroup: string): Promise<any> {
+  getDisciplinesByComponentGroup(componentGroup: string): Observable<any> {
     const bodyFilters = this.createViewFilters({
       additionalFilters: [],
       discipline: stringEmpty,
       manufacturers: [],
       productType: stringEmpty,
-      componentGroup: comonentGroup,
+      componentGroup: componentGroup,
     });
-    return this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, bodyFilters);
+    const result = this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, bodyFilters);
+    if (!result) {
+      return EMPTY;
+    } else {
+      return result;
+    }
   }
 
   /**
    * Get all disciplines based on product type
    * @param filters
    */
-  getDisciplinesByProductType(productType: string): Promise<any> {
+  getDisciplinesByProductType(productType: string): Observable<any> {
     const bodyFilters = this.createViewFilters({
       additionalFilters: [],
       discipline: stringEmpty,
@@ -234,14 +282,19 @@ export class ContentDataService {
       productType: productType,
       componentGroup: stringEmpty,
     });
-    return this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, bodyFilters);
+    const result = this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, bodyFilters);
+    if (!result) {
+      return EMPTY;
+    } else {
+      return result;
+    }
   }
 
   /**
    * Get all componentGroups based on product type
    * @param filters
    */
-  getComponentGroupsByProductType(productType: string): Promise<any> {
+  getComponentGroupsByProductType(productType: string): Observable<any> {
     const bodyFilters = this.createViewFilters({
       additionalFilters: [],
       discipline: stringEmpty,
@@ -249,7 +302,12 @@ export class ContentDataService {
       productType: productType,
       componentGroup: stringEmpty,
     });
-    return this.getProductClassificationsItems(PropertyConstants.ComponentGroup, bodyFilters);
+    const result = this.getProductClassificationsItems(PropertyConstants.ComponentGroup, bodyFilters);
+    if (!result) {
+      return EMPTY;
+    } else {
+      return result;
+    }
   }
 
   /**
@@ -332,14 +390,18 @@ export class ContentDataService {
   }
 
   getAllSearchComponents(searchValue: string, bodyFilters: ViewBodyFilter[]): Observable<any> {
-    return this.contentService.getAllSearchComponents(searchValue, bodyFilters);
+    const result = this.contentService.getAllSearchComponents(searchValue, bodyFilters);
+    if (!result) {
+      return EMPTY;
+    } else {
+      return result;
+    }
   }
 
-  private async getProductClassificationsItems(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Promise<any> {
-    return await this.contentService
+  private getProductClassificationsItems(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
+    return this.contentService
       .getProductClassifications(classifyBy, bodyFilters)
-      .toPromise()
-      .then((result) => result?.classifications.items);
+      .pipe(map((result) => result?.classifications.items));
   }
 
   private getFilteredDataByManufacturerOrDiscipline(
@@ -347,7 +409,7 @@ export class ContentDataService {
     disciplineOrManufacturer: string,
     filterValue: string,
     additionalFilters: ViewBodyFilter[] = []
-  ) {
+  ): Observable<any> {
     if (disciplineOrManufacturer === this.discipline) {
       const disciplineFilter: ViewBodyFilter = {
         property: PropertyConstants.TradeDisciplines,
@@ -362,6 +424,7 @@ export class ContentDataService {
       };
       return this.getProductClassificationsItems(classificationProperty, [...additionalFilters, manufacturerFilter]);
     }
+    return EMPTY;
   }
 
   private convertToFilterCategory(dataList: string[], hasChildren: boolean): SearchFilterCategory[] {
@@ -484,6 +547,7 @@ export class ContentDataService {
    * @returns true if all main filterProperties contains the values from productProperties, false otherwise
    */
   private checkProductFilters(productProperties: any, filterProperties: FilterProperties): boolean {
+    //
     let result = true;
     if (filterProperties.manufacturers.length !== 0) {
       result = result && filterProperties.manufacturers.includes(productProperties.manufacturerName);
