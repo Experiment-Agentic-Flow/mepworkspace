@@ -49,6 +49,21 @@ describe('JobManagement Reducer', () => {
     });
   });
 
+  describe('open attribute value mapping dialog', () => {
+    it('should open attribute value mapping dialog', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        attributeValueData: []
+      };
+      const action = JobManagementActions.handleAttributeValueMappingDialog({ AttributeValueMappingDialog: data });
+
+      const result = jobManagementReducer({ attributeValueMapping: { name: '', flag: true } } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
   describe('open job config review dialog', () => {
     it('should open job config review dialog', () => {
       const data = {
