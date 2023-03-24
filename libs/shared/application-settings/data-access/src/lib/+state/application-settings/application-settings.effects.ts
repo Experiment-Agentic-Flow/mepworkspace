@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-use-before-define */
 import { Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -28,6 +29,7 @@ export class ApplicationSettingsEffects {
               settings.industry = DiscriminatorIndustry.Mechanical;
               return ApplicationActions.setDefaultIndustrySettings({ applicationSettings: settings });
             }
+            setSelectedIndustriesIfNeeded(settings);
             return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
           }),
           catchError((error) => {
@@ -42,6 +44,9 @@ export class ApplicationSettingsEffects {
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.saveApplicationSettings),
       switchMap((action) => {
+        const appSettings = { ...action.applicationSettings };
+        setSelectedIndustriesIfNeeded(appSettings);
+
         return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
           map((applicationSettings: ApplicationSettings) => {
             if (action.applicationSettings.isEditMode) {
@@ -102,4 +107,12 @@ export class ApplicationSettingsEffects {
     protected regionalSettingsService: RegionalSettingsService,
     protected logsFacade: LogsFacade
   ) {}
+}
+
+//use this setting update fix temporary till HON- is done.
+function setSelectedIndustriesIfNeeded(applicationSettings) {
+  // Set selectedIndustries to the current industry if not already set
+  if (!applicationSettings.selectedIndustries || applicationSettings.selectedIndustries.length < 1) {
+    applicationSettings.selectedIndustries = [applicationSettings.industry];
+  }
 }
