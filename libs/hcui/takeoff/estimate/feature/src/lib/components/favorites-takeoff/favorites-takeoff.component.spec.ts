@@ -34,6 +34,7 @@ describe('FavoritesTakeoffComponent', () => {
       contentProviders$: EMPTY,
       favoritesContentProviders$: EMPTY,
       featureDevBreadcrumbs$: of(false),
+      featureTopazDiscoveryUK$: of(false),
     });
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
       selectedLineItem$: of(<any>{}),
@@ -127,6 +128,7 @@ describe('FavoritesTakeoffComponent', () => {
         [Catalog.Assemblies],
         [Catalog.BuildingData],
         [Catalog.ItemLibrary],
+        [Catalog.Luckins],
         [Catalog.LuckinsIGH],
         [Catalog.TopazNaElectrical]
       )
@@ -173,6 +175,7 @@ describe('FavoritesTakeoffComponent', () => {
         [Catalog.Assemblies],
         [Catalog.BuildingData],
         [Catalog.ItemLibrary],
+        [Catalog.Luckins],
         [Catalog.LuckinsIGH],
         [Catalog.TopazNaElectrical]
       )
@@ -216,10 +219,11 @@ describe('FavoritesTakeoffComponent', () => {
           expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('1', catalog);
         }
       );
-    it('should show red toast and not prepare content for takeoff if the provider is Luckings', () => {
+    it('should show error toast takeoff luckins catalog if topaz discovery UK is enabled', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const mepToastService: MepToastService = TestBed.inject(MepToastService);
       stateService.contentProviders$ = of(<any>contentProviders);
+      stateService.featureTopazDiscoveryUK$ = of(true);
       const toastServiceSpy = spyOn(mepToastService, 'error');
       const transolocoService: TranslocoService = TestBed.inject(TranslocoService);
       const transolocoServiceSpy = spyOn(transolocoService, 'translate');
@@ -254,7 +258,7 @@ describe('FavoritesTakeoffComponent', () => {
       expect(takeoffContentService.prepareContentForTakeoff).not.toHaveBeenCalled();
       expect(toastServiceSpy).toHaveBeenCalled();
       expect(transolocoServiceSpy).toHaveBeenCalledWith('estimateTakeoffFeature.addItem.takeoffFavoritesLuckinsError');
-    })
+    });
   });
 
   describe('Add takeoff', () => {
@@ -460,10 +464,10 @@ describe('FavoritesTakeoffComponent', () => {
       const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
         estimateLineItem: { id: '1' },
         api: {
-          commit: () => { },
-          cancel: () => { },
-          clearItemQuantity: () => { },
-          closeTakeoffPanel: () => { },
+          commit: () => {},
+          cancel: () => {},
+          clearItemQuantity: () => {},
+          closeTakeoffPanel: () => {},
         },
       };
       takeoffAddItemComponent.componentReady.emit(takeoffAddItemComponentReadyEventArgs);
