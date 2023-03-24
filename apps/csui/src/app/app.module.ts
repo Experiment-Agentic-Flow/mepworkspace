@@ -51,6 +51,7 @@ import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
+import { userSettingsConfig } from './module-configs/user-settings.config';
 import { termsConfig } from './module-configs/terms.config';
 import { hvacSpecificationsConfig } from './module-configs/hvacSpecifications.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
@@ -71,7 +72,12 @@ import { SharedHvacSpecificationsDataAccessModule } from '@hcworkspace/shared/hv
 import {
   StateService as SharedHvacSpecificationsFeatureStateServiceInterface,
 } from '@hcworkspace/shared/hvac/specifications/feature';
+import {
+  StateService as SharedHvacSettingsFeatureStateServiceInterface,
+} from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { HvacSpecificationsFeatureStateService } from './module-services/hvac-specifications-feature-state.service';
+import { HvacSettingsStateService } from './module-services/hvac-settings-state.service';
+import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import {
   SharedLegacyUtilsCommonModule,
   StateService as UtilsCommonStateServiceInterface,
@@ -105,6 +111,7 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
       useValue: mepEmailConfig,
     },
     { provide: SharedHvacSpecificationsFeatureStateServiceInterface, useExisting: HvacSpecificationsFeatureStateService },
+    { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   ],
   imports: [
@@ -132,6 +139,7 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+    SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),

@@ -1,0 +1,12 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.theme-radio-input {
+  margin-bottom: 0px;
+  & label {
+    margin-bottom: 0px;
+  }
+}
+
+.theme-input-label {
+  color: $col_neutral_gray_8;
+}

@@ -61,8 +61,8 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
   getParentRowsCount() {
     if (this.dataGrid) {
       const visibleRows = this.dataGrid.instance.getVisibleRows();
-       const filteredArray = visibleRows.filter((row) => row.level === 0);
-       const count = filteredArray?.length;
+      const filteredArray = visibleRows.filter((row) => row.level === 0);
+      const count = filteredArray?.length;
       const translation = this.translocoService.translate(
         `jobAnalysis.jobAnalysisListGrid.${this.getTranslation(count)}`
       );
