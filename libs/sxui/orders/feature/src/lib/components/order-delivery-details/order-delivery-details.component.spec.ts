@@ -1,10 +1,12 @@
-import { Subscription } from 'rxjs';
+import { Subscription, EMPTY, of } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, waitForAsync, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { OrderDeliveryDetailsComponent } from './order-delivery-details.component';
 import { EventEmitter } from '@angular/core';
 import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
-import { CivicAddress } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress, ErpSync, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { MockService } from 'ng-mocks';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 describe('OrderDeliveryDetails', () => {
   let component: OrderDeliveryDetailsComponent;
@@ -20,19 +22,57 @@ describe('OrderDeliveryDetails', () => {
     country: "country"
   } as CivicAddress;
 
+  const mockErp = {
+    status: { value: ProgressStatusEnum.Completed },
+    vendorCode: "vendorCode",
+    glCode: "glCode",
+    erpJobCode: "erpJobCode",
+    syncDateTime: new Date('2023-03-20T06:29:18.247Z')
+  } as ErpSync;
+
+  const mockOrder = {
+    accountNumber: 'account-no-1',
+    billing: mockAddress,
+    bomName: 'bom-name-1',
+    contactEmails: ['contact-email-1'],
+    erpSync: mockErp,
+    id: 'id-1',
+    internalNotes: 'internal-notes-1',
+    isDigital: true,
+    isEmailToSupplier: false,
+    projectName: 'project-name-1',
+    projectId: 'project-id-1',
+    number: 'purchase-order-no-1',
+    requiredByDate: new Date(),
+    delivery: mockAddress,
+    status: { value: OrderStatusEnum.Ordered },
+    supplierId: 'supplier-id',
+    supplierName: 'supplier-name-1',
+    totalCost: 1000,
+    totalQuantity: 10,
+    lastModified: new Date()
+  } as OrderResponse;
+
+  const ordersFacadeStub = MockService(OrdersFacade, {
+    order$: EMPTY
+  });
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [OrderDeliveryDetailsComponent],
       imports: [
         FormsModule,
         ReactiveFormsModule
+      ],
+      providers: [
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
       ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
     component = fixture.componentInstance;
 
-    component.sameAddressIsCheck = new EventEmitter<boolean>();
+    component.sameAddressEvent = new EventEmitter<boolean>();
 
     fixture.detectChanges();
   }));
@@ -126,6 +166,7 @@ describe('OrderDeliveryDetails', () => {
     it('orderDeliveryForm should be populated with correct data', () => {
       const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
       const component = fixture.componentInstance;
+      component.order = mockOrder;
       fixture.detectChanges();
 
       component.ngOnChanges();
@@ -156,56 +197,43 @@ describe('OrderDeliveryDetails', () => {
 
   it('should disabled the shipping address form and restarted when sameAddressIsCheck is true', () => {
     type EventEmitterSubscription = (value: boolean) => void;
-    spyOn(component.sameAddressIsCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+    spyOn(component.sameAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
       cb(true);
       return { unsubscribe: () => {} } as Subscription;
     });
 
     let result: boolean;
+    component.order = mockOrder;
     component.ngOnChanges();
-    component.sameAddressIsCheck.subscribe(value => { result = value });
+    component.sameAddressEvent.subscribe(value => { result = value });
 
     component.setupFormStatus();
 
     expect(result).toBe(true);
-    component.sameAddressIsCheck.subscribe(value => {
+    component.sameAddressEvent.subscribe(value => {
       expect(value).toEqual(true);
     });
   });
 
   it('should enabled the shipping address form when sameAddressIsCheck is false', () => {
     type EventEmitterSubscription = (value: boolean) => void;
-    spyOn(component.sameAddressIsCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+    spyOn(component.sameAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
       cb(false);
       return { unsubscribe: () => {} } as Subscription;
     });
 
     let result: boolean;
+    component.order = mockOrder;
     component.ngOnChanges();
-    component.sameAddressIsCheck.subscribe(value => { result = value });
+    component.sameAddressEvent.subscribe(value => { result = value });
 
     component.setupFormStatus();
 
     expect(result).toBe(false);
-    component.sameAddressIsCheck.subscribe(value => {
+    component.sameAddressEvent.subscribe(value => {
       expect(value).toEqual(false);
     });
   });
-
-  it('should set the isShippingForm flag to true', () => {
-    type EventEmitterSubscription = (value: boolean) => void;
-    spyOn(component.sameAddressIsCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
-      cb(true);
-      return { unsubscribe: () => {} } as Subscription;
-    });
-
-    component.ngOnChanges();
-    component.sameAddressIsCheck.subscribe((_) => {});
-
-    component.setupFormStatus();
-
-    expect(component.isShippingForm).toEqual(true);
-  })
 
   it('should set the tooltipText to empty when no one state was selected', () => {
     const event = ({ selectedItem: "" });
@@ -232,9 +260,10 @@ describe('OrderDeliveryDetails', () => {
   it('should update the billing information from orderDelivaery form', () => {
     const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
     const component = fixture.componentInstance;
-    component.billing = mockAddress;
+    component.isDeliveryForm = false;
+    component.order = mockOrder;
 
-    component.ngOnChanges();
+    component.ngOnInit();
     spyOn(component.orderDeliveryForm, 'patchValue');
 
     expect(component.orderDeliveryForm.patchValue).not.toHaveBeenCalledWith(
@@ -253,9 +282,10 @@ describe('OrderDeliveryDetails', () => {
   it('should update the delivery information from orderDelivaery form', () => {
     const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
     const component = fixture.componentInstance;
-    component.delivery = mockAddress;
+    component.isDeliveryForm = true;
+    component.order = mockOrder;
 
-    component.ngOnChanges();
+    component.ngOnInit();
     spyOn(component.orderDeliveryForm, 'patchValue');
 
     expect(component.orderDeliveryForm.patchValue).not.toHaveBeenCalledWith(
@@ -271,4 +301,25 @@ describe('OrderDeliveryDetails', () => {
     );
   });
 
+  it('should load order from state', () => {
+    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    const component = fixture.componentInstance;
+    const ordersFacade = TestBed.inject(OrdersFacade);
+
+    ordersFacade.order$ = of(mockOrder);
+    fixture.detectChanges();
+
+    expect(component.order).toEqual(mockOrder);
+  });
+
+  it('should set isSyncSubmitted to true when submitSyncRequest was called', () => {
+    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    const component = fixture.componentInstance;
+    component.order = mockOrder;
+
+    fixture.detectChanges();
+    component.submitSyncRequest();
+
+    expect(component.isSyncSubmitted).toEqual(true);
+  });
 });
