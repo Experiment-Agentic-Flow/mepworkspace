@@ -497,25 +497,25 @@ describe('NewStyleComponent', () => {
 
       expect(expectedSpy).toHaveBeenCalledWith(EXISTING_COMPANY_STYLE_MOCK);
     });
-    
+
     it('should appear a warning when a company style is edited with the warning flag on', () => {
       initComponent();
 
-       spyOnProperty(component, 'shouldShowWarning').and.returnValue(true);
+      spyOnProperty(component, 'shouldShowWarning').and.returnValue(true);
 
       fixture.detectChanges();
 
-      expect(fixture.debugElement.query(By.css('.warning-text-container'))).toBeTruthy()
+      expect(fixture.debugElement.query(By.css('.warning-text-container'))).toBeTruthy();
     });
 
     it('should not appear a warning when a company style is edited with the warning flag off', () => {
       initComponent();
 
-       spyOnProperty(component, 'shouldShowWarning').and.returnValue(false);
+      spyOnProperty(component, 'shouldShowWarning').and.returnValue(false);
 
       fixture.detectChanges();
 
-      expect(fixture.debugElement.query(By.css('.warning-text-container'))).toBeFalsy()
+      expect(fixture.debugElement.query(By.css('.warning-text-container'))).toBeFalsy();
     });
   });
 
