@@ -3,7 +3,7 @@
   id="style-selector"
   [clearable]="false"
   [searchable]="false"
-  [items]="this.stylesFacade.companyStyles$ | async"
+  [items]="styles$ | async"
   [(ngModel)]="_selectedStyleId"
   (change)="onStyleSelectionChanged($event)"
   (close)="onStyleClosed()"
