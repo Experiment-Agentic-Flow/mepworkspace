@@ -665,6 +665,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         .translate('fieldDisplayNames.labEqRateTable.' + translocoKey)
         .replace('[[index]]', count.toString());
       if (translocoKey === 'baseRate') {
+        // const dupName = this.baseRateColumnRows.filter((bcr) => bcr.nameLogic.errorCode === "nameAlreadyExists2")
+        // if(dupName){
         if (!this.labEqRateTable.baseRateColumns?.any((baserate) => baserate.name === defaultName)) {
           break;
         }
@@ -1396,6 +1398,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     baseRate.id = FieldUtils.createGuidString();
     baseRate.name = this.defaultBaseRateColumnDisplayName();
     this.labEqRateTable.baseRateColumns.push(baseRate);
+    
 
     const colInfoTotalsRate = this.createTotalRateColumnInfo(index, baseRate.name);
     const colInfoBaseRate = this.createBaseRateColumnInfo(index, baseRate.name);
