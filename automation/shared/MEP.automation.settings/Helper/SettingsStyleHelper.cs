@@ -64,6 +64,8 @@ namespace MEP.automation.settings.Helper
       _waitHelper.PowerNap("medium");
       _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
       _settingsStylePage.ClickPointStyleDropdown();
+      // small sleep to allow dropdown to expand and symbol point to load / display
+      _waitHelper.PowerNap("medium");
       _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
       _settingsStylePage.ClickLinePatternDropdown();
       _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(customStyleProperties.linePattern);
@@ -81,8 +83,7 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickPickFillColorSelector();
       _settingsStylePage.ClickPickFillColorBlue();
       _settingsStylePage.ClickCreateDefinedStyleButton();
-      _waitHelper.PowerNap("medium");
-
+      _settingsStylePage.IsSettingsOverlayDisabledInvisible();
     }
 
     public void DeleteStyleByName()
