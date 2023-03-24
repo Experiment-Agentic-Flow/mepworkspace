@@ -2,7 +2,17 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 import * as JobManagementSelectors from './job-management.selectors';
-import { JobConfigDialog, NewPropertyDialog, AddNewHeaderDialog, JobTransformDialog, ConfirmationDialog, JobConfigReviewDialog, JobConfigReworkDialog } from '@hcworkspace/construction-content-portal/job-management/model'
+import {
+  JobConfigDialog,
+  NewPropertyDialog,
+  AddNewHeaderDialog,
+  JobTransformDialog,
+  ConfirmationDialog,
+  JobConfigReviewDialog,
+  JobConfigReworkDialog,
+  AttributeValueMappingDialog,
+  AttributeValueMapping,
+} from '@hcworkspace/construction-content-portal/job-management/model';
 
 @Injectable()
 export class JobManagementFacade {
@@ -19,7 +29,7 @@ export class JobManagementFacade {
   isConfirmationDialogVisible$ = this.store.select(JobManagementSelectors.isConfirmationDialogVisible);
   isJobConfigReviewDialogVisible$ = this.store.select(JobManagementSelectors.isJobConfigReviewDialogVisible);
   isJobConfigReworkDialogVisible$ = this.store.select(JobManagementSelectors.isJobConfigReworkDialogVisible);
-
+  isAttributeValueMappingDialogVisible$ = this.store.select(JobManagementSelectors.isAttributeValueMappingDialogVisible);
   constructor(private readonly store: Store) {}
 
   /**
@@ -36,5 +46,5 @@ export class JobManagementFacade {
   handleConfirmationDialog = (ConfirmationDialog : ConfirmationDialog) => this.store.dispatch(JobManagementActions.handleConfirmationDialog({ConfirmationDialog}));
   handleJobConfigReviewDialog = (JobConfigReviewDialog : JobConfigReviewDialog) => this.store.dispatch(JobManagementActions.handleJobConfigReviewDialog({JobConfigReviewDialog}));
   handleJobConfigReworkDialog = (JobConfigReworkDialog : JobConfigReworkDialog) => this.store.dispatch(JobManagementActions.handleJobConfigReworkDialog({JobConfigReworkDialog}));
-
+  handleAttributeValueMappingDialog = (AttributeValueMappingDialog: AttributeValueMappingDialog) => this.store.dispatch(JobManagementActions.handleAttributeValueMappingDialog({AttributeValueMappingDialog}))
 }
