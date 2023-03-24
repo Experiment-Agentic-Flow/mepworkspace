@@ -128,7 +128,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   describe('createLineItemWithoutAnnotations$', () => {
     it('should dispatch the createLineItem action', () => {
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
-      autoFittings.isFittingGenerationEnabled$ = of(true);
+      autoFittings.isFittingGenerationEnabled$ = of(false);
 
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
       const emits = [];
@@ -163,6 +163,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
   describe('createLineItemsWithAutoFittings$', () => {
     it('should dispatch the saveTakeoff action', () => {
+      const autoFittings = TestBed.inject(AutomaticFittingsFacade);
+      autoFittings.isFittingGenerationEnabled$ = of(true);
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
       const emits = [];
       effect.createLineItemsWithAutoFittings$.subscribe((action) => emits.push(action));
