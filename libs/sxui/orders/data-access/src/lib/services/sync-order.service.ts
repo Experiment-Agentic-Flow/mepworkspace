@@ -65,23 +65,23 @@ export class SyncOrderService {
     syncOrder.delivery.dueDate = order.requiredByDate !== null ? order.requiredByDate.toLocaleString() : null;
     syncOrder.delivery.specialInstructions = order.internalNotes;
     const shipTo = new CivicAddress();
-    shipTo.address1 = 'adr1';
-    shipTo.address2 = 'adr2';
-    shipTo.city = 'city';
-    shipTo.country = 'country';
-    shipTo.postalCode = 'postalCode';
-    shipTo.stateProvince = 'stateService';
+    shipTo.address1 = order.delivery.address1;
+    shipTo.address2 = order.delivery.address2;
+    shipTo.city = order.delivery.city;
+    shipTo.country = order.delivery.country
+    shipTo.postalCode = order.delivery.postalCode;
+    shipTo.stateProvince = order.delivery.stateProvince;
     syncOrder.delivery.shipTo = shipTo;
 
     // Billing Fields
     syncOrder.billing = new Billing();
     const billTo = new CivicAddress();
-    billTo.address1 = 'adr1';
-    billTo.address2 = 'adr2';
-    billTo.city = 'city';
-    billTo.country = 'country';
-    billTo.postalCode = 'postalCode';
-    billTo.stateProvince = 'stateService';
+    billTo.address1 = order.billing.address1;
+    billTo.address2 = order.billing.address2;
+    billTo.city = order.billing.city;
+    billTo.country = order.billing.country;
+    billTo.postalCode = order.billing.postalCode;
+    billTo.stateProvince = order.billing.stateProvince;
     syncOrder.billing.billTo = billTo;
 
     // Item Fields

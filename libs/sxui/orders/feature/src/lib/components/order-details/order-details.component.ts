@@ -1,3 +1,4 @@
+import { OrderDeliveryDetailsComponent } from './../order-delivery-details/order-delivery-details.component';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
@@ -5,7 +6,7 @@ import { filter, map, pairwise, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CivicAddress, OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
@@ -21,14 +22,14 @@ import { DomSanitizer } from '@angular/platform-browser';
 })
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
+  @ViewChild(OrderDeliveryDetailsComponent) orderDeliveryDetailsComponent: OrderDeliveryDetailsComponent;
+
   @Input() syncOrderEnabled: boolean;
   @Output() detailsChanged = new EventEmitter();
   @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
   @Output() syncOrderValidationChnaged = new EventEmitter<boolean>();
 
   orderContacts$: Observable<Partial<Contact>[]>;
-  billing$: Observable<CivicAddress>;
-  delivery$: Observable<CivicAddress>;
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
   order = <OrderResponse>{};
@@ -36,9 +37,11 @@ export class OrderDetailsComponent implements OnInit {
   isOrderReadonly = false;
   isOrderDraft = false;
   enableERPValidation = false;
+  selectedTab = 0;
+  sameAddressIsCheck: boolean;
 
   private unsubscribe$ = new Subject();
-  sameAddressIsCheck: EventEmitter<boolean> = new EventEmitter<boolean>();
+  sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
@@ -104,16 +107,6 @@ export class OrderDetailsComponent implements OnInit {
     this.validate();
   }
 
-  submitSyncRequest() {
-    this.enableERPValidation = true;
-    this.isSyncSubmitted = true;
-    this.validateERPFields();
-    this.syncOrderValidationChnaged.emit(
-      this.erpJobCodeControl.valid && this.glCodeControl.valid && this.vendorCodeControl.valid
-    );
-    this.enableERPValidation = false;
-  }
-
   ngOnInit(): void {
     this.setupOrderForm();
 
@@ -129,8 +122,6 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
-        this.billing$ = of(order.billing);
-        this.delivery$ = of(order.delivery);
 
         this.isOrderReadonly =
           this.order.isDigital &&
@@ -144,8 +135,8 @@ export class OrderDetailsComponent implements OnInit {
             isEmailToSupplier: this.order.isEmailToSupplier,
             contactEmails: this.order.contactEmails,
             requiredByDate: this.order.requiredByDate,
-            shippingAddress: this.order.delivery.address1, //this field will be deleted soon in this task: https://jira.trimble.tools/browse/CONHI-27554
-            billingAddress: this.order.billing.address1, //this field will be deleted soon in this task: https://jira.trimble.tools/browse/CONHI-27554
+            shippingAddress: this.order.delivery?.address1, //this field will be deleted soon in this task: https://jira.trimble.tools/browse/CONHI-27554
+            billingAddress: this.order.billing?.address1, //this field will be deleted soon in this task: https://jira.trimble.tools/browse/CONHI-27554
             internalNotes: this.order.internalNotes,
             glCode: this.order.erpSync.glCode,
             vendorCode: this.order.erpSync.vendorCode,
@@ -167,6 +158,35 @@ export class OrderDetailsComponent implements OnInit {
         this.isSubmitted = false;
         this.orderForm.markAsPristine();
       });
+  }
+
+  submitSyncRequest() {
+    this.enableERPValidation = true;
+    this.isSyncSubmitted = true;
+
+    this.validateERPFields();
+    this.orderDeliveryDetailsComponent.submitSyncRequest();
+
+    let isOrderDeliveryFormValid = this.orderDeliveryDetailsComponent.orderDeliveryForm?.valid;
+    let isOrderDetailFormValid = this.erpJobCodeControl.valid && this.glCodeControl.valid && this.vendorCodeControl.valid;
+
+    this.changeTab(isOrderDeliveryFormValid, isOrderDetailFormValid);
+
+    this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && isOrderDeliveryFormValid);
+    this.enableERPValidation = false;
+  }
+
+  onOrderDeliveryDetailsChanged(updatedOrder: OrderResponse) {
+    if(this.sameAddressIsCheck) {
+      this.order.billing = this.order.delivery = updatedOrder.billing;
+    } else {
+      this.order = {
+        billing: updatedOrder.billing,
+        delivery: updatedOrder.delivery
+      } as OrderResponse;
+    }
+
+    this.ordersFacade.orderDetailsChanged(this.order);
   }
 
   onStatusChanged(_: any) {
@@ -237,7 +257,8 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onSameAddressCheckChange(event: { value: boolean }) {
-    this.sameAddressIsCheck.emit(event.value);
+    this.sameAddressIsCheck = event.value;
+    this.sameAddressEvent.emit(event.value);
  }
 
   ngOnDestroy() {
@@ -309,5 +330,9 @@ export class OrderDetailsComponent implements OnInit {
       this.isEmailToSupplierControl?.value ||
       this.order.isDigital;
     return validationEnabled;
+  }
+
+  private changeTab(isOrderDeliveryFormValid: boolean, isOrderDetailFormValid: boolean) {
+    this.selectedTab = !isOrderDeliveryFormValid && isOrderDetailFormValid ? 1 : 0;
   }
 }
