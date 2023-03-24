@@ -71,6 +71,15 @@
         width: 160px;
       }
     }
+    .source-file-preview {
+      margin: 10px 0px !important;
+      display: flex;
+      flex-direction: row-reverse;
+      .source-btn {
+        height: 35px;
+        width: 160px;
+      }
+    }
     @media screen and (min-width: 1200px) {
       .add-new-map {
         margin-left: -30px;

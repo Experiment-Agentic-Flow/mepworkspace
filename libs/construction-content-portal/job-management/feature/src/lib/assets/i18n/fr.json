@@ -99,5 +99,8 @@
   "configurationRework": "Configuration Re-work",
   "approvalComments": "Approval Comments",
   "headerMappingAndBusinessRework": "Header Mapping and Business Rule Rework",
-  "reSubmit": "Re-Submit"
+  "reSubmit": "Re-Submit",
+  "exampleofValues":"Example of Values",
+  "complete": "Complete",
+  "attributeValueMapping": "Attribute Value Mapping"
 }
