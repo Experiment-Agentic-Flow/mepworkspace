@@ -28,7 +28,7 @@ export enum Phase {
 }
 
 export interface SelectionOptions<T>{
-    availableOptions: Array<T>;
+    availableOptions: Array<SelectionOption<T>>;
     available: boolean;
     notAvailableReason: string;
 }

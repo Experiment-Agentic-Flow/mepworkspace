@@ -24,6 +24,7 @@ describe('SupplyFacade', () => {
     supplyId: id,
     projectId: prjid,
     name: name || `name-${id}`,
+    currentState: {}
   });
 
   describe('used in NgModule', () => {

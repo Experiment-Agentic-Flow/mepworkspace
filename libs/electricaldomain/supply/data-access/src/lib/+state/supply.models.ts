@@ -5,11 +5,11 @@
 import {Phase, SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEarthingSettingsOptions, TnEarthingSettingsOptions, SystemEarthing, FaultLevels, TnEarthingSettings, TtEarthingSettings} from "../../../../../common/data-access/src/lib/common.models"
 
 export interface SupplyEntity {
-  supplyId: string; // Primary ID
-  projectId: string;
+  supplyId?: string; // Primary ID
+  projectId?: string;
   name?: string;
   options? : SupplyOptions|null;
-  currentState? : ViewSupply|null;
+  currentState? : ViewSupply | null;
   loading?: boolean;
   applySuccess?: boolean;
   applyErrors?: Array<string>
@@ -39,16 +39,16 @@ export interface ViewSupply{
     phase?: Phase;
     hasNeutral?: boolean;
     numberInParallel?: number;
-    NominalThreePhaseVoltage?: number;
-    NominalSinglePhaseVoltage ?: number;
-    Frequency?: number;
+    nominalThreePhaseVoltage?: number;
+    nominalSinglePhaseVoltage ?: number;
+    frequency?: number;
     phaseFaultLevels?: FaultLevels | null
     earthFaultLevels?: FaultLevels | null
     systemEarthing?: SystemEarthing
-    TnEarthingSettings?: TnEarthingSettings
-    TtEarhtSettings?: TtEarthingSettings
-    VoltageDropSettings?: object
-    Output?: string
+    tnEarthingSettings?: TnEarthingSettings
+    ttEarhtSettings?: TtEarthingSettings
+    voltageDropSettings?: object
+    output?: string
 }
 
 export interface ApplyResponse{
