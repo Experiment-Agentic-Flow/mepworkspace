@@ -9,58 +9,69 @@ describe('AlternateListGridComponent', () => {
   let fixture: ComponentFixture<AlternateListGridComponent>;
 const mockDate = [
   {
-    "id": 1,
-    "qty": 2314,
-    "reqUpc": 119,
-    "reqManufacturer": "Industry-1",
-    "reqManufacturerCatalogCode": "ABCD",
-    "alt": 4,
-    "resUpc": 12345,
-    "resManufacturer": "ArlingtonIndustries",
-    "resManufacturerCatalogCode": "SG38",
-    "description": "1/8 Saddle Grip",
-    "price": "$54.84",
-    "uom": "M",
-    "matchStatus": "Main Price",
-    "responseStatus": "Alternate Match",
-    "altItems": [
-        {
-            "id": 11,
-            "qty": null,
-            "reqUpc": null,
-            "reqManufacturer": "",
-            "reqManufacturerCatalogCode": "",
-            "alt": null,
-            "resUpc": 12345,
-            "resManufacturer": "ArlingtonIndustries",
-            "resManufacturerCatalogCode": "SG38",
-            "description": "1/8 Saddle Grip",
-            "price": "$54.84",
-            "alternateSource":"Trimble",
-            "uom": "M",
-            "matchStatus": "",
-            "responseStatus": ""
-        }
-      ]
-      },
-  {
-  id: 3,
-  qty: 2316,
-  reqUpc: 105,
-  reqManufacturer: "Industry-3",
-  reqManufacturerCatalogCode: "DC",
-  alt: 0,
-  resUpc: 12347,
-  resManufacturer: "ANIndustries",
-  resManufacturerCatalogCode: "SG38",
-  description: "3/8 Saddle Grip",
-  price: "$44.84",
-  uom: "D",
-  matchStatus: "Main Price",
-  responseStatus: "Ambiguous Match Manufacturer",
-  altItems: [],
+    id: 1001,
+    qty: 2314,
+    reqUpc: 119,
+    reqManufacturer: "Industry-1",
+    parentreqManufacturer: "Industry-1",
+    reqManufacturerCatalogCode: "ABCD",
+    alt: 4,
+    resUpc: 12345,
+    resManufacturer: "ArlingtonIndustries",
+    parentresManufacturer: "ArlingtonIndustries",
+    resManufacturerCatalogCode: "SG38",
+    description: "1/8 Saddle Grip",
+    price: "$54.84",
+    uom: "M",
+    matchStatus: "Main Price",
+    parentMatchStatus: "Main Price",
+    responseStatus: "Alternate Match",
+    parentResponseStatus: "Alternate Match",
+    altItems: []
 },
-
+{
+    id: 1002,
+    qty: 2315,
+    reqUpc: 113,
+    reqManufacturer: "Industry-2",
+    parentreqManufacturer: "Industry-2",
+    reqManufacturerCatalogCode: "CD",
+    alt: 5,
+    resUpc: 12346,
+    resManufacturer: "ARIndustries",
+    parentresManufacturer: "ARIndustries",
+    resManufacturerCatalogCode: "DG28",
+    description: "3/8 Saddle Grip",
+    price: "$54.84",
+    uom: "N",
+    matchStatus: "Main Price",
+    parentMatchStatus: "Main Price",
+    responseStatus: "Matched by Manufacturer Data",
+    parentResponseStatus: "Matched by Manufacturer Data",
+    altItems: [
+        {
+            id: 21,
+            qty: null,
+            reqUpc: null,
+            reqManufacturer: "",
+            parentreqManufacturer: "Industry-2",
+            reqManufacturerCatalogCode: "",
+            alt: null,
+            resUpc: 12345,
+            resManufacturer: "ArlingtonIndustries 21",
+            parentresManufacturer: "ARIndustries",
+            resManufacturerCatalogCode: "SG38",
+            description: "1/8 Saddle Grip",
+            price: "$54.84",
+            uom: "M",
+            matchStatus: "",
+            parentMatchStatus: "Main Price",
+            responseStatus: "",
+            parentResponseStatus: "Matched by Manufacturer Data",
+            alternateSource:"Trimble"
+        }
+    ]
+}
 ]
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -94,21 +105,21 @@ const mockDate = [
     it('should get Alternate Items Count value as 0 Items Found', () => {
       const transloco = TestBed.inject(TranslocoService);
       fixture = TestBed.createComponent(AlternateListGridComponent);
-      component = fixture.componentInstance; 
-      component.crossReferencePopUpData=mockDate[1]
+      component = fixture.componentInstance;
+      component.crossReferencePopUpData=mockDate[0]
       spyOn(component, 'getAlternateItemsCountText').and.callThrough();
       const result = component.getAlternateItemsCountText();
-      expect(result).toEqual("0 en.jobAnalysis.jobAnalysisListGrid.itemsFound"); 
+      expect(result).toEqual("0 en.jobAnalysis.jobAnalysisListGrid.itemsFound");
     });
 
     it('should get Alternate Items Count value as 1 Items', () => {
       const transloco = TestBed.inject(TranslocoService);
       fixture = TestBed.createComponent(AlternateListGridComponent);
-      component = fixture.componentInstance; 
-      component.crossReferencePopUpData=mockDate[0]
+      component = fixture.componentInstance;
+      component.crossReferencePopUpData=mockDate[1]
       spyOn(component, 'getAlternateItemsCountText').and.callThrough();
       const result = component.getAlternateItemsCountText();
-      expect(result).toEqual("1 en.jobAnalysis.jobAnalysisListGrid.items"); 
+      expect(result).toEqual("1 en.jobAnalysis.jobAnalysisListGrid.items");
     });
   })
 });
