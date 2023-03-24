@@ -1438,7 +1438,7 @@ describe('EstimateComponent', () => {
     // Coverage
     component.onEditWbsItems(data);
     const stub1 = TestBed.inject(WbsItemNotifier);
-    stub1.itemsUpdated.emit({ wbsTypeId: wt1.id, changeType: ChangeType.Update });
+    stub1.itemsUpdated.emit({ wbsTypeId: wt1.id, wbsItemId: "", changeType: ChangeType.Update });
     const stub2 = TestBed.inject(WbsHierarchyNotifier);
     stub2.itemsUpdated.emit({ wbsHierarchyId: wt1.id, changeType: ChangeType.Update });
     stub2.itemsUpdated.emit({ wbsHierarchyId: wt1.id, changeType: ChangeType.Delete });

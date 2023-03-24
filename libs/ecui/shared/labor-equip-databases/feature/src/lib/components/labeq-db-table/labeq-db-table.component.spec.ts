@@ -5,7 +5,7 @@ import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, ConfirmModalData, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { LabEqDbTableComponent } from './labeq-db-table.component';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
@@ -15,6 +15,7 @@ import { LabEqDbDto, LabEqDbsFacade, LabEqDbsFacadeStub, LabEqRateTableDto, LabE
 import { UserAppSettingManager, UserAppSettingsLabEqDb } from "@hcworkspace/ecui/shared/components";
 import { EventEmitter } from '@angular/core';
 import { LabEqService } from '../../utils/labeq-service';
+import { ConfirmDialogComponent } from '@ngneat/dialog/lib/built-in-dialogs';
 
 describe('LabEqDbTableComponent', () => {
     let component: LabEqDbTableComponent;
@@ -471,6 +472,38 @@ describe('LabEqDbTableComponent', () => {
             const item = component.table.items[2];
             component.deleteLabEqItemRow(item);
             expect(component.table.selectedId).toBe("item2");
+        });
+
+        it('should display a delete confirmation modal', () => {
+            component.deleteConfirmModal = new BsConfirmModalComponent();
+            let confirmModalData = new ConfirmModalData();
+            confirmModalData.title = 'Delete DB';
+            confirmModalData.cancelText = 'Cancel';
+            confirmModalData.okText = 'Ok';
+            component.confirmDeleteDialogData = confirmModalData;
+            component.showConfirmDeleteDialog = true;
+
+            const table = component.table;
+            table.items = trades.map(elem => new LabEqItemRow(TableType.databases, elem, true));  
+            const item = component.table.items[1];
+            item.isNewItem = false;
+
+            const spy = spyOn(component.deleteConfirmModal, 'show');            
+            component.deleteLabEqItemRow(item);
+            fixture.detectChanges();
+            expect(spy).toHaveBeenCalled();
+            expect(component.showConfirmDeleteDialog).toBeTruthy();
+        });
+
+        it('confirm Ok on delete DB', () => {
+            component.deleteConfirmModalData =  component.table.items[2];
+            component.confirmOk();
+            expect(component.deleteConfirmModalData).toBe(null);
+        });
+
+        it('cancel clicked on delete DB', () => {
+            component.confirmCancel();
+            expect(component.deleteConfirmModalData).toBe(null);
         });
     });
 

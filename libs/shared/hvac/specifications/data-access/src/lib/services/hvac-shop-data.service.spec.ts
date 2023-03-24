@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HvacShopDataService } from './hvac-shop-data.service';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Metal, Shop } from '@hcworkspace/shared/hvac/specifications/model';
+import { Gauge, Metal, Shop } from '@hcworkspace/shared/hvac/specifications/model';
 
 describe('HvacShopDataService', () => {
   const config: HvacSpecificationsConfig = <any>{};
@@ -163,7 +163,7 @@ describe('HvacShopDataService', () => {
       const metals = service.getMockMetals();
       expect(metals[0].metalId).toBe("Aluminum");
       expect(metals[0].name).toBe("Aluminum (Mock)");
-      expect(metals.length).toBe(4);
+      expect(metals.length).toBe(36);
     });
   });
 
@@ -177,6 +177,34 @@ describe('HvacShopDataService', () => {
 
       expect(editedMetal.name).toBe(name);
       expect(editedMetal.metalId).toBe(metalId);
+    });
+  });
+
+  describe('getGauges', () => {
+    it('should get the gauges by the metal id', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      // mock the results so that we can test what we get back
+      const testGauges: Gauge[] = [
+        { 'gaugeId': 'gauge1Id', 'metalId': 'metal1Id', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+        { 'gaugeId': 'gauge2Id', 'metalId': 'metal2Id', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+      ];
+      const getGaugesSpy = spyOn(service, 'getMockGauges').and.returnValue(testGauges);
+      const emissions = [];
+      service.getGauges('metal1Id').subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(getGaugesSpy).toHaveBeenCalledTimes(1);
+      expect(emissions[0]).toEqual(testGauges);
+    }));
+  });
+
+  describe('getMockGauges', () => {
+    it('should get gauges', () => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const gauges = service.getMockGauges('Aluminum');
+      expect(gauges.length).toBe(4);
     });
   });
 });
