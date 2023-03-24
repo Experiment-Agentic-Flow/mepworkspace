@@ -3,8 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
-import { delay } from 'rxjs/internal/operators';
-import { concatMap } from 'rxjs/internal/operators';
+import { delay, concatMap } from 'rxjs/operators';
 //import { LogsFacade } from '@hcworkspace/shared/legacy/logger'; // TODO - add later, see feature flags
 
 @Injectable({ providedIn: 'root' })
