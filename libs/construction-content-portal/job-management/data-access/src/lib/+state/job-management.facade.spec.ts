@@ -256,16 +256,16 @@ describe('JobManagementFacade', () => {
   describe('assign add new property dialog', () => {
     const cases = [
       {
-        selectedIndex: 1,
-        flag: false
+        flag: false,
+        jobConfigData: jobConfigData
       },
       {
-        selectedIndex: 2,
-        flag: true
+        flag: true,
+        jobConfigData: jobConfigData
       }
     ]
     cases.forEach((data) => {
-        it('should dispatch an action to open/close add new property dialog and selected index', () => {
+        it('should dispatch an action to open/close add new property dialog', () => {
         const storeMock = TestBed.inject(Store);
         storeMock.dispatch = jasmine.createSpy('dispatch');
 
