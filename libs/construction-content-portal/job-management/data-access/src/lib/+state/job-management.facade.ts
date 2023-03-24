@@ -1,10 +1,18 @@
-import { AttributeValueMappingDialog } from './../../../../model/src/lib/models/attribute-value-mapping-dialog.model';
-import { AttributeValueMapping } from './../../../../model/src/lib/models/attribute-value-mapping.model';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 import * as JobManagementSelectors from './job-management.selectors';
-import { JobConfigDialog, NewPropertyDialog, AddNewHeaderDialog, JobTransformDialog, ConfirmationDialog, JobConfigReviewDialog, JobConfigReworkDialog } from '@hcworkspace/construction-content-portal/job-management/model'
+import {
+  JobConfigDialog,
+  NewPropertyDialog,
+  AddNewHeaderDialog,
+  JobTransformDialog,
+  ConfirmationDialog,
+  JobConfigReviewDialog,
+  JobConfigReworkDialog,
+  AttributeValueMappingDialog,
+  AttributeValueMapping,
+} from '@hcworkspace/construction-content-portal/job-management/model';
 
 @Injectable()
 export class JobManagementFacade {
