@@ -1,0 +1,102 @@
+<div *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'" class="alternate-list-container">
+  <div class="row alternate-list-top-container">
+    <div class="col-2">
+      <label class="data-detail-label">{{ t('upc') }}</label>
+      <div class="data-detail-value">{{ crossReferencePopUpData?.resUpc }}</div>
+    </div>
+    <div class="col-2">
+      <label class="data-detail-label">{{ t('manufacturer') }}</label>
+      <div class="data-detail-value">{{ crossReferencePopUpData?.resManufacturer }}</div>
+    </div>
+    <div class="col-2">
+      <label class="data-detail-label">{{ t('manufacturerCatalogCode') }}</label>
+      <div class="data-detail-value">{{ crossReferencePopUpData?.resManufacturerCatalogCode }}</div>
+    </div>
+  </div>
+  <div class="row distributor-div">
+    <div class="col-12">
+      <h3 class="disctributor-title">
+        {{ t('distributorCrossReference') }}
+      </h3>
+    </div>
+  </div>
+  <div class="Items-count-container row">
+    <div class="item-count-div">
+      <div class="Items-count col-6">{{ getAlternateItemsCountText() }}</div>
+      <div class="items-actions col-6" *ngIf="crossReferencePopUpData?.altItems.length">
+        <span [ngClass]="{ 'btn-disabled': true }">
+          <img class="" src="/assets/images/delete.svg" alt="{{ t('deleteIcon') }}" />
+        </span>
+        <dx-button
+          id="addItemButton"
+          (onClick)="onAddItemClick()"
+          icon="/assets/icons/add.svg"
+          stylingMode="contained"
+          text="{{ t('addItems') }}"
+          type="default"
+        >
+        </dx-button>
+      </div>
+    </div>
+  </div>
+  <div class="row alternate-list-add-items" *ngIf="crossReferencePopUpData?.altItems.length === 0">
+    <div>
+      <img src="/assets/images/sad.svg" alt="{{ t('noItems') }}" />
+      <h3>{{ t('noItemsFound') }}</h3>
+      <dx-button
+        id="addItemButton"
+        (onClick)="onAddItemClick()"
+        icon="/assets/icons/add.svg"
+        stylingMode="contained"
+        text="{{ t('addItems') }}"
+        type="default"
+      >
+      </dx-button>
+    </div>
+  </div>
+
+  <div class="row" *ngIf="crossReferencePopUpData?.altItems.length">
+    <div id="gridContainer">
+      <dx-data-grid id="alternateListGrid" #dataGridRef [dataSource]="crossReferencePopUpData?.altItems" keyExpr="id" [showBorders]="true">
+        <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
+        <dxi-column
+          dataField="resUpc"
+          [alignment]="'left'"
+          caption="{{ t('upc') }}"
+          [allowFiltering]="false"
+          [allowSorting]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="resManufacturer"
+          caption="{{ t('manufacturer') }}"
+          [allowFiltering]="false"
+          [allowSorting]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="resManufacturerCatalogCode"
+          caption="{{ t('manufacturerCatalogCode') }}"
+          [allowFiltering]="false"
+          [allowSorting]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="description"
+          [allowSorting]="false"
+          caption="{{ t('description') }}"
+          [allowFiltering]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="price"
+          [allowSorting]="false"
+          caption="{{ t('price') }}"
+          [allowFiltering]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="alternateSource"
+          [allowSorting]="false"
+          caption="{{ t('alternateSource') }}"
+          [allowFiltering]="false"
+        ></dxi-column>
+      </dx-data-grid>
+    </div>
+  </div>
+</div>

@@ -79,6 +79,7 @@
   "projectManager": "Project Manager",
   "internalProjectId": "Internal Project ID",
   "accountProjectId": "Account Project ID",
+  "erpJobCode": "ERP Job Code",
   "editProjectTooltip": "Edit Project",
   "orders":"Orders",
   "order":"Order",
@@ -92,5 +93,6 @@
     "supportedFilesText": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
     "createBom": "Create BOM",
     "cancel": "Cancel"
-  }
+  },
+  "myOrders": "My Orders"
 }

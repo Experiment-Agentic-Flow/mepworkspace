@@ -1,0 +1,106 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.alternate-list-container {
+  .alternate-list-top-container {
+    padding-left: 0px !important;
+    background-color: #F5F5F5;
+    padding: 16px 20px;
+
+    .fx-flex-25 {
+      @include fx-flex-width(25%);
+    }
+  }
+
+  .alternate-list-add-items {
+    height: 60vh;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+
+    div {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: #EEF3F6;
+      border-radius: 20px;
+      width: 25%;
+      height: 50%;
+    }
+  }
+
+  .disctributor-title {
+    margin-top: 16px;
+  }
+
+  .data-detail-label {
+    margin-bottom: 0;
+    font-size: $font-size-10;
+    font-family: $sans-serif;
+  }
+
+  .data-detail-value {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    font-family: $sans-serif;
+  }
+
+  .Items-count-container {
+    border-bottom: 1px solid #CBCDD6;
+    padding: 10px 16px;
+
+    .item-count-div {
+      display: flex;
+      width: 100%;
+
+      .Items-count {
+        font-size: 14px;
+        padding-left: 0px;
+        padding-top: 12px;
+      }
+
+      .items-actions {
+        text-align: right;
+
+        img {
+          margin-right: 20px;
+        }
+      }
+    }
+  }
+
+  .btn-disabled {
+    pointer-events: none;
+    color: $col_gray_2;
+    opacity: 0.3;
+  }
+}
+
+::ng-deep .dx-button-mode-contained.dx-button-default .dx-icon {
+  float: right;
+  margin-top: 3.5px;
+  margin-left: 15px;
+}
+
+::ng-deep .dx-button-has-text .dx-button-content {
+  padding: 7px 10px;
+}
+
+.distributor-div {
+  border-bottom: 1px solid #CBCDD6;
+}
+
+:host ::ng-deep #gridContainer {
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
+    border: none;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row>td {
+    border-top: none;
+  }
+
+  .dx-datagrid-checkbox-size .dx-checkbox-icon {
+    border: 1px solid #464B52
+  }
+}

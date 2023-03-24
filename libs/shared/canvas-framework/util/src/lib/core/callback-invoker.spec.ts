@@ -1,5 +1,5 @@
 
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import CallbackInvoker, { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from './callback-invoker';
 
 describe('CallbackInvoker', () => {
@@ -114,4 +114,17 @@ describe('CallbackInvoker', () => {
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.deletePreventedCallBack, data);
     });
   });
+
+  describe('invokeToggleLegendCallBack', () => {
+    it('should call CallbackInvoker.invoke with toggleLegend', () => {
+      spyOn(CallbackInvoker, 'invoke');
+
+      CallbackInvoker.invokeToggleLegendCallBack();
+
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
+        type: CANVAS_CALLBACK_TYPE.legend,
+        name: CANVAS_CALLBACK_NAME.toggleLegend,
+      });
+    })
+  })
 });

@@ -19,6 +19,7 @@ import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AddSubtractZero, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
 import { Cost, CostCategory, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
+import { Pass, PassTable, PassType, PassValue } from "./pass";
 // tslint:disable:member-ordering
 
 export class EstimateItemBase extends EstimatingEntity {
@@ -80,7 +81,12 @@ export class EstimateItemBase extends EstimatingEntity {
     // this is for the DTOs only!!!
     workBreakDownIds: { [wbsTypeCode: string]: string };
     
-    canvasLinks: { [variableName: string]: CanvasLink };
+    //canvasLinks: { [passNumberAndVariableName: string]: CanvasLink };
+
+    //passNumber = 0;
+
+    passesByNumber: { [passNumberAsString: string]: Pass } = {};
+
 
     // TODO: This is experimental
     // if has a value this is an assembly member
@@ -165,6 +171,66 @@ export class EstimateItem extends EstimateItemBase {
 
     wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
     costItemsByCode: { [costTypeCode: string]: CostItem };
+
+    get isLinkedToCanvas(): boolean {
+        //return (this.canvasLinks && Object.keys(this.canvasLinks).length) ? true : false;
+        return this.passTable.passes.any(pass => {
+            return pass.values.any(pv => { return !!pv.annotationId; });    
+        });
+    }
+
+    // get canvasLinksAsText(): string { 
+    //   return (this.canvasLinks && Object.keys(this.canvasLinks).length) ? JSON.stringify(this.canvasLinks) : "";
+    // }
+
+    get numberOfPasses(): number { 
+      return this.passesByNumber ? Object.keys(this.passesByNumber).length : 0;
+    }    
+    get nextPassNumber(): number {
+      return this.passTable.nextPassNumber;
+    }
+
+    private _passTable: PassTable;
+    get passTable(): PassTable {
+      if ( ! this._passTable) {
+        this._passTable = new PassTable();
+        this._passTable.passes = PassTable.loadPassesByNumber(this.passesByNumber);
+      }
+
+      return this._passTable;
+    }
+
+    public addEditPass(oldTakeoffQty: number, oldTakeoffUnit: string, newTakeoffQty: number, newTakeoffUnit: string): Pass {
+      const passResult = new PassValue("", newTakeoffUnit, newTakeoffQty);
+
+      const pass = this.passTable.createNewPass(PassType.Edit, "", [], passResult);
+      const passKey = Pass.composePassNumberFieldName(pass.passNumber);
+      this.passesByNumber[passKey] = pass; 
+      this.passTable.passes = PassTable.loadPassesByNumber(this.passesByNumber);
+      return pass;
+    }
+
+    public addPass(passType: PassType, passRemark: string, values: {name: string, unit: string, value: number, valueName?: string, drawingId?: string, annotationId?: string}[], result: {name: string, unit: string, value: number}): Pass {
+      const pass = this.passTable.createNewPass(passType, passRemark, values, result);
+      const passKey = Pass.composePassNumberFieldName(pass.passNumber);
+      this.passesByNumber[passKey] = pass;      
+      this.passesByNumber = { ... this.passesByNumber }; // for when angular is listening     
+      this.passTable.passes = PassTable.loadPassesByNumber(this.passesByNumber);
+      return pass;
+    }
+
+    public replacePass(passNumber: number, passType: PassType, passRemark: string, values: {name: string, unit: string, value: number, drawingId?: string, annotationId?: string}[], result: {name: string, unit: string, value: number}): Pass {
+      const pass = new Pass(passType, passNumber);
+      pass.remark = passRemark;
+      pass.values = values;
+      pass.result = result;
+
+      const passKey = Pass.composePassNumberFieldName(pass.passNumber);
+      this.passesByNumber[passKey] = pass;
+      this.passesByNumber = { ... this.passesByNumber }; // for when angular is listening     
+      this.passTable.passes = PassTable.loadPassesByNumber(this.passesByNumber);
+      return pass;
+    }
 
     //costCentersByCode: object;
     //private _costItems: CostItem[];
@@ -477,7 +543,6 @@ export class EstimateItem extends EstimateItemBase {
         defaultObject[EstimateItem.nameof("createdOn")] = new Date(0);
         defaultObject[EstimateItem.nameof("lastModifiedOn")] = new Date(0);
         defaultObject[EstimateItem.nameof("createdBy")] = "";
-        defaultObject[EstimateItem.nameof("canvasLinks")] = { };
         defaultObject[EstimateItem.nameof("takeoffId")] = "";
 
         Object.assign(defaultRec, defaultObject);
@@ -526,6 +591,15 @@ export class EstimateItem extends EstimateItemBase {
                 json[key] = this[key];
         });    
 
+        if (this.passesByNumber) {
+          const passesByNumberKey = FieldPath.nameof<EstimateItem>("passesByNumber");    
+          json[passesByNumberKey] = {};
+          Object.keys(this.passesByNumber).forEach(key => {
+              const pass = Pass.clone(this.passesByNumber[key]);
+              json[passesByNumberKey][key] = JSON.parse(JSON.stringify(pass));
+          });
+        }        
+
         if (this.costItemsByCode) {
             const costKey = FieldPath.nameof<EstimateItem>("costItemsByCode");    
             json[costKey] = {};
@@ -564,6 +638,16 @@ export class EstimateItem extends EstimateItemBase {
                     dto[key] = defaultEstimateItem[key];
             }
         });
+
+        const passesKey = FieldPath.nameof<EstimateItemBase>("passesByNumber");
+        dto[passesKey] = {};
+
+        if (this.passesByNumber) {
+            Object.keys(this.passesByNumber).forEach(key => {
+                const pass = Pass.clone(this.passesByNumber[key]);
+                dto[passesKey][key] = pass;
+            });
+        }
 
         const costKey = FieldPath.nameof<EstimateItemBase>("costs");
         dto[costKey] = {};
@@ -610,6 +694,7 @@ export class EstimateItem extends EstimateItemBase {
         const dtoCostsKey = FieldPath.nameof<EstimateItemBase>("costs");
         const takeoffUnitKeyWrong = "takeOffUnit";
         const dtoWorkBreakDownIdKey = FieldPath.nameof<EstimateItemBase>("workBreakDownIds");
+        const dtoPassesByNumberKey = FieldPath.nameof<EstimateItemBase>("passesByNumber");
 
         defaultEstimateItemKeys.forEach(key => {
             if (dto[key] != undefined)
@@ -623,6 +708,9 @@ export class EstimateItem extends EstimateItemBase {
         // fix potential case error that needs to be fixed in the CostLibrary someday, "takeoff" as a prefix should always lowercase
         if (dto[takeoffUnitKeyWrong] !== undefined)
             this.takeoffUnit = dto[takeoffUnitKeyWrong];
+
+        this.passesByNumber = {};
+        Object.assign(this.passesByNumber, dto[dtoPassesByNumberKey]);
 
             const costs = dto[dtoCostsKey];
         // if (costs) {
@@ -2312,6 +2400,17 @@ export class EstimateItem extends EstimateItemBase {
             if (fromVal !== undefined)
               copyTo[propName] = fromVal;
         });
+
+        if (copyFrom.passesByNumber) {
+          copyTo.passesByNumber = {};
+          const keys = Object.keys(copyFrom.passesByNumber);
+
+          keys.forEach(passByNumberKey => {
+              const pass = copyFrom.passesByNumber[passByNumberKey];
+              copyTo.passesByNumber[passByNumberKey] = Pass.clone(pass);
+          });
+        }
+
 
         if (copyFrom.costItemsByCode) {
             copyTo.costItemsByCode = {};

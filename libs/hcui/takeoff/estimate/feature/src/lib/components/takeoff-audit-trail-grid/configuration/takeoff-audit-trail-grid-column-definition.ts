@@ -107,6 +107,13 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     allowFiltering: true,
   });
 
+  manufacturer = createColumnOptions({
+    dataField: 'manufacturer',
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.manufacturer'),
+    allowSorting: false,
+    allowFiltering: true,
+  });
+
   length = createColumnOptions({
     alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.length'),

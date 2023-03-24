@@ -43,4 +43,16 @@ describe('Job Management Actions', () => {
     );
   });
 
+  it('should handle job config rework dialog action', () => {
+    expect(JobManagementActions.handleJobConfigReworkDialog.type).toEqual(
+      '[JobManagement Page] HandleJobConfigReworkDialog'
+    );
+  });
+
+  it('should handle attribute value mapping dialog action', () => {
+    expect(JobManagementActions.handleAttributeValueMappingDialog.type).toEqual(
+      '[JobManagement Page] HandleAttributeValueMapping'
+    );
+  });
+
 });

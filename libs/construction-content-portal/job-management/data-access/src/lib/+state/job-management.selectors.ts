@@ -19,3 +19,7 @@ export const isJobTransformDialogVisible = createSelector(getJobManagementState,
 export const isConfirmationDialogVisible = createSelector(getJobManagementState, (state) => state.confirmationDialog);
 
 export const isJobConfigReviewDialogVisible = createSelector(getJobManagementState, (state) => state.jobConfigReviewDialog);
+
+export const isJobConfigReworkDialogVisible = createSelector(getJobManagementState, (state) => state.jobConfigReworkDialog);
+
+export const isAttributeValueMappingDialogVisible = createSelector(getJobManagementState, (state) => state.attributeValueMapping);

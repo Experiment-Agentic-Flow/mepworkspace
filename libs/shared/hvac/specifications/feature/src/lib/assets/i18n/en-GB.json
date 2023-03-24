@@ -11,11 +11,16 @@
     "title": "Specifications",
     "link": "Manage Specifications"
   },
+  "underConstruction" : {
+    "title": "Site Under Construction",
+    "text": "This application is currently under construction. Thank you for your patience!"
+  },
   "materials": {
     "title": "Materials",
     "link": "Manage Materials",
     "selectAMaterial": "Select a Material",
     "noItemsBody": "Select a material in the left panel to see its settings.",
+    "loadGaugesError": "Failed to load gauges.",
     "loadMetalsError": "Failed to load metals.",
     "editMetalError": "Failed to edit metal.",
     "editMaterialTooltip": "Edit Material",
@@ -23,6 +28,26 @@
       "editMaterial": "Edit Material",
       "materialName": "Material Name",
       "duplicateNameMessage": "Material name must be unique"
+    },
+    "gaugesGrid": {
+      "gauge": "Gauge",
+      "weight": "Weight",
+      "kilogramAbbreviated": "kg",
+      "squareMetersAbbreviated": "sqm",
+      "poundsAbbreviated": "lb",
+      "squareFeetAbbreviated": "sqft",
+      "flatSheetPrice": "Flat Sheet Price"
+    }
+  },
+  "userSettings": {
+    "title": "User Settings"
+  },
+  "measurementUnits": {
+    "defaultUnits": "Default Measurement Units",
+    "units": "Measurement Units",
+    "unitTypes": {
+      "MetricScale": "Metric (centimetres, metres)",
+      "UsScale": "Imperial (feet, inches)"
     }
   },
   "shops": {

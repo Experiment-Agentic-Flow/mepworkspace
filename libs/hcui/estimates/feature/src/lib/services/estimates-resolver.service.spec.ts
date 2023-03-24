@@ -101,6 +101,12 @@ describe('EstimatesResolverService', () => {
     expect(stylesFacade.resetActiveStyle).toHaveBeenCalled();
   });
 
+  it('should clear the job styles', () => {
+    const stylesFacade = TestBed.inject(StylesFacade);
+    subject.resolve(<any>{}, <any>{});
+    expect(stylesFacade.clearJobStyles).toHaveBeenCalled();
+  });
+
   it('should call sort drawings to reset activeSort to name and asc', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     subject.resolve(<any>{}, <any>{});
