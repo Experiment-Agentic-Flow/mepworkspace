@@ -17,33 +17,33 @@ import dxTreeView from 'devextreme/ui/tree_view';
 @Component({
   selector: 'mep-csui-materials',
   templateUrl: './materials.component.html',
-  styleUrls: ['./materials.component.scss'],
+  styleUrls: ['./materials.component.scss']
 })
 export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('editDialog') dialog: DxPopupComponent;
-  @ViewChild('mepTree', { static: false }) mepTree: MepTreeComponent;
+  @ViewChild('mepTree') mepTree: MepTreeComponent;
   @ViewChild('selectMaterial', { static: true }) selectMaterial: TemplateRef<any>;
+
   private readonly unsubscribe$ = new Subject();
   // update this to include non-metal materials as necessary
-  dataSource: Metal[];
+  materialsDataSource: Metal[];
   dialogParameters = undefined;
   toolbarItems = [];
   isSpinnerVisible = false;
-  selectedItem = undefined;
-  shopId: string;
+  selectedMaterialItem = undefined;
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
 
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
     private readonly translocoService: TranslocoService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.hvacSpecificationsFacade.setSelectedMaterial(undefined);
     this.isSpinnerVisible = true;
+
     this.hvacSpecificationsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
-      this.shopId = shopId;
       this.hvacSpecificationsFacade.loadMetals(shopId);
     });
 
@@ -52,9 +52,10 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       .subscribe(([metals, selectedMaterialId]) => {
         if (metals) {
           this.isSpinnerVisible = false;
-          this.dataSource = metals.sort((a, b) => a.name.localeCompare(b.name));
-          if (selectedMaterialId && this.selectedItem) {
-            this.selectedItem.name = metals.find((m) => m.metalId == this.selectedItem.metalId).name;
+
+          this.materialsDataSource = metals.sort((a, b) => a.name.localeCompare(b.name));
+          if (selectedMaterialId && this.selectedMaterialItem) {
+            this.selectedMaterialItem.name = metals.find((m) => m.metalId == this.selectedMaterialItem.metalId).name;
             // TreeView doesn't show the existing selected record without this timeout
             setTimeout(() => {
               this.mepTree.treeView.instance.selectItem(selectedMaterialId);
@@ -91,7 +92,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   openEditDialog(): void {
     this.dialogParameters = {
       action: 'edit',
-      input: this.selectedItem.name,
+      input: this.selectedMaterialItem.name,
       title: this.translocoService.translate('hvacSpecifications.materials.editMaterialDialog.editMaterial'),
       label: this.translocoService.translate('hvacSpecifications.materials.editMaterialDialog.materialName'),
       cancel: this.translocoService.translate('cancelButton'),
@@ -130,13 +131,13 @@ export class MaterialsComponent implements OnInit, OnDestroy {
 
   getMetalsForUniqueNameCheck(): Observable<Metal[]> {
     return this.hvacSpecificationsFacade.metals$.pipe(
-      map((metals) => metals.filter((metal) => metal.metalId !== this.selectedItem.metalId))
+      map((metals) => metals.filter((metal) => metal.metalId !== this.selectedMaterialItem.metalId))
     );
   }
 
   editMetal(metalName: string): void {
     const metalReplaceRequest = { name: metalName } as UpdateMetalRequest;
-    this.hvacSpecificationsFacade.editMetal(this.selectedItem.metalId, metalReplaceRequest);
+    this.hvacSpecificationsFacade.editMetal(this.selectedMaterialItem.metalId, metalReplaceRequest);
   }
 
   getEditItemTooltip(): string {
@@ -149,8 +150,12 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
-      this.selectedItem = event.itemData;
-      this.hvacSpecificationsFacade.setSelectedMaterial(this.selectedItem.metalId);
+      if (this.selectedMaterialItem?.metalId === event.itemData.metalId) {
+        // Same item selected, nothing to do
+        return;
+      }
+      this.selectedMaterialItem = event.itemData;
+      this.hvacSpecificationsFacade.setSelectedMaterial(this.selectedMaterialItem.metalId);
       this.isEditDisabled$.next(false);
     });
   }

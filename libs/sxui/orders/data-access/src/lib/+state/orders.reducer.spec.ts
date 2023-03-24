@@ -439,7 +439,7 @@ describe('Orders Reducer', () => {
         action
       );
 
-      expect(result.orderLines[0]).toEqual({ id: '1' } as OrderLineResponse);
+      expect(result.orderLines.items[0]).toEqual({ id: '1' } as OrderLineResponse);
     });
 
     it('should set the status of the order on "submitted" if the previous status was "draft"', () => {
