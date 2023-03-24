@@ -91,6 +91,17 @@ describe('ProjectsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.deleteProject('123456'));
   });
 
+  it('getProject should dispatch a getProject aciont', () => {
+    const projectId = 'projectId'
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+
+    subject.getProject(projectId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.deleteProject(projectId));
+  })
+
   it('selectProject should dispatch a selectProject action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
