@@ -14,7 +14,7 @@ export class NewLayerComponent implements OnInit {
   createLayerForm: FormGroup;
   activeLayers$: Observable<LayerNode[]>;
   submitted = false;
-  styles$: Observable<Style[]>;
+  companyStyles$: Observable<Style[]>;
   @Input() layer: LayerNode;
   constructor(
     public formBuilder: FormBuilder,
@@ -28,7 +28,7 @@ export class NewLayerComponent implements OnInit {
       layerDefaultStyle: [this.layer?.metadata?.styleReferenceId ?? null],
     });
     this.activeLayers$ = this.layersFacade.activeLayers$;
-    this.styles$ = this.stateService.styles$;
+    this.companyStyles$ = this.stateService.companyStyles$;
   }
 
   get formControls(): { [key: string]: AbstractControl } {

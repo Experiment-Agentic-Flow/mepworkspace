@@ -131,8 +131,6 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     public void WhenTheEstimatorCreatesAnItemInAnItemList()
     {
       WhenTheEstimatorCreatesAnItemList();
-      _itemsPage.DoubleClickItemListDisplayed();
-      _itemsPage.ClickCreateItemButton();
       _itemHelper.CreateItem(naElecItem);
     }
 
@@ -142,8 +140,6 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       WhenTheEstimatorCreatesAFolder();
       _itemsPage.DoubleClickFolderDisplayed();
       _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
-      _itemsPage.DoubleClickItemListDisplayed();
-      _itemsPage.ClickCreateItemButton();
       _itemHelper.CreateItem(naElecItem);
     }
   }

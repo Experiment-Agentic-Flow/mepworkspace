@@ -1,7 +1,44 @@
-<div
-  id="itemDescription"
-  *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.itemDescription'"
->
-  <label class="theme-input-label" data-test-label="itemDescription">{{ t('itemDescription') }}</label>
-  <div class="theme-info-text" data-test-info-text="itemDescription">{{ description || '--' }}</div>
+<div id="itemDescription" *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.itemDescription'">
+  <label class="theme-input-label" data-test-label="itemDescription"
+    >{{ t('itemDescription') }}
+    <span class="item-required-mark" *ngIf="isRequired">&nbsp;*</span>
+  </label>
+
+  <div class="theme-info-text" data-test-info-text="itemDescriptionLabel" *ngIf="!isEditable">
+    {{ description || '--' }}
+  </div>
+
+  <div data-test-input="itemDescription" *ngIf="isEditable && !isMultiLine" [formGroup]="form">
+    <input
+      id="itemDescriptionInput"
+      name="description"
+      class="theme-input input-with-clear w-100"
+      formControlName="description"
+      [placeholder]="placeholder"
+      maxlength="500"
+      mepClearButton
+      [class.invalid]="isRequired && descriptionControl.errors"
+      (ngModelChange)="handleItemDescriptionChanged($event)"
+    />
+  </div>
+
+  <div data-test-input="itemDescription" *ngIf="isEditable && isMultiLine" [formGroup]="form">
+    <textarea
+      id="itemDescriptionTextArea"
+      name="description"
+      class="w-100"
+      formControlName="description"
+      [placeholder]="placeholder"
+      maxlength="5000"
+      [class.invalid]="isRequired && isDescriptionInvalid"
+      (ngModelChange)="handleItemDescriptionChanged($event)"
+    ></textarea>
+  </div>
+
+  <div
+    class="t-input-error-message"
+    *ngIf="isEditable && isRequired && descriptionControl.dirty && descriptionControl.errors"
+  >
+    {{ t('descriptionRequired') }}
+  </div>
 </div>

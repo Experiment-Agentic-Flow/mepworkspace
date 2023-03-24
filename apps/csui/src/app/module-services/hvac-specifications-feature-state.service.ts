@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
 import { StateService } from '@hcworkspace/shared/hvac/specifications/feature';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable } from 'rxjs';
@@ -15,7 +15,7 @@ export class HvacSpecificationsFeatureStateService extends StateService {
   readonly applicationId$: Observable<string>;
   applicationName: string;
   featureShowSiteUnderConstruction$: Observable<boolean>;
-  
+
   constructor(
     private customerFacade: CustomerFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
@@ -26,7 +26,7 @@ export class HvacSpecificationsFeatureStateService extends StateService {
     this.customer$ = this.customerFacade.customer$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$; // TODO Might be needed for the region (for showing the currency)
     this.featureShowSiteUnderConstruction$ = this.licenseFacade.featureFlagData$
-      .pipe(map((data) => data.CSUI_ShowSiteUnderConstruction || environment.features.showSiteUnderConstruction)); 
+      .pipe(map((data) => data.CSUI_ShowSiteUnderConstruction || environment.features.showSiteUnderConstruction));
   }
 }
 

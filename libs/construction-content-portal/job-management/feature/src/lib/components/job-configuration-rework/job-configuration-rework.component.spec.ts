@@ -16,13 +16,14 @@ describe('JobConfigurationReworkComponent', () => {
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobConfigReworkDialog: () => {},
+      handleAddNewHeaderDialog: () => {},
+      handleConfirmationDialog: () => {},
       isJobConfigReworkDialogVisible$: of({
         name: 'Signify',
         flag: true,
         jobConfigData: [
           {
             id: 1,
-            propertyGroup: null,
             importedFileHeader: 'UPC',
             sampleValue: '1223',
             mappedTo: 'UPC',
@@ -30,6 +31,16 @@ describe('JobConfigurationReworkComponent', () => {
             notes: null,
             mapStatus: 'User Input',
             approvalStatus: 'Approved',
+          },
+          {
+            id: 2,
+            importedFileHeader: 'UPC',
+            sampleValue: '1223',
+            mappedTo: 'UPC',
+            businessRule: 'Rule 1',
+            notes: null,
+            mapStatus: 'User Input',
+            approvalStatus: 'Not Approved',
           },
         ],
       }),
@@ -68,4 +79,17 @@ describe('JobConfigurationReworkComponent', () => {
     component.downloadSourceFile();
     expect(component.downloadSourceFile).toHaveBeenCalled();
   });
+
+  it('should open add new header dialog', () => {
+    spyOn(component, 'onAddNewHeaderDialogOpen').and.callThrough();
+    component.onAddNewHeaderDialogOpen();
+    expect(component.onAddNewHeaderDialogOpen).toHaveBeenCalled();
+  });
+
+  it('should return re-submit button flag', () => {
+    spyOn(component, 'receiveApprovalStatusValue').and.callThrough();
+    component.receiveApprovalStatusValue();
+    expect(component.receiveApprovalStatusValue).toHaveBeenCalled();
+  });
+
 });

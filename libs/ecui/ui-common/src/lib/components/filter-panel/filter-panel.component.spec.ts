@@ -6,7 +6,8 @@ import { FilterRowComponent } from './filter-row.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FilterModel } from './filter-model';
 import { ValuesProvider } from '@hcworkspace/ecui/utils-common';
-import { UiCommonModule, FilterSource, NoneCondition, FilterChangeTypes, ValueChecked, ViewConditionInfo, EstimateItemNotifier, FilterChangeEvent } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule, FilterSource, NoneCondition, FilterChangeTypes, ValueChecked, ViewConditionInfo, FilterChangeEvent } from '@hcworkspace/ecui/ui-common';
+import { EstimateItemNotifier } from "@hcworkspace/ecui/shared/estimates/feature";
 
 describe('FilterPanelComponent', () => {
   let component: FilterPanelComponent;

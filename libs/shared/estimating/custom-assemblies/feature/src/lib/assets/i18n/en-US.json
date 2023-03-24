@@ -1,8 +1,8 @@
 ﻿{
   "assembliesGrid": {
     "description": "Assembly Description",
-    "creationDate": "Created Date",    
-    "modificationDate": "Modified Date",    
+    "creationDate": "Created Date",
+    "modificationDate": "Modified Date",
     "selectFolder": "Select a Folder",
     "selectFolderDescription": "Select a folder on the left to see your assemblies",
     "createInitialFolder": "Create Initial Folder",
@@ -47,7 +47,8 @@
     "closeDialogTitle": "Leave?",
     "closeDialogMessage": "Your work will not be saved",
     "closeDialogLeaveButton": "Yes, Leave",
-    "closeDialogStayButton": "Stay"
+    "closeDialogStayButton": "Stay",
+    "closeDialogTooltipText": "Close"
   },
   "assembliesContentSearch": {
     "library": "Library",
@@ -90,10 +91,12 @@
     "createNewFolderSuccess": "New folder was successfully created",
     "createNewFolderFailure": "New folder was not added",
     "invalidFolderName": "You entered an invalid name",
-    "uniqueFolderNameRequired": "Unique folder name is required"
+    "uniqueFolderNameRequired": "Unique folder name is required",
+    "closeButtonTooltip": "Close"
   },
   "assembliesIndustryToolbar": {
-    "electrical": "Electrical"
+    "electrical": "Electrical",
+    "mechanical": "Mechanical"
   },
   "noDataText": "There are no items to display.",
   "deleteConfirmButtonText": "Delete",

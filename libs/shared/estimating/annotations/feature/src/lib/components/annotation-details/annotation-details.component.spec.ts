@@ -516,6 +516,7 @@ describe('AnnotationDetailsComponent', () => {
       AnnotationsConstants.GROUP_TYPE.areaAnnotation,
     ].forEach((groupType) => {
       it(`should return true if groupType is '${groupType}'`, () => {
+        createComponent();
         component.annotationType = groupType;
         const canShowAnnotationBadge = component.canShowAnnotationBadge;
 
@@ -526,6 +527,7 @@ describe('AnnotationDetailsComponent', () => {
     [AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.highlighter].forEach(
       (groupType) => {
         it(`should return false if groupType is '${groupType}'`, () => {
+          createComponent();
           component.annotationType = groupType;
           const canShowAnnotationBadge = component.canShowAnnotationBadge;
 
