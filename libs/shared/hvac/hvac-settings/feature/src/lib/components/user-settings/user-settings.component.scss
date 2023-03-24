@@ -1,0 +1,65 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#userSettings {
+  display: flex;
+
+  & .row {
+    justify-content: center;
+  }
+
+  & h1 {
+    font-size: 18px;
+    line-height: 28px;
+    text-align: left;
+    margin-bottom: 4px;
+    color: $col_trimble_gray;
+  }
+
+  & .card {
+    border-radius: 0px;
+    position: absolute;
+    width: 308px;
+    height: 176px;
+    left: 50%;
+    top: 190px;
+    margin-right: -50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
+
+    & .card-body {
+      padding: 0px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding: 16px;
+    }
+  }
+}
+
+.full-width {
+  display: flex;
+  flex: none;
+  align-self: stretch;
+  flex-direction: column;
+}
+
+.button-container {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  align-self: flex-end;
+  width: 164px;
+  height: 32px;
+  gap: 8px;
+
+  & .button {
+    height: 32px;
+    padding: 4px;
+    width: 80px;
+
+    &:disabled {
+      background-color: $col_blue_light;
+      opacity: 0.5;
+    }
+  }
+}
