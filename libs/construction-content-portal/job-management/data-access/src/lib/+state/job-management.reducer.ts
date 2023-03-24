@@ -116,7 +116,7 @@ const reducer = createReducer(
   on(JobManagementActions.handleConfirmationDialog, (state, action) => ({ ...state, confirmationDialog: action.ConfirmationDialog })),
   on(JobManagementActions.handleJobConfigReviewDialog, (state, action) => ({ ...state, jobConfigReviewDialog: action.JobConfigReviewDialog })),
   on(JobManagementActions.handleJobConfigReworkDialog, (state, action) => ({ ...state, jobConfigReworkDialog: action.JobConfigReworkDialog })),
-  on(JobManagementActions.handleAttributeValueMappingDailog, (state, action) => ({ ...state, attributeValueMapping: action.AttributeValueMappingDialog }))
+  on(JobManagementActions.handleAttributeValueMappingDialog, (state, action) => ({ ...state, attributeValueMapping: action.AttributeValueMappingDialog }))
 );
 
 export function jobManagementReducer(state: JobManagementState | undefined, action: Action) {

@@ -20,7 +20,7 @@ describe('JobManagementSummaryGridComponent', () => {
       handleAddNewHeaderDialog: () => {},
       handleAddNewPropertyDialog: () => {},
       handleConfirmationDialog: () => {},
-      handleAttributeValueMappingDailog: () => {},
+      handleAttributeValueMappingDialog: () => {},
       isConfirmationDialogVisible$: of({
         flag: true,
         parentName: 'Job Import',

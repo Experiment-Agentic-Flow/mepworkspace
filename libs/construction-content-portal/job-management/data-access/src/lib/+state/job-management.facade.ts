@@ -38,5 +38,5 @@ export class JobManagementFacade {
   handleConfirmationDialog = (ConfirmationDialog : ConfirmationDialog) => this.store.dispatch(JobManagementActions.handleConfirmationDialog({ConfirmationDialog}));
   handleJobConfigReviewDialog = (JobConfigReviewDialog : JobConfigReviewDialog) => this.store.dispatch(JobManagementActions.handleJobConfigReviewDialog({JobConfigReviewDialog}));
   handleJobConfigReworkDialog = (JobConfigReworkDialog : JobConfigReworkDialog) => this.store.dispatch(JobManagementActions.handleJobConfigReworkDialog({JobConfigReworkDialog}));
-  handleAttributeValueMappingDailog = (AttributeValueMappingDialog: AttributeValueMappingDialog) => this.store.dispatch(JobManagementActions.handleAttributeValueMappingDailog({AttributeValueMappingDialog}))
+  handleAttributeValueMappingDialog = (AttributeValueMappingDialog: AttributeValueMappingDialog) => this.store.dispatch(JobManagementActions.handleAttributeValueMappingDialog({AttributeValueMappingDialog}))
 }

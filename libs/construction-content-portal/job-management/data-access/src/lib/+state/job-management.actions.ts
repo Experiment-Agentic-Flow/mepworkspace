@@ -19,4 +19,4 @@ export const handleJobConfigReviewDialog = createAction('[JobManagement Page] Ha
 
 export const handleJobConfigReworkDialog = createAction('[JobManagement Page] HandleJobConfigReworkDialog', props<{ JobConfigReworkDialog: JobConfigReworkDialog }>());
 
-export const handleAttributeValueMappingDailog = createAction('[JobManagement Page] HandleAttributeValueMapping', props<{ AttributeValueMappingDialog: AttributeValueMappingDialog }>());
+export const handleAttributeValueMappingDialog = createAction('[JobManagement Page] HandleAttributeValueMapping', props<{ AttributeValueMappingDialog: AttributeValueMappingDialog }>());
