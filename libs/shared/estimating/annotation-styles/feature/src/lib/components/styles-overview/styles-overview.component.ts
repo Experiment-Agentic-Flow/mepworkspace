@@ -2,7 +2,7 @@ import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { StateService } from '../../application-services/state.service';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -31,11 +31,13 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
   style: Style;
+  companyStyles: Style[];
+  jobStyles: Style[];
   styleTitle = '';
   isDuplicateStyle = false;
   activeTab: StyleLevel;
   tabs: any[];
-  companyStyles: Style[];
+  estimateId: string;
 
   private isIndustrySelectionEnabled: boolean;
 
@@ -43,11 +45,12 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private stylesFacade: StylesFacade,
     private stylesGridConfig: StylesOverviewGridConfig,
     private translocoService: TranslocoService,
-    private confirmationDialog: ConfirmationDialog,
+    private dialogService: MepDialogService,
     private fabricExtensionsService: FabricExtensionsService,
     private stateService: StateService
   ) {
     this.stylesFacade.clearSelectedStyle();
+    this.stylesFacade.toggleCreateStyleDialog(false);
     this.configureGridOptions();
     this.fabricExtensionsService.initialize();
   }
@@ -58,6 +61,11 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
     this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
+
+    this.stateService.estimateId$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((estimateId) => (this.estimateId = estimateId));
+
     this.isIndustrySelectionEnabled$
       .pipe(take(1))
       .subscribe((isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled));
@@ -66,10 +74,17 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
       this.isJobStyleLevelVisible && this.isIndustrySelectionEnabled ? StyleLevel.Job : StyleLevel.Company
     );
 
-    this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe((allStyles) => {
-      this.companyStyles = allStyles;
-      this.setupDataSource(this.activeTab);
+    this.stylesFacade.companyStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
+      this.companyStyles = styles;
+      this.setupDataSource(StyleLevel.Company);
     });
+
+    this.stylesFacade.jobStyles$
+      .pipe(takeWhile(() => this.alive && this.activeTab === StyleLevel.Job))
+      .subscribe((styles) => {
+        this.jobStyles = styles;
+        this.setupDataSource(StyleLevel.Job);
+      });
   }
 
   private configureGridOptions() {
@@ -179,8 +194,20 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   }
 
   deleteStyle() {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation(`${scopeName}.style.deleteStyleDescription`);
-    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+    const deleteCompanyStyleDescription = `${scopeName}.style.deleteCompanyStyleDescription`;
+    const deleteJobStyleDescription = `${scopeName}.style.deleteJobStyleDescription`;
+    const deleteStyleDescription = this.activeTab === StyleLevel.Job ? deleteJobStyleDescription : deleteCompanyStyleDescription;
+
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate('permanentlyDeleteItem'),
+      message: this.translocoService.translate(deleteStyleDescription),
+      primaryButtonText: this.translocoService.translate('yesDelete'),
+      secondaryButtonText: this.translocoService.translate('cancelButton'),
+      dialogWidth: '307px'
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+    result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.stylesFacade.deleteStyle();
         this.mepGrid.dxGrid?.instance?.deselectAll();
@@ -202,6 +229,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.activeTab = styleLevel;
     switch (styleLevel) {
       case StyleLevel.Job:
+        this.stylesFacade.loadJobStyles(this.estimateId);
         this.tabs = [
           {
             id: StyleLevel.Job,
@@ -229,7 +257,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   private setupDataSource(styleLevel: StyleLevel) {
     switch (styleLevel) {
       case StyleLevel.Job:
-        this.gridOptions.dataSource = [];
+        this.gridOptions.dataSource = this.jobStyles;
         break;
       case StyleLevel.Company:
         this.gridOptions.dataSource = this.companyStyles;
