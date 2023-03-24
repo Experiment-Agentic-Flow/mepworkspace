@@ -343,7 +343,7 @@ describe('NewStyleComponent', () => {
     );
 
     [
-      { level: StyleLevel.Company, isDuplicateStyle: false, result: null },
+      { level: StyleLevel.Company, result: null },
       { level: StyleLevel.Job, result: 'estimate-id' },
     ].forEach((testData) =>
       it('jobId() should decide which job id to use for the active style', () => {
@@ -498,7 +498,7 @@ describe('NewStyleComponent', () => {
       expect(expectedSpy).toHaveBeenCalledWith(EXISTING_COMPANY_STYLE_MOCK);
     });
     
-    it('should appear a warning when a company style is edited with the isIndustrySelection enabled', () => {
+    it('should appear a warning when a company style is edited with the warning flag on', () => {
       initComponent();
 
        spyOnProperty(component, 'shouldShowWarning').and.returnValue(true);
@@ -506,6 +506,16 @@ describe('NewStyleComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css('.warning-text-container'))).toBeTruthy()
+    });
+
+    it('should not appear a warning when a company style is edited with the warning flag off', () => {
+      initComponent();
+
+       spyOnProperty(component, 'shouldShowWarning').and.returnValue(false);
+
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('.warning-text-container'))).toBeFalsy()
     });
   });
 
