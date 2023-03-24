@@ -48,6 +48,8 @@
   "enabledReplaceButtonTooltip": "Artikel ersetzen",
   "disabledReplaceButtonTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst eine Zeile aus",
   "disabledReplaceAssemblyTooltip": "Baugruppen können nicht ersetzt werden",
+  "unlinkButtonTooltip": "Verknüpfung zwischen Artikel und Anmerkung aufheben",
+  "disabledUnlinkButtonTooltip": "Um die Verknüpfung zwischen Artikel und Anmerkung aufzuheben, wählen Sie einen verknüpften Artikel aus",
   "automaticFittingsLabel": "Automatisch generierte Formteile",
   "grid": {
     "source": "Quelle",
@@ -109,7 +111,8 @@
     "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
     "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
     "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
-    "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
+    "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
+    "takeoffFavoritesLuckinsError":"Start aus den Favoriten nicht möglich, bitte fügen Sie dieses Element erneut zur Favoritenliste hinzu oder ersetzen Sie es"
   },
   "auditTrailAttachments": {
     "title": "Anhänge"

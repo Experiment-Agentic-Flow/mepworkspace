@@ -4,6 +4,7 @@ import { PriceRequestDetails } from '../../../../../../model/src/lib/models/pric
 import { MockService } from 'ng-mocks';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { EMPTY } from 'rxjs';
+import { AltItem } from '@hcworkspace/sxui/job-analysis/model';
 
 describe('PriceRequestListGridComponent', () => {
   let component: ResponseActionsCellTemplateComponent;
@@ -24,10 +25,17 @@ describe('PriceRequestListGridComponent', () => {
     responseStatus: "Alternate Match"
   } as PriceRequestDetails;
 
-  const mockRequest1 = {
-    flag: true,
-    data: crossReferenceMockData,
-  };
+  const altItemsMockData= [
+    {
+        "id": 11,
+        "resUpc": 12345,
+        "resManufacturer": "ArlingtonIndustries",
+        "resManufacturerCatalogCode": "SG38",
+        "description": "1/8 Saddle Grip",
+        "price": "$54.84",
+        "uom": "M"
+    }
+  ] as AltItem[];
   beforeEach(async () => {
     const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
       openCrossReferencePopUp: () => { },
@@ -52,11 +60,19 @@ describe('PriceRequestListGridComponent', () => {
   });
 
   describe('onCrossReferenceClick', () => {
+    
     it(`should open cross reference popup`, () => {
       const fixture = TestBed.createComponent(ResponseActionsCellTemplateComponent);
       const component = fixture.componentInstance;
 
-      component.onCrossReferenceClick(crossReferenceMockData);
+      component.onCrossReferenceClick(crossReferenceMockData,altItemsMockData);
+    });
+
+    it(`should open cross reference popup with add alternate item view`, () => {
+      const fixture = TestBed.createComponent(ResponseActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      component.onCrossReferenceClick(crossReferenceMockData,[]);
     });
   });
 });

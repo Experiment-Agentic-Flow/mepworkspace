@@ -24,18 +24,4 @@ describe('ContentProvidersStateService', () => {
     const subject = TestBed.inject(ContentProvidersStateService);
     expect(subject).toBeTruthy();
   });
-
-  describe('isAssembliesDrilldownEnabled$', () => {
-    [{ TruEst_AssembliesDrilldowns: false }, { TruEst_AssembliesDrilldowns: true }].forEach((flagData) =>
-      it(`should be mapped from the state of the TruEst_AssembliesDrilldowns feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: flagData });
-        const subject = TestBed.inject(ContentProvidersStateService);
-
-        expect(subject.isAssembliesDrilldownEnabled$).toBeObservable(
-          hot('a', { a: flagData.TruEst_AssembliesDrilldowns })
-        );
-      })
-    );
-  });
 });

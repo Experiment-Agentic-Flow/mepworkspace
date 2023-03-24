@@ -17,9 +17,11 @@ export class JobConfigurationComponent implements OnInit {
   public primaryKey: string;
   public priceEffectiveDate: Date;
   public mappedToValueCheck: boolean;
+  public approvalStatusValueCheck: boolean;
   public userInputCount: number = 0;
   public suggestedMapCount: number = 0;
   public tabDisabled: boolean = true;
+  public jobConfigurationData: JobConfigurationModel[];
   private unsubscribe = new Subject<void>();
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
@@ -51,6 +53,7 @@ export class JobConfigurationComponent implements OnInit {
   public onAddNewHeaderDialogOpen() {
     let newHeader: AddNewHeaderDialog = {
       flag: true,
+      jobConfigData: this.jobConfigurationData,
       newHeaderData: {
         id: null,
         importedFileHeader: null,
@@ -59,7 +62,7 @@ export class JobConfigurationComponent implements OnInit {
         businessRule: null,
         notes: null,
         mapStatus: null,
-        approvalStatus: "Not Approved"
+        approvalStatus: null
     }
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
@@ -70,15 +73,20 @@ export class JobConfigurationComponent implements OnInit {
   }
 
   public disabledSubmitButton() {
-   return this.priceEffectiveDate && this.primaryKey && this.mappedToValueCheck ? false : true;
+   return this.priceEffectiveDate && this.primaryKey && this.mappedToValueCheck && this.approvalStatusValueCheck ? false : true;
   }
 
-  public receiveSubmitButtonStatus(event: boolean){
+  public receiveMappedToValue(event: boolean){
     this.mappedToValueCheck = event;
+  }
+
+  public receiveApprovalStatusValue(event: boolean){
+    this.approvalStatusValueCheck = event;
   }
 
   private onJobConfigPopulateData() {
     this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
+      this.jobConfigurationData = res.jobConfigData;
       res.jobConfigData.forEach(el=> {
         switch(el.mapStatus) {
           case 'User Input':
