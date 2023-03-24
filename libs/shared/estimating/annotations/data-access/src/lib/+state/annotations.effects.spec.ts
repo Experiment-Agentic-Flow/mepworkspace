@@ -119,7 +119,7 @@ describe('AnnotationEffects', () => {
   };
 
   const stylesFacadeStub = {
-    styles$: of(),
+    companyStyles$: of(),
     activeStyle$: of({
       lineColor: 'linecolor',
       fillColor: 'fill color',
@@ -1880,7 +1880,7 @@ describe('AnnotationEffects', () => {
         symbolPointId: 'test-symbol-point-id',
         transparency: 50,
       } as Style;
-      stylesFacade.styles$ = of([mockStyle]);
+      stylesFacade.companyStyles$ = of([mockStyle]);
       annotationFacade.selectedAnnotationGroup$ = of({ id: 'test-group-id' } as AnnotationGroup);
 
       actions$ = hot('a', { a: AnnotationsActions.annotationStyleChanged('style1') });

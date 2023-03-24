@@ -6,7 +6,7 @@ import { SharedLayerStateService } from './shared-layer-state.service';
 
 describe('SharedLayerStateService', () => {
   const stylesFacadeStub = <any>{
-    styles$: of([]),
+    companyStyles$: of([]),
   };
 
   const annotationsFacadeStub = <any>{
