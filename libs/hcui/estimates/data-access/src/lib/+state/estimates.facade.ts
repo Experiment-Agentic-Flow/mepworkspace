@@ -13,7 +13,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject).pipe(
     withLatestFrom(this.stateService.isShowV1Estimates$), map(([hasEstimatesWithoutProject, isShowV1Estimates]) => {
       if (!isShowV1Estimates) {
-        hasEstimatesWithoutProject = hasEstimatesWithoutProject.filter((e: HcuiEstimate) => e.version != 1);
+        hasEstimatesWithoutProject = hasEstimatesWithoutProject.filter((e: HcuiEstimate) => e.version != null && e.version != 1);
       };
       return hasEstimatesWithoutProject.some((estimate) => !(estimate as HcuiEstimate).projectId);
     }));

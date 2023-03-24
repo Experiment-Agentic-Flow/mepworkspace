@@ -99,7 +99,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
               this.hideCreateEstimateButton$.next(false);
             }
             if (!ffData.TruEst_DEV_ShowV1Estimates) {
-              allEstimates = allEstimates.filter((e: HcuiEstimate) => e.version != 1);
+              allEstimates = allEstimates.filter((e: HcuiEstimate) => e.version != null && e.version != 1);
             }
           }
           if (this.applicationId === ApplicationType.LiveCount) {

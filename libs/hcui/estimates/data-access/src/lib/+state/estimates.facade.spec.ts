@@ -114,6 +114,27 @@ describe('HcuiEstimatesFacade', () => {
           status: DRAFT,
           contentLanguage: 'en',
           version: 1
+        },
+        {
+          id: 'estimateId2',
+          name: 'estname',
+          isDeleted: false,
+          measurementSystem: null,
+          projectId: 'projectId2',
+          estimateid: 'estimateid2',
+          estimatorName: 'estimatorName',
+          dueDate: null,
+          createdDate: new Date(),
+          laborUnits: LaborUnits.TrimbleLabor,
+          priceUpdateAvailable: null,
+          datePriceUpdateAvailable: new Date(),
+          physicalDrawings: [],
+          currency: null,
+          mcaaLaborChosen: false,
+          region: 'US',
+          industry: 'Mechanical',
+          status: DRAFT,
+          contentLanguage: 'en'
         }
       ];
 
@@ -257,6 +278,27 @@ describe('HcuiEstimatesFacade', () => {
           status: DRAFT,
           contentLanguage: 'en',
           version: 1
+        },
+        {
+          id: 'estimateId2',
+          name: 'estname',
+          isDeleted: false,
+          measurementSystem: null,
+          projectId: 'projectId2',
+          estimateid: 'estimateid2',
+          estimatorName: 'estimatorName',
+          dueDate: null,
+          createdDate: new Date(),
+          laborUnits: LaborUnits.TrimbleLabor,
+          priceUpdateAvailable: null,
+          datePriceUpdateAvailable: new Date(),
+          physicalDrawings: [],
+          currency: null,
+          mcaaLaborChosen: false,
+          region: 'US',
+          industry: 'Mechanical',
+          status: DRAFT,
+          contentLanguage: 'en'
         }
       ];
 
