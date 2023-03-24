@@ -34,7 +34,7 @@ const confirmationDialogStub: ConfirmationDialog = <any>{
 };
 
 const stateServiceStub = {
-  styles$: of([]),
+  companyStyles$: of([]),
 };
 
 const layersGridConfigMock = {
