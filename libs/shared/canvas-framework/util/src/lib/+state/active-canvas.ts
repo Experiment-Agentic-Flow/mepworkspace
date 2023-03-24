@@ -2,6 +2,7 @@ import { CalibrationKnownLength, ManualAlignStep } from '@hcworkspace/shared/est
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { BehaviorSubject } from 'rxjs';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
 import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
@@ -11,10 +12,12 @@ export default class ActiveCanvas {
   static canvas: AnnotationCanvas;
   static foregroundCanvas: AnnotationCanvas;
 
+  private static zoomSubject = new BehaviorSubject(1);
+  static zoom$ = this.zoomSubject.asObservable();
+
   static setPosition(settings: PositionSettings) {
     ActiveCanvas.backgroundCanvas.setPosition(settings);
-    ActiveCanvas.canvas.requestSetPosition(settings);
-    ActiveCanvas.foregroundCanvas.setPosition(settings);
+    ActiveCanvas.setPositionFromBackground();
   }
 
   private static setPositionFromBackground() {
@@ -26,6 +29,8 @@ export default class ActiveCanvas {
     };
     ActiveCanvas.canvas.requestSetPosition(backgroundPosition);
     ActiveCanvas.foregroundCanvas.setPosition(backgroundPosition);
+
+    this.zoomSubject.next(backgroundPosition.scale);
 
     ActiveCanvas.requestRenderAll();
   }
@@ -135,9 +140,9 @@ export default class ActiveCanvas {
     this.fitImageToViewport(overlayImage);
   }
 
-  static resetTransform(image: fabric.Image){
-    const transformMatrixArray = [ 1, 0, 0, 1, 0, 0 ];
-    let options =  fabric.util.qrDecompose(transformMatrixArray);
+  static resetTransform(image: fabric.Image) {
+    const transformMatrixArray = [1, 0, 0, 1, 0, 0];
+    let options = fabric.util.qrDecompose(transformMatrixArray);
 
     image.top = Config.DEFAULT_CENTER_TOP;
     image.left = Config.DEFAULT_CENTER_LEFT;
@@ -146,7 +151,7 @@ export default class ActiveCanvas {
 
     image.setOptions(options);
   }
-  
+
   static applyTransform(image: fabric.Image, transformMatrix: TransformMatrix, setTranslations = true) {
     const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
     let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
@@ -192,8 +197,8 @@ export default class ActiveCanvas {
   ) {
     const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     this.applyImageOptions(image, transformMatrix, angle, opacity);
-    
-    if (color){
+
+    if (color) {
       this.applyColorToImage(image, color);
     }
   }

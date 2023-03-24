@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import * as pdfjsLib from 'pdfjs-dist';
-import { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import { PDFDocumentLoadingTask, PDFPageProxy } from 'pdfjs-dist';
 import Config from '../config/config';
 
 export const libs = {
@@ -54,7 +54,11 @@ export class PdfLoader {
     return pagePromise;
   }
 
-  public async loadPdf(pdfFilePath: string, pageNumber = PdfLoader.FIRST_PAGE_NUMBER): Promise<fabric.Image> {
+  public async loadPdf(
+    pdfFilePath: string,
+    dpi: number,
+    pageNumber = PdfLoader.FIRST_PAGE_NUMBER
+  ): Promise<fabric.Image> {
     try {
       const page: PDFPageProxy = await this.getPdfPage(pdfFilePath, pageNumber);
 
@@ -78,9 +82,8 @@ export class PdfLoader {
 
       const image = new fabric.Image(canvas as any);
 
-      // attempting to use same DPI as PNG conversions - Config.DRAWING_DPI is set before call "loadPdf" from CanvasManager
-      // we MUST set the size of image depending on Config.DRAWING_DPI so annotations have the correct position
-      const DPI_SCALE = Config.DRAWING_DPI / Config.DEFAULT_PDF_DPI;
+      // we MUST set the size of image depending on DPI so annotations have the correct position
+      const DPI_SCALE = dpi / Config.DEFAULT_PDF_DPI;
 
       // we created a image zoom_Level larger (see: page.getViewport({ scale: zoom_Level });)
       // to have a unitary size we must divide it with MAX_ZOOM_LEVEL
@@ -89,8 +92,11 @@ export class PdfLoader {
 
       return image;
     } catch (err) {
-      if (err?.message === "Worker was destroyed") {
-        console.log('Load PDF cancelled (PDF.js worker was destroyed).');
+      if (
+        typeof err?.message === 'string' &&
+        ['Worker was destroyed', 'Rendering cancelled'].some((allowedMessage) => err.message.startsWith(allowedMessage))
+      ) {
+        console.log('Load PDF cancelled.');
         return undefined;
       } else {
         throw err;
