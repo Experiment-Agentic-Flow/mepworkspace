@@ -343,7 +343,7 @@ describe('NewStyleComponent', () => {
     );
 
     [
-      { level: StyleLevel.Company, result: null },
+      { level: StyleLevel.Company, isDuplicateStyle: false, result: null },
       { level: StyleLevel.Job, result: 'estimate-id' },
     ].forEach((testData) =>
       it('jobId() should decide which job id to use for the active style', () => {
@@ -355,6 +355,30 @@ describe('NewStyleComponent', () => {
         fixture.detectChanges();
 
         expect(component.jobId).toEqual(testData.result);
+      })
+    );
+
+    [
+      { level: StyleLevel.Company, isIndustrySelectionEnabled: true, isDuplicateStyle: false, result: true },
+      { level: StyleLevel.Company, isIndustrySelectionEnabled: true, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Company, isIndustrySelectionEnabled: false, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Company, isIndustrySelectionEnabled: false, isDuplicateStyle: false, result: false },
+      { level: StyleLevel.Job, isIndustrySelectionEnabled: false, isDuplicateStyle: false, result: false },
+      { level: StyleLevel.Job, isIndustrySelectionEnabled: true, isDuplicateStyle: false, result: false },
+      { level: StyleLevel.Job, isIndustrySelectionEnabled: true, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Job, isIndustrySelectionEnabled: false, isDuplicateStyle: true, result: false },
+    ].forEach((testData) =>
+      it('shouldShowWarning() should decide if the warning is shown when editing a style', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isIndustrySelectionEnabled$ = of(testData.isIndustrySelectionEnabled);
+
+        initComponent();
+
+        component.style = NEW_JOB_STYLE_MOCK;
+        component.styleLevel = testData.level;
+        component.isDuplicateStyle = testData.isDuplicateStyle;
+
+        expect(component.shouldShowWarning).toEqual(testData.result);
       })
     );
   });
@@ -472,6 +496,16 @@ describe('NewStyleComponent', () => {
       component.onEditStyle();
 
       expect(expectedSpy).toHaveBeenCalledWith(EXISTING_COMPANY_STYLE_MOCK);
+    });
+    
+    it('should appear a warning when a company style is edited with the isIndustrySelection enabled', () => {
+      initComponent();
+
+       spyOnProperty(component, 'shouldShowWarning').and.returnValue(true);
+
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('.warning-text-container'))).toBeTruthy()
     });
   });
 

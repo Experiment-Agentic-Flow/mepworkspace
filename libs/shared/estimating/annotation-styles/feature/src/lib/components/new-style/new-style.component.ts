@@ -288,6 +288,10 @@ export class NewStyleComponent implements OnInit {
     this.transparencyValue = e.target.value;
   }
 
+  get shouldShowWarning(){
+    return this.isEditStyleMode && this.isIndustrySelectionEnabled && this.styleLevel === StyleLevel.Company;
+  }
+
   get isCreateStyleMode() {
     return !this.style && !this.isDuplicateStyle;
   }
