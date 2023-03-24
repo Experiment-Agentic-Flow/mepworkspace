@@ -18,7 +18,9 @@ namespace sxui_e2e.Pages
     private By _byBillingCountryDropDownArrow = By.Id("dropDownBillingCountry");
     private By _byBillingPostalCode = By.Id("billingPostalCode");
     private By _byBillingStateDropDownArrow = By.Id("dropDownBillingState");
+    private By _byConfirmDeleteButton = By.Id("modalSubmit");
     private By _byContactEmail = By.CssSelector("[data-test-field='inputContactEmail']");
+    private By _byDeleteIcon = By.Id("deleteOrder");
     private By _byDeliveryDetailsTab = By.Id("mat-tab-label-0-1");
     private By _byDigitalOrderStatus = By.Id("orderStatus");
     private By _byEmailOrderToSupplierCheckbox = By.Id("emailOrderToSupplierCheckbox");
@@ -41,6 +43,10 @@ namespace sxui_e2e.Pages
     public void ClickBillingCountryDropDownArrow() => ActionsHelper.Click(_byBillingCountryDropDownArrow);
 
     public void ClickBillingStateDropDownArrow() => ActionsHelper.Click(_byBillingStateDropDownArrow);
+
+    public void ClickConfirmDeleteButton() => ActionsHelper.Click(_byConfirmDeleteButton);
+
+    public void ClickDeleteIcon() => ActionsHelper.Click(_byDeleteIcon);
 
     public void ClickDeliveryDetailsTab() => ActionsHelper.Click(_byDeliveryDetailsTab);
 

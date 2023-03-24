@@ -391,8 +391,7 @@ namespace MEP.automation.core.Helpers
 
     //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
     //example: ActionsHelper.ReturnText(_byLinkExistingTakeoffAnnotationButton, index: 1);
-    //example2: ActionsHelper.ReturnText(_byFolderName, index: index);
-    //TODO change WaitUntilElementIsClickable to WaitUntilElementIsVisible
+    //example2: ActionsHelper.ReturnText(_byFolderName, index: index);    
     public string ReturnText(By locator, double maxWaitMs = Times.MINUTE, int? index = null, string elementType = null)
     {
       IWebElement element;
