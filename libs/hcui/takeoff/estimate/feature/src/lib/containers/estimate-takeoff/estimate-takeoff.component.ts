@@ -1,19 +1,20 @@
-import { DoCheck } from '@angular/core';
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
-import { Router } from '@angular/router';
-import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { StateService } from '../../application-services/state.service';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-estimate-takeoff',
   templateUrl: './estimate-takeoff.component.html',
   styleUrls: ['./estimate-takeoff.component.scss'],
 })
-export class EstimateTakeoffComponent implements OnInit, DoCheck {
+export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
+
+  isDestroyed$ = new Subject<void>();
 
   URL_ROOT = '/estimate-takeoff';
   activeToolbarItem = ToolbarOptions.AuditTrail;
@@ -21,10 +22,6 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
   showAssembliesTakeoff$: Observable<boolean>;
 
   constructor(private router: Router, private stateService: StateService) {}
-
-  ngDoCheck(): void {
-    this.activeToolbarItem = <ToolbarOptions>this.router.url.split('/').pop();
-  }
 
   ngOnInit() {
     this.showHvacTakeoff$ = combineLatest([
@@ -44,6 +41,29 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
         return isAssembliesTakeoffEnabled && selectedEstimate.industry !== DiscriminatorIndustry.HVAC;
       })
     );
+
+    this.setActiveToolbarItem(this.router.url);
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((event: NavigationEnd) => {
+        this.setActiveToolbarItem(event.url);
+      });
+  }
+
+  private setActiveToolbarItem(routerUrl: string) {
+    const urlArray = routerUrl.split('/');
+    const lastUrlPath = urlArray.pop();
+    const lastButOneUrlPath = urlArray.pop();
+    if (lastButOneUrlPath === 'assembly') {
+      this.activeToolbarItem = ToolbarOptions.Assemblies;
+    } else if (lastButOneUrlPath === 'library') {
+      this.activeToolbarItem = ToolbarOptions.Search;
+    } else {
+      this.activeToolbarItem = <ToolbarOptions>lastUrlPath;
+    }
   }
 
   onTakeoffToolbarSearch() {
@@ -73,12 +93,18 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
   }
 
   onTakeoffToolbarAssembliesTakeoff() {
-    this.stateService.featureDevRefactorAssemblyTakeoff$.pipe(take(1)).subscribe((featureDevRefactorAssemblyTakeoff) => {
-      if (featureDevRefactorAssemblyTakeoff) {
-        this.router.navigateByUrl(`${this.URL_ROOT}/assembly/takeoff`);
-      } else {
-        this.router.navigateByUrl(`${this.URL_ROOT}/assemblies`);
-      }
-    });
+    this.stateService.featureDevRefactorAssemblyTakeoff$
+      .pipe(take(1))
+      .subscribe((featureDevRefactorAssemblyTakeoff) => {
+        if (featureDevRefactorAssemblyTakeoff) {
+          this.router.navigateByUrl(`${this.URL_ROOT}/assembly/takeoff`);
+        } else {
+          this.router.navigateByUrl(`${this.URL_ROOT}/assemblies`);
+        }
+      });
+  }
+
+  ngOnDestroy() {
+    this.isDestroyed$.next();
   }
 }
