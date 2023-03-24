@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 
 import { StyleSelectorComponent } from './style-selector.component';
@@ -23,9 +24,10 @@ describe('StyleSelectorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NgSelectModule, FormsModule, RouterTestingModule],
+      imports: [NgSelectModule, FormsModule, RouterTestingModule, TranslocoTestingModule],
       declarations: [StyleSelectorComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: Router, useFactory: () => router },
       ],
