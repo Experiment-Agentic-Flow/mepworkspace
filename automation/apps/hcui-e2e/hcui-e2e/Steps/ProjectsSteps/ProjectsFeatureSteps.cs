@@ -60,7 +60,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"Project is not created")]
     public void ThenProjectIsNotCreated()
     {
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.IsProjectsPageVisible();
       bool value = _projectsPage.IsCreateProjectButtonDisplayed;
       Assert.True(value);
@@ -97,7 +97,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"Updated project details are displayed in project overview page grid")]
     public void ThenUpdatedProjectDetailsAreDisplayedInProjectOverviewPageGrid()
     {
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.IsProjectsPageVisible();
       bool value = _projectsPage.IsProjectDisplayedInGrid(EditProjectName2);
       Assert.True(value);
@@ -116,7 +116,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"Updated project details are not displayed in project overview page grid")]
     public void ThenUpdatedProjectDetailsAreNotDisplayedInProjectOverviewPageGrid()
     {
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.IsProjectsPageVisible();
       bool value = _projectsPage.IsProjectDisplayedInGrid(CancelEditProjectName1);
       Assert.True(value);
