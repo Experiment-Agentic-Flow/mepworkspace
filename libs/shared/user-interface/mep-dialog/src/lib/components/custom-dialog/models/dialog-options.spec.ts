@@ -1,7 +1,6 @@
 import {
   createDialogOptions,
   defaultDeleteConfirmationDialog,
-  defaultOkConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
 } from './dialog-options';
@@ -10,19 +9,6 @@ describe('MEPDialogOptions', () => {
   it('should provide default configuration for dialog options', () => {
     const item = createDialogOptions();
 
-    expect(item.isCloseDisabled).toBeFalsy();
-    expect(item.dialogHeight).toEqual('auto');
-    expect(item.dialogMinHeight).toEqual('120px');
-    expect(item.dialogWidth).toEqual('auto');
-  });
-
-  it('should provide default configuration for ok confirmation dialog', () => {
-    const item = defaultOkConfirmationDialog;
-
-    expect(item.title).toBeNull();
-    expect(item.message).toBeNull();
-    expect(item.primaryButtonText).toEqual('ok');
-    expect(item.secondaryButtonText).toBeNull();
     expect(item.isCloseDisabled).toBeFalsy();
     expect(item.dialogHeight).toEqual('auto');
     expect(item.dialogMinHeight).toEqual('120px');
