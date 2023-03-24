@@ -78,6 +78,7 @@
     "fontWeightBold": "Bold"
   },
   "styleSelector": {
-    "manageStyles": "Manage Styles"
+    "manageStyles": "Manage Styles",
+    "filterStyles": "Filter styles"
   }
 }
