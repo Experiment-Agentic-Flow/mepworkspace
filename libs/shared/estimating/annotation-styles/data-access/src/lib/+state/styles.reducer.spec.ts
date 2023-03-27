@@ -832,27 +832,30 @@ describe('styles Reducer', () => {
   });
 
   describe('deleteStyleSuccess', () => {
-    it('should clear the selected', () => {
-      const action = stylesActions.deleteStyleSuccess({ styleId: 'test-id' });
-      const result: StylesState = reducer(initialState, action);
+    it('should delete a company style', () => {
+      const COMPANY_STYLE_ID_TO_DELETE = 'some-id';
+      const action = stylesActions.deleteStyleSuccess({ styleId: COMPANY_STYLE_ID_TO_DELETE });
+      const state = { ...initialState, companyStyles: COMPANY_STYLES_MOCK };
+      const expectedCompanyStyles = COMPANY_STYLES_MOCK.filter((style) => style.id !== COMPANY_STYLE_ID_TO_DELETE);
+
+      const result: StylesState = reducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.selectedStyleId).toBeNull();
-      expect(result.companyStyles).toEqual(result.companyStyles.filter((x) => x.id !== 'test-id'));
+      expect(result.companyStyles).toEqual(expectedCompanyStyles);
     });
 
-    it('should remove a style id in the list of styles', () => {
-      const initialState: StylesState = <any>{
-        companyStyles: [
-          { name: 'Style1', id: '1111' },
-          { name: 'Style2', id: '2222' },
-        ],
-      };
-      const initialAction = stylesActions.deleteStyleSuccess({ styleId: '1111' });
-      const newState: StylesState = reducer(initialState, initialAction);
+    it('should delete a job style', () => {
+      const JOB_STYLE_ID_TO_DELETE = 'some-id';
+      const action = stylesActions.deleteStyleSuccess({ styleId: JOB_STYLE_ID_TO_DELETE });
+      const state = { ...initialState, jobStyles: JOB_STYLES_MOCK };
+      const expectedJobStyles = JOB_STYLES_MOCK.filter((style) => style.id !== JOB_STYLE_ID_TO_DELETE);
 
-      expect(newState.companyStyles.length).toBe(1);
-      expect(newState.selectedStyleId).toBeNull();
+      const result: StylesState = reducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.selectedStyleId).toBeNull();
+      expect(result.jobStyles).toEqual(expectedJobStyles);
     });
   });
 

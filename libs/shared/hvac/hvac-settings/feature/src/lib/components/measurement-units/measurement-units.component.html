@@ -1,0 +1,18 @@
+<div *transloco="let t; read: 'hvacSpecifications.measurementUnits'">
+  <div class="form-group">
+    <label class="theme-input-label">{{ t('defaultUnits') }}</label>
+
+    <div class="theme-radio-input" *ngFor="let choice of measurementSystemKeys">
+      <input
+        [id]="choice"
+        type="radio"
+        [value]="choice"
+        [checked]="selectedMeasurementUnit === choice"
+        (change)="onSelectionChanged($event)"
+      />
+      <label class="theme-radio-label" [for]="choice">
+        {{ t('unitTypes.' + choice) }}
+      </label>
+    </div>
+  </div>
+</div>

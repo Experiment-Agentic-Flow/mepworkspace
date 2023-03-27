@@ -95,6 +95,25 @@ export class HvacSpecificationsEffects {
     )
   );
 
+  // Whenever a material is selected, retrieve the corresponding gauges 
+  setSelectedMaterial$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacSpecificationsActions.setSelectedMaterial),
+      switchMap((action) => {
+        return this.hvacShopDataService.getGauges(action.materialId).pipe(
+          map((gauges) => {
+            return hvacSpecificationsActions.loadGaugesSuccess({ gauges });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacSpecifications.materials.loadGaugesError', error);
+            this.showApiError(innerError);
+            return of(hvacSpecificationsActions.loadGaugesFailure());
+          })
+        );
+      })
+    )
+  );
+
   private createErrorMessage(key: string, error: any): { message: string; error: any } {
     const message = this.translocoService.translateObject(key);
     return { message, error };

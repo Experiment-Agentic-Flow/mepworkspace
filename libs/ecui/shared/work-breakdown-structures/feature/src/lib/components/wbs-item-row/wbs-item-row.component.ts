@@ -1032,7 +1032,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
           estimate.wbsItems.removeById(wbsItemToDelete.id);
           wbsItemToDelete.wbsType.wbsItems.removeById(wbsItemToDelete.id);
-          this.notifyWbsItemEntityChanged(wbsItemToDelete.wbsType.id, ChangeType.Delete);
+          this.notifyWbsItemEntityChanged(wbsItemToDelete.wbsType.id, wbsItemToDelete.id, ChangeType.Delete);
       }
     }
   }
@@ -1040,11 +1040,19 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   wbsItemWasUpdated(estimate: Estimate, wbsItemChanged: {id: string; code: string; name: string; parentWbsItemId: string; wbsType: {id: string}}) {
       const wbsItem = estimate ? estimate.wbsItems.getById(wbsItemChanged?.id) : undefined;
       if (wbsItem) {
+        const oldCode = wbsItem.code;
+        const oldName = wbsItem.name;
+
         // these are the only fields the user can edit 
+        const codeChanged = wbsItem.code !== wbsItemChanged.code;
+        const nameChanged = wbsItem.name !== wbsItemChanged.name;
         wbsItem.code = wbsItemChanged.code;
         wbsItem.name = wbsItemChanged.name;
 
-        this.notifyWbsItemEntityChanged(wbsItemChanged.wbsType.id, ChangeType.Update);
+        if (codeChanged)
+          this.notifyWbsItemEntityChanged(wbsItemChanged.wbsType.id, wbsItemChanged.id, ChangeType.Update, WbsItem.nameof("code"), oldCode, wbsItem.code);
+        if (nameChanged)
+          this.notifyWbsItemEntityChanged(wbsItemChanged.wbsType.id, wbsItemChanged.id, ChangeType.Update, WbsItem.nameof("name"), oldName, wbsItem.name);
       }
   }
 
@@ -1056,7 +1064,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
         wbsItem.parentWbsItem = wbsItemParent;
         estimate.wbsItems.add(wbsItem);
 
-        this.notifyWbsItemEntityChanged(wbsItemAdded.wbsType.id, ChangeType.Add);
+        this.notifyWbsItemEntityChanged(wbsItemAdded.wbsType.id, wbsItemAdded.id, ChangeType.Add);
     }
   }
 
@@ -1067,9 +1075,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
   }
   
-  public notifyWbsItemEntityChanged(wbsTypeId: string, changeType: ChangeType) {
+  public notifyWbsItemEntityChanged(wbsTypeId: string, wbsItemId: string, changeType: ChangeType, fieldName?: string, oldValue?: any, newValue?: any) {
       if (this.wbsItemNotifier) {
-          this.wbsItemNotifier.itemsUpdated.emit({wbsTypeId: wbsTypeId, changeType: changeType});
+          this.wbsItemNotifier.itemsUpdated.emit({wbsTypeId: wbsTypeId, wbsItemId: wbsItemId, changeType: changeType, fieldName: fieldName, oldValue: oldValue, newValue: newValue});
       }
   }  
 }

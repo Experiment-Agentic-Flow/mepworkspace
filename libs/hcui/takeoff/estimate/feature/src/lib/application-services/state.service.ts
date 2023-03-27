@@ -50,6 +50,7 @@ export abstract class StateService {
   abstract featureDevRefactorTakeoff$: Observable<boolean>;
   abstract featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
+  abstract featureTopazDiscoveryUK$: Observable<boolean>;
   abstract isUnlinkedSuccessfully$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvas, CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -16,6 +16,7 @@ describe('ExportProcessor', () => {
   let legendProcessor: LegendProcessor;
   let mockPdf: jsPDF;
   let exportProcessor: ExportProcessor;
+  let activeCanvas: ActiveCanvas;
 
   beforeEach(() => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
@@ -110,6 +111,8 @@ describe('ExportProcessor', () => {
       ];
       (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
 
+      spyOn(ActiveCanvas,'applyImageOptions');
+
       // ACT
       const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
       const result = await exportProcessor.createCanvasForExport(
@@ -126,19 +129,19 @@ describe('ExportProcessor', () => {
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(480);
       expect(canvas.backgroundColor).toEqual('white');
-      expect(backgroundImage.left).toEqual(40);
-      expect(backgroundImage.top).toEqual(80);
+      expect(backgroundImage.left).toEqual(0);
+      expect(backgroundImage.top).toEqual(0);
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
       expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
-      expect(loadedObjects[0].top).toBe(165);
-      expect(loadedObjects[0].left).toBe(170);
-      expect(loadedObjects[1].top).toBe(155);
-      expect(loadedObjects[1].left).toBe(200);
-      expect(loadedObjects[1].decorations[0].top).toBe(185);
-      expect(loadedObjects[1].decorations[0].left).toBe(130);
+      expect(loadedObjects[0].top).toBe(0);
+      expect(loadedObjects[0].left).toBe(0);
+      expect(loadedObjects[1].top).toBe(-10);
+      expect(loadedObjects[1].left).toBe(30);
+      expect(loadedObjects[1].decorations[0].top).toBe(20);
+      expect(loadedObjects[1].decorations[0].left).toBe(-40);
     });
 
     it('should return a canvas with given annotations and png background drawing with rotation', async () => {
@@ -201,6 +204,8 @@ describe('ExportProcessor', () => {
       ];
       (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
 
+      spyOn(ActiveCanvas,'applyImageOptions');
+
       // ACT
       const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
       const result = await exportProcessor.createCanvasForExport(
@@ -218,19 +223,19 @@ describe('ExportProcessor', () => {
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(480);
 
-      expect(backgroundImage.setOptions).toHaveBeenCalledWith({ originX: 'left', originY: 'top', angle: 270 });
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledOnceWith(backgroundImage, undefined, 270);
       expect((fabric.util as any).applyTransformToObject).not.toHaveBeenCalled();
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
       expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
-      expect(loadedObjects[0].top).toBe(165);
-      expect(loadedObjects[0].left).toBe(170);
-      expect(loadedObjects[1].top).toBe(155);
-      expect(loadedObjects[1].left).toBe(200);
-      expect(loadedObjects[1].decorations[0].top).toBe(185);
-      expect(loadedObjects[1].decorations[0].left).toBe(130);
+      expect(loadedObjects[0].top).toBe(0);
+      expect(loadedObjects[0].left).toBe(0);
+      expect(loadedObjects[1].top).toBe(-10);
+      expect(loadedObjects[1].left).toBe(30);
+      expect(loadedObjects[1].decorations[0].top).toBe(20);
+      expect(loadedObjects[1].decorations[0].left).toBe(-40);
     });
 
     it('should return a canvas with given annotations and png background drawing with a transformation matrix', async () => {
@@ -245,6 +250,8 @@ describe('ExportProcessor', () => {
           tr: { x: 600, y: -80 },
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        scaleX:1,
+        scaleY:1
       } as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
@@ -292,6 +299,7 @@ describe('ExportProcessor', () => {
         },
       ];
       (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
+      spyOn(ActiveCanvas,'applyImageOptions');
 
       // ACT
       const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
@@ -310,19 +318,17 @@ describe('ExportProcessor', () => {
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(480);
 
-      expect(backgroundImage.setOptions).toHaveBeenCalledWith({ originX: 'left', originY: 'top' });
-      expect((fabric.util as any).applyTransformToObject).toHaveBeenCalledWith(backgroundImage, [1, 2, 3, 4, 5, 6]);
-
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledOnceWith(backgroundImage, { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }, undefined);
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
       expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
-      expect(loadedObjects[0].top).toBe(165);
-      expect(loadedObjects[0].left).toBe(170);
-      expect(loadedObjects[1].top).toBe(155);
-      expect(loadedObjects[1].left).toBe(200);
-      expect(loadedObjects[1].decorations[0].top).toBe(185);
-      expect(loadedObjects[1].decorations[0].left).toBe(130);
+      expect(loadedObjects[0].top).toBe(0);
+      expect(loadedObjects[0].left).toBe(0);
+      expect(loadedObjects[1].top).toBe(-10);
+      expect(loadedObjects[1].left).toBe(30);
+      expect(loadedObjects[1].decorations[0].top).toBe(20);
+      expect(loadedObjects[1].decorations[0].left).toBe(-40);
     });
 
     it('should include legend if generated', async () => {
@@ -384,16 +390,16 @@ describe('ExportProcessor', () => {
 
       // ASSERT
       expect(result).toBe(canvas);
-      expect(loadedObjects[0].top).toBe(165);
-      expect(loadedObjects[0].left).toBe(170);
+      expect(loadedObjects[0].top).toBe(0);
+      expect(loadedObjects[0].left).toBe(0);
 
       expect(legendProcessor.generateActiveLegendOnCanvas).toHaveBeenCalledWith(
         drawing,
         loadedObjects as Annotation[],
         canvas
       );
-      expect(legendObj.top).toBe(265);
-      expect(legendObj.left).toBe(70);
+      expect(legendObj.top).toBe(100);
+      expect(legendObj.left).toBe(-100);
     });
   });
 
