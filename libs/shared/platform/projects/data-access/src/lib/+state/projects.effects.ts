@@ -4,7 +4,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { forkJoin, Observable, of } from 'rxjs';
-import { catchError, concatMap, find, map, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
@@ -29,6 +29,7 @@ export class ProjectsEffects {
         ]).pipe(
           map(([projects, roles]) => {
             projects.map((p) => (p.currentUserRole = roles.find((r) => r.id === p.id)?.role));
+
             return ProjectsActions.loadProjectsSuccess({
               projects: projects,
             });

@@ -128,14 +128,14 @@ describe('Service: OrdersFeatureStateService', () => {
   });
 
   describe('getProject', () => {
-    it('should get project bi projectId', () => {
+    it('should get project by projectId', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       spyOn(projectsFacade, 'getProject');
 
       const subject = TestBed.inject(OrdersFeatureStateService);
       subject.getProject('1234');
 
-       expect(projectsFacade.selectProject).toHaveBeenCalled();
+       expect(projectsFacade.getProject).toHaveBeenCalled();
     })
   })
 });
