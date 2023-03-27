@@ -50,6 +50,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private stateService: StateService
   ) {
     this.stylesFacade.clearSelectedStyle();
+    this.stylesFacade.toggleCreateStyleDialog(false);
     this.configureGridOptions();
     this.fabricExtensionsService.initialize();
   }
