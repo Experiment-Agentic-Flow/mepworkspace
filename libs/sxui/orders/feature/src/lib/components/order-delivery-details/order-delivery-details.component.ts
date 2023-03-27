@@ -17,7 +17,6 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   @Output() deliveryDetailsChanged = new EventEmitter();
 
   @Input() syncOrderEnabled: boolean;
-  @Input() isSendToERPEnabled: boolean;
   @Input() isShippingForm: boolean;
   @Input() sameAddressEvent: EventEmitter<boolean>;
 

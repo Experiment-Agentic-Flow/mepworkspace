@@ -310,8 +310,7 @@
                 <p class="order-field-value margin-bottom-10">{{t("billingAddress")}}</p>
                   <mep-sxui-order-delivery-details
                     [syncOrderEnabled]="syncOrderEnabled"
-                    (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)"
-                    [isSendToERPEnabled]="isSendToERPEnabled$ | async" >
+                    (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
                   </mep-sxui-order-delivery-details>
               </div>
 
@@ -332,7 +331,6 @@
               <mep-sxui-order-delivery-details
                 [isShippingForm] = "true"
                 [sameAddressEvent]="sameAddressEvent"
-                [isSendToERPEnabled]="isSendToERPEnabled$ | async"
                 (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
               </mep-sxui-order-delivery-details>
           </div>
