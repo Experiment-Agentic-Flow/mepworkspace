@@ -20,6 +20,7 @@ import {
   DxDateBoxModule,
   DxTextAreaModule,
   DxDataGridModule,
+  DxAccordionModule
 } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
@@ -46,6 +47,7 @@ import { DerivedValueGridComponent } from './components/job-transformation/dragg
 import { JobConfigurationReworkComponent } from './components/job-configuration-rework/job-configuration-rework.component';
 import { JobsPreviewGridComponent } from './components/jobs-preview-grid/jobs-preview-grid.component';
 import { AttributeValueMappingComponent } from './components/attribute-value-mapping/attribute-value-mapping.component';
+import { PropertyValueMappingComponent } from './components/property-value-mapping/property-value-mapping.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -76,7 +78,8 @@ export const jobManagementFeatureRoutes: Route[] = [
     DxDateBoxModule,
     DxTextAreaModule,
     DxToastModule,
-    DxDataGridModule
+    DxDataGridModule,
+    DxAccordionModule
   ],
   declarations: [
     JobManagementSummaryGridComponent,
@@ -101,7 +104,8 @@ export const jobManagementFeatureRoutes: Route[] = [
     DerivedValueGridComponent,
     DerivedUomGridComponent,
     JobConfigurationReworkComponent,
-    AttributeValueMappingComponent
+    AttributeValueMappingComponent,
+    PropertyValueMappingComponent
   ],
   providers: [
     {
