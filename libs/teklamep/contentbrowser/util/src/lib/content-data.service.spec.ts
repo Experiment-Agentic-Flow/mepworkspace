@@ -11,7 +11,7 @@ import {
   ViewBodyFilter,
   FileItem,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { AsyncSubject, EMPTY, of } from 'rxjs';
+import { AsyncSubject, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { AdditionalFilter, FilterProperties, FilterValueType } from './models/filter-properties';
 
@@ -569,65 +569,6 @@ describe('ContentDataService', () => {
     });
   });
 
-  // fit('getPaginatedDataByFilters', () => {
-  //   const testData = {
-  //     items: [
-  //       {
-  //         id: 'test_1',
-  //         image: 'image.url',
-  //         contributors: [
-  //           {
-  //             provider: 'stabi',
-  //             files: [
-  //               {
-  //                 fileId: 'imageId1',
-  //               },
-  //               {
-  //                 fileId: 'tirmbimId1',
-  //               },
-  //             ],
-  //           },
-  //         ],
-  //       },
-  //       {
-  //         id: 'test_2',
-  //         contributors: [
-  //           {
-  //             provider: 'materia',
-  //             data: {
-  //               thumbnail: 'thumbnailUrl',
-  //               trimbnail: 'trimbnailUrl',
-  //             },
-  //           },
-  //         ],
-  //       },
-  //     ],
-  //   };
-  //   const testFilterProperties: FilterProperties = {
-  //     manufacturers: [],
-  //     componentGroup: 'componentGroup',
-  //     discipline: 'discipline',
-  //     productType: 'productType',
-  //     additionalFilters: [],
-  //   };
-  //   const expectedElement = { trimbimUrl: 'defined', image: 'defined', displayText: undefined };
-
-  //   spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
-  //   spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
-  //   spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(undefined);
-  //   spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
-  //   spyOn(service as any, 'setImageAndGeometry').and.callFake(() => {
-  //     expectedElement;
-  //   });
-
-  //   service.getPaginatedDataByFilters(testFilterProperties, 1, 1).subscribe((result) => {
-  //     expect(result.length).toBe(2);
-  //     expect(result.data[0].displayText).toBeUndefined();
-  //     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
-  //     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
-  //   });
-  // });
-
   it('getPaginatedDataByFilters', () => {
     const testData = {
       items: [
@@ -672,10 +613,10 @@ describe('ContentDataService', () => {
     });
 
     service.getPaginatedDataByFilters(undefined, 1, 1).subscribe((result) => {
-      expect(result.length).toBe(2);
+      expect(result.data.length).toBe(2);
       expect(result.data[0].displayText).toBeUndefined();
-      expect(result.contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
-      expect(result.checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+      expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
+      expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -731,9 +672,9 @@ describe('ContentDataService', () => {
       expect(result.data.length).toEqual(2);
       expect(result.data[0].displayText).toEqual('noGeometry');
       expect(result.data[0].trimbimUrl).toBeUndefined();
-      expect(result.contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
-      expect(result.checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
-      expect(result.setImageAndGeometry).toHaveBeenCalledTimes(2);
+      expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
+      expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+      expect((service as any).setImageAndGeometry).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -782,15 +723,15 @@ describe('ContentDataService', () => {
     spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
     spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
     spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(testData);
-    spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.callFake(() => {});
+    spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
     spyOn(service as any, 'setImageAndGeometry').and.callFake(() => {});
 
     service.getPaginatedDataByFilters(undefined, 1, 1).subscribe((result) => {
       expect(result.data.length).toEqual(2);
       expect(result.data[0].displayText).toBeUndefined();
-      expect(result.contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(0);
-      expect(result.setImageAndGeometry).toHaveBeenCalledTimes(0);
-      expect(result.checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+      expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(0);
+      expect((service as any).setImageAndGeometry).toHaveBeenCalledTimes(2);
+      expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -802,10 +743,11 @@ describe('ContentDataService', () => {
     spyOn(service as any, 'setImageAndGeometry').and.callFake(() => {});
 
     service.getPaginatedDataByFilters(undefined, 1, 1).subscribe((result) => {
-      expect(result.data.length).toEqual(0);
-      expect(result.contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
-      expect(result.checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
-      expect(result.setImageAndGeometry).toHaveBeenCalledTimes(0);
+      expect(result.data).toBe(undefined);
+      expect(result.usedFilters).toBe(undefined);
+      expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
+      expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+      expect((service as any).setImageAndGeometry).toHaveBeenCalledTimes(0);
     });
   });
 
