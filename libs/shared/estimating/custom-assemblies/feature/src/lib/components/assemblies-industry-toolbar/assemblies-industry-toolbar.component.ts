@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -10,7 +10,7 @@ import { takeUntil, withLatestFrom } from 'rxjs/operators';
   templateUrl: './assemblies-industry-toolbar.component.html',
   styleUrls: ['./assemblies-industry-toolbar.component.scss'],
 })
-export class AssembliesIndustryToolbarComponent implements OnInit {
+export class AssembliesIndustryToolbarComponent implements OnInit, OnDestroy {
   @Input() industries;
 
   @Output() industryTabClicked: EventEmitter<DiscriminatorIndustry> = new EventEmitter<DiscriminatorIndustry>();
