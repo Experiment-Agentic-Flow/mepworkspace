@@ -30,7 +30,6 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
       .pipe(
        takeUntil(this.unsubscribe$))
       .subscribe((selectedMaterialId) => {
-        console.log('MaterialDetailsComponent', 'selectedMaterialId$');
         if (selectedMaterialId) {
           // Show the spinner only if a material is selected and the gauges have to be loaded up
           this.isSpinnerVisible = true;
@@ -42,8 +41,6 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
     this.hvacSpecificationsFacade.gauges$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacSpecificationsFacade.selectedMaterialId$))
       .subscribe(([gauges, selectedMaterialId]) => {
-        console.log('MaterialDetailsComponent', 'gauges$');
-
         if (selectedMaterialId && gauges) {
           this.isSpinnerVisible = false;
           
