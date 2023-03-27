@@ -136,6 +136,10 @@ export class OrderDetailsComponent implements OnInit {
         this.billing$ = of(order.billing);
         this.delivery$ = of(order.delivery);
 
+        this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+          this.selectedProject = selectedProject as ProcurementProjectResponse;
+        })
+
         this.isOrderReadonly =
           this.order.isDigital &&
           (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
@@ -172,9 +176,7 @@ export class OrderDetailsComponent implements OnInit {
         this.orderForm.markAsPristine();
       });
 
-      this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-        this.selectedProject = selectedProject as ProcurementProjectResponse;
-      })
+
   }
 
   onStatusChanged(_: any) {
