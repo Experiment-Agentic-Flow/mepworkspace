@@ -1075,8 +1075,11 @@ describe('Assemblies Reducer', () => {
       expect(newState.folders).toEqual(expectedFolders);
     });
 
-    it('should stop spinner when a folder is moved successfully and add the  selectedFolder to moved one', () => {
+    it('should stop spinner when a folder is moved successfully, set selectedFolder to moved one and add the parentId to expandedFoldersKeys', () => {
       initialState.isSpinnerVisible = true;
+      initialState.selectedRootFolderId = 'rootId2';
+      initialState.selectedFolders = { rootId2: '75321', rootId1: '123' } as { [key: string]: string };
+      const expectedSelectedFolders = { rootId2: '2', rootId1: '123' } as { [key: string]: string };
       const state = Object.freeze({ ...initialState });
       const movedFolder: AssemblyFolder = {
         id: '2',
@@ -1091,6 +1094,7 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(state, moveFolderSuccessAction);
       expect(newState.isSpinnerVisible).toBeFalse();
+      expect(newState.selectedFolders).toEqual(expectedSelectedFolders);
     });
   });
 
