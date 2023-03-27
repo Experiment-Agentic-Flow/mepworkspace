@@ -378,7 +378,7 @@ describe('CanvasManager', () => {
         toastService,
         translocoService,
         utilities,
-        workspaceUtil,
+        workspaceUtil
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -1203,7 +1203,7 @@ describe('CanvasManager', () => {
   describe('setDrawingView', () => {
     it('should call setView if drawingId matches ActiveCanvas.drawingId without invoking CallbackInvoker', () => {
       const setViewSpy = spyOn(canvasManager, 'setView');
-      const viewport = {a: 1, tx: 2, ty: 3};
+      const viewport = { a: 1, tx: 2, ty: 3 };
       ActiveCanvas.drawingId = 'test';
 
       canvasManager.setDrawingView('test', viewport);
@@ -1213,23 +1213,21 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.relativePan).not.toHaveBeenCalled();
     });
 
-    // it('should invoke the changeDrawing callback if drawingId does not match ActiveCanvas.drawingId', () => {
-    //   const setViewSpy = spyOn(canvasManager, 'setView');
-    //   const viewport = 'viewport';
-    //   ActiveCanvas.drawingId = 'no match';
-    //   const invocation = {
-    //     name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
-    //     type: 'notify' as const,
-    //     data: 'drawingId',
-    //   };
+    it('should invoke the changeDrawing callback if drawingId does not match ActiveCanvas.drawingId', () => {
+      const setViewSpy = spyOn(canvasManager, 'setView');
+      const viewport = { a: 1, tx: 2, ty: 3 };
+      ActiveCanvas.drawingId = 'no match';
+      const invocation = {
+        name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
+        type: 'notify' as const,
+        data: 'drawingId',
+      };
 
-    //   canvasManager.loadedDrawingUrl$ = of('test1');
-    //   canvasManager.setDrawingView('drawingId', viewport);
-    //   canvasManager.loadedDrawingUrl$ = of('test2');
+      canvasManager.setDrawingView('drawingId', viewport);
 
-    //   expect(setViewSpy).not.toHaveBeenCalled();
-    //   expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
-    // });
+      expect(setViewSpy).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
+    });
   });
 
   describe('setView', () => {
@@ -1505,32 +1503,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  // describe('setBackgroundImageByUrl', () => {
-  //   beforeEach(() => {
-  //     spyOn(canvasManager, 'fitToViewport');
-  //   });
-
-  //   it('should call ActiveCanvas.applyBackgroundImageOptions with the transformation matrix and angle', async () => {
-  //     await canvasManager.setBackgroundImageByUrl(
-  //       'image-url',
-  //       90,
-  //       { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-  //       'timeLabel'
-  //     );
-
-  //     expect(ActiveCanvas.applyBackgroundImageOptions).toHaveBeenCalledWith(
-  //       { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-  //       90
-  //     );
-  //   });
-
-  //   it('should include the crossOrigin option to ensure a CORS request is made', async () => {
-  //     await canvasManager.setBackgroundImageByUrl('image-url', 0, undefined, 'timeLabel');
-
-  //     expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith('image-url', { crossOrigin: 'anonymous' });
-  //   });
-  // });
-
   describe('cancelRun()', () => {
     [true, false].forEach((value) =>
       it(`it should fire cancel run for each canvas with isExternal ${value}`, () => {
@@ -1653,15 +1625,16 @@ describe('CanvasManager', () => {
       expect(activeCanvasService.resetInitializedCanvasManager).toHaveBeenCalled();
     });
 
-    xit('should reset loadedDrawingId$', (done) => {
-      // call setBackgroundImage to set the loaded url to something
-      // canvasManager.setBackgroundImageByUrl('test-url', 0, null, 'timeLabel');
+    it('should reset loadedDrawingId$', (done) => {
+      // call loadDrawing to set the loaded url to something
+      (canvasBackgroundManager.loadBackground as jasmine.Spy).and.returnValue(true);
+      canvasManager.loadDrawing({ id: 'some-drawing-id' } as Drawing, false).then(() => {
+        canvasManager.teardown();
 
-      canvasManager.teardown();
-
-      canvasManager.loadedDrawingId$.pipe(take(1)).subscribe((url) => {
-        expect(url).toBe(null);
-        done();
+        canvasManager.loadedDrawingId$.pipe(take(1)).subscribe((url) => {
+          expect(url).toBe(null);
+          done();
+        });
       });
     });
 
@@ -1774,96 +1747,6 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.loadDrawing).toHaveBeenCalledWith(drawing, true);
     });
-
-    // it(`should set drawing DPI as ${Config.PNG_IMAGE_DPI} if drawing has no imagePath`, async () => {
-    //   const drawing = {
-    //     id: 'Test',
-    //     userId: 'Test',
-    //     name: 'Test',
-    //     originalFileName: 'Test',
-    //     imagePath: null,
-    //     pngPath: 'Test.png',
-    //     thumbnailPath: 'Test',
-    //     estimateId: 'Test',
-    //     scaleId: 'Test',
-    //     rotation: 5,
-    //     drawingStatus: 'Test',
-    //     pageNumber: 5,
-    //     order: 5,
-    //     isConverting: false,
-    //     createdDate: 'Test',
-    //     scale: null,
-    //     isDigitalDrawing: false,
-    //     isNoDrawing: false,
-    //     hasAnnotations: false,
-    //     transformMatrix: { a: 123.45 },
-    //   } as Drawing;
-
-    //   spyOn(canvasManager, 'setBackgroundImageByUrl');
-
-    //   await canvasManager.loadDrawing(drawing, false);
-
-    //   expect(canvasManager.setBackgroundImageByUrl).toHaveBeenCalledWith(
-    //     drawing.pngPath,
-    //     drawing.rotation,
-    //     {
-    //       a: 123.45,
-    //     } as TransformMatrix,
-    //     'loadImage0'
-    //   );
-    // });
-
-    // it('render PDF', async () => {
-    //   // arrange
-    //   const drawing = {
-    //     id: 'Test',
-    //     userId: 'Test',
-    //     name: 'Test',
-    //     originalFileName: 'Test',
-    //     imagePath: null,
-    //     pngPath: 'Test.png',
-    //     pdfPath: 'Test.pdf',
-    //     thumbnailPath: 'Test',
-    //     estimateId: 'Test',
-    //     scaleId: 'Test',
-    //     rotation: 5,
-    //     drawingStatus: 'Test',
-    //     pageNumber: 5,
-    //     order: 5,
-    //     isConverting: false,
-    //     createdDate: 'Test',
-    //     scale: null,
-    //     isDigitalDrawing: false,
-    //     isNoDrawing: false,
-    //     hasAnnotations: false,
-    //     transformMatrix: { a: 123.45 },
-    //   } as Drawing;
-
-    //   const loadedPdfImage = <any>{
-    //     width: 4032,
-    //     height: 2880,
-    //     top: 75,
-    //     left: 150,
-    //     name: 'Test',
-    //     calcTransformMatrix() {},
-    //   };
-
-    //   (pdfManager.canLoadPdfFileOnCanvas as jasmine.Spy).and.returnValue(true);
-    //   spyOn(pdfLoader, 'loadPdf').and.returnValue(Promise.resolve(loadedPdfImage));
-    //   spyOn(canvasManager, 'setBackgroundImageByUrl');
-
-    //   // act
-    //   await canvasManager.loadDrawing(drawing, true);
-
-    //   // assert
-    //   expect(pdfLoader.loadPdf).toHaveBeenCalledWith('Test.pdf');
-    //   expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith(loadedPdfImage);
-
-    //   expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledBefore(ActiveCanvas.applyBackgroundImageOptions);
-
-    //   expect(ActiveCanvas.applyBackgroundImageOptions).toHaveBeenCalledWith({ a: 123.45 } as TransformMatrix, 5);
-    //   expect(canvasManager.setBackgroundImageByUrl).not.toHaveBeenCalled();
-    // });
 
     it('should return if no drawing', async () => {
       spyOn(canvasManager, 'setDrawingId');
