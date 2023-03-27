@@ -1,13 +1,16 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { WbsAttribute } from '../models/wbs-attribute';
-import { WbsDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsDto, WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
-import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { WbsHierarchyNotifier, WbsItemNotifier, WbsTypeNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
+import { Subscription } from "rxjs";
 
 export class Breadcrumb {
   text: string;
   wbsItem: WbsDto;
+  level: number;
 }
 
 @Component({
@@ -16,7 +19,7 @@ export class Breadcrumb {
   templateUrl: './attribute.component.html',
   styleUrls: ['./attribute.component.css']
 })
-export class AttributeComponent implements OnInit {
+export class AttributeComponent implements OnInit, OnDestroy {
   @ViewChild('wbsAttributeDropdown') wbsAttributeDropdown: ElementRef;
 
   @Input() attribute: WbsAttribute;
@@ -28,7 +31,11 @@ export class AttributeComponent implements OnInit {
   private _selectedTakeoffItem: AddEstimateTakeoffItem[] = [];
   
   @Input() isTextFieldFocus : boolean = false;
-  @Input() set selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
+  @Input() set set_selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
+    this.setSelectedTakeoffItems(items);
+  }  
+    
+  setSelectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
     this._selectedTakeoffItem = [];
     if (items) {
       this._selectedTakeoffItem = items;
@@ -81,9 +88,10 @@ export class AttributeComponent implements OnInit {
 
               if (level < this.attribute.wbsHierarchy.wbsTypes.length - 1) {
                 const breadcrumb = new Breadcrumb();
+                breadcrumb.level = level;
                 breadcrumb.wbsItem = wbs;
                 breadcrumb.text = '';
-                if (level) 
+                if (breadcrumb.level) 
                   breadcrumb.text += ' > ';
                   
                 breadcrumb.text += wbs.code + ' ' + wbs.name;
@@ -112,6 +120,11 @@ export class AttributeComponent implements OnInit {
   //     console.log("selected Takeoff item changed", item);
   // }
 
+
+  private wbsHierarchyChangedSubscription: Subscription;
+  private wbsItemChangedSubscription: Subscription;
+  private wbsTypeChangedSubscription: Subscription;  
+  
   filterText = '';
   breadcrumbs: Breadcrumb[] = [];
 
@@ -120,9 +133,111 @@ export class AttributeComponent implements OnInit {
   //     return this.attribute.drilledWbsItems.length < this.attribute.wbsTypeHierarchy.length;
   // }
 
-  constructor() {}
+  constructor(
+    private wbsHierarchyNotifier: WbsHierarchyNotifier,
+    private wbsTypeNotifier: WbsTypeNotifier,
+    private wbsItemNotifier: WbsItemNotifier
+  ) {
+    if (this.wbsTypeNotifier) {
+      this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe((data) => {
+        console.log("AlternateComponent wbsTypeNotifier: " + JSON.stringify(data));
+        this.wbsTypeNotifierItemsUpdated(data.changeType, data.wbsTypeId, data.fieldName, data.oldValue, data.newValue);
+      });
+    }
 
-  ngOnInit() {}
+    if (this.wbsHierarchyNotifier) {
+      this.wbsHierarchyChangedSubscription = this.wbsHierarchyNotifier.itemsUpdated.subscribe((data) => {
+        console.log("AlternateComponent wbsHierarchyNotifier: " + JSON.stringify(data));
+        this.wbsHierarchyNotifierItemsUpdated(data.changeType, data.wbsHierarchyId, data.fieldName, data.oldValue, data.newValue);
+      });
+    }
+
+    if (this.wbsItemNotifier) {
+      this.wbsItemChangedSubscription = this.wbsItemNotifier.itemsUpdated.subscribe((data) => {
+        console.log("AlternateComponent wbsItemNotifier: " + JSON.stringify(data));
+        this.wbsItemNotifierItemsUpdated(data.changeType, data.wbsTypeId, data.wbsItemId, data.fieldName, data.oldValue, data.newValue);
+      });
+    }
+  }
+  
+  wbsHierarchyNotifierItemsUpdated(changeType: ChangeType, wbsHierarchyId: string, fieldName?: string, oldValue?: any, newValue?: any) {
+    if (this.attribute.wbsHierarchy.id === wbsHierarchyId) {
+      if (changeType == ChangeType.Update && fieldName == FieldPath.nameof<WbsHierarchy>('name')) {
+        const oldWbsName = oldValue;
+        const newWbsName = newValue;
+        if (oldWbsName != newWbsName) {
+          this.attribute.wbsHierarchy.name = newWbsName;
+        }
+      }
+    }    
+  }
+
+  wbsTypeNotifierItemsUpdated(changeType: ChangeType, wbsTypeId: string, fieldName?: string, oldValue?: any, newValue?: any) {
+    let wbsTypeOrHierarchy: {id: string, name: string};
+    if (this.attribute.wbsHierarchy.id === wbsTypeId)
+      wbsTypeOrHierarchy = this.attribute.wbsHierarchy;
+    else
+      wbsTypeOrHierarchy = this.attribute.wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id === wbsTypeId);
+
+    if (wbsTypeOrHierarchy) {
+      if (changeType == ChangeType.Update && fieldName == FieldPath.nameof<WbsType>("name")) {
+        const oldWbsName = oldValue;
+        const newWbsName = newValue;
+        if (oldWbsName != newWbsName) {
+          wbsTypeOrHierarchy.name = newWbsName;
+        }
+      }
+    }
+  }
+
+  wbsItemNotifierItemsUpdated(changeType: ChangeType, wbsTypeId: string, wbsItemId: string, fieldName?: string, oldValue?: any, newValue?: any) {
+    let wbsItemsList: WbsDto[];
+    if (this.attribute.wbsHierarchy.id === wbsTypeId)
+      wbsItemsList = this.attribute.wbsItemsList;
+    else { 
+      if (this.attribute.wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id === wbsTypeId))
+        wbsItemsList = this.attribute.wbsItemsList;
+    }
+
+    if (wbsItemsList) {
+      if (changeType == ChangeType.Update) {
+        if (fieldName && oldValue != newValue) {
+          wbsItemsList.forEach(wbsItem => {
+            if (wbsItem.id === wbsItemId) {
+              wbsItem[fieldName] = newValue;
+              this.breadcrumbs.forEach(breadcrumb => {
+                  breadcrumb.text = '';
+                  if (breadcrumb.level) 
+                    breadcrumb.text += ' > ';
+                    
+                  breadcrumb.text += breadcrumb.wbsItem.code + ' ' + breadcrumb.wbsItem.name;
+              });
+            }
+          });
+        }
+      }
+    }
+  }
+
+  ngOnInit() {
+  }
+
+  ngOnDestroy() {
+    if (this.wbsTypeChangedSubscription) {
+      this.wbsTypeChangedSubscription.unsubscribe();
+      this.wbsTypeChangedSubscription = undefined;
+    }    
+
+    if (this.wbsHierarchyChangedSubscription) {
+      this.wbsHierarchyChangedSubscription.unsubscribe();
+      this.wbsHierarchyChangedSubscription = undefined;
+    }    
+
+    if (this.wbsItemChangedSubscription) {
+      this.wbsItemChangedSubscription.unsubscribe();
+      this.wbsItemChangedSubscription = undefined;
+    }    
+  }
 
   get title(): string {
     let title = this.attribute.wbsHierarchy.name;
@@ -478,9 +593,10 @@ export class AttributeComponent implements OnInit {
         this.filterText = '';
 
         const breadcrumb = new Breadcrumb();
+        breadcrumb.level = this.breadcrumbs.length;
         breadcrumb.wbsItem = wbs;
         breadcrumb.text = '';
-        if (this.breadcrumbs.length) 
+        if (breadcrumb.level) 
           breadcrumb.text += ' > ';
         
         breadcrumb.text += wbs.code + ' ' + wbs.name;

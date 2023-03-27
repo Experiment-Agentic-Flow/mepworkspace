@@ -69,7 +69,8 @@
     "save": "Save",
     "duplicateName": "Please enter a unique style name",
     "pointPreviewText": "Point Preview",
-    "deleteStyleDescription": "Styles are global, this action will delete this style from use on all projects across your entire organisation. Are you sure you wish to delete?",
+    "deleteJobStyleDescription": "This action will delete this style from use on this job. Are you sure you wish to delete?",
+    "deleteCompanyStyleDescription": "Styles are global, this action will delete this style from use on all projects across your entire organisation. Are you sure you wish to delete?",
     "fontStyle": "Font Style",
     "fontSize": "Font Size",
     "fontWeight": "Font Weight",
@@ -77,6 +78,7 @@
     "fontWeightBold": "Bold"
   },
   "styleSelector": {
-    "manageStyles": "Manage Styles"
+    "manageStyles": "Manage Styles",
+    "filterStyles": "Filter styles"
   }
 }
