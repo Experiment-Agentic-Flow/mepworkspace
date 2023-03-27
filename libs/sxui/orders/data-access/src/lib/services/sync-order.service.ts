@@ -58,7 +58,7 @@ export class SyncOrderService {
     syncOrder.distributor = new Distributor();
     syncOrder.distributor.distributorId = order.erpSync.vendorCode;
     syncOrder.distributor.name = order.supplierName;
-    syncOrder.distributor.contactEmail = order.contactEmails[0];
+    syncOrder.distributor.contactEmail = order.contactEmails ? order.contactEmails[0] : undefined;
 
     //Delivery Fields
     syncOrder.delivery = new Delivery();
@@ -71,7 +71,7 @@ export class SyncOrderService {
     shipTo.country = order.delivery.country
     shipTo.postalCode = order.delivery.postalCode;
     shipTo.stateProvince = order.delivery.stateProvince;
-    syncOrder.delivery.shipTo = shipTo;
+    syncOrder.delivery.shipTo = this.allPropertiesAreNull(shipTo) ? null : shipTo;
 
     // Billing Fields
     syncOrder.billing = new Billing();
@@ -117,5 +117,9 @@ export class SyncOrderService {
   });
 
     return this.httpClient.post<string>(`${this.config.contractorIntegrationURI}/purchaseOrders`, syncOrder);
+  }
+
+  private allPropertiesAreNull(obj: any): boolean {
+    return Object.values(obj).every((val) => val === null);
   }
 }
