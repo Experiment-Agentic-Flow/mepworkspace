@@ -37,7 +37,7 @@ export class OrderDetailsComponent implements OnInit {
   isOrderReadonly = false;
   isOrderDraft = false;
   enableERPValidation = false;
-  selectedTab = 0;
+  selectedTab: number;
   sameAddressIsCheck: boolean;
 
   private unsubscribe$ = new Subject();
@@ -170,7 +170,9 @@ export class OrderDetailsComponent implements OnInit {
     let isOrderDeliveryFormValid = this.orderDeliveryDetailsComponent.orderDeliveryForm?.valid;
     let isOrderDetailFormValid = this.erpJobCodeControl.valid && this.glCodeControl.valid && this.vendorCodeControl.valid;
 
-    this.changeTab(isOrderDeliveryFormValid, isOrderDetailFormValid);
+    if(!isOrderDetailFormValid || !isOrderDeliveryFormValid) {
+      this.changeTab(isOrderDeliveryFormValid, isOrderDetailFormValid);
+    }
 
     this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && isOrderDeliveryFormValid);
     this.enableERPValidation = false;

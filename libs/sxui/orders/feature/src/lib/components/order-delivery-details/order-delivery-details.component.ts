@@ -1,6 +1,6 @@
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from "@angular/core";
-import { AbstractControl, FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
 import { CivicAddress, OrderResponse } from "@hcworkspace/sxui/orders/model";
 import { Subject } from "rxjs";
@@ -18,7 +18,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
 
   @Input() syncOrderEnabled: boolean;
   @Input() isSendToERPEnabled: boolean;
-  @Input() isDeliveryForm: boolean;
+  @Input() isShippingForm: boolean;
   @Input() sameAddressEvent: EventEmitter<boolean>;
 
   orderDeliveryForm: FormGroup;
@@ -108,12 +108,15 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     });
 
     this.orderDeliveryForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.order[this.isDeliveryForm ? 'delivery' : 'billing'] = {
+      let selectedState = ProvincesOfCA.find(x => x.name === this.stateControl.value) ??
+        StatesOfUS.find(x => x.name === this.stateControl.value);
+
+      this.order[this.isShippingForm ? 'delivery' : 'billing'] = {
         country: this.countryControl.value,
         address1: this.addressLine1Control.value,
         address2: this.addressLine2Control.value,
         city: this.cityControl.value,
-        stateProvince: this.stateControl.value,
+        stateProvince: selectedState?.abbreviation,
         postalCode: this.postalCodeControl.value
       } as CivicAddress;
 
@@ -137,12 +140,12 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   private loadInformations() {
     if(this.order) {
       this.orderDeliveryForm.patchValue({
-        country: this.isDeliveryForm ? this.order.delivery.country : this.order.billing.country,
-        addressLine1: this.isDeliveryForm ? this.order.delivery.address1 : this.order.billing.address1,
-        addressLine2: this.isDeliveryForm ? this.order.delivery.address2 : this.order.billing.address2,
-        city: this.isDeliveryForm ? this.order.delivery.city : this.order.billing.city,
-        state: this.isDeliveryForm ? this.order.delivery.stateProvince : this.order.billing.stateProvince,
-        postalCode: this.isDeliveryForm ? this.order.delivery.postalCode : this.order.billing.postalCode
+        country: this.isShippingForm ? this.order.delivery.country : this.order.billing.country,
+        addressLine1: this.isShippingForm ? this.order.delivery.address1 : this.order.billing.address1,
+        addressLine2: this.isShippingForm ? this.order.delivery.address2 : this.order.billing.address2,
+        city: this.isShippingForm ? this.order.delivery.city : this.order.billing.city,
+        state: this.isShippingForm ? this.order.delivery.stateProvince : this.order.billing.stateProvince,
+        postalCode: this.isShippingForm ? this.order.delivery.postalCode : this.order.billing.postalCode
       });
     }
   }
