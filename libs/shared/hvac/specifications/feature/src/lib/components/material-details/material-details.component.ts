@@ -27,8 +27,7 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
     this.setupGridOptions();
 
     this.hvacSpecificationsFacade.selectedMaterialId$
-      .pipe(
-       takeUntil(this.unsubscribe$))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedMaterialId) => {
         if (selectedMaterialId) {
           // Show the spinner only if a material is selected and the gauges have to be loaded up
