@@ -55,15 +55,11 @@ export class LabEqBaseRateColumnRowComponent {
 
   changedName() {
     const newName = this.baseRateColumnRow.nameLogic.value.trim();
-    if (this.baseRateColumnRow.name !== newName) {
-      this.baseRateColumnRow.name = newName;
-      if (this.rowUpdated)
-        this.rowUpdated.emit({row: this.baseRateColumnRow, fieldName: FieldPath.nameof<BaseRateColumnRow>("name")});
-      
-      // if the name got trimmed, put the trimmed value back
-      if (this.baseRateColumnRow.nameLogic.value !== newName)
-        this.baseRateColumnRow.nameLogic.value = newName;
-    }
+    if (this.rowUpdated)
+      this.rowUpdated.emit({ row: this.baseRateColumnRow, fieldName: FieldPath.nameof<BaseRateColumnRow>("name") });
+
+    if (this.baseRateColumnRow.nameLogic.value !== newName)
+      this.baseRateColumnRow.nameLogic.value = newName;
   }
 /*
   expandOrCollapseRow() {
