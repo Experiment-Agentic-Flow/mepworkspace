@@ -127,6 +127,16 @@ describe('MaterialDetailsComponent', () => {
       expect(component.isSpinnerVisible).toBeFalse();
     });
 
+    it('should set isGaugesGridVisible to false and isSpinnerVisible to true on invalid gauges$', () => {
+      hvacFacade.selectedMaterialId$ = of('metalId');
+      hvacFacade.gauges$ = of(undefined);
+
+      component.ngOnInit();
+
+      expect(component.isGaugesGridVisible$.value).toBeFalse();
+      expect(component.isSpinnerVisible).toBeTrue();
+    });
+
     it('should use gridConfig to configure the gridOptions', () => {
       const gridConfigSpy = spyOn(gridConfigStub, 'getGridOptions').and.returnValue(mockGridOptions);
 
