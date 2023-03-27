@@ -92,7 +92,7 @@ export class PriceRequestListGridComponent implements OnInit {
     if (event.itemData.id === 4) {
       message = this.getTranslatedValue(this.translationBaseSelector + '.templateDownloaded');
     } else {
-      message = this.getTranslatedValue(this.translationBaseSelector + '.itemDownloaded');
+      message = this.getTranslatedValue(this.translationBaseSelector + '.itemsDownloaded');
     }
     this.toastService.success(message);
   }
