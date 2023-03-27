@@ -144,8 +144,9 @@ describe('EstimateTakeoffComponent', () => {
       { page: 'Old Assemblies', path: './assemblies', toolbarOption: ToolbarOptions.Assemblies },
 
       // Post-TruEst_DEV_RefactorTakeoff feature paths...
-      { page: 'New Library', path: './library/takeoff', toolbarOption: ToolbarOptions.Search },
       { page: 'New Assemblies', path: './assembly/takeoff', toolbarOption: ToolbarOptions.Assemblies },
+      { page: 'New Ductwork', path: './hvac/takeoff', toolbarOption: ToolbarOptions.HVAC },
+      { page: 'New Library', path: './library/takeoff', toolbarOption: ToolbarOptions.Search },
     ].forEach(({ page, path, toolbarOption }) => {
       it(`should set '${toolbarOption}' as active toolbar item on '${page}' page`, () => {
         routerEvent$.next(new NavigationEnd(1, path, '/'));
