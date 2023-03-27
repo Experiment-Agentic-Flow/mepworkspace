@@ -138,6 +138,16 @@ describe('MaterialDetailsComponent', () => {
       expect(component.isSpinnerVisible).toBeFalse();
     });
 
+    it('should set isGaugesGridVisible to false and isSpinnerVisible to false on invalid selectedMaterialId$', () => {
+      hvacFacade.selectedMaterialId$ = of(undefined);
+      hvacFacade.gauges$ = of(gauges);
+
+      component.ngOnInit();
+
+      expect(component.isGaugesGridVisible$.value).toBeFalse();
+      expect(component.isSpinnerVisible).toBeFalse();
+    });
+
     it('should set isGaugesGridVisible to false and isSpinnerVisible to true on invalid gauges$', () => {
       hvacFacade.selectedMaterialId$ = of('metalId');
       hvacFacade.gauges$ = of(undefined);
