@@ -3,7 +3,7 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Observable, Subject } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
+import { StateService } from '@hcworkspace/hcui/summary/data-access';
 
 @Component({
   selector: 'mep-summary',
