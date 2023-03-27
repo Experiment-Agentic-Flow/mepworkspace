@@ -14,7 +14,7 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { StateService } from '../../application-services/state.service';
-import { take } from 'rxjs/operators';
+import { switchMap, take } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -30,7 +30,6 @@ export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   filteredStyles: Style[] = [];
   searchValue = '';
 
-  styles$: Observable<Style[]>;
   private allStyles: Style[] = [];
   private unsubscribe$ = new Subject();
 
@@ -80,13 +79,16 @@ export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   setupStyles() {
-    this.stateService.isIndustrySelectionEnabled$.pipe(take(1)).subscribe((isIndustrySelectionEnabled) => {
-      this.styles$ = isIndustrySelectionEnabled ? this.stylesFacade.jobStyles$ : this.stylesFacade.companyStyles$;
-    });
-
-    this.styles$.pipe(takeUntil(this.unsubscribe$)).subscribe((styles) => {
-      this.allStyles = this.filteredStyles = styles;
-    });
+    this.stateService.isIndustrySelectionEnabled$
+      .pipe(
+        take(1),
+        switchMap((isIndustrySelectionEnabled) => {
+          return isIndustrySelectionEnabled ? this.stylesFacade.jobStyles$ : this.stylesFacade.companyStyles$;
+        })
+      )
+      .subscribe((styles) => {
+        this.allStyles = this.filteredStyles = styles;
+      });
   }
 
   clearStyleSearch() {

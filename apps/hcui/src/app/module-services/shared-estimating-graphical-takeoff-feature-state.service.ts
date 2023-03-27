@@ -40,9 +40,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     map((data) => data.TruEst_LC_DetachedWindowSelect || environment.features.detachedWindowSelect)
   );
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
-  isStylesIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_DEV_DiffLevelsStyles)
-  );
+  isStylesIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>

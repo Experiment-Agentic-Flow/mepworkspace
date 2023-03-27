@@ -91,6 +91,22 @@ describe('LicenseFacade', () => {
     });
   });
 
+  [true, false].forEach((value) => {
+    it('featureDevDiffLevelsStyles$ should return TruEst_LC_DEV_DiffLevelsStyles FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_LC_DEV_DiffLevelsStyles: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDevDiffLevelsStyles$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
   it('newCustomerSelection() should dispatch a newCustomerSelection action', () => {
     const facade = TestBed.inject(LicenseFacade);
     const store = TestBed.inject(Store);
