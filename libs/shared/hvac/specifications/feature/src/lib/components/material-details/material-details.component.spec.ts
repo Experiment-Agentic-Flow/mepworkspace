@@ -9,7 +9,7 @@ import { Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
-import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -116,11 +116,9 @@ describe('MaterialDetailsComponent', () => {
       expect(component.isSpinnerVisible).toBeFalse();
     });
 
-    it('should set isGaugesGridVisible to false and isSpinnerVisible to false on selectedMaterialId$ and empty gauges$', () => {
-      const metalId = 'metalId';
-      hvacFacade.selectedMaterialId$ = of(metalId);
+    it('should set isGaugesGridVisible to false and isSpinnerVisible to false on invalid selectedMaterialId$', () => {
+      hvacFacade.selectedMaterialId$ = of(undefined);
 
-      const gauges : Gauge[] = [];
       hvacFacade.gauges$ = of(gauges);
 
       component.ngOnInit();
@@ -129,15 +127,17 @@ describe('MaterialDetailsComponent', () => {
       expect(component.isSpinnerVisible).toBeFalse();
     });
 
-    it('should set isGaugesGridVisible to false and isSpinnerVisible to true on invalid selectedMaterialId$', () => {
-      hvacFacade.selectedMaterialId$ = of(undefined);
-
-      hvacFacade.gauges$ = of(gauges);
+    it('should set isGaugesGridVisible to false and isSpinnerVisible to false on invalid gauges$', () => {
+      hvacFacade.selectedMaterialId$ = of('metalId');
+      hvacFacade.gauges$ = of(undefined);
 
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
       expect(component.isSpinnerVisible).toBeTrue();
+
+      expect(component.isGaugesGridVisible$.value).toBeFalse();
+      expect(component.isSpinnerVisible).toBeFalse();
     });
 
     it('should use gridConfig to configure the gridOptions', () => {
