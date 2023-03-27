@@ -1,4 +1,5 @@
 {
+  "name": "electricaldomain-supply-data-access",
   "projectType": "library",
   "sourceRoot": "libs/electricaldomain/supply/data-access/src",
   "prefix": "mep",
