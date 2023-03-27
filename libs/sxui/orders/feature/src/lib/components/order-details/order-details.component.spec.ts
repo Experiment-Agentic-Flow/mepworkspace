@@ -591,8 +591,6 @@ describe('OrderDetailsComponent', () => {
       selectedProjectBehaviorSubject$.next(project);
     });
 
-    //here
-
     it('should set submitted as false when order is changed', () => {
       component.isSubmitted = true;
 
