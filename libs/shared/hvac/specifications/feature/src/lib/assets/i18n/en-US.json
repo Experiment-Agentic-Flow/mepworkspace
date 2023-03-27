@@ -32,11 +32,13 @@
     "gaugesGrid": {
       "gauge": "Gauge",
       "weight": "Weight",
-      "kilogramAbbreviated": "kg",
-      "squareMetersAbbreviated": "sqm",
-      "poundsAbbreviated": "lb",
-      "squareFeetAbbreviated": "sqft",
       "flatSheetPrice": "Flat Sheet Price"
+    },
+    "units": {
+      "kilogram": "kg",
+      "squareMeter": "sqm",
+      "pound": "lb",
+      "squareFoot": "sqft"
     }
   },
   "userSettings": {
