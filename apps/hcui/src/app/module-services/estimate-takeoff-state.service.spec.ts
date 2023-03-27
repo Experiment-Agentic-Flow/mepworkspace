@@ -12,7 +12,6 @@ import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworksp
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -57,6 +56,9 @@ describe('EstimateTakeoffStateService', () => {
     },
     featureFlagData$: EMPTY,
     get featureLinkUnlinkAnnotation$() {
+      return of(false);
+    },
+    get featureTopazDiscoveryUK$() {
       return of(false);
     },
   };
@@ -665,6 +667,20 @@ describe('EstimateTakeoffStateService', () => {
 
       const emit = [];
       subject.featureLinkUnlinkAnnotation$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureTopazDiscoveryUK$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade,'featureTopazDiscoveryUK$').and.returnValue(of(testcase));
+
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureTopazDiscoveryUK$.subscribe((result) => emit.push(result));
 
       expect(emit[0]).toEqual(testcase);
     });

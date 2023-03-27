@@ -22,6 +22,7 @@ import {
 import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add-assembly.component';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 describe('FavoritesTakeoffComponent', () => {
   beforeEach(async () => {
@@ -33,10 +34,13 @@ describe('FavoritesTakeoffComponent', () => {
       contentProviders$: EMPTY,
       favoritesContentProviders$: EMPTY,
       featureDevBreadcrumbs$: of(false),
+      featureTopazDiscoveryUK$: of(false),
     });
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
       selectedLineItem$: of(<any>{}),
     });
+
+    const mepToastServiceStub = MockService(MepToastService);
 
     await TestBed.configureTestingModule({
       imports: [HcuiTakeoffEstimateUiModule.forRoot(), TranslocoTestingModule],
@@ -52,6 +56,7 @@ describe('FavoritesTakeoffComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: MepToastService, useFactory: () => mepToastServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -214,6 +219,46 @@ describe('FavoritesTakeoffComponent', () => {
           expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('1', catalog);
         }
       );
+    it('should show error toast takeoff luckins catalog if topaz discovery UK is enabled', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const mepToastService: MepToastService = TestBed.inject(MepToastService);
+      stateService.contentProviders$ = of(<any>contentProviders);
+      stateService.featureTopazDiscoveryUK$ = of(true);
+      const toastServiceSpy = spyOn(mepToastService, 'error');
+      const transolocoService: TranslocoService = TestBed.inject(TranslocoService);
+      const transolocoServiceSpy = spyOn(transolocoService, 'translate');
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable(),
+        },
+      };
+
+      const takeoffContentService = TestBed.inject(TakeoffContentService);
+      takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
+
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      fixture.detectChanges();
+
+      const contentSearchComponent = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+      contentSearchComponent.searchReady.emit(options);
+
+      addItemSubject.next({
+        providerKey: 'favorites',
+        data: {
+          source: Catalog.Luckins,
+          sourceId: '123456',
+        },
+      });
+      fixture.detectChanges();
+
+      expect(takeoffContentService.prepareContentForTakeoff).not.toHaveBeenCalled();
+      expect(toastServiceSpy).toHaveBeenCalled();
+      expect(transolocoServiceSpy).toHaveBeenCalledWith('estimateTakeoffFeature.addItem.takeoffFavoritesLuckinsError');
+    });
   });
 
   describe('Add takeoff', () => {

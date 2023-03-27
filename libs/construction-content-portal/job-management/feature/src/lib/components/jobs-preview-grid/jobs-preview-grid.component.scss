@@ -1,10 +1,14 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+.imported-header-column, .mapped-to-column {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 600;
+  color: $col_trimble_brand_neutral_gray;
+}
+
 :host ::ng-deep #jobsPreviewGrid {
   margin-bottom: 40px;
-  .dx-template-wrapper {
-    line-height: 24px !important;
-  }
   .dx-datagrid-text-content {
     font-family: "Open Sans" !important;
     font-style: normal !important;
@@ -66,5 +70,13 @@
 
   .dx-datagrid-text-content {
     float: left;
+  }
+
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    color: $col_trimble_brand_neutral_gray;
   }
 }
