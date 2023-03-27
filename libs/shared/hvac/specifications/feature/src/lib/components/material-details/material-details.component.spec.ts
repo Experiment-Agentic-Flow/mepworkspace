@@ -50,7 +50,6 @@ describe('MaterialDetailsComponent', () => {
 
       gridConfigStub = MockService(GaugesGridConfig, {
         getGridOptions: () => {
-          console.log(new Date().toLocaleTimeString(), 'Spec', 'Mock getGridOptions'); // TODO remove logging
           return mockGridOptions;
         },
       });
@@ -97,7 +96,6 @@ describe('MaterialDetailsComponent', () => {
       const metalId = 'metalId';
       hvacFacade.selectedMaterialId$ = of(metalId);
 
-      console.log(new Date().toLocaleTimeString(), 'Spec', 'component.ngOnInit();'); // TODO remove logging
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
