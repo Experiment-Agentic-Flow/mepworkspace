@@ -4,7 +4,7 @@
       <div class="form-group fx-flex-50">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="!orderDeliveryForm.get('country').value && syncOrderEnabled && isSendToERPEnabled || shippingFormHasValues">
+          [class.theme-input-required-asterisk]="!orderDeliveryForm.get('country').value && syncOrderEnabled || shippingFormHasValues">
             {{t('country')}}
         </label>
 
@@ -42,7 +42,7 @@
       <div class="form-group">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="!orderDeliveryForm.get('addressLine1').value && syncOrderEnabled && isSendToERPEnabled || shippingFormHasValues">
+          [class.theme-input-required-asterisk]="!orderDeliveryForm.get('addressLine1').value && syncOrderEnabled || shippingFormHasValues">
             {{ t('addressLine1') }}
         </label>
 
@@ -103,7 +103,7 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('city').value && syncOrderEnabled && isSendToERPEnabled || shippingFormHasValues">
+                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('city').value && syncOrderEnabled || shippingFormHasValues">
                   {{ t('city') }}
                 </label>
 
@@ -143,7 +143,7 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('state').value && syncOrderEnabled && isSendToERPEnabled || shippingFormHasValues">
+                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('state').value && syncOrderEnabled || shippingFormHasValues">
                   {{ t('stateProvince') }}
                 </label>
 
@@ -176,7 +176,7 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('postalCode').value && syncOrderEnabled && isSendToERPEnabled || shippingFormHasValues">
+                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('postalCode').value && syncOrderEnabled || shippingFormHasValues">
                   {{ t('postalCode') }}
               </label>
 
