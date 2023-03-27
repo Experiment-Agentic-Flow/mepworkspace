@@ -34,7 +34,7 @@ namespace MEP.automation.project.Helper
 
     public void CreateProject(string projectName, ProjectFields projectFields = null)
     {
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
 
@@ -57,12 +57,12 @@ namespace MEP.automation.project.Helper
       _waitHelper.PowerNap();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _createProjectPopUpPage.IsCreateProjectPopUpNotDisplayed();
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     public void CancelCreateProject(string projectName)
     {
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _createProjectPopUpPage.EnterProjectName(projectName);
@@ -117,7 +117,7 @@ namespace MEP.automation.project.Helper
     public void DeleteAllProjects()
     {  
       _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.WaitUntilCreateButtonVisible();
 
       var count = _projectsPage.ReturnNumberOfProjects();
@@ -129,7 +129,7 @@ namespace MEP.automation.project.Helper
         _projectsPage.ClickFirstProjectNameDisplayed();
         _projectsPage.ClickDeleteIcon();
         _deleteProjectPopUpPage.ClickYesDeleteButtonInPrompt();
-        _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+        _spinner.WaitForBigBlueSpinnerToBeInvisible();
         _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       }
     }
@@ -153,7 +153,7 @@ namespace MEP.automation.project.Helper
     {      
       _waitHelper.PowerNap("medium");
       _projectsPage.ClickProjectsLink();
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.IsProjectsPageVisible();
     }
 
