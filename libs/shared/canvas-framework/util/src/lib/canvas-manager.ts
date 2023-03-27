@@ -533,7 +533,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.clear();
   }
 
-  setDrawingView(drawingId, viewport) {
+  setDrawingView(drawingId: string, viewport: { a: number; tx: number; ty: number }) {
     if (ActiveCanvas.drawingId !== drawingId) {
       this.nextView = viewport; // When the drawing has finished loading, this view will be applied
       CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.changeDrawingCallBack, type: 'notify', data: drawingId });
