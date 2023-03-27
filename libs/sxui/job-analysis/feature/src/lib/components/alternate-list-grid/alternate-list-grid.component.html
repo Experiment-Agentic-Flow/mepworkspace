@@ -20,25 +20,6 @@
       </h3>
     </div>
   </div>
-  <div class="Items-count-container row">
-    <div class="item-count-div">
-      <div class="Items-count col-6">{{ getAlternateItemsCountText() }}</div>
-      <div class="items-actions col-6" *ngIf="crossReferencePopUpData?.altItems.length">
-        <span [ngClass]="{ 'btn-disabled': true }">
-          <img class="" src="/assets/images/delete.svg" alt="{{ t('deleteIcon') }}" />
-        </span>
-        <dx-button
-          id="addItemButton"
-          (onClick)="onAddItemClick()"
-          icon="/assets/icons/add.svg"
-          stylingMode="contained"
-          text="{{ t('addItems') }}"
-          type="default"
-        >
-        </dx-button>
-      </div>
-    </div>
-  </div>
   <div class="row alternate-list-add-items" *ngIf="crossReferencePopUpData?.altItems.length === 0">
     <div>
       <img src="/assets/images/sad.svg" alt="{{ t('noItems') }}" />
@@ -57,44 +38,77 @@
 
   <div class="row" *ngIf="crossReferencePopUpData?.altItems.length">
     <div id="gridContainer">
-      <dx-data-grid id="alternateListGrid" #dataGridRef [dataSource]="crossReferencePopUpData?.altItems" keyExpr="id" [showBorders]="true">
+      <dx-data-grid
+       id="alternateListGrid"
+       #dataGridRef
+       [dataSource]="crossReferencePopUpData?.altItems"
+        keyExpr="id"
+        [showBorders]="true"
+        (onSelectionChanged)="onSelectionChanged($event)"
+        >
+        <dxo-sorting mode="multiple"></dxo-sorting>
+        <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
+        <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
+        <dxo-toolbar>
+          <dxi-item cssClass="custom-column-chooser-btn" location="before" name="columnChooserButton"
+            [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"></dxi-item>
+          <dxi-item location="before" cssClass="list-count" name="listCount">
+            {{ getAlternateItemsCountText() }}
+          </dxi-item>
+          <dxi-item location="after">
+            <div class="actions-container">
+              <span [ngClass]="disableIcon ? 'btn-disabled': ''" (click)="onDeleteClick()">
+                <img class="" src="/assets/images/delete.svg" alt="{{ t('deleteIcon') }}" />
+              </span>
+              <dx-button
+                id="addItemButton"
+                (onClick)="onAddItemClick()"
+                icon="/assets/icons/add.svg"
+                stylingMode="contained"
+                text="{{ t('addItems') }}"
+                type="default"
+              >
+              </dx-button>
+            </div>
+          </dxi-item>
+        </dxo-toolbar>
         <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
         <dxi-column
           dataField="resUpc"
           [alignment]="'left'"
           caption="{{ t('upc') }}"
-          [allowFiltering]="false"
+          [allowHeaderFiltering]="false"
           [allowSorting]="false"
         ></dxi-column>
         <dxi-column
           dataField="resManufacturer"
           caption="{{ t('manufacturer') }}"
-          [allowFiltering]="false"
-          [allowSorting]="false"
+          [allowHeaderFiltering]="true"
+          [allowSorting]="true"
         ></dxi-column>
         <dxi-column
           dataField="resManufacturerCatalogCode"
           caption="{{ t('manufacturerCatalogCode') }}"
-          [allowFiltering]="false"
+          [allowHeaderFiltering]="false"
           [allowSorting]="false"
         ></dxi-column>
         <dxi-column
           dataField="description"
           [allowSorting]="false"
           caption="{{ t('description') }}"
-          [allowFiltering]="false"
+          [allowHeaderFiltering]="false"
         ></dxi-column>
         <dxi-column
           dataField="price"
           [allowSorting]="false"
           caption="{{ t('price') }}"
-          [allowFiltering]="false"
+          [allowHeaderFiltering]="false"
         ></dxi-column>
         <dxi-column
           dataField="alternateSource"
-          [allowSorting]="false"
+          [allowSorting]="true"
           caption="{{ t('alternateSource') }}"
-          [allowFiltering]="false"
+          [allowHeaderFiltering]="true"
         ></dxi-column>
       </dx-data-grid>
     </div>
