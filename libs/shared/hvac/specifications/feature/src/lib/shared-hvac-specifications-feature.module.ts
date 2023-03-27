@@ -14,7 +14,7 @@ import { SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-inter
 import { MaterialsComponent } from './components/materials/materials.component';
 import { AngularSplitModule } from 'angular-split';
 import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
-import { EditDialogComponent as EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
+import { EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
 import { MaterialDetailsComponent } from './components/material-details/material-details.component';
