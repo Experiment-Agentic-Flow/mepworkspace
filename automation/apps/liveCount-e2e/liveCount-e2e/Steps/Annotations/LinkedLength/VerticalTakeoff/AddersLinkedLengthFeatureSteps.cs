@@ -187,7 +187,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
           return;
       }
 
-      Assert.Equal(expectedAddersData.Adders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal(expectedAddersData.Adders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAdderValueField());
 
       int[] xyCoords2 = {
         xy300CanvasCoordinates.xCoord,
@@ -210,7 +210,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
           return;
       }
 
-      Assert.Equal(expectedAddersData.Adders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal(expectedAddersData.Adders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAdderValueField());
     }
 
     [Then(@"the estimator applies a new vertical adder value in the Annotation Properties Side Panel")]

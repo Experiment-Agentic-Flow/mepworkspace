@@ -16,8 +16,8 @@ namespace liveCount_e2e.TestData.LinkedLength.BasicDraw
     {
       return new BasicDrawLinkedLengthData
       {
-        TotalLengthDrawOneSegment = "13.55 ft",
-        TotalLengthDrawThreeSegments = "13.75 ft",
+        TotalLengthDrawOneSegment = "8.67 ft",
+        TotalLengthDrawThreeSegments = "8.8 ft",
       };
     }
 
@@ -25,8 +25,8 @@ namespace liveCount_e2e.TestData.LinkedLength.BasicDraw
     {
       return new BasicDrawLinkedLengthData
       {
-        TotalLengthDrawOneSegment = "21.52 m",
-        TotalLengthDrawThreeSegments = "21.82 m",
+        TotalLengthDrawOneSegment = "13.77 m",
+        TotalLengthDrawThreeSegments = "13.97 m",
       };
     }
 

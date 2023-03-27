@@ -137,7 +137,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       var expectedDefaultDimensionData = DimensionDrawData.GetAnnotationPropertiesGeneralImperialMetricDimension();
-      var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesDefault();
+      var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
 
       DimensionDrawData expectedDimensionDrawData;
       switch (unitOfMeasure)

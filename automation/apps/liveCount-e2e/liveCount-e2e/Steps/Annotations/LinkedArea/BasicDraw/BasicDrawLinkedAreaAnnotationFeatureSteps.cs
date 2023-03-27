@@ -154,7 +154,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelForImperialFeetInches(string unitOfMeasure)
       {
         var expectedDefaultLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesGeneralImperialMetricLinkedArea();
-        var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesDefault();
+        var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
 
         LinkedAreaDrawData expectedLinkedAreaData;
         switch (unitOfMeasure)
