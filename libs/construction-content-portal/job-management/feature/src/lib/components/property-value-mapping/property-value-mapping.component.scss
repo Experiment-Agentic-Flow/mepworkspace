@@ -4,20 +4,22 @@
   justify-content: flex-end;
   font-family: "Open Sans";
   font-style: normal;
-  font-weight: 400;
-  font-size: 12px;
+  font-weight: 600;
+  font-size: 14px;
   align-items: center;
   letter-spacing: 0.15px;
   color: $col_gray_14;
   &-user{
-    margin-right: 10px;
+    margin-right: 20px;
     &-label{
       margin: auto;
+      margin-bottom: 7px;
       &-text {
+        margin-left: 4px;
         font-family: 'Open Sans';
         font-style: normal;
         font-weight: 600;
-        font-size: 12px;
+        font-size: 13px;
         line-height: 18px;
       }
     }
@@ -27,14 +29,16 @@
     }
   }
   &-suggested {
-    margin-right: 10px;
+    margin-right: 20px;
     &-label{
       margin: auto;
+      margin-bottom: 7px;
       &-text {
+        margin-left: 4px;
         font-family: 'Open Sans';
         font-style: normal;
         font-weight: 600;
-        font-size: 12px;
+        font-size: 13px;
         line-height: 18px;
       }
     }
@@ -42,6 +46,9 @@
       margin-right: 2px;
       color: $col_trimble_brand_neutral_green;
     }
+  }
+  &-icon {
+    margin-bottom: 4px;
   }
   .mapped-icon{
     background: $col_trimble_brand_neutral_green;
