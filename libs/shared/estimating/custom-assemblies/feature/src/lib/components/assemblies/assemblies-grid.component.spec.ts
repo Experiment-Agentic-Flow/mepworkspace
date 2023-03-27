@@ -186,7 +186,7 @@ describe('AssembliesGridComponent', () => {
       expect(selectRowsSpy).toHaveBeenCalledWith([assembly.id], false);
     }));
 
-    it('should set selectedRowKeys empty when data is loaded and selectedAssembly does not exist', () => {
+    it('should set selectedRowKeys empty and selectAssembly to null when data is loaded and selectedAssembly does not exist', () => {
       const assembly = {
         id: '123',
         path: '',
@@ -208,6 +208,8 @@ describe('AssembliesGridComponent', () => {
       (assembliesFacade.assemblies$ as BehaviorSubject<Assembly[]>).next([assembly]);
 
       expect(component.gridOptions.selectedRowKeys.length).toEqual(0);
+
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null);
     });
 
     describe('on selectedFolder$ emits', () => {

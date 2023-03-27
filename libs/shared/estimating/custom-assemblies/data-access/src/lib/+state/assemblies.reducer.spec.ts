@@ -216,9 +216,9 @@ describe('Assemblies Reducer', () => {
       { id: '12345', path: 'ParentFolder3', parentId: '0' },
       { id: '456', path: 'ChildFolder1', parentId: '12345' },
     ] as AssemblyFolder[];
-    const expectedSelectedFolders = { 'rootId2': '75321' } as { [key: string]: string };
+    const expectedSelectedFolders = { rootId2: '75321' } as { [key: string]: string };
     initialState.folders = initialFolders;
-    initialState.selectedFolders = { 'rootId2': '75321', 'rootId1': '123' } as { [key: string]: string };
+    initialState.selectedFolders = { rootId2: '75321', rootId1: '123' } as { [key: string]: string };
     initialState.selectedRootFolderId = 'rootId1';
     const state = Object.freeze({ ...initialState });
 
@@ -1058,8 +1058,11 @@ describe('Assemblies Reducer', () => {
       expect(newState.folders).toEqual(expectedFolders);
     });
 
-    it('should stop spinner when a folder is moved successfully and add the  selectedFolder to moved one', () => {
+    it('should stop spinner when a folder is moved successfully, set selectedFolder to moved one and add the parentId to expandedFoldersKeys', () => {
       initialState.isSpinnerVisible = true;
+      initialState.selectedRootFolderId = 'rootId2';
+      initialState.selectedFolders = { rootId2: '75321', rootId1: '123' } as { [key: string]: string };
+      const expectedSelectedFolders = { rootId2: '2', rootId1: '123' } as { [key: string]: string };
       const state = Object.freeze({ ...initialState });
       const movedFolder: AssemblyFolder = {
         id: '2',
@@ -1074,6 +1077,7 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(state, moveFolderSuccessAction);
       expect(newState.isSpinnerVisible).toBeFalse();
+      expect(newState.selectedFolders).toEqual(expectedSelectedFolders);
     });
   });
 
@@ -1424,7 +1428,7 @@ describe('Assemblies Reducer', () => {
           config: splitterConfig,
         });
 
-        const expanded = [defaultInitialState.splitterConfigurations[0], splitterConfig]
+        const expanded = [defaultInitialState.splitterConfigurations[0], splitterConfig];
 
         const newState = reducer(state, saveSplitterConfigurationAction);
 
@@ -1432,7 +1436,6 @@ describe('Assemblies Reducer', () => {
           ...state,
           splitterConfigurations: expanded,
         });
-
       });
     });
   });

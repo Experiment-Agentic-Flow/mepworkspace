@@ -137,15 +137,13 @@ export class LabEqUserRateColumnRowComponent {
 
   changedName() {
     const newName = this.userRateColumnRow.nameLogic.value.trim();
-    if (this.userRateColumnRow.name !== newName) {
-      this.userRateColumnRow.name = newName;
+      // this.userRateColumnRow.name = newName;
       if (this.rowUpdated)
         this.rowUpdated.emit({row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumnRow>("name")});
 
       // if the name got trimmed, put the trimmed value back
       if (this.userRateColumnRow.nameLogic.value !== newName)
         this.userRateColumnRow.nameLogic.value = newName;
-    }
   }
 
   expandOrCollapseRow() {
