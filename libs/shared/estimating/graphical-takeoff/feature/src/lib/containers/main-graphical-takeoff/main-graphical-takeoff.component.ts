@@ -960,7 +960,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingViewToolbarComponent.deselectFiltersAndViews();
   }
 
-  onRotationChangedEvent = () => (this.currentRotation = this.activeDrawing.rotation);
+  onRotationChangedEvent = (event) => (this.currentRotation = this.activeDrawing.rotation);
 
   setScaleOnCanvas(scale: Scale) {
     this.activeScale = scale;
