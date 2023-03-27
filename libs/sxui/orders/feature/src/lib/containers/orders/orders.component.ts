@@ -267,18 +267,19 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         location: 'center',
         hideItem$: this.ordersFacade.orderIds$.pipe(map((orderIds) => orderIds.length <= 1)),
       },
-      {
-        ...defaultCustomButtonToolbarItem,
-        id: 'refreshStatusButton',
-        imageSrc: 'assets/icons/refresh.svg',
-        hideItem$: this.ordersFacade.order$.pipe(
-          filter((order) => !!order),
-          map((order) => !(order.isDigital && order.status.value === OrderStatusEnum.Submitted))
-        ),
-        itemClicked: () => {
-          this.ordersFacade.refreshStatus();
-        },
-      },
+      //We decided to hide the refresh button until the new functionality related this button will be implemented
+      //{
+      //  ...defaultCustomButtonToolbarItem,
+      //  id: 'refreshStatusButton',
+      //  imageSrc: 'assets/icons/refresh.svg',
+      //  hideItem$: this.ordersFacade.order$.pipe(
+      //    filter((order) => !!order),
+      //    map((order) => !(order.isDigital && order.status.value === OrderStatusEnum.Submitted))
+      //  ),
+      //  itemClicked: () => {
+      //    this.ordersFacade.refreshStatus();
+      //  },
+      //},
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteOrder',
