@@ -63,6 +63,28 @@ describe('JobManagement Selectors', () => {
     });
   });
 
+  describe('isAttributeValueMappingDialogVisible', () => {
+    it('should return popup visibleflag', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        attributeValueData: []
+      };
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          attributeValueMapping: {
+            name: 'Signify',
+            flag: true,
+            attributeValueData: []
+          },
+        },
+      };
+      const result = JobManagementSelectors.isAttributeValueMappingDialogVisible(state);
+      expect(result).toEqual(data);
+    });
+  });
+
   describe('isJobConfigReviewDialogVisible', () => {
     it('should return popup visibleflag', () => {
       const data = {
@@ -190,8 +212,8 @@ describe('JobManagement Selectors', () => {
   describe('isAddNewPropertyDialogVisible', () => {
     it('should return popup visibleflag and selected index', () => {
       const data = {
-        selectedIndex: 1,
         flag: true,
+        jobConfigData: jobConfigData
       };
       state = {
         jobManagement: {

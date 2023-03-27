@@ -10,6 +10,7 @@ export class HvacSpecificationsFacade {
   constructor(private store: Store<HvacSpecificationsPartialState>) { }
 
   metals$ = this.store.select(hvacSpecificationsQuery.getMetals);
+  gauges$ = this.store.select(hvacSpecificationsQuery.getGauges);
   selectedMaterialId$ = this.store.select(hvacSpecificationsQuery.getSelectedMaterialId);
   selectedShopId$ = this.store.select(hvacSpecificationsQuery.getSelectedShopId);
 

@@ -118,14 +118,19 @@ export default class ActiveCanvas {
   }
 
   static getCalculatedTransformMatrixOptions(image: fabric.Image, transformMatrix: number[]) {
-    // get the current transform matrix, from the image.
-    var currentT = image.calcTransformMatrix();
+    // using default scale in image transform matrix, as images that are result of pdf rendering are scaled and introduce translation errors
+    const defaultScale = 1;
+    let imageTransformMatrix = image.calcTransformMatrix();
+    imageTransformMatrix[0]= defaultScale;
+    imageTransformMatrix[3]= defaultScale;
 
     // multiply the matrices together to get the combined transform
-    var mT = fabric.util.multiplyTransformMatrices(currentT, transformMatrix);
+    const multipliedTransformMatrix = fabric.util.multiplyTransformMatrices(imageTransformMatrix, transformMatrix);
 
     // Unfold the matrix in a combination of scaleX, scaleY, skewX, skewY...
-    var options = fabric.util.qrDecompose(mT);
+    var options = fabric.util.qrDecompose(multipliedTransformMatrix);
+    options.scaleX *= image.scaleX;
+    options.scaleY *= image.scaleY;
 
     return options;
   }
@@ -135,9 +140,9 @@ export default class ActiveCanvas {
     this.fitImageToViewport(overlayImage);
   }
 
-  static resetTransform(image: fabric.Image){
-    const transformMatrixArray = [ 1, 0, 0, 1, 0, 0 ];
-    let options =  fabric.util.qrDecompose(transformMatrixArray);
+  static resetTransform(image: fabric.Image) {
+    const transformMatrixArray = [1, 0, 0, 1, 0, 0];
+    let options = fabric.util.qrDecompose(transformMatrixArray);
 
     image.top = Config.DEFAULT_CENTER_TOP;
     image.left = Config.DEFAULT_CENTER_LEFT;
@@ -146,7 +151,7 @@ export default class ActiveCanvas {
 
     image.setOptions(options);
   }
-  
+
   static applyTransform(image: fabric.Image, transformMatrix: TransformMatrix, setTranslations = true) {
     const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
     let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
@@ -192,8 +197,8 @@ export default class ActiveCanvas {
   ) {
     const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     this.applyImageOptions(image, transformMatrix, angle, opacity);
-    
-    if (color){
+
+    if (color) {
       this.applyColorToImage(image, color);
     }
   }
@@ -203,12 +208,7 @@ export default class ActiveCanvas {
     this.applyImageOptions(image, transformMatrix, angle);
   }
 
-  private static applyImageOptions(
-    image: fabric.Image,
-    transformMatrix: TransformMatrix,
-    angle: number,
-    opacity: number = 1
-  ) {
+  static applyImageOptions(image: fabric.Image, transformMatrix: TransformMatrix, angle: number, opacity: number = 1) {
     const imageOptions = {
       top: Config.DEFAULT_CENTER_TOP,
       left: Config.DEFAULT_CENTER_LEFT,

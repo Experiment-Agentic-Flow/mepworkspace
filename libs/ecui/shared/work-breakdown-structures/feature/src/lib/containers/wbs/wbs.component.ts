@@ -626,7 +626,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
 @Injectable({ providedIn: "root" })
 export class WbsItemNotifier {
-  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsTypeId: string, fieldName?: string, oldValue?: any, newValue?: any}>();
+  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsTypeId: string, wbsItemId: string, fieldName?: string, oldValue?: any, newValue?: any}>();
 }
 
 @Injectable({ providedIn: "root" })

@@ -6,14 +6,15 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
 import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
-import { LinePatternType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Component, Input } from '@angular/core';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({ selector: 'modus-tabs', template: '' })
 export class ModusTabsComponentStub {
@@ -62,7 +63,7 @@ describe('StylesOverviewComponent', () => {
     jobStyles$: of(),
     isStylesLoaded$: of(),
     isPopupVisible$: of(),
-    toggleCreateStyleDialog() {},
+    toggleCreateStyleDialog(isOpened) {},
     isStyleSaving$: of(),
     clearSelectedStyle: () => {},
     menuItemDisabled$: of(),
@@ -93,8 +94,8 @@ describe('StylesOverviewComponent', () => {
     },
   };
 
-  const confirmationDialogStub: ConfirmationDialog = <any>{
-    deleteConfirmation() {},
+  const dialogServiceStub: MepDialogService = <any>{
+    customDialog() {},
   };
 
   const stateServiceStub = MockService(StateService, {
@@ -119,7 +120,7 @@ describe('StylesOverviewComponent', () => {
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+        { provide: MepDialogService, useValue: dialogServiceStub },
       ],
     }).compileComponents();
   });
@@ -157,6 +158,22 @@ describe('StylesOverviewComponent', () => {
           hoverStateEnabled: true,
         })
       );
+    });
+
+    it('should clear selected style', () => {
+      spyOn(stylesFacadeStub, 'clearSelectedStyle');
+
+      createComponent();
+
+      expect(stylesFacadeStub.clearSelectedStyle).toHaveBeenCalled();
+    });
+
+    it('should close style dialog which remained opened from past interactions', () => {
+      spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
+
+      createComponent();
+
+      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
     });
   });
 
@@ -210,6 +227,7 @@ describe('StylesOverviewComponent', () => {
 
   it('should assign job styles data to gridOptions dataSource when on Job Tab', () => {
     const stateService = TestBed.inject(StateService);
+    stateService.isIndustrySelectionEnabled$ = of(true);
     stateService.estimateId$ = of('estimate-id');
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
@@ -464,11 +482,11 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('deleteStyle', () => {
-    let confirmationDialogStub: ConfirmationDialog;
+    let dialogServiceStub: MepDialogService;
     let stylesFacadeStub: StylesFacade;
 
     beforeEach(() => {
-      confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      dialogServiceStub = TestBed.inject(MepDialogService);
       stylesFacadeStub = TestBed.inject(StylesFacade);
       fixture = TestBed.createComponent(StylesOverviewComponent);
       component = fixture.componentInstance;
@@ -477,8 +495,38 @@ describe('StylesOverviewComponent', () => {
       stylesFacadeStub.setSelectedStyle = jasmine.createSpy('setSelectedStyle');
     });
 
+    it('should present user with delete company style confirmation message when a company style is deleted', () => {
+      const DELETE_COMPANY_STYLE_DESCRIPTION_TRANSLATION = 'en.stylesFeature.style.deleteCompanyStyleDescription';
+      const deleteConfirmationSpy = spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+      component.activeTab = StyleLevel.Company;
+      fixture.detectChanges();
+
+      component.deleteStyle();
+
+      expect(deleteConfirmationSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ message: DELETE_COMPANY_STYLE_DESCRIPTION_TRANSLATION })
+      );
+    });
+
+    it('should present user with delete job style confirmation message when job style is deleted', () => {
+      const DELETE_JOB_STYLE_DESCRIPTION_TRANSLATION = 'en.stylesFeature.style.deleteJobStyleDescription';
+      const deleteConfirmationSpy = spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+      component.activeTab = StyleLevel.Job;
+      fixture.detectChanges();
+
+      component.deleteStyle();
+
+      expect(deleteConfirmationSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ message: DELETE_JOB_STYLE_DESCRIPTION_TRANSLATION })
+      );
+    });
+
     it('should call stylesFacade.deleteStyle if dialogResult is true', () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
       const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteStyle');
 
       component.deleteStyle();
@@ -488,7 +536,7 @@ describe('StylesOverviewComponent', () => {
     });
 
     it('should deselectAll if dialogResult is true', () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
       component.mepGrid = <any>{
         dxGrid: {
@@ -502,7 +550,7 @@ describe('StylesOverviewComponent', () => {
     });
 
     it('should NOT call stylesFacade.deleteStyle with the selectedStyleId if dialogResult is false', () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(false) });
       const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteStyle');
 
       component.deleteStyle();
@@ -511,7 +559,7 @@ describe('StylesOverviewComponent', () => {
       expect(deleteStyleSpy).not.toHaveBeenCalled();
     });
 
-    it('should call deleteStyle when create button is clicked', () => {
+    it('should call deleteStyle when delete button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
