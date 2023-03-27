@@ -81,7 +81,7 @@ export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   setupStyles() {
     this.stateService.isIndustrySelectionEnabled$
       .pipe(
-        take(1),
+        takeUntil(this.unsubscribe$),
         switchMap((isIndustrySelectionEnabled) => {
           return isIndustrySelectionEnabled ? this.stylesFacade.jobStyles$ : this.stylesFacade.companyStyles$;
         })
