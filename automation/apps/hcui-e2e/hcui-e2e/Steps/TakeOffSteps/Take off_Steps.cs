@@ -91,7 +91,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
-
+   
     [When(@"the estimator take off a favorite Trade Service item")]
     [When(@"the estimator take off a favorite item")]
     public void WhenTheEstimatorTakeOffAFavoritesItem()
@@ -100,7 +100,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.SearchForFavorites();
       _contentSearchHelper.TakeoffContent(quantity);
     }
-  
+
+ 
     [When(@"the estimator take off a favorite Assembly item")]
     public void WhenTheEstimatorTakeOffAFavoritesAssemblyItem()
     {
@@ -109,6 +110,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.TakeoffContent(quantity,true);
     }
 
+   
     #region private method #1
     private void Assertions(ItemLibrary item)
     {
