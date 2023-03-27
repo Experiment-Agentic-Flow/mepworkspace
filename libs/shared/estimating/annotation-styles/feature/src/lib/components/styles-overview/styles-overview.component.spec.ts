@@ -63,7 +63,7 @@ describe('StylesOverviewComponent', () => {
     jobStyles$: of(),
     isStylesLoaded$: of(),
     isPopupVisible$: of(),
-    toggleCreateStyleDialog() {},
+    toggleCreateStyleDialog(isOpened) {},
     isStyleSaving$: of(),
     clearSelectedStyle: () => {},
     menuItemDisabled$: of(),
@@ -158,6 +158,22 @@ describe('StylesOverviewComponent', () => {
           hoverStateEnabled: true,
         })
       );
+    });
+
+    it('should clear selected style', () => {
+      spyOn(stylesFacadeStub, 'clearSelectedStyle');
+
+      createComponent();
+
+      expect(stylesFacadeStub.clearSelectedStyle).toHaveBeenCalled();
+    });
+
+    it('should close style dialog which remained opened from past interactions', () => {
+      spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
+
+      createComponent();
+
+      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
     });
   });
 

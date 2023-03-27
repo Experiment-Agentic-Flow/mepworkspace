@@ -45,6 +45,7 @@ import { DerivedUomGridComponent } from './components/job-transformation/draggab
 import { DerivedValueGridComponent } from './components/job-transformation/draggable-grid-components/derived-value-grid.component';
 import { JobConfigurationReworkComponent } from './components/job-configuration-rework/job-configuration-rework.component';
 import { JobsPreviewGridComponent } from './components/jobs-preview-grid/jobs-preview-grid.component';
+import { AttributeValueMappingComponent } from './components/attribute-value-mapping/attribute-value-mapping.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -99,7 +100,8 @@ export const jobManagementFeatureRoutes: Route[] = [
     DerivedHeaderGridComponent,
     DerivedValueGridComponent,
     DerivedUomGridComponent,
-    JobConfigurationReworkComponent
+    JobConfigurationReworkComponent,
+    AttributeValueMappingComponent
   ],
   providers: [
     {

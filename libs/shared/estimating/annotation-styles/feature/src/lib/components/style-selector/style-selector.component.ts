@@ -1,4 +1,14 @@
-import { Component, Input, Output, EventEmitter, ViewChild, SimpleChanges, OnChanges, OnInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild,
+  SimpleChanges,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -6,16 +16,23 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
 import { Observable } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-style-selector',
   templateUrl: './style-selector.component.html',
   styleUrls: ['./style-selector.component.scss'],
 })
-export class StyleSelectorComponent implements OnChanges, OnInit {
+export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   @ViewChild('styleComponent') styleComponent: NgSelectComponent;
-  _selectedStyleId: string = null;
+  selectedStyleId: string = null;
+  filteredStyles: Style[] = [];
+  searchValue = '';
+
   styles$: Observable<Style[]>;
+  private allStyles: Style[] = [];
+  private unsubscribe$ = new Subject();
 
   @Input() selectedStyle: string;
   @Input() dropdownPosition: string = 'auto';
@@ -23,6 +40,10 @@ export class StyleSelectorComponent implements OnChanges, OnInit {
   @Output() styleSelectionChanged = new EventEmitter<string>();
 
   constructor(public stylesFacade: StylesFacade, private stateService: StateService, private router: Router) {}
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
 
   /**
    * see: https://levelup.gitconnected.com/why-angular-input-setter-is-only-being-fired-once-53f1a66b1716
@@ -32,7 +53,7 @@ export class StyleSelectorComponent implements OnChanges, OnInit {
       if (changes.hasOwnProperty(propName)) {
         if (propName === 'selectedStyle') {
           const changedProp = changes[propName];
-          this._selectedStyleId = changedProp.currentValue || 'default';
+          this.selectedStyleId = changedProp.currentValue || 'default';
         }
       }
     }
@@ -46,18 +67,39 @@ export class StyleSelectorComponent implements OnChanges, OnInit {
     this.styleSelectionChanged.emit(style.id);
   }
 
-  onManageStyleClicked() {
-    this.router.navigate(['/settings'], { state: { tabName: 'stylesList', isJobStyleLevelVisible: true } });
+  filterStyles(searchValue: string) {
+    this.searchValue = searchValue;
+    this.filteredStyles = this.allStyles.filter((style) =>
+      searchValue ? style.name.toLocaleLowerCase().indexOf(searchValue.toLocaleLowerCase()) > -1 : true
+    );
   }
 
-  onStyleClosed() {
-    this.styleComponent.blur();
+  changeFilter($event) {
+    // this is needed because ngModel is bound in both ng-select and the child input so it emits twice
+    $event.stopPropagation();
   }
 
   setupStyles() {
     this.stateService.isIndustrySelectionEnabled$.pipe(take(1)).subscribe((isIndustrySelectionEnabled) => {
       this.styles$ = isIndustrySelectionEnabled ? this.stylesFacade.jobStyles$ : this.stylesFacade.companyStyles$;
     });
+
+    this.styles$.pipe(takeUntil(this.unsubscribe$)).subscribe((styles) => {
+      this.allStyles = this.filteredStyles = styles;
+    });
+  }
+
+  clearStyleSearch() {
+    this.searchValue = '';
+    this.filterStyles(this.searchValue);
+  }
+
+  onManageStyleClicked() {
+    this.router.navigate(['/settings'], { state: { tabName: 'stylesList', isJobStyleLevelVisible: true } });
+  }
+
+  onStyleClosed() {
+    this.styleComponent.blur();
   }
 
   public openStyleSelector() {
