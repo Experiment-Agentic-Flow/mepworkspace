@@ -57,12 +57,21 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
     const urlArray = routerUrl.split('/');
     const lastUrlPath = urlArray.pop();
     const lastButOneUrlPath = urlArray.pop();
-    if (lastButOneUrlPath === 'assembly') {
-      this.activeToolbarItem = ToolbarOptions.Assemblies;
-    } else if (lastButOneUrlPath === 'library') {
-      this.activeToolbarItem = ToolbarOptions.Search;
-    } else {
-      this.activeToolbarItem = <ToolbarOptions>lastUrlPath;
+    switch (lastButOneUrlPath) {
+      case 'assembly':
+        this.activeToolbarItem = ToolbarOptions.Assemblies;
+        break;
+
+      case 'hvac':
+        this.activeToolbarItem = ToolbarOptions.HVAC;
+        break;
+
+      case 'library':
+        this.activeToolbarItem = ToolbarOptions.Search;
+        break;
+
+      default:
+        this.activeToolbarItem = <ToolbarOptions>lastUrlPath;
     }
   }
 
