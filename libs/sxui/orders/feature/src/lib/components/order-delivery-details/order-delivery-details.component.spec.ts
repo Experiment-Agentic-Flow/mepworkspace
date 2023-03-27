@@ -260,7 +260,7 @@ describe('OrderDeliveryDetails', () => {
   it('should update the billing information from orderDelivaery form', () => {
     const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
     const component = fixture.componentInstance;
-    component.isDeliveryForm = false;
+    component.isShippingForm = false;
     component.order = mockOrder;
 
     component.ngOnInit();
@@ -282,7 +282,7 @@ describe('OrderDeliveryDetails', () => {
   it('should update the delivery information from orderDelivaery form', () => {
     const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
     const component = fixture.componentInstance;
-    component.isDeliveryForm = true;
+    component.isShippingForm = true;
     component.order = mockOrder;
 
     component.ngOnInit();

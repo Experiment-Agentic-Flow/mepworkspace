@@ -4,14 +4,13 @@
       <div class="form-group fx-flex-50">
         <label
           class="theme-input-label"
-          data-test-label="country"
           [class.theme-input-required-asterisk]="!orderDeliveryForm.get('country').value && syncOrderEnabled && isSendToERPEnabled">
             {{t('country')}}
         </label>
 
         <dx-select-box
-          [elementAttr]="{id: isDeliveryForm ? 'dropDownShippingCountry' : 'dropDownBillingCountry'}"
-          [inputAttr]="{id: isDeliveryForm ? 'inputShippingCountry' : 'inputBillingCountry'}"
+          [elementAttr]="{id: isShippingForm ? 'dropDownShippingCountry' : 'dropDownBillingCountry'}"
+          [inputAttr]="{id: isShippingForm ? 'inputShippingCountry' : 'inputBillingCountry'}"
           [placeholder]="t('countryPlaceholder')"
           [dataSource] = "countries"
           [searchEnabled]="true"
@@ -32,7 +31,7 @@
         </label>
 
         <label
-          *ngIf="orderDeliveryForm.get('country').errors?.maxlength && (isSyncSubmitted || isDeliveryForm)"
+          *ngIf="orderDeliveryForm.get('country').errors?.maxlength && (isSyncSubmitted || isShippingForm)"
           class="t-input-error-message"
           data-test-error="country"
           >
@@ -49,7 +48,7 @@
 
         <input
           #addressLine1
-          id="{{ isDeliveryForm ? 'shippingAddress1' : 'billingAddress1' }}"
+          id="{{ isShippingForm ? 'shippingAddress1' : 'billingAddress1' }}"
           class="theme-input input-with-clear border-radius-2"
           name="addressLine1"
           formControlName="addressLine1"
@@ -70,7 +69,7 @@
           </label>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine1').errors?.maxlength && (isSyncSubmitted || isDeliveryForm)"
+            *ngIf="orderDeliveryForm.get('addressLine1').errors?.maxlength && (isSyncSubmitted || isShippingForm)"
             class="t-input-error-message"
             data-test-error="addressLine1"
           >
@@ -83,14 +82,14 @@
 
         <input
           #addressLine2
-          id="{{ isDeliveryForm ? 'shippingAddress2' : 'billingAddress2' }}"
+          id="{{ isShippingForm ? 'shippingAddress2' : 'billingAddress2' }}"
           class="theme-input input-with-clear border-radius-2"
           name="addressLine2"
           formControlName="addressLine2"
           [placeholder]="t('adr2Placeholder')"/>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine2').errors?.maxlength && (isSyncSubmitted || isDeliveryForm)"
+            *ngIf="orderDeliveryForm.get('addressLine2').errors?.maxlength && (isSyncSubmitted || isShippingForm)"
             class="t-input-error-message"
             data-test-error="addressLine2"
           >
@@ -110,7 +109,7 @@
 
                 <input
                   #city
-                  id="{{ isDeliveryForm ? 'shippingCity' : 'billingCity' }}"
+                  id="{{ isShippingForm ? 'shippingCity' : 'billingCity' }}"
                   class="theme-input input-with-clear border-radius-2"
                   name="city"
                   formControlName="city"
@@ -131,7 +130,7 @@
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('city').errors?.minlength || orderDeliveryForm.get('city').errors?.maxlength && (isSyncSubmitted || isDeliveryForm)"
+                  *ngIf="orderDeliveryForm.get('city').errors?.minlength || orderDeliveryForm.get('city').errors?.maxlength && (isSyncSubmitted || isShippingForm)"
                   class="t-input-error-message"
                   data-test-error="city"
                 >
@@ -149,8 +148,8 @@
                 </label>
 
                 <dx-select-box
-                  [elementAttr]="{id: isDeliveryForm ? 'dropDownShippingState' : 'dropDownBillingState'}"
-                  [inputAttr]="{id: isDeliveryForm ? 'inputShippingState' : 'inputBillingState'}"
+                  [elementAttr]="{id: isShippingForm ? 'dropDownShippingState' : 'dropDownBillingState'}"
+                  [inputAttr]="{id: isShippingForm ? 'inputShippingState' : 'inputBillingState'}"
                   [placeholder]="t('statePlaceholder')"
                   [dataSource] = "states"
                   [title] = "tooltipText"
@@ -183,7 +182,7 @@
 
               <input
                 #postalCode
-                id="{{ isDeliveryForm ? 'shippingPostalCode' : 'billingPostalCode' }}"
+                id="{{ isShippingForm ? 'shippingPostalCode' : 'billingPostalCode' }}"
                 class="theme-input input-with-clear border-radius-2 truncate"
                 name="postalCode"
                 formControlName="postalCode"
@@ -204,7 +203,7 @@
                 </label>
 
                 <label
-                  *ngIf=" orderDeliveryForm.get('postalCode').errors?.minlength || orderDeliveryForm.get('postalCode').errors?.maxlength && (isSyncSubmitted || isDeliveryForm)"
+                  *ngIf=" orderDeliveryForm.get('postalCode').errors?.minlength || orderDeliveryForm.get('postalCode').errors?.maxlength && (isSyncSubmitted || isShippingForm)"
                   class="t-input-error-message"
                   data-test-error="postalCode"
                 >
