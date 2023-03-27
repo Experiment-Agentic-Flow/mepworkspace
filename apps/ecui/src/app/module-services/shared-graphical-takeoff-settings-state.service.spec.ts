@@ -31,7 +31,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     userSettings$: of(),
     IsUserSettingsLoaded$: of(true),
     saveUserSettings() {},
-    updateUserSettings(){}
+    updateUserSettings() {},
   };
 
   const sharedUserSettingsDataAccessStateServiceStub = {
@@ -139,17 +139,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     );
   });
 
-  describe('enablePerformanceFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_CanvasRendering: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enablePerformanceFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableKeyboardShortcutsFeature$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -198,7 +187,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
   it('isEUContent$ should provide true by default', (done) => {
     const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-    subject.isEUContent$.subscribe(result => {
+    subject.isEUContent$.subscribe((result) => {
       expect(result).toBeTruthy();
       done();
     });
