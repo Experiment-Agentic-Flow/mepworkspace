@@ -62,10 +62,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       this.keyboardShortcuts = userSettings?.keyboardShortcuts;
     });
 
-    combineLatest([this.stateService.enableAddersElevationFeature$, this.stateService.enableShowOnDrawingFeature$])
+    this.stateService.enableAddersElevationFeature$
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([enableAddersElevationFeature, enableShowOnDrawingFeature]) => {
-        if (enableAddersElevationFeature || enableShowOnDrawingFeature) {
+      .subscribe((enableAddersElevationFeature) => {
+        if (enableAddersElevationFeature) {
           userSettingsSection.links.push({ template: 'canvasSettings', name: 'takeoff' });
         }
       });
