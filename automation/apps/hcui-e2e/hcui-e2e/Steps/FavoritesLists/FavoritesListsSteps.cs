@@ -75,7 +75,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     {
       Assert.True(_favoritesListsHelper.CheckFavoritesListEdited(_favoritesListNameEdited));
     }
-
+    
     [When(@"the estimator adds the item to the favourites list from Trade service")]
     [When(@"the estimator adds items to a Favorites List")]
     public void WhenTheEstimatorAddsItemsToAFavoritesList()
@@ -83,6 +83,13 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
+    }
+
+    [When(@"the estimator adds the item to the favourites list from Assemblies")]
+    public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromAssemblies()
+    {
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.AddItemToFavoritesFromAssemblies();
     }
 
     [Then(@"the items are added to the Favorites List")]
@@ -115,8 +122,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     }
 
     [When(@"the estimator adds the item to the favourites list from Item Library")]
-    [When(@"the estimator adds the item to the favourites list")]
-    public void WhenTheEstimatorAddsTheItemToTheFavouritesList()
+    public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromItemLibrary()
     {
       _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
       _favoritesListsHelper.AddItemToFavoritesFromItemLibrary();
