@@ -47,7 +47,7 @@ export class ApplicationSettingsEffects {
         const appSettings = { ...action.applicationSettings };
         setSelectedIndustriesIfNeeded(appSettings);
 
-        return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
+        return this.applicationSettingsService.saveApplicationSettings(appSettings).pipe(
           map((applicationSettings: ApplicationSettings) => {
             if (action.applicationSettings.isEditMode) {
               this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
@@ -109,7 +109,7 @@ export class ApplicationSettingsEffects {
   ) {}
 }
 
-//use this setting update fix temporary till HON- is done.
+//use this setting update fix temporary till refactoring on effects for loadApplicationSettings and saveApplicationSettings is done.
 function setSelectedIndustriesIfNeeded(applicationSettings) {
   // Set selectedIndustries to the current industry if not already set
   if (!applicationSettings.selectedIndustries || applicationSettings.selectedIndustries.length < 1) {
