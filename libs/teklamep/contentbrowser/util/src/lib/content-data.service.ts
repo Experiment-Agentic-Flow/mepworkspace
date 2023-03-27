@@ -13,8 +13,8 @@ import {
   PropertyPath,
   ViewBodyFilter,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { EMPTY, NEVER, never, Observable, of, Subject } from 'rxjs';
-import { first, isEmpty, map, switchMap } from 'rxjs/operators';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
+import { first, map, switchMap } from 'rxjs/operators';
 import { stringEmpty, stabiContributorName, materiaContributorName } from './util-data';
 
 @Injectable()
@@ -176,12 +176,9 @@ export class ContentDataService {
     pageIndex: number,
     numberOfItemsOnPage: number
   ): Observable<any> {
-    if (!filterProperties) {
-      return EMPTY;
-    }
-    var items = this.checkPaginatedDataInCache(filterProperties, pageIndex, numberOfItemsOnPage);
+    let items = this.checkPaginatedDataInCache(filterProperties, pageIndex, numberOfItemsOnPage);
     if (!items) {
-      this.contentService
+      return this.contentService
         .getPaginatedDataByFilters(
           this.createViewFilters(filterProperties),
           this.createComponentFilters(filterProperties),
@@ -190,18 +187,19 @@ export class ContentDataService {
         )
         .pipe(
           map((results) => {
-            if (!results || !results.items) {
-              return { data: [], usedFilters: filterProperties };
-            }
-
-            results.items.filter((items) => !items.trimbimUrl);
-            results.items.forEach((element) => this.setImageAndGeometry(element));
-            return { data: results.items, usedFilters: filterProperties };
+            results?.items.filter((items) => !items.trimbimUrl);
+            results?.items.forEach((element) => this.setImageAndGeometry(element));
+            return { data: results?.items, usedFilters: filterProperties };
           })
         );
-    } else {
-      return of(items);
     }
+    return of(items).pipe(
+      map((results) => {
+        results?.items.filter((items) => !items.trimbimUrl);
+        results?.items.forEach((element) => this.setImageAndGeometry(element));
+        return { data: results.items, usedFilters: filterProperties };
+      })
+    );
   }
 
   /**
