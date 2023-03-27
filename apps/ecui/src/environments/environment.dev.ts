@@ -109,7 +109,6 @@ export const environment = {
     detachedWindows: false,
     debugTools: false,
     selectionOutline: false,
-    pinnedViews: false,
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
