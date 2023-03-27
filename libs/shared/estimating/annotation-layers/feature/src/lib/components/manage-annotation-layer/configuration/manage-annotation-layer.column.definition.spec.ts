@@ -10,7 +10,7 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 describe('ManageAnnotationLayersGridColumnDefinition', () => {
   beforeEach(() => {
     const stateServiceStub = {
-      companyStyles$: of([]),
+      styles$: of([]),
     };
     TestBed.configureTestingModule({
       imports: [MockModule(NgSelectModule), TranslocoTestingModule],
@@ -63,7 +63,7 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
     it(`should provide the new store`, () => {
       const stateService = TestBed.inject(StateService);
       const styles = <Style[]>[<Style>{ id: '1' }, <Style>{ id: '2' }];
-      stateService.companyStyles$ = of(styles);
+      stateService.styles$ = of(styles);
 
       const definitions: any = TestBed.inject(ManageAnnotationLayersGridColumnDefinition);
 
