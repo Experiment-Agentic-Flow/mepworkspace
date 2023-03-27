@@ -90,8 +90,7 @@ describe('TakeoffOrchestratorService', () => {
 
   describe('unlinkAnnotation', () => {
     it('should unlink the annotation', () => {
-      const estimateLineItemId = 'estimateLineItemId';
-      const annotationId = 'annotationId';
+      const item = { estimateLineItemId: 'estimateLineItemId1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
 
       const config = TestBed.inject(TakeoffOrchestratorConfig);
       config.takeoffOrchestratorURI = 'http://takeoffOrchestrator.service';
@@ -99,7 +98,7 @@ describe('TakeoffOrchestratorService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
 
-      subject.unlinkAnnotation(estimateLineItemId, annotationId).subscribe();
+      subject.unlinkAnnotation(item).subscribe();
 
       const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI + '/unlink');
       expect(requestResult.request.method).toEqual('POST');

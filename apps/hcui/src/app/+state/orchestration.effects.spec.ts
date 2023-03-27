@@ -84,6 +84,9 @@ describe('Orchestration effects', () => {
       get featureDevAddTakeoffSaga$() {
         return EMPTY;
       },
+      get featureLinkUnlinkAnnotation$() {
+        return EMPTY;
+      }
     };
 
     const hcuiEstimatesFacadeStub: HcuiEstimatesFacade = <any>{
@@ -774,8 +777,8 @@ describe('Orchestration effects', () => {
       );
     });
 
-    it(`should dispatch ${LayersActions.initializeEstimateTree} 
-        and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
+    it(`should dispatch ${LayersActions.initializeEstimateTree}
+        and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
         and ${ItemManagerActions.clearSelectedFavorite}
     actions on ${EstimateActions.createEstimateSuccess}`, () => {
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
@@ -1121,5 +1124,24 @@ describe('Orchestration effects', () => {
         );
       });
     });
+  });
+
+  it('should return unlinkTakeoffsSuccess with empty unlinkTakeoffIds list on unlinkAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+
+    actions$ = hot('a', {
+      a: TakeoffOrchestratorActions.unlinkAnnotationSuccess({
+        unlinkInformation: { success: true },
+      }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.unlinkAnnotation$).toBeObservable(
+      hot('a', {
+        a: AnnotationsActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds: [] }),
+      })
+    );
   });
 });

@@ -111,8 +111,11 @@ describe('EstimateTakeoffStateService', () => {
   };
 
   const takeoffOrchestratorFacadeStub = <any>{
+    get isUnlinkedSuccessfully$() {
+      return EMPTY;
+    },
     saveTakeoff() {},
-    unlinkAnnotation() {},
+    unlinkAnnotation() {}
   };
 
   const projectsFacadeStub = <any>{
@@ -658,9 +661,9 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set featureLinkUnlinkAnnotation$$', () => {
+    it('should set featureLinkUnlinkAnnotation$', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade,'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
+      spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
 
       const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
@@ -671,15 +674,32 @@ describe('EstimateTakeoffStateService', () => {
     });
   });
 
+  [true, false].forEach((testcase) => {
+    it('should set isUnlinkedSuccessfully$', () => {
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      spyOnProperty(takeoffOrchestratorFacade, 'isUnlinkedSuccessfully$').and.returnValue(of(testcase));
+
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.isUnlinkedSuccessfully$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
   it('should call unlinkAnnotation on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     spyOn(takeoffOrchestratorFacade, 'unlinkAnnotation');
-    const estimateLineItemId = 'estimateLineItemId';
-    const annotationId = 'annotationId';
+    const unlinkInformation = {
+      estimateLineItemId: 'eliId1',
+      estimateId: 'estId1',
+      annotationGroupId: 'annotationGroupId1',
+    };
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.unlinkAnnotation(estimateLineItemId, annotationId);
+    service.unlinkAnnotation(unlinkInformation);
 
-    expect(takeoffOrchestratorFacade.unlinkAnnotation).toHaveBeenCalledWith(estimateLineItemId, annotationId);
+    expect(takeoffOrchestratorFacade.unlinkAnnotation).toHaveBeenCalledWith(unlinkInformation);
   });
 });

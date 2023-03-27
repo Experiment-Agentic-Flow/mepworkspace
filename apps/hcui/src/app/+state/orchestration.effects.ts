@@ -475,6 +475,18 @@ export class OrchestrationEffects {
     )
   );
 
+  unlinkAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.unlinkAnnotationSuccess),
+      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
+      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
+      //call unlinkTakeoffsSuccess with empty list because the functionality is still in development
+      map(() => {
+        return AnnotationsActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds: [] });
+      })
+    )
+  );
+
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });

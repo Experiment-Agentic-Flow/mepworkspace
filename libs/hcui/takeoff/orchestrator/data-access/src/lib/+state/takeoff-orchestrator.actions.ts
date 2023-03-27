@@ -37,12 +37,15 @@ export const saveTakeoff = createAction(
 
 export const unlinkAnnotation = createAction(
   '[TakeoffOrchestrator] Unlink Annotation',
-  props<{ estimateLineItemId: string, annotationId: string }>()
+  props<{ unlinkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string } }>()
 );
 
 export const unlinkAnnotationSuccess = createAction(
   '[TakeoffOrchestrator] Unlink Annotation Success',
+  props<{ unlinkInformation: { success: boolean }; }>()
 );
+
+export const unlinkAnnotationFailed = createAction('[TakeoffOrchestrator] Unlink Annotation Failed');
 
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
@@ -51,7 +54,8 @@ const takeoffOrchestratorActions = union({
   takeoffError,
   saveTakeoff,
   unlinkAnnotation,
-  unlinkAnnotationSuccess
+  unlinkAnnotationSuccess,
+  unlinkAnnotationFailed,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;
