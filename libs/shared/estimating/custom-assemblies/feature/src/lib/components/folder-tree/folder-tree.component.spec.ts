@@ -682,7 +682,7 @@ describe('FolderTreeComponent', () => {
       expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
     });
 
-    it(`should call loadFolders when selectedRootFolderId$ emits and the folders have not been previously loaded`, () => {
+    it(`should call loadFolders when selectedRootFolderId$ emits and the folders for this selected root folder have not been previously loaded`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
 
@@ -699,7 +699,7 @@ describe('FolderTreeComponent', () => {
       expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
     });
 
-    it(`should not call loadFolders when selectedRootFolderId$ emits and the folders have been previously loaded`, () => {
+    it(`should not call loadFolders when selectedRootFolderId$ emits and the folders for this selected root folder have been previously loaded`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
       const folders = [{ id: '3', folderName: 'folder', parentId: '2' }] as AssemblyFolder[];
