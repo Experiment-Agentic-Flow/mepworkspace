@@ -1,4 +1,5 @@
 {
+  "name": "electricaldomain-supply-feature",
   "projectType": "library",
   "sourceRoot": "libs/electricaldomain/supply/feature/src",
   "prefix": "mep",
