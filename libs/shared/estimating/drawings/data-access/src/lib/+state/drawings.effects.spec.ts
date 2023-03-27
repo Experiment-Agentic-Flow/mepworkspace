@@ -1,6 +1,8 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -10,9 +12,10 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingsService, UploadDocument } from '../services/drawings.service';
+import { ExportService } from '../services/export.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { ScalesService } from '../services/scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
@@ -24,15 +27,18 @@ import {
   ConvertDrawingError,
   ConvertDrawingSuccess,
   DeleteDrawing,
+  DeleteDrawingOverlay,
+  DeleteDrawingOverlayError,
+  DeleteDrawingOverlaySuccess,
   DeleteDrawings,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
-  DownloadDrawingWithAnnotations,
-  DownloadDrawingWithAnnotationsError,
-  DownloadDrawingWithAnnotationsSuccess,
   DownloadDrawings,
   DownloadDrawingsError,
   DownloadDrawingsSuccess,
+  DownloadDrawingWithAnnotations,
+  DownloadDrawingWithAnnotationsError,
+  DownloadDrawingWithAnnotationsSuccess,
   DrawingCreated,
   DrawingScalesLoadError,
   DrawingsLoaded,
@@ -53,25 +59,37 @@ import {
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleError,
   EditMultipleDrawingsScaleSuccess,
+  GetDrawingOverlays,
+  GetDrawingOverlaysError,
   GetDrawingsWithAnnotations,
   GetDrawingsWithAnnotationsError,
   GetDrawingsWithAnnotationsSuccess,
   LoadDrawings,
   LoadDrawingScales,
   LowPriorityRefreshDrawings,
+  NextDrawing,
+  NextDrawingSuccess,
+  PreviousDrawing,
   PreviousDrawingSuccess,
   QueryUploadedDrawings,
   QueryUploadedDrawingsSuccess,
   RefreshDrawings,
   RefreshDrawingsSuccess,
+  ReplaceDrawingOverlay,
+  ReplaceDrawingOverlayError,
   RequestUploadDrawingBatch,
   RestoreDrawing,
   RestoreDrawingError,
   RestoreDrawingSuccess,
+  SaveAndSwapDrawingOverlay,
+  SaveAndSwapDrawingOverlayError,
+  SaveAndSwapDrawingOverlaySuccess,
   SaveCalibratedDrawingScale,
   SaveCalibratedDrawingScaleError,
   SaveDocumentToConvert,
   SaveDocumentToConvertError,
+  SaveDrawingOverlay,
+  SaveDrawingOverlayError,
   SaveLegend,
   SaveLegendError,
   SaveLegendSuccess,
@@ -83,25 +101,8 @@ import {
   UpdateCustomerForDrawingsOfEstimateSuccess,
   UploadDrawing,
   UploadDrawingSuccess,
-  SaveDrawingOverlay,
-  SaveDrawingOverlayError,
-  GetDrawingOverlays,
-  GetDrawingOverlaysError,
-  DeleteDrawingOverlay,
-  DeleteDrawingOverlaySuccess,
-  PreviousDrawing,
-  NextDrawing,
-  NextDrawingSuccess,
-  DeleteDrawingOverlayError,
-  SaveAndSwapDrawingOverlay,
-  SaveAndSwapDrawingOverlaySuccess,
-  SaveAndSwapDrawingOverlayError,
-  ReplaceDrawingOverlay,
-  ReplaceDrawingOverlayError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
-import { ExportService } from '../services/export.service';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from './drawings.facade';
 
 describe('DrawingsEffects', () => {
@@ -125,8 +126,6 @@ describe('DrawingsEffects', () => {
   };
 
   beforeEach(() => {
-    actions$ = new ReplaySubject(1);
-
     const scalesServiceStub = <any>{
       getScalesForTenant() {},
       saveScale() {},
@@ -343,6 +342,28 @@ describe('DrawingsEffects', () => {
     });
   });
 
+  describe('lowPriorityLoadDrawings', () => {
+    it('should emit a "Refresh Drawings" action after a specified time period', fakeAsync(() => {
+      const estimateId = 'estimate-id';
+
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      let emittedAction;
+
+      drawingsEffects.lowPriorityLoadDrawings$.pipe(take(1)).subscribe((action) => {
+        emittedAction = action;
+      });
+
+      actionsSubject.next(new LowPriorityRefreshDrawings(estimateId));
+
+      tick(4000);
+
+      expect(emittedAction).toEqual(new RefreshDrawings(estimateId));
+    }));
+  });
+
   describe('updateCustomerForDrawingsOfEstimate$', () => {
     it('should emit success if successfully updates customer for drawings of given estimate', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
@@ -403,7 +424,11 @@ describe('DrawingsEffects', () => {
         const drawingsFacade = TestBed.inject(DrawingsFacade);
         drawingsFacade.drawingOverlays$ = of(<any>[{ ...overlay }]);
 
-        const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id', revisedDrawingId: 'DRAW_2' };
+        const mockOverlay: DrawingOverlay = <DrawingOverlay>{
+          id: 'abc123',
+          estimateId: 'estimate-id',
+          revisedDrawingId: 'DRAW_2',
+        };
         spyOn(drawingsServiceStub, 'deleteAllAssociatedOverlaysForDrawing').and.returnValue(cold('a|', {}));
         spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
         spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(cold('-a|', { a: [{ id: 'abc123' }] }));
