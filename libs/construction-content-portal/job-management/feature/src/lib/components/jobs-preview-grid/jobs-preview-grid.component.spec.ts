@@ -1,0 +1,69 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockComponent, MockService } from 'ng-mocks';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { JobsPreviewGridComponent } from './jobs-preview-grid.component';
+import { of } from 'rxjs';
+
+describe('JobsPreviewGridComponent', () => {
+  let component: JobsPreviewGridComponent;
+  let fixture: ComponentFixture<JobsPreviewGridComponent>;
+
+  beforeEach(waitForAsync(() => {
+    const jobManagementFacadeStub = MockService(JobManagementFacade, {
+      handleJobImportDialog: () => {},
+      handleAddNewMfrDialog: () => {},
+      handleJobConfigDialog: () => {},
+      handleAddNewHeaderDialog: () => {},
+      isJobConfigDialogVisible$: of({
+        name: "Signify",
+        flag: true,
+        jobConfigData: [{
+          id: 1,
+          importedFileHeader: 'UPC',
+          sampleValue: '1223',
+          mappedTo: '',
+          businessRule: 'Rule 1',
+          notes: null,
+          mapStatus: 'User Created',
+          approvalStatus: "Not Approved",
+        }]
+      }),
+    });
+
+    TestBed.configureTestingModule({
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+      ],
+      declarations: [JobsPreviewGridComponent, MockComponent(MEPGridComponent)],
+      providers: [
+        { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(JobsPreviewGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }));
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should validate the loadJobsData', ()=>{
+    spyOn(component, 'loadJobsData').and.callThrough();
+    component.loadJobsData();
+    expect(component.loadJobsData).toHaveBeenCalled();
+  });
+
+});

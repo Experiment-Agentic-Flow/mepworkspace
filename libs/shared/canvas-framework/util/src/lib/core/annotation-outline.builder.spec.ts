@@ -1,19 +1,21 @@
-import { fakeAsync, TestBed } from '@angular/core/testing';
-import { StateService } from '../application-services/state.service';
-import { BehaviorSubject } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject } from 'rxjs';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { StateService } from '../application-services/state.service';
 import AnnotationOutlineBuilder from './annotation-outline.builder';
 
 describe('AnnotationOutlineBuilder', () => {
   let annotationOutlineBuilder: AnnotationOutlineBuilder;
   let spies;
-  let stateServiceStub: StateService;
+  let stateService: StateService;
 
   beforeEach(() => {
-    stateServiceStub = <any>{
-      canvasSettings$: new BehaviorSubject({ showOutline: true }),
-    };
+    stateService = MockService(StateService, {
+      canvasSettings$: new BehaviorSubject({ showOutline: true } as CanvasSettings),
+    });
 
     spies = {
       AnnotationOutline: {
@@ -26,12 +28,12 @@ describe('AnnotationOutlineBuilder', () => {
     } as any;
 
     annotationOutlineBuilder = TestBed.configureTestingModule({
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+      providers: [{ provide: StateService, useValue: stateService }],
     }).inject(AnnotationOutlineBuilder);
   });
 
   describe('build', () => {
-    it('should build', fakeAsync(() => {
+    it('should build', () => {
       const objects = <any>[
         {
           x: 0,
@@ -62,24 +64,73 @@ describe('AnnotationOutlineBuilder', () => {
         [-10, 110],
         [-10, -10],
       ]);
-    }));
+    });
 
-    it('should not build when there is no points', fakeAsync(() => {
+    it('should not build when there is no points', () => {
       const objects = null;
       const canvas = FabricCanvasMock.getCanvas();
       const result = annotationOutlineBuilder.build(objects, canvas);
 
       expect(result).toBeNull();
-    }));
+    });
   });
-});
 
-function assertPoints(expected, actual) {
-  expect(Array.isArray(expected)).toBe(true);
-  expect(expected.length).toBe(actual.length);
-  expected.forEach((expectedPoint, i) => {
-    const actualPoint = actual[i];
-    expect(expectedPoint.x).toBeCloseTo(actualPoint[0]);
-    expect(expectedPoint.y).toBeCloseTo(actualPoint[1]);
+  describe('buildOutlineForAnnotation()', () => {
+    it('should no build outline if no canvas', () => {
+      const outline = annotationOutlineBuilder.buildOutlineForAnnotation({} as fabric.Object, undefined);
+
+      expect(outline).toBeNull();
+    });
+
+    it('should no build outline if no annotation', () => {
+      const canvas = FabricCanvasMock.getCanvas();
+      const outline = annotationOutlineBuilder.buildOutlineForAnnotation(undefined as fabric.Object, canvas);
+
+      expect(outline).toBeNull();
+    });
+
+    it('should no build outline if annotation has no coords', () => {
+      const canvas = FabricCanvasMock.getCanvas();
+      const annotation = {
+        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue(undefined),
+      } as any as fabric.Object;
+
+      const outline = annotationOutlineBuilder.buildOutlineForAnnotation(annotation, canvas);
+
+      expect(outline).toBeNull();
+    });
+
+    it('should build outline for annotation ', () => {
+      const canvas = FabricCanvasMock.getCanvas();
+      const annotation = {
+        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+          tl: { x: 10, y: 10 },
+          tr: { x: 20, y: 10 },
+          br: { x: 20, y: 20 },
+          bl: { x: 10, y: 20 },
+        }),
+      } as any as fabric.Object;
+
+      const outline = annotationOutlineBuilder.buildOutlineForAnnotation(annotation, canvas);
+
+      expect(outline.initialize).toHaveBeenCalled();
+      const points = (outline.initialize as jasmine.Spy).calls.mostRecent().args[0];
+      assertPoints(points, [
+        [10, 10],
+        [20, 10],
+        [20, 20],
+        [10, 20],
+      ]);
+    });
   });
-}
+
+  function assertPoints(expected, actual) {
+    expect(Array.isArray(expected)).toBe(true);
+    expect(expected.length).toBe(actual.length);
+    expected.forEach((expectedPoint, i) => {
+      const actualPoint = actual[i];
+      expect(expectedPoint.x).toBeCloseTo(actualPoint[0]);
+      expect(expectedPoint.y).toBeCloseTo(actualPoint[1]);
+    });
+  }
+});
