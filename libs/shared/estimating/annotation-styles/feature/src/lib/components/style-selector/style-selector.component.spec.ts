@@ -13,7 +13,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { StyleSelectorComponent } from './style-selector.component';
 
-fdescribe('StyleSelectorComponent', () => {
+describe('StyleSelectorComponent', () => {
   let component: StyleSelectorComponent;
   let fixture: ComponentFixture<StyleSelectorComponent>;
 
@@ -100,10 +100,7 @@ fdescribe('StyleSelectorComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    let result = [];
-    component.styles$.subscribe((styles) => (result = styles));
-
-    expect(result).toEqual(COMPANY_STYLES_MOCK);
+    expect(component.filteredStyles).toEqual(COMPANY_STYLES_MOCK);
   });
 
   it('setupStyles() should set job styles if industry selection feature is enabled', () => {
@@ -119,10 +116,7 @@ fdescribe('StyleSelectorComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    let result = [];
-    component.styles$.subscribe((styles) => (result = styles));
-
-    expect(result).toEqual(JOB_STYLES_MOCK);
+    expect(component.filteredStyles).toEqual(JOB_STYLES_MOCK);
   });
 
   it('onStyleSelectionChanged should emit styleSelectionChanged event', () => {
