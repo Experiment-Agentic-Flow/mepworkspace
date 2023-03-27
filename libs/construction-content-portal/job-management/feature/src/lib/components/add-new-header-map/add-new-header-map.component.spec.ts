@@ -5,12 +5,11 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-
-import { AddNewPropertyMapComponent } from './add-new-property-map.component';
+import { AddNewHeaderMapComponent } from './add-new-header-map.component';
 
 describe('AddNewPropertyMapComponent', () => {
-  let component: AddNewPropertyMapComponent;
-  let fixture: ComponentFixture<AddNewPropertyMapComponent>;
+  let component: AddNewHeaderMapComponent;
+  let fixture: ComponentFixture<AddNewHeaderMapComponent>;
 
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
@@ -36,12 +35,12 @@ describe('AddNewPropertyMapComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
-      declarations: [ AddNewPropertyMapComponent ],
+      declarations: [ AddNewHeaderMapComponent ],
       providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(AddNewPropertyMapComponent);
+    fixture = TestBed.createComponent(AddNewHeaderMapComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }));
