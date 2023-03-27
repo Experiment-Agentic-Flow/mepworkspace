@@ -14,18 +14,12 @@ export const RENDER_REQUEST_TAG = 'CanvasBackgroundManager.render';
   providedIn: 'root',
 })
 export class CanvasBackgroundManager {
-  private loadedBackgroundSource: {
-    pdfPath?: string;
-    pngPath?: string;
-    svgPath?: string;
-    rotation: number;
-    transformMatrix?: TransformMatrix;
-  };
+  private loadedBackgroundSource: BackgroundSource;
 
   private cancelPreviousRender$ = new Subject<void>();
 
-  private renderPngFunc = () => Promise.resolve();
-  private renderPdfFunc = () => Promise.resolve();
+  private renderPngFunc: () => Promise<void>;
+  private renderPdfFunc: () => Promise<void>;
 
   private static dpi = 96;
 
@@ -155,7 +149,6 @@ export class CanvasBackgroundManager {
       backgroundSource.pngPath !== otherSource.pngPath ||
       backgroundSource.svgPath !== otherSource.svgPath ||
       backgroundSource.rotation !== otherSource.rotation ||
-      backgroundSource.transformMatrix !== otherSource.transformMatrix ||
       backgroundSource.transformMatrix?.a !== otherSource.transformMatrix?.a ||
       backgroundSource.transformMatrix?.b !== otherSource.transformMatrix?.b ||
       backgroundSource.transformMatrix?.c !== otherSource.transformMatrix?.c ||
