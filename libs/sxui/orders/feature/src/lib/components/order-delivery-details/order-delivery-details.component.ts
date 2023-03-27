@@ -27,7 +27,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   states: string[];
   countries: string[];
   order: OrderResponse;
-  shippingFormHasVlues = false;
+  shippingFormHasValues = false;
 
   private unsubscribe$ = new Subject();
 
@@ -113,7 +113,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
         StatesOfUS.find(x => x.name === this.stateControl.value);
 
       if(this.isShippingForm) {
-        this.shippingFormHasVlues = !this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
+        this.shippingFormHasValues = !this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
       }
 
       this.order[this.isShippingForm ? 'delivery' : 'billing'] = {
