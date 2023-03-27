@@ -27,6 +27,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   states: string[];
   countries: string[];
   order: OrderResponse;
+  shippingFormHasVlues = false;
 
   private unsubscribe$ = new Subject();
 
@@ -111,6 +112,10 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
       let selectedState = ProvincesOfCA.find(x => x.name === this.stateControl.value) ??
         StatesOfUS.find(x => x.name === this.stateControl.value);
 
+      if(this.isShippingForm) {
+        this.shippingFormHasVlues = !this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
+      }
+
       this.order[this.isShippingForm ? 'delivery' : 'billing'] = {
         country: this.countryControl.value,
         address1: this.addressLine1Control.value,
@@ -157,5 +162,9 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     this.cityControl.updateValueAndValidity();
     this.stateControl.updateValueAndValidity();
     this.postalCodeControl.updateValueAndValidity();
+  }
+
+  private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
+    return Object.values(obj).every((val) => val === '' || val === null);
   }
 }
