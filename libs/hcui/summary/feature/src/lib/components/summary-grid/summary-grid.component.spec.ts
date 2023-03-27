@@ -10,6 +10,7 @@ import {
   MantaEmailRequestModel,
   ProcurementService,
   QuoteCreateRequestModel,
+  StateService,
   SummaryDataAccessConfig,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
@@ -31,7 +32,6 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { FilteringService } from '../../services/filtering.service';
 import { NotificationService } from '../../services/notification.service';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
