@@ -3,20 +3,40 @@
   id="style-selector"
   [clearable]="false"
   [searchable]="false"
-  [items]="styles$ | async"
-  [(ngModel)]="_selectedStyleId"
+  [items]="filteredStyles"
+  [ngModel]="selectedStyleId"
   (change)="onStyleSelectionChanged($event)"
   (close)="onStyleClosed()"
   bindLabel="name"
   bindValue="id"
-  [loading]="true"
   [closeOnSelect]="true"
   [dropdownPosition]="dropdownPosition"
+  *transloco="let t; read: 'stylesFeature.styleSelector'"
 >
   <ng-template ng-loadingspinner-tmp>
     <span></span>
   </ng-template>
-  <ng-template ng-footer-tmp *transloco="let t; read: 'stylesFeature.styleSelector'">
+  <ng-template ng-header-tmp>
+    <div class="style-select-filter" *transloco="let tc">
+      <div class="t-input-icon ticons ticons-filter"></div>
+      <input
+        type="text"
+        class="t-input input-with-icon"
+        placeholder="{{ t('filterStyles') }}"
+        [ngModel]="searchValue"
+        (ngModelChange)="filterStyles($event)"
+        (change)="changeFilter($event)"
+        autocomplete="off"
+      />
+      <button
+        id="btnClearStyleFilter"
+        class="t-input-icon clear ticons ticons-clear"
+        (click)="clearStyleSearch()"
+        ngbTooltip="{{ tc('clear') }}"
+      ></button>
+    </div>
+  </ng-template>
+  <ng-template ng-footer-tmp>
     <div id="manage-styles" (click)="onManageStyleClicked()">
       {{ t('manageStyles') }}
     </div>
