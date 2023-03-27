@@ -97,10 +97,78 @@
   }
 
   .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row>td {
-    border-top: none;
+    border-top: 1px solid #ddd;
   }
 
   .dx-datagrid-checkbox-size .dx-checkbox-icon {
     border: 1px solid #464B52
   }
+
+  .dx-datagrid-text-content {
+    font-family: $sans-serif;
+    font-style: normal !important;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 20px !important;
+    color: $col_gray_14 !important;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
+    border: none;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row>td {
+    border-top: none;
+  }
+
+  .dx-datagrid-column-chooser-button {
+    background: $col-white;
+    border: none;
+
+    .dx-icon {
+      width: 40px;
+      height: 28px;
+    }
+  }
+
+  .dx-datagrid .dx-header-filter {
+
+    margin: 12px;
+  }
+
+  .dx-datagrid .dx-sort {
+    margin: 12px;
+  }
+
+  .dx-toolbar .dx-toolbar-items-container {
+    height: 61px;
+    border-top: 1px solid #CBCDD6;
+  }
+
+  .actions-container {
+    display: flex;
+    align-items: center;
+
+    img {
+      margin: 10px;
+      padding: 10px;
+    }
+
+    .dx-button-mode-contained.dx-button-default .dx-icon {
+      float: right;
+      margin-top: -10px;
+      margin-left: 0px;
+    }
+
+    .dx-button-has-text .dx-button-content {
+      padding: 10px;
+    }
+  }
+
+  .list-count {
+    padding: 16px 24px;
+    background-color: $col-white;
+    font-family: $sans-serif;
+  }
+
 }
