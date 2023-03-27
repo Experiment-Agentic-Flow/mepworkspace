@@ -4,12 +4,11 @@ import {
   AssemblyItem,
   FolderStatusMode,
   SplitterConfig,
-  TopazItem
+  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
-
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
@@ -232,9 +231,13 @@ const assembliesReducer = createReducer(
         : folder
     );
     updateFolderPathChildren(action.movedFolder, updatedFolders);
+    let selectedFolders = { ...state.selectedFolders };
+    selectedFolders[state.selectedRootFolderId] = action.movedFolder.id;
+
     return {
       ...state,
       folders: updatedFolders,
+      selectedFolders: selectedFolders,
       isSpinnerVisible: false,
     };
   }),
@@ -296,7 +299,7 @@ const assembliesReducer = createReducer(
       }
       deletedFolders = toBeDeleted;
     }
-    let currentSelectedFolders = {...state.selectedFolders};
+    let currentSelectedFolders = { ...state.selectedFolders };
     delete currentSelectedFolders[state.selectedRootFolderId];
 
     return {
@@ -307,12 +310,12 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.selectFolder, (state, action) => {
-    let folders = {...state.selectedFolders};
-    folders[action.rootFolderId] = action.selectedFolder.id;
+    let selectedFolders = { ...state.selectedFolders };
+    selectedFolders[action.rootFolderId] = action.selectedFolder.id;
 
     return {
       ...state,
-      selectedFolders: folders,
+      selectedFolders,
     };
   }),
   on(AssembliesActions.selectAssembly, (state, action) => ({
