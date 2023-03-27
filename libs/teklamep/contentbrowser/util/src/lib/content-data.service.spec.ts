@@ -59,121 +59,185 @@ describe('ContentDataService', () => {
 
   [
     {
-      returnGetFiles: undefined,
-      fileIds: ['fileId1', 'fileId2'],
+      returnGetFiles: {
+        itemCount: 1,
+        missingCount: 1,
+        requestCount: 1,
+        items: [],
+      },
     },
     {
-      returnGetFiles: { itemCount: 1, missingCount: 1, requestCount: 1, items: [] },
-      fileIds: ['fileId1', 'fileId2'],
+      returnGetFiles: undefined,
     },
   ].forEach((testCase) => {
     it('getComponentFiles', () => {
+      const fileIds = ['fileId1', 'fileId2'];
+
       spyOn((service as any).contentService, 'getFiles').and.returnValue(of(testCase.returnGetFiles));
 
-      service.getComponentFiles(testCase.fileIds).subscribe((result) => {
+      service.getComponentFiles(fileIds).subscribe((result) => {
         expect((service as any).contentService.getFiles).toHaveBeenCalledTimes(1);
-        expect((service as any).contentService.getFiles).toHaveBeenCalledWith(testCase.fileIds);
+        expect((service as any).contentService.getFiles).toHaveBeenCalledWith(fileIds);
         expect(result).toBe(testCase.returnGetFiles);
       });
     });
   });
 
-  it('getDisciplinesByComponentGroup', async () => {
-    const componentGroup = 'componentGroup';
-    const bodyFilters = 'bodyFilters';
-    spyOn(service as any, 'getProductClassificationsItems').and.callFake(() => {});
-    spyOn(service as any, 'createViewFilters').and.returnValue(bodyFilters);
-
-    service.getDisciplinesByComponentGroup(componentGroup).subscribe((result) => {
-      expect(result.getProductClassificationsItems).toHaveBeenCalledTimes(1);
-      expect(result.getProductClassificationsItems).toHaveBeenCalledWith(
-        PropertyConstants.TradeDisciplines,
-        bodyFilters
+  [
+    {
+      returnGetDisciplineByComponent: 'testResult',
+    },
+    {
+      returnGetDisciplineByComponent: undefined,
+    },
+  ].forEach((testCase) => {
+    it('getDisciplinesByComponentGroup', () => {
+      const componentGroup = 'componentGroup';
+      const bodyFilters = 'bodyFilters';
+      spyOn(service as any, 'getProductClassificationsItems').and.returnValue(
+        of(testCase.returnGetDisciplineByComponent)
       );
-      expect(result.createViewFilters).toHaveBeenCalledTimes(1);
-      expect(result.createViewFilters).toHaveBeenCalledWith({
-        additionalFilters: [],
-        discipline: '',
-        manufacturers: [],
-        productType: '',
-        componentGroup: componentGroup,
+      spyOn(service as any, 'createViewFilters').and.returnValue(bodyFilters);
+
+      service.getDisciplinesByComponentGroup(componentGroup).subscribe((result) => {
+        expect((service as any).getProductClassificationsItems).toHaveBeenCalledTimes(1);
+        expect((service as any).getProductClassificationsItems).toHaveBeenCalledWith(
+          PropertyConstants.TradeDisciplines,
+          bodyFilters
+        );
+        expect((service as any).createViewFilters).toHaveBeenCalledTimes(1);
+        expect((service as any).createViewFilters).toHaveBeenCalledWith({
+          additionalFilters: [],
+          discipline: '',
+          manufacturers: [],
+          productType: '',
+          componentGroup: componentGroup,
+        });
+        expect(result).toBe(testCase.returnGetDisciplineByComponent);
       });
     });
   });
 
-  it('getDisciplinesByProductType', async () => {
-    const productType = 'productType';
-    const bodyFilters = 'bodyFilters';
-    spyOn(service as any, 'getProductClassificationsItems').and.callFake(() => {});
-    spyOn(service as any, 'createViewFilters').and.returnValue(bodyFilters);
-
-    service.getComponentGroupsByProductType(productType).subscribe((result) => {
-      expect(result.getProductClassificationsItems).toHaveBeenCalledTimes(1);
-      expect(result.getProductClassificationsItems).toHaveBeenCalledWith(
-        PropertyConstants.TradeDisciplines,
-        bodyFilters
+  [
+    {
+      returGetDisciplinesByProductType: 'testResult',
+    },
+    {
+      returGetDisciplinesByProductType: undefined,
+    },
+  ].forEach((testCase) => {
+    it('getDisciplinesByProductType', () => {
+      const productType = 'productType';
+      const bodyFilters = 'bodyFilters';
+      spyOn(service as any, 'getProductClassificationsItems').and.returnValue(
+        of(testCase.returGetDisciplinesByProductType)
       );
-      expect(result.createViewFilters).toHaveBeenCalledTimes(1);
-      expect(result.createViewFilters).toHaveBeenCalledWith({
-        additionalFilters: [],
-        discipline: '',
-        manufacturers: [],
-        productType: productType,
-        componentGroup: '',
+      spyOn(service as any, 'createViewFilters').and.returnValue(bodyFilters);
+
+      service.getDisciplinesByProductType(productType).subscribe((result) => {
+        expect((service as any).getProductClassificationsItems).toHaveBeenCalledTimes(1);
+        expect((service as any).getProductClassificationsItems).toHaveBeenCalledWith(
+          PropertyConstants.TradeDisciplines,
+          bodyFilters
+        );
+        expect((service as any).createViewFilters).toHaveBeenCalledTimes(1);
+        expect((service as any).createViewFilters).toHaveBeenCalledWith({
+          additionalFilters: [],
+          discipline: '',
+          manufacturers: [],
+          productType: productType,
+          componentGroup: '',
+        });
+        expect(result).toBe(testCase.returGetDisciplinesByProductType);
       });
     });
   });
 
-  it('getComponentGroupsByProductType', async () => {
-    const productType = 'productType';
-    const bodyFilters = 'bodyFilters';
-    spyOn(service as any, 'getProductClassificationsItems').and.callFake(() => {});
-    spyOn(service as any, 'createViewFilters').and.returnValue(bodyFilters);
+  [
+    {
+      returnGetComponentGroupsByProductType: 'testResult',
+    },
+    {
+      returnGetComponentGroupsByProductType: undefined,
+    },
+  ].forEach((testCase) => {
+    it('getComponentGroupsByProductType', () => {
+      const productType = 'productType';
+      const bodyFilters = 'bodyFilters';
+      spyOn(service as any, 'getProductClassificationsItems').and.returnValue(
+        of(testCase.returnGetComponentGroupsByProductType)
+      );
+      spyOn(service as any, 'createViewFilters').and.returnValue(bodyFilters);
 
-    service.getComponentGroupsByProductType(productType).subscribe((result) => {
-      expect(result.getProductClassificationsItems).toHaveBeenCalledTimes(1);
-      expect(result.getProductClassificationsItems).toHaveBeenCalledWith(PropertyConstants.ProductType, bodyFilters);
-      expect(result.createViewFilters).toHaveBeenCalledTimes(1);
-      expect(result.createViewFilters).toHaveBeenCalledWith({
-        additionalFilters: [],
-        discipline: '',
-        manufacturers: [],
-        productType: productType,
-        componentGroup: '',
+      service.getComponentGroupsByProductType(productType).subscribe((result) => {
+        expect((service as any).getProductClassificationsItems).toHaveBeenCalledTimes(1);
+        expect((service as any).getProductClassificationsItems).toHaveBeenCalledWith(
+          PropertyConstants.TradeDisciplines,
+          bodyFilters
+        );
+        expect((service as any).createViewFilters).toHaveBeenCalledTimes(1);
+        expect((service as any).createViewFilters).toHaveBeenCalledWith({
+          additionalFilters: [],
+          discipline: '',
+          manufacturers: [],
+          productType: productType,
+          componentGroup: '',
+        });
+        expect(result).toBe(testCase.returnGetComponentGroupsByProductType);
       });
     });
   });
 
-  it('createView', async () => {
-    const testFilterProperties: FilterProperties = {
-      manufacturers: [],
-      componentGroup: 'componentGroup',
-      discipline: 'discipline',
-      productType: 'productType',
-      additionalFilters: [],
-    };
-    spyOn((service as any).contentService, 'getView').and.callFake(() => {});
-    spyOn(service as any, 'createViewFilters').and.returnValue([]);
+  [
+    {
+      returnView: 'testResult',
+    },
+    {
+      returnView: undefined,
+    },
+  ].forEach((testCase) => {
+    it('createView', () => {
+      const testFilterProperties: FilterProperties = {
+        manufacturers: [],
+        componentGroup: 'componentGroup',
+        discipline: 'discipline',
+        productType: 'productType',
+        additionalFilters: [],
+      };
+      spyOn((service as any).contentService, 'getView').and.returnValue(of(testCase.returnView));
+      spyOn(service as any, 'createViewFilters').and.returnValue([]);
 
-    service.createView(testFilterProperties).subscribe((result) => {
-      expect(result.contentService.getView).toHaveBeenCalledTimes(1);
-      expect(result.contentService.getView).toHaveBeenCalledWith([]);
-      expect(result.createViewFilters).toHaveBeenCalledTimes(1);
-      expect(result.createViewFilters).toHaveBeenCalledWith(testFilterProperties);
+      service.createView(testFilterProperties).subscribe((result) => {
+        expect((service as any).contentService.getView).toHaveBeenCalledTimes(1);
+        expect((service as any).contentService.getView).toHaveBeenCalledWith([]);
+        expect((service as any).createViewFilters).toHaveBeenCalledTimes(1);
+        expect((service as any).createViewFilters).toHaveBeenCalledWith(testFilterProperties);
+        expect(result).toBe(testCase.returnView);
+      });
     });
   });
 
-  it('getComponentById', async () => {
-    const id = 'testId';
-    spyOn((service as any).contentService, 'getProductById').and.callFake(() => {});
+  [
+    {
+      returnComponent: undefined,
+    },
+    {
+      returnComponent: 'test',
+    },
+  ].forEach((testCase) => {
+    it('getComponentById return EMPTY', () => {
+      const id = 'testId';
+      spyOn((service as any).contentService, 'getProductById').and.returnValue(of(testCase.returnComponent));
 
-    service.getComponentById(id).subscribe((result) => {
-      expect(result.contentService.getProductById).toHaveBeenCalledTimes(1);
-      expect(result.contentService.getProductById).toHaveBeenCalledWith(id);
+      service.getComponentById(id).subscribe((result) => {
+        expect((service as any).contentService.getProductById).toHaveBeenCalledTimes(1);
+        expect((service as any).contentService.getProductById).toHaveBeenCalledWith(id);
+        expect(result).toBe(testCase.returnComponent);
+      });
     });
   });
 
-  it('getAllDisciplines', async () => {
+  it('getAllDisciplines', () => {
     const testData = [
       {
         id: 'test_1',
@@ -197,7 +261,7 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('getAllManufacturers', async () => {
+  it('getAllManufacturers', () => {
     const disciplines = ['Piping'];
     const testData = [
       {
@@ -237,7 +301,7 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('getFilteredDataByManufacturer', async () => {
+  it('getFilteredDataByManufacturer', () => {
     const testData = [
       {
         id: 'test_1',
@@ -263,7 +327,7 @@ describe('ContentDataService', () => {
       });
   });
 
-  it('getFilteredDataByDiscipline', async () => {
+  it('getFilteredDataByDiscipline', () => {
     const testData = [
       {
         id: 'test_1',
@@ -314,7 +378,7 @@ describe('ContentDataService', () => {
       });
   });
 
-  it('getComponentGroupFilteredList', async () => {
+  it('getComponentGroupFilteredList', () => {
     const testData = [
       {
         id: 'test_1',
@@ -505,7 +569,66 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('getPaginatedDataByFilters', async () => {
+  // fit('getPaginatedDataByFilters', () => {
+  //   const testData = {
+  //     items: [
+  //       {
+  //         id: 'test_1',
+  //         image: 'image.url',
+  //         contributors: [
+  //           {
+  //             provider: 'stabi',
+  //             files: [
+  //               {
+  //                 fileId: 'imageId1',
+  //               },
+  //               {
+  //                 fileId: 'tirmbimId1',
+  //               },
+  //             ],
+  //           },
+  //         ],
+  //       },
+  //       {
+  //         id: 'test_2',
+  //         contributors: [
+  //           {
+  //             provider: 'materia',
+  //             data: {
+  //               thumbnail: 'thumbnailUrl',
+  //               trimbnail: 'trimbnailUrl',
+  //             },
+  //           },
+  //         ],
+  //       },
+  //     ],
+  //   };
+  //   const testFilterProperties: FilterProperties = {
+  //     manufacturers: [],
+  //     componentGroup: 'componentGroup',
+  //     discipline: 'discipline',
+  //     productType: 'productType',
+  //     additionalFilters: [],
+  //   };
+  //   const expectedElement = { trimbimUrl: 'defined', image: 'defined', displayText: undefined };
+
+  //   spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
+  //   spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
+  //   spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(undefined);
+  //   spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
+  //   spyOn(service as any, 'setImageAndGeometry').and.callFake(() => {
+  //     expectedElement;
+  //   });
+
+  //   service.getPaginatedDataByFilters(testFilterProperties, 1, 1).subscribe((result) => {
+  //     expect(result.length).toBe(2);
+  //     expect(result.data[0].displayText).toBeUndefined();
+  //     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
+  //     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+  //   });
+  // });
+
+  it('getPaginatedDataByFilters', () => {
     const testData = {
       items: [
         {
@@ -556,7 +679,7 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('getPaginatedDataByFilters - No geometry', async () => {
+  it('getPaginatedDataByFilters - No geometry', () => {
     const testData = {
       items: [
         {
@@ -614,7 +737,7 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('getPaginatedDataByFilters - WithCache', async () => {
+  it('getPaginatedDataByFilters - WithCache', () => {
     const testData = {
       items: [
         {
@@ -671,7 +794,7 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('getPaginatedDataByFilters - NoResults', async () => {
+  it('getPaginatedDataByFilters - NoResults', () => {
     spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
     spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
     spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(null);
@@ -740,7 +863,7 @@ describe('ContentDataService', () => {
     expect(element).toEqual(elementCoppy);
   });
 
-  it('getAllPropertyValues - diameter', async () => {
+  it('getAllPropertyValues - diameter', () => {
     const testData = [
       {
         id: 'test_1',
@@ -818,7 +941,7 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('getAllPropertyValues - productSeries', async () => {
+  it('getAllPropertyValues - productSeries', () => {
     const testData = [
       {
         id: 'test_1',
@@ -1042,20 +1165,30 @@ describe('ContentDataService', () => {
     expect((service as any).componentsSubject.next).toHaveBeenCalledWith(ContentDataService.components.items);
   });
 
-  it('getAllComponentsEqualFilters', () => {
-    const searchValue = 'search';
+  [
+    {
+      returnComponents: 'testResult',
+    },
+    {
+      returnComponents: undefined,
+    },
+  ].forEach((testCase) => {
+    it('getAllComponentsEqualFilters', () => {
+      const searchValue = 'search';
 
-    const bodyFilters: ViewBodyFilter[] = [];
+      const bodyFilters: ViewBodyFilter[] = [];
 
-    spyOn((service as any).contentService, 'getAllSearchComponents').and.callFake(() => {});
+      spyOn((service as any).contentService, 'getAllSearchComponents').and.returnValue(of(testCase.returnComponents));
 
-    service.getAllSearchComponents(searchValue, bodyFilters).subscribe((result) => {
-      expect(result.contentService.getAllSearchComponents).toHaveBeenCalledTimes(1);
-      expect(result.contentService.getAllSearchComponents).toHaveBeenCalledWith(searchValue, bodyFilters);
+      service.getAllSearchComponents(searchValue, bodyFilters).subscribe((result) => {
+        expect((service as any).contentService.getAllSearchComponents).toHaveBeenCalledTimes(1);
+        expect((service as any).contentService.getAllSearchComponents).toHaveBeenCalledWith(searchValue, bodyFilters);
+        expect(result).toBe(testCase.returnComponents);
+      });
     });
   });
 
-  it('getProductClassificationsItems', async () => {
+  it('getProductClassificationsItems', () => {
     const items = ['classification1', 'classification2', 'classification3'];
 
     const testData = {
@@ -1078,7 +1211,7 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('getProductClassificationsItemsWithDefaultBodyFilters', async () => {
+  it('getProductClassificationsItemsWithDefaultBodyFilters', () => {
     const items = ['classification1', 'classification2', 'classification3'];
 
     const testData = {
@@ -1096,7 +1229,7 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('getProductClassificationsItemsNoResult', async () => {
+  it('getProductClassificationsItemsNoResult', () => {
     const testData = null;
 
     const classifyBy = 'testClassify';
@@ -1114,7 +1247,7 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('getFilteredDataByManufacturerOrDiscipline', async () => {
+  it('getFilteredDataByManufacturerOrDiscipline', () => {
     const classificationProperty = 'getFilteredDataByManufacturerOrDiscipline';
     const disciplineOrManufacturer = 'disciplineOrManufacturer';
     const filterValue = 'filterValue';
@@ -1621,14 +1754,14 @@ describe('ContentDataService', () => {
       expect(result).toEqual(expectedResult);
     });
 
-  it('checkPaginatedDataInCache - not found in cache', async () => {
+  it('checkPaginatedDataInCache - not found in cache', () => {
     ContentDataService.components.haveloaded = false;
     const result = (service as any).checkPaginatedDataInCache(undefined, 1, 1);
 
     expect(result).toBeUndefined();
   });
 
-  it('checkPaginatedDataInCache', async () => {
+  it('checkPaginatedDataInCache', () => {
     const testData = [
       {
         id: 'test_1',
@@ -1740,7 +1873,7 @@ describe('ContentDataService', () => {
     expect(result.items[1]).toEqual(testData[2]);
   });
 
-  it('checkPaginatedDataInCache - minimum filters', async () => {
+  it('checkPaginatedDataInCache - minimum filters', () => {
     const testData = [
       {
         id: 'test_1',

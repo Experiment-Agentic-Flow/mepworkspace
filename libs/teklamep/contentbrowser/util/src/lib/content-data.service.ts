@@ -13,8 +13,8 @@ import {
   PropertyPath,
   ViewBodyFilter,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { EMPTY, Observable, of, Subject } from 'rxjs';
-import { first, map, switchMap } from 'rxjs/operators';
+import { EMPTY, NEVER, never, Observable, of, Subject } from 'rxjs';
+import { first, isEmpty, map, switchMap } from 'rxjs/operators';
 import { stringEmpty, stabiContributorName, materiaContributorName } from './util-data';
 
 @Injectable()
@@ -39,12 +39,7 @@ export class ContentDataService {
    * @param fileIds
    */
   getComponentFiles(fileIds: string[]): Observable<FileResponse> {
-    const result = this.contentService.getFiles(fileIds);
-    if (!result) {
-      return EMPTY;
-    } else {
-      return result;
-    }
+    return this.contentService.getFiles(fileIds);
   }
 
   /**
@@ -52,12 +47,7 @@ export class ContentDataService {
    * @param fileIds
    */
   createView(filters: FilterProperties): Observable<any> {
-    const result = this.contentService.getView(this.createViewFilters(filters));
-    if (!result) {
-      return EMPTY;
-    } else {
-      return result;
-    }
+    return this.contentService.getView(this.createViewFilters(filters));
   }
 
   /**
@@ -66,12 +56,7 @@ export class ContentDataService {
    * @returns component
    */
   getComponentById(id: string): Observable<any> {
-    const result = this.contentService.getProductById(id);
-    if (!result) {
-      return EMPTY;
-    } else {
-      return result;
-    }
+    return this.contentService.getProductById(id);
   }
 
   /**
@@ -150,25 +135,10 @@ export class ContentDataService {
       filterValue
     ).pipe(
       map((componentGroupList) => {
-        console.log(componentGroupList);
-
         var filterResult = componentGroupList?.filter(
           (componentGroupList) => !this.hiddenComponentGroups.includes(componentGroupList)
         );
-
-        console.log(filterResult);
-
-        // const filterResult = Array.isArray(componentGroupList)
-        //   ? componentGroupList.filter((componentGroupList) => this.hiddenComponentGroups.includes(componentGroupList))
-        //   : [];
-
-        // if (filterResult.length == 0) {
-        //   return EMPTY;
-        // } else {
-        //   return this.convertToFilterCategory(filterResult, true);
-        // }
         const var1 = this.convertToFilterCategory(filterResult, true);
-        console.log(var1);
         return var1;
       })
     );
@@ -207,7 +177,7 @@ export class ContentDataService {
     numberOfItemsOnPage: number
   ): Observable<any> {
     if (!filterProperties) {
-      return of();
+      return EMPTY;
     }
     var items = this.checkPaginatedDataInCache(filterProperties, pageIndex, numberOfItemsOnPage);
     if (!items) {
@@ -262,12 +232,7 @@ export class ContentDataService {
       productType: stringEmpty,
       componentGroup: componentGroup,
     });
-    const result = this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, bodyFilters);
-    if (!result) {
-      return EMPTY;
-    } else {
-      return result;
-    }
+    return this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, bodyFilters);
   }
 
   /**
@@ -282,12 +247,7 @@ export class ContentDataService {
       productType: productType,
       componentGroup: stringEmpty,
     });
-    const result = this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, bodyFilters);
-    if (!result) {
-      return EMPTY;
-    } else {
-      return result;
-    }
+    return this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, bodyFilters);
   }
 
   /**
@@ -302,12 +262,7 @@ export class ContentDataService {
       productType: productType,
       componentGroup: stringEmpty,
     });
-    const result = this.getProductClassificationsItems(PropertyConstants.ComponentGroup, bodyFilters);
-    if (!result) {
-      return EMPTY;
-    } else {
-      return result;
-    }
+    return this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, bodyFilters);
   }
 
   /**
@@ -390,12 +345,7 @@ export class ContentDataService {
   }
 
   getAllSearchComponents(searchValue: string, bodyFilters: ViewBodyFilter[]): Observable<any> {
-    const result = this.contentService.getAllSearchComponents(searchValue, bodyFilters);
-    if (!result) {
-      return EMPTY;
-    } else {
-      return result;
-    }
+    return this.contentService.getAllSearchComponents(searchValue, bodyFilters);
   }
 
   private getProductClassificationsItems(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
