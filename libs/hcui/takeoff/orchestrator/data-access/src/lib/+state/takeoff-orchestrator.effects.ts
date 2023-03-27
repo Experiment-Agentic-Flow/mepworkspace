@@ -13,7 +13,7 @@ import {
   createReconnectEffect,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { map, switchMap, catchError, concatMap } from 'rxjs/operators';
+import { map, switchMap, catchError } from 'rxjs/operators';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 
@@ -36,7 +36,7 @@ export class TakeoffOrchestratorEffects {
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(SIGNALR_HUB_UNSTARTED),
-      ngrxSignalr.switchMapHubToAction(({hub}) => {
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onTakeoffCreated$ = hub
           .on<{ estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>(
             'CreateLineItemsAnnotationCompleted'
@@ -69,6 +69,7 @@ export class TakeoffOrchestratorEffects {
               return TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffResultInformation });
             })
           );
+
         const onTakeoffError$ = hub
           .on<{ descriptionNotUniqueError?: boolean; errorMessage?: string }>('CreateLineItemsAnnotationError')
           .pipe(
@@ -77,7 +78,18 @@ export class TakeoffOrchestratorEffects {
               return TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: takeoffErrorInformation });
             })
           );
-        return merge(onTakeoffCreated$, onTakeoffError$, of(ngrxSignalr.startSignalRHub(hub)));
+
+        const onUnlinkAnnotationSuccess$ = hub
+          .on<boolean>(
+            'UnlinkAnnotationCompleted'
+          )
+          .pipe(
+            map((unlinkResultInformation) => {
+              this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.successUnlink'));
+              return TakeoffOrchestratorActions.unlinkAnnotationSuccess({ unlinkInformation: { success: unlinkResultInformation } });
+            }));
+
+        return merge(onTakeoffCreated$, onTakeoffError$, onUnlinkAnnotationSuccess$, of(ngrxSignalr.startSignalRHub(hub)));
       })
     )
   );
@@ -105,6 +117,24 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
+  unlinkAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.unlinkAnnotation),
+      switchMap((action) =>
+        this.takeoffOrchestratorService.unlinkAnnotation(action.unlinkItem).pipe(
+          switchMap(() => {
+            return EMPTY;
+          }),
+          catchError(() => {
+            return of(
+              TakeoffOrchestratorActions.unlinkAnnotationFailed()
+            );
+          })
+        )
+      )
+    )
+  );
+
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(SIGNALR_DISCONNECTED),
@@ -115,20 +145,4 @@ export class TakeoffOrchestratorEffects {
   );
 
   whenDisconnected$ = ngrxSignalr.createReconnectEffect(this.actionsHub$);
-
-  unlinkAnnotation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.unlinkAnnotation),
-      concatMap((action) => {
-        return this.takeoffOrchestratorService.unlinkAnnotation(action.estimateLineItemId, action.annotationId).pipe(
-          switchMap(() => {
-            this.toastService.success(
-              this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.successUnlink')
-            );
-            return of(TakeoffOrchestratorActions.unlinkAnnotationSuccess());
-          })
-        );
-      })
-    )
-  );
 }

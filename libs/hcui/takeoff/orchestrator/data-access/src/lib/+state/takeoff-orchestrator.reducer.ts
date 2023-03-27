@@ -8,6 +8,7 @@ export const TAKEOFFORCHESTRATOR_KEY = 'takeoffOrchestrator';
 export interface TakeoffOrchestratorState {
   takeoffResultInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup };
   takeoffErrorInformation: { descriptionNotUniqueError?: boolean; errorMessage?: string };
+  unlinkInformation: { success: boolean };
 }
 
 export interface TakeoffOrchestratorPartialState {
@@ -17,6 +18,7 @@ export interface TakeoffOrchestratorPartialState {
 export const initialState: TakeoffOrchestratorState = {
   takeoffResultInformation: undefined,
   takeoffErrorInformation: undefined,
+  unlinkInformation: undefined
 };
 
 export const takeoffOrchestratorReducer = createReducer(
@@ -28,5 +30,13 @@ export const takeoffOrchestratorReducer = createReducer(
   on(TakeoffOrchestratorActions.takeoffError, (state, action) => ({
     ...state,
     takeoffErrorInformation: action.takeoffErrorInformation,
+  })),
+  on(TakeoffOrchestratorActions.unlinkAnnotation, (state, _) => ({
+    ...state,
+    unlinkInformation: undefined,
+  })),
+  on(TakeoffOrchestratorActions.unlinkAnnotationSuccess, (state, action) => ({
+    ...state,
+    unlinkInformation: action.unlinkInformation,
   }))
 );

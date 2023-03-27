@@ -1,3 +1,11 @@
+import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
+
 describe('TakeoffOrchestrator Selectors', () => {
-  it('should select the feature state', () => {});
+  it("getUnlinkSuccessResult() should return the value of 'unlinkInformation.success'", () => {
+    const expected = true;
+    const storeState = { takeoffOrchestrator: { unlinkInformation: { success: expected } } };
+    const result = takeoffOrchestratorQuery.getUnlinkSuccessResult(storeState);
+
+    expect(result).toEqual(expected);
+  });
 });

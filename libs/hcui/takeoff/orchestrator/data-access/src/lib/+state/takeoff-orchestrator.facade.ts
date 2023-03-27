@@ -6,6 +6,7 @@ import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer'
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -17,6 +18,8 @@ export const ngrxSignalr = {
   providedIn: 'root',
 })
 export class TakeoffOrchestratorFacade {
+  isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
+
   constructor(
     @Inject(TakeoffOrchestratorConfig) private takeoffOrchestratorConfig: TakeoffOrchestratorConfig,
     private store: Store<TakeoffOrchestratorPartialState>
@@ -47,7 +50,7 @@ export class TakeoffOrchestratorFacade {
     );
   }
 
-  unlinkAnnotation(estimateLineItemId: string, annotationId: string) {
-    this.store.dispatch(TakeoffOrchestratorActions.unlinkAnnotation({ estimateLineItemId, annotationId }));
+  unlinkAnnotation(unlinkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
+    this.store.dispatch(TakeoffOrchestratorActions.unlinkAnnotation({ unlinkItem }));
   }
 }

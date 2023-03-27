@@ -309,6 +309,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
     this.prepareGridToolBar();
+
+    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isUnlinkedSuccessfully$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(
+          ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully]) =>
+            featureLinkUnlinkAnnotation && isUnlinkedSuccessfully
+        )
+      )
+      .subscribe(() => this.refreshGrid());
   }
 
   private addNoDataText(event: any) {
@@ -385,7 +395,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   unlinkAnnotation() {
-    this.stateService.unlinkAnnotation(this.selectedRows.value[0].id, this.selectedRows.value[0].annotationGroupId);
+    this.stateService.unlinkAnnotation({
+      estimateLineItemId: this.selectedRows.value[0].id,
+      annotationGroupId: this.selectedRows.value[0].annotationGroupId,
+      estimateId: this.selectedRows.value[0].estimateId,
+    });
   }
 
   openAttachmentsPanel() {
