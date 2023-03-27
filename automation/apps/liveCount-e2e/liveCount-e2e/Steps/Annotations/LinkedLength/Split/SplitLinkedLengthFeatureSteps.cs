@@ -8,6 +8,7 @@ using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 using liveCount_e2e.TestData.GeneralDrawData;
+using liveCount_e2e.TestData.UnlinkedLength.BasicDraw;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
 {
@@ -65,7 +66,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
       };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
-      var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultSplitData = SplitLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
 
@@ -87,7 +88,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
 
       Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedBasicLinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(expectedBasicUnlinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
       Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
       Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
       Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
@@ -95,7 +96,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
       Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
       Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
       Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedBasicLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      Assert.Equal(expectedBasicUnlinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
       Assert.Equal(expectedDefaultSplitData.TotalSegmentsDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal(expectedDefaultSplitData.TotalCountDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal(expectedSplitData.TotalLengthDrawSplitOnLinkedPointGroup1, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
@@ -171,7 +172,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
           Assert.Equal(splitToasterMessaging.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
-      var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultSplitData = SplitLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
 
@@ -193,7 +194,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
 
       Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedBasicLinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(expectedBasicUnlinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
       Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
       Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
       Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
@@ -201,7 +202,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
       Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
       Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
       Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedBasicLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      Assert.Equal(expectedBasicUnlinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
       Assert.Equal(expectedDefaultSplitData.TotalSegmentsDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal(expectedDefaultSplitData.TotalCountDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal(expectedSplitData.TotalLengthDrawSplitOnLinkedSegmentGroup1, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());

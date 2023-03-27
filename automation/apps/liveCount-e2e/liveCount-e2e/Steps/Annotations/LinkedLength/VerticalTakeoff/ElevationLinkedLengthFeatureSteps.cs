@@ -22,10 +22,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
   {
     //Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
     CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
     CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
@@ -165,7 +163,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
       Assert.Equal(expectedDefaultElevationData.TotalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal(expectedDefaultElevationData.TotalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal(expectedElevationData.TotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-      Assert.Equal(expectedElevationData.Elevation, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal(expectedElevationData.Elevation, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAdderValueField());
 
     }
 

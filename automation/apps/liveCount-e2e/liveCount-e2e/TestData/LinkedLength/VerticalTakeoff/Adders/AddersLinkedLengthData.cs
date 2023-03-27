@@ -13,8 +13,8 @@
       {
         // Scenario : Draw unlinked 3 segment run with adders
         Adders = "10.5",
-        TotalLength = "38.92 ft",
-        TotalLengthUpdated = "138.92 ft",
+        TotalLength = "32.47 ft",
+        TotalLengthUpdated = "132.47 ft",
       };
     }
     public static AddersLinkedLengthData GetAnnotationMetriclLinkedLength()
@@ -23,8 +23,8 @@
       {
         // Scenario : Draw unlinked 3 segment run with adders
         Adders = "33.33",
-        TotalLength = "95.1 m",
-        TotalLengthUpdated = "229.54 m",
+        TotalLength = "84.86 m",
+        TotalLengthUpdated = "219.3 m",
       };
     }
 

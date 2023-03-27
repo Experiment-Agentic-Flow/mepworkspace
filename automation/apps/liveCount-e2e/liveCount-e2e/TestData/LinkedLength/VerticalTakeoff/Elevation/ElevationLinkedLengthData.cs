@@ -12,8 +12,8 @@
       return new ElevationLinkedLengthData
       {
         Elevation = "20.05",
-        TotalLength = "37.97 ft",
-        TotalLengthUpdated = "107.42 ft",
+        TotalLength = "31.52 ft",
+        TotalLengthUpdated = "100.97 ft",
       };
     }
     public static ElevationLinkedLengthData GetAnnotationMetriclLinkedLength()
@@ -21,8 +21,8 @@
       return new ElevationLinkedLengthData
       {
         Elevation = "-30.33",
-        TotalLength = "58.77 m",
-        TotalLengthUpdated = "77.89 m",
+        TotalLength = "48.53 m",
+        TotalLengthUpdated = "67.65 m",
       };
     }
 

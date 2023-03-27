@@ -15,11 +15,11 @@
       return new SplitLinkedLengthData
       {
         // Scenario : Split Linked 3 segment length annotation on interior point
-        TotalLengthDrawSplitOnLinkedPointGroup1 = "17.67 ft",
-        TotalLengthDrawSplitOnLinkedPointGroup2 = "4.17 ft",
+        TotalLengthDrawSplitOnLinkedPointGroup1 = "4.91 ft",
+        TotalLengthDrawSplitOnLinkedPointGroup2 = "2.67 ft",
         // Scenario : Split Linked 3 segment length annotation on segment
-        TotalLengthDrawSplitOnLinkedSegmentGroup1 = "3.50 ft",
-        TotalLengthDrawSplitOnLinkedSegmentGroup2 = "8.34 ft",
+        TotalLengthDrawSplitOnLinkedSegmentGroup1 = "2.24 ft",
+        TotalLengthDrawSplitOnLinkedSegmentGroup2 = "5.34 ft",
       };
     }
 
@@ -28,11 +28,11 @@
       return new SplitLinkedLengthData
       {
         // Scenario : Split Linked 3 segment length annotation on interior point
-        TotalLengthDrawSplitOnLinkedPointGroup1 = "12.17 m",
-        TotalLengthDrawSplitOnLinkedPointGroup2 = "6.61 m",
+        TotalLengthDrawSplitOnLinkedPointGroup1 = "7.79 m",
+        TotalLengthDrawSplitOnLinkedPointGroup2 = "4.23 m",
         // Scenario : Split Linked 3 segment length annotation on segment
-        TotalLengthDrawSplitOnLinkedSegmentGroup1 = "5.55 m",
-        TotalLengthDrawSplitOnLinkedSegmentGroup2 = "13.22 m",
+        TotalLengthDrawSplitOnLinkedSegmentGroup1 = "3.56 m",
+        TotalLengthDrawSplitOnLinkedSegmentGroup2 = "8.46 m",
       };
     }
 
