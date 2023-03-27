@@ -1,5 +1,5 @@
 import { Gauge } from '@hcworkspace/shared/hvac/specifications/model';
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
 import { MaterialDetailsComponent } from './material-details.component';
