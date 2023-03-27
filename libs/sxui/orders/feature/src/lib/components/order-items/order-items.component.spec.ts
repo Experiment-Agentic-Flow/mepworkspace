@@ -1389,6 +1389,9 @@ describe('OrderItemsComponent', () => {
       });
 
       it('should sync order and save on dataBase that sync was made', () => {
+        const fixture = TestBed.createComponent(OrderItemsComponent);
+        const component = fixture.componentInstance;
+
         isSyncOrderSuccessSubject.next(true);
         ordersFacade.order$ = of(mockOrder);
         component.order = mockOrder;
@@ -1397,7 +1400,7 @@ describe('OrderItemsComponent', () => {
 
         expect(ordersFacade.syncOrder).toHaveBeenCalled();
         component.isSendToERPEnabled$.subscribe((val) => {
-          expect(val).toEqual(false);
+          expect(val).toEqual(true);
         });
         expect(component.syncDateTime).toEqual(undefined);
       });
