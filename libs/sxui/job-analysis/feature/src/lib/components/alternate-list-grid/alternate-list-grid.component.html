@@ -20,6 +20,11 @@
       </h3>
     </div>
   </div>
+  <div class="Items-count-container row"  *ngIf="crossReferencePopUpData?.altItems.length===0">
+    <div class="item-count-div">
+      <div class="Items-count col-6">{{ getAlternateItemsCountText() }}</div>
+    </div>
+  </div>
   <div class="row alternate-list-add-items" *ngIf="crossReferencePopUpData?.altItems.length === 0">
     <div>
       <img src="/assets/images/sad.svg" alt="{{ t('noItems') }}" />
