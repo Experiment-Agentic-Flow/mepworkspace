@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
-import DataSource from 'devextreme/data/data_source'; 
+import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { PriceRequestDetails, AltItem } from '@hcworkspace/sxui/job-analysis/model';
 
@@ -9,9 +9,11 @@ import { PriceRequestDetails, AltItem } from '@hcworkspace/sxui/job-analysis/mod
   styleUrls: ['./alternate-list-grid.component.scss']
 })
 export class AlternateListGridComponent implements OnInit {
- 
+
   @Input() crossReferencePopUpData:PriceRequestDetails;
-  @Output() showAddItemView=new EventEmitter(); 
+  @Output() showAddItemView=new EventEmitter();
+  disableIcon: boolean = true;
+  selectedAlternateItems:AltItem[] = [];
 
   constructor(private translocoService: TranslocoService) {};
 
@@ -21,7 +23,7 @@ export class AlternateListGridComponent implements OnInit {
     this.showAddItemView.emit(true)
   }
 
-  getAlternateItemsCountText() {    
+  getAlternateItemsCountText() {
     let translateText:string;
     const altItemsLength:number = this.crossReferencePopUpData?.altItems.length;
     if(altItemsLength) {
@@ -35,5 +37,19 @@ export class AlternateListGridComponent implements OnInit {
       );
       return `${altItemsLength} ${translateText}`
     }
+  }
+
+  onSelectionChanged(event:any){
+    if(event.selectedRowsData.length>0){
+    this.disableIcon=false;
+    this.selectedAlternateItems = event.selectedRowsData;
+    }
+    else{
+    this.disableIcon=true
+    }
+  }
+
+  onDeleteClick() {
+    this.crossReferencePopUpData.altItems = this.crossReferencePopUpData?.altItems.filter((item)=> !this.selectedAlternateItems.some((duplicateItem)=>duplicateItem.id===item.id))
   }
 }
