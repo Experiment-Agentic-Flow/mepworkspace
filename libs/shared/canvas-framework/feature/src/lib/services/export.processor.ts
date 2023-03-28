@@ -1,5 +1,5 @@
-﻿import { Injectable } from '@angular/core';
-import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
+import { Injectable } from '@angular/core';
+import { CanvasManager, Connection, ActiveCanvas } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -93,9 +93,6 @@ export class ExportProcessor {
     const height = Math.ceil(maxY - minY);
     canvas.setHeight(height);
 
-    img.top -= minY;
-    img.left -= minX;
-
     return canvas;
   }
 
@@ -132,23 +129,16 @@ export class ExportProcessor {
     this.connection.bindConnectedObjects(objects);
     this.canvasManager.bindObjectDecorations(objects);
 
-    const offsetX = -this.OFFSET_LEFT + canvas.width / 2;
-    const offsetY = -this.OFFSET_TOP + canvas.height / 2;
-
     const legendObject = await this.legendProcessor.generateActiveLegendOnCanvas(drawing, objects, canvas);
     if (legendObject) {
       objects.push(legendObject);
     }
 
     objects.forEach((obj) => {
-      obj.left += offsetX;
-      obj.top += offsetY;
       canvas.add(obj);
 
       if (Array.isArray(obj.decorations)) {
         obj.decorations.forEach((decoration) => {
-          decoration.left += offsetX;
-          decoration.top += offsetY;
           canvas.add(decoration);
         });
       }
@@ -195,8 +185,8 @@ export class ExportProcessor {
       format: 'JPEG',
       quality: 1,
       multiplier: 1,
-      left: 0,
-      top: 0,
+      left: -canvas.width / 2 + this.OFFSET_LEFT, //if 0, origin point is center of the image
+      top: -canvas.height / 2 + this.OFFSET_TOP,
       width: canvas.getWidth(),
       height: canvas.getHeight(),
     });

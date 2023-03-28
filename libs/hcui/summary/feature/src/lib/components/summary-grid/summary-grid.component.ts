@@ -28,10 +28,10 @@ import {
   QuoteCreateRequestModel,
   SummaryFacade,
   SummaryRequestOptions,
+  StateService
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';

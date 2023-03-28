@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { SummaryFacade, StateService } from '@hcworkspace/hcui/summary/data-access';
 import { combineLatest, merge, Observable } from 'rxjs';
 import { map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 
 enum FilterKey {
   Estimate,

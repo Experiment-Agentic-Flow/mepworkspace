@@ -62,7 +62,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     {
       SetUpProject(DeleteProjectName, _projectFields);
       _projectHelper.DeleteAllProjects();
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     [Then(@"all the projects are deleted")]
