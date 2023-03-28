@@ -19,61 +19,63 @@ import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
 
 describe('EstimateGridComponent', () => {
-  const estimates: HcuiEstimate[] = [
-    {
-      id: 'abc',
-      name: 'ekp',
-      isDeleted: false,
-      estimateid: 'id1',
-      projectId: '',
-      estimatorName: 'string',
-      dueDate: null,
-      createdDate: null,
-      firstDrawingThumbUri: 'string',
-      firstDrawingRotation: 1,
-      measurementSystem: null,
-      laborUnits: null,
-      priceUpdateAvailable: false,
-      datePriceUpdateAvailable: new Date(),
-      physicalDrawings: [],
-      currency: Currency.USD,
-      mcaaLaborChosen: true,
-      region: 'US',
-      industry: DiscriminatorIndustry.Mechanical,
-      status: 'Draft',
-      contentLanguage: 'en',
-      isModelBased: false,
-      subJobs: [],
-      version: 1,
-    },
-    {
-      id: 'abcd',
-      name: 'ekp1',
-      isDeleted: false,
-      estimateid: 'id1',
-      projectId: '',
-      estimatorName: 'string',
-      dueDate: null,
-      createdDate: null,
-      firstDrawingThumbUri: 'string',
-      firstDrawingRotation: 1,
-      measurementSystem: null,
-      laborUnits: null,
-      priceUpdateAvailable: false,
-      datePriceUpdateAvailable: new Date(),
-      physicalDrawings: [],
-      currency: Currency.USD,
-      mcaaLaborChosen: true,
-      region: 'US',
-      industry: DiscriminatorIndustry.Mechanical,
-      status: 'Draft',
-      contentLanguage: 'en',
-      isModelBased: false,
-      subJobs: [],
-    },
-  ];
-
+  let estimates: HcuiEstimate[];
   beforeEach(() => {
+    estimates = [
+      {
+        id: 'abc',
+        name: 'ekp',
+        isDeleted: false,
+        estimateid: 'id1',
+        projectId: '',
+        estimatorName: 'string',
+        dueDate: null,
+        createdDate: null,
+        firstDrawingThumbUri: 'string',
+        firstDrawingRotation: 1,
+        measurementSystem: null,
+        laborUnits: null,
+        priceUpdateAvailable: false,
+        datePriceUpdateAvailable: new Date(),
+        physicalDrawings: [],
+        currency: Currency.USD,
+        mcaaLaborChosen: true,
+        region: 'US',
+        industry: DiscriminatorIndustry.Mechanical,
+        status: 'Draft',
+        contentLanguage: 'en',
+        isModelBased: false,
+        subJobs: [],
+        version: 2,
+      },
+      {
+        id: 'abcd',
+        name: 'ekp1',
+        isDeleted: false,
+        estimateid: 'id1',
+        projectId: '',
+        estimatorName: 'string',
+        dueDate: null,
+        createdDate: null,
+        firstDrawingThumbUri: 'string',
+        firstDrawingRotation: 1,
+        measurementSystem: null,
+        laborUnits: null,
+        priceUpdateAvailable: false,
+        datePriceUpdateAvailable: new Date(),
+        physicalDrawings: [],
+        currency: Currency.USD,
+        mcaaLaborChosen: true,
+        region: 'US',
+        industry: DiscriminatorIndustry.Mechanical,
+        status: 'Draft',
+        contentLanguage: 'en',
+        isModelBased: false,
+        subJobs: [],
+        version: 2,
+      },
+    ];
+
     const gridConfigFactoryStub = {
       options: <any>{
         editing: {
@@ -533,6 +535,25 @@ describe('EstimateGridComponent', () => {
       const testFixture = TestBed.createComponent(EstimateGridComponent);
       const component = testFixture.componentInstance;
       component.hasEstimates = false;
+
+      testFixture.detectChanges();
+
+      expect(component.hasEstimates).toBeFalsy();
+    });
+
+    it('should filter out V1 estimates from allEstimates if projectId is set on ApplicationType.Mep application and isShowV1Estimates = false', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimates[0].projectId = 'test0';
+      estimates[0].version = 1;
+      estimates[1].version = null;
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedProjectId$ = of('test0');
+      stateService.applicationId$ = of(ApplicationType.Mep);
+      stateService.featureFlagData$ = of({ TruEst_DEV_ShowV1Estimates: false } as FeatureToggleData);
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const component = testFixture.componentInstance;
 
       testFixture.detectChanges();
 
