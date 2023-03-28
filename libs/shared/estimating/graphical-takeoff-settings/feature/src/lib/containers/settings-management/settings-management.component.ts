@@ -25,7 +25,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   polarSettingsData: PolarSettings;
   performanceSettingsData: PerformanceSettings;
   enableSymbolPointsFeature$: Observable<boolean>;
-  enablePerformanceFeature$: Observable<boolean>;
   enableKeyboardShortcutsFeature$: Observable<boolean>;
   keyboardShortcuts: KeyboardShortcuts;
   settingsToolbarSections: SettingsSection[] = [];
@@ -37,7 +36,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   constructor(private stateService: StateService, private location: Location) {
     this.userSettings$ = this.stateService.userSettings$;
     this.enableSymbolPointsFeature$ = this.stateService.enableSymbolPointsFeature$;
-    this.enablePerformanceFeature$ = this.stateService.enablePerformanceFeature$;
     this.enableKeyboardShortcutsFeature$ = this.stateService.enableKeyboardShortcutsFeature$;
   }
 
@@ -62,10 +60,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       this.keyboardShortcuts = userSettings?.keyboardShortcuts;
     });
 
-    combineLatest([this.stateService.enableAddersElevationFeature$, this.stateService.enableShowOnDrawingFeature$])
+    this.stateService.enableAddersElevationFeature$
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([enableAddersElevationFeature, enableShowOnDrawingFeature]) => {
-        if (enableAddersElevationFeature || enableShowOnDrawingFeature) {
+      .subscribe((enableAddersElevationFeature) => {
+        if (enableAddersElevationFeature) {
           userSettingsSection.links.push({ template: 'canvasSettings', name: 'takeoff' });
         }
       });
@@ -89,11 +87,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.enablePerformanceFeature$.pipe(takeWhile(() => this.alive)).subscribe((enablePerformanceFeature) => {
-      if (enablePerformanceFeature) {
-        userSettingsSection.links.push({ template: 'performance', name: 'performanceSettings.performance' });
-      }
-    });
+    userSettingsSection.links.push({ template: 'performance', name: 'performanceSettings.performance' });
 
     this.settingsToolbarSections.push(userSettingsSection);
     this.settingsToolbarSections.push(companySettingsSection);
