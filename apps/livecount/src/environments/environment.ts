@@ -107,7 +107,6 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     areaTool: true,
     mergeSplit: true,
-    canvasRendering: false,
     createJobs: false,
     drawingCompare: false,
     keyboardShortcuts: false,

@@ -104,7 +104,6 @@ export const environment = {
     createJobs: false,
     areaTool: true,
     mergeSplit: false,
-    canvasRendering: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: true,

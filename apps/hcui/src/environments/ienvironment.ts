@@ -115,7 +115,6 @@ interface IEnvironmentFeatures {
   autoCountTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
-  canvasRendering: boolean;
   drawingCompare: boolean;
   keyboardShortcuts: boolean;
   multiPageRuns: boolean;
