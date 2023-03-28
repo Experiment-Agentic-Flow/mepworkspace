@@ -16,7 +16,6 @@ export abstract class StateService {
   abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   abstract selectedPhysicalDrawingId$: Observable<string>;
-  abstract isometricScale$: Observable<boolean>;
   abstract isMetric$: Observable<boolean>;
   abstract enableDetachedWindows$: Observable<boolean>;
   abstract drawingExportDisabled$: Observable<boolean>;
