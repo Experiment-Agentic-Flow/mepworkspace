@@ -107,7 +107,6 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
-  showOnDrawing: boolean;
   drawingLegend: boolean;
   symbolPoints: boolean;
   manualCountTool: boolean;
@@ -116,7 +115,6 @@ interface IEnvironmentFeatures {
   autoCountTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
-  canvasRendering: boolean;
   drawingCompare: boolean;
   keyboardShortcuts: boolean;
   multiPageRuns: boolean;

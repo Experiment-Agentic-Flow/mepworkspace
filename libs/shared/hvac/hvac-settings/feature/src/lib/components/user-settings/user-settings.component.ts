@@ -11,12 +11,12 @@ import { StateService } from '../../application-services/state.service';
 })
 export class UserSettingsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
-  showBusy = true;
+  isSpinnerVisible = true;
   measurementUnit: string | undefined;
 
   constructor(
     private readonly stateService: StateService,
-    readonly router: Router,
+    private readonly router: Router,
   ) { }
 
   ngOnInit(): void {
@@ -24,7 +24,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
       if(userSettings) {
         this.measurementUnit = userSettings.measurementUnit;
       }
-      this.showBusy = false;
+      this.isSpinnerVisible = false;
     });
   }
 

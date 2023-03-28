@@ -2,10 +2,27 @@
 
 :host .estimate-takeoff {
   background-color: $col_white;
-  margin-top: -2px;
+  height: 100%;
+
+  &.hasBreadcrumbs {
+    height: calc(100% - 34px);
+  }
 
   .col-12 {
     padding-right: 0px;
     padding-left: 0px;
+  }
+
+  .takeoff-container {
+    height: calc(100% - 48px);
+  }
+}
+
+:host ::ng-deep .estimate-takeoff {
+  .takeoff-toolbar-container {
+    .toolbar-button {
+      margin-bottom: 0 !important;
+      border-bottom-width: 3px !important;
+    }
   }
 }
