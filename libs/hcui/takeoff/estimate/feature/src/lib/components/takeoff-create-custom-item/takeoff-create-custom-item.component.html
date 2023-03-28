@@ -2,10 +2,10 @@
   <mep-slider-panel
     id="customItemSidePanel"
     direction="right"
-    [canTrapFocus]="true"
+    [canTrapFocus]="true" 
+    [panelHeight]="'calc(100% - 40px)'"
+    [panelTopPosition]="'40px'"
     [panelWidth]="'382'"
-    [panelHeight]="panelHeight"
-    [panelTopPosition]="panelTopPosition"
     [isOpen]="isOpen"
     [showCloseBtn]="true"
     [isFooterHidden]="false"
@@ -92,6 +92,8 @@
           ></mep-pricing-labor>
         </div>
       </form>
+
+      <div class="panel-bottom-spacing"></div>
     </ng-template>
 
     <ng-template #panelFooter>

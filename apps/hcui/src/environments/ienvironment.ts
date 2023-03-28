@@ -107,7 +107,6 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
-  showOnDrawing: boolean;
   drawingLegend: boolean;
   symbolPoints: boolean;
   manualCountTool: boolean;
