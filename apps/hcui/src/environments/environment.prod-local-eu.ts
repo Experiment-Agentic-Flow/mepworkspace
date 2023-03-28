@@ -40,7 +40,6 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
-    canvasRendering: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: false,

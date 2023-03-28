@@ -72,7 +72,6 @@ interface IEnvironmentFeatures {
   autoCountTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
-  canvasRendering: boolean;
   createJobs: boolean;
   drawingCompare: boolean;
   keyboardShortcuts: boolean;
