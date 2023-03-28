@@ -30,8 +30,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Input() annotationGroupId: string;
   @Input() isQuantityReadOnly: boolean;
   @Input() isOpen: boolean;
-  @Input() panelHeight: string = null;
-  @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
   @Input() showAutomaticFittings = false;
 

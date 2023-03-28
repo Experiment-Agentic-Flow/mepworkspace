@@ -6,7 +6,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import { SitesPanelComponent } from './sites-panel.component';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('SitesPanelComponent', () => {
   let component: SitesPanelComponent;
@@ -93,14 +93,14 @@ describe('SitesPanelComponent', () => {
     langChanges$: of(),
   };
 
-  const confirmationDialogStub: ConfirmationDialog = <any>{
+  const dialogServiceStub: MepDialogService = <any>{
     deleteConfirmation() {
       return { afterClosed$: of(undefined) };
     },
-    quitCreateConfirmation() {
+    quitCreatingConfirmation() {
       return { afterClosed$: of(undefined) };
     },
-    quitEditConfirmation() {
+    quitEditingConfirmation() {
       return { afterClosed$: of(undefined) };
     },
   };
@@ -112,7 +112,7 @@ describe('SitesPanelComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
     }).compileComponents();
   });
@@ -525,9 +525,9 @@ describe('SitesPanelComponent', () => {
     expect(result).toEqual('test');
   });
 
-  it('onDelete should not emit delete action when false is returned by the confirmation dialog', fakeAsync(() => {
-    const confirmationDialog = TestBed.inject(ConfirmationDialog);
-    const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+  it('onDelete should not emit delete action when false is returned by the dialog service', fakeAsync(() => {
+    const dialogService = TestBed.inject(MepDialogService);
+    const deleteSpy = spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
     const mockSelectedSite: Site = testSite;
 
     spyOn(component.deleteSite, 'emit');
@@ -542,8 +542,8 @@ describe('SitesPanelComponent', () => {
   }));
 
   it('onDelete should emit delete action when true is returned by the custom dialog', fakeAsync(() => {
-    const confirmationDialog = TestBed.inject(ConfirmationDialog);
-    const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+    const dialogService = TestBed.inject(MepDialogService);
+    const deleteSpy = spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
     const mockSelectedSite: Site = testSite;
     spyOn(component.deleteSite, 'emit');
@@ -577,11 +577,11 @@ describe('SitesPanelComponent', () => {
     expect(onOpenPanelSpy).toHaveBeenCalledTimes(0);
   });
 
-  it('quitDialog should call quitEditConfirmation when isEdit is true', () => {
+  it('quitDialog should call quitEditingConfirmation when isEdit is true', () => {
     component.isEdit = true;
-    const confirmationService = TestBed.inject(ConfirmationDialog);
-    const editConfirmationSpy = spyOn(confirmationService, 'quitEditConfirmation');
-    const createConfirmationSpy = spyOn(confirmationService, 'quitCreateConfirmation');
+    const dialogService = TestBed.inject(MepDialogService);
+    const editConfirmationSpy = spyOn(dialogService, 'quitEditingConfirmation');
+    const createConfirmationSpy = spyOn(dialogService, 'quitCreatingConfirmation');
     fixture.detectChanges();
 
     component.quitDialog();
@@ -590,12 +590,12 @@ describe('SitesPanelComponent', () => {
     expect(createConfirmationSpy).toHaveBeenCalledTimes(0);
   });
 
-  it('quitDialog should call quitCreateConfirmation when isEdit is false', () => {
+  it('quitDialog should call quitCreatingConfirmation when isEdit is false', () => {
     component.isEdit = false;
 
-    const confirmationService = TestBed.inject(ConfirmationDialog);
-    const editConfirmationSpy = spyOn(confirmationService, 'quitEditConfirmation');
-    const createConfirmationSpy = spyOn(confirmationService, 'quitCreateConfirmation');
+    const dialogService = TestBed.inject(MepDialogService);
+    const editConfirmationSpy = spyOn(dialogService, 'quitEditingConfirmation');
+    const createConfirmationSpy = spyOn(dialogService, 'quitCreatingConfirmation');
     fixture.detectChanges();
 
     component.quitDialog();
@@ -743,7 +743,7 @@ describe('SitesPanelComponent', () => {
     using.cases([true], [false]).it(
       'should set isEdit when siteForm is changed and dialog result is true',
       fakeAsync((isEditStatus) => {
-        const confirmationDialog = TestBed.inject(ConfirmationDialog);
+        const dialogService = TestBed.inject(MepDialogService);
         component.siteForm.markAsDirty();
         component.siteForm.markAsTouched();
         component.isEdit = isEditStatus;
@@ -751,9 +751,9 @@ describe('SitesPanelComponent', () => {
 
         let confirmSpy;
         if (isEditStatus) {
-          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({ afterClosed$: of(true) });
+          confirmSpy = spyOn(dialogService, 'quitEditingConfirmation').and.returnValue({ afterClosed$: of(true) });
         } else {
-          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(true) });
+          confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({ afterClosed$: of(true) });
         }
 
         component.dialogResult(() => {}, isEditStatus);
@@ -765,14 +765,14 @@ describe('SitesPanelComponent', () => {
     );
 
     it('should call updateChangedObject with false when siteForm is changed and dialog result is true', fakeAsync(() => {
-      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      const dialogService = TestBed.inject(MepDialogService);
       component.siteForm.markAsDirty();
       component.siteForm.markAsTouched();
 
       spyOn(component, 'updateChangedObject');
       fixture.detectChanges();
 
-      const confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({
+      const confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({
         afterClosed$: of(true),
       });
 
@@ -785,14 +785,14 @@ describe('SitesPanelComponent', () => {
     }));
 
     it('should set selected site with data from the form when siteForm is changed and dialog result is false', fakeAsync(() => {
-      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      const dialogService = TestBed.inject(MepDialogService);
       component.siteForm.markAsDirty();
       component.siteForm.markAsTouched();
       const mockSelectedSite: Site = testSite;
       component.siteForm.patchValue(mockSelectedSite);
       fixture.detectChanges();
 
-      const confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({
+      const confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({
         afterClosed$: of(false),
       });
 

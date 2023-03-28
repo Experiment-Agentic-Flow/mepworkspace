@@ -1,4 +1,4 @@
-import { TestBed, ComponentFixture, waitForAsync } from '@angular/core/testing';
+import { TestBed, ComponentFixture, waitForAsync, fakeAsync, tick } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { Component, Input, NgZone } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -735,7 +735,7 @@ describe('AppComponent', () => {
 
   });
 
-  it("should update the name on the header on name change",()=>{
+  it("should update the name on the header on name change",fakeAsync(()=>{
     let setSpy = spyOn(component, "setTitleBarItem");
     let titleSpy = spyOn(component, "titleBarItemNameChange");
     
@@ -744,10 +744,24 @@ describe('AppComponent', () => {
     let titleBarService = TestBed.inject(TitleBarService);
     spyOnProperty(titleBarService, "titleBarItemName$").and.returnValue(of({id: '1', name: "name"}));
     titleBarService.updateTitleBarItemName('1','name');
-
+    tick(0);
     expect(setSpy).toHaveBeenCalled();
     expect(titleSpy).toHaveBeenCalled();
     //To Do: Fix this assert
     //expect(component.titleBarItem.name).toEqual("name");
-  });
+  }));
+
+  it("should update the title bar name",  fakeAsync(() => {
+    const router = TestBed.inject(Router);
+    spyOnProperty(router, 'url', 'get').and.returnValue('/estimates/1');
+
+    let titleBarItem = { id: '1', name: "new" };
+    component.allTitleBarItems = [titleBarItem];
+
+    let titleBarService = TestBed.inject(TitleBarService);
+    spyOnProperty(titleBarService, "titleBarItemName$").and.returnValue(of({ id: '1', name: "name" }));
+    component.ngOnInit();
+    tick(0);
+    expect(component.titleBarItem.name).toEqual("name");
+  }));
 });

@@ -29,8 +29,7 @@ describe('TakeoffAuditTrailComponent', () => {
     },
     get estimateWbsTrees$() {
       return of(<any>[]);
-    },
-    featureDevBreadcrumbs$: of(false)
+    }
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
@@ -128,18 +127,6 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('Attachments', () => {
-    it('should set the top position and height of takeoff audit trail attachments slider panel when the new application navigation is enabled', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      fixture.detectChanges();
-
-      const takeoffAuditTrailAttachmentsComponent = fixture.debugElement
-        .query(By.directive(TakeoffAuditTrailAttachmentsComponent))
-        .injector.get(TakeoffAuditTrailAttachmentsComponent);
-
-      expect(takeoffAuditTrailAttachmentsComponent.panelHeight).toEqual('calc(100% - 39px)');
-      expect(takeoffAuditTrailAttachmentsComponent.panelTopPosition).toEqual('39px');
-    });
-
     it('should open the takeoff audit trail attachments slider panel when onShowAttachments is called', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const toggleAttachmentsSliderSpy = spyOn(stateService, 'toggleAttachmentsSlider');
@@ -457,17 +444,5 @@ describe('TakeoffAuditTrailComponent', () => {
     fixture.detectChanges();
 
     expect(selectedItemId).toHaveBeenCalledWith(eventMock);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs with stateService.featureDevBreadcrumbs$', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureDevBreadcrumbs$ = of(testcase);
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.featureDevBreadcrumbs).toEqual(testcase);
-    });
   });
 });
