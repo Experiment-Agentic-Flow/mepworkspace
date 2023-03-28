@@ -54,9 +54,6 @@ export class GenerateLineItemOrchestratorEffects {
           this.drawingFacade.selectedDrawing$,
           this.estimateFacade.selectedEstimateId$,
           this.wbsFacade.selectedNodesExtended$
-          // "active" nodes are not the same as "extended nodes", which is the WBS data that is required to save against the line,
-          // albeit with additional processing.
-          // We need to also expose "extended nodes" in the WBS state so we can select it as required.
         ).pipe(
           map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended]) => {
             const estimateLineItem: EstimateLineItem = {
