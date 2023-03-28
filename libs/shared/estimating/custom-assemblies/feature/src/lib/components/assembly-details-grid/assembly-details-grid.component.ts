@@ -11,6 +11,7 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyItem, AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { featureScopeName } from '../../transloco.scope';
+import NumberBox from 'devextreme/ui/number_box';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -26,6 +27,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
   private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
   private assemblyItemViews: AssemblyItemView[] = [];
+  private editRowIndex = -1;
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
@@ -83,6 +85,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onEditorPrepared = (event) => this.onEditorPrepared(event);
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.onRowValidating = this.onRowValidating;
     this.gridOptions.onKeyDown = (event) => this.onKeyDown(event);
@@ -114,6 +117,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       },
     ];
     this.gridOptions.onRowUpdated = this.onRowUpdated;
+    this.gridOptions.onCellClick = (event) => this.onCellClick(event);
   }
 
   private toolTipDeleteButtonDisabled(): string {
@@ -168,5 +172,21 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     if (e.event.key === 'Escape') {
       this.validateAssembly.emit(true);
     }
+  }
+
+  private onCellClick(e: any) {
+    this.editRowIndex = e.rowIndex;
+  }
+
+
+  // When editing a cell the data source gets updated by the asset service
+  // This causes the grid to refresh
+  // As a result editng focus is lost when editing multiple cells one after the other
+  // This method is used to reset the focus on the cell we want to edit
+  onEditorPrepared(event): void {
+    //const gridInstance = this.mepGrid?.dxGrid?.instance;
+    //gridInstance.editCell(this.editRowIndex, 'quantity.value');
+    var numberbox = NumberBox.getInstance(event.editorElement) as any;
+    numberbox?.focus();
   }
 }
