@@ -52,8 +52,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
   @Input() isOpen: boolean;
-  @Input() panelHeight: string = null;
-  @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;
