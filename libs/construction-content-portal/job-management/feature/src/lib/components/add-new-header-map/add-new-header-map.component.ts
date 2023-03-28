@@ -4,11 +4,11 @@ import { NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 @Component({
-  selector: 'mep-add-new-property-map',
-  templateUrl: './add-new-property-map.component.html',
-  styleUrls: ['./add-new-property-map.component.scss']
+  selector: 'mep-add-new-header-map',
+  templateUrl: './add-new-header-map.component.html',
+  styleUrls: ['./add-new-header-map.component.scss']
 })
-export class AddNewPropertyMapComponent implements OnInit {
+export class AddNewHeaderMapComponent implements OnInit {
   @Output() isToastVisible: EventEmitter<boolean> = new EventEmitter();
   readonly translationBaseSelector = 'jobManagement';
   public propertyGroup: string;

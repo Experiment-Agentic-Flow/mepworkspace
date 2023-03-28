@@ -56,6 +56,7 @@ import {
   SharedDrawingsDataAccessModule,
   StateService as DrawingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { StateService as EstimatesDataAccessStateServiceInterface } from '@hcworkspace/hcui/estimates/data-access';
 import {
   DrawingsNavigationService,
   SharedDrawingsFeatureModule,
@@ -155,6 +156,7 @@ import { SharedScalesStateService } from './module-services/shared-scales-state.
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { EstimatesDataAccessStateService } from './module-services/estimates-data-access-state.service';
 import { estimateTranslations } from './override-translations/estimates/estimate-translations';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
@@ -309,6 +311,10 @@ import { SetJobComponent } from './set-job/set-job.component';
     {
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProjectsSharedFeatureStateService,
+    },
+    {
+      provide: EstimatesDataAccessStateServiceInterface,
+      useExisting: EstimatesDataAccessStateService,
     },
   ],
   bootstrap: [AppComponent],
