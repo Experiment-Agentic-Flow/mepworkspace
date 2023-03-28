@@ -44,7 +44,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
-  enableLinkedViewTool$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
   featureMeasurementSummary$: Observable<boolean>;
   enableRenderPDFOnCanvas$: Observable<boolean>;
@@ -77,7 +76,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
     );
-    this.enableLinkedViewTool$ = of(true);
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
     );
