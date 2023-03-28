@@ -5,8 +5,8 @@ Scenario: Create a Favorite item and take off
   Given the estimator for <regionIndustry> has logged in
   When the estimator creates an item in an item list
   And the estimator adds the item to the favourites list from Item Library
-  And the estimator take off a favorites item
-  Then the item is displayed in the audit trail
+  And the estimator take off a favorite item
+  Then the favorite item is displayed in the audit trail
 
 Examples:
   | regionIndustry |
@@ -16,12 +16,21 @@ Examples:
 
   Given the estimator for <regionIndustry> has logged in
   When the estimator adds the item to the favourites list from Trade service
-  And the estimator take off a favorites item
-  Then the favorite item is displayed in the audit trail
+  And the estimator take off a favorite Trade Service item
+  Then the favorite Trade Service item is displayed in the audit trail
 
 Examples:
   | regionIndustry |
   | USElec         |
  
+  Scenario: Create a Favorite Assemblies and take off
 
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator adds the item to the favourites list from Assemblies
+  And the estimator take off a favorite Assembly item
+  Then the favorite Assembly item is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
 

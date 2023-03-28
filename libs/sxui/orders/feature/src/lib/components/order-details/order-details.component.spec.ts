@@ -1,8 +1,9 @@
+import { OrderDeliveryDetailsComponent } from './../order-delivery-details/order-delivery-details.component';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsComponent } from './order-details.component';
@@ -20,13 +21,22 @@ describe('OrderDetailsComponent', () => {
   let fixture: ComponentFixture<OrderDetailsComponent>;
   let orderBehaviorSubject$: Subject<OrderResponse>;
 
-  const mockAddress = {
-    address1: "address-1",
-    address2: "address-2",
-    stateProvince: "state",
-    city: "city",
-    postalCode: "postalCode",
-    country: "country"
+  const mockBillingAddress = {
+    address1: "billing-address-1",
+    address2: "billing-address-2",
+    stateProvince: "billing-state",
+    city: "billing-city",
+    postalCode: "billing-postalCode",
+    country: "billing-country"
+  } as CivicAddress;
+
+  const mockDeliveryAddress = {
+    address1: "delivery-address-1",
+    address2: "delivery-address-2",
+    stateProvince: "delivery-state",
+    city: "delivery-city",
+    postalCode: "delivery-postalCode",
+    country: "delivery-country"
   } as CivicAddress;
 
   const mockErp = {
@@ -39,7 +49,7 @@ describe('OrderDetailsComponent', () => {
 
   const mockOrder = {
     accountNumber: 'account-no-1',
-    billing: mockAddress,
+    billing: mockBillingAddress,
     bomName: 'bom-name-1',
     contactEmails: ['contact-email-1'],
     erpSync: mockErp,
@@ -51,7 +61,7 @@ describe('OrderDetailsComponent', () => {
     projectId: 'project-id-1',
     number: 'purchase-order-no-1',
     requiredByDate: new Date(),
-    delivery: mockAddress,
+    delivery: mockDeliveryAddress,
     status: { value: OrderStatusEnum.Ordered },
     supplierId: 'supplier-id',
     supplierName: 'supplier-name-1',
@@ -90,7 +100,7 @@ describe('OrderDetailsComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      declarations: [OrderDetailsComponent],
+      declarations: [OrderDetailsComponent, MockComponent(OrderDeliveryDetailsComponent)],
       imports: [
         FormsModule,
         TranslocoTestingModule,
@@ -320,7 +330,7 @@ describe('OrderDetailsComponent', () => {
     const requiredByDate = new Date();
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
-      billing: mockAddress,
+      billing: mockBillingAddress,
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
       erpSync: mockErp,
@@ -332,7 +342,7 @@ describe('OrderDetailsComponent', () => {
       projectId: 'project-id-1',
       number: 'purchase-order-no-1',
       requiredByDate,
-      delivery: mockAddress,
+      delivery: mockDeliveryAddress,
       status: { value: OrderStatusEnum.Draft },
       supplierId: 'supplierId',
       supplierName: 'supplier-name-1',
@@ -1786,6 +1796,42 @@ describe('OrderDetailsComponent', () => {
       const result = component.getStatusTranslation(OrderStatusEnum.Resubmitted);
 
       expect(result).toEqual(OrderStatusEnum.Resubmitted);
+    });
+  });
+
+  describe('onOrderDeliveryDetailsChanged', () => {
+    it('should set the same delivery and billing address when sameAddress checkbox is check', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      component.sameAddressIsCheck = true;
+      fixture.detectChanges();
+      component.onOrderDeliveryDetailsChanged(mockOrder);
+
+      expect(component.order.billing).toEqual(component.order.delivery);
+    });
+
+    it('should the delivery and billing address to be different when sameAddress checkbox is uncheck', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      component.sameAddressIsCheck = false;
+      fixture.detectChanges();
+      component.onOrderDeliveryDetailsChanged(mockOrder);
+
+      expect(component.order.billing).not.toEqual(component.order.delivery);
+    });
+  });
+
+  describe('onSameAddressCheckChange', () => {
+    it('should set the sameAddressIsCheck to true when the checkbox is check', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.onSameAddressCheckChange({ value: true });
+
+      expect(component.sameAddressIsCheck).toEqual(true);
     });
   });
 });

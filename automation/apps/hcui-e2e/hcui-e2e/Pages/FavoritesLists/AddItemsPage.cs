@@ -25,6 +25,7 @@ namespace hcui_e2e.Pages.Takeoff
     private By _byNgOptionLabel = By.ClassName("ng-option-label");
     private By _byToastMessage = By.Id("toastSuccess");
     private By _byUSCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
+    private By _byItemDescription = By.CssSelector("[data-test-field=\"name\"]");
 
     #endregion
 
@@ -36,6 +37,7 @@ namespace hcui_e2e.Pages.Takeoff
     public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_byContentSources);
     public void ClickFirstItemListFolder() => ActionsHelper.Click(_byFirstItemListFolder);
     public void ClickListAt(string catalogNumberText) => ActionsHelper.ClickOnEqualText(_byCatalogueNumber, catalogNumberText);
+    public void ClickItemAt(string itemDescriptionText) => ActionsHelper.ClickOnEqualText(_byItemDescription, itemDescriptionText);
     public void ClickSearchButton() => ActionsHelper.Click(_byBtnSearch);
     public void ClickUSListAt(string catalogNumberText) => ActionsHelper.ClickOnEqualText(_byUSCatalogNumber, catalogNumberText);
     public void EnterItemSearchText(string item) => ActionsHelper.SendKeys(_byContentSearchInput, item);
@@ -44,6 +46,7 @@ namespace hcui_e2e.Pages.Takeoff
     public void WaitForBeginYourSearchIconToBeVisible() => ActionsHelper.IsElementVisible(_byBeginYourSearchImg);
     public void WaitForCanCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCanCatalogNumber);
     public void WaitForCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogueNumber);
+    public void WaitForItemDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
     public void WaitForContentSourcesToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byContentSources);
     public void WaitForToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
     public void WaitForToastMessageToNotBeVisible() => WaitHelper.WaitUntilElementIsInvisible(_byToastMessage);
