@@ -34,7 +34,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-Scenario: Add a length based item in the favorites and take off
+Scenario: Create a length based item in the favorites and take off
 
   Given the estimator for <regionIndustry> has logged in
   When the estimator creates a Length Based item in an item list
