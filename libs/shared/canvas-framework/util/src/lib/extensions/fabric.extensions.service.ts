@@ -46,6 +46,12 @@ declare global {
   namespace fabric {
     interface Object {
       callSuper<T extends keyof this>(methodName: T, ...params: any[]);
+      calcACoords(): {
+        tl: fabric.Point;
+        tr: fabric.Point;
+        bl: fabric.Point;
+        br: fabric.Point;
+      };
     }
     interface IUtilAnimation {
       cancelAnimFrame(animFrameId);
