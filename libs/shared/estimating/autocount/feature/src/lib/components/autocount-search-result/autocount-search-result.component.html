@@ -82,16 +82,19 @@
   </div>
 
   <div id="autoCountSearchResultButtons">
-    <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">
+    <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-outline" (click)="onClose()">
       {{ t('closeButton') }}
     </button>
+    <button id="autoCountSearchResultDrawAndContinueButton" type="button" class="theme-button-secondary" (click)="onDrawAndContinueSearchResults()">
+      {{ t('drawAndContinue') }}
+    </button>
     <button
-      id="autoCountSearchDrawResultsButton"
+      id="autoCountSearchDrawAndCloseResultsButton"
       type="submit"
       class="theme-button-primary"
-      (click)="onDrawSearchResults()"
+      (click)="onDrawAndCloseSearchResults()"
     >
-      {{ t('drawResultsButton') }}
+      {{ t('drawAndCloseResults') }}
     </button>
   </div>
 </div>
