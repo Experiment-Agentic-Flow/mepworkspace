@@ -1149,4 +1149,21 @@ describe('Orchestration effects', () => {
       })
     );
   });
+
+  it('should return unlinkAnnotationCompleted on unlinkTakeoffsSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+
+    actions$ = hot('a', {
+      a: AnnotationsActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds: [] }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.unlinkAnnotationCompleted$).toBeObservable(
+      hot('a', {
+        a: TakeoffOrchestratorActions.unlinkAnnotationCompleted(),
+      })
+    );
+  });
 });
