@@ -1,0 +1,18 @@
+{
+  "name": "hcui-takeoff-orchestrator-util",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/orchestrator/util/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/orchestrator/util/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/orchestrator/util/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/orchestrator/util/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:hcui", "type:util"]
+}
