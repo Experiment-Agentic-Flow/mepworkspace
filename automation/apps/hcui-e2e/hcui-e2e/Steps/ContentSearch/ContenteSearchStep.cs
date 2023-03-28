@@ -215,6 +215,16 @@ namespace hcui_e2e.Steps.ContentSearch
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the length and count based assembly content is not displayed in the audit trail")]
+    public void ThenTheLengthAndCountBasedAssemblyContentIsNotDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForNotDataTextToBeVisible();
+
+      Assert.Equal(naElecLengthAndCountBasedAssemblies.NoData, _auditTrailPage.ReturnTextForNoData());
+
+      _projectHelper.DeleteAllProjects();
+    }
+
 
     private void AssertHelper(Content contentIndustry)
     {

@@ -111,6 +111,7 @@
     "TotalPrice": "772.87",
     "WorkBreakdown": ""
   },
+  // na Elec FavAssembly Item
   {
     "CatalogNumber": "54C3-1-1/4",
     "ItemDescription": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
@@ -132,6 +133,7 @@
     "TotalLaborHrs": "1.000",
     "TotalPrice": "1,013.72"
   },
+  // NA Elec Count based Assembly
   {
     "CatalogNumber": "",
     "DiscountMultiplier": "1.000",
@@ -151,6 +153,7 @@
     "TotalPrice": "5,199.10",
     "WorkBreakdown": ""
   },
+  // NA Elec Length based Assembly
   {
     "SearchString": "2 x 3\" EB Duct Bank",
     "CatalogNumber": "",
@@ -172,6 +175,7 @@
     "TotalPrice": "1,299.28",
     "WorkBreakdown": ""
   },
+  // NA Elec L&C Assembly
   {
     "SearchString": "3/4\" PVC in Trench 6 #12 THHN Copper",
     "CatalogNumber": "",

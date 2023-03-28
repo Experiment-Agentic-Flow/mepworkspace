@@ -108,7 +108,7 @@ Scenario: Cancel Content Search for NA Elec length and count based Assemblies
   When the estimator selects an option to continue without drawing
   And the estimator searches for length and count based assembly content
   And the estimator cancels length and count based assembly take off
-  Then the content is not displayed in the audit trail
+  Then the length and count based assembly content is not displayed in the audit trail
 
 Examples:
   | regionIndustry |
