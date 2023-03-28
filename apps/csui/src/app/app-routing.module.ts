@@ -119,7 +119,7 @@ const routes: Routes = [
   },
   {
     path: 'usersettings',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, FeatureFlagGuard],
     component: UserSettingsComponent,
     data: {
       topBarElements: {
@@ -129,6 +129,7 @@ const routes: Routes = [
         isUserSettingsHidden: true,
       } as TopBarElements,
       isSidebarShown: false,
+      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
     },
   },
   {
