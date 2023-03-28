@@ -19,6 +19,7 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
   activeToolbarItem = ToolbarOptions.AuditTrail;
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
+  hasBreadcrumbs$: Observable<boolean>;
 
   constructor(private router: Router, private stateService: StateService) {}
 
@@ -35,6 +36,8 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
         return hvacIndustryEnabled && selectedEstimate && selectedEstimate.industry === DiscriminatorIndustry.HVAC;
       })
     );
+
+    this.hasBreadcrumbs$ = this.stateService.featureDevBreadcrumbs$;
 
     this.showAssembliesTakeoff$ = combineLatest([
       this.stateService.isAssembliesTakeoffEnabled$,
