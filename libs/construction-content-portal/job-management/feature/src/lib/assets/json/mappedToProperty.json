@@ -1,0 +1,52 @@
+[
+    {
+      "id": 1,
+      "propertyGroup": "",
+      "name": "Option1"
+    },
+    {
+      "id": 2,
+      "propertyGroup": "",
+      "name": "Option2"
+    },
+    {
+      "id": 3,
+      "propertyGroup": "",
+      "name": "Option3"
+    },
+    {
+      "id": 4,
+      "propertyGroup": "",
+      "name": "Option4"
+    },
+    {
+      "id": 5,
+      "propertyGroup": "",
+      "name": "Option5"
+    },
+    {
+      "id": 6,
+      "propertyGroup": "",
+      "name": "Option6"
+    },
+    {
+      "id": 7,
+      "propertyGroup": "",
+      "name": "Option7"
+    },
+    {
+      "id": 8,
+      "propertyGroup": "",
+      "name": "Option8"
+    },
+    {
+      "id": 9,
+      "propertyGroup": "",
+      "name": "Option9"
+    },
+    {
+      "id": 10,
+      "propertyGroup": "",
+      "name": "Option10"
+    }
+  ]
