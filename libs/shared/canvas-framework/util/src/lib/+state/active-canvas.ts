@@ -203,7 +203,7 @@ export default class ActiveCanvas {
     this.applyImageOptions(image, transformMatrix, angle);
   }
 
-  private static applyImageOptions(
+  static applyImageOptions(
     image: fabric.Image,
     transformMatrix: TransformMatrix,
     angle: number,
@@ -274,8 +274,12 @@ export default class ActiveCanvas {
     fabric.textureSize = maxTextureSize;
   }
 
-  static applyColorToImage(image: fabric.Image, color: string) {
+  static applyColorToImage(image: fabric.Image, color: string, removeWhite: boolean = false) {
     const f = fabric.Image.filters;
+    if(removeWhite) {
+      const removeWhiteFilter = new f.RemoveColor();
+      image.filters.push(removeWhiteFilter);
+    }
     const blend = new f.BlendColor({
       color: color,
       mode: 'screen',

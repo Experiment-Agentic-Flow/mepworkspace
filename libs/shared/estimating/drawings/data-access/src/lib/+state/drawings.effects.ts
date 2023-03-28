@@ -117,6 +117,9 @@ import {
   ReplaceDrawingOverlay,
   ReplaceDrawingOverlaySuccess,
   ReplaceDrawingOverlayError,
+  DownloadDrawingOverlay,
+  DownloadDrawingOverlaySuccess,
+  DownloadDrawingOverlayError
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { DrawingsState } from './drawings.reducer';
@@ -742,6 +745,22 @@ export class DrawingsEffects implements OnInitEffects {
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('drawings.deleteDrawingOverlayError'));
             return of(new DeleteDrawingOverlayError(err));
+          })
+        );
+      })
+    )
+  );
+
+  downloadDrawingOverlay$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<DownloadDrawingOverlay>(DrawingsActionTypes.DownloadDrawingOverlay),
+      switchMap((action) => {
+        return this.exportService.exportOverlay(action.drawingOverlay).pipe(
+          map(() => {
+            return new DownloadDrawingOverlaySuccess()}),
+          catchError((err) => {
+            console.error(err);
+            return of(new DownloadDrawingOverlayError(err));
           })
         );
       })
