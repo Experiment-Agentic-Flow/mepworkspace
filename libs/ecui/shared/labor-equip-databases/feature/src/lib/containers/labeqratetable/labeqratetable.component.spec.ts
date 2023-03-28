@@ -460,7 +460,7 @@ describe(LabEqRateTableComponent.name, () => {
     ur.sumTo = ['']
     component.userRateColumnRows.push(new UserRateColumnRow(ur));
     component.baseRateColumnRows[0].nameLogic.value = "URC";
-    component.changeBaseRateColumnName(component.baseRateColumnRows[0]);
+    component.changeBaseRateColumnName(component.baseRateColumnRows[0], 'name1');
     expect(component.baseRateColumnRows[0].nameLogic.hasError).toBe(true);
   });
 
@@ -480,7 +480,7 @@ describe(LabEqRateTableComponent.name, () => {
     component.userRateColumnRows[0].userRateColumn = ur;
     component.userRateColumnRows[0].nameLogic = new TextInputLogic();
     component.userRateColumnRows[0].nameLogic.value = "name";
-    component.changeUserRateColumnName(component.userRateColumnRows[0]);
+    component.changeUserRateColumnName(component.userRateColumnRows[0], 'name1');
     expect(component.userRateColumnRows[0].nameLogic.hasError).toBe(true);
   });    
 
@@ -489,10 +489,12 @@ describe(LabEqRateTableComponent.name, () => {
     component.userRateColumnRows.push(new UserRateColumnRow(br));
     component.userRateColumnRows[0].nameLogic = new TextInputLogic();
     component.userRateColumnRows[0].nameLogic.value = "hello";
+    component.userRateColumnRows[0].nameLogic.errorCode = "nameAlreadyExists2";
     component.updateUserRateColumnRow({row: component.userRateColumnRows[0], fieldName: 'name'});
-    component.changeUserRateColumnName(component.userRateColumnRows[0], 'name1');
+    component.changeUserRateColumnName(component.userRateColumnRows[0], 'name');
     expect(component.userRateColumnRows[0].name).toBe("hello");
-    expect(component.userRateColumnRows[0].isExpanded).toBe(true);
+    expect(component.userRateColumnRows[0].isExpanded).toBe(false);
+    expect(component.userRateColumnRows[0].nameLogic.errorCode).toBe('');
 
     // let ur = new UserRateColumn();
     // ur.id = '123';
