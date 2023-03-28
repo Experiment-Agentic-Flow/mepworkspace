@@ -7,7 +7,7 @@ import { SharedLayerStateService } from './shared-layer-state.service';
 
 describe('SharedLayerStateService', () => {
   const licenseFacadeStub = <any>{
-    featureFlagData$: of(),
+    featureDevDiffLevelsStyles$: of(),
   };
 
   const stylesFacadeStub = <any>{
@@ -18,6 +18,36 @@ describe('SharedLayerStateService', () => {
     selectedAnnotationLayerId$: of(),
     selectedAnnotationLayerChanged() {},
   };
+
+  const JOB_STYLES_MOCK = [
+    {
+      id: 'job-style-id',
+      jobId: 'job-id',
+      name: 'Job Style',
+      pointStyle: '',
+      strokeWidth: 25,
+      highlighterWidth: 10,
+      linePattern: 'Solid',
+      pointSize: 15,
+      lineColor: '',
+      highlighterColor: '',
+    },
+  ];
+
+  const COMPANY_STYLES_MOCK = [
+    {
+      id: 'company-style-id',
+      jobId: null,
+      name: 'Company Style',
+      pointStyle: '',
+      strokeWidth: 25,
+      highlighterWidth: 10,
+      linePattern: 'Solid',
+      pointSize: 15,
+      lineColor: '',
+      highlighterColor: '',
+    },
+  ];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -54,4 +84,6 @@ describe('SharedLayerStateService', () => {
 
     expect(facadeSpy).toHaveBeenCalled();
   });
+
+  it('should return company styles if ')
 });
