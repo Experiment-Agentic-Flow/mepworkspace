@@ -195,8 +195,8 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
 
   deleteStyle() {
     const deleteCompanyStyleDescription = this.isIndustrySelectionEnabled
-      ? `${scopeName}.style.deleteCompanyStyleDescriptionDiffStylesOn`
-      : `${scopeName}.style.deleteCompanyStyleDescriptionDiffStylesOff`;
+      ? `${scopeName}.style.deleteCompanyStyleDescription`
+      : `${scopeName}.style.deleteGeneralStyleDescription`;
     const deleteJobStyleDescription = `${scopeName}.style.deleteJobStyleDescription`;
     const deleteStyleDescription = this.activeTab === StyleLevel.Job ? deleteJobStyleDescription : deleteCompanyStyleDescription;
 
