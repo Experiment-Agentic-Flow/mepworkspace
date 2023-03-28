@@ -10,7 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { Router } from '@angular/router';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -58,7 +58,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private confirmationDialog: ConfirmationDialog,
+    private dialogService: MepDialogService,
     private router: Router
   ) {
     this.drawingExportDisabled$ = this.stateService.drawingExportDisabled$;
@@ -472,7 +472,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         })
         .show();
     } else {
-      const deleteDialog = this.confirmationDialog.deleteConfirmation();
+      const deleteDialog = this.dialogService.deleteConfirmation();
       deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
         if (deleteConfirmed) {
           this.drawingsFacade.deleteDrawings(selectedDrawingIds);

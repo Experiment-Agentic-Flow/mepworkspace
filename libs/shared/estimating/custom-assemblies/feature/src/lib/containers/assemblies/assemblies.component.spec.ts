@@ -14,6 +14,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssembliesFeatureConfig } from '../../config/assemblies-feature.config';
 import { AssembliesComponent } from './assemblies.component';
+import { cold, getTestScheduler } from 'jasmine-marbles';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -46,6 +47,7 @@ describe('AssembliesComponent', () => {
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
+    assembliesFacade.selectedRootFolderId$ = new Subject<string>();
     const config: AssembliesFeatureConfig = {
       regionsIndustriesConfig: <RegionsIndustriesConfig>{
         regionsIndustries: [],
@@ -115,6 +117,67 @@ describe('AssembliesComponent', () => {
     expect(spyAssembliesHelper).toHaveBeenCalled();
   });
 
+  describe('ngOnInit', () => {
+    it('should not update the selectedRootFolderId if the industry previously selected is still available in the industries selected by the user', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const selectedIndustries = [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.Mechanical,
+      ] as DiscriminatorIndustry[];
+      const assembliesHelper = TestBed.inject(AssembliesHelper);
+      spyOn(assembliesHelper, 'getOrderedRegionIndustries').and.returnValue(selectedIndustries);
+      const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
+      assembliesFeatureConfig.regionsIndustriesConfig = {
+        regionsIndustries: [] as RegionIndustries[],
+      };
+      stateService.applicationSettings$ = of({} as ApplicationSettings);
+
+      const rootFolders = [
+        { id: '1', folderName: 'Electrical' },
+        { id: '2', folderName: 'Mechanical' },
+        { id: '3', folderName: 'HVAC' },
+      ] as AssemblyFolder[];
+
+      assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
+      assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '2' });
+
+      initComponent();
+      // flush the observable
+      getTestScheduler().flush();
+      fixture.detectChanges();
+
+      expect(assembliesFacade.setRootFolderId).not.toHaveBeenCalled();
+    });
+
+    it('should  update the selectedRootFolderId with the first preferred industry if the industry previously selected is not available anymore in the industries selected by the user', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const selectedIndustries = [DiscriminatorIndustry.Electrical] as DiscriminatorIndustry[];
+      const assembliesHelper = TestBed.inject(AssembliesHelper);
+      spyOn(assembliesHelper, 'getOrderedRegionIndustries').and.returnValue(selectedIndustries);
+      const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
+      assembliesFeatureConfig.regionsIndustriesConfig = {
+        regionsIndustries: [] as RegionIndustries[],
+      };
+      stateService.applicationSettings$ = of({} as ApplicationSettings);
+
+      const rootFolders = [
+        { id: '1', folderName: 'Electrical' },
+        { id: '2', folderName: 'Mechanical' },
+        { id: '3', folderName: 'HVAC' },
+      ] as AssemblyFolder[];
+
+      assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
+      assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '2' });
+
+      initComponent();
+      // flush the observable
+      getTestScheduler().flush();
+      fixture.detectChanges();
+
+      expect(assembliesFacade.setRootFolderId).toHaveBeenCalledWith('1');
+    });
+  });
+  
   describe('onDragEnd', () => {
     it('should call save splitter configuration from assemblies facade', () => {
       const e = {

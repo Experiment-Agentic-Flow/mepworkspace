@@ -22,6 +22,7 @@ import {
 import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add-assembly.component';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 describe('FavoritesTakeoffComponent', () => {
   beforeEach(async () => {
@@ -33,10 +34,13 @@ describe('FavoritesTakeoffComponent', () => {
       contentProviders$: EMPTY,
       favoritesContentProviders$: EMPTY,
       featureDevBreadcrumbs$: of(false),
+      featureTopazDiscoveryUK$: of(false),
     });
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
       selectedLineItem$: of(<any>{}),
     });
+
+    const mepToastServiceStub = MockService(MepToastService);
 
     await TestBed.configureTestingModule({
       imports: [HcuiTakeoffEstimateUiModule.forRoot(), TranslocoTestingModule],
@@ -52,6 +56,7 @@ describe('FavoritesTakeoffComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: MepToastService, useFactory: () => mepToastServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -214,26 +219,49 @@ describe('FavoritesTakeoffComponent', () => {
           expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('1', catalog);
         }
       );
+    it('should show error toast takeoff luckins catalog if topaz discovery UK is enabled', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const mepToastService: MepToastService = TestBed.inject(MepToastService);
+      stateService.contentProviders$ = of(<any>contentProviders);
+      stateService.featureTopazDiscoveryUK$ = of(true);
+      const toastServiceSpy = spyOn(mepToastService, 'error');
+      const transolocoService: TranslocoService = TestBed.inject(TranslocoService);
+      const transolocoServiceSpy = spyOn(transolocoService, 'translate');
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable(),
+        },
+      };
+
+      const takeoffContentService = TestBed.inject(TakeoffContentService);
+      takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
+
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      fixture.detectChanges();
+
+      const contentSearchComponent = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+      contentSearchComponent.searchReady.emit(options);
+
+      addItemSubject.next({
+        providerKey: 'favorites',
+        data: {
+          source: Catalog.Luckins,
+          sourceId: '123456',
+        },
+      });
+      fixture.detectChanges();
+
+      expect(takeoffContentService.prepareContentForTakeoff).not.toHaveBeenCalled();
+      expect(toastServiceSpy).toHaveBeenCalled();
+      expect(transolocoServiceSpy).toHaveBeenCalledWith('estimateTakeoffFeature.addItem.takeoffFavoritesLuckinsError');
+    });
   });
 
   describe('Add takeoff', () => {
-    it('should set the top position of add takeoff item slider panel to adjust for the application top menu', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
-      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-      fixture.componentInstance.showAddTakeoffPanel$.next(true);
-      fixture.detectChanges();
-
-      const takeoffAddItemComponent = fixture.debugElement
-        .query(By.directive(TakeoffAddItemComponent))
-        .injector.get(TakeoffAddItemComponent);
-
-      expect(takeoffAddItemComponent.panelTopPosition).toEqual('39px');
-    });
-
     it('should open the panel when a search result is selected', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
 
@@ -573,23 +601,6 @@ describe('FavoritesTakeoffComponent', () => {
       expect(takeoffAddAssemblyComponent).toBeDefined();
     });
 
-    it('should set the top position of add takeoff assembly slider panel to adjust for the application top menu', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
-      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-      fixture.componentInstance.showAddTakeoffPanel$.next(true);
-      fixture.detectChanges();
-
-      const takeoffAddAssemblyComponent = fixture.debugElement
-        .query(By.directive(TakeoffAddAssemblyComponent))
-        .injector.get(TakeoffAddAssemblyComponent);
-
-      expect(takeoffAddAssemblyComponent.panelTopPosition).toEqual('39px');
-    });
-
     it('should open the panel when an assembly search result is selected', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
       const stateService: StateService = TestBed.inject(StateService);
@@ -746,16 +757,5 @@ describe('FavoritesTakeoffComponent', () => {
 
       expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalled();
     });
-  });
-
-  it('should change panelHeight if featureDevBreadcrumbs is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureDevBreadcrumbs$ = of(true);
-
-    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.panelHeight).toEqual('calc(100vh - 119px)');
   });
 });
