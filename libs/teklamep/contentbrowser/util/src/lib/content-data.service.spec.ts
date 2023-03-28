@@ -172,7 +172,7 @@ describe('ContentDataService', () => {
       service.getComponentGroupsByProductType(productType).subscribe((result) => {
         expect((service as any).getProductClassificationsItems).toHaveBeenCalledTimes(1);
         expect((service as any).getProductClassificationsItems).toHaveBeenCalledWith(
-          PropertyConstants.TradeDisciplines,
+          PropertyConstants.ComponentGroup,
           bodyFilters
         );
         expect((service as any).createViewFilters).toHaveBeenCalledTimes(1);
@@ -730,7 +730,7 @@ describe('ContentDataService', () => {
       expect(result.data.length).toEqual(2);
       expect(result.data[0].displayText).toBeUndefined();
       expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(0);
-      expect((service as any).setImageAndGeometry).toHaveBeenCalledTimes(2);
+      expect((service as any).setImageAndGeometry).toHaveBeenCalledTimes(0);
       expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
     });
   });

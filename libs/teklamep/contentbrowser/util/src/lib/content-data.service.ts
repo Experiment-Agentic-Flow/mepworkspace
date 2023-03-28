@@ -138,8 +138,7 @@ export class ContentDataService {
         var filterResult = componentGroupList?.filter(
           (componentGroupList) => !this.hiddenComponentGroups.includes(componentGroupList)
         );
-        const var1 = this.convertToFilterCategory(filterResult, true);
-        return var1;
+        return this.convertToFilterCategory(filterResult, true);
       })
     );
   }
@@ -177,27 +176,25 @@ export class ContentDataService {
     numberOfItemsOnPage: number
   ): Observable<any> {
     let items = this.checkPaginatedDataInCache(filterProperties, pageIndex, numberOfItemsOnPage);
-    if (!items) {
-      return this.contentService
-        .getPaginatedDataByFilters(
+
+    const observable: Observable<any> = items
+      ? of(items)
+      : this.contentService.getPaginatedDataByFilters(
           this.createViewFilters(filterProperties),
           this.createComponentFilters(filterProperties),
           pageIndex,
           numberOfItemsOnPage
-        )
-        .pipe(
-          map((results) => {
-            results?.items.filter((items) => !items.trimbimUrl);
-            results?.items.forEach((element) => this.setImageAndGeometry(element));
-            return { data: results?.items, usedFilters: filterProperties };
-          })
         );
-    }
-    return of(items).pipe(
+
+    return observable.pipe(
       map((results) => {
-        results?.items.filter((items) => !items.trimbimUrl);
-        results?.items.forEach((element) => this.setImageAndGeometry(element));
-        return { data: results.items, usedFilters: filterProperties };
+        results?.items.forEach((element) => {
+          if (!element.trimbimUrl) {
+            this.setImageAndGeometry(element);
+          }
+        });
+
+        return { data: results?.items, usedFilters: filterProperties };
       })
     );
   }
@@ -260,7 +257,7 @@ export class ContentDataService {
       productType: productType,
       componentGroup: stringEmpty,
     });
-    return this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, bodyFilters);
+    return this.getProductClassificationsItems(PropertyConstants.ComponentGroup, bodyFilters);
   }
 
   /**
