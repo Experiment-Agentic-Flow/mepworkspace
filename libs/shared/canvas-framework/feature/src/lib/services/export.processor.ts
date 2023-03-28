@@ -73,8 +73,6 @@ export class ExportProcessor {
 
     if (overlay){
       const overlayImage = await this.setOverlayImage(canvas, overlay);
-      overlayImage.top = img.top + overlay.revisedDrawingMatrix.ty;
-      overlayImage.left = img.left + overlay.revisedDrawingMatrix.tx;
     }
 
     return canvas;
@@ -106,12 +104,12 @@ export class ExportProcessor {
         imageUrl,
         () => {
           const image = canvas.backgroundImage as fabric.Image;
-
+          
           if (color){
             ActiveCanvas.applyColorToImage(image, color, true);
           }
-
-          ActiveCanvas.applyImageOptions(image, transformMatrix, rotation)
+          ActiveCanvas.applyImageOptions(image, transformMatrix, rotation);
+          
           resolve(image);
         },
         { crossOrigin: 'anonymous' }
@@ -151,6 +149,7 @@ export class ExportProcessor {
 
           ActiveCanvas.applyColorToImage(image, overlay.revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR, true);
           ActiveCanvas.applyImageOptions(image, overlay.revisedDrawingMatrix, 0);
+
           resolve(image);
         },
         { crossOrigin: 'anonymous' }
