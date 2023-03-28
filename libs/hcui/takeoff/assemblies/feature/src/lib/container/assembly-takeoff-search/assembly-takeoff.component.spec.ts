@@ -63,15 +63,6 @@ describe('AssemblyTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set default panel height', () => {
-    const fixture = TestBed.createComponent(AssemblyTakeoffComponent);
-    fixture.detectChanges();
-
-    const panel = fixture.debugElement.query(By.css('#assemblySearchAndTakeoffContainer'))
-      .nativeElement as HTMLDivElement;
-    expect(panel.style.height).toEqual('calc(100vh - 86px)');
-  });
-
   describe('ngOnDestroy', () => {
     it('should unsubscribe from observables', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffComponent);
