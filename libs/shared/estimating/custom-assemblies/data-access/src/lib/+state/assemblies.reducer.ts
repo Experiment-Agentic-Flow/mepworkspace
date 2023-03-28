@@ -3,7 +3,8 @@ import {
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
-  TopazItem
+  SplitterConfig,
+  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
@@ -25,6 +26,7 @@ export interface AssembliesState {
   expandedFoldersKeys: string[];
   assemblies: Assembly[];
   assembliesLoaded: boolean;
+  splitterConfigurations: SplitterConfig[];
   selectedFolders: { [key: string]: string };
 }
 
@@ -46,8 +48,55 @@ export const initialState: AssembliesState = {
   expandedFoldersKeys: [],
   assemblies: [],
   assembliesLoaded: false,
+  splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
   selectedFolders: {},
 };
+
+function getDefaultConfigAssemblies(): SplitterConfig {
+  const defaultAssembliesConfig: SplitterConfig = {
+    name: 'Assemblies',
+    columns: [
+      {
+        size: 25,
+        minSize: 25,
+        rows: [],
+      },
+      {
+        size: 75,
+        minSize: 25,
+        rows: [],
+      },
+    ],
+  };
+
+  return defaultAssembliesConfig;
+}
+
+function getDefaultConfigAssemblyBuilder(): SplitterConfig {
+  const defaultAssemblyBuilderConfig: SplitterConfig = {
+    name: 'AssemblyBuilder',
+    columns: [
+      {
+        size: 25,
+        minSize: 25,
+        rows: [],
+      },
+      {
+        size: 75,
+        minSize: 25,
+        rows: [
+          {
+            size: 50,
+            minSize: 25,
+          },
+          { size: 50, minSize: 25 },
+        ],
+      },
+    ],
+  };
+
+  return defaultAssemblyBuilderConfig;
+}
 
 function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
   const children = folders.filter((obj) => {
@@ -114,16 +163,24 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.loadFoldersSuccess, (state, action) => {
     //Take latest folders information from the service
-    //Concat new data to existing state data
+    //Concat new data (if any) to existing state data
+    //If no new data, return the current state data
     //Map based on id to exclude duplicate folders
     //Set unique folders into state
-    const allFolders = action.folders.concat(state.folders);
-    const uniqueFolders = [...new Map(allFolders.map((folder) => [folder.id, folder])).values()];
-    return {
-      ...state,
-      isSpinnerVisible: false,
-      folders: [...uniqueFolders],
-    };
+    if(action.folders.length===0){
+      return {
+        ...state,
+        isSpinnerVisible: false,
+      };
+    } else{
+      const allFolders = action.folders.concat(state.folders);
+      const uniqueFolders = [...new Map(allFolders.map((folder) => [folder.id, folder])).values()];
+      return {
+        ...state,
+        isSpinnerVisible: false,
+        folders: [...uniqueFolders],
+      };
+    }
   }),
   on(AssembliesActions.createFolder, (state) => ({
     ...state,
@@ -174,9 +231,13 @@ const assembliesReducer = createReducer(
         : folder
     );
     updateFolderPathChildren(action.movedFolder, updatedFolders);
+    let selectedFolders = { ...state.selectedFolders };
+    selectedFolders[state.selectedRootFolderId] = action.movedFolder.id;
+
     return {
       ...state,
       folders: updatedFolders,
+      selectedFolders: selectedFolders,
       isSpinnerVisible: false,
     };
   }),
@@ -238,7 +299,7 @@ const assembliesReducer = createReducer(
       }
       deletedFolders = toBeDeleted;
     }
-    let currentSelectedFolders = {...state.selectedFolders};
+    let currentSelectedFolders = { ...state.selectedFolders };
     delete currentSelectedFolders[state.selectedRootFolderId];
 
     return {
@@ -249,12 +310,12 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.selectFolder, (state, action) => {
-    let folders = {...state.selectedFolders};
-    folders[action.rootFolderId] = action.selectedFolder.id;
+    let selectedFolders = { ...state.selectedFolders };
+    selectedFolders[action.rootFolderId] = action.selectedFolder.id;
 
     return {
       ...state,
-      selectedFolders: folders,
+      selectedFolders,
     };
   }),
   on(AssembliesActions.selectAssembly, (state, action) => ({
@@ -425,6 +486,15 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
+  on(AssembliesActions.saveSplitterConfiguration, (state, action) => {
+    const splitterConfigurations: SplitterConfig[] = state.splitterConfigurations.map((item) =>
+      item.name === action.config.name ? action.config : item
+    );
+    return {
+      ...state,
+      splitterConfigurations,
+    };
+  })
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

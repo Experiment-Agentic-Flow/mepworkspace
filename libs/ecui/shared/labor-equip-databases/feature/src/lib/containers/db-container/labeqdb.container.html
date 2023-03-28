@@ -3,6 +3,8 @@
   [items]="databases"
   [table]="databaseTable"
   [tableType]="tableType"
+  [showConfirmDeleteDialog]="true"
+  [confirmDeleteDialogData]="databaseDeleteConfirmModalData"
   (createItem)="onCreateItem($event)"
   (updateItem)="onUpdateItem($event)"
   (deleteItem)="onDeleteItem($event)"

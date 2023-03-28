@@ -53,3 +53,6 @@
     align-self: flex-end;
   }
 }
+::ng-deep .dx-tooltip-wrapper {
+  z-index: 15001 !important;
+}

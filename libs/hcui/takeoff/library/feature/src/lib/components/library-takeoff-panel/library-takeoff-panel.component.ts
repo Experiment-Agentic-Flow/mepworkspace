@@ -10,8 +10,6 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
   styleUrls: ['./library-takeoff-panel.component.scss'],
 })
 export class LibraryTakeoffPanelComponent implements OnDestroy {
-  @Input() panelHeight = 'calc(100vh - 86px)';
-  @Input() panelTopPosition: string = '39px';
   @Input() isAutoFittingsEnabled = false;
 
   unsubscribe$ = new Subject();

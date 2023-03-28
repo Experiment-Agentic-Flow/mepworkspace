@@ -59,15 +59,4 @@ describe('HvacSpecificationsFeatureStateService', () => {
       expect(emits[0]).toEqual({});
     });
   });
-
-  describe('enableShowSiteUnderConstruction', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { CSUI_ShowSiteUnderConstruction: value } });
-        const subject = TestBed.inject(HvacSpecificationsFeatureStateService);
-        expect(subject.featureShowSiteUnderConstruction$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
 });

@@ -16,9 +16,13 @@
   #closePanel {
     background-color: $col_gray_light;
     padding: 8px;
-    margin: 4px 0 0 0;
     font-size: 20px;
   }
+
+  .panel-bottom-spacing {
+    margin-bottom: 16px;
+  }
+
   .panel-footer {
     display: flex;
     height: 48px;

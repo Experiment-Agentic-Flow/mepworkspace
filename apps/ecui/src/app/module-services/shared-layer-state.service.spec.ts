@@ -6,7 +6,7 @@ import { SharedLayerStateService } from './shared-layer-state.service';
 
 describe('SharedLayerStateService', () => {
   const stylesFacadeStub = <any>{
-    styles$: of([]),
+    companyStyles$: of([]),
   };
 
   const annotationsFacadeStub = <any>{
@@ -33,8 +33,10 @@ describe('SharedLayerStateService', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.selectedAnnotationLayerId$ = of('layer-id');
 
+    let result;
     const subject = TestBed.inject(SharedLayerStateService);
-    subject.selectedAnnotationLayerId$.subscribe((layerId) => expect(layerId).toEqual('layer-id'));
+    subject.selectedAnnotationLayerId$.subscribe((layerId) => (result = layerId));
+    expect(result).toEqual('layer-id');
   });
 
   it('should call selectedAnnotationLayerChanged on the annotationsFacade', () => {
@@ -43,7 +45,6 @@ describe('SharedLayerStateService', () => {
 
     const facadeSpy = spyOn(annotationsFacadeStub, 'selectedAnnotationLayerChanged');
     const subject = TestBed.inject(SharedLayerStateService);
-
     subject.selectedAnnotationLayerChanged(<any>{});
 
     expect(facadeSpy).toHaveBeenCalled();
