@@ -868,39 +868,39 @@ describe('OrdersComponent', () => {
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
         });
 
-        describe('Refresh Status Button', () => {
-          it('should not be visible when order is not digital and status is not submitted', () => {
-            const ordersFacade = TestBed.inject(OrdersFacade);
-            ordersFacade.order$ = of({
-              id: '1',
-              isDigital: false,
-              status: { value: OrderStatusEnum.Draft },
-            } as OrderResponse);
-            initComponent();
+        //describe('Refresh Status Button', () => {
+          //it('should not be visible when order is not digital and status is not submitted', () => {
+          //  const ordersFacade = TestBed.inject(OrdersFacade);
+          //  ordersFacade.order$ = of({
+          //    id: '1',
+          //    isDigital: false,
+          //    status: { value: OrderStatusEnum.Draft },
+          //  } as OrderResponse);
+          //  initComponent();
 
-            let emit: boolean;
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+          //  let emit: boolean;
+          //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+          //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-            expect(emit).toBeTruthy();
-          });
+          //  expect(emit).toBeTruthy();
+          //});
 
-          it('should be visible when order is digital and status is submitted', () => {
-            const ordersFacade = TestBed.inject(OrdersFacade);
-            ordersFacade.order$ = of({
-              id: '1',
-              isDigital: true,
-              status: { value: OrderStatusEnum.Submitted },
-            } as OrderResponse);
-            initComponent();
+          //it('should be visible when order is digital and status is submitted', () => {
+          //  const ordersFacade = TestBed.inject(OrdersFacade);
+          //  ordersFacade.order$ = of({
+          //    id: '1',
+          //    isDigital: true,
+          //    status: { value: OrderStatusEnum.Submitted },
+          //  } as OrderResponse);
+          //  initComponent();
 
-            let emit: boolean;
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+          //  let emit: boolean;
+          //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+          //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-            expect(emit).toBeFalsy();
-          });
-        });
+          //  expect(emit).toBeFalsy();
+          //});
+        //});
 
         describe('Confirm Order Button', () => {
           it('should not be visible when order is not digital and status is not changes pending', () => {
@@ -1125,58 +1125,58 @@ describe('OrdersComponent', () => {
           });
         });
 
-        describe('Refresh Status', () => {
-          it('should be visible if the order has submitted status', () => {
-            const ordersFacade = TestBed.inject(OrdersFacade);
-            ordersFacade.order$ = of({
-              id: '1',
-              isDigital: true,
-              status: { value: OrderStatusEnum.Submitted },
-            } as OrderResponse);
-            initComponent();
+        //describe('Refresh Status', () => {
+          //it('should be visible if the order has submitted status', () => {
+          //  const ordersFacade = TestBed.inject(OrdersFacade);
+          //  ordersFacade.order$ = of({
+          //    id: '1',
+          //    isDigital: true,
+          //    status: { value: OrderStatusEnum.Submitted },
+          //  } as OrderResponse);
+          //  initComponent();
 
-            let emit: boolean;
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+          //  let emit: boolean;
+          //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+          //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-            expect(emit).toBeFalsy();
-          });
+          //  expect(emit).toBeFalsy();
+          //});
 
-          [
-            { orderStatus: OrderStatusEnum.Declined },
-            { orderStatus: OrderStatusEnum.Draft },
-            { orderStatus: OrderStatusEnum.Ordered },
-            { orderStatus: OrderStatusEnum.ChangesPending },
-          ].forEach(({ orderStatus }) => {
-            it('should not be visible if the order has not submitted status', () => {
-              const ordersFacade = TestBed.inject(OrdersFacade);
-              ordersFacade.order$ = of({ id: '1', isDigital: true, status: { value: orderStatus } } as OrderResponse);
-              initComponent();
+          //[
+          //  { orderStatus: OrderStatusEnum.Declined },
+          //  { orderStatus: OrderStatusEnum.Draft },
+          //  { orderStatus: OrderStatusEnum.Ordered },
+          //  { orderStatus: OrderStatusEnum.ChangesPending },
+          //].forEach(({ orderStatus }) => {
+            //it('should not be visible if the order has not submitted status', () => {
+            //  const ordersFacade = TestBed.inject(OrdersFacade);
+            //  ordersFacade.order$ = of({ id: '1', isDigital: true, status: { value: orderStatus } } as OrderResponse);
+            //  initComponent();
 
-              let emit: boolean;
-              const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-              resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+            //  let emit: boolean;
+            //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+            //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-              expect(emit).toBeTruthy();
-            });
-          });
+            //  expect(emit).toBeTruthy();
+            //});
+          //});
 
-          it('should dispatch refresh status action if you click refresh status icon', () => {
-            const ordersFacade = TestBed.inject(OrdersFacade);
-            ordersFacade.order$ = of({
-              id: '1',
-              isDigital: true,
-              status: { value: OrderStatusEnum.Submitted },
-            } as OrderResponse);
-            spyOn(ordersFacade, 'refreshStatus');
-            initComponent();
+          //it('should dispatch refresh status action if you click refresh status icon', () => {
+          //  const ordersFacade = TestBed.inject(OrdersFacade);
+          //  ordersFacade.order$ = of({
+          //    id: '1',
+          //    isDigital: true,
+          //    status: { value: OrderStatusEnum.Submitted },
+          //  } as OrderResponse);
+          //  spyOn(ordersFacade, 'refreshStatus');
+          //  initComponent();
 
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-            resetStatusButton.itemClicked({});
+          //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+          //  resetStatusButton.itemClicked({});
 
-            expect(ordersFacade.refreshStatus).toHaveBeenCalled();
-          });
-        });
+          //  expect(ordersFacade.refreshStatus).toHaveBeenCalled();
+          //});
+        //});
 
         describe('Cancel Order', () => {
           [

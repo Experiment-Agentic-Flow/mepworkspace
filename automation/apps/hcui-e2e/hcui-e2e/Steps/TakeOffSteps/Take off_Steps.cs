@@ -27,8 +27,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
 
-    ItemLibrary naElecFavItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+    Content naElecFavTradeItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
 
+    Content naElecFavAssemblyItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[6];
     public ItemLibrary_Take_off_Steps(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, EstimateFeatureSteps estimateFeatureSteps, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage)
     {
       _auditTrailPage = auditTrailPage;
@@ -47,8 +48,27 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.TakeoffContent(quantity);
     }
 
+    [Then(@"the favorite Trade Service item is displayed in the audit trail")]
+    public void ThenTheFavoriteTradeServiceItemIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      Fav_Assertions(naElecFavTradeItem);
+      _projectHelper.DeleteAllProjects();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [Then(@"the favorite Assembly item is displayed in the audit trail")]
+    public void ThenTheFavoriteAssemblyItemIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      Fav_Assertions(naElecFavAssemblyItem);
+      _projectHelper.DeleteAllProjects();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
     [Then(@"the item is displayed in the audit trail")]
-    public void ThenTheItemIsDisplayedInTheAuditTrail()
+    [Then(@"the favorite item is displayed in the audit trail")]
+    public void ThenTheFavoriteItemIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
       Assertions(naElecItem);
@@ -56,47 +76,65 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
-    [Then(@"the favorite item is displayed in the audit trail")]
-    public void ThenTheFavoriteItemIsDisplayedInTheAuditTrail()
-    {
-      _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      Assertions(naElecFavItem);
-      _projectHelper.DeleteAllProjects();
-      _itemLibraryHelper.DeleteAllItemLists();
-    }
-
-
-    [When(@"the estimator take off a favorites item")]
+    [When(@"the estimator take off a favorite Trade Service item")]
+    [When(@"the estimator take off a favorite item")]
     public void WhenTheEstimatorTakeOffAFavoritesItem()
     {
       CommonStepsTillTakeOffWithoutDrawings();
       _contentSearchHelper.SearchForFavorites();
       _contentSearchHelper.TakeoffContent(quantity);
     }
+  
+    [When(@"the estimator take off a favorite Assembly item")]
+    public void WhenTheEstimatorTakeOffAFavoritesAssemblyItem()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _contentSearchHelper.SearchForFavorites();
+      _contentSearchHelper.TakeoffContent(quantity,true);
+    }
 
     #region private method #1
-    private void Assertions(ItemLibrary region)
+    private void Assertions(ItemLibrary item)
     {
-      Assert.Equal(region.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(index));
-      Assert.Equal(region.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
-      Assert.Equal(region.Size, _auditTrailPage.ReturnTextForSize(index));
-      Assert.Equal(region.CountQuantity, _auditTrailPage.ReturnTextForCount(index));
-      Assert.Equal(region.Price, _auditTrailPage.ReturnTextForPrice(index));
-      Assert.Equal(region.Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
-      Assert.Equal(region.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(index));
-      Assert.Equal(region.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(index));
-      Assert.Equal(region.Origin, _auditTrailPage.ReturnTextForOrigin(index));
-      Assert.Equal(region.Source, _auditTrailPage.ReturnTextForSource(index));
-      Assert.Equal(region.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(index));
-      Assert.Equal(region.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
-      Assert.Equal(region.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
-      Assert.Equal(region.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
-      Assert.Equal(region.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+      Assert.Equal(item.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(index));
+      Assert.Equal(item.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
+      Assert.Equal(item.Size, _auditTrailPage.ReturnTextForSize(index));
+      Assert.Equal(item.CountQuantity, _auditTrailPage.ReturnTextForCount(index));
+      Assert.Equal(item.Price, _auditTrailPage.ReturnTextForPrice(index));
+      Assert.Equal(item.Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
+      Assert.Equal(item.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(index));
+      Assert.Equal(item.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(index));
+      Assert.Equal(item.Origin, _auditTrailPage.ReturnTextForOrigin(index));
+      Assert.Equal(item.Source, _auditTrailPage.ReturnTextForSource(index));
+      Assert.Equal(item.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(index));
+      Assert.Equal(item.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
+      Assert.Equal(item.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
+      Assert.Equal(item.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
+      Assert.Equal(item.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
 
     }
     #endregion
 
     #region private method #2
+    private void Fav_Assertions(Content content)
+    {
+      Assert.Equal(content.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(index));
+      Assert.Equal(content.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
+      Assert.Equal(content.Size, _auditTrailPage.ReturnTextForSize(index));
+      Assert.Equal(content.Price, _auditTrailPage.ReturnTextForPrice(index));
+      Assert.Equal(content.LaborHrs, _auditTrailPage.ReturnTextForLaborHrs(index));
+      Assert.Equal(content.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(index));
+      Assert.Equal(content.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(index));
+      Assert.Equal(content.Origin, _auditTrailPage.ReturnTextForOrigin(index));
+      Assert.Equal(content.Source, _auditTrailPage.ReturnTextForSource(index));
+      Assert.Equal(content.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(index));
+      Assert.Equal(content.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
+      Assert.Equal(content.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
+      Assert.Equal(content.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
+      Assert.Equal(content.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+    }
+    #endregion
+    #region private method #3
     private void CommonStepsTillTakeOffWithoutDrawings()
     {
       _projectHelper.NavigateToProjects();
