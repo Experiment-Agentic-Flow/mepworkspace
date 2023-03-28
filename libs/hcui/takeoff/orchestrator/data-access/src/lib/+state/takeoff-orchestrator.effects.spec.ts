@@ -361,7 +361,7 @@ describe('TakeoffOrchestratorEffects', () => {
         a: TakeoffOrchestratorActions.unlinkAnnotation({ unlinkItem: item }),
       });
 
-      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const errorMessage = <any>{ message: 'Server error' };
       const serviceSpy = spyOn(takeoffOrchsetratorService, 'unlinkAnnotation').and.returnValue(throwError(errorMessage));
 
