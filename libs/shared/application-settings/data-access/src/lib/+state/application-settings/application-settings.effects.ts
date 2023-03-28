@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
 import { Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -14,6 +13,14 @@ import { RegionalSettingsService } from '../../services/regional-settings.servic
 import * as ApplicationActions from './application-settings.actions';
 import * as ApplicationSettingsActions from './application-settings.actions';
 import { ApplicationSettingsFacade } from './application-settings.facade';
+
+//use this setting update fix temporary till refactoring on effects for loadApplicationSettings and saveApplicationSettings is done.
+function setSelectedIndustriesIfNeeded(applicationSettings) {
+  // Set selectedIndustries to the current industry if not already set
+  if (!applicationSettings.selectedIndustries || applicationSettings.selectedIndustries.length < 1) {
+    applicationSettings.selectedIndustries = [applicationSettings.industry];
+  }
+}
 
 @Injectable()
 export class ApplicationSettingsEffects {
@@ -107,12 +114,4 @@ export class ApplicationSettingsEffects {
     protected regionalSettingsService: RegionalSettingsService,
     protected logsFacade: LogsFacade
   ) {}
-}
-
-//use this setting update fix temporary till refactoring on effects for loadApplicationSettings and saveApplicationSettings is done.
-function setSelectedIndustriesIfNeeded(applicationSettings) {
-  // Set selectedIndustries to the current industry if not already set
-  if (!applicationSettings.selectedIndustries || applicationSettings.selectedIndustries.length < 1) {
-    applicationSettings.selectedIndustries = [applicationSettings.industry];
-  }
 }
