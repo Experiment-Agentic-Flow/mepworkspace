@@ -10,28 +10,29 @@ import { PriceRequestDetails, AltItem } from '@hcworkspace/sxui/job-analysis/mod
 })
 export class AlternateListGridComponent implements OnInit {
 
-  @Input() crossReferencePopUpData:PriceRequestDetails;
-  @Output() showAddItemView=new EventEmitter();
-  disableIcon: boolean = true;
-  selectedAlternateItems:AltItem[] = [];
+  @Input() crossReferencePopUpData: PriceRequestDetails;
+  @Output() showAddItemView = new EventEmitter();
+  disableDeleteIcon: boolean = true;
+  selectedAlternateItems: AltItem[] = [];
+  showConfirmationPopUp: boolean = false;
 
-  constructor(private translocoService: TranslocoService) {};
+  constructor(private translocoService: TranslocoService) { };
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   onAddItemClick(): void {
     this.showAddItemView.emit(true)
   }
 
   getAlternateItemsCountText() {
-    let translateText:string;
-    const altItemsLength:number = this.crossReferencePopUpData?.altItems.length;
-    if(altItemsLength) {
-      translateText =  this.translocoService.translate(
+    let translateText: string;
+    const altItemsLength: number = this.crossReferencePopUpData?.altItems.length;
+    if (altItemsLength) {
+      translateText = this.translocoService.translate(
         `jobAnalysis.jobAnalysisListGrid.items`
       );
       return `${altItemsLength} ${translateText}`
-    }else {
+    } else {
       translateText = this.translocoService.translate(
         `jobAnalysis.jobAnalysisListGrid.itemsFound`
       );
@@ -39,17 +40,26 @@ export class AlternateListGridComponent implements OnInit {
     }
   }
 
-  onSelectionChanged(event:any){
-    if(event.selectedRowsData.length>0){
-    this.disableIcon=false;
-    this.selectedAlternateItems = event.selectedRowsData;
+  onSelectionChanged(event: any) {
+    if (event.selectedRowsData.length) {
+      this.disableDeleteIcon = false;
+      this.selectedAlternateItems = event.selectedRowsData;
     }
-    else{
-    this.disableIcon=true
+    else {
+      this.disableDeleteIcon = true
     }
   }
 
-  onDeleteClick() {
-    this.crossReferencePopUpData.altItems = this.crossReferencePopUpData?.altItems.filter((item)=> !this.selectedAlternateItems.some((duplicateItem)=>duplicateItem.id===item.id))
+  onDeleteIconClick() {
+    this.showConfirmationPopUp = true;
+  }
+
+  onConfirmationPopUpClose() {
+    this.showConfirmationPopUp = false;
+  }
+
+  onConfirmDelete() {
+    this.showConfirmationPopUp = false;
+    this.crossReferencePopUpData.altItems = this.crossReferencePopUpData?.altItems.filter((item) => !this.selectedAlternateItems.some((duplicateItem) => duplicateItem.id === item.id));
   }
 }
