@@ -158,6 +158,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   public disabled = false;
   setActiveTabIndex = -1;
   backgroundColor = "#FFFFFF";
+  uniqueNames = [];
 
   // keep track of what needs to be updated
   updatesRequired = {
@@ -665,8 +666,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         .translate('fieldDisplayNames.labEqRateTable.' + translocoKey)
         .replace('[[index]]', count.toString());
       if (translocoKey === 'baseRate') {
-        // const dupName = this.baseRateColumnRows.filter((bcr) => bcr.nameLogic.errorCode === "nameAlreadyExists2")
-        // if(dupName){
         if (!this.labEqRateTable.baseRateColumns?.any((baserate) => baserate.name === defaultName)) {
           break;
         }
@@ -1393,13 +1392,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     if (!this.labEqRateTable.userRateColumns) 
       this.labEqRateTable.userRateColumns = [];
 
+    this.revertToOriginal(this.baseRateColumnRows);
     const baseRate = new BaseRateColumn();
     const index = this.labEqRateTable.baseRateColumns.length;
     baseRate.id = FieldUtils.createGuidString();
     baseRate.name = this.defaultBaseRateColumnDisplayName();
     this.labEqRateTable.baseRateColumns.push(baseRate);
     
-
     const colInfoTotalsRate = this.createTotalRateColumnInfo(index, baseRate.name);
     const colInfoBaseRate = this.createBaseRateColumnInfo(index, baseRate.name);
     if (this.labEqRateTable.userRateColumns.length > 0)
@@ -1414,6 +1413,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.labEqDbsFacade.addBaseRate(this.labEqRateTable.id, baseRate);
   }
 
+  revertToOriginal(rows){
+    rows.forEach((br) => br.nameLogic.revertToOriginal());
+    rows.forEach((br) => br.name = br.nameLogic.value);
+  }
+
   addUserRateColumn() {
     const userRate = new UserRateColumn();
     userRate.id = FieldUtils.createGuidString();
@@ -1423,6 +1427,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       if (!this.labEqRateTable.baseRateColumns) 
       this.labEqRateTable.baseRateColumns = [];
 
+    this.revertToOriginal(this.userRateColumnRows);
     const index = this.labEqRateTable.userRateColumns.length;
     userRate.name = this.defaultUserRateColumnDisplayName();
     userRate.valueType = LabEqUserRateColumnType.Amount;
@@ -1881,6 +1886,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     baseRateColumnRow.isDeleted = true;
     this.baseRateColumnRows = this.baseRateColumnRows.filter((ur) => !ur.isDeleted);
 
+    this.revertToOriginal(this.baseRateColumnRows);
+
     this.labEqDbsFacade.removeBaseRate(this.labEqRateTable.id, this.labEqRateTable.baseRateColumns[index]);
 
     this.labEqRateTable.baseRateColumns.removeAtIndex(index);
@@ -1943,25 +1950,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
     
     const index = this.baseRateColumnRows.indexOf(baseRateColumnRow);
-    let dupBaseRateColumnName = this.baseRateColumnRows.firstOrDefault((bcr) => bcr != baseRateColumnRow && bcr.name == newName);
+    let dupBaseRateColumnName = this.baseRateColumnRows.firstOrDefault((bcr) => bcr != baseRateColumnRow && bcr.name.toLowerCase() == newName.toLowerCase());
     let dupCustomRateColumnName = this.userRateColumnRows.firstOrDefault((ucr) => ucr.name == newName);
-    const duplicateNames = this.baseRateColumnRows
-     .map(e => e['name'])
-     .map((e, i, final) => final.indexOf(e) !== i && i)
-     .filter(obj=> this.baseRateColumnRows[obj])
-     .map(e => this.baseRateColumnRows[e])
-     if(duplicateNames.length === 0) this.baseRateColumnRows.forEach((x)=>{
-     if(x.nameLogic.errorCode === "nameAlreadyExists2")
-     x.nameLogic.errorCode = ''})
-    const uniqueNames = []
-    this.baseRateColumnRows.filter(o => {
-      if(uniqueNames.find(i => i.name === o.name)) {
-         return true
-      }
-      uniqueNames.push(o)
-      return false;
-     })
-     uniqueNames.forEach((x)=>{
+    this.duplicateAndUniqueNames(this.baseRateColumnRows);
+     this.uniqueNames.forEach((x)=>{
        if(x.nameLogic.errorCode === "nameAlreadyExists2" && !dupBaseRateColumnName && oldValue === x.name && x.name!==newName){
        x.nameLogic.errorCode = '';
        const index = this.baseRateColumnRows.indexOf(x);
@@ -1991,6 +1983,28 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
       this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
     }
+  }
+
+  duplicateAndUniqueNames(rows: any){
+
+    const duplicateNames = rows
+     .map(e => e['name'].toLowerCase())
+     .map((e, i, final) => final.indexOf(e) !== i && i)
+     .filter(obj=> rows[obj])
+     .map(e => rows[e])
+     if(duplicateNames.length === 0) rows.forEach((x)=>{
+     if(x.nameLogic.errorCode === "nameAlreadyExists2")
+     x.nameLogic.errorCode = ''})
+     console.log(duplicateNames)
+    this.uniqueNames = [];
+    rows.filter(o => {
+      if(this.uniqueNames.find(i => i.name.toLowerCase() === o.name.toLowerCase())) {
+         return true
+      }
+      this.uniqueNames.push(o)
+      return false;
+     })
+
   }
 
   updateColumns(newName: ViewColumnInfo) {
@@ -2043,6 +2057,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     let index = this.userRateColumnRows.indexOf(userRateColumnRow);
     userRateColumnRow.isDeleted = true;
     this.userRateColumnRows = this.userRateColumnRows.filter((ur) => !ur.isDeleted);
+    this.revertToOriginal(this.userRateColumnRows);
 
     this.labEqDbsFacade.removeUserRate(this.labEqRateTable.id, this.labEqRateTable.userRateColumns[index]);
 
@@ -2065,23 +2080,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
     let dupNameInUserRateColumn = this.userRateColumnRows.firstOrDefault((ucr) => ucr != userRateColumnRow && ucr.name == newName);
     let dupNameInBaseRateColumn = this.baseRateColumnRows.firstOrDefault((bcr) => bcr.name == newName);
-    const duplicateNames = this.baseRateColumnRows
-     .map(e => e['name'])
-     .map((e, i, final) => final.indexOf(e) !== i && i)
-     .filter(obj=> this.baseRateColumnRows[obj])
-     .map(e => this.baseRateColumnRows[e])
-     if(duplicateNames.length === 0) this.userRateColumnRows.forEach((x)=>{
-     if(x.nameLogic.errorCode === "nameAlreadyExists2")
-     x.nameLogic.errorCode = ''})
-    const uniqueNames = []
-    this.userRateColumnRows.filter(o => {
-     if(uniqueNames.find(i => i.name === o.name)) {
-        return true
-     }
-     uniqueNames.push(o)
-     return false;
-    })
-    uniqueNames.forEach((x)=>{
+    this.duplicateAndUniqueNames(this.userRateColumnRows)
+    this.uniqueNames.forEach((x)=>{
       if(x.nameLogic.errorCode === "nameAlreadyExists2" && !dupNameInUserRateColumn && oldValue === x.name && x.name !== newName){
       x.nameLogic.errorCode = '';
       const index = this.userRateColumnRows.indexOf(x);
