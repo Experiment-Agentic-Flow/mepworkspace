@@ -5,7 +5,7 @@ import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specification
 import { MaterialDetailsComponent } from './material-details.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
@@ -100,6 +100,7 @@ describe('MaterialDetailsComponent', () => {
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
       expect(component.isSpinnerVisible).toBeTrue();
+      expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
     it('should set isGaugesGridVisible to true and isSpinnerVisible to false on selectedMaterialId$ and gauges$', () => {
@@ -111,7 +112,8 @@ describe('MaterialDetailsComponent', () => {
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeTrue();
-      expect(component.isSpinnerVisible).toBeFalse();
+      expect(component.isSpinnerVisible).toBeFalse();      
+      expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
     it('should set isGaugesGridVisible to false and isSpinnerVisible to false on selectedMaterialId$ and empty gauges$', () => {
@@ -125,6 +127,7 @@ describe('MaterialDetailsComponent', () => {
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
       expect(component.isSpinnerVisible).toBeFalse();
+      expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
     it('should set isGaugesGridVisible to false and isSpinnerVisible to false on invalid selectedMaterialId$', () => {
@@ -135,16 +138,23 @@ describe('MaterialDetailsComponent', () => {
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
       expect(component.isSpinnerVisible).toBeFalse();
+      expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
     it('should set isGaugesGridVisible to false and isSpinnerVisible to true on invalid gauges$', () => {
       hvacFacade.selectedMaterialId$ = of('metalId');
-      hvacFacade.gauges$ = of(undefined);
+      const gaugesSubject$ = new BehaviorSubject(undefined);
+      hvacFacade.gauges$ = gaugesSubject$;
 
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
       expect(component.isSpinnerVisible).toBeTrue();
+      expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
+      gaugesSubject$.next(gauges);
+
+      expect(component.isGaugesGridVisible$.value).toBeTrue();
+      expect(component.isSpinnerVisible).toBeFalse();
     });
 
     it('should use gridConfig to configure the gridOptions', () => {
