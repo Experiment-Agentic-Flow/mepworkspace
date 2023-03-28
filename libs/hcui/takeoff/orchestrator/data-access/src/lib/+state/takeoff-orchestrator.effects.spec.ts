@@ -346,7 +346,7 @@ describe('TakeoffOrchestratorEffects', () => {
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = spyOn(takeoffOrchsetratorService, 'unlinkAnnotation').and.returnValue(of(<any>{}));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkAnnotation').and.returnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -363,7 +363,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const errorMessage = <any>{ message: 'Server error' };
-      const serviceSpy = spyOn(takeoffOrchsetratorService, 'unlinkAnnotation').and.returnValue(throwError(errorMessage));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkAnnotation').and.returnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
