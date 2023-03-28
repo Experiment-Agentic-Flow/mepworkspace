@@ -12,6 +12,7 @@ describe('SharedLayerStateService', () => {
 
   const stylesFacadeStub = <any>{
     companyStyles$: of([]),
+    jobStyles$: of([]),
   };
 
   const annotationsFacadeStub = <any>{
@@ -85,5 +86,31 @@ describe('SharedLayerStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('should return company styles if ')
+  it('should return job styles if style industry selection is enabled', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevDiffLevelsStyles$ = of(true);
+
+    const stylesFacade = TestBed.inject(StylesFacade);
+    stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
+    stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
+
+    const emits = [];
+    const subject = TestBed.inject(SharedLayerStateService);
+    subject.styles$.subscribe((e) => emits.push(e));
+    expect(emits[0]).toEqual(JOB_STYLES_MOCK);
+  });
+
+  it('should return company styles if style industry selection is not enabled', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevDiffLevelsStyles$ = of(false);
+
+    const stylesFacade = TestBed.inject(StylesFacade);
+    stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
+    stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
+
+    const emits = [];
+    const subject = TestBed.inject(SharedLayerStateService);
+    subject.styles$.subscribe((e) => emits.push(e));
+    expect(emits[0]).toEqual(COMPANY_STYLES_MOCK);
+  });
 });
