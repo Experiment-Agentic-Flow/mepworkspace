@@ -24,9 +24,7 @@ import { MEPFormTemplateDirective } from '../../directives/mep-form-template.dir
 export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ContentChildren(MEPFormTemplateDirective) mepTemplateDirectives: QueryList<MEPFormTemplateDirective>;
   @ViewChild(FormGroupDirective) formGroupRef!: FormGroupDirective;
-  @Input() panelHeight: string = 'calc(100vh - 86px)';
   @Input() panelWidth: string = '382';
-  @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() title: string = '';
 

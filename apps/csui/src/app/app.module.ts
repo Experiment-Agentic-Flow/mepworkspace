@@ -78,6 +78,11 @@ import {
 import { HvacSpecificationsFeatureStateService } from './module-services/hvac-specifications-feature-state.service';
 import { HvacSettingsStateService } from './module-services/hvac-settings-state.service';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
+import {
+  SharedLegacyUtilsCommonModule,
+  StateService as UtilsCommonStateServiceInterface,
+} from '@hcworkspace/shared/legacy/utils-common';
+import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -107,6 +112,7 @@ import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform
     },
     { provide: SharedHvacSpecificationsFeatureStateServiceInterface, useExisting: HvacSpecificationsFeatureStateService },
     { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   ],
   imports: [
     BrowserModule,
@@ -145,6 +151,7 @@ import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedLegacyUtilsCommonModule,
   ],
 
   bootstrap: [AppComponent],
