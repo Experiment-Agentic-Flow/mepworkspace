@@ -72,7 +72,6 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
-    pinnedViews: false,
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
