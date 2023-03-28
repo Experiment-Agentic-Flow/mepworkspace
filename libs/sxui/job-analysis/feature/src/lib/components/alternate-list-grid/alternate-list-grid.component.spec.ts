@@ -69,29 +69,7 @@ describe('AlternateListGridComponent', () => {
           responseStatus: "",
           parentResponseStatus: "Matched by Manufacturer Data",
           alternateSource: "Trimble"
-        },
-        {
-          id: 22,
-          qty: null,
-          reqUpc: null,
-          reqManufacturer: "",
-          parentreqManufacturer: "Industry-2",
-          reqManufacturerCatalogCode: "",
-          alt: null,
-          resUpc: 12345,
-          resManufacturer: "ArlingtonIndustries 21",
-          parentresManufacturer: "ARIndustries",
-          resManufacturerCatalogCode: "SG38",
-          description: "1/8 Saddle Grip",
-          price: "$54.84",
-          uom: "M",
-          matchStatus: "",
-          parentMatchStatus: "Main Price",
-          responseStatus: "",
-          parentResponseStatus: "Matched by Manufacturer Data",
-          alternateSource: "Trimble"
         }
-
       ]
     }
   ];
@@ -119,7 +97,8 @@ describe('AlternateListGridComponent', () => {
             responseStatus: "",
             parentResponseStatus: "Matched by Manufacturer Data",
             alternateSource: "Trimble"
-          }]
+          }
+        ]
       },
       expectedValue: false
     },
@@ -129,6 +108,50 @@ describe('AlternateListGridComponent', () => {
       },
       expectedValue: true
     }
+  ];
+  const alternateListMockData = [{
+    id: 1002,
+    qty: 2315,
+    reqUpc: 113,
+    reqManufacturer: "Industry-2",
+    parentreqManufacturer: "Industry-2",
+    reqManufacturerCatalogCode: "CD",
+    alt: 5,
+    resUpc: 12346,
+    resManufacturer: "ARIndustries",
+    parentresManufacturer: "ARIndustries",
+    resManufacturerCatalogCode: "DG28",
+    description: "3/8 Saddle Grip",
+    price: "$54.84",
+    uom: "N",
+    matchStatus: "Main Price",
+    parentMatchStatus: "Main Price",
+    responseStatus: "Matched by Manufacturer Data",
+    parentResponseStatus: "Matched by Manufacturer Data",
+    altItems: [
+      {
+        id: 21,
+        qty: null,
+        reqUpc: null,
+        reqManufacturer: "",
+        parentreqManufacturer: "Industry-2",
+        reqManufacturerCatalogCode: "",
+        alt: null,
+        resUpc: 12345,
+        resManufacturer: "ArlingtonIndustries 21",
+        parentresManufacturer: "ARIndustries",
+        resManufacturerCatalogCode: "SG38",
+        description: "1/8 Saddle Grip",
+        price: "$54.84",
+        uom: "M",
+        matchStatus: "",
+        parentMatchStatus: "Main Price",
+        responseStatus: "",
+        parentResponseStatus: "Matched by Manufacturer Data",
+        alternateSource: "Trimble"
+      }
+    ]
+  }
   ]
 
   beforeEach(async () => {
@@ -164,6 +187,7 @@ describe('AlternateListGridComponent', () => {
       const transloco = TestBed.inject(TranslocoService);
       fixture = TestBed.createComponent(AlternateListGridComponent);
       component = fixture.componentInstance;
+      fixture.detectChanges();
       component.crossReferencePopUpData = mockDate[0]
       spyOn(component, 'getAlternateItemsCountText').and.callThrough();
       const result = component.getAlternateItemsCountText();
@@ -174,10 +198,11 @@ describe('AlternateListGridComponent', () => {
       const transloco = TestBed.inject(TranslocoService);
       fixture = TestBed.createComponent(AlternateListGridComponent);
       component = fixture.componentInstance;
-      component.crossReferencePopUpData = mockDate[1]
+      fixture.detectChanges();
+      component.crossReferencePopUpData = alternateListMockData[0]
       spyOn(component, 'getAlternateItemsCountText').and.callThrough();
       const result = component.getAlternateItemsCountText();
-      expect(result).toEqual("2 en.jobAnalysis.jobAnalysisListGrid.items");
+      expect(result).toEqual("1 en.jobAnalysis.jobAnalysisListGrid.items");
     });
   })
 
