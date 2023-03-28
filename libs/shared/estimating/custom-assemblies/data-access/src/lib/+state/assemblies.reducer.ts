@@ -407,6 +407,7 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       expandedFoldersKeys: [action.folderKey, ...state.expandedFoldersKeys],
+      isSpinnerVisible: true,
     };
   }),
 
