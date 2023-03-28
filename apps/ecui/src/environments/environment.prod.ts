@@ -91,7 +91,6 @@ export const environment = {
   features: {
     addersElevation: false,
     settings: true,
-    showOnDrawing: false,
     drawingLegend: true,
     symbolPoints: false,
     manualCountTool: true,
