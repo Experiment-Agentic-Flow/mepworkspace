@@ -46,6 +46,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   private configureGridOptions() {
     this.gridOptions = this.layerGridConfig.getGridOptions();
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }

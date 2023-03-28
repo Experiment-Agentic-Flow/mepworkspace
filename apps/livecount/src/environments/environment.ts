@@ -99,7 +99,6 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: true,
     settings: true,
-    showOnDrawing: false,
     drawingLegend: true,
     symbolPoints: false,
     manualCountTool: true,

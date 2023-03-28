@@ -5,8 +5,7 @@ import { PriceUpdateInformationBoxComponent } from './price-update-information-b
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { StateService } from '@hcworkspace/hcui/summary/data-access';
-import { PriceUpdateStatus } from '../../../../../../data-access/src/lib/models/price-update-status.enum';
+import { PriceUpdateStatus, StateService } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
