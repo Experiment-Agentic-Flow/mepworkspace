@@ -64,6 +64,20 @@ declare global {
         bl: fabric.Point;
         br: fabric.Point;
       };
+      filters: IAllFilters;
+    }
+    interface IAllFilters {
+      RemoveColor: {
+        new (options?: {
+            /** @default 30 */
+            threshold?: number | undefined;
+            /** @default 20 */
+            distance?: number | undefined;
+        })
+      };
+      push(filter);
+      splice(start, length);
+      length: number;
     }
   }
 }
