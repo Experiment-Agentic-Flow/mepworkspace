@@ -163,16 +163,24 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.loadFoldersSuccess, (state, action) => {
     //Take latest folders information from the service
-    //Concat new data to existing state data
+    //Concat new data (if any) to existing state data
+    //If no new data, return the current state data
     //Map based on id to exclude duplicate folders
     //Set unique folders into state
-    const allFolders = action.folders.concat(state.folders);
-    const uniqueFolders = [...new Map(allFolders.map((folder) => [folder.id, folder])).values()];
-    return {
-      ...state,
-      isSpinnerVisible: false,
-      folders: [...uniqueFolders],
-    };
+    if(action.folders.length===0){
+      return {
+        ...state,
+        isSpinnerVisible: false,
+      };
+    } else{
+      const allFolders = action.folders.concat(state.folders);
+      const uniqueFolders = [...new Map(allFolders.map((folder) => [folder.id, folder])).values()];
+      return {
+        ...state,
+        isSpinnerVisible: false,
+        folders: [...uniqueFolders],
+      };
+    }
   }),
   on(AssembliesActions.createFolder, (state) => ({
     ...state,
