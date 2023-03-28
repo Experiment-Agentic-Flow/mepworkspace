@@ -12,9 +12,7 @@ export class SharedStylesFeatureStateService extends StateService {
 
   constructor(private licenseFacade: LicenseFacade, private estimatesFacade: EstimatesFacade) {
     super();
-    this.isIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DEV_DiffLevelsStyles)
-    );
+    this.isIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
     this.estimateId$ = this.estimatesFacade.selectedEstimateId$;
   }
 }
