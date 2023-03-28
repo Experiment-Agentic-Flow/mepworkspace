@@ -1,4 +1,10 @@
 <!--suppress ALL -->
+<div *ngIf="shouldShowWarning" class="warning-text-container">
+  <div *transloco="let t; read: 'stylesFeature.style'" class="warning-text-content">
+    {{ t('editCompanyStyleWarning') }}
+  </div>
+</div>
+
 <form [formGroup]="styleForm">
   <div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
     <div class="custom-style-content">

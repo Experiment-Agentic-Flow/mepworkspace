@@ -6,12 +6,13 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -44,7 +45,7 @@ describe('DrawingGridComponent', () => {
     navigate() {},
   };
 
-  const confirmationDialogStub: ConfirmationDialog = <any>{
+  const dialogServiceStub: MepDialogService = <any>{
     deleteConfirmation() {},
   };
 
@@ -149,7 +150,7 @@ describe('DrawingGridComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: Router, useFactory: () => router },
-        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+        { provide: MepDialogService, useValue: dialogServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -1210,11 +1211,11 @@ describe('DrawingGridComponent', () => {
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      const DrawingFacadeStub = TestBed.inject(DrawingsFacade);
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
       component.deleteDrawings();
-      expect(confirmationDialogStub.deleteConfirmation).toHaveBeenCalled();
+      expect(dialogService.deleteConfirmation).toHaveBeenCalled();
     });
 
     it('should NOT call drawingsFacade.deleteDrawings if dialogResult is false', () => {
@@ -1234,10 +1235,11 @@ describe('DrawingGridComponent', () => {
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      const DrawingFacadeStub = TestBed.inject(DrawingsFacade);
-      const deleteDrawingSpy = spyOn(DrawingFacadeStub, 'deleteDrawings');
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const dialogService = TestBed.inject(MepDialogService);
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      const deleteDrawingSpy = spyOn(drawingFacade, 'deleteDrawings');
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+
       component.deleteDrawings();
       expect(deleteDrawingSpy).not.toHaveBeenCalled();
     });

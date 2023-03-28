@@ -1,6 +1,6 @@
 namespace hcui_e2e.Helpers.Takeoff
 {
-  class SearchItem
+  public class SearchItem
   {
     public string CatalogNumber { get; set; }
     public string SearchKey { get; set; }

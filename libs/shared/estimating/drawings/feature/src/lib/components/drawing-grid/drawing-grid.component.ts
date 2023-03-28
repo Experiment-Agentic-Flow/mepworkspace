@@ -3,8 +3,8 @@ import { Router } from '@angular/router';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultCreateToolbarItem,
@@ -56,7 +56,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private confirmationDialog: ConfirmationDialog,
+    private dialogService: MepDialogService,
     private router: Router
   ) {
     this.configureGridOptions();
@@ -468,7 +468,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         })
         .show();
     } else {
-      const deleteDialog = this.confirmationDialog.deleteConfirmation();
+      const deleteDialog = this.dialogService.deleteConfirmation();
       deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
         if (deleteConfirmed) {
           this.drawingsFacade.deleteDrawings(selectedDrawingIds);

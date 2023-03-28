@@ -84,6 +84,15 @@ describe('PatternSearchTool', () => {
     patternSearchTool.initialize(canvas);
   });
 
+  describe('cancelRun', () => {
+    it('should call Utilities.resetActiveTool', () => {
+      spyOn(Utilities, 'resetActiveTool');
+      patternSearchTool.cancelRun({ isExternal: false });
+
+      expect(Utilities.resetActiveTool).toHaveBeenCalled();
+    });
+  });
+
   describe('onMouseUp', () => {
     beforeEach(() => {
       ActiveTool.tool.secondarySearchArea = undefined;
