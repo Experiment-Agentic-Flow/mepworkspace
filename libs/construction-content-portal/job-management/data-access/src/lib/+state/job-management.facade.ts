@@ -11,7 +11,6 @@ import {
   JobConfigReviewDialog,
   JobConfigReworkDialog,
   AttributeValueMappingDialog,
-  AttributeValueMapping,
 } from '@hcworkspace/construction-content-portal/job-management/model';
 
 @Injectable()

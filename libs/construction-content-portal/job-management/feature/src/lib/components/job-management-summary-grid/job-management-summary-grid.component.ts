@@ -24,6 +24,7 @@ import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
 import jobConfigReviewMock1 from './../../assets/json/jobConfigurationReviewMock1.json';
 import jobTransformMockData from './../../assets/json/jobTransformationMock1.json';
 import jobConfigReWorkMock1 from './../../assets/json/jobConfigurationReworkMock1.json';
+import attributeValueMappingMock from '../../assets/json/attributeValueMappingMock.json';
 @Component({
   selector: 'mep-job-management-summary-grid',
   templateUrl: './job-management-summary-grid.component.html',
@@ -133,7 +134,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         onJobOpen = {
           name: this.manufacturerName,
           flag: true,
-          attributeValueData: []
+          attributeValueData: attributeValueMappingMock
         };
         this.jobManagamentFacade.handleAttributeValueMappingDialog(onJobOpen);
         break;
