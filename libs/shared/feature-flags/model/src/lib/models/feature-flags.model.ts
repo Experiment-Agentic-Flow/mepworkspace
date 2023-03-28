@@ -35,7 +35,6 @@ export interface IFeatureToggle {
   TruEst_LC_FakeLinked: boolean;
   TruEst_LC_SelectionOutline: boolean;
   TruEst_LC_PinnedViews: boolean;
-  TruEst_LC_LinkedViews: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
@@ -119,7 +118,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_FakeLinked: boolean;
   TruEst_LC_SelectionOutline: boolean;
   TruEst_LC_PinnedViews: boolean;
-  TruEst_LC_LinkedViews: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
@@ -205,7 +203,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_FakeLinked: false,
   TruEst_LC_SelectionOutline: false,
   TruEst_LC_PinnedViews: false,
-  TruEst_LC_LinkedViews: false,
   TruEst_CraftTableAssemblyTakeoff: false,
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,

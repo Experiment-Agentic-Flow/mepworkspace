@@ -124,7 +124,6 @@ interface IEnvironmentFeatures {
   debugTools: boolean;
   selectionOutline: boolean;
   pinnedViews: boolean;
-  linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;
   measurementSummary: boolean;
