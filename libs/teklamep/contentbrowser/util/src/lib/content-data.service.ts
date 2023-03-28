@@ -66,7 +66,7 @@ export class ContentDataService {
     return this.getAllDisciplines().pipe(
       switchMap((result) => {
         return this.getAllManufacturers(result).pipe(
-          map((resultMa) => {
+          map((resultManufacturers) => {
             let disciplines = this.convertToFilterCategory(result, true);
             return [
               {
@@ -83,7 +83,7 @@ export class ContentDataService {
                 filterValue: 'manufacturers',
                 hasChildren: true,
                 id: this.manufacturerId,
-                children: resultMa,
+                children: resultManufacturers,
               },
             ];
           })
