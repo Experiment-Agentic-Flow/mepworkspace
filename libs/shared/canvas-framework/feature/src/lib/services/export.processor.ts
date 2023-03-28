@@ -4,7 +4,6 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { AnnotationObjectLoader } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import jsPDF from 'jspdf';
-import ActiveCanvas from 'libs/shared/canvas-framework/util/src/lib/+state/active-canvas';
 import { svg2pdf } from 'svg2pdf.js';
 import { LegendProcessor } from './legend.processor';
 
@@ -76,8 +75,6 @@ export class ExportProcessor {
       const overlayImage = await this.setOverlayImage(canvas, overlay);
       overlayImage.top = img.top + overlay.revisedDrawingMatrix.ty;
       overlayImage.left = img.left + overlay.revisedDrawingMatrix.tx;
-
-      //this.setImagePositionOnCanvas(overlayImage, canvas);
     }
 
     return canvas;
@@ -146,11 +143,6 @@ export class ExportProcessor {
   }
 
   private setOverlayImage(canvas: fabric.Canvas, overlay: DrawingOverlay) {
-    const imageOptions = {
-      originX: 'center',
-      originY: 'center',
-    };
-
     return new Promise<fabric.Image>((resolve) => {
       canvas.setOverlayImage(
         overlay.revisedDrawingPath,
