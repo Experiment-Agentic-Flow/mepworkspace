@@ -7,11 +7,16 @@ import { SharedLayerStateService } from './shared-layer-state.service';
 describe('SharedLayerStateService', () => {
   const stylesFacadeStub = <any>{
     companyStyles$: of([]),
+    jobStyles$: of([]),
   };
 
   const annotationsFacadeStub = <any>{
     selectedAnnotationLayerId$: of(),
     selectedAnnotationLayerChanged() {},
+  };
+
+  const licenseFacadeStub = <any>{
+    featureDevDiffLevelsStyles$: of(),
   };
 
   beforeEach(() => {
