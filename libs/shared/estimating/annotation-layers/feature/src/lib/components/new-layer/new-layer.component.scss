@@ -5,6 +5,32 @@
   min-height: 200px;
   flex-direction: column;
 
+  .style-selector-container {
+    display: flex;
+    gap: 10px;
+
+    #default-style-selector {
+      flex: auto;
+    }
+    #remove-style-button {
+      position: relative;
+      border: none;
+      outline: none;
+      background: none;
+      .eraser-svg-icon {
+        --fill: #{$col_trimble_gray};
+        --stroke: #{$col_trimble_gray};
+      }
+      .eraser-svg-icon-disabled {
+        --fill: #{$col_gray_2};
+        --stroke: #{$col_gray_2};
+      }
+    }
+    .btn-disabled {
+      pointer-events: none;
+    }
+  }
+
   #buttons-section {
     margin-top: auto;
     display: flex;
