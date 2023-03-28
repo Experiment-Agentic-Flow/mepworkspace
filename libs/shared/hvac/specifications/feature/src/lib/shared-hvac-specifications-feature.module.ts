@@ -19,6 +19,7 @@ import { EditDialogComponent } from './components/edit-dialog/edit-dialog.compon
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
 import { MaterialDetailsComponent } from './components/material-details/material-details.component';
+import { SharedHvacSettingsFeatureModule } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 
 @NgModule({
   imports: [
@@ -36,7 +37,8 @@ import { MaterialDetailsComponent } from './components/material-details/material
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
     SharedUserInterfaceMepCardModule,
-    SharedUserInterfaceMepTreeModule
+    SharedUserInterfaceMepTreeModule,
+    SharedHvacSettingsFeatureModule
   ],
   declarations: [
     ShellComponent,
