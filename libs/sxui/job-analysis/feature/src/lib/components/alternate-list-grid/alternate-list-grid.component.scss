@@ -74,6 +74,9 @@
     color: $col_gray_2;
     opacity: 0.3;
   }
+  .delte-icon {
+    cursor: pointer;
+  }
 }
 
 ::ng-deep .dx-button-mode-contained.dx-button-default .dx-icon {
@@ -112,14 +115,6 @@
     color: $col_gray_14 !important;
   }
 
-  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
-    border: none;
-  }
-
-  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row>td {
-    border-top: none;
-  }
-
   .dx-datagrid-column-chooser-button {
     background: $col-white;
     border: none;
@@ -141,26 +136,24 @@
 
   .dx-toolbar .dx-toolbar-items-container {
     height: 61px;
-    border-top: 1px solid #CBCDD6;
   }
 
   .actions-container {
     display: flex;
     align-items: center;
 
-    img {
-      margin: 10px;
-      padding: 10px;
+    span {
+      margin-right: 15px;
+    }
+
+    dx-button {
+      height: auto;
     }
 
     .dx-button-mode-contained.dx-button-default .dx-icon {
-      float: right;
-      margin-top: -10px;
-      margin-left: 0px;
-    }
-
-    .dx-button-has-text .dx-button-content {
-      padding: 10px;
+      float: right !important;
+      margin-top: 1.5px !important;
+      margin-left: 0px !important;
     }
   }
 
@@ -170,4 +163,17 @@
     font-family: $sans-serif;
   }
 
+  .dx-datagrid-borders .dx-datagrid-rowsview,
+  .dx-datagrid-headers+.dx-datagrid-rowsview {
+    border: none
+  }
+}
+
+:host ::ng-deep .confirmation-wrapper {
+    .dx-popup-title.dx-toolbar .dx-toolbar-labe {
+      font-size: $font-size-16;
+      font-weight: 600;
+      color: #252A2E;
+      font-family: $sans-serif;
+    }
 }
