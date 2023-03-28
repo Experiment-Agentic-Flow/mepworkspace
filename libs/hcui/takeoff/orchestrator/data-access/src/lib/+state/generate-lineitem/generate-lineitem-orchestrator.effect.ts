@@ -71,7 +71,6 @@ export class GenerateLineItemOrchestratorEffects {
           })
         );
       }),
-      tap(() => console.log('ORCHESTRATOR: GENERATED ESTIMATE LINE ITEM'))
     )
   );
 
