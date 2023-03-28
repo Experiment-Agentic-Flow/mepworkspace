@@ -444,18 +444,20 @@ describe('ExportProcessor', () => {
           tr: { x: 600, y: -80 },
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        filters: [] as any
       } as fabric.Image;
 
       const overlayImage = {
         left: 0,
         top: 0,
-        calcACoords: jasmine.createSpy('backgroundImage.calcACoords ').and.returnValue({
+        calcACoords: jasmine.createSpy('overlayImage.calcACoords ').and.returnValue({
           bl: { x: -60, y: 800 },
           br: { x: 400, y: 800 },
           tl: { x: -60, y: -40 },
           tr: { x: 400, y: -40 },
         }) as any,
-        setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        setOptions: jasmine.createSpy('overlayImage.setOptions') as any,
+        filters: [] as any
       } as fabric.Image;
 
       const canvas = {
@@ -469,7 +471,7 @@ describe('ExportProcessor', () => {
         setBackgroundImage: jasmine
           .createSpy('canvas.setBackgroundImage')
           .and.callFake(function (imageUrl, callback, options) {
-            if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+            if (imageUrl === 'initial-drawing-path' && options.crossOrigin === 'anonymous') {
               this.backgroundImage = backgroundImage;
             }
             callback();
@@ -477,7 +479,7 @@ describe('ExportProcessor', () => {
         setOverlayImage: jasmine
           .createSpy('canvas.setOverlayImage')
           .and.callFake(function (imageUrl, callback, options) {
-            if (imageUrl === 'test-overlay-image-path' && options.crossOrigin === 'anonymous') {
+            if (imageUrl === 'revised-drawing-path' && options.crossOrigin === 'anonymous') {
               this.overlayImage = overlayImage;
             }
             callback();
@@ -501,9 +503,14 @@ describe('ExportProcessor', () => {
         estimateId: 'estimate-id',
         initialDrawingId: 'initial-id',
         initialDrawingPath: 'initial-drawing-path',
+        initialDrawingColor: 'red',
         revisedDrawingId: 'revised-id',
         revisedDrawingPath: 'revised-drawing-path',
+        revisedDrawingColor: 'blue',
       };
+
+      spyOn(ActiveCanvas, 'applyImageOptions');
+      spyOn(ActiveCanvas, 'applyColorToImage');
 
       // ACT
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
@@ -514,11 +521,11 @@ describe('ExportProcessor', () => {
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(480);
 
-      expect(backgroundImage.setOptions).toHaveBeenCalledWith({ originX: 'center', originY: 'center' });
-      expect(overlayImage.setOptions).toHaveBeenCalledWith({ originX: 'center', originY: 'center' });
-      expect((fabric.util as any).applyTransformToObject).not.toHaveBeenCalled();
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingMatrix, 0);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingColor, true);
 
-      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingMatrix, 0);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingColor, true);
     });
   });
 });
