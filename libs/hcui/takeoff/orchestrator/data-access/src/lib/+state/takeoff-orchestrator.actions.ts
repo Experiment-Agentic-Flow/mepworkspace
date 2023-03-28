@@ -46,6 +46,7 @@ export const unlinkAnnotationSuccess = createAction(
 );
 
 export const unlinkAnnotationFailed = createAction('[TakeoffOrchestrator] Unlink Annotation Failed');
+export const unlinkAnnotationCompleted = createAction('[TakeoffOrchestrator] Unlink Annotation Completed');
 
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
@@ -56,6 +57,7 @@ const takeoffOrchestratorActions = union({
   unlinkAnnotation,
   unlinkAnnotationSuccess,
   unlinkAnnotationFailed,
+  unlinkAnnotationCompleted
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

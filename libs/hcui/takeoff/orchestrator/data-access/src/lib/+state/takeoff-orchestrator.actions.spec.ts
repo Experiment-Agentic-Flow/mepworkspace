@@ -57,4 +57,10 @@ describe('TakeoffOrchestrator Actions', () => {
       '[TakeoffOrchestrator] Unlink Annotation Failed'
     );
   });
+
+  it('should return unlinkAnnotationCompleted action', () => {
+    expect(TakeoffOrchestratorActions.unlinkAnnotationCompleted().type).toBe(
+      '[TakeoffOrchestrator] Unlink Annotation Completed'
+    );
+  });
 });
