@@ -133,14 +133,20 @@ describe('EntityDetailsComponent', () => {
   });
 
   it('view 3D', () => {
+    spyOn(component,"focusCamera");
+
     component.showImage = true;
     component.view3D();
+
     expect(component.showImage).toBe(false);
+    expect (component.focusCamera).toHaveBeenCalledTimes(1);
   });
 
-  it('view Image', () => {
+  it('view Image', () => { 
     component.showImage = false;
+
     component.viewImage();
+
     expect(component.showImage).toBe(true);
   });
 
@@ -158,13 +164,17 @@ describe('EntityDetailsComponent', () => {
         objectPropertyName: 'mockedObjectProperty',
       },
     ];
+
     component.propertiesToShow = mockedPropertiesToShow;
+
     expect(component.properties).toEqual([mockedPropertiesToShow]);
   });
 
   it('tabPanelSectionChanged when 3D tab is enabled', () => {
     component.tabs[1].disabled = true;
+
     component.tabPanelSectionChanged();
+
     expect(component.defaultIndex).toEqual((component as any).index3D);
   });
 
@@ -174,7 +184,9 @@ describe('EntityDetailsComponent', () => {
     spyOn(component, 'view3D');
     spyOn(component.switchTo3dAdditionalAction, 'emit');
     component.hideWeb3DViewer = true;
+
     component.tabPanelSectionChanged();
+    
     expect(component.defaultIndex).toEqual((component as any).index3D);
     expect(component.view3D).toHaveBeenCalledTimes(1);
     expect(component.hideWeb3DViewer).toBe(false);
@@ -187,7 +199,9 @@ describe('EntityDetailsComponent', () => {
     spyOn(component, 'viewImage');
     spyOn(component.switchToImageAdditionalAction, 'emit');
     component.hideWeb3DViewer = false;
+
     component.tabPanelSectionChanged();
+    
     expect(component.defaultIndex).toEqual((component as any).indexImage);
     expect(component.viewImage).toHaveBeenCalledTimes(1);
     expect(component.hideWeb3DViewer).toBe(true);
@@ -214,7 +228,9 @@ describe('EntityDetailsComponent', () => {
     const element = document.createElement('div');
     element.appendChild(document.createElement('div'));
     component.viewerParent = new ElementRef(element);
+
     (component as any).unloadWeb3DViewer();
+   
     expect(component.viewer.unload).toHaveBeenCalledTimes(1);
   });
 
@@ -225,21 +241,22 @@ describe('EntityDetailsComponent', () => {
     component.focusCamera();
 
     expect(component.viewer.camera.fitToView).toHaveBeenCalled;
-
     expect(component.viewer.camera.quaternion.x).toBe(0.55);
     expect(component.viewer.camera.quaternion.y).toBe(0.228);
     expect(component.viewer.camera.quaternion.z).toBe(0.307);
     expect(component.viewer.camera.quaternion.w).toBe(0.742);
+    expect(component.viewer.camera.fieldOfView).toBe(10);
   });
 
   it('unloadWeb3DViewer - unload throws error', () => {
     component.viewer = { unload() {} } as any;
     spyOn(component.viewer, 'unload').and.returnValue(Promise.reject());
-
     const element = document.createElement('div');
     element.appendChild(document.createElement('div'));
     component.viewerParent = new ElementRef(element);
+
     (component as any).unloadWeb3DViewer();
+
     expect(component.viewer.unload).toHaveBeenCalledTimes(1);
   });
 
@@ -281,7 +298,9 @@ describe('EntityDetailsComponent', () => {
         reject();
       })
     );
+
     (component as any).loadWeb3DViewer();
+
     expect((component as any).getGeometryAsFile).toHaveBeenCalledTimes(loadHaveBeenCalledTimes);
     // TODO: altough in coverage we see that method is called, the spy doesn't work
     // expect(component.viewer.load).toHaveBeenCalledTimes(
@@ -320,7 +339,9 @@ describe('EntityDetailsComponent', () => {
         spyOn(component, 'viewImage');
         spyOn(component, 'view3D');
         component.tabs[(component as any).index3D].disabled = tab3DStatus;
+       
         (component as any).setEntityAndSelectTab();
+        
         expect(component.viewImage).toHaveBeenCalledTimes(viewImageCalledTimes);
         expect(component.view3D).toHaveBeenCalledTimes(view3DCalledTimes);
         expect((component as any).loadWeb3DViewer).toHaveBeenCalledTimes(loadWeb3DCalledTimes);
