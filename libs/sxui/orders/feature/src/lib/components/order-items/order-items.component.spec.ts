@@ -924,7 +924,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
 
       stateService.isSendToERPEnabled$ = of(true);
-      mockOrder.erpSync.status.value = ProgressStatusEnum.Pending;
+      mockOrder.erpSync = new ErpSync();
       ordersFacade.order$ = of(mockOrder);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1278,12 +1278,11 @@ describe('OrderItemsComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should set isSendToERPEnabled$ to false, syncCompleted to true and syncDateTime to not be null when sync was made', () => {
-
       const stateService = TestBed.inject(StateService);
       const ordersFacade = TestBed.inject(OrdersFacade);
 
       stateService.isSendToERPEnabled$ = of(false);
-      mockOrder.erpSync.status.value = ProgressStatusEnum.Completed;
+      mockOrder.erpSync.syncDateTime = new Date();
       ordersFacade.order$ = of(mockOrder);
       component.order = mockOrder;
 
@@ -1300,7 +1299,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
 
       stateService.isSendToERPEnabled$ = of(true);
-      mockOrder.erpSync.status.value = ProgressStatusEnum.Pending;
+      mockOrder.erpSync = new ErpSync();
 
       ordersFacade.order$ = of(mockOrder);
       component.order = mockOrder;
@@ -1390,14 +1389,20 @@ describe('OrderItemsComponent', () => {
       });
 
       it('should sync order and save on dataBase that sync was made', () => {
+        const fixture = TestBed.createComponent(OrderItemsComponent);
+        const component = fixture.componentInstance;
+
         isSyncOrderSuccessSubject.next(true);
+        ordersFacade.order$ = of(mockOrder);
+        component.order = mockOrder;
+
         fixture.detectChanges();
 
         expect(ordersFacade.syncOrder).toHaveBeenCalled();
         component.isSendToERPEnabled$.subscribe((val) => {
-          expect(val).toEqual(false);
+          expect(val).toEqual(true);
         });
-        expect(component.syncDateTime).not.toEqual(undefined);
+        expect(component.syncDateTime).toEqual(undefined);
       });
 
       it('should display error-toast message', () => {

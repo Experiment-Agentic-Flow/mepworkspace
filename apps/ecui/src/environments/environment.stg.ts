@@ -90,7 +90,6 @@ export const environment = {
   features: {
     addersElevation: false,
     settings: true,
-    showOnDrawing: false,
     drawingLegend: true,
     symbolPoints: false,
     manualCountTool: true,
@@ -100,7 +99,6 @@ export const environment = {
     createJobs: false,
     areaTool: true,
     mergeSplit: false,
-    canvasRendering: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: true,

@@ -31,7 +31,6 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: false,
     settings: true,
-    showOnDrawing: false,
     drawingLegend: false,
     symbolPoints: false,
     manualCountTool: false,
@@ -40,7 +39,6 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
-    canvasRendering: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: false,
