@@ -85,9 +85,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
     );
-    this.enableLinkedViewTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_LinkedViews || environmentFeatures.linkedViews)
-    );
+    this.enableLinkedViewTool$ = of(true);
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
     );

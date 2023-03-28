@@ -70,7 +70,6 @@ export const environment: IEnvironment = {
     debugTools: false,
     selectionOutline: false,
     pinnedViews: false,
-    linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
     measurementSummary: false,
