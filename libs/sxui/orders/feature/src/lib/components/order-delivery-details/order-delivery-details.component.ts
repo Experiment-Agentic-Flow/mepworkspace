@@ -1,24 +1,34 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges } from "@angular/core";
-import { FormBuilder, FormGroup } from "@angular/forms";
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from "@angular/core";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
-import { CivicAddress } from "@hcworkspace/sxui/orders/model";
+import { CivicAddress, OrderResponse } from "@hcworkspace/sxui/orders/model";
+import { Subject } from "rxjs";
+import { filter, takeUntil } from "rxjs/operators";
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-sxui-order-delivery-details',
   templateUrl: './order-delivery-details.component.html',
   styleUrls: ['./order-delivery-details.component.scss']
 })
-export class OrderDeliveryDetailsComponent implements OnChanges {
+export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestroy {
 
-  @Input() sameAddressIsCheck: EventEmitter<boolean>;
-  @Input() billing: CivicAddress;
-  @Input() delivery: CivicAddress;
+  @Output() deliveryDetailsChanged = new EventEmitter();
+
+  @Input() syncOrderEnabled: boolean;
+  @Input() isShippingForm: boolean;
+  @Input() sameAddressEvent: EventEmitter<boolean>;
 
   orderDeliveryForm: FormGroup;
-  isShippingForm = false;
+  isSyncSubmitted = false;
   tooltipText: string;
   states: string[];
   countries: string[];
+  order: OrderResponse;
+  shippingFormHasValues = false;
+
+  private unsubscribe$ = new Subject();
 
   get countryControl() {
     return this.orderDeliveryForm?.get('country');
@@ -44,17 +54,36 @@ export class OrderDeliveryDetailsComponent implements OnChanges {
     return this.orderDeliveryForm?.get('postalCode');
   }
 
-  constructor(private formBuilder: FormBuilder, private cdr: ChangeDetectorRef) { }
+  constructor(
+    private formBuilder: FormBuilder,
+    private cdr: ChangeDetectorRef,
+    private ordersFacade: OrdersFacade) { }
+
+  ngOnInit(): void {
+    this.ordersFacade.order$.pipe(filter((order) => !!order), takeUntil(this.unsubscribe$)).subscribe((order) => {
+      this.order = cloneDeep(order);
+    });
+
+    this.setupOrderDeliveryForm();
+    this.loadInformations();
+  }
 
   ngOnChanges(): void {
-    this.setuporderDeliveryForm();
-    this.loadInformations();
     this.setupFormStatus();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 
   ngAfterViewChecked(){
     this.cdr.detectChanges();
- }
+  }
+
+  public submitSyncRequest() {
+    this.isSyncSubmitted = true;
+    this.validateERPFields();
+  }
 
   public updateTextOfTooltip(event: any) {
     const selectedItem = event.selectedItem;
@@ -62,14 +91,14 @@ export class OrderDeliveryDetailsComponent implements OnChanges {
     this.tooltipText = selectedItem ? selectedItem : "";
   }
 
-  private setuporderDeliveryForm() {
+  private setupOrderDeliveryForm() {
     this.orderDeliveryForm = this.formBuilder.group({
-      country: null,
-      addressLine1: null,
-      addressLine2: null,
-      city: null,
-      state: null,
-      postalCode: null
+      country: [null, [Validators.required, Validators.maxLength(128)]],
+      addressLine1: [null, [Validators.required, Validators.maxLength(55)]],
+      addressLine2: [null, [Validators.maxLength(55)]],
+      city: [null, [Validators.required, Validators.minLength(2), Validators.maxLength(30)]],
+      state: [null, [Validators.required]],
+      postalCode: [null, [Validators.required, Validators.minLength(5), Validators.maxLength(15)]],
     });
 
     this.countries = Countries.map(x => x.name);
@@ -77,13 +106,31 @@ export class OrderDeliveryDetailsComponent implements OnChanges {
     this.countryControl.valueChanges.subscribe(val => {
       this.states = val === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
     });
+
+    this.orderDeliveryForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      let selectedState = ProvincesOfCA.find(x => x.name === this.stateControl.value) ??
+        StatesOfUS.find(x => x.name === this.stateControl.value);
+
+      if(this.isShippingForm) {
+        this.shippingFormHasValues = !this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
+      }
+
+      this.order[this.isShippingForm ? 'delivery' : 'billing'] = {
+        country: this.countryControl.value,
+        address1: this.addressLine1Control.value,
+        address2: this.addressLine2Control.value,
+        city: this.cityControl.value,
+        stateProvince: selectedState?.abbreviation,
+        postalCode: this.postalCodeControl.value
+      } as CivicAddress;
+
+      this.deliveryDetailsChanged.emit(this.order);
+    });
   }
 
   setupFormStatus() {
-    if(this.sameAddressIsCheck) {
-      this.isShippingForm = true;
-
-      this.sameAddressIsCheck.subscribe((event) => {
+    if(this.sameAddressEvent) {
+      this.sameAddressEvent.subscribe((event) => {
         if(event === true) {
           this.orderDeliveryForm.disable();
           this.orderDeliveryForm.reset();
@@ -95,24 +142,28 @@ export class OrderDeliveryDetailsComponent implements OnChanges {
   }
 
   private loadInformations() {
-    if(this.billing) {
+    if(this.order) {
       this.orderDeliveryForm.patchValue({
-        country: this.billing?.country,
-        addressLine1: this.billing?.address1,
-        addressLine2: this.billing?.address2,
-        city: this.billing?.city,
-        state: this.billing?.stateProvince,
-        postalCode: this.billing?.postalCode
-      });
-    } else {
-      this.orderDeliveryForm.patchValue({
-        country: this.delivery?.country,
-        addressLine1: this.delivery?.address1,
-        addressLine2: this.delivery?.address2,
-        city: this.delivery?.city,
-        state: this.delivery?.stateProvince,
-        postalCode: this.delivery?.postalCode
+        country: this.isShippingForm ? this.order.delivery.country : this.order.billing.country,
+        addressLine1: this.isShippingForm ? this.order.delivery.address1 : this.order.billing.address1,
+        addressLine2: this.isShippingForm ? this.order.delivery.address2 : this.order.billing.address2,
+        city: this.isShippingForm ? this.order.delivery.city : this.order.billing.city,
+        state: this.isShippingForm ? this.order.delivery.stateProvince : this.order.billing.stateProvince,
+        postalCode: this.isShippingForm ? this.order.delivery.postalCode : this.order.billing.postalCode
       });
     }
+  }
+
+  private validateERPFields() {
+    this.countryControl.updateValueAndValidity();
+    this.addressLine1Control.updateValueAndValidity();
+    this.addressLine2Control.updateValueAndValidity();
+    this.cityControl.updateValueAndValidity();
+    this.stateControl.updateValueAndValidity();
+    this.postalCodeControl.updateValueAndValidity();
+  }
+
+  private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
+    return Object.values(obj).every((val) => val === '' || val === null);
   }
 }
