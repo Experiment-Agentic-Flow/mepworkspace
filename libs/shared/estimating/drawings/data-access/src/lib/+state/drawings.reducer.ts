@@ -712,6 +712,19 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.ReplaceDrawingOverlaySuccess: {
+      const overlayList = [...state.drawingOverlayList];
+
+      const filteredArray = overlayList.filter((overlay) => {
+        return overlay.initialDrawingId !== action.overlay.initialDrawingId && overlay.revisedDrawingId !== action.overlay.revisedDrawingId;
+      })
+
+      state = {
+        ...state,
+        drawingOverlayList: [...filteredArray, action.overlay]
+      };
+      break;
+    }
     case DrawingsActionTypes.GetDrawingOverlaysSuccess: {
       state = {
         ...state,

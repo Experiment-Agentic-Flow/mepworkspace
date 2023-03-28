@@ -97,7 +97,7 @@ describe(AlternateComponent.name + ' part 1', () => {
     component.selectedWbsHierarchyIdChanged("hierId2");  // Coverage
 
     const stub = TestBed.inject(WbsItemNotifier);
-    stub.itemsUpdated.emit({wbsTypeId: 'hierId2', changeType: ChangeType.Update});
+    stub.itemsUpdated.emit({wbsTypeId: 'hierId2', wbsItemId: "", changeType: ChangeType.Update});
 
     component.selectedWbsHierarchyIdChanged("");
     expect(component.selectedWbsHierarchyId).toBe("");

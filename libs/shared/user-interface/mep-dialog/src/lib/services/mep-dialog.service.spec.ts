@@ -72,6 +72,7 @@ describe('MepDialogService', () => {
           primaryButtonText: options.primaryButtonText,
           secondaryButtonText: options.secondaryButtonText,
           isCloseButtonDisabled: options.isCloseDisabled,
+          closeButtonTooltipText: options.closeButtonTooltipText
         },
       });
     });
@@ -95,6 +96,7 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultOkConfirmationDialog.primaryButtonText,
           secondaryButtonText: defaultOkConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultOkConfirmationDialog.isCloseDisabled,
+          closeButtonTooltipText: defaultOkConfirmationDialog.closeButtonTooltipText,
         },
       });
     });
@@ -118,6 +120,7 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultDeleteConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultDeleteConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultDeleteConfirmationDialog.isCloseDisabled,
+          closeButtonTooltipText: translationKey + defaultDeleteConfirmationDialog.closeButtonTooltipText,
         },
       });
     });
@@ -141,6 +144,7 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitEditingConfirmationDialog.isCloseDisabled,
+          closeButtonTooltipText: translationKey + defaultQuitEditingConfirmationDialog.closeButtonTooltipText
         },
       });
     });
@@ -164,6 +168,7 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitCreatingConfirmationDialog.isCloseDisabled,
+          closeButtonTooltipText: translationKey + defaultQuitCreatingConfirmationDialog.closeButtonTooltipText
         },
       });
     });

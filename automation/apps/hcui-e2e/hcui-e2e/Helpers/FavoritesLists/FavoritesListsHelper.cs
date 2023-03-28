@@ -352,6 +352,21 @@ namespace hcui_e2e.Helpers.FavoritesLists
       CommonStepsToAddItemToAFavoritesList();
     }
 
+
+    public void AddItemToFavoritesFromAssemblies()
+    {
+      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[8];
+      CommonStepsToSelectItemsToAFavoritesList(searchItem);
+      WaitForAllThreeSpinnersToBeInvisible();
+      _addItemsPage.EnterItemSearchText(searchItem.SearchKey);
+      _addItemsPage.ClickSearchButton();
+      _addItemsPage.WaitForItemDescriptionToBeVisible();
+      WaitForAllThreeSpinnersToBeInvisible();
+      _addItemsPage.ClickItemAt(searchItem.SearchKey);
+      WaitForAllThreeSpinnersToBeInvisible();
+      CommonStepsToAddItemToAFavoritesList();
+    }
+
     public void DeleteItemsFromAFavoritesList(string regionIndustry)
     {
       WaitForAllThreeSpinnersToBeInvisible();
@@ -413,8 +428,8 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
     public void WaitForAllThreeSpinnersToBeInvisible()
     {
-      _spinner.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigOrangerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
@@ -450,7 +465,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
       WaitForAllThreeSpinnersToBeInvisible();
     }
 
-    private void CommonStepsToAddItemToAFavoritesList()
+    public void CommonStepsToAddItemToAFavoritesList()
     {
       _addItemsPage.WaitForAddToListButtonDisabledToBeInvisible();
       WaitForAllThreeSpinnersToBeInvisible();

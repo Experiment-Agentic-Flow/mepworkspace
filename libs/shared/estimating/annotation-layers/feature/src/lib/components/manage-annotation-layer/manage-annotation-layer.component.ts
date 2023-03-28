@@ -46,6 +46,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   private configureGridOptions() {
     this.gridOptions = this.layerGridConfig.getGridOptions();
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
@@ -92,7 +93,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     ] as MEPToolbarItem[];
 
     //Wanted to refresh the grid on any changes in layers or styles
-    combineLatest([this.layersFacade.activeLayers$, this.stateService.styles$])
+    combineLatest([this.layersFacade.activeLayers$, this.stateService.companyStyles$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([activeLayers, _]) => {
         this.gridOptions.dataSource = activeLayers;
