@@ -5,9 +5,7 @@ export abstract class StateService {
   abstract allSymbolPoints$: Observable<any>;
   abstract selectedSymbolPointIds$: Observable<any>;
   abstract enableAddersElevationFeature$: Observable<boolean>;
-  abstract enableShowOnDrawingFeature$: Observable<boolean>;
   abstract enableSymbolPointsFeature$: Observable<boolean>;
-  abstract enablePerformanceFeature$: Observable<boolean>;
   abstract enableKeyboardShortcutsFeature$: Observable<boolean>;
   abstract defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract enableSelectionOutlineFeature$: Observable<boolean>;

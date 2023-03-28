@@ -131,5 +131,33 @@ describe('SyncOrderService', () => {
         expect(request.request.url).toEqual('http://contractorintegrationuri/purchaseOrders');
       });
     });
+
+    it('should sync order when delivery and contactEmails are null', () => {
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.contractorIntegrationURI = 'http://contractorintegrationuri';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(SyncOrderService);
+      const results = [];
+
+      mockOrder.delivery = {
+        address1: null,
+        address2: null,
+        city: null,
+        country: null,
+        postalCode: null,
+        stateProvince: null
+      };
+      mockOrder.contactEmails = null;
+
+      subject.syncOrder(mockOrder, mockOrderLineViews, mockSessionToken).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne('http://contractorintegrationuri/purchaseOrders');
+      request.flush('1');
+
+      expect(results[0]).toEqual('1');
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.url).toEqual('http://contractorintegrationuri/purchaseOrders');
+    });
   });
 });

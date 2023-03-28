@@ -1920,11 +1920,15 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   changeBaseRateColumnName(baseRateColumnRow: BaseRateColumnRow) {
     const index = this.baseRateColumnRows.indexOf(baseRateColumnRow);
     const newName = baseRateColumnRow.nameLogic.value.trim();
-    let dupName = this.baseRateColumnRows.firstOrDefault((bcr) => bcr != baseRateColumnRow && bcr.name == newName);
-    if (dupName) {
+    let dupBaseRateColumnName = this.baseRateColumnRows.firstOrDefault((bcr) => bcr != baseRateColumnRow && bcr.name == newName);
+    let dupCustomRateColumnName = this.userRateColumnRows.firstOrDefault((ucr) => ucr.name == newName);
+
+    if (dupBaseRateColumnName || dupCustomRateColumnName) {
       baseRateColumnRow.nameLogic.errorCode = "nameAlreadyExists2";
     } else {
-      baseRateColumnRow.name = newName;
+      if(baseRateColumnRow.name != newName) {
+        baseRateColumnRow.name = newName;
+      } else { return; }
 
       let ciNewName = this.createBaseRateColumnInfo(index, newName);
       let match = this.viewState.columns.firstOrDefault((ci) => ci.fieldName == ciNewName.fieldName);
@@ -1960,9 +1964,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
   getSelectedCellValue() {
     const selection = this.viewState.getSelection();
-    const columIndex = selection.range.column1;
-    const rowIndex = selection.range.row1;
-    this.gridCellClicked({event: {} as MouseEvent, rowIndex: rowIndex, columnIndex: columIndex});
+    if(selection) {
+      const columIndex = selection.range.column1;
+      const rowIndex = selection.range.row1;
+      this.gridCellClicked({event: {} as MouseEvent, rowIndex: rowIndex, columnIndex: columIndex});
+    }
   }
 
   recalcOnChanges(isSettingsChanged: boolean) {
@@ -2001,11 +2007,15 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   changeUserRateColumnName(userRateColumnRow: UserRateColumnRow) {
     const index = this.userRateColumnRows.indexOf(userRateColumnRow);
     const newName = userRateColumnRow.nameLogic.value.trim();
-    let dupName = this.userRateColumnRows.firstOrDefault((ucr) => ucr != userRateColumnRow && ucr.name == newName);
-    if (dupName) {
+    let dupNameInUserRateColumn = this.userRateColumnRows.firstOrDefault((ucr) => ucr != userRateColumnRow && ucr.name == newName);
+    let dupNameInBaseRateColumn = this.baseRateColumnRows.firstOrDefault((bcr) => bcr.name == newName);
+
+    if (dupNameInUserRateColumn || dupNameInBaseRateColumn) {
       userRateColumnRow.nameLogic.errorCode = "nameAlreadyExists2";
     } else {
-      userRateColumnRow.name = newName;
+      if (userRateColumnRow.name !== newName) {
+        userRateColumnRow.name = newName;
+      } else { return; }
 
       let ciNewName = this.createUserRateColumnInfo(index);
       let match = this.viewState.columns.firstOrDefault((ci) => ci.fieldName == ciNewName.fieldName);

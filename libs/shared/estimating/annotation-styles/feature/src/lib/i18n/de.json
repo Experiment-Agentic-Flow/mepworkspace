@@ -69,7 +69,8 @@
     "save": "Speichern",
     "duplicateName": "Bitte geben Sie einen eindeutigen Namen für den Stil ein",
     "pointPreviewText": "Punktvorschau",
-    "deleteStyleDescription": "Da Stile global sind, wird diese Aktion diesen Stil aus allen Projekten in Ihrer gesamten Organisation löschen. Möchten Sie wirklich den Löschvorgang durchführen?",
+    "deleteJobStyleDescription": "Mit dieser Aktion wird dieser Stil aus der Verwendung für diesen Auftrag gelöscht. Möchten Sie wirklich den Löschvorgang durchführen?",
+    "deleteCompanyStyleDescription": "Da Stile global sind, wird diese Aktion diesen Stil aus allen Projekten in Ihrer gesamten Organisation löschen. Möchten Sie wirklich den Löschvorgang durchführen?",
     "fontStyle": "Schriftart",
     "fontSize": "Schriftgrösse",
     "fontWeight": "Schriftstärke",
@@ -77,6 +78,7 @@
     "fontWeightBold": "Fett"
   },
   "styleSelector": {
-    "manageStyles": "Verwalten von Stile"
+    "manageStyles": "Verwalten von Stile",
+    "filterStyles": "Stile filtern"
   }
 }

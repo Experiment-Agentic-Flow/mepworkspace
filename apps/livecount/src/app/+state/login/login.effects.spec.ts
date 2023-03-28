@@ -10,7 +10,7 @@ import {
   updateApplicationSettingsLoading,
 } from '@hcworkspace/shared/application-settings/data-access';
 import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -146,7 +146,7 @@ describe('LoginEffects', () => {
         b: new RequestLoadUserSettings(),
         c: loadScales(),
         d: LayersAction.initializeLayersForest(),
-        e: loadStyles(),
+        e: loadCompanyStyles(),
       })
     );
   });

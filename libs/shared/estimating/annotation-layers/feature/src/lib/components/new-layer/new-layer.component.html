@@ -29,7 +29,7 @@
         <div class="form-group col">
           <label class="theme-input-label">{{ t('defaultStyle') }}</label>
           <dx-select-box
-            [dataSource]="styles$ | async"
+            [dataSource]="companyStyles$ | async"
             formControlName="layerDefaultStyle"
             placeholder="{{ t('selectStyle') }}"
             displayExpr="name"
