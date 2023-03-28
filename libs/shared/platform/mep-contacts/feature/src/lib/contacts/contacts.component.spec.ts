@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { ContactsConfig, ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
@@ -95,63 +95,61 @@ describe('ContactsComponent', () => {
     },
   };
 
-  const confirmationDialogStub: ConfirmationDialog = <any>{
+  const dialogServiceStub: MepDialogService = <any>{
     deleteConfirmation() {
       return { afterClosed$: of(undefined) };
     },
-    quitCreateConfirmation() {
+    quitCreatingConfirmation() {
       return { afterClosed$: of(undefined) };
     },
-    quitEditConfirmation() {
+    quitEditingConfirmation() {
       return { afterClosed$: of(undefined) };
     },
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      const contactsConfigStub = {
-        options: <any>{
-          editing: {
-            mode: undefined,
-          },
-          scrolling: {
-            showScrollbar: 'onHover',
-          },
-          paging: {
-            pageSize: undefined,
-          },
-          onContentReady: undefined,
-          columns: [
-            {
-              dataField: 'name',
-            },
-          ],
-          stateStoring: { storageKey: '' },
-          toolbarOptions: {
-            elementAttr: '',
-            visible: false,
-            items: [],
-          },
+  beforeEach(waitForAsync(() => {
+    const contactsConfigStub = {
+      options: <any>{
+        editing: {
+          mode: undefined,
         },
-      };
+        scrolling: {
+          showScrollbar: 'onHover',
+        },
+        paging: {
+          pageSize: undefined,
+        },
+        onContentReady: undefined,
+        columns: [
+          {
+            dataField: 'name',
+          },
+        ],
+        stateStoring: { storageKey: '' },
+        toolbarOptions: {
+          elementAttr: '',
+          visible: false,
+          items: [],
+        },
+      },
+    };
 
-      TestBed.configureTestingModule({
-        imports: [UiCommonTestDoublesModule, TranslocoTestingModule, RouterTestingModule, FeatureToggleModule],
-        declarations: [
-          ContactsComponent,
-          ContactsPanelComponentStub,
-          MockComponent(MEPGridComponent),
-          MockComponent(MepToolbarComponent),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: ContactsConfig, useFactory: () => contactsConfigStub },
-          { provide: ContactsFacade, useValue: contactsFacadeStub },
-          { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [UiCommonTestDoublesModule, TranslocoTestingModule, RouterTestingModule, FeatureToggleModule],
+      declarations: [
+        ContactsComponent,
+        ContactsPanelComponentStub,
+        MockComponent(MEPGridComponent),
+        MockComponent(MepToolbarComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ContactsConfig, useFactory: () => contactsConfigStub },
+        { provide: ContactsFacade, useValue: contactsFacadeStub },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ContactsComponent);
@@ -406,8 +404,8 @@ describe('ContactsComponent', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
     const deleteContactSpy = spyOn(contactsFacade, 'deleteContact').and.callFake(() => {});
 
-    const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
-    spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+    const dialogService = TestBed.inject(MepDialogService);
+    spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
     const fixture = TestBed.createComponent(ContactsComponent);
     const component = fixture.componentInstance;
@@ -424,8 +422,8 @@ describe('ContactsComponent', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
     const deleteContactSpy = spyOn(contactsFacade, 'deleteContact').and.callFake(() => {});
 
-    const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
-    spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+    const dialogService = TestBed.inject(MepDialogService);
+    spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
 
     const fixture = TestBed.createComponent(ContactsComponent);
     const component = fixture.componentInstance;
@@ -509,7 +507,7 @@ describe('ContactsComponent', () => {
     using.cases([true], [false]).it(
       'should return true if there are changes on the form and discard changes is accepted',
       fakeAsync((isEdit) => {
-        const confirmationDialog = TestBed.inject(ConfirmationDialog);
+        const dialogService = TestBed.inject(MepDialogService);
         spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
         spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
         fixture = TestBed.createComponent(ContactsComponent);
@@ -535,9 +533,9 @@ describe('ContactsComponent', () => {
 
         let confirmSpy;
         if (isEdit) {
-          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({ afterClosed$: of(true) });
+          confirmSpy = spyOn(dialogService, 'quitEditingConfirmation').and.returnValue({ afterClosed$: of(true) });
         } else {
-          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(true) });
+          confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({ afterClosed$: of(true) });
         }
 
         const result$ = component.canDeactivate() as Observable<boolean>;
@@ -554,7 +552,7 @@ describe('ContactsComponent', () => {
     using.cases([true], [false]).it(
       'should return false if there are changes on the form and cancel discard changes',
       fakeAsync((isEdit) => {
-        const confirmationDialog = TestBed.inject(ConfirmationDialog);
+        const dialogService = TestBed.inject(MepDialogService);
         spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
         spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
         fixture = TestBed.createComponent(ContactsComponent);
@@ -580,9 +578,9 @@ describe('ContactsComponent', () => {
 
         let confirmSpy;
         if (isEdit) {
-          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({ afterClosed$: of(false) });
+          confirmSpy = spyOn(dialogService, 'quitEditingConfirmation').and.returnValue({ afterClosed$: of(false) });
         } else {
-          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(false) });
+          confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({ afterClosed$: of(false) });
         }
 
         const result$ = component.canDeactivate() as Observable<boolean>;

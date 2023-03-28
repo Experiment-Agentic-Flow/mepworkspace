@@ -394,6 +394,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       message: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`),
       primaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
       secondaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`),
+      dialogWidth: '307px',
     });
 
     const result = this.dialogService.customDialog(dialogOptions);
