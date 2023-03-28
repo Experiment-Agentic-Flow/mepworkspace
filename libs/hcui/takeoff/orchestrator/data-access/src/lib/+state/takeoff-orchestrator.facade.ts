@@ -41,6 +41,7 @@ export class TakeoffOrchestratorFacade {
     const signalRHub = ngrxSignalr.findHub(hub);
     signalRHub.off('CreateLineItemsAnnotationCompleted');
     signalRHub.off('CreateLineItemsAnnotationError');
+    signalRHub.off('UnlinkAnnotationCompleted');
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
