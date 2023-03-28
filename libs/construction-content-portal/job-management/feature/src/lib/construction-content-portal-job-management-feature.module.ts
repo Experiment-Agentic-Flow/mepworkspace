@@ -33,6 +33,7 @@ import { JobConfigurationComponent } from './components/job-configuration/job-co
 import { JobConfigurationReviewComponent } from './components/job-configuration-review/job-configuration-review.component';
 import { JobConfigurationGridComponent } from './components/job-configuration-grid/job-configuration-grid.component';
 import { MappedToCellTemplateComponent } from './components/job-configuration-grid/templates/mapped-to-cell-template.component';
+import { MappedToPropertyTemplateComponent } from './components/property-value-mapping/templates/mapped-to-property-template.component';
 import { ImportedHeaderCellTemplateComponent } from './components/job-configuration-grid/templates/imported-header-cell-template.component';
 import { NotesCellTemplateComponent } from './components/job-configuration-grid/templates/notes-cell-template.component';
 import { ApprovalStatusCellTemplateComponent } from './components/job-configuration-grid/templates/approval-status-cell-template.component';
@@ -93,6 +94,7 @@ export const jobManagementFeatureRoutes: Route[] = [
     JobTransformationComponent,
     JobConfigurationGridComponent,
     MappedToCellTemplateComponent,
+    MappedToPropertyTemplateComponent,
     ImportedHeaderCellTemplateComponent,
     NotesCellTemplateComponent,
     PropertyGroupTemplateComponent,

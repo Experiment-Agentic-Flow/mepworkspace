@@ -1,1 +1,52 @@
-<!-- TODO CONHI-26115 -->
+<div class="add-new-property" *transloco="let t; read: translationBaseSelector">
+    <div class="add-new-property-body">
+      <div class="property-group">
+        <label>{{t('lookUpTable')}}*</label>
+        <ng-select
+          class="property-group-select"
+          [items]="lookUpTableList"
+          [multiple]="false"
+          [clearable]="false"
+          [searchable]="true"
+          (mousewheel)="mousewheel($event)"
+          placeholder="{{t('select')}}"
+          [appendTo]="'body'"
+          [(ngModel)]="lookUpTable"
+          ngDefaultControl
+        >
+        </ng-select>
+      </div>
+      <div class="header-name">
+        <label>{{t('value')}}*</label>
+        <div class="dx-field">
+          <div class="dx-field-value">
+            <dx-text-box placeholder="{{t('enter')}}" [(ngModel)]="value"></dx-text-box>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="add-new-property-footer">
+      <div>
+        <dx-button
+          class="cancel-btn"
+          stylingMode="outlined"
+          type="default"
+          text="{{t('cancel')}}"
+          (click)="onAddNewPropertyValueDialogClose()"
+        >
+        </dx-button>
+      </div>
+      <div>
+        <dx-button
+          class="submit-btn"
+          stylingMode="contained"
+          type="default"
+          text="{{t('submitRequest')}}"
+          [disabled]="disabledSubmitButton()"
+          (click)="onSubmitNewPropertyValue()"
+        >
+        </dx-button>
+      </div>
+    </div>
+  </div>
+  
