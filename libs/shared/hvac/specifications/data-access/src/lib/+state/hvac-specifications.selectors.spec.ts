@@ -32,7 +32,7 @@ describe('Hvac specifications Selectors', () => {
   });
 
   describe('getGauges', () => {
-    it('should return the metals', () => {
+    it('should return the gauges', () => {
       const gauges : Gauge[] = [
         { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
         { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
