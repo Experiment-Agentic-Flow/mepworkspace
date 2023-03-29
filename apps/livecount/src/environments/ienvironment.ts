@@ -80,7 +80,6 @@ interface IEnvironmentFeatures {
   debugTools: boolean;
   subJobs: boolean;
   selectionOutline: boolean;
-  linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;
   measurementSummary: boolean;
