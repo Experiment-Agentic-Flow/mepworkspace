@@ -20,13 +20,9 @@ namespace MEP.automation.core.Pages
     #region Methods
 
     public void WaitForBigBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
-
     public void WaitForBigBlueSpinnerToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byBigBlueSpinner);
-
-    public void WaitForBigOrangerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner);    
-
+    public void WaitForBigOrangerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner);
     public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
-
     public void WaitForWhiteBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byWhiteBlueSpinner);
 
     #endregion

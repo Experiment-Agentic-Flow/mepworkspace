@@ -58,7 +58,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([rootFolderId, rootFolders, selectedFolder]) => {
         this.selectedFolderPath = selectedFolder?.path;
-        this.assembliesHiddenIndustryFolder = rootFolders.find((rootFolder) => rootFolder.id === rootFolderId).folderName;
+        this.assembliesHiddenIndustryFolder = rootFolders.find(
+          (rootFolder) => rootFolder.id === rootFolderId
+        ).folderName;
       });
 
     this.stateService.selectedCustomerId$
@@ -112,12 +114,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
     if (!this.leaveDialog) {
       const dialogOptions = createDialogOptions({
-        title:this.translocoService.translate('assemblies.assembliesBuilder.closeDialogTitle'),
+        title: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogTitle'),
         message: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogMessage'),
         primaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogLeaveButton'),
         secondaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogStayButton'),
-        closeButtonTooltipText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogTooltipText'),
-        
       });
       this.leaveDialog = this.mepDialogService.customDialog(dialogOptions);
     }

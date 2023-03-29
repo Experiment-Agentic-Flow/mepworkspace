@@ -52,10 +52,10 @@ export class GaugesGridColumnDefinition {
   }
 
   private getWeightsCaption() {
-    const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.kilogramAbbreviated`)
-     : this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.poundsAbbreviated`);
-     const areaUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.squareMetersAbbreviated`)
-     : this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.squareFeetAbbreviated`);
+    const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
+     : this.translocoService.translate(`${featureScopeName}.materials.units.pound`);
+     const areaUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.squareMeter`)
+     : this.translocoService.translate(`${featureScopeName}.materials.units.squareFoot`);
 
     const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.weight`) + ' ' + `(${weightUnitSymbol}/${areaUnitSymbol})`;
     return caption;
@@ -63,8 +63,8 @@ export class GaugesGridColumnDefinition {
 
   private getFlatSheetPriceCaption() {
     const currencySymbol = '$';
-    const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.kilogramAbbreviated`)
-     : this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.poundsAbbreviated`);
+    const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
+     : this.translocoService.translate(`${featureScopeName}.materials.units.pound`);
 
     const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.flatSheetPrice`)
       + ' ' + `(${currencySymbol}/${weightUnitSymbol})`;

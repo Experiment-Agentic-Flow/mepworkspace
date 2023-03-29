@@ -96,4 +96,18 @@ describe(TradePieceListSidePanelComponent.name, () => {
     expect( component.searchTextLogic.errorCode).toBe('');
   });
 
+  it("should selectAllTrades", () => {
+    component.setIncludeSelectAllOption = {id: 'alltrades', code: undefined, isChecked: true, name: 'alltrades'};
+    const trades = MockLabEqTradeDto.getMockTrades();
+    component.tradePieceList = trades.map(trade => new TradePieceListCheckBox(trade));
+
+    component.checkBoxClicked('alltrades');
+    expect(component.tradePieceList[0].isChecked).toBe(true);
+    expect(component.tradePieceList[1].isChecked).toBe(true);
+
+    component.checkBoxClicked(trades[3].id);
+    expect(component.tradePieceList[0].isChecked).toBe(true);
+    expect(component.tradePieceList[1].isChecked).toBe(true);
+  });
+
 });

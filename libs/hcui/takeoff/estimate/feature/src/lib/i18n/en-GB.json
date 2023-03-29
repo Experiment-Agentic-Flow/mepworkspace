@@ -176,5 +176,8 @@
     "description": "Item Description",
     "catalogNumber": "Catalogue Number",
     "size": "Size"
+  },
+  "unlinkAnnotation": {
+    "successUnlink": "Successfully unlinked item from annotation"
   }
 }

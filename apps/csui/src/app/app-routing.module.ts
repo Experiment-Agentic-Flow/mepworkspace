@@ -9,8 +9,9 @@ import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-f
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
+import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { MaterialsComponent, ShellComponent } from '@hcworkspace/shared/hvac/specifications/feature';
+import { MaterialsComponent, ShellComponent, UnderConstructionComponent } from '@hcworkspace/shared/hvac/specifications/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 
 const routes: Routes = [
@@ -20,7 +21,7 @@ const routes: Routes = [
   {
     path: '',
     component: ShellComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -29,12 +30,27 @@ const routes: Routes = [
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
+      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
     },
   },
   {
     path: 'materials',
     component: MaterialsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+    },
+  },
+  {
+    path: 'underconstruction',
+    component: UnderConstructionComponent,
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -103,7 +119,7 @@ const routes: Routes = [
   },
   {
     path: 'usersettings',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, FeatureFlagGuard],
     component: UserSettingsComponent,
     data: {
       topBarElements: {
@@ -113,6 +129,7 @@ const routes: Routes = [
         isUserSettingsHidden: true,
       } as TopBarElements,
       isSidebarShown: false,
+      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
     },
   },
   {
