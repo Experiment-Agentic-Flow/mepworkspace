@@ -1,6 +1,6 @@
 namespace hcui_e2e.Helpers.Content
 {
-  class Content
+  public class Content
   {
     public string CatalogNumber { get; set; }
     public string DiscountMultiplier { get; set; }
