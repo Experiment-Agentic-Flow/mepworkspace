@@ -36,6 +36,10 @@ export const hvacSpecificationsReducer = createReducer(
     ...state,
     metals: action.metals,
   })),
+  on(hvacSpecificationsActions.setGauges, (state, action) => ({
+    ...state,
+    gauges: action.gauges,
+  })),
   on(hvacSpecificationsActions.setSelectedMaterial, (state, action) => ({
     ...state,
     selectedMaterialId: action.materialId,

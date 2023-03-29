@@ -1,7 +1,6 @@
 import {
   createDialogOptions,
   defaultDeleteConfirmationDialog,
-  defaultOkConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
 } from './dialog-options';
@@ -13,20 +12,7 @@ describe('MEPDialogOptions', () => {
     expect(item.isCloseDisabled).toBeFalsy();
     expect(item.dialogHeight).toEqual('auto');
     expect(item.dialogMinHeight).toEqual('120px');
-    expect(item.dialogWidth).toEqual('307px');
-  });
-
-  it('should provide default configuration for ok confirmation dialog', () => {
-    const item = defaultOkConfirmationDialog;
-
-    expect(item.title).toBeNull();
-    expect(item.message).toBeNull();
-    expect(item.primaryButtonText).toEqual('ok');
-    expect(item.secondaryButtonText).toBeNull();
-    expect(item.isCloseDisabled).toBeFalsy();
-    expect(item.dialogHeight).toEqual('auto');
-    expect(item.dialogMinHeight).toEqual('120px');
-    expect(item.dialogWidth).toEqual('307px');
+    expect(item.dialogWidth).toEqual('auto');
   });
 
   it('should provide default configuration for delete confirmation dialog', () => {
@@ -39,7 +25,7 @@ describe('MEPDialogOptions', () => {
     expect(item.isCloseDisabled).toBeFalsy();
     expect(item.dialogHeight).toEqual('auto');
     expect(item.dialogMinHeight).toEqual('120px');
-    expect(item.dialogWidth).toEqual('307px');
+    expect(item.dialogWidth).toEqual('auto');
   });
 
   it('should provide default configuration for quit editing confirmation dialog', () => {
@@ -50,9 +36,9 @@ describe('MEPDialogOptions', () => {
     expect(item.primaryButtonText).toEqual('yesQuit');
     expect(item.secondaryButtonText).toEqual('keepEditing');
     expect(item.isCloseDisabled).toBeFalsy();
-    expect(item.dialogHeight).toEqual('162px');
-    expect(item.dialogMinHeight).toEqual('162px');
-    expect(item.dialogWidth).toEqual('307px');
+    expect(item.dialogHeight).toEqual('auto');
+    expect(item.dialogMinHeight).toEqual('120px');
+    expect(item.dialogWidth).toEqual('auto');
   });
 
   it('should provide default configuration for quit creating confirmation dialog', () => {
@@ -63,8 +49,8 @@ describe('MEPDialogOptions', () => {
     expect(item.primaryButtonText).toEqual('yesQuit');
     expect(item.secondaryButtonText).toEqual('keepCreating');
     expect(item.isCloseDisabled).toBeFalsy();
-    expect(item.dialogHeight).toEqual('162px');
-    expect(item.dialogMinHeight).toEqual('162px');
-    expect(item.dialogWidth).toEqual('307px');
+    expect(item.dialogHeight).toEqual('auto');
+    expect(item.dialogMinHeight).toEqual('120px');
+    expect(item.dialogWidth).toEqual('auto');
   });
 });

@@ -10,8 +10,9 @@ import { DialogNameEnum } from '@hcworkspace/construction-content-portal/job-man
 export class AttributeValueMappingComponent implements OnInit {
 
   readonly translationBaseSelector = 'jobManagement';
+  public filterOptions = ['Show All', 'Mapped', 'Not Mapped'];
 
-  constructor(private jobManagamentFacade: JobManagementFacade) { }
+  constructor(private jobManagamentFacade: JobManagementFacade ) { }
 
   ngOnInit(): void {
   }
