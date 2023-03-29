@@ -1,7 +1,7 @@
 <div *transloco="let t; read: translationBaseSelector">
   <dx-accordion
       id="propertyValueMappingAccordion"
-      [dataSource]="propertyMappingValues"
+      [dataSource]="newPropertyMappingArray"
       [collapsible]="true"
       [multiple]="false"
       [animationDuration]="300"
@@ -36,7 +36,7 @@
     <div *dxTemplate="let propertyMappingValue of 'item'">
       <dx-data-grid
         id="propertyValueMappingGrid"
-        [dataSource]="propertyMappingValue.attibuteValueGridData"
+        [dataSource]="propertyMappingValue.propertyValueGridData"
         [remoteOperations]="false"
         [allowColumnReordering]="false"
         [rowAlternationEnabled]="false"
