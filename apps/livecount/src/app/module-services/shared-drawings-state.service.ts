@@ -27,7 +27,6 @@ export class SharedDrawingsStateService extends StateService {
   isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
-  isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   enableDetachedWindows$: Observable<boolean>;
   setProjectOnEstimateRoute = ROUTE_PATHS.SET_PROJECT;
@@ -55,7 +54,6 @@ export class SharedDrawingsStateService extends StateService {
     this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_ServerlessConversion)
     );
-    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
