@@ -27,6 +27,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byPrice = By.Id("txtPrice");
     private By _byPriceUnit = By.Id("txtPriceQuantity");
     private By _byQuantityIs = By.Id("quantity-is");
+    private By _byLengthBased = By.Id("length-based");
     private By _bySizeOne = By.Id("txtSizeOne");
     private By _bySizeThree = By.Id("txtSizeThree");
     private By _bySizeTwo = By.Id("txtSizeTwo");
@@ -112,6 +113,12 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void SelectCountQuantityIs(string CountBasedQuantityIs)
     {
       ActionsHelper.ClickOnEqualText(_byQuantityIs, CountBasedQuantityIs);
+    }
+
+    public void SelectLengthQuantityIs(string LengthBasedQuantityIs)
+    {
+      ActionsHelper.Click(_byQuantityIs);
+      ActionsHelper.ClickOnEqualText(_byLengthBased, LengthBasedQuantityIs);
     }
 
     public void EnterCatalogueNumber(string catalogueNumber)

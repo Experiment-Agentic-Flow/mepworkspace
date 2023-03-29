@@ -8,5 +8,6 @@
   "yesQuit": "Ja, beenden",
   "keepEditing": "Bearbeitung fortsetzen",
   "quitCreate": "Erstellung beenden?",
-  "keepCreating": "Erstellung fortsetzen"
+  "keepCreating": "Erstellung fortsetzen",
+  "closeButtonTooltipText": "Schliessen"
 }

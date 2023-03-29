@@ -1,7 +1,7 @@
 <div *transloco="let t; read: translationBaseSelector">
   <dx-accordion
       id="propertyValueMappingAccordion"
-      [dataSource]="propertyMappingValues"
+      [dataSource]="newPropertyMappingArray"
       [collapsible]="true"
       [multiple]="false"
       [animationDuration]="300"
@@ -25,7 +25,7 @@
                 <span class="status-count-suggested-label-text">{{t('suggested')}}: </span>{{ propertyMappingValue.suggestedMapValue }}
               </div>
             </div>
-            <div>
+            <div class="status-count-icon">
               <div *ngIf="propertyMappingValue.mappedStatus"><i class="modus-icons mapped-icon">check</i></div>
               <div *ngIf="!propertyMappingValue.mappedStatus"><i class="modus-icons not-mapped-icon">close</i></div>
             </div>
@@ -36,7 +36,7 @@
     <div *dxTemplate="let propertyMappingValue of 'item'">
       <dx-data-grid
         id="propertyValueMappingGrid"
-        [dataSource]="propertyMappingValue.attibuteValueGridData"
+        [dataSource]="propertyMappingValue.propertyValueGridData"
         [remoteOperations]="false"
         [allowColumnReordering]="false"
         [rowAlternationEnabled]="false"
@@ -49,7 +49,7 @@
         <dxo-scrolling mode="infinite"></dxo-scrolling>
 
         <dxi-column
-          caption="{{ t('providedName') }}"
+          caption="{{ t('providedValue') }}"
           dataField="providedName"
           cellTemplate="providedNameTemplate"
         ></dxi-column>
@@ -57,7 +57,7 @@
           [minWidth]="230"
           caption="{{ t('mapped') }}"
           dataField="mappedTo"
-          cellTemplate="mappedToTemplate"
+          cellTemplate="mappedToPropertyTemplate"
         ></dxi-column>
         <dxi-column
           caption="{{ t('mapStatus') }}"
@@ -69,10 +69,9 @@
           <div class="provided-name-column">{{cell.data.providedName}}</div>
         </div>
 
-        <mep-mapped-to-cell-template></mep-mapped-to-cell-template>
+        <mep-mapped-to-property-template></mep-mapped-to-property-template>
         <mep-map-status-cell-template></mep-map-status-cell-template>
       </dx-data-grid>
     </div>
   </dx-accordion>
 </div>
-

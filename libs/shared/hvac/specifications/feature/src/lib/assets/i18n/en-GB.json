@@ -32,22 +32,13 @@
     "gaugesGrid": {
       "gauge": "Gauge",
       "weight": "Weight",
-      "kilogramAbbreviated": "kg",
-      "squareMetersAbbreviated": "sqm",
-      "poundsAbbreviated": "lb",
-      "squareFeetAbbreviated": "sqft",
       "flatSheetPrice": "Flat Sheet Price"
-    }
-  },
-  "userSettings": {
-    "title": "User Settings"
-  },
-  "measurementUnits": {
-    "defaultUnits": "Default Measurement Units",
-    "units": "Measurement Units",
-    "unitTypes": {
-      "MetricScale": "Metric (centimetres, metres)",
-      "UsScale": "Imperial (feet, inches)"
+    },
+    "units": {
+      "kilogram": "kg",
+      "squareMeter": "sqm",
+      "pound": "lb",
+      "squareFoot": "sqft"
     }
   },
   "shops": {

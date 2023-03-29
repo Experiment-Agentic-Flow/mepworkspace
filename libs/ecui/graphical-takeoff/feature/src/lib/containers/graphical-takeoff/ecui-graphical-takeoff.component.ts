@@ -9,9 +9,9 @@ import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Message, MultiWindowService } from 'ngx-multi-window';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { take, takeUntil } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { BsSimpleModalComponent, BaseModalData } from '@hcworkspace/ecui/ui-common';
+import { BsSimpleModalComponent, BaseModalData, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { Guid } from 'guid-typescript';
 
 @Component({
@@ -37,7 +37,17 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private canvasManager: CanvasManager,
     private activeCanvasService: ActiveCanvasService,
     private translation: TranslocoService,
-  ) {}
+    private titleBarService: TitleBarService,
+  ) {
+    this.stateService.selectedEstimate$
+      .pipe(
+        filter((selectedEstimate) => !!selectedEstimate),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((selectedEstimate) => {
+        this.titleBarService.setTitleBarItem({ id: '', name: selectedEstimate.name });
+      });
+  }
 
   ngOnInit(): void {
     this.stateService.cancelCurrentTakeoff();

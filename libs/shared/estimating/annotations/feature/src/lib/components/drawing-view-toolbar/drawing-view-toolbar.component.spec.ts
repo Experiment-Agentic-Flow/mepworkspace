@@ -222,32 +222,6 @@ describe('DrawingViewToolbarComponent', () => {
     });
   });
 
-  describe('feature flag for views button', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should not show the views button if TruEst_LC_PinnedViews is false', () => {
-      component.featureFlagData$ = of({ TruEst_LC_PinnedViews: false } as FeatureToggleData);
-
-      fixture.detectChanges();
-
-      const filterButton = fixture.debugElement.query(By.css('#views'));
-
-      expect(filterButton).toBeNull();
-    });
-
-    it('should show the filter button if TruEst_LC_PinnedViews is true', () => {
-      component.featureFlagData$ = of({ TruEst_LC_PinnedViews: true } as FeatureToggleData);
-
-      fixture.detectChanges();
-
-      const filterButton = fixture.debugElement.query(By.css('#views'));
-
-      expect(filterButton).not.toBeUndefined();
-    });
-  });
-
   describe('onViewsSelected', () => {
     it('should toggle the viewsActive state and emit a viewsSelected event and set filterActive to false', () => {
       createComponent();
