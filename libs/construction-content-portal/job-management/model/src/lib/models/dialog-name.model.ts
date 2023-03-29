@@ -4,4 +4,6 @@ export enum DialogNameEnum {
   JobConfig = 'Job Configuration',
   JobTransformation = 'Job Transformation',
   JobConfigurationReview = 'Job Configuration Review',
+  JobConfigurationRework = 'Job Configuration Rework',
+  AttributeValueMapping = 'Attribute Value Mapping'
 }

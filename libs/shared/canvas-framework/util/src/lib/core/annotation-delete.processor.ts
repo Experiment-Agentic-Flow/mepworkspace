@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import groupBy from 'lodash/groupBy';
 import pull from 'lodash/pull';
 import ActiveCanvas from '../+state/active-canvas';
@@ -64,6 +64,11 @@ export class AnnotationDeleteProcessor {
     const objectsByGroupId = groupBy(objects, 'groupId') as { [groupId: string]: any[] };
     const canDelete = Object.keys(objectsByGroupId).every((groupId) => {
       const group = objectsByGroupId[groupId];
+
+      if (group[0].groupType === GROUP_TYPE.legend) {
+        CallbackInvoker.invokeToggleLegendCallBack();
+        return false;
+      }
 
       const connectedObjects = Selector.getObjectGroup(groupId);
 
@@ -128,6 +133,13 @@ export class AnnotationDeleteProcessor {
         this.annotationReverter.revert();
       }
       CallbackInvoker.invokeDeleteAnnotationCallBack(objects[0]);
+    }
+
+    const isWorkspace =
+      objects[0].groupType === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace ||
+      objects[0].groupType === AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
+    if (isWorkspace) {
+      this.dataSerializer.updateAndSaveCollidingObjects(objects[0]);
     }
 
     this.annotationReverter.clearObjectsToRevert();

@@ -524,7 +524,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe),
         filter((updateStatus) => !!updateStatus)
       )
-      .subscribe((isAnnotationScaleUpdated) => {
+      .subscribe(() => {
         if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
           this.scaleChanged.emit({
             activeDrawing: this.activeDrawing,
@@ -682,6 +682,22 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
     });
+
+    combineLatest([
+      this.stateService.selectedEstimateId$,
+      this.stateService.isStylesIndustrySelectionEnabled$,
+      this.stylesFacade.jobStyles$,
+    ])
+      .pipe(
+        take(1),
+        filter(
+          ([, isStylesIndustrySelectionEnabled, jobStyles]) =>
+            isStylesIndustrySelectionEnabled && jobStyles.length === 0
+        )
+      )
+      .subscribe(([estimateId]) => {
+        this.stylesFacade.loadJobStyles(estimateId);
+      });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -897,6 +913,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCompareDrawingClicked() {
     this.showDrawingCompareDrawingListDialog();
+  }
+
+  currentOverlayChanged(currentOverlay: DrawingOverlay) {
+    this.currentDrawingOverlay = currentOverlay;
   }
 
   onCloseCurrentOverlay() {

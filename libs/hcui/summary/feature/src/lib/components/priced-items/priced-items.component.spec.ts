@@ -9,8 +9,7 @@ import { ApplyDiscountComponent } from '../apply-discount/apply-discount.compone
 import { Directive, Input, Pipe, PipeTransform, Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { PricedItemsOrderService } from '../../services/priced-items-order.service';
-import { PricedItemViewModel } from './priced-item.view-model';
-import { StateService } from '../../application-services/state.service';
+import { PricedItemViewModel, StateService } from '@hcworkspace/hcui/summary/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';

@@ -11,10 +11,6 @@ describe('ReleaseNotesService', () => {
     service = new ReleaseNotesService();
   });
 
-  it('should run historical release notes', () => {
-    const arr = service.allReleaseNotesDistributor;
-    expect(arr).toEqual([]);
-  });
 
   it('should run historical release notes', () => {
     const arr = service.allReleaseNotesContractor;
@@ -22,18 +18,8 @@ describe('ReleaseNotesService', () => {
   });
 
   it('should run historical release notes', () => {
-    const arr = service.currentReleaseNotesDistributor;
-    expect(arr).toEqual(undefined);
-  });
-
-  it('should run historical release notes', () => {
     const arr = service.currentReleaseNotesContractor;
     expect(arr).toEqual(undefined);
-  });
-
-  it('should run historical release notes', () => {
-    const arr = service.historicalReleaseNotesDistributor;
-    expect(arr).toEqual([]);
   });
 
   it('should run historical release notes', () => {

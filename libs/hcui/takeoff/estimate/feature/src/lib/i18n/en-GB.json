@@ -47,6 +47,8 @@
   "enabledReplaceButtonTooltip": "Replace Item",
   "disabledReplaceButtonTooltip": "To replace an item, select a row first",
   "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
+  "unlinkButtonTooltip": "Unlink item from annotation",
+  "disabledUnlinkButtonTooltip": "To unlink item from annotation, select a linked item",
   "automaticFittingsLabel": "Automatically Generate Fittings",
   "grid": {
     "source": "Source",
@@ -108,7 +110,8 @@
     "assemblyDescriptionNotUnique": "Assembly Description must be unique",
     "assemblyAddItemSuccess": "Successfully added item to the assembly",
     "assemblyAddItemFailure": "Failed to add item to the assembly",
-    "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated"
+    "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated",
+    "takeoffFavoritesLuckinsError":"Unable to takeoff from Favourites, please re-add/replace this item in the Favourite List"
   },
   "auditTrailAttachments": {
     "title": "Attachments"

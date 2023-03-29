@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { DialogNameEnum, JobConfigurationModel, JobConfigurationReviewModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { ApprovalStatusEnum, DialogNameEnum, JobConfigurationModel, JobConfigurationReviewModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
@@ -19,6 +19,7 @@ export class JobConfigurationReviewComponent implements OnInit {
   public primaryKey: string;
   public priceEffectiveDate: Date;
   public tabDisabled: boolean = true;
+  public approveButtonStatus: boolean = true;
   private unsubscribe = new Subject<void>();
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
@@ -26,6 +27,8 @@ export class JobConfigurationReviewComponent implements OnInit {
   ngOnInit(): void {
     this.onJobConfigReviewPopulateData();
     this.importedFileHeaders = importedFileHeaders;
+    this.receiveApprovalStatusValue();
+    
     // Using static values until API's are ready..
     this.primaryKey = "UPC";
     this.priceEffectiveDate = new Date();
@@ -48,6 +51,16 @@ export class JobConfigurationReviewComponent implements OnInit {
     document.body.appendChild(link);
     link.click();
     link.remove();
+  }
+
+  public receiveApprovalStatusValue() {
+    this.approveButtonStatus = false;
+    this.jobConfigReviewData.filter(res=>{
+      if(res.approvalStatus === ApprovalStatusEnum.NotApproved){
+        this.approveButtonStatus = true;
+        return;
+      }
+    })
   }
 
   public ngOnDestroy(): void {

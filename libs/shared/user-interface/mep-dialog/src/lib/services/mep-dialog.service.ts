@@ -6,10 +6,9 @@ import { Observable } from 'rxjs';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {
   defaultDeleteConfirmationDialog,
-  defaultOkConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
-  MEPDialogOptions
+  MEPDialogOptions,
 } from '../components/custom-dialog/models/dialog-options';
 import { featureScopeName } from '../transloco.scope';
 
@@ -21,11 +20,6 @@ export class MepDialogService {
 
   customDialog(options: MEPDialogOptions) {
     return this.showDialog(options);
-  }
-
-  okConfirmation() {
-    const mepDialogOptions = this.translateDialogOptions(defaultOkConfirmationDialog);
-    return this.showDialog(mepDialogOptions);
   }
 
   deleteConfirmation() {
@@ -65,18 +59,16 @@ export class MepDialogService {
 
   private translateDialogOptions(options: MEPDialogOptions): MEPDialogOptions {
     const translatedDialogOptions = cloneDeep(options);
-    translatedDialogOptions.title = !!options.title
-      ? this.translocoService.translate(`${featureScopeName}.${options.title}`)
-      : null;
+    translatedDialogOptions.title = this.translocoService.translate(`${featureScopeName}.${options.title}`);
     translatedDialogOptions.message = !!options.message
       ? this.translocoService.translate(`${featureScopeName}.${options.message}`)
       : null;
     translatedDialogOptions.primaryButtonText = this.translocoService.translate(
       `${featureScopeName}.${options.primaryButtonText}`
     );
-    translatedDialogOptions.secondaryButtonText = !!options.secondaryButtonText
-      ? this.translocoService.translate(`${featureScopeName}.${options.secondaryButtonText}`)
-      : null;
+    translatedDialogOptions.secondaryButtonText = this.translocoService.translate(
+      `${featureScopeName}.${options.secondaryButtonText}`
+    );
 
     return translatedDialogOptions;
   }

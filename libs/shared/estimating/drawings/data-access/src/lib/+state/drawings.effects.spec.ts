@@ -1,6 +1,8 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -10,9 +12,10 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingsService, UploadDocument } from '../services/drawings.service';
+import { ExportService } from '../services/export.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { ScalesService } from '../services/scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
@@ -24,15 +27,18 @@ import {
   ConvertDrawingError,
   ConvertDrawingSuccess,
   DeleteDrawing,
+  DeleteDrawingOverlay,
+  DeleteDrawingOverlayError,
+  DeleteDrawingOverlaySuccess,
   DeleteDrawings,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
-  DownloadDrawingWithAnnotations,
-  DownloadDrawingWithAnnotationsError,
-  DownloadDrawingWithAnnotationsSuccess,
   DownloadDrawings,
   DownloadDrawingsError,
   DownloadDrawingsSuccess,
+  DownloadDrawingWithAnnotations,
+  DownloadDrawingWithAnnotationsError,
+  DownloadDrawingWithAnnotationsSuccess,
   DrawingCreated,
   DrawingScalesLoadError,
   DrawingsLoaded,
@@ -53,25 +59,37 @@ import {
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleError,
   EditMultipleDrawingsScaleSuccess,
+  GetDrawingOverlays,
+  GetDrawingOverlaysError,
   GetDrawingsWithAnnotations,
   GetDrawingsWithAnnotationsError,
   GetDrawingsWithAnnotationsSuccess,
   LoadDrawings,
   LoadDrawingScales,
   LowPriorityRefreshDrawings,
+  NextDrawing,
+  NextDrawingSuccess,
+  PreviousDrawing,
   PreviousDrawingSuccess,
   QueryUploadedDrawings,
   QueryUploadedDrawingsSuccess,
   RefreshDrawings,
   RefreshDrawingsSuccess,
+  ReplaceDrawingOverlay,
+  ReplaceDrawingOverlayError,
   RequestUploadDrawingBatch,
   RestoreDrawing,
   RestoreDrawingError,
   RestoreDrawingSuccess,
+  SaveAndSwapDrawingOverlay,
+  SaveAndSwapDrawingOverlayError,
+  SaveAndSwapDrawingOverlaySuccess,
   SaveCalibratedDrawingScale,
   SaveCalibratedDrawingScaleError,
   SaveDocumentToConvert,
   SaveDocumentToConvertError,
+  SaveDrawingOverlay,
+  SaveDrawingOverlayError,
   SaveLegend,
   SaveLegendError,
   SaveLegendSuccess,
@@ -83,23 +101,8 @@ import {
   UpdateCustomerForDrawingsOfEstimateSuccess,
   UploadDrawing,
   UploadDrawingSuccess,
-  SaveDrawingOverlay,
-  SaveDrawingOverlayError,
-  GetDrawingOverlays,
-  GetDrawingOverlaysError,
-  DeleteDrawingOverlay,
-  DeleteDrawingOverlaySuccess,
-  PreviousDrawing,
-  NextDrawing,
-  NextDrawingSuccess,
-  DeleteDrawingOverlayError,
-  SaveAndSwapDrawingOverlay,
-  SaveAndSwapDrawingOverlaySuccess,
-  SaveAndSwapDrawingOverlayError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
-import { ExportService } from '../services/export.service';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from './drawings.facade';
 
 describe('DrawingsEffects', () => {
@@ -119,11 +122,10 @@ describe('DrawingsEffects', () => {
       { id: 'drawing-3', order: 3 },
     ] as any),
     selectedId$: of(),
+    drawingOverlays$: of([]),
   };
 
   beforeEach(() => {
-    actions$ = new ReplaySubject(1);
-
     const scalesServiceStub = <any>{
       getScalesForTenant() {},
       saveScale() {},
@@ -180,12 +182,7 @@ describe('DrawingsEffects', () => {
     );
 
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule, 
-        StoreModule.forRoot({}), 
-        EffectsModule.forRoot([]),
-        TranslocoTestingModule
-      ],
+      imports: [HttpClientTestingModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
         DrawingsEffects,
         { provide: DrawingsService, useFactory: () => drawingsService },
@@ -345,6 +342,28 @@ describe('DrawingsEffects', () => {
     });
   });
 
+  describe('lowPriorityLoadDrawings', () => {
+    it('should emit a "Refresh Drawings" action after a specified time period', fakeAsync(() => {
+      const estimateId = 'estimate-id';
+
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      let emittedAction;
+
+      drawingsEffects.lowPriorityLoadDrawings$.pipe(take(1)).subscribe((action) => {
+        emittedAction = action;
+      });
+
+      actionsSubject.next(new LowPriorityRefreshDrawings(estimateId));
+
+      tick(4000);
+
+      expect(emittedAction).toEqual(new RefreshDrawings(estimateId));
+    }));
+  });
+
   describe('updateCustomerForDrawingsOfEstimate$', () => {
     it('should emit success if successfully updates customer for drawings of given estimate', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
@@ -377,30 +396,102 @@ describe('DrawingsEffects', () => {
     it('should emit success if successfully saved the overlay and swapped the drawing ids', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      spyOn(drawingsServiceStub, 'deleteAllAssociatedOverlaysForDrawing').and.returnValue(cold('a|', {}));
       spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
-      spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(
-        cold('-a|', { a: [{id: 'abc123'  }] })
-      );
+      spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(cold('-a|', { a: [{ id: 'abc123' }] }));
 
-      actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay)});
+      actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay) });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
+      subject.saveAndSwapDrawingOverlay$.subscribe(() => {
+        expect(drawingsServiceStub.deleteAllAssociatedOverlaysForDrawing).not.toHaveBeenCalled();
+        expect(drawingsServiceStub.saveDrawingOverlay).toHaveBeenCalledWith(mockOverlay);
+        expect(drawingsServiceStub.swapDrawingOverlay).toHaveBeenCalledWith(mockOverlay);
+      });
+
       expect(subject.saveAndSwapDrawingOverlay$).toBeObservable(
-        hot('--a', { a: new SaveAndSwapDrawingOverlaySuccess(<any>[{id: 'abc123'  }]) })
+        hot('--a', { a: new SaveAndSwapDrawingOverlaySuccess(<any>[{ id: 'abc123' }]) })
       );
+    });
+
+    [
+      { id: 'abc567', estimateId: 'estimate-id', initialDrawingId: 'DRAW_1', revisedDrawingId: 'DRAW_2' },
+      { id: 'abc567', estimateId: 'estimate-id', initialDrawingId: 'DRAW_2', revisedDrawingId: 'DRAW_1' },
+    ].forEach((overlay) => {
+      it('should emit success if successfully deleted associated overlays, saved the overlay and swapped the drawing ids', () => {
+        const drawingsServiceStub = TestBed.inject(DrawingsService);
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        drawingsFacade.drawingOverlays$ = of(<any>[{ ...overlay }]);
+
+        const mockOverlay: DrawingOverlay = <DrawingOverlay>{
+          id: 'abc123',
+          estimateId: 'estimate-id',
+          revisedDrawingId: 'DRAW_2',
+        };
+        spyOn(drawingsServiceStub, 'deleteAllAssociatedOverlaysForDrawing').and.returnValue(cold('a|', {}));
+        spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
+        spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(cold('-a|', { a: [{ id: 'abc123' }] }));
+
+        actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay) });
+
+        const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+        subject.saveAndSwapDrawingOverlay$.subscribe(() => {
+          expect(drawingsServiceStub.deleteAllAssociatedOverlaysForDrawing).toHaveBeenCalledWith('DRAW_2');
+          expect(drawingsServiceStub.saveDrawingOverlay).toHaveBeenCalledWith(mockOverlay);
+          expect(drawingsServiceStub.swapDrawingOverlay).toHaveBeenCalledWith(mockOverlay);
+        });
+
+        expect(subject.saveAndSwapDrawingOverlay$).toBeObservable(
+          hot('--a', { a: new SaveAndSwapDrawingOverlaySuccess(<any>[{ id: 'abc123' }]) })
+        );
+      });
+    });
+
+    [
+      { id: 'abc567', estimateId: 'estimate-id', initialDrawingId: 'DRAW_1', revisedDrawingId: 'DRAW_2' },
+      { id: 'abc567', estimateId: 'estimate-id', initialDrawingId: 'DRAW_2', revisedDrawingId: 'DRAW_1' },
+    ].forEach((overlay) => {
+      it('should emit error if it fails to delete associated overlays for the drawing', () => {
+        const drawingsServiceStub = TestBed.inject(DrawingsService);
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        drawingsFacade.drawingOverlays$ = of(<any>[{ ...overlay }]);
+
+        const mockOverlay: DrawingOverlay = <DrawingOverlay>{
+          id: 'abc123',
+          estimateId: 'estimate-id',
+          initialDrawingId: 'DRAW_1',
+          revisedDrawingId: 'DRAW_2',
+        };
+        spyOn(drawingsServiceStub, 'deleteAllAssociatedOverlaysForDrawing').and.returnValue(cold('-#', {}, '😢'));
+        spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
+        spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(cold('-a|', { a: [{ id: 'abc123' }] }));
+
+        actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay) });
+
+        const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+        subject.saveAndSwapDrawingOverlay$.subscribe(() => {
+          expect(drawingsServiceStub.deleteAllAssociatedOverlaysForDrawing).toHaveBeenCalledWith('DRAW_2');
+          expect(drawingsServiceStub.saveDrawingOverlay).not.toHaveBeenCalled();
+          expect(drawingsServiceStub.swapDrawingOverlay).not.toHaveBeenCalled();
+        });
+
+        expect(subject.saveAndSwapDrawingOverlay$).toBeObservable(
+          hot('--a', { a: new SaveAndSwapDrawingOverlayError('😢') })
+        );
+      });
     });
 
     it('should emit error if it fails to save the drawing overlay', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
-
+      spyOn(drawingsServiceStub, 'deleteAllAssociatedOverlaysForDrawing').and.returnValue(cold('a|', {}));
       spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('-#', {}, '😢'));
-      spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(
-        cold('-a|', { a: [{id: 'abc123'  }] })
-      );
+      spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(cold('-a|', { a: [{ id: 'abc123' }] }));
 
-      actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay)});
+      actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay) });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.saveAndSwapDrawingOverlay$).toBeObservable(
@@ -411,10 +502,11 @@ describe('DrawingsEffects', () => {
     it('should emit error if it fails to swap the drawing ids', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      spyOn(drawingsServiceStub, 'deleteAllAssociatedOverlaysForDrawing').and.returnValue(cold('a|', {}));
       spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
       spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(cold('-#', {}, '😢'));
 
-      actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay)});
+      actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay) });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.saveAndSwapDrawingOverlay$).toBeObservable(
@@ -1453,10 +1545,14 @@ describe('DrawingsEffects', () => {
       const exportServiceStub = TestBed.inject(ExportService);
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'success');
-      actions$ = hot('-a', { a: new DownloadDrawingWithAnnotations('drawing-id',[{id:'annotation-group-id'} as AnnotationGroup]) });
+      actions$ = hot('-a', {
+        a: new DownloadDrawingWithAnnotations('drawing-id', [{ id: 'annotation-group-id' } as AnnotationGroup]),
+      });
       spyOn(exportServiceStub, 'exportDrawingWithAnnotations').and.returnValue(of({} as any));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawingWithAnnotations$).toBeObservable(hot('-a', { a: new DownloadDrawingWithAnnotationsSuccess() }));
+      expect(subject.downloadDrawingWithAnnotations$).toBeObservable(
+        hot('-a', { a: new DownloadDrawingWithAnnotationsSuccess() })
+      );
       expect(toastSpy).toHaveBeenCalled();
     });
 
@@ -1464,10 +1560,14 @@ describe('DrawingsEffects', () => {
       const exportServiceStub = TestBed.inject(ExportService);
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
-      actions$ = hot('-a', { a: new DownloadDrawingWithAnnotations('drawing-id',[{id:'annotation-group-id'} as AnnotationGroup]) });
+      actions$ = hot('-a', {
+        a: new DownloadDrawingWithAnnotations('drawing-id', [{ id: 'annotation-group-id' } as AnnotationGroup]),
+      });
       spyOn(exportServiceStub, 'exportDrawingWithAnnotations').and.returnValue(throwError(''));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawingWithAnnotations$).toBeObservable(hot('-a', { a: new DownloadDrawingWithAnnotationsError() }));
+      expect(subject.downloadDrawingWithAnnotations$).toBeObservable(
+        hot('-a', { a: new DownloadDrawingWithAnnotationsError() })
+      );
       expect(toastSpy).toHaveBeenCalled();
     });
   });
@@ -1591,9 +1691,34 @@ describe('DrawingsEffects', () => {
 
       actions$ = hot('a', { a: new SaveDrawingOverlay(mockOverlay) });
 
-      expect(subject.saveDrawingOverlay$).toBeObservable(
-        hot('a', { a: new SaveDrawingOverlayError(expected) })
-      );
+      expect(subject.saveDrawingOverlay$).toBeObservable(hot('a', { a: new SaveDrawingOverlayError(expected) }));
+    });
+  });
+
+  describe('replaceDrawingOverlay$', () => {
+    it('should call replaceDrawingOverlay()', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      const saveSpy = spyOn(drawingService, 'replaceDrawingOverlay').and.returnValue(cold('a|', {}));
+      actions$ = hot('a', { a: new ReplaceDrawingOverlay(mockOverlay) });
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.replaceDrawingOverlay$.subscribe();
+      getTestScheduler().flush();
+
+      expect(saveSpy).toHaveBeenCalledWith(mockOverlay);
+      expect(subject.replaceDrawingOverlay$).toBeObservable(hot('-'));
+    });
+
+    it('should handle errors by returning a ReplaceDrawingOverlayError action and notify the user', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      const expected = 'error saving drawing scales';
+      drawingService.replaceDrawingOverlay = () => throwError(expected);
+
+      actions$ = hot('a', { a: new ReplaceDrawingOverlay(mockOverlay) });
+
+      expect(subject.replaceDrawingOverlay$).toBeObservable(hot('a', { a: new ReplaceDrawingOverlayError(expected) }));
     });
   });
 
@@ -1618,9 +1743,7 @@ describe('DrawingsEffects', () => {
 
       actions$ = hot('a', { a: new GetDrawingOverlays('test-id') });
 
-      expect(subject.getDrawingOverlays$).toBeObservable(
-        hot('a', { a: new GetDrawingOverlaysError(expected) })
-      );
+      expect(subject.getDrawingOverlays$).toBeObservable(hot('a', { a: new GetDrawingOverlaysError(expected) }));
     });
   });
 
@@ -1634,13 +1757,13 @@ describe('DrawingsEffects', () => {
       spyOn(toastServiceStub, 'success').and.callThrough();
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.deleteDrawingOverlay$).toBeObservable(hot('a', {a: new DeleteDrawingOverlaySuccess('drawing-overlay-id')}));
+      expect(subject.deleteDrawingOverlay$).toBeObservable(
+        hot('a', { a: new DeleteDrawingOverlaySuccess('drawing-overlay-id') })
+      );
 
       expect(toastServiceStub.success).toHaveBeenCalledWith('en.drawings.deleteDrawingOverlaySuccess');
       expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
     });
-
-   
 
     it('should emit a DeleteDrawingOverlayError action on failure and show an error toast', () => {
       actions$ = hot('a', { a: new DeleteDrawingOverlay('drawing-overlay-id') });
@@ -1651,12 +1774,10 @@ describe('DrawingsEffects', () => {
       spyOn(toastServiceStub, 'error').and.callThrough();
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.deleteDrawingOverlay$).toBeObservable(hot('a', {a: new DeleteDrawingOverlayError('error')}));
+      expect(subject.deleteDrawingOverlay$).toBeObservable(hot('a', { a: new DeleteDrawingOverlayError('error') }));
 
       expect(toastServiceStub.error).toHaveBeenCalledWith('en.drawings.deleteDrawingOverlayError');
       expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
     });
   });
-
-
 });
