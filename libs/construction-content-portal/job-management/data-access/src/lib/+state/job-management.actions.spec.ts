@@ -36,6 +36,12 @@ describe('Job Management Actions', () => {
       '[JobManagement Page] HandleAddNewPropertyDialog'
     );
   });
+  
+  it('should handle add new property value dialog action', () => {
+    expect(JobManagementActions.handleAddNewPropertyValueDialog.type).toEqual(
+      '[JobManagement Page] HandleAddNewPropertyValueDialog'
+    );
+  });
 
   it('should handle confirmation dialog action', () => {
     expect(JobManagementActions.handleConfirmationDialog.type).toEqual(

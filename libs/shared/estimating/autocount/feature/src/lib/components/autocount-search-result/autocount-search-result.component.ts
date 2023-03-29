@@ -105,15 +105,23 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
     this.autocountFacade.selectedMatches$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedMatches) => {
       this.isAnyMatchSelected = false;
+      let selectedStateMatchesCount = 0;
       selectedMatches.forEach((matchSelected) => {
         const match = this.filteredMatches.find((match) => match.className === matchSelected.className);
         if (match) {
           match.selected = matchSelected.selected;
           if (matchSelected.selected) {
             this.isAnyMatchSelected = true;
+            selectedStateMatchesCount++;
           }
         }
       });
+
+      if (selectedStateMatchesCount === this.filteredMatches.length) {
+        this.allResultsSelected = true;
+      } else {
+        this.allResultsSelected = false;
+      }
     });
   }
 
@@ -124,7 +132,6 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   private initializeSelectedMatches() {
-    this.allResultsSelected = true;
     this.currentSearchConfidence = this.currentConfidence = Math.trunc(this.searchResult.confidence * 100);
     this.updateSelectedMatches(this.currentConfidence);
   }
@@ -188,19 +195,36 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     this.updateSelectedMatches(confidence);
   }
 
-  onDrawSearchResults() {
-    const selectedMatches = this.filteredMatches.filter((match) => match.selected === true);
-    if (Array.isArray(selectedMatches) && selectedMatches.length) {
-      const resultsToDraw: ResultsToDraw = {
-        searchId: this.searchResult.searchId,
-        matches: selectedMatches,
-        style: this.getActiveStyle(this.selectedAutoCountStyleId),
-      };
-      this.drawAutoCountResults.emit(resultsToDraw);
+  onDrawAndContinueSearchResults() {
+    this.drawSelectedMatches();
+  }
+
+  onDrawAndCloseSearchResults() {
+    if (this.drawSelectedMatches()) {
       this.close.emit();
-      // we make sure that the results are deselected after drawing
-      this.selectAll(false);
     }
+  }
+
+  private drawSelectedMatches(): boolean {
+    const selectedMatches = this.filteredMatches.filter((match) => match.selected);
+    if (!Array.isArray(selectedMatches) || !selectedMatches.length) {
+      return false;
+    }
+
+    const resultsToDraw: ResultsToDraw = {
+      searchId: this.searchResult.searchId,
+      matches: selectedMatches,
+      style: this.getActiveStyle(this.selectedAutoCountStyleId),
+    };
+    this.drawAutoCountResults.emit(resultsToDraw);
+
+    // optimistically remove the selected matches from the UI
+    this.filteredMatches = this.filteredMatches.filter((match) => !match.selected);
+
+    // we make sure that the results are deselected after drawing
+    this.selectAll(false);
+
+    return true;
   }
 
   onSelectedAutoCountStyleChanged(styleId: string) {

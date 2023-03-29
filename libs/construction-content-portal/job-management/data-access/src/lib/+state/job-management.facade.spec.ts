@@ -22,6 +22,13 @@ describe('JobManagementFacade', () => {
     approvalStatus: "Appoved"
   }
 
+  const propertyValueData = {
+    id: 1,
+    providedName: "PropertyName",
+    mappedTo: "Property Value",
+    mapStatus: "User Input"
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [JobManagementFacade, provideMockStore({})],
@@ -307,6 +314,34 @@ describe('JobManagementFacade', () => {
         expect(storeMock.dispatch).toHaveBeenCalledWith(
           JobManagementActions.handleAddNewPropertyDialog({
             NewPropertyDialog: data,
+          })
+        );
+      });
+    });
+  });
+
+  describe('assign add new property value dialog', () => {
+    const cases = [
+      {
+        flag: false,
+        propertyValueData: propertyValueData
+      },
+      {
+        flag: true,
+        propertyValueData: propertyValueData
+      }
+    ]
+    cases.forEach((data) => {
+        it('should dispatch an action to open/close add new property value dialog', () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+
+        const subject = TestBed.inject(JobManagementFacade);
+        subject.handleAddNewPropertyValueDialog(data);
+
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          JobManagementActions.handleAddNewPropertyValueDialog({
+            NewPropertyValueDialog: data,
           })
         );
       });

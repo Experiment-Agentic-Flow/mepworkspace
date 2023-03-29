@@ -95,7 +95,7 @@ export class OrderService {
       billingAddress: order?.billing?.address1,
       bomName: order.bomName,
       contactEmails: order.contactEmails,
-      hasSynced: order?.erpSync?.status !== undefined ? true : false,
+      hasSynced: order?.erpSync?.status?.value !== undefined ? true : false,
       internalNotes: order.internalNotes,
       isDigital: order.isDigital,
       isEmailToSupplier: order.isEmailToSupplier,

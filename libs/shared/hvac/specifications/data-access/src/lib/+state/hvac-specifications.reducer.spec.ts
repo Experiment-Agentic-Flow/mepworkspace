@@ -8,6 +8,11 @@ import * as hvacSpecificationsActions from './hvac-specifications.actions';
 import { Gauge, Metal } from '@hcworkspace/shared/hvac/specifications/model';
 
 describe('HvacSpecifications Reducer', () => {
+  const gauges : Gauge[] = [
+    { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+    { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+  ];
+
   it('should set selectedShopId on shopSelectedSuccess', () => {
     const previousState: HvacSpecificationsState = <any>{};
 
@@ -40,11 +45,6 @@ describe('HvacSpecifications Reducer', () => {
   it('should set gauges on loadGaugesSuccess', () => {
     const previousState: HvacSpecificationsState = <any>{};
 
-    const gauges : Gauge[] = [
-      { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-      { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
-    ];
-
     const action = hvacSpecificationsActions.loadGaugesSuccess({ gauges });
     const result: HvacSpecificationsState = hvacSpecificationsReducer(previousState, action);
 
@@ -65,6 +65,19 @@ describe('HvacSpecifications Reducer', () => {
 
     expect(result.metals[0].name).toEqual('Metal 1');
     expect(result.metals).toEqual(metals);
+  });
+
+  it('should set gauges on setGauges', () => {
+    const previousState: HvacSpecificationsState = <any>{
+      gauges: null,
+    };
+
+    const newGauges = gauges;
+
+    const action = hvacSpecificationsActions.setGauges({ gauges: newGauges });
+    const result: HvacSpecificationsState = hvacSpecificationsReducer(previousState, action);
+
+    expect(result.gauges).toEqual(gauges);
   });
 
   it('should set selectedMaterialId on setSelectedMaterial', () => {

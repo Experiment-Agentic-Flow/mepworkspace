@@ -23,7 +23,6 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 export class AssembliesTakeoffComponent {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
-  @Input() panelHeight = 'calc(100vh - 86px)';
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;
 
@@ -61,15 +60,7 @@ export class AssembliesTakeoffComponent {
     });
 
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
-    this.stateService.featureDevBreadcrumbs$
-      .pipe(
-        take(1),
-        filter((featureDevBreadcrumbs) => featureDevBreadcrumbs)
-      )
-      .subscribe(() => {
-        this.panelHeight = 'calc(100vh - 119px)';
-      });
-    }
+  }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffPanelComponentReady.emit(e);

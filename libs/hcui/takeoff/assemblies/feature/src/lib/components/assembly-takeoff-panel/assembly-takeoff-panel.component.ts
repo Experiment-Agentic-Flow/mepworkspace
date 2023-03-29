@@ -9,9 +9,6 @@ import { Subject } from 'rxjs';
   styleUrls: ['./assembly-takeoff-panel.component.scss'],
 })
 export class AssemblyTakeoffPanelComponent implements OnDestroy {
-  @Input() panelHeight = 'calc(100vh - 86px)';
-  @Input() panelTopPosition: string = '39px';
-
   isDestroyed$ = new Subject<void>();
   isTakeoffLoaded$ = this.sharedTakeoffFacade.isTakeoffLoaded$;
 
