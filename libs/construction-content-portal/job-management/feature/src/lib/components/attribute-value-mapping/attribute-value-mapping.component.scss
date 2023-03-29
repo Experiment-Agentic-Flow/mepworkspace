@@ -14,6 +14,10 @@
   }
 
   &-header{
+    .filter-btn{
+      margin: 10px 0px;
+      display: flex;
+     }
     .source-file {
       margin: 10px 0px;
       display: flex;
@@ -24,7 +28,7 @@
       }
     }
   }
-
+ 
   &-footer {
     width: 100%;
     height: 56px;
@@ -49,5 +53,12 @@
       height: 35px;
       width: 90px;
     }
+  }
+}
+
+::ng-deep #filterDropdown {
+  .dx-button-normal {
+    background-color: $col_white !important;
+    height: 35px !important;
   }
 }
