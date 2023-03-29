@@ -96,4 +96,14 @@ describe('AddNewPropertyMapComponent', () => {
     expect(component.onSubmitNewProperty).toHaveBeenCalled();
   });
 
+  it('should populate property group dropdown with correct values', () => {
+    const expectedValues =  component.propertyGroupList;
+    const actualValues = [];
+    const options =  ["Manufacturer", "Reference IDs", "Core Properties", "Pricing", "Attribution", "Specifications"];
+    for (let i = 0; i < options.length; i++) {
+      actualValues.push(options[i]);
+    }
+    expect(actualValues).toEqual(expectedValues);
+  });
+
 });

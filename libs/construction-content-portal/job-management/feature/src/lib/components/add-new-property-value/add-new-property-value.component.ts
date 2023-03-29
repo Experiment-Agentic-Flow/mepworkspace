@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { NewPropertyValueDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { MapStatusEnum, NewPropertyValueDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -50,6 +50,7 @@ export class AddNewPropertyValueComponent implements OnInit {
   public onSubmitNewPropertyValue() {
     this.isAddNewPropertyValueDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=> {
         res.propertyValueData.mappedTo = this.value;
+        res.propertyValueData.mapStatus = MapStatusEnum.PendingApproval;
         res.flag = false;
     });
 
