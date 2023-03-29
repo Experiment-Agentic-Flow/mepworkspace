@@ -5,11 +5,11 @@
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
-    "attibuteValueGridData": [
+    "propertyValueGridData": [
       {
         "id": 1,
         "providedName": "Stainless Steel",
-        "mappedTo": null,
+        "mappedTo": "data",
         "mapStatus": "User Input"
       },
       {
@@ -32,7 +32,7 @@
     "suggestedMapValue": "2",
     "userInputValue": "3",
     "mappedStatus": false,
-    "attibuteValueGridData": [
+    "propertyValueGridData": [
       {
         "id": 1,
         "providedName": "Stainless Steel",
@@ -71,7 +71,7 @@
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
-    "attibuteValueGridData": [
+    "propertyValueGridData": [
       {
         "id": 1,
         "providedName": "Stainless Steel",
@@ -98,7 +98,7 @@
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
-    "attibuteValueGridData": [
+    "propertyValueGridData": [
       {
         "id": 1,
         "providedName": "Stainless Steel",
@@ -125,7 +125,7 @@
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": false,
-    "attibuteValueGridData": [
+    "propertyValueGridData": [
       {
         "id": 1,
         "providedName": "Stainless Steel",
@@ -152,7 +152,7 @@
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
-    "attibuteValueGridData": [
+    "propertyValueGridData": [
       {
         "id": 1,
         "providedName": "Stainless Steel",
@@ -179,7 +179,7 @@
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
-    "attibuteValueGridData": [
+    "propertyValueGridData": [
       {
         "id": 1,
         "providedName": "Stainless Steel",
@@ -206,7 +206,7 @@
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": false,
-    "attibuteValueGridData": [
+    "propertyValueGridData": [
       {
         "id": 1,
         "providedName": "Stainless Steel",
@@ -233,7 +233,7 @@
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
-    "attibuteValueGridData": [
+    "propertyValueGridData": [
       {
         "id": 1,
         "providedName": "Stainless Steel",
@@ -260,7 +260,7 @@
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
-    "attibuteValueGridData": [
+    "propertyValueGridData": [
       {
         "id": 1,
         "providedName": "Stainless Steel",
