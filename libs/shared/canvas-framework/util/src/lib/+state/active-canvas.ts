@@ -116,20 +116,17 @@ export default class ActiveCanvas {
     return zoom;
   }
 
-  static invertTransformMatrix(transformMatrix: TransformMatrix){
-    const overlayMatrixArray = fabric.util.invertTransform(
-      ActiveCanvas.getTransformMatrixAsArray(transformMatrix)
-    );
+  static invertTransformMatrix(transformMatrix: TransformMatrix) {
+    const overlayMatrixArray = fabric.util.invertTransform(ActiveCanvas.getTransformMatrixAsArray(transformMatrix));
     return ActiveCanvas.getTransformMatrixFromArray(overlayMatrixArray);
   }
 
-  static getTransformMatrixAsArray(transformMatrix: TransformMatrix) {
+  private static getTransformMatrixAsArray(transformMatrix: TransformMatrix) {
     const { a, b, c, d, tx, ty } = transformMatrix;
-
     return [a, b, c, d, tx, ty];
   }
 
-  static getTransformMatrixFromArray(t: number[]): TransformMatrix {
+  private static getTransformMatrixFromArray(t: number[]): TransformMatrix {
     return { a: t[0], b: t[1], c: t[2], d: t[3], tx: t[4], ty: t[5] };
   }
 
