@@ -47,7 +47,7 @@ export class SharedDrawingsStateService extends StateService {
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
 
-    let estimateId = this.router.getCurrentNavigation().extractedUrl.queryParams.estimateId;
+    let estimateId = this.router.getCurrentNavigation()?.extractedUrl?.queryParams?.estimateId;
     this.selectedEstimateId$ = of(estimateId);
 
     this.selectedEstimate$ = this.estimatesFacade.allEstimates$.pipe(

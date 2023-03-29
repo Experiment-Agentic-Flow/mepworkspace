@@ -724,6 +724,7 @@ describe('AppComponent', () => {
   });
 
   it('should disable the application, if the parent tab is closed',()=>{
+    component.activeEstimate = {id: '1', name: 'Estimate 2'} as MEPEstimateDto;
     locationSpy.and.returnValue('/graphical-takeoff');
     spyOn(localStorage,'getItem').and.returnValue('undefined');
 

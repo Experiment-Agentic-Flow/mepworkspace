@@ -440,11 +440,13 @@ export class AppComponent implements OnInit {
     this.multiWindowService.onWindows().subscribe((knownWindows) => {
       this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
       if (this.location.path().match(this.drawingsURL) || this.location.path().match(this.graphicalTakeoffURL)) {
-        let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
-        if (parentTabId === "undefined" && !this.disableApplication) {
-          this.disableApplication = true;
-          let message = this.translation.translate('app.alertMessage');
-          alert(message);
+        if (this.activeEstimate) {
+          let parentTabId = localStorage.getItem(this.activeEstimate.id + "-parentTabId");
+          if (parentTabId === "undefined" && !this.disableApplication) {
+            this.disableApplication = true;
+            let message = this.translation.translate('app.alertMessage');
+            alert(message);
+          }
         }
       } else if (this.location.path().match(this.estimateURL)) {
         let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
