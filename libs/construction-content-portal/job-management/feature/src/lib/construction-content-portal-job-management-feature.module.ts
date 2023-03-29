@@ -20,6 +20,8 @@ import {
   DxDateBoxModule,
   DxTextAreaModule,
   DxDataGridModule,
+  DxAccordionModule,
+  DxDropDownButtonModule,
 } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
@@ -37,7 +39,6 @@ import { NotesCellTemplateComponent } from './components/job-configuration-grid/
 import { ApprovalStatusCellTemplateComponent } from './components/job-configuration-grid/templates/approval-status-cell-template.component';
 import { MapStatusCellTemplateComponent } from './components/job-configuration-grid/templates/map-status-cell-template.component';
 import { BusinessRulesCellTemplateComponent } from './components/job-configuration-grid/templates/business-rules-cell-template.component';
-import { AddNewPropertyMapComponent } from './components/add-new-property-map/add-new-property-map.component';
 import { JobTransformationComponent } from './components/job-transformation/job-transformation.component';
 import { PropertyGroupTemplateComponent } from './components/job-configuration-grid/templates/property-group-template.component';
 import { DerivedHeaderGridComponent } from './components/job-transformation/draggable-grid-components/derived-header-grid.component';
@@ -45,6 +46,10 @@ import { DerivedUomGridComponent } from './components/job-transformation/draggab
 import { DerivedValueGridComponent } from './components/job-transformation/draggable-grid-components/derived-value-grid.component';
 import { JobConfigurationReworkComponent } from './components/job-configuration-rework/job-configuration-rework.component';
 import { JobsPreviewGridComponent } from './components/jobs-preview-grid/jobs-preview-grid.component';
+import { AttributeValueMappingComponent } from './components/attribute-value-mapping/attribute-value-mapping.component';
+import { PropertyValueMappingComponent } from './components/property-value-mapping/property-value-mapping.component';
+import { AddNewHeaderMapComponent } from './components/add-new-header-map/add-new-header-map.component';
+import { AddNewPropertyValueComponent } from './components/add-new-property-value/add-new-property-value.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -75,7 +80,9 @@ export const jobManagementFeatureRoutes: Route[] = [
     DxDateBoxModule,
     DxTextAreaModule,
     DxToastModule,
-    DxDataGridModule
+    DxDataGridModule,
+    DxAccordionModule,
+    DxDropDownButtonModule
   ],
   declarations: [
     JobManagementSummaryGridComponent,
@@ -95,11 +102,14 @@ export const jobManagementFeatureRoutes: Route[] = [
     MapStatusCellTemplateComponent,
     BusinessRulesCellTemplateComponent,
     AddNewHeaderComponent,
-    AddNewPropertyMapComponent,
     DerivedHeaderGridComponent,
     DerivedValueGridComponent,
     DerivedUomGridComponent,
-    JobConfigurationReworkComponent
+    JobConfigurationReworkComponent,
+    AttributeValueMappingComponent,
+    PropertyValueMappingComponent,
+    AddNewHeaderMapComponent,
+    AddNewPropertyValueComponent
   ],
   providers: [
     {

@@ -107,23 +107,19 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
-  showOnDrawing: boolean;
   drawingLegend: boolean;
   symbolPoints: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
-  drawingExport: boolean;
   autoCountTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
-  canvasRendering: boolean;
   drawingCompare: boolean;
   keyboardShortcuts: boolean;
   multiPageRuns: boolean;
   detachedWindows: boolean;
   debugTools: boolean;
   selectionOutline: boolean;
-  pinnedViews: boolean;
   linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;

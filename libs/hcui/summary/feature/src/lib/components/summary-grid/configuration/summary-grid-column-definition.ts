@@ -5,7 +5,7 @@ import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworks
 import { TranslocoService } from '@ngneat/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { StateService } from '../../../application-services/state.service';
+import { StateService } from '@hcworkspace/hcui/summary/data-access';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
 import { SummaryWbsGroupingTemplateComponent } from '../templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';

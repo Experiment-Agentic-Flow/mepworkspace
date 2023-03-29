@@ -31,7 +31,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     userSettings$: of(),
     IsUserSettingsLoaded$: of(true),
     saveUserSettings() {},
-    updateUserSettings(){}
+    updateUserSettings() {},
   };
 
   const sharedUserSettingsDataAccessStateServiceStub = {
@@ -117,17 +117,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     );
   });
 
-  describe('enableShowOnDrawingFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_ShowOnDrawing: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableShowOnDrawingFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableSymbolPointsFeature$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -135,17 +124,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SymbolPoints: value } });
         const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
         expect(subject.enableSymbolPointsFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enablePerformanceFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_CanvasRendering: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enablePerformanceFeature$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -198,7 +176,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
   it('isEUContent$ should provide true by default', (done) => {
     const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-    subject.isEUContent$.subscribe(result => {
+    subject.isEUContent$.subscribe((result) => {
       expect(result).toBeTruthy();
       done();
     });

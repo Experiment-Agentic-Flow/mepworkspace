@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
 import { StateService } from '../../application-services/state.service';
-import { take, takeUntil, tap } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-hvac-specifications-shell',
@@ -14,7 +14,6 @@ export class ShellComponent implements OnInit, OnDestroy {
 
   customerAccountName: string;
   isSpinnerVisible = false;
-  showSiteUnderConstruction = false;
     
   constructor(
     private readonly hvacSpecificationsFacade: HvacSpecificationsFacade,
@@ -25,12 +24,6 @@ export class ShellComponent implements OnInit, OnDestroy {
       .subscribe((customer) =>
         this.customerAccountName = customer.accountName
       );
-
-    this.stateService.featureShowSiteUnderConstruction$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((showSiteUnderConstruction: boolean) => {
-        this.showSiteUnderConstruction = showSiteUnderConstruction;
-    });
   }
 
   ngOnInit(): void {

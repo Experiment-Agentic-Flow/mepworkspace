@@ -110,7 +110,8 @@
     "assemblyDescriptionNotUnique": "Assembly Description must be unique",
     "assemblyAddItemSuccess": "Successfully added item to the assembly",
     "assemblyAddItemFailure": "Failed to add item to the assembly",
-    "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated"
+    "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated",
+    "takeoffFavoritesLuckinsError":"Unable to takeoff from Favourites, please re-add/replace this item in the Favourite List"
   },
   "auditTrailAttachments": {
     "title": "Attachments"
@@ -175,5 +176,8 @@
     "description": "Item Description",
     "catalogNumber": "Catalogue Number",
     "size": "Size"
+  },
+  "unlinkAnnotation": {
+    "successUnlink": "Successfully unlinked item from annotation"
   }
 }
