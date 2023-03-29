@@ -204,4 +204,9 @@ export class SharedAnnotationStateService extends StateService {
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
   }
+
+  
+  downloadDrawingOverlay(overlay: DrawingOverlay) {
+    this.drawingsFacade.downloadDrawingOverlay(overlay);
+  }
 }
