@@ -32,7 +32,7 @@ const routes: Routes = [
       } as TopBarElements,
       featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuCompanyHVAC'],
+      //menuItemIds: ['menuCompanyHVAC'], The menu item ids is disabled since the user cannot navigate from the menu to the home page (since parent items cannot be navigated to)
     },
   },
   {
