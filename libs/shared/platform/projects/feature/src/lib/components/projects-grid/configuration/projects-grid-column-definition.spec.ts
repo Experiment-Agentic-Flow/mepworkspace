@@ -14,7 +14,13 @@ describe('ProjectsGridColumnDefinition', () => {
     const cases = [
       {
         propertyName: 'name',
-        expected: { dataField: 'name', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100, width: '20%' },
+        expected: {
+          dataField: 'name',
+          alignment: 'left',
+          cssClass: 'read-only-cell',
+          minWidth: 100,
+          width: '50%'
+        },
       },
       {
         propertyName: 'startDate',
@@ -41,9 +47,9 @@ describe('ProjectsGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'modifiedOn',
+        propertyName: 'modificationDate',
         expected: {
-          dataField: 'modifiedOn',
+          dataField: 'modificationDate',
           alignment: 'left',
           cssClass: 'read-only-cell',
           minWidth: 100,
@@ -57,7 +63,8 @@ describe('ProjectsGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           minWidth: 100,
-          width: '20%',
+          width: '30%',
+          calculateCellValue: () => 'calculateCellValue'
         },
       },
       {
@@ -77,8 +84,8 @@ describe('ProjectsGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           minWidth: 100,
-          width: '20%',
-          calculateCellValue: () => 'calculateCellValue',
+          width: '30%',
+          calculateCellValue: () => 'calculateCellValue'
         },
       },
     ];
