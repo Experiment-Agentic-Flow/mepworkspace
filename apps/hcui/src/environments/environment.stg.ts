@@ -155,6 +155,7 @@ export const environment: IEnvironment = {
     regionsIndustries: [
       { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
       { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] }
     ],
   },
   contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
