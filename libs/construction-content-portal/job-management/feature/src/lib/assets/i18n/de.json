@@ -17,6 +17,10 @@
   "createMfr": "Create New Manufacturer",
   "addNewHeaderMap": "Add New Header Map",
   "addNewHeader": "Add New Header",
+  "addNewValue": "Add New Value",
+  "addNewPropertyValue": "Add New Property Value",
+  "lookUpTable": "Look Up Table",
+  "value": "Value",
   "configExists": "Configuration Exists",
   "yes": "Yes",
   "no": "No",
@@ -102,5 +106,6 @@
   "reSubmit": "Re-Submit",
   "exampleofValues":"Example of Values",
   "complete": "Complete",
-  "attributeValueMapping": "Attribute Value Mapping"
+  "attributeValueMapping": "Attribute Value Mapping",
+  "providedValue": "Provided Value"
 }

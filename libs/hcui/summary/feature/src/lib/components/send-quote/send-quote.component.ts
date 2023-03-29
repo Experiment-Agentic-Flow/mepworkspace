@@ -3,9 +3,8 @@ import { NgForm } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { Observable } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { MantaEmailRequest, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { MantaEmailRequest, SummaryFacade, StateService } from '@hcworkspace/hcui/summary/data-access';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({

@@ -2,6 +2,7 @@ import {
   JobConfigDialog,
   JobTransformDialog,
   NewPropertyDialog,
+  NewPropertyValueDialog,
   AddNewHeaderDialog,
   ConfirmationDialog,
   JobConfigReviewDialog,
@@ -24,6 +25,7 @@ export interface JobManagementState {
   addNewMfrDialogFlag: boolean;
   addNewHeaderDialog: AddNewHeaderDialog;
   addNewPropertyDialog: NewPropertyDialog;
+  addNewPropertyValueDialog: NewPropertyValueDialog;
   confirmationDialog: ConfirmationDialog;
   jobConfigReworkDialog: JobConfigReworkDialog;
   attributeValueMapping: AttributeValueMappingDialog;
@@ -50,7 +52,7 @@ export const initialJobManagementState: JobManagementState = {
   addNewHeaderDialog: {
     flag: false,
     newHeaderData: jobConfigurationData,
-    jobConfigData: [jobConfigurationData],
+    jobConfigData: [],
   },
   addNewPropertyDialog: {
     flag: false,
@@ -59,22 +61,12 @@ export const initialJobManagementState: JobManagementState = {
   jobConfigDialog: {
     name: null,
     flag: false,
-    jobConfigData: [jobConfigurationData],
+    jobConfigData: [],
   },
   jobTransformDialog: {
     name: null,
     flag: false,
-    jobTransformData: [
-      {
-        id: null,
-        derivedHeaderName: null,
-        derivedHeaderValue: null,
-        derivedValueName: null,
-        derivedSampleValue: null,
-        derivedUomName: null,
-        derivedUomValue: null,
-      },
-    ],
+    jobTransformData: [],
   },
   confirmationDialog: {
     flag: false,
@@ -83,38 +75,27 @@ export const initialJobManagementState: JobManagementState = {
   jobConfigReviewDialog: {
     name: null,
     flag: false,
-    jobConfigReviewData: [
-      {
-        id: null,
-        propertyGroup: null,
-        importedFileHeader: null,
-        sampleValue: null,
-        mappedTo: null,
-        businessRule: null,
-        notes: null,
-        mapStatus: null,
-        approvalStatus: null,
-      },
-    ],
+    jobConfigReviewData: [],
   },
   jobConfigReworkDialog: {
     name: null,
     flag: false,
-    jobConfigData: [jobConfigurationData],
+    jobConfigData: [],
   },
   attributeValueMapping: {
     flag: false,
     name: null,
-    attributeValueData: [
-      {
-        id: null,
-        name: null,
-        providedValue: null,
-        mappedTo: null,
-        mappingStatus: null,
-      },
-    ],
+    attributeValueData: [],
   },
+  addNewPropertyValueDialog: {
+    flag: false,
+    propertyValueData:{
+      id: null,
+      providedName: null,
+      mappedTo: null,
+      mapStatus: null
+    }
+  }
 };
 
 const reducer = createReducer(
@@ -136,6 +117,10 @@ const reducer = createReducer(
   on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({
     ...state,
     addNewPropertyDialog: action.NewPropertyDialog,
+  })),
+  on(JobManagementActions.handleAddNewPropertyValueDialog, (state, action) => ({
+    ...state,
+    addNewPropertyValueDialog: action.NewPropertyValueDialog,
   })),
   on(JobManagementActions.handleConfirmationDialog, (state, action) => ({
     ...state,

@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { Router } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -27,10 +27,8 @@ export class SharedDrawingsStateService extends StateService {
   isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
-  isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   enableDetachedWindows$: Observable<boolean>;
-  drawingExportDisabled$: Observable<boolean>;
   setProjectOnEstimateRoute = null;
 
   constructor(
@@ -41,7 +39,7 @@ export class SharedDrawingsStateService extends StateService {
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: EstimatesFacade,
     private config: DrawingsDataAccessConfig,
-    private router: Router,
+    private router: Router
   ) {
     super();
     const environmentFeatures = environment.features;
@@ -52,8 +50,8 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedEstimateId$ = of(estimateId);
 
     this.selectedEstimate$ = this.estimatesFacade.allEstimates$.pipe(
-      map((estimates) => estimates.find(estimate => estimate.id === estimateId))
-    )
+      map((estimates) => estimates.find((estimate) => estimate.id === estimateId))
+    );
 
     // this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
@@ -64,10 +62,8 @@ export class SharedDrawingsStateService extends StateService {
     this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_ServerlessConversion)
     );
-    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = of(false);
     this.enableDetachedWindows$ = of(false);
-    this.drawingExportDisabled$ = of(true);
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

@@ -1,0 +1,13 @@
+<dx-button
+  *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'"
+  class="import-btn"
+  stylingMode="outlined"
+  type="default"
+  text="{{ t('import') }}"
+  icon="/assets/images/import.svg"
+  (onClick)="onImportClick()"
+  [elementAttr]="{ id: 'jobAnalysisImportBtn' }"
+>
+</dx-button>
+
+<mep-import-cross-reference *ngIf="isImportCrossReferencePopUpVisible$ | async"></mep-import-cross-reference>
