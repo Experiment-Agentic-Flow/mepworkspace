@@ -99,6 +99,8 @@ namespace ctui_e2e.Helpers.Assemblies
 
     public void AssemblyIsPresent(string assemblyName)
     {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       Assert.Equal(assemblyName, _assembliesPage.ReturnTextForAssemblyName());
     }
 

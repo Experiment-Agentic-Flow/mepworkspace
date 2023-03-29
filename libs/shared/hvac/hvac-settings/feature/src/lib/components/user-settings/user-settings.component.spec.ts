@@ -5,9 +5,7 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { MockService } from "ng-mocks";
 import { UserSettingsComponent } from './user-settings.component';
-import { Customer } from "@hcworkspace/shared/platform/mep-license/model";
 import { of } from "rxjs";
-import { Discriminator } from "@hcworkspace/data-models/estimate-models";
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from "@angular/core";
 import { MeasurementSystem } from "@hcworkspace/shared/estimating/estimates/model";
 
@@ -67,12 +65,12 @@ describe('UserSettingsComponent', () => {
       expect(component.measurementUnit).toBe(unit);
     });
 
-    it('should set showBusy to false', () => {
-      component.showBusy = true;
+    it('should set isSpinnerVisible to false', () => {
+      component.isSpinnerVisible = true;
 
       component.ngOnInit();
 
-      expect(component.showBusy).toBeFalse();
+      expect(component.isSpinnerVisible).toBeFalse();
     });
   });
 
