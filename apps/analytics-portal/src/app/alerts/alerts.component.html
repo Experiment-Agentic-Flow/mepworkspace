@@ -1,26 +1,31 @@
 <div class="alerts-header" *ngIf="isPremium">
-  <h4>Alerts</h4>
+  <h4 id="alerts-header">Alerts</h4>
 </div>
 <div class="modus-content-columns">
   <div *ngIf="!isPremium" class="modus-content p-4 non-premium-message">
-    <h1>Alerts</h1>
+    <h1 id="alerts-header-nonPremium-">Alerts</h1>
     <p></p>
-    This feature enables users to receive reports outside the tool and share these reports with other users
+    <p id="alerts-description-nonPremium">This feature enables users to receive reports outside the tool and share these reports with other users</p>
     <p></p>
-    <p>Click <a target="_blank" (click)="sendMarketingEmail()">here</a> to be contacted by an account representative to gain access to the full power of Construction Analytics.</p>
+    <p id="alerts-text-marketingEmail">Click
+      <a target="_blank" (click)="sendMarketingEmail()" id="alerts-link-marketingEmail">
+        here
+      </a> to be contacted by an account representative to gain access to the full power of Construction Analytics.</p>
   </div>
   <div class="modus-panel panel-lg shadow-lg" *ngIf="isPremium">
     <div class="add-button-header">
-      <button id="addNewAlert" class="btn btn-primary" (click)="initiateCreationProcess()">Add New</button>
+      <button id="alerts-button-addNew" class="btn btn-primary" (click)="initiateCreationProcess()">Add New</button>
     </div>
-    <div class="panel-body">
+    <div class="panel-body" id="alerts-list">
       <div class="scroll-container p-2" *ngIf="hasItems">
         <ul id="list-group" class="list-group" [ngClass]="{'no-selected' : !selectedItem}">
-          <li class="list-group-item" *ngFor="let item of items | async | sortAlerts: items"
+          <li class="list-group-item"
+            *ngFor="let item of items | async | sortAlerts: items; let i = index"
+            [id]="'alerts-list-item-'+ i"
             (click)="openNotification(item)" [ngClass]="{'selected' : item === selectedItem}">
             <em class="modus-icon material-icons">notifications</em>
             <div class="body-text-wrapper">
-              <div class="body-text">{{ item.name }}</div>
+              <div class="body-text" [id]="'alerts-list-name-'+i">{{ item.name }}</div>
             </div>
           </li>
         </ul>
@@ -31,9 +36,9 @@
     </div>
   </div>
   <div role="content-container" id="content-container" *ngIf="isPremium">
-    <div class="modus-content p-4" id="default-content" *ngIf="!isCreating && !selectedItem">
-      <h1>Alerts Setup</h1>
-      <p>Create and manage alerts to receive an email notification for alerts-related activity.</p>
+    <div class="modus-content p-4" id="default-content alerts-default-content" *ngIf="!isCreating && !selectedItem">
+      <h1 id="alerts-default-header">Alerts Setup</h1>
+      <p id="alerts-default-text">Create and manage alerts to receive an email notification for alerts-related activity.</p>
       <hr>
     </div>
     <app-alerts-report [alert]="selectedItem" [regionFilters]="regions"

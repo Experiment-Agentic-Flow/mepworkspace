@@ -75,4 +75,11 @@ describe('JobConfigurationReviewComponent', () => {
     component.downloadSourceFile();
     expect(component.downloadSourceFile).toHaveBeenCalled();
   });
+
+  it('should return approval button flag', () => {
+    spyOn(component, 'receiveApprovalStatusValue').and.callThrough();
+    component.receiveApprovalStatusValue();
+    expect(component.receiveApprovalStatusValue).toHaveBeenCalled();
+  });
+
 });

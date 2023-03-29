@@ -216,12 +216,15 @@ export class AppComponent implements OnInit {
   }    
 
   titleBarItemNameChange(nameAndId: {id: string, name: string}) : TitleBarItem{
+    this.titleBarItem = undefined;
     if (this.allTitleBarItems && nameAndId) {
       const me = this.allTitleBarItems.firstOrDefault((dto) => dto.id === nameAndId.id);
       if (me) {
         me.name = nameAndId.name;
       }
       return me;
+    } else if(nameAndId) {
+      return nameAndId;
     }
   }
 
@@ -394,12 +397,11 @@ export class AppComponent implements OnInit {
       this.allTitleBarItems = allTitleBarItems;
     });
 
-    this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => {    
-      // Commenting the below code for MEPTW-4604  
-      // let titleBarItem = this.titleBarItemNameChange(nameAndId);
-      // this.setTitleBarItem(titleBarItem);
-      this.titleBarItemNameChange(nameAndId);
-      this.setTitleBarItem(nameAndId);
+    this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => { 
+      let titleBarItem = this.titleBarItemNameChange(nameAndId);
+      setTimeout(() => {        
+        this.setTitleBarItem(titleBarItem);
+      }, 0);
     });
 
     this.titleBarService.titleBarItem$.pipe(takeUntil(this.unsubscribe)).subscribe((titleBarItem) => {
@@ -442,8 +444,8 @@ export class AppComponent implements OnInit {
 
   setEstimateId(id: string) {
     this.estimateId = id;
-    if (this.location.path().match(this.drawingsURL)) {
-      this.multiWindowService.name = this.estimateId;
+    if (this.location.path().includes(this.drawingsURL)) {
+      this.multiWindowService.name = location.href.split('=')[1];
     }
   }
 

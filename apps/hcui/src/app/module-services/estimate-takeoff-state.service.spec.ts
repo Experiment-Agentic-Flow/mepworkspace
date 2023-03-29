@@ -12,7 +12,6 @@ import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworksp
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -55,7 +54,13 @@ describe('EstimateTakeoffStateService', () => {
     get featureDevAddTakeoffSaga$() {
       return EMPTY;
     },
-    featureFlagData$: EMPTY
+    featureFlagData$: EMPTY,
+    get featureLinkUnlinkAnnotation$() {
+      return of(false);
+    },
+    get featureTopazDiscoveryUK$() {
+      return of(false);
+    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -651,5 +656,33 @@ describe('EstimateTakeoffStateService', () => {
     service.initializeGraphicalTakeoffStateForSaga();
 
     expect(graphicalTakeoffFacade.initializeStateForSagaTakeoff).toHaveBeenCalledTimes(1);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureLinkUnlinkAnnotation$$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade,'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
+
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureLinkUnlinkAnnotation$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureTopazDiscoveryUK$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade,'featureTopazDiscoveryUK$').and.returnValue(of(testcase));
+
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureTopazDiscoveryUK$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
   });
 });

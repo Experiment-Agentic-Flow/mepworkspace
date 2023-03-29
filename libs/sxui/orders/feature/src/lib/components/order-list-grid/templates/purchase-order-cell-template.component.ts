@@ -3,6 +3,7 @@ import { Component } from "@angular/core";
 import { Router } from '@angular/router';
 import { map, take} from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
+import { OrderSummary } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   selector: 'mep-purchase-order-cell-template',
@@ -12,7 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    <a href="javascript:;" (click)="navigateToOrders(cell.data.id)">{{cell.data.number}}</a>
+    <a href="javascript:;" (click)="navigateToOrders(cell.data)">{{cell.data.number}}</a>
     </div>
   `
 })
@@ -22,7 +23,8 @@ export class PurchaseOrderCellTemplateComponent{
   constructor(private router: Router, private stateService: StateService, private translocoService: TranslocoService){
   }
 
-  public navigateToOrders(orderId: string){
+  public navigateToOrders(orderSummary: OrderSummary) {
+    this.stateService.selectProject(orderSummary.projectId);
 
     this.stateService.selectedProject$.pipe(
       map((selectedProject) => {
@@ -44,7 +46,7 @@ export class PurchaseOrderCellTemplateComponent{
       take(1)
     ).subscribe((breadCrumbs) => {
       this.router.navigate(['/orders'], {
-        queryParams: {orderIds: [orderId]},
+        queryParams: {orderIds: [orderSummary.id]},
         state: {
           breadCrumbs: [...breadCrumbs]
         }

@@ -21,6 +21,7 @@ describe('ShellComponent', () => {
   let fixture: ComponentFixture<ShellComponent>;
   let mockStateService: StateService;
   let mockHvacSpecificationsFacade: HvacSpecificationsFacade;
+   
 
   beforeEach(waitForAsync(() => {
     mockStateService = MockService(StateService, {

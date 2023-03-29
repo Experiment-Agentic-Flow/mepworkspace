@@ -5,7 +5,7 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { TakeoffAssembliesStateService } from '../../application-services/state.service';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-assembly-takeoff',
@@ -13,15 +13,12 @@ import { TakeoffAssembliesStateService } from '../../application-services/state.
   styleUrls: ['./assembly-takeoff.component.scss'],
 })
 export class AssemblyTakeoffComponent implements OnInit, OnDestroy {
-  @Input() panelHeight = 'calc(100vh - 86px)';
-  @Input() panelTopPosition: string = '39px';
-
   contentSearchOptions = new ContentSearchOptions();
 
   unsubscribe$ = new Subject();
 
   constructor(
-    private stateService: TakeoffAssembliesStateService,
+    private stateService: TakeoffAssembliesFeatureStateServiceInterface,
     private translocoService: TranslocoService,
     private sharedTakeoffFacade: SharedTakeoffFacade,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
@@ -40,7 +37,7 @@ export class AssemblyTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemAdded$.subscribe((e) => {      
+    options?.api?.events.searchItemAdded$.subscribe((e) => {
       this.sharedTakeoffFacade.takeoffContentSelected(e.providerKey, e.data.id);
     });
   }

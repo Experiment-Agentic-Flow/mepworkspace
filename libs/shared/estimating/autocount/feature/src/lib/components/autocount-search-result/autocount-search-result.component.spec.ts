@@ -42,7 +42,7 @@ describe('AutoCountSearchResultComponent', () => {
     stylesFacade = MockService(StylesFacade);
     spyOnAllFunctions(stylesFacade);
     stylesFacade.activeStyleId$ = of('active-style-id');
-    stylesFacade.styles$ = NEVER;
+    stylesFacade.companyStyles$ = NEVER;
 
     searchResultService = MockService(SearchResultService);
     spyOnAllFunctions(searchResultService);
@@ -401,7 +401,7 @@ describe('AutoCountSearchResultComponent', () => {
           },
         ];
 
-        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url,50, 0);
+        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url, 50, 0);
       }
       expect(cropImageService.getDataUrls).toHaveBeenCalledTimes(3);
     }));
@@ -1030,7 +1030,7 @@ describe('AutoCountSearchResultComponent', () => {
       autocountFacade.selectedMatches$ = of(selectedMatches);
 
       stylesFacade.activeStyleId$ = of('1');
-      stylesFacade.styles$ = of(styles);
+      stylesFacade.companyStyles$ = of(styles);
 
       createComponent().init(searchResult.searchId);
       const expectedMatches: MatchExtended = { ...searchResult.matches[1] };

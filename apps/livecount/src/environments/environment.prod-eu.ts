@@ -54,7 +54,6 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: true,
     settings: true,
-    showOnDrawing: false,
     drawingLegend: true,
     symbolPoints: false,
     manualCountTool: true,
@@ -63,7 +62,6 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     areaTool: true,
     mergeSplit: true,
-    canvasRendering: false,
     createJobs: false,
     drawingCompare: false,
     keyboardShortcuts: false,
@@ -73,7 +71,6 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
-    pinnedViews: false,
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,

@@ -1,4 +1,4 @@
-import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
+import { Gauge, Metal } from '@hcworkspace/shared/hvac/specifications/model';
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -8,7 +8,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 
 @Directive({ selector: '[mepSpinner]' })
@@ -90,10 +90,10 @@ describe('MaterialsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.dataSource).toBe(testValue);
+      expect(component.materialsDataSource).toBe(testValue);
     });
 
-    it(`should set the selectedItem when the metals list changes and an item is selected, then call the tree's selectItem`, fakeAsync(() => {
+    it(`should set the selectedMaterialItem when the metals list changes and an item is selected, then call the tree's selectItem`, fakeAsync(() => {
       component.mepTree = { treeView: { instance: { selectItem(materialId) { } } } } as any;
       const selectItemSpy = spyOn(component.mepTree.treeView.instance, 'selectItem');
       const testId = 'testId';
@@ -101,12 +101,12 @@ describe('MaterialsComponent', () => {
       const testValue = [{ metalId: testId, name: testName }, { metalId: 'testId2', name: 'testName2' }] as Metal[];
       hvacFacade.selectedMaterialId$ = of(testId);
       hvacFacade.metals$ = of(testValue);
-      component.selectedItem = { metalId: testId, name: 'oldName' };;
+      component.selectedMaterialItem = { metalId: testId, name: 'oldName' };;
 
       component.ngOnInit();
       tick();
 
-      expect(component.selectedItem.name).toBe(testName);
+      expect(component.selectedMaterialItem.name).toBe(testName);
       expect(selectItemSpy).toHaveBeenCalledWith(testId);
     }));
   });
@@ -133,12 +133,12 @@ describe('MaterialsComponent', () => {
     describe('openEditDialog', () => {
       it('should set the expected dialog parameters and show the dialog', () => {
         const showSpy = spyOn(component.dialog.instance, 'show');
-        const selectedItemName = 'selectedItemName';
-        component.selectedItem = { name: selectedItemName };
+        const selectedMaterialItemName = 'selectedMaterialItemName';
+        component.selectedMaterialItem = { name: selectedMaterialItemName };
 
         const expectedParameters = {
           action: 'edit',
-          input: selectedItemName,
+          input: selectedMaterialItemName,
           title: 'en.hvacSpecifications.materials.editMaterialDialog.editMaterial',
           label: 'en.hvacSpecifications.materials.editMaterialDialog.materialName',
           cancel: 'en.cancelButton',
@@ -214,7 +214,7 @@ describe('MaterialsComponent', () => {
           { metalId: 'Metal 2', name: 'Metal 2' },
           { metalId: 'Metal 3', name: 'Metal 3' },
         ] as Metal[];
-        component.selectedItem = { metalId: 'Metal 2' };
+        component.selectedMaterialItem = { metalId: 'Metal 2' };
 
         hvacFacade.metals$ = of(metals);
 
@@ -229,12 +229,10 @@ describe('MaterialsComponent', () => {
 
     describe('editMetal', () => {
       it('should call editMetal on the facade with the metalId and a metalReplaceRequest', () => {
-        const shopId = 'shopId';
         const metalId = 'metalId';
         const metalName = 'metalName';
         const request = { name: metalName };
-        component.shopId = shopId;
-        component.selectedItem = { metalId: metalId };
+        component.selectedMaterialItem = { metalId: metalId };
 
         component.editMetal(metalName);
 
@@ -243,13 +241,15 @@ describe('MaterialsComponent', () => {
     });
 
     describe('onItemClick', () => {
-      let event;
+      let componentStub;
 
       beforeEach(() => {
-        event = { itemData: { metalId: 'metalId' }, component: { unselectAll() { }, selectItem(data) { } } };
+        componentStub = { unselectAll() {}, selectItem(data) {} };
       });
 
       it('should re-select the item', fakeAsync(() => {
+        let event = { itemData: { metalId: 'metalId' }, component: componentStub };
+
         const unselectSpy = spyOn(event.component, 'unselectAll');
         const selectSpy = spyOn(event.component, 'selectItem');
 
@@ -260,16 +260,52 @@ describe('MaterialsComponent', () => {
         expect(selectSpy).toHaveBeenCalledWith(event.itemData);
       }));
 
-      it('should set selectedItem', fakeAsync(() => {
-        event.itemData = 'testData';
+      it('should not set selectedMaterialItem when the selectedMaterialItem is undefined and event.metalId is undefined', fakeAsync(() => {
+        let event = { itemData: 'testData', component: componentStub };
 
         component.onItemClick(event);
         tick();
 
-        expect(component.selectedItem).toBe('testData');
+        expect(component.selectedMaterialItem).toBe(undefined);
+      }));
+
+      it('should not set selectedMaterialItem when the selectedMaterialItem.metalId and event.metalId have the same value', fakeAsync(() => {
+        let event = { itemData: { metalId: 'metalId' }, component: componentStub };
+
+        let metal = { metalId: 'metalId' };
+        component.selectedMaterialItem = metal;
+
+        component.onItemClick(event);
+        tick();
+
+        // Expecting to keep the previous metal id
+        expect(component.selectedMaterialItem).not.toBe(event.itemData);
+        expect(component.selectedMaterialItem).toBe(metal);
+      }));
+
+      it('should set selectedMaterialItem when selectedMaterialItem is undefined and event.metalId is defined', fakeAsync(() => {
+        let event = { itemData: { metalId: 'metalId' }, component: componentStub };
+
+        component.onItemClick(event);
+        tick();
+
+        expect(component.selectedMaterialItem).toBe(event.itemData);
+      }));
+
+      it('should set selectedMaterialItem when selectedMaterialItem.metalId has a different value than event.metalId', fakeAsync(() => {
+        let event = { itemData: { metalId: 'newMetalId' }, component: componentStub };
+
+        component.selectedMaterialItem = { metalId: 'metalId' };
+
+        component.onItemClick(event);
+        tick();
+
+        expect(component.selectedMaterialItem).toBe(event.itemData);
       }));
 
       it('should call setSelectedMaterial on the facade with the selected metalId', fakeAsync(() => {
+        let event = { itemData: { metalId: 'metalId' }, component: componentStub };
+
         component.onItemClick(event);
         tick();
 
@@ -277,6 +313,8 @@ describe('MaterialsComponent', () => {
       }));
 
       it('should set isEditDisabled to false', fakeAsync(() => {
+        let event = { itemData: { metalId: 'metalId' }, component: componentStub };
+
         component.isEditDisabled$.next(true);
 
         component.onItemClick(event);
