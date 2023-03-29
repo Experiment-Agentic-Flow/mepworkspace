@@ -838,5 +838,6 @@
             "parentResponseStatus": "Matched by Item ID",
             "altItems": []
         }
-    ]
+    ],
+    "distributorCompanyName":"{ Distributor Company Name }"
 }
