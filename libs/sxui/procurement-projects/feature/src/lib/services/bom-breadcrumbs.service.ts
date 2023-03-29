@@ -3,14 +3,12 @@ import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class BomBreadcrumbsService {
   constructor(
     private projectsFacade: SxuiProjectsFacade,
-    private translocoService: TranslocoService,
-    private stateService: StateService) {}
+    private translocoService: TranslocoService) {}
 
   projectBreadCrumbs$ = combineLatest([this.projectsFacade.selectedProject$, this.projectsFacade.selectedBom$]).pipe(
     map(([selectedProject, selectedBom]) => {
@@ -55,7 +53,7 @@ export class BomBreadcrumbsService {
     })
   );
 
-  orderListBreadCrumbs$ = combineLatest([this.projectsFacade.bom$, this.stateService.projectInfo$]).pipe(
+  orderListBreadCrumbs$ = combineLatest([this.projectsFacade.bom$, this.projectsFacade.selectedProject$]).pipe(
     map(([bom, project]) => {
     return [
       {

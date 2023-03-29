@@ -262,23 +262,6 @@ describe('FavoritesTakeoffComponent', () => {
   });
 
   describe('Add takeoff', () => {
-    it('should set the top position of add takeoff item slider panel to adjust for the application top menu', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
-      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-      fixture.componentInstance.showAddTakeoffPanel$.next(true);
-      fixture.detectChanges();
-
-      const takeoffAddItemComponent = fixture.debugElement
-        .query(By.directive(TakeoffAddItemComponent))
-        .injector.get(TakeoffAddItemComponent);
-
-      expect(takeoffAddItemComponent.panelTopPosition).toEqual('39px');
-    });
-
     it('should open the panel when a search result is selected', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
 
@@ -618,23 +601,6 @@ describe('FavoritesTakeoffComponent', () => {
       expect(takeoffAddAssemblyComponent).toBeDefined();
     });
 
-    it('should set the top position of add takeoff assembly slider panel to adjust for the application top menu', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
-      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-      fixture.componentInstance.showAddTakeoffPanel$.next(true);
-      fixture.detectChanges();
-
-      const takeoffAddAssemblyComponent = fixture.debugElement
-        .query(By.directive(TakeoffAddAssemblyComponent))
-        .injector.get(TakeoffAddAssemblyComponent);
-
-      expect(takeoffAddAssemblyComponent.panelTopPosition).toEqual('39px');
-    });
-
     it('should open the panel when an assembly search result is selected', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
       const stateService: StateService = TestBed.inject(StateService);
@@ -791,16 +757,5 @@ describe('FavoritesTakeoffComponent', () => {
 
       expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalled();
     });
-  });
-
-  it('should change panelHeight if featureDevBreadcrumbs is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureDevBreadcrumbs$ = of(true);
-
-    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.panelHeight).toEqual('calc(100vh - 119px)');
   });
 });
