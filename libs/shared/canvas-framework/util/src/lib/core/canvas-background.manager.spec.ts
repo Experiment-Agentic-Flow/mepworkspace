@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
@@ -161,6 +161,41 @@ describe('CanvasBackgroundManager', () => {
             undefined
           );
         }));
+
+        it('should call afterImageLoadedCallback when images are loaded and when set observable emits', fakeAsync(async () => {
+          const preferredRenderingMode$ = new BehaviorSubject<'default' | 'pdf'>('pdf');
+          canvasBackgroundManager.preferredRenderingMode$ = preferredRenderingMode$;
+
+          const callback1 = jasmine.createSpy('callback1');
+          const callback2 = jasmine.createSpy('callback2');
+          const afterImageLoadedCallback$ = new BehaviorSubject<(img: fabric.Image) => void>(callback1);
+          canvasBackgroundManager.afterImageLoadedCallback$ = afterImageLoadedCallback$;
+
+          (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).and.callFake((imgOrUrl) => {
+            ActiveCanvas.backgroundCanvas.backgroundImage =
+              typeof imgOrUrl === 'string' ? ({ name: imgOrUrl } as fabric.Image) : imgOrUrl;
+          });
+
+          await canvasBackgroundManager.loadBackground({
+            pngPath: 'test-png-path',
+            pdfPath: 'test-pdf-path',
+            rotation: 0,
+          });
+          tick(50);
+
+          expect(callback1).toHaveBeenCalledTimes(1);
+          expect(callback1).toHaveBeenCalledWith({ name: 'test-pdf-path_150_undefined' });
+          expect(callback2).not.toHaveBeenCalled();
+          callback1.calls.reset();
+
+          preferredRenderingMode$.next('default');
+          afterImageLoadedCallback$.next(callback2);
+          tick(50);
+
+          expect(callback1).not.toHaveBeenCalled();
+          expect(callback2).toHaveBeenCalledTimes(1);
+          expect(callback2).toHaveBeenCalledWith({ name: 'test-png-path' });
+        }));
       });
 
       describe('if client CANNOT load PDFs', () => {
@@ -284,6 +319,41 @@ describe('CanvasBackgroundManager', () => {
         expect(loaded1).toBe(false);
         expect(loaded2).toBe(true);
         tick();
+      }));
+
+      it('should call afterImageLoadedCallback when SVG image is loaded and when set observable emits', fakeAsync(async () => {
+        const preferredRenderingMode$ = new BehaviorSubject<'default' | 'pdf'>('pdf');
+        canvasBackgroundManager.preferredRenderingMode$ = preferredRenderingMode$;
+
+        const callback1 = jasmine.createSpy('callback1');
+        const callback2 = jasmine.createSpy('callback2');
+        const afterImageLoadedCallback$ = new BehaviorSubject<(img: fabric.Image) => void>(callback1);
+        canvasBackgroundManager.afterImageLoadedCallback$ = afterImageLoadedCallback$;
+
+        (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).and.callFake((imgOrUrl) => {
+          ActiveCanvas.backgroundCanvas.backgroundImage =
+            typeof imgOrUrl === 'string' ? ({ name: imgOrUrl } as fabric.Image) : imgOrUrl;
+        });
+
+        await canvasBackgroundManager.loadBackground({
+          pngPath: 'test-png-path',
+          svgPath: 'test-svg-path',
+          rotation: 0,
+        });
+        tick(50);
+
+        expect(callback1).toHaveBeenCalledTimes(1);
+        expect(callback1).toHaveBeenCalledWith({ name: 'test-svg-path' }); // even though pdf is preferred, svg is used because pdf does not exist
+        expect(callback2).not.toHaveBeenCalled();
+        callback1.calls.reset();
+
+        preferredRenderingMode$.next('default');
+        afterImageLoadedCallback$.next(callback2);
+        tick(50);
+
+        expect(callback1).not.toHaveBeenCalled();
+        expect(callback2).toHaveBeenCalledTimes(1);
+        expect(callback2).toHaveBeenCalledWith({ name: 'test-svg-path' });
       }));
     });
   });
