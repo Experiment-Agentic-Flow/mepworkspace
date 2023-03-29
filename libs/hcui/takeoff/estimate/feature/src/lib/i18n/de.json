@@ -50,6 +50,8 @@
   "disabledReplaceAssemblyTooltip": "Baugruppen können nicht ersetzt werden",
   "unlinkButtonTooltip": "Verknüpfung zwischen Artikel und Anmerkung aufheben",
   "disabledUnlinkButtonTooltip": "Um die Verknüpfung zwischen Artikel und Anmerkung aufzuheben, wählen Sie einen verknüpften Artikel aus",
+  "linkButtonTooltip": "Artikel mit Anmerkung verknüpfen",
+  "disabledLinkButtonTooltip": "Um den Artikel mit der Anmerkung zu verknüpfen, wählen Sie einen unverknüpften Artikel aus",
   "automaticFittingsLabel": "Automatisch generierte Formteile",
   "grid": {
     "source": "Quelle",
