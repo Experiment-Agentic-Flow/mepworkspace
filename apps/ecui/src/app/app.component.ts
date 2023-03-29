@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
-import { EstimatesFacade, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey, TitleBarItem, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import {
@@ -101,6 +101,8 @@ export class AppComponent implements OnInit {
   browserRefresh = 'browserRefresh';
   knownWindowsList: KnownAppWindow[];
   estimateId: string;
+  allEstimates: MEPEstimateDto[];
+  activeEstimate: MEPEstimateDto;
   disableApplication = false;
 
   dropPanelLabelNavigateBack = "";
@@ -175,6 +177,15 @@ export class AppComponent implements OnInit {
       this.languageChanged(event)
     );
 
+    this.estimatesFacade.allEstimates$
+      .pipe(
+        filter((allEstimates) => !!allEstimates),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((allEstimates) => {
+        this.allEstimates = allEstimates;
+      });
+
     // Set default
     this.navigationFacade.setIsSidebarShown(false);
 
@@ -182,7 +193,19 @@ export class AppComponent implements OnInit {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
-      if (event.url === this.graphicalTakeoffURL || event.url === this.settingsURL || event.url === this.drawingsURL) {
+
+      if (event.url.includes(this.drawingsURL)) {
+        this.estimateId = event.url.split('=')[1];
+        this.activeEstimate = this.allEstimates.find((estimate) => estimate.id === this.estimateId);
+
+        // Reset titleBarItem
+        this.titleBarItem = undefined;
+        setTimeout(() => {
+          this.titleBarItem = { id: this.activeEstimate.id, name: this.activeEstimate.name };
+        }, 0);
+
+        this.showRightNavMenu = false;
+      } else if (event.url === this.graphicalTakeoffURL || event.url === this.settingsURL) {
         this.showRightNavMenu = false;
       } else {
         this.showRightNavMenu = true;
@@ -423,11 +446,13 @@ export class AppComponent implements OnInit {
     this.multiWindowService.onWindows().subscribe((knownWindows) => {
       this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
       if (this.location.path().match(this.drawingsURL) || this.location.path().match(this.graphicalTakeoffURL)) {
-        let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
-        if (parentTabId === "undefined" && !this.disableApplication) {
-          this.disableApplication = true;
-          let message = this.translation.translate('app.alertMessage');
-          alert(message);
+        if (this.activeEstimate) {
+          let parentTabId = localStorage.getItem(this.activeEstimate.id + "-parentTabId");
+          if (parentTabId === "undefined" && !this.disableApplication) {
+            this.disableApplication = true;
+            let message = this.translation.translate('app.alertMessage');
+            alert(message);
+          }
         }
       } else if (this.location.path().match(this.estimateURL)) {
         let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
