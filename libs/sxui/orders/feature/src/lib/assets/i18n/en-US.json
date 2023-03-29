@@ -110,7 +110,8 @@
     "dateTimeFormat": "MM/dd/yyyy @ h:mma z",
     "syncedOn": "Synced on",
     "priceOfItemWarning": "The price of item is 0. Please remove this item.",
-    "priceOfItemsWarning": "The price of items is 0. Please remove these items."
+    "priceOfItemsWarning": "The price of items is 0. Please remove these items.",
+    "enterErpJobCodeOnProjectPage": "Enter Erp Job Code on the Projects page"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} of {{ordersCount}} orders"
