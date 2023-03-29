@@ -1,10 +1,9 @@
-import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
@@ -24,7 +23,6 @@ export abstract class StateService {
   abstract currentDrawingScale$: Observable<any>;
   abstract enableAddersElevation$: Observable<boolean>;
   abstract enableUnlinkedFeature$: Observable<boolean>;
-  abstract featureAnnotationProperties$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract activeStyleId$: Observable<string>;
   abstract canvasSettings$: Observable<CanvasSettings>;
@@ -48,6 +46,7 @@ export abstract class StateService {
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean);
+  abstract replaceDrawingOverlay(overlay: DrawingOverlay);
   abstract getDrawingOverlays(estimateId: string);
   abstract setActiveStyle(styleId: string);
   abstract setActiveLayer(layerId: string);

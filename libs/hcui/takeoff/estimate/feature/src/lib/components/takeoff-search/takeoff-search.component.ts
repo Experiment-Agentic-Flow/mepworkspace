@@ -23,7 +23,6 @@ import {
 export class TakeoffSearchComponent implements OnInit {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
-  @Input() panelHeight = 'calc(100vh - 86px)';
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;
 
@@ -54,24 +53,15 @@ export class TakeoffSearchComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.contentSearchOptions.actions.addSearchItem.text =
-      this.translocoService.translateObject('takeoff.addTakeoffButton');
-    this.stateService.libraryContentProviders$
-      .pipe(take(1))
-      .subscribe((providers) => {
-        this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
-      });
+    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
+      'estimateTakeoffFeature.addTakeoffButton'
+    );
+    this.stateService.libraryContentProviders$.pipe(take(1)).subscribe((providers) => {
+      this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
+    });
 
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
-    this.stateService.featureDevBreadcrumbs$
-      .pipe(
-        take(1),
-        filter((featureDevBreadcrumbs) => featureDevBreadcrumbs)
-      )
-      .subscribe(() => {
-        this.panelHeight = 'calc(100vh - 119px)';
-      });
-    }
+  }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffPanelComponentReady.emit(e);

@@ -11,16 +11,23 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
   [Binding]
   public sealed class ItemLibrarySteps
   {
-    private ItemLibraryHelper _itemLibraryHelper;
-    private ItemLibraryPage _itemLibraryPage;
+    private ItemHelper _itemHelper;
     private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
     private ItemLibrary _updatedItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[1];
+    private ItemLibraryHelper _itemLibraryHelper;
+    private ItemLibraryPage _itemLibraryPage;
+    private ItemsPage _itemsPage;
     private string _noItemFound = "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.";
 
-    public ItemLibrarySteps(ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
+    ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+
+    ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+    public ItemLibrarySteps(ItemsPage itemsPage, ItemHelper itemHelper, ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
     {
       _itemLibraryHelper = itemLibraryHelper;
       _itemLibraryPage = itemLibraryPage;
+      _itemsPage = itemsPage;
+      _itemHelper = itemHelper;
     }
 
     [When(@"the estimator creates a folder")]
@@ -120,6 +127,39 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
+
+    [When(@"the estimator creates an item in an item list")]
+    public void WhenTheEstimatorCreatesAnItemInAnItemList()
+    {
+      WhenTheEstimatorCreatesAnItemList();
+      _itemHelper.CreateItem(naElecItem);
+    }
+
+    [When(@"the estimator creates a Length Based item in an item list")]
+    public void WhenTheEstimatorCreatesALengthBasedItemInAnItemList()
+    {
+      WhenTheEstimatorCreatesAnItemList();
+      _itemHelper.CreateItem(naElecItem_lengthBased, true);
+    }
+
+    [When(@"the estimator creates an item in a folder")]
+    public void WhenTheEstimatorCreatesAnItemInAFolder()
+    {
+      WhenTheEstimatorCreatesAFolder();
+      _itemsPage.DoubleClickFolderDisplayed();
+      _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem);
+    }
+
+    [When(@"the estimator creates a Length Based item in a folder")]
+    public void WhenTheEstimatorCreatesALengthBasedItemInAFolder()
+    {
+      WhenTheEstimatorCreatesAFolder();
+      _itemsPage.DoubleClickFolderDisplayed();
+      _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem_lengthBased, true);
+    }
+
   }
 }
 

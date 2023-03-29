@@ -18,6 +18,7 @@ describe('JobConfigurationReviewComponent', () => {
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleJobConfigReviewDialog: () => {},
+      handleConfirmationDialog:() => {},
       isJobConfigReviewDialogVisible$: of({
         name: "Signify",
         flag: true,
@@ -31,7 +32,7 @@ describe('JobConfigurationReviewComponent', () => {
           businessRule: 'Rule 1',
           notes: null,
           mapStatus: 'User Input',
-          approvalStatus: false,
+          approvalStatus: 'Approved',
         },
         {
           id: 2,
@@ -42,7 +43,7 @@ describe('JobConfigurationReviewComponent', () => {
           businessRule: 'Rule 1',
           notes: null,
           mapStatus: 'Suggested Map',
-          approvalStatus: false,
+          approvalStatus: 'Not Approved',
         }
       ]
       }),
@@ -63,111 +64,6 @@ describe('JobConfigurationReviewComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('should count number of User Inputs and Suggested Maps', () => {
-    let mockData1 = [
-      {
-        id: 1,
-        importedFileHeader: 'U.P.C',
-        sampleValue: '44624619834',
-        mappedTo: '',
-        businessRule: '',
-        notes: '',
-        mapStatus: 'User Input',
-        approvalStatus: true,
-      },
-      {
-        id: 2,
-        importedFileHeader: 'U.P.C',
-        sampleValue: '44624619834',
-        mappedTo: '',
-        businessRule: '',
-        notes: '',
-        mapStatus: 'Suggested Map',
-        approvalStatus: true,
-      },
-      {
-        id: 3,
-        importedFileHeader: 'U.P.C',
-        sampleValue: '44624619834',
-        mappedTo: '',
-        businessRule: '',
-        notes: '',
-        mapStatus: 'User Input',
-        approvalStatus: true,
-      },
-      {
-        id: 4,
-        importedFileHeader: 'U.P.C',
-        sampleValue: '44624619834',
-        mappedTo: '',
-        businessRule: '',
-        notes: '',
-        mapStatus: 'User Input',
-        approvalStatus: true,
-      },
-    ];
-    let mockData2 = [
-      {
-        id: 1,
-        importedFileHeader: 'U.P.C',
-        sampleValue: '44624619834',
-        mappedTo: '',
-        businessRule: '',
-        notes: '',
-        mapStatus: 'User Input',
-        approvalStatus: true,
-      },
-      {
-        id: 2,
-        importedFileHeader: 'U.P.C',
-        sampleValue: '44624619834',
-        mappedTo: '',
-        businessRule: '',
-        notes: '',
-        mapStatus: 'Suggested Map',
-        approvalStatus: true,
-      },
-      {
-        id: 3,
-        importedFileHeader: 'U.P.C',
-        sampleValue: '44624619834',
-        mappedTo: '',
-        businessRule: '',
-        notes: '',
-        mapStatus: 'User Input',
-        approvalStatus: true,
-      },
-      {
-        id: 4,
-        importedFileHeader: 'U.P.C',
-        sampleValue: '44624619834',
-        mappedTo: '',
-        businessRule: '',
-        notes: '',
-        mapStatus: 'Suggested Map',
-        approvalStatus: true,
-      },
-    ];
-    it('Should count no.of User Inputs', () => {
-      let count = 0;
-      mockData1.forEach((el) => {
-        if (el.mapStatus === 'User Input') {
-          count++;
-        }
-      });
-      expect(count).toEqual(3);
-    });
-    it('Should count no.of Suggested Maps', () => {
-      let count = 0;
-      mockData2.forEach((el) => {
-        if (el.mapStatus === 'Suggested Map') {
-          count++;
-        }
-      });
-      expect(count).toEqual(2);
-    });
-  });
-
   it('should close job config dialog', () => {
     spyOn(component, 'onJobConfigReviewDialogClose').and.callThrough();
     component.onJobConfigReviewDialogClose();
@@ -179,4 +75,11 @@ describe('JobConfigurationReviewComponent', () => {
     component.downloadSourceFile();
     expect(component.downloadSourceFile).toHaveBeenCalled();
   });
+
+  it('should return approval button flag', () => {
+    spyOn(component, 'receiveApprovalStatusValue').and.callThrough();
+    component.receiveApprovalStatusValue();
+    expect(component.receiveApprovalStatusValue).toHaveBeenCalled();
+  });
+
 });

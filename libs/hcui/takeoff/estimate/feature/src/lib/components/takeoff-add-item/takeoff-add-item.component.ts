@@ -30,8 +30,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Input() annotationGroupId: string;
   @Input() isQuantityReadOnly: boolean;
   @Input() isOpen: boolean;
-  @Input() panelHeight: string = null;
-  @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
   @Input() showAutomaticFittings = false;
 
@@ -266,6 +264,9 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.showBusy = true;
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
     this.estimateLineItem.origin = Origin.Manual;
+    if (this.currentAnnotation) {
+      this.currentAnnotation.description = this.estimateLineItem.itemDescription;
+    }
 
     let wbsNodes: WbsNodeExtended[] = [];
     if (this.addTakeoffForm.value.workBreakdowns != null) {

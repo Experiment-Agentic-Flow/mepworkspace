@@ -7,7 +7,8 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 @Injectable()
 export class StylesFacade {
-  styles$ = this.store.select(stylesQuery.getStyles);
+  companyStyles$ = this.store.select(stylesQuery.getCompanyStyles);
+  jobStyles$ = this.store.select(stylesQuery.getJobStyles);
   isStylesLoaded$ = this.store.select(stylesQuery.isStylesLoaded);
   isPopupVisible$ = this.store.select(stylesQuery.isPopupVisible);
   isStyleSaving$ = this.store.select(stylesQuery.isStyleSaving);
@@ -26,8 +27,12 @@ export class StylesFacade {
 
   constructor(private store: Store<StylesPartialState>) {}
 
-  loadStyles() {
-    this.store.dispatch(StylesActions.loadStyles());
+  loadCompanyStyles() {
+    this.store.dispatch(StylesActions.loadCompanyStyles());
+  }
+
+  loadJobStyles(jobId: string) {
+    this.store.dispatch(StylesActions.loadJobStyles({ jobId }));
   }
 
   createStyle(style: Style) {
@@ -52,6 +57,10 @@ export class StylesFacade {
 
   clearSelectedStyle() {
     this.store.dispatch(StylesActions.clearSelectedStyle());
+  }
+
+  clearJobStyles() {
+    this.store.dispatch(StylesActions.clearJobStyles());
   }
 
   editStyle(style: Style) {

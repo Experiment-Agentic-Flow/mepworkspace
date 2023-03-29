@@ -1,7 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
@@ -51,32 +51,22 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
   features: {
-    copyPasteAnnotations: false,
     addersElevation: false,
     settings: true,
-    dimensionTool: false,
-    arrowTool: false,
-    highlighterTool: false,
-    rectangularWorkspaceTool: false,
-    showOnDrawing: false,
     drawingLegend: false,
     symbolPoints: false,
-    polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    annotationProperties: false,
     drawingExport: false,
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
-    canvasRendering: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: false,
     detachedWindows: false,
     debugTools: false,
     selectionOutline: false,
-    pinnedViews: false,
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,

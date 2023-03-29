@@ -42,7 +42,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         return of(false);
       },
       isDevAddTakeoffSagaEnabled$: of(false),
-      currentAnnotation$: of(),
+      currentAnnotation$: of({} as AnnotationGroup),
       saveTakeoff() {},
       initializeGraphicalTakeoffStateForSaga() {},
     });
@@ -101,22 +101,8 @@ describe('TakeoffCreateCustomItemComponent', () => {
     });
 
     describe('Configuration', () => {
-      it('should set the panel height', () => {
-        component.panelHeight = '100';
-        fixture.detectChanges();
-
-        expect(sliderPanel.panelHeight).toEqual('100');
-      });
-
       it('should set the panel width', () => {
         expect(sliderPanel.panelWidth).toEqual('382');
-      });
-
-      it('should set the top position', () => {
-        component.panelTopPosition = '20';
-        fixture.detectChanges();
-
-        expect(sliderPanel.panelTopPosition).toEqual('20');
       });
 
       it('should show the panel on the right', () => {
@@ -132,7 +118,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         translocoService.translate = jasmine
           .createSpy('translate')
           .and.returnValue('')
-          .withArgs('estimateTakeoff.customItem.customItemTitle', undefined, 'en')
+          .withArgs('estimateTakeoffFeature.customItem.customItemTitle', undefined, 'en')
           .and.returnValue('translated-title');
 
         const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
@@ -285,7 +271,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.customItem.itemIs', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.customItem.itemIs', undefined, 'en')
         .and.returnValue('translated-meature-type-title');
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
@@ -658,6 +644,16 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
           expect(component.takeoffCommitSuccess.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: true });
         });
+      });
+
+      it(`submit button should call onSubmit()`, () => {
+        setupFixture();
+        const onSubmitSpy = spyOn(component, 'onSubmit');
+
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        expect(onSubmitSpy).toHaveBeenCalledTimes(1);
       });
 
       it('should call generateAutoFittingsWithLineItems when generateAutomaticFittings is true and current line item has annotations', () => {
@@ -1134,6 +1130,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     // Button click
     const commitButton = fixture.debugElement.query(By.css('#submitButton'));
     commitButton.nativeElement.click(new Event('click'));
+    const expectedAnnotation = { ...annotation, description: 'description' };
 
     expect(stateService.saveTakeoff).toHaveBeenCalledTimes(1);
     expect(stateService.saveTakeoff).toHaveBeenCalledWith(
@@ -1157,7 +1154,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
           quantity: 100,
         }),
       ],
-      annotation
+      expectedAnnotation
     );
   });
 
@@ -1420,6 +1417,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         id: userId,
         name: userName,
       },
+      description: 'description'
     } as AnnotationGroup;
 
     expect(stateService.saveTakeoff).toHaveBeenCalledWith(
@@ -1498,15 +1496,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
     component.onSubmit();
 
-    const expectedAnnotation = {
-      drawingId: annotation.drawingId,
-      estimateId: annotation.estimateId,
-      annotations: [],
-      user: {
-        id: annotation.user.id,
-        name: annotation.user.name,
-      },
-    } as AnnotationGroup;
+    const expectedAnnotation = { ...annotation, description: 'description' };
 
     expect(stateService.saveTakeoff).toHaveBeenCalledWith(
       [

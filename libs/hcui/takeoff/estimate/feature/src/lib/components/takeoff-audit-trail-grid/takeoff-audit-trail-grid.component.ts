@@ -66,10 +66,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
+  isLinkUnlinkAnnotationEnabled: boolean;
   unsubscribe$ = new Subject();
 
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
+  @Input() hasGraphicalTakeoff: boolean = false;
 
   @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
@@ -159,6 +161,24 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
+        id: 'unlink',
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0 && rows[0].annotationGroupId != null
+                ? this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
+            )
+          ),
+        visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
+        imageSrc: 'assets/estimation/images/link-off.svg',
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
         id: 'attachments',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         tooltipText$: this.selectedRows
@@ -166,8 +186,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .pipe(
             map((rows) =>
               rows?.length > 0
-                ? this.translocoService.translate('estimateTakeoff.attachmentsButtonTooltip')
-                : this.translocoService.translate('estimateTakeoff.disabledAttachmentsButtonTooltip')
+                ? this.translocoService.translate('estimateTakeoffFeature.attachmentsButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledAttachmentsButtonTooltip')
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -186,9 +206,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             map((rows) =>
               rows.length > 0
                 ? rows[0].isAssembly
-                  ? this.translocoService.translate('estimateTakeoff.disabledReplaceAssemblyTooltip')
-                  : this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
-                : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
+                  ? this.translocoService.translate('estimateTakeoffFeature.disabledReplaceAssemblyTooltip')
+                  : this.translocoService.translate('estimateTakeoffFeature.enabledReplaceButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledReplaceButtonTooltip')
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -206,8 +226,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .pipe(
             map((rows) =>
               rows.length > 0
-                ? this.translocoService.translate('estimateTakeoff.duplicateButtonTooltip')
-                : this.translocoService.translate('estimateTakeoff.DisabledDuplicateButtonTooltip')
+                ? this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.DisabledDuplicateButtonTooltip')
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -224,8 +244,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .pipe(
             map((rows) =>
               rows.length > 0
-                ? this.translocoService.translate('estimateTakeoff.deleteButtonTooltip')
-                : this.translocoService.translate('estimateTakeoff.selectItemToDeleteAuditTrailButtonTooltip')
+                ? this.translocoService.translate('estimateTakeoffFeature.deleteButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.selectItemToDeleteAuditTrailButtonTooltip')
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -274,6 +294,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.isLineItemAttachmentsEnabled = enabled;
     });
 
+    this.stateService.featureLinkUnlinkAnnotation$.pipe(take(1)).subscribe((enabled) => {
+      this.isLinkUnlinkAnnotationEnabled = enabled;
+    });
+
     this.stateService.userId$
       .pipe(
         take(1),
@@ -290,7 +314,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (noDataSpan.length > 0) {
       const replaceNoDataSpan = document.createElement('span');
       replaceNoDataSpan.id = 'noDataSpan';
-      replaceNoDataSpan.append(`${this.translocoService.translate('estimateTakeoff.grid.noDataText')}`);
+      replaceNoDataSpan.append(`${this.translocoService.translate('estimateTakeoffFeature.grid.noDataText')}`);
 
       setTimeout(() => {
         noDataSpan.html(replaceNoDataSpan);
@@ -494,7 +518,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe(() => {
         this.toastService.createToast(
-          this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }),
+          this.translocoService.translate('estimateTakeoffFeature.deleteItem.successDelete', { itemDescription }),
           'success'
         );
       });

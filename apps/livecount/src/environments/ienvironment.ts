@@ -62,25 +62,16 @@ export interface IEnvironment {
 }
 
 interface IEnvironmentFeatures {
-  copyPasteAnnotations: boolean;
   addersElevation: boolean;
   settings: boolean;
-  dimensionTool: boolean;
-  arrowTool: boolean;
-  highlighterTool: boolean;
-  rectangularWorkspaceTool: boolean;
-  showOnDrawing: boolean;
   drawingLegend: boolean;
   symbolPoints: boolean;
-  polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
-  annotationProperties: boolean;
   drawingExport: boolean;
   autoCountTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
-  canvasRendering: boolean;
   createJobs: boolean;
   drawingCompare: boolean;
   keyboardShortcuts: boolean;
@@ -90,7 +81,6 @@ interface IEnvironmentFeatures {
   debugTools: boolean;
   subJobs: boolean;
   selectionOutline: boolean;
-  pinnedViews: boolean;
   linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;

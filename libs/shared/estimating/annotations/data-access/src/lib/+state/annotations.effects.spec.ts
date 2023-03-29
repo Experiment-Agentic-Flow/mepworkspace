@@ -119,7 +119,7 @@ describe('AnnotationEffects', () => {
   };
 
   const stylesFacadeStub = {
-    styles$: of(),
+    companyStyles$: of(),
     activeStyle$: of({
       lineColor: 'linecolor',
       fillColor: 'fill color',
@@ -1386,7 +1386,7 @@ describe('AnnotationEffects', () => {
 
       actionsSubject.next(AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup));
 
-      tick(2500);
+      tick(8000);
       expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedToSaveAnnotations');
       expect(emittedAction).toEqual(AnnotationsActions.saveNonTakeoffAnnotationsError());
     }));
@@ -1880,7 +1880,7 @@ describe('AnnotationEffects', () => {
         symbolPointId: 'test-symbol-point-id',
         transparency: 50,
       } as Style;
-      stylesFacade.styles$ = of([mockStyle]);
+      stylesFacade.companyStyles$ = of([mockStyle]);
       annotationFacade.selectedAnnotationGroup$ = of({ id: 'test-group-id' } as AnnotationGroup);
 
       actions$ = hot('a', { a: AnnotationsActions.annotationStyleChanged('style1') });

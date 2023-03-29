@@ -1,19 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import { StateService } from '../application-services/state.service';
+import { BehaviorSubject } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
+import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { StateService } from '../application-services/state.service';
 import AnnotationOutlineBuilder from './annotation-outline.builder';
 import AnnotationOutlineManager from './annotation-outline.manager';
-import { BehaviorSubject, of, Subject } from 'rxjs';
-import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 
 describe('AnnotationOutlineManager', () => {
   let annotationOutlineManager: AnnotationOutlineManager;
-  let annotationObjectInfoStub: AnnotationObjectInfo;
-  let annotationOutlineBuilderStub: AnnotationOutlineBuilder;
-  let stateServiceStub: StateService;
+  let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationOutlineBuilder: AnnotationOutlineBuilder;
+  let stateService: StateService;
   let spyResults;
 
   beforeEach(() => {
@@ -27,18 +29,19 @@ describe('AnnotationOutlineManager', () => {
       },
     };
 
-    annotationObjectInfoStub = <any>{
-      getAbsoluteCoords() {
-        return spyResults.annotationObjectInfo.getAbsoluteCoords;
-      },
-    };
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+    (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue(
+      spyResults.annotationObjectInfo.getAbsoluteCoords
+    );
 
-    annotationOutlineBuilderStub = MockService(AnnotationOutlineBuilder);
-    spyOn(annotationOutlineBuilderStub, 'build').and.callFake(() => spyResults.annotationOutlineBuilder.build);
+    annotationOutlineBuilder = MockService(AnnotationOutlineBuilder);
+    spyOnAllFunctions(annotationOutlineBuilder);
+    (annotationOutlineBuilder.build as jasmine.Spy).and.callFake(() => spyResults.annotationOutlineBuilder.build);
 
-    stateServiceStub = <any>{
-      canvasSettings$: new BehaviorSubject({ showOutline: true }),
-    };
+    stateService = MockService(StateService, {
+      canvasSettings$: new BehaviorSubject({ showOutline: true } as CanvasSettings),
+    });
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
@@ -46,15 +49,15 @@ describe('AnnotationOutlineManager', () => {
       providers: [
         {
           provide: AnnotationObjectInfo,
-          useFactory: () => annotationObjectInfoStub,
+          useValue: annotationObjectInfo,
         },
         {
           provide: AnnotationOutlineBuilder,
-          useValue: annotationOutlineBuilderStub,
+          useValue: annotationOutlineBuilder,
         },
         {
           provide: StateService,
-          useFactory: () => stateServiceStub,
+          useValue: stateService,
         },
       ],
     }).inject(AnnotationOutlineManager);
@@ -69,20 +72,20 @@ describe('AnnotationOutlineManager', () => {
 
     it('should not create outline if not given a valid array', () => {
       annotationOutlineManager.create(null);
-      expect(annotationOutlineBuilderStub.build).not.toHaveBeenCalled();
+      expect(annotationOutlineBuilder.build).not.toHaveBeenCalled();
     });
 
     it('should not create outline if user settings showOutline is false', () => {
       const canvas = ActiveCanvas.canvas;
-      (stateServiceStub.canvasSettings$ as BehaviorSubject<any>).next({ showOutline: false });
+      (stateService.canvasSettings$ as BehaviorSubject<any>).next({ showOutline: false });
 
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2, 'gid', { canvas });
       annotationOutlineManager.create([connectedLine]);
-      expect(annotationOutlineBuilderStub.build).not.toHaveBeenCalled();
+      expect(annotationOutlineBuilder.build).not.toHaveBeenCalled();
     });
 
     it('should create outline for circles of connectedLine', function () {
-      (stateServiceStub.canvasSettings$ as BehaviorSubject<any>).next({ showOutline: true });
+      (stateService.canvasSettings$ as BehaviorSubject<any>).next({ showOutline: true });
       const canvas = ActiveCanvas.canvas;
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2, 'gid', { canvas });
 
@@ -109,13 +112,44 @@ describe('AnnotationOutlineManager', () => {
           width: 8,
         },
       ];
-      expect(annotationOutlineBuilderStub.build).toHaveBeenCalled();
-      const args = (annotationOutlineBuilderStub.build as jasmine.Spy).calls.mostRecent().args;
+      expect(annotationOutlineBuilder.build).toHaveBeenCalled();
+      const args = (annotationOutlineBuilder.build as jasmine.Spy).calls.mostRecent().args;
       expect(Array.isArray(args[0])).toBe(true);
       expect(args[0].length).toBe(2);
       expect(args[0][0]).toEqual(outlinables[0]);
       expect(args[0][1]).toEqual(outlinables[1]);
       expect(args[1]).toBe(canvas);
+    });
+
+    it('should create outline for latest counted circle:  O------O       O', () => {
+      const canvas = ActiveCanvas.canvas;
+      const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(3, 'gid', { canvas });
+      connectedLine[3].counted = false;
+
+      (annotationOutlineBuilder.buildOutlineForAnnotation as jasmine.Spy).and.returnValue({
+        type: 'outline',
+      } as fabric.AnnotationOutline);
+
+      annotationOutlineManager.create([connectedLine]);
+
+      expect(annotationOutlineBuilder.buildOutlineForAnnotation).toHaveBeenCalledOnceWith(connectedLine[4], canvas);
+      expect(annotationOutlineBuilder.build).toHaveBeenCalledOnceWith([{ x: 10, y: 20, width: 9 }], canvas);
+    });
+
+    it('should create outline for a circle between 2 uncounted segment:  O------O      O       O-------O', () => {
+      const canvas = ActiveCanvas.canvas;
+      const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(5, 'gid', { canvas });
+      connectedLine[3].counted = false;
+      connectedLine[5].counted = false;
+
+      (annotationOutlineBuilder.buildOutlineForAnnotation as jasmine.Spy).and.returnValue({
+        type: 'outline',
+      } as fabric.AnnotationOutline);
+
+      annotationOutlineManager.create([connectedLine]);
+
+      expect(annotationOutlineBuilder.buildOutlineForAnnotation).toHaveBeenCalledOnceWith(connectedLine[4], canvas);
+      expect(annotationOutlineBuilder.build).toHaveBeenCalledTimes(2)
     });
   });
 

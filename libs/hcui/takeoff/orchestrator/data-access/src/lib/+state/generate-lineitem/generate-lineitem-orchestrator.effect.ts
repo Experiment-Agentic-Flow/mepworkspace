@@ -16,6 +16,7 @@ import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { zip } from 'rxjs';
 import { filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../application-services/state.service';
 import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 import { generateLineItem, lineItemGenerated } from '../takeoff-orchestrator.actions';
 
@@ -29,7 +30,8 @@ export class GenerateLineItemOrchestratorEffects {
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
     private wbsFacade: WbsFacade,
-    private takeoffWbsBuilderService: TakeoffWbsBuilderService
+    private takeoffWbsBuilderService: TakeoffWbsBuilderService,
+    private stateService: TakeoffOrchestratorDataAccessStateServiceInterface
   ) {}
 
   /**
@@ -41,6 +43,11 @@ export class GenerateLineItemOrchestratorEffects {
   generateEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(generateLineItem),
+
+      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
+      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
+      map(([action, _]) => action),
+
       switchMap((action) => {
         return zip(
           this.sharedTakeoffFacade.activeTakeoff$,
@@ -57,8 +64,8 @@ export class GenerateLineItemOrchestratorEffects {
               ...action.estimateLineItem,
               ...this.mapToEstimateLineItem(activeTakeoff),
               ...this.mapWbs(action.estimateLineItem, selectedNodesExtended),
-              annotationGroupId: annotationGroup?.id,
-              drawingId: drawing.id,
+              annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
+              drawingId: drawing?.id,
               estimateId: estimateId,
             } as EstimateLineItem;
             return lineItemGenerated({ estimateLineItem: estimateLineItem });
@@ -77,6 +84,11 @@ export class GenerateLineItemOrchestratorEffects {
   generateAutoFittingLineItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(lineItemGenerated),
+
+      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
+      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
+      map(([action, _]) => action),
+
       withLatestFrom(this.automaticFittingsFacade.isFittingGenerationEnabled$),
       filter(([_, isAutoFittingsEnabled]) => !!isAutoFittingsEnabled),
       map(([action]) => {
@@ -97,12 +109,17 @@ export class GenerateLineItemOrchestratorEffects {
   createLineItemWithoutAnnotations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(lineItemGenerated),
-      filter((action) => !action.estimateLineItem.annotationId),
+
+      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
+      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
+
+      withLatestFrom(this.automaticFittingsFacade.isFittingGenerationEnabled$),
+      filter(([[action], isAutoFittingsEnabled]) => !action.estimateLineItem.annotationGroupId && !isAutoFittingsEnabled),
       // Want to bring responsbility to save takeoff into single location.
       // Prefer to update the actual orchestrator to accept a request without annotations.
       // For now we can from this effect call the existing createLineItem Action within the EstimateTakeoff lib.
       tap(() => console.log('ORCHESTRATOR: NO ANNOTATIONS PRESENT... SAVING TAKEOFF WITHOUT ANNOTATIONS')),
-      map((action) => EstimateTakeoffAction.createLineItem({ item: action.estimateLineItem }))
+      map(([[action]]) => EstimateTakeoffAction.createLineItem({ item: action.estimateLineItem }))
     )
   );
 
@@ -114,15 +131,23 @@ export class GenerateLineItemOrchestratorEffects {
   createLineItemWithAnnotations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(lineItemGenerated),
+
+      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
+      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
+      map(([action, _]) => action),
+
       withLatestFrom(
         this.annotationsFacade.currentAnnotation$,
         this.automaticFittingsFacade.isFittingGenerationEnabled$
       ),
       filter(
-        ([action, annotations, isAutoFittingsEnabled]) => action.estimateLineItem.annotationId && !isAutoFittingsEnabled
+        ([action, , isAutoFittingsEnabled]) => !!action.estimateLineItem.annotationGroupId && !isAutoFittingsEnabled
       ),
       map(([action, annotations]) =>
-        TakeoffOrchestratorAction.saveTakeoff({ lineItems: [action.estimateLineItem], annotationGroup: annotations })
+        TakeoffOrchestratorAction.saveTakeoff({
+          lineItems: [action.estimateLineItem],
+          annotationGroup: annotations,
+        })
       ),
       tap(() => console.log('ORCHESTRATOR: AUTO FITTINGS DISABLED... SAVING TAKEOFF WITH ANNOTATIONS'))
     )
@@ -136,6 +161,11 @@ export class GenerateLineItemOrchestratorEffects {
   createLineItemsWithAutoFittings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutomaticFittingsAction.generateLineItemFittingsSuccess),
+
+      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
+      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
+      map(([action, _]) => action),
+
       withLatestFrom(this.annotationsFacade.currentAnnotation$),
       map(([action, annotations]) =>
         TakeoffOrchestratorAction.saveTakeoff({
@@ -154,10 +184,12 @@ export class GenerateLineItemOrchestratorEffects {
    **/
   takeoffFinished$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        TakeoffOrchestratorAction.takeoffCreated,
-        EstimateTakeoffAction.createLineItemSuccess,
-      ),
+      ofType(TakeoffOrchestratorAction.takeoffCreated, EstimateTakeoffAction.createLineItemSuccess),
+
+      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
+      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
+      map(([action, _]) => action),
+
       map(() => SharedTakeoffAction.takeoffFinished()),
       tap(() => console.log('ORCHESTRATOR: TAKEOFF FINISHED'))
     )
@@ -187,7 +219,10 @@ export class GenerateLineItemOrchestratorEffects {
     };
   }
 
-  private mapWbs(estimateLineItem: Partial<EstimateLineItem>, wbsNodesExtended: WbsNodeExtended[]): Partial<EstimateLineItem> {
+  private mapWbs(
+    estimateLineItem: Partial<EstimateLineItem>,
+    wbsNodesExtended: WbsNodeExtended[]
+  ): Partial<EstimateLineItem> {
     this.takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem as EstimateLineItem, wbsNodesExtended);
     return estimateLineItem;
   }

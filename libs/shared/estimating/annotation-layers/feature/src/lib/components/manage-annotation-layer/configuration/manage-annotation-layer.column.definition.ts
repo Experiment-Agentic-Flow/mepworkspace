@@ -41,7 +41,7 @@ export class ManageAnnotationLayersGridColumnDefinition implements OnDestroy {
   }
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    this.stateService.styles$.pipe(takeWhile(() => this.isAlive)).subscribe((styles) => (this.styles = styles));
+    this.stateService.companyStyles$.pipe(takeWhile(() => this.isAlive)).subscribe((styles) => (this.styles = styles));
     this.initStore();
   }
 

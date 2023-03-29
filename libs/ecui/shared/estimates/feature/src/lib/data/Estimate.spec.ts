@@ -132,7 +132,7 @@ describe('Estimate', () => {
     const estDTO = new MEPEstimateDto();
     estDTO.customPayload = '1';
 
-    estimate.toDto(estDTO);
+    estimate.toMepEstimateDto(estDTO);
     expect(estimate.getWbsTypeByCode('')).toBeUndefined();
     //expect(estimate.keyWbsTypeFieldName).toBe('wbsItemsByCode.Minorcode');
     //expect(estimate.keyWbsTypeFieldName).toBe('wbsItemsByCode.Minorcode');
@@ -358,7 +358,7 @@ describe('Estimate', () => {
     expect(estimate.estimateItemTotalsFieldNames).toBeDefined();
     expect(estimate.estimateItemTotalsFieldNames).toBeDefined();
 
-    estimate.fromDto(undefined);
+    estimate.fromMepEstimateDto(undefined);
     spyOn(estimate, 'getKeyWbsType').and.returnValue(undefined as any);
     expect(estimate.keyWbsTypeFieldName).toBe('');
 

@@ -20,6 +20,7 @@ export abstract class StateService {
   abstract isMetric$: Observable<boolean>;
   abstract enableDetachedWindows$: Observable<boolean>;
   abstract drawingExportDisabled$: Observable<boolean>;
+  abstract setProjectOnEstimateRoute: string;
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number);
   abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number);
