@@ -116,18 +116,29 @@ export default class ActiveCanvas {
     return zoom;
   }
 
-  private static getTransformMatrixAsArray(transformMatrix: TransformMatrix) {
+  static invertTransformMatrix(transformMatrix: TransformMatrix){
+    const overlayMatrixArray = fabric.util.invertTransform(
+      ActiveCanvas.getTransformMatrixAsArray(transformMatrix)
+    );
+    return ActiveCanvas.getTransformMatrixFromArray(overlayMatrixArray);
+  }
+
+  static getTransformMatrixAsArray(transformMatrix: TransformMatrix) {
     const { a, b, c, d, tx, ty } = transformMatrix;
 
     return [a, b, c, d, tx, ty];
+  }
+
+  static getTransformMatrixFromArray(t: number[]): TransformMatrix {
+    return { a: t[0], b: t[1], c: t[2], d: t[3], tx: t[4], ty: t[5] };
   }
 
   static getCalculatedTransformMatrixOptions(image: fabric.Image, transformMatrix: number[]) {
     // using default scale in image transform matrix, as images that are result of pdf rendering are scaled and introduce translation errors
     const defaultScale = 1;
     let imageTransformMatrix = image.calcTransformMatrix();
-    imageTransformMatrix[0]= defaultScale;
-    imageTransformMatrix[3]= defaultScale;
+    imageTransformMatrix[0] = defaultScale;
+    imageTransformMatrix[3] = defaultScale;
 
     // multiply the matrices together to get the combined transform
     const multipliedTransformMatrix = fabric.util.multiplyTransformMatrices(imageTransformMatrix, transformMatrix);
@@ -253,11 +264,15 @@ export default class ActiveCanvas {
   }
 
   static setOverlayImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
-    return new Promise<void>((resolve) => {
+    return new Promise<void>((resolve, reject) => {
       ActiveCanvas.backgroundCanvas.setOverlayImage(
         imageOrImageUrl,
-        () => {
-          resolve();
+        (_img, isError) => {
+          if (isError) {
+            reject();
+          } else {
+            resolve();
+          }
         },
         options
       );

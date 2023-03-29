@@ -33,7 +33,7 @@ export class RequestUtils {
   private launchFunc_honorMostRecent(tag: string) {
     const request = this.requestsByTag.honorMostRecent.get(tag);
     if (request.inProgress) {
-      return;
+      return request.promise;
     }
 
     request.inProgress = true;
