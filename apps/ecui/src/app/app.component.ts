@@ -197,7 +197,13 @@ export class AppComponent implements OnInit {
       if (event.url.includes(this.drawingsURL)) {
         this.estimateId = event.url.split('=')[1];
         this.activeEstimate = this.allEstimates.find((estimate) => estimate.id === this.estimateId);
-        this.titleBarItem = { id: this.activeEstimate.id, name: this.activeEstimate.name };
+
+        // Reset titleBarItem
+        this.titleBarItem = undefined;
+        setTimeout(() => {
+          this.titleBarItem = { id: this.activeEstimate.id, name: this.activeEstimate.name };
+        }, 0);
+
         this.showRightNavMenu = false;
       } else if (event.url === this.graphicalTakeoffURL || event.url === this.settingsURL) {
         this.showRightNavMenu = false;
