@@ -38,9 +38,6 @@ describe('CanvasSettingsComponent', () => {
     get enableAddersElevationFeature$() {
       return of(true);
     },
-    get enableShowOnDrawingFeature$() {
-      return of(true);
-    },
     get enableSelectionOutlineFeature$() {
       return of(true);
     },
