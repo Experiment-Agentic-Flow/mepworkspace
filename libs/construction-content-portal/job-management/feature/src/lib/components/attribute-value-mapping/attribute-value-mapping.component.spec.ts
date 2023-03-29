@@ -45,4 +45,16 @@ describe('AttributeValueMappingComponent', () => {
     expect(component.downloadSourceFile).toHaveBeenCalled();
   });
 
+  it('should populate dropdown with correct values', () => {
+    const fixture = TestBed.createComponent(AttributeValueMappingComponent);
+    const component = fixture.componentInstance;
+    const expectedValues =  component.filterOptions;
+    const actualValues = [];
+    const options = ['Show All', 'Mapped', 'Not Mapped'];
+    for (let i = 0; i < options.length; i++) {
+      actualValues.push(options[i]);
+    }
+    expect(actualValues).toEqual(expectedValues);
+  });
+
 });
