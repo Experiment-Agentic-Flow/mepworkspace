@@ -19,6 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
     private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
+    private By _byLineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Line')]//input");
     private By _byStyleDropdown = By.CssSelector("#style-selector > div > div > div.ng-value > span.ng-value-label");
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
     private By _byLayerDropdown = By.Id("layer-selector");
@@ -49,6 +50,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextAnnotationType() => ActionsHelper.ReturnText(_byAnnotationType);
     public string ReturnTextAnnotationState() => ActionsHelper.ReturnText(_byAnnotationStateBadge);
     public string ReturnTextFillColorValue() => ActionsHelper.ReturnAttributeValue(_byFillColor, "value");
+    public string ReturnTextLineColorValue() => ActionsHelper.ReturnAttributeValue(_byLineColor, "value");
     public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(IncludeInCheckBox, _byIncludeInCheckBox);
     public string ReturnTextStyleDropdown() => ActionsHelper.ReturnText(_byStyleDropdown);
     public string ReturnTextStyleDropdownValue() => ActionsHelper.ReturnText(_byStyleDropdownValue);
