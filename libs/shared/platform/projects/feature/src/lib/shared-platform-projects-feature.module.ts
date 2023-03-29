@@ -12,7 +12,6 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { ManageProjectComponent } from './components/manage-project/manage-project.component';
-import { ModifiedByCellTemplateComponent } from './components/projects-grid/configuration/grid-templates/modified-by-cell-template.component';
 import { ProjectsComponent } from './components/projects-grid/projects.component';
 import { SelectProjectComponent } from './components/select-project/select-project.component';
 
@@ -32,8 +31,8 @@ import { SelectProjectComponent } from './components/select-project/select-proje
     NgSelectModule,
     SharedLegacyUiModule,
   ],
-  declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent, SelectProjectComponent],
-  exports: [ModifiedByCellTemplateComponent, ProjectsComponent, ManageProjectComponent, SelectProjectComponent],
+  declarations: [ProjectsComponent, ManageProjectComponent, SelectProjectComponent],
+  exports: [ProjectsComponent, ManageProjectComponent, SelectProjectComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
