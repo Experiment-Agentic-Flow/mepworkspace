@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 import { AttributeValueMappingComponent } from './attribute-value-mapping.component';
 
@@ -14,6 +15,27 @@ describe('AttributeValueMappingComponent', () => {
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleConfirmationDialog: () => {},
+      isAttributeValueMappingDialogVisible$: of({
+        flag: true,
+        name: "Signify",
+        attributeValueData: [
+          {
+            id: 1,
+            attributeName: "Material",
+            suggestedMapValue: "2",
+            userInputValue: "1",
+            mappedStatus: true,
+            propertyValueGridData: [
+              {
+                id: 1,
+                providedName: "Steel",
+                mappedTo: "SS",
+                mapStatus: "User Input",
+              }
+            ],
+          }
+        ]
+      })
     });
 
 
@@ -55,6 +77,13 @@ describe('AttributeValueMappingComponent', () => {
       actualValues.push(options[i]);
     }
     expect(actualValues).toEqual(expectedValues);
+  });
+
+  it('should assign the selected filtered value', () => {
+    let event = {itemData: "Mapped"}
+    spyOn(component, 'onItemClick').and.callThrough();
+    component.onItemClick(event);
+    expect(component.onItemClick).toHaveBeenCalled();
   });
 
 });

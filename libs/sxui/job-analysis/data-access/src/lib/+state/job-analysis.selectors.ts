@@ -7,3 +7,7 @@ export const getJobAnalysisState = createFeatureSelector<JobAnalysisState>(JOB_A
 export const iscrossReferencePopUpVisible = createSelector(getJobAnalysisState, (state) => state.crossReferencePopUpVisible);
 
 export const getCrossReferenceData = createSelector(getJobAnalysisState, (state) => state.crossReferencePopUpData);
+
+export const isImportCrossReferencePopUpVisible = createSelector(getJobAnalysisState, (state) => state.importCrossReferencePopUpVisible);
+
+export const getImportCrossReferenceData = createSelector(getJobAnalysisState, (state) => state.importCrossReferencePopUpData);

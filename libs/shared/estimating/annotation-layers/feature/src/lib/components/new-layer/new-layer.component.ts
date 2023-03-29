@@ -15,7 +15,7 @@ export class NewLayerComponent implements OnInit {
   createLayerForm: FormGroup;
   activeLayers$: Observable<LayerNode[]>;
   submitted = false;
-  companyStyles$: Observable<Style[]>;
+  styles$: Observable<Style[]>;
 
   readonly eraserIconSrc = this.assetPath('eraser.svg');
 
@@ -31,7 +31,7 @@ export class NewLayerComponent implements OnInit {
       layerDefaultStyle: [this.layer?.metadata?.styleReferenceId ?? null],
     });
     this.activeLayers$ = this.layersFacade.activeLayers$;
-    this.companyStyles$ = this.stateService.companyStyles$;
+    this.styles$ = this.stateService.styles$;
   }
 
   get formControls(): { [key: string]: AbstractControl } {

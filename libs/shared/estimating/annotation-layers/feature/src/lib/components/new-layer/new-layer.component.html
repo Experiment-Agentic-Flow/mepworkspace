@@ -32,7 +32,7 @@
             <dx-select-box
               #styleSelector
               id="default-style-selector"
-              [dataSource]="companyStyles$ | async"
+              [dataSource]="styles$ | async"
               formControlName="layerDefaultStyle"
               placeholder="{{ t('selectStyle') }}"
               displayExpr="name"
