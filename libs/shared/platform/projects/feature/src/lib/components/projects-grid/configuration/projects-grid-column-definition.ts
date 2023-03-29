@@ -13,7 +13,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.name'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '40%',
+    width: '50%',
   });
 
   startDate = createColumnOptions({
@@ -23,7 +23,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.startDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '15%',
+    width: '20%',
   });
 
   endDate = createColumnOptions({
@@ -33,7 +33,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.endDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '15%',
+    width: '20%',
   });
 
   lastVisited = createColumnOptions({
@@ -43,7 +43,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.lastVisited'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '15%',
+    width: '20%',
   });
 
   createdOn = createColumnOptions({
@@ -62,7 +62,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.modificationDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '15%',
+    width: '20%',
   });
 
   modifiedBy = createColumnOptions({
@@ -70,7 +70,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.modifiedBy'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '25%',
+    width: '30%',
     calculateCellValue: (rowData) =>
       [rowData.modifiedBy.firstName , rowData.modifiedBy.lastName ].join(' ').trim()
   });
@@ -80,7 +80,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.projectOwnership'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '25%',
+    width: '30%',
     calculateCellValue: (rowData) =>
       [rowData.license.accounts[0].name, rowData.license.accounts[0].source].join(' | ').trim(),
   });
