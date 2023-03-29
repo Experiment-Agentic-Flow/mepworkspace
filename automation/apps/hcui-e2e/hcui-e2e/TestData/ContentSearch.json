@@ -185,6 +185,7 @@
     "LaborHrs": "0.455",
     "Measure": "",
     "NetPrice": "20.68",
+    "NoData": "There are no items to display.",
     "Origin": "Manual",
     "Price": "20.68",
     "PriceUnit": "1",
@@ -194,6 +195,30 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "206.79",
+    "WorkBreakdown": ""
+  },
+
+  // NA Elec only length trade service
+  {
+    "SearchString": "THHN-1/0-RED-STR-AL-1000R",
+    "CatalogNumber": "THHN-1/0-RED-STR-AL-1000R",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "Wire THHN - Aluminum Compact",
+    "LaborHrs": "12.800",
+    "Measure": "L",
+    "NetPrice": "1,626.55",
+    "Origin": "Manual",
+    "NoData": "There are no items to display.",
+    "Price": "1,626.55",
+    "PriceUnit": "1000",
+    "LaborUnit": "1000",
+    "Quantity": "10.00",
+    "TotalLaborHrs": "0.128",
+    "Size": "#1/0 Red",
+    "Source": "Trade Service",
+    "TotalPrice": "16.27",
+    "Manufacturer": "Trimble Generic",
     "WorkBreakdown": ""
   }
 ]
