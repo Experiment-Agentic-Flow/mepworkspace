@@ -60,7 +60,6 @@
           [checked]="isChecked(item.id)"
           (onCheckbox)="checkBoxClicked(item.id)"
           [paddingLeft]="22"
-          [disabled]="isDisabled(item.id)"
         >
         </custom-checkbox>
         <span
@@ -69,8 +68,6 @@
           class="useEllipses ml-1"
           (click)="checkBoxClicked(item.id)"
           style="width: 100%; font-size: 14px;"
-          [style.cursor]="isDisabled(item.id) ? 'default' : 'pointer'"
-          [style.color]="isDisabled(item.id) ? 'gray' : 'black'"
         >
           {{ checkBoxLabel(item) }}
         </span>
