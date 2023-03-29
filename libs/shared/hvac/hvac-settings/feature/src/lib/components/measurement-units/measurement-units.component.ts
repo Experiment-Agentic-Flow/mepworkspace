@@ -12,9 +12,6 @@ export class MeasurementUnitsComponent {
 
   measurementSystemKeys = Object.keys(MeasurementSystem);
 
-  constructor(
-  ) { }
-
   onSelectionChanged(e: any) {
     this.selectionChangedEvent.emit(e);
   }

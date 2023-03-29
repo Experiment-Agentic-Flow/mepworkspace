@@ -1,7 +1,7 @@
- @CopypasteLinkedAreaAnnotation
-Feature: Copy and Paste Arrow Annotation
+@CopyPasteLinkedAreaAnnotation
+Feature: Copy and Paste Area Annotation
 
- @copyPasteLinkedAreaAnnotationDefaultLayerStyleSameDrawing
+@copyPasteLinkedAreaAnnotationDefaultLayerStyleSameDrawing
 Scenario: Copy Paste a linked area annotation with default layer and style on same drawing
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -16,7 +16,7 @@ Scenario: Copy Paste a linked area annotation with default layer and style on sa
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
- @copyPasteLinkedAreaAnnotationCustomLayerStyleSameDrawing
+@copyPasteLinkedAreaAnnotationCustomLayerStyleSameDrawing
 Scenario: Copy Paste a linked area annotation with custom layer and style on same drawing
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -32,7 +32,7 @@ Scenario: Copy Paste a linked area annotation with custom layer and style on sam
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
- @copyPasteLinkedAreaAnnotationDefaultLayerStyleDifferentDrawing
+@copyPasteLinkedAreaAnnotationDefaultLayerStyleDifferentDrawing
 Scenario: Copy Paste a linked area annotation on different drawing default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -46,7 +46,7 @@ Scenario: Copy Paste a linked area annotation on different drawing default layer
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
- @copyPasteLinkedAreaCustomLayerStyleDifferentDrawing
+@copyPasteLinkedAreaCustomLayerStyleDifferentDrawing
 Scenario: Copy Paste a linked area annotation on different drawing with custom layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
