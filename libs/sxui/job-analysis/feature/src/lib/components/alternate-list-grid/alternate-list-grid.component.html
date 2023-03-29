@@ -2,33 +2,163 @@
   <div class="row alternate-list-top-container">
     <div class="col-2">
       <label class="data-detail-label">{{ t('upc') }}</label>
-      <div class="data-detail-value">{{ crossReferencePopUpData.resUpc }}</div>
+      <div class="data-detail-value">{{ crossReferencePopUpData?.resUpc }}</div>
     </div>
     <div class="col-2">
       <label class="data-detail-label">{{ t('manufacturer') }}</label>
-      <div class="data-detail-value">{{ crossReferencePopUpData.resManufacturer }}</div>
+      <div class="data-detail-value">{{ crossReferencePopUpData?.resManufacturer }}</div>
     </div>
     <div class="col-2">
       <label class="data-detail-label">{{ t('manufacturerCatalogCode') }}</label>
-      <div class="data-detail-value">{{ crossReferencePopUpData.resManufacturerCatalogCode }}</div>
+      <div class="data-detail-value">{{ crossReferencePopUpData?.resManufacturerCatalogCode }}</div>
     </div>
   </div>
-  <div class="row">
+  <div class="row distributor-div">
     <div class="col-12">
       <h3 class="disctributor-title">
-        {{t('distributorCrossReference')}}
+        {{ t('distributorCrossReference') }}
       </h3>
     </div>
   </div>
-  <div class="row">
-      <div class="Items-count">{{getAlternateItemsCount()}} {{t('itemsFound')}}</div>
-  </div>
-  <div class="alternate-list-add-items">
-    <div>
-      <img src="/assets/images/sad.svg" alt="{{t('noItems')}}">
-      <h3>{{t('noItemsFound')}}</h3>
-      <dx-button (onClick)="onAddItemClick()" icon="/assets/icons/add.svg" stylingMode="contained" text="{{t('addItems')}}" type="default">
-      </dx-button>
+  <div *ngIf="crossReferencePopUpData?.altItems.length === 0">
+    <div class="Items-count-container row">
+      <div class="item-count-div">
+        <div class="Items-count col-6">{{ getAlternateItemsCountText() }}</div>
+      </div>
+    </div>
+    <div class="row alternate-list-add-items">
+      <div>
+        <img src="/assets/images/sad.svg" alt="{{ t('noItems') }}" />
+        <h3>{{ t('noItemsFound') }}</h3>
+        <dx-button
+          id="addItemButton"
+          (onClick)="onAddItemClick()"
+          icon="/assets/icons/add.svg"
+          stylingMode="contained"
+          text="{{ t('addItems') }}"
+          type="default"
+        >
+        </dx-button>
+      </div>
     </div>
   </div>
+
+  <div class="row" *ngIf="crossReferencePopUpData?.altItems.length">
+    <div id="gridContainer">
+      <dx-data-grid
+        id="alternateListGrid"
+        #dataGridRef
+        [dataSource]="crossReferencePopUpData?.altItems"
+        keyExpr="id"
+        [showBorders]="true"
+        (onSelectionChanged)="onSelectionChanged($event)"
+      >
+        <dxo-sorting mode="multiple"></dxo-sorting>
+        <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
+        <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
+        <dxo-toolbar>
+          <dxi-item
+            cssClass="custom-column-chooser-btn"
+            location="before"
+            name="columnChooserButton"
+            [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
+          ></dxi-item>
+          <dxi-item location="before" cssClass="list-count" name="listCount">
+            {{ getAlternateItemsCountText() }}
+          </dxi-item>
+          <dxi-item location="after">
+            <div class="actions-container">
+              <span [ngClass]="disableDeleteIcon ? 'btn-disabled' : ''" (click)="onDeleteIconClick()">
+                <img class="delte-icon" src="/assets/images/delete.svg" alt="{{ t('deleteIcon') }}" />
+              </span>
+              <dx-button
+                id="addItemButton"
+                (onClick)="onAddItemClick()"
+                icon="/assets/icons/add.svg"
+                stylingMode="contained"
+                text="{{ t('addItems') }}"
+                type="default"
+              >
+              </dx-button>
+            </div>
+          </dxi-item>
+        </dxo-toolbar>
+        <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
+        <dxi-column
+          dataField="resUpc"
+          [alignment]="'left'"
+          caption="{{ t('upc') }}"
+          [allowHeaderFiltering]="false"
+          [allowSorting]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="resManufacturer"
+          caption="{{ t('manufacturer') }}"
+          [allowHeaderFiltering]="true"
+          [allowSorting]="true"
+          filterType="exclude"
+        ></dxi-column>
+        <dxi-column
+          dataField="resManufacturerCatalogCode"
+          caption="{{ t('manufacturerCatalogCode') }}"
+          [allowHeaderFiltering]="false"
+          [allowSorting]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="description"
+          [allowSorting]="false"
+          caption="{{ t('description') }}"
+          [allowHeaderFiltering]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="price"
+          [allowSorting]="false"
+          caption="{{ t('price') }}"
+          [allowHeaderFiltering]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="alternateSource"
+          [allowSorting]="true"
+          caption="{{ t('alternateSource') }}"
+          [allowHeaderFiltering]="true"
+          filterType="exclude"
+        ></dxi-column>
+      </dx-data-grid>
+    </div>
+  </div>
+
+  <dx-popup
+    [width]="400"
+    [height]="208"
+    [wrapperAttr]="{ class: 'confirmation-wrapper' }"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    [position]="'top'"
+    title="{{ t('deleteAlternatesTitle') }}"
+    id="confirmationPopUp"
+    [visible]="showConfirmationPopUp"
+    contentTemplate="popup-content"
+    (onHiding)="onConfirmationPopUpClose()"
+  >
+    <div *dxTemplate="let data of 'popup-content'">
+      <div class="content-text row">
+        <div class="col-2">
+          <img class="" src="/assets/images/alt-delete.svg" alt="{{ t('deleteIcon') }}" />
+        </div>
+        <div class="col-10">{{ t('deleteAlternateConfirmationText') }}</div>
+      </div>
+    </div>
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-outline" id="cancelAlternateBtn" (click)="onConfirmationPopUpClose()">
+        {{ t('cancel') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-primary" id="deleteAlternateBtn" (click)="onConfirmDelete()">
+        {{ t('yesDelete') }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
 </div>

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 import { PointStyleTemplateComponent } from './point-style-template.component';
 
@@ -8,7 +9,7 @@ describe('PointStyleTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PointStyleTemplateComponent],
+      declarations: [PointStyleTemplateComponent, DxTemplateTestDoubleDirective],
     }).compileComponents();
   });
 

@@ -10,3 +10,33 @@ Then the order is created
 Examples:
       | user           |
       | ProjectOwner   |
+
+@Orders
+Scenario: Submit Manual Order
+Given the <user> has logged in
+When the user submits an order
+Then the order is submitted
+
+Examples:
+      | user           |
+      | ProjectOwner   |
+
+@Orders
+Scenario: Submit Digital Order
+Given the <user> has logged in
+When the user submits a digital order
+Then the digital order is submitted
+
+Examples:
+      | user           |
+      | ProjectOwner   |
+
+@Orders
+Scenario: Delete Order
+Given the <user> has logged in
+When the user deletes an order
+Then the order is deleted
+
+Examples:
+      | user           |
+      | ProjectOwner   |
