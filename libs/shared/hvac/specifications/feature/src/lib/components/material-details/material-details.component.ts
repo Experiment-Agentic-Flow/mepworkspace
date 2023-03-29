@@ -24,17 +24,23 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.setupGridOptions();
+
     this.hvacSpecificationsFacade.selectedMaterialId$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedMaterialId) => {
-        this.isSpinnerVisible = true;
+        if (selectedMaterialId) {
+          // Show the spinner only if a material is selected and the gauges have to be loaded up
+          this.isSpinnerVisible = true;
+        }
         this.clearGaugesDataSource();
+        this.hvacSpecificationsFacade.setGauges(undefined);
     });
 
     this.hvacSpecificationsFacade.gauges$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacSpecificationsFacade.selectedMaterialId$))
       .subscribe(([gauges, selectedMaterialId]) => {
-        if (selectedMaterialId) {
+        if (selectedMaterialId && gauges) {
           this.isSpinnerVisible = false;
           
           if (gauges?.length > 0) {
@@ -43,13 +49,11 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
           }
         }
       });
-
-    this.setupGridOptions();
   }
 
   private setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
-
+    
     this.gridOptions['editing'].mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.height = '100%';
