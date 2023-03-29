@@ -274,18 +274,21 @@ export default class ActiveCanvas {
     fabric.textureSize = maxTextureSize;
   }
 
-  static applyColorToImage(image: fabric.Image, color: string, removeWhite: boolean = false) {
+  static applyColorToImage(image: fabric.Image, color: string) {
     const f = fabric.Image.filters;
-    if(removeWhite) {
-      const removeWhiteFilter = new f.RemoveColor();
-      image.filters.push(removeWhiteFilter);
-    }
     const blend = new f.BlendColor({
       color: color,
       mode: 'screen',
       alpha: 1,
     });
     image.filters.push(blend);
+    image.applyFilters();
+  }
+
+  static removeWhiteFromImage(image: fabric.Image) {
+    const f = fabric.Image.filters;
+    const removeWhiteFilter = new f.RemoveColor();
+    image.filters.push(removeWhiteFilter);
     image.applyFilters();
   }
 

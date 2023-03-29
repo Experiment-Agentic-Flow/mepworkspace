@@ -54,7 +54,7 @@ export class ExportProcessor {
     const imagePath = drawing.imagePath || drawing.pngPath;
     const img = await this.setBackgroundImage(canvas, imagePath, drawing.rotation, drawing.transformMatrix);
 
-    this.setImagePositionOnCanvas(img, canvas);
+    this.setCanvasSizeFromImage(img, canvas);
 
     return canvas;
   }
@@ -69,17 +69,17 @@ export class ExportProcessor {
     const imagePath = overlay.initialDrawingPath;
     const img = await this.setBackgroundImage(canvas, imagePath, 0, overlay.initialDrawingMatrix, overlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
 
-    this.setImagePositionOnCanvas(img, canvas);
+    this.setCanvasSizeFromImage(img, canvas);
 
     if (overlay){
-      const overlayImage = await this.setOverlayImage(canvas, overlay);
+      await this.setOverlayImage(canvas, overlay);
     }
 
     return canvas;
   }
 
 
-  private setImagePositionOnCanvas(img: fabric.Image, canvas: fabric.Canvas) {
+  private setCanvasSizeFromImage(img: fabric.Image, canvas: fabric.Canvas) {
     const coords = img.calcACoords();
     const { minX, maxX, minY, maxY } = this.getMinMaxFromCoords(coords);
 
@@ -106,7 +106,7 @@ export class ExportProcessor {
           const image = canvas.backgroundImage as fabric.Image;
           
           if (color){
-            ActiveCanvas.applyColorToImage(image, color, true);
+            ActiveCanvas.applyColorToImage(image, color);
           }
           ActiveCanvas.applyImageOptions(image, transformMatrix, rotation);
           
@@ -147,7 +147,8 @@ export class ExportProcessor {
         () => {
           const image = canvas.overlayImage as fabric.Image;
 
-          ActiveCanvas.applyColorToImage(image, overlay.revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR, true);
+          ActiveCanvas.applyColorToImage(image, overlay.revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR);
+          ActiveCanvas.removeWhiteFromImage(image);
           ActiveCanvas.applyImageOptions(image, overlay.revisedDrawingMatrix, 0);
 
           resolve(image);
