@@ -75,7 +75,7 @@ describe('CanvasBackgroundManager', () => {
         }));
 
         it('should render PNG and load PDF, but NOT render pdf if NOT preferred', fakeAsync(async () => {
-          canvasBackgroundManager.preferredRenderingMode$ = of('png');
+          canvasBackgroundManager.preferredRenderingMode$ = of('default');
 
           const loaded = await canvasBackgroundManager.loadBackground({
             pngPath: 'test-png-path',
@@ -191,7 +191,7 @@ describe('CanvasBackgroundManager', () => {
 
           // it should NOT load pdf even if preferred
           expect(pdfLoader.loadPdf).not.toHaveBeenCalled();
-          expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(1); // only png
+          expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(2); // only png + png with after load callback
         }));
 
         it('should return false if a subsequent request loaded a different source while PNG was rendering', fakeAsync(async () => {
@@ -240,7 +240,7 @@ describe('CanvasBackgroundManager', () => {
 
         // it should NOT load pdf even if preferred
         expect(pdfLoader.loadPdf).not.toHaveBeenCalled();
-        expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(1); // only svg
+        expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(2); // only svg + svg with after load callback
       }));
 
       it('should render PNG if SVG path is not defined', fakeAsync(async () => {
@@ -263,7 +263,7 @@ describe('CanvasBackgroundManager', () => {
 
         // it should NOT load pdf even if preferred
         expect(pdfLoader.loadPdf).not.toHaveBeenCalled();
-        expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(1); // only svg
+        expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(2); // only png + png with after load callback
       }));
 
       it('should return false if a subsequent request loaded a different source while svg was rendering', fakeAsync(async () => {

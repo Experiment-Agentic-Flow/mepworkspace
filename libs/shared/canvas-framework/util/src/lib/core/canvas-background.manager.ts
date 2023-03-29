@@ -1,7 +1,8 @@
 import { Injectable, NgZone } from '@angular/core';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { Observable, of, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { fabric } from 'fabric';
+import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { debounceTime, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import { PdfLoader } from '../utils/pdf-loader';
@@ -18,7 +19,7 @@ export class CanvasBackgroundManager {
 
   private cancelPreviousRender$ = new Subject<void>();
 
-  private renderPngFunc: () => Promise<void>;
+  private renderDefaultFunc: () => Promise<void>;
   private renderPdfFunc: () => Promise<void>;
 
   private static dpi = 96;
@@ -27,7 +28,9 @@ export class CanvasBackgroundManager {
     return this.dpi;
   }
 
-  preferredRenderingMode$: Observable<'pdf' | 'png'> = of('png');
+  preferredRenderingMode$: Observable<'pdf' | 'default'>;
+
+  afterImageLoadedCallback$: Observable<(image: fabric.Image) => void>;
 
   constructor(
     private ngZone: NgZone,
@@ -40,7 +43,8 @@ export class CanvasBackgroundManager {
 
   reset() {
     this.loadedBackgroundSource = { rotation: 0 };
-    this.preferredRenderingMode$ = of('png');
+    this.preferredRenderingMode$ = of('default');
+    this.afterImageLoadedCallback$ = of(() => {});
     this.cancelPreviousRender$.next();
   }
 
@@ -54,16 +58,13 @@ export class CanvasBackgroundManager {
     this.cancelPreviousRender$.next();
     ActiveCanvas.backgroundCanvas.clear();
 
-    let drawingUrl: string;
-
     if (source.pdfPath && this.pdfManager.canLoadPdfFileOnCanvas()) {
-      drawingUrl = source.pngPath;
       CanvasBackgroundManager.dpi = Config.PNG_IMAGE_DPI;
 
-      this.setRenderPngFunc(source);
+      this.setRenderPngAsDefaultFunc(source);
       this.setRenderPdfFunc(source);
 
-      await this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, this.renderPngFunc);
+      await this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, this.renderDefaultFunc);
 
       if (this.loadedBackgroundSource !== source) {
         return false;
@@ -72,28 +73,36 @@ export class CanvasBackgroundManager {
       this.applyPreferredRenderingModeUntil(this.cancelPreviousRender$);
     } else {
       if (source.svgPath) {
-        drawingUrl = source.svgPath;
+        this.setRenderSvgAsDefaultFunc(source);
         CanvasBackgroundManager.dpi = Config.SVG_IMAGE_DPI;
       } else {
-        drawingUrl = source.pngPath;
+        this.setRenderPngAsDefaultFunc(source);
         CanvasBackgroundManager.dpi = Config.PNG_IMAGE_DPI;
       }
 
-      await this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, async () => {
-        await this.setBackgroundFromUrl(drawingUrl, source.transformMatrix, source.rotation);
-      });
+      this.resetRenderPdfFunc();
+
+      await this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, this.renderDefaultFunc);
 
       if (this.loadedBackgroundSource !== source) {
         return false;
       }
+
+      this.applyPreferredRenderingModeUntil(this.cancelPreviousRender$);
     }
 
     return true;
   }
 
-  private setRenderPngFunc(source: BackgroundSource) {
-    this.renderPngFunc = async () => {
+  private setRenderPngAsDefaultFunc(source: BackgroundSource) {
+    this.renderDefaultFunc = async () => {
       await this.setBackgroundFromUrl(source.pngPath, source.transformMatrix, source.rotation);
+    };
+  }
+
+  private setRenderSvgAsDefaultFunc(source: BackgroundSource) {
+    this.renderDefaultFunc = async () => {
+      await this.setBackgroundFromUrl(source.svgPath, source.transformMatrix, source.rotation);
     };
   }
 
@@ -112,19 +121,21 @@ export class CanvasBackgroundManager {
     };
   }
 
+  private resetRenderPdfFunc() {
+    this.renderPdfFunc = undefined;
+  }
+
   private async applyPreferredRenderingModeUntil($cancellation: Observable<void>) {
-    this.preferredRenderingMode$.pipe(takeUntil($cancellation)).subscribe(async (preferredRenderingMode) => {
-      switch (preferredRenderingMode) {
-        case 'png': {
-          this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, this.renderPngFunc);
-          break;
-        }
-        case 'pdf': {
-          this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, this.renderPdfFunc);
-          break;
-        }
-      }
-    });
+    combineLatest([this.preferredRenderingMode$, this.afterImageLoadedCallback$])
+      .pipe(takeUntil($cancellation), debounceTime(50))
+      .subscribe(async ([preferredRenderingMode, afterImageLoadedCallback]) => {
+        const renderFunc =
+          preferredRenderingMode === 'pdf' && this.renderPdfFunc ? this.renderPdfFunc : this.renderDefaultFunc;
+
+        this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, renderFunc).then(() => {
+          afterImageLoadedCallback(ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image);
+        });
+      });
   }
 
   private setBackgroundFromUrl(imageUrl: string, transformMatrix: TransformMatrix, angle: number) {

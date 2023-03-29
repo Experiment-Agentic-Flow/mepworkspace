@@ -225,12 +225,13 @@ describe('CanvasManager', () => {
     spyOn(ActiveCanvas, 'applyBackgroundImageOptions');
     spyOn(ActiveCanvas, 'setBackgroundImageAsync');
     spyOn(ActiveCanvas, 'applyTransform');
-    spyOn(ActiveCanvas, 'setOverlayImageAsync').and.returnValue(null);
+    spyOn(ActiveCanvas, 'setOverlayImageAsync').and.returnValue(Promise.resolve());
     spyOn(ActiveCanvas, 'setCanvasTextureSize');
     spyOn(ActiveCanvas, 'removeImageColorFilters');
     spyOn(ActiveCanvas, 'applyColorToImage');
-    spyOn(ActiveCanvas, 'applyOverlayImageOptions').and.returnValue(null);
+    spyOn(ActiveCanvas, 'applyOverlayImageOptions').and.returnValue(undefined);
     spyOn(ActiveCanvas, 'resetTransform');
+    spyOn(ActiveCanvas, 'invertTransformMatrix');
 
     spyOn(ActiveTool, 'changeProperties');
     spyOn(ActiveTool, 'setDefaultTool');
@@ -1339,37 +1340,36 @@ describe('CanvasManager', () => {
         originY: 'center',
       } as fabric.Image;
 
-      const drawingOverlay = <any>{
-        revisedDrawingPath: 'revised.image.url',
-        initialDrawingColor: '#id8946',
-        revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        revisedDrawingColor: '#rd1234',
-        revisedDrawingId: 'revised_1234',
-        initialDrawingPath: 'initial.image.url',
-      };
-
+      canvasManager.init(initOptions);
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      await canvasManager.setOverlayImage(drawingOverlay, 'original_1234');
+      await canvasManager.setOverlayImage({
+        invertOverlayMatrix: false,
+        overlayDrawingPath: 'revised.image.url',
+        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        activeColor: '#id8946',
+        overlayColor: '#rd1234',
+      });
 
-      expect(ActiveCanvas.resetTransform).not.toHaveBeenCalled();
-      expect(ActiveCanvas.applyTransform).not.toHaveBeenCalled();
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous' });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
-      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
       expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
         { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         0,
         '#rd1234',
         0.65
       );
-      expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
+
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
+        .pipe(take(1))
+        .toPromise();
+      afterImageLoadedCallback(backgroundImage);
+      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
     });
 
-    it(`should apply the transform to the active drawing if the active drawing is the revised image used in the overlay 
-          and load the initial drawing as the overlay`, async () => {
+    it('should load overlay with inverted matrix if requested', async () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -1388,27 +1388,42 @@ describe('CanvasManager', () => {
         originY: 'center',
       } as fabric.Image;
 
-      const drawingOverlay = <any>{
-        revisedDrawingPath: 'revised.image.url',
-        initialDrawingColor: '#id8946',
-        revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        revisedDrawingColor: '#rd1234',
-        revisedDrawingId: 'revised_1234',
-        initialDrawingPath: 'initial.image.url',
-      };
+      (ActiveCanvas.invertTransformMatrix as jasmine.Spy).and.callFake((m: TransformMatrix) => ({
+        a: m.d,
+        b: m.c,
+        c: m.b,
+        d: m.a,
+        tx: m.ty,
+        ty: m.tx,
+      }));
 
+      canvasManager.init(initOptions);
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      await canvasManager.setOverlayImage(drawingOverlay, 'revised_1234');
+      await canvasManager.setOverlayImage({
+        invertOverlayMatrix: true,
+        overlayDrawingPath: 'revised.image.url',
+        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        activeColor: '#id8946',
+        overlayColor: '#rd1234',
+      });
 
-      expect(ActiveCanvas.applyTransform).toHaveBeenCalledWith(backgroundImage, drawingOverlay.revisedDrawingMatrix);
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('initial.image.url', { crossOrigin: 'anonymous' });
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous' });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
+      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
+        { a: 4, b: 3, c: 2, d: 1, tx: 6, ty: 5 },
+        0,
+        '#rd1234',
+        0.65
+      );
+
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
+        .pipe(take(1))
+        .toPromise();
+      afterImageLoadedCallback(backgroundImage);
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(undefined, 0, '#rd1234', 0.65);
-      expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
     });
 
     it('should load the overlay image but use the default colors if colors arent set', async () => {
@@ -1430,30 +1445,33 @@ describe('CanvasManager', () => {
         originY: 'center',
       } as fabric.Image;
 
-      const drawingOverlay = <any>{
-        revisedDrawingPath: 'overlay.image.url',
-        initialDrawingColor: '',
-        revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        revisedDrawingColor: '',
-      };
-
+      canvasManager.init(initOptions);
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      await canvasManager.setOverlayImage(drawingOverlay, 'Overlay_123');
+      await canvasManager.setOverlayImage({
+        invertOverlayMatrix: false,
+        overlayDrawingPath: 'overlay.image.url',
+        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+      });
 
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#A10000');
       expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
         { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         0,
         '#012394',
         0.65
       );
+
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
+        .pipe(take(1))
+        .toPromise();
+      afterImageLoadedCallback(backgroundImage);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#A10000');
     });
   });
 
   describe('removeOverlayImage', () => {
-    it('should remove the overlay image from the canvas and reload the active drawing and call fitToViewport', async () => {
+    it('should remove the overlay image from the background canvas and reset background manager observables', async () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -1462,24 +1480,6 @@ describe('CanvasManager', () => {
         originX: 'center',
         originY: 'center',
       } as fabric.Image;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-
-      const drawingOverlay = <any>{
-        revisedDrawingPath: 'revised.image.url',
-        initialDrawingColor: '#id8946',
-        revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        revisedDrawingColor: '#rd1234',
-        revisedDrawingId: 'revised_1234',
-        initialDrawingPath: 'initial.image.url',
-      };
 
       const activeDrawing = <any>{
         id: 'original_1234',
@@ -1495,11 +1495,22 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'fitToViewport');
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      await canvasManager.removeOverlayImage(activeDrawing);
+      ActiveCanvas.zoom$ = of(5); // zoom > 1, should prefer pdf if overlay is off
+
+      canvasManager.init(initOptions);
+      await canvasManager.removeOverlayImage();
 
       expect(ActiveCanvas.backgroundCanvas.overlayImage).toBeNull();
-      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(activeDrawing, false);
-      expect(canvasManager.fitToViewport).toHaveBeenCalled();
+
+      const preferredRenderingMode = await canvasBackgroundManager.preferredRenderingMode$.pipe(take(1)).toPromise();
+      expect(preferredRenderingMode).toBe('pdf');
+
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
+        .pipe(take(1))
+        .toPromise();
+      afterImageLoadedCallback({} as fabric.Image);
+      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalled();
+      expect(ActiveCanvas.applyColorToImage).not.toHaveBeenCalled();
     });
   });
 
@@ -1712,40 +1723,6 @@ describe('CanvasManager', () => {
 
         expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(value);
       });
-    });
-
-    it(`should set renderOnPdfCanvas to the value passed in as part of load drawing`, async () => {
-      const drawing = {
-        id: 'test-drawing-id',
-        userId: 'Test',
-        name: 'Test',
-        originalFileName: 'Test',
-        imagePath: 'image-path',
-        thumbnailPath: 'Test',
-        estimateId: 'Test',
-        scaleId: 'Test',
-        rotation: 5,
-        drawingStatus: 'Test',
-        pageNumber: 5,
-        order: 5,
-        isConverting: false,
-        createdDate: 'Test',
-        scale: null,
-        isDigitalDrawing: false,
-        isNoDrawing: false,
-        hasAnnotations: false,
-        transformMatrix: { a: 123.45 },
-      } as Drawing;
-
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
-
-      await canvasManager.loadDrawing(drawing, true);
-
-      spyOn(canvasManager, 'loadDrawing');
-
-      canvasManager.removeOverlayImage(drawing);
-
-      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(drawing, true);
     });
 
     it('should return if no drawing', async () => {
