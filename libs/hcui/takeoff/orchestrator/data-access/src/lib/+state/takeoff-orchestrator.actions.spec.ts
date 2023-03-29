@@ -33,4 +33,34 @@ describe('TakeoffOrchestrator Actions', () => {
       }).type
     ).toBe('[TakeoffOrchestrator] Save Takeoff');
   });
+
+  it('should return unlinkAnnotation action', () => {
+    expect(
+      TakeoffOrchestratorActions.unlinkAnnotation({
+        unlinkItem: {
+          estimateLineItemId: 'estimateLineItemId',
+          annotationGroupId: 'annoationGroupId',
+          estimateId: 'estimateId',
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Unlink Annotation');
+  });
+
+  it('should return unlinkAnnotationSuccess action', () => {
+    expect(TakeoffOrchestratorActions.unlinkAnnotationSuccess({ unlinkInformation: { success: true } }).type).toBe(
+      '[TakeoffOrchestrator] Unlink Annotation Success'
+    );
+  });
+
+  it('should return unlinkAnnotationFailed action', () => {
+    expect(TakeoffOrchestratorActions.unlinkAnnotationFailed().type).toBe(
+      '[TakeoffOrchestrator] Unlink Annotation Failed'
+    );
+  });
+
+  it('should return unlinkAnnotationCompleted action', () => {
+    expect(TakeoffOrchestratorActions.unlinkAnnotationCompleted().type).toBe(
+      '[TakeoffOrchestrator] Unlink Annotation Completed'
+    );
+  });
 });
