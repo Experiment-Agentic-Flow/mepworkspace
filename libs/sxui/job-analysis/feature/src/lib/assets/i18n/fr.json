@@ -70,7 +70,7 @@
         "toUpload": "to upload.",
         "supportedFiles": "Supported File Types: Microsoft Excel",
         "tm": "TM",
-        "tabDelimitted": " (.xlsx or .xls), Tab-delimited text (.txt or .tsv),",
+        "tabDelimited": " (.xlsx or .xls), Tab-delimited text (.txt or .tsv),",
         "commaSeparated": "Comma-separated values (.csv)",
         "cancel": "Cancel",
         "cancelImport": "Import Cancelled",
