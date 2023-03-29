@@ -47,13 +47,21 @@
           "vendorChunk": true,
           "extractLicenses": false,
           "sourceMap": true,
-          "namedChunks": true
+          "namedChunks": true,
+          "fileReplacements": [
+            {
+              "replace": "apps/electricaldomain/src/environments/environment.ts",
+              "with": "apps/electricaldomain/src/environments/environment.dev.ts"
+            }
+          ]
         }
-      },
-      "defaultConfiguration": "production"
+      }
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "browserTarget": "electricaldomain:build"
+      },
       "configurations": {
         "production": {
           "browserTarget": "electricaldomain:build:production"
@@ -61,8 +69,7 @@
         "development": {
           "browserTarget": "electricaldomain:build:development"
         }
-      },
-      "defaultConfiguration": "development"
+      }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
