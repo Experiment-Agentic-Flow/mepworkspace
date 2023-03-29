@@ -10,66 +10,46 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 export class PropertyValueMappingComponent implements OnInit, OnChanges {
   readonly translationBaseSelector = 'jobManagement';
   @Input() propertyMappingValues: PropertyValueMappingAccordion[];
-  public newPropertyMappingArray: PropertyValueMappingAccordion[];
   @Input() filteredValue;
+  public newPropertyMappingArray: PropertyValueMappingAccordion[];
 
   constructor(private jobManagamentFacade: JobManagementFacade) {}
 
   ngOnInit(): void {
-    this.newPropertyMappingArray = JSON.parse(JSON.stringify(this.propertyMappingValues));
+    this.duplicateMappingData();
   }
 
   ngOnChanges(){
-    this.filterPropertyMappingData1(this.filteredValue);
-    console.log(this.filteredValue)
+    this.filterPropertyMappingData(this.filteredValue);
   }
 
-  filterPropertyMappingData(newValue:string) {
-    debugger;
-    const listOfIds = this.propertyMappingValues.map((propertyData, i) => {
-      const data = propertyData.propertyValueGridData.filter((data)=> {
-        switch(newValue){
-          case "Show All":
-            return true;
-            break;
-          case "Mapped":
-            if(data.mappedTo) {
-              return true;
-            }
-            else {
-              return false
-            }
-            break;
-          case "Not Mapped":
-            if(!data.mappedTo) {
-              return true;
-            }
-            else {
-              return false
-            }
-            break;
-        }
-      })
-      console.log(data);
-      return data;
-    });
-  }
-
-  filterPropertyMappingData1(newValue:string) {
-    debugger;
+  duplicateMappingData():void{
     this.newPropertyMappingArray = JSON.parse(JSON.stringify(this.propertyMappingValues));
-    // if(newValue === 'Show All') {
-    // }
-    for(let i = 0; i<this.newPropertyMappingArray.length;i++){
-      if(newValue === 'Mapped') {
-        this.newPropertyMappingArray[i].propertyValueGridData.filter(r=>{
-          r.mappedTo ? r : false;
-        })
-      } else {
-        this.newPropertyMappingArray[i].propertyValueGridData.filter(r=>{
-          r.mappedTo ? false : r;
-        })
-      }
+  }
+
+  filterPropertyMappingData(newValue:string):void {
+    if(newValue === 'Show All') {
+      this.newPropertyMappingArray = JSON.parse(JSON.stringify(this.propertyMappingValues));
+    }
+    else if(newValue === 'Mapped' || newValue === 'Not Mapped') {
+      this.propertyMappingValues.map((mappingValues, i) => {
+        let gridDataValues = [];
+        if(newValue === 'Mapped') {
+          gridDataValues = mappingValues.propertyValueGridData.map((mappedValue, i) => {
+            if(mappedValue && mappedValue.mappedTo) {
+              return mappedValue
+            }
+          });
+        }
+        if(newValue === 'Not Mapped') {
+          gridDataValues = mappingValues.propertyValueGridData.map((mappedValue, i) => {
+            if(mappedValue && !mappedValue.mappedTo) {
+              return mappedValue
+            }
+          });
+        }
+        this.newPropertyMappingArray[i].propertyValueGridData = JSON.parse(JSON.stringify(gridDataValues));
+      });
     }
   }
 }
