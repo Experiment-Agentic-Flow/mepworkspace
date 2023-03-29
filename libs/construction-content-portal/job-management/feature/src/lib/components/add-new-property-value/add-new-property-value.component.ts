@@ -44,11 +44,7 @@ export class AddNewPropertyValueComponent implements OnInit {
   }
 
   public disabledSubmitButton() {
-    if(this.lookUpTable && this.value) {
-      return false
-    } else {
-      return true
-    }
+    return (this.lookUpTable && this.value) ? false : true;
   }
 
   public onSubmitNewPropertyValue() {

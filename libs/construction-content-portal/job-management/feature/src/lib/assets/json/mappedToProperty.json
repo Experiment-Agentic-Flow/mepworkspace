@@ -1,52 +1,62 @@
 [
-    {
-      "id": 1,
-      "propertyGroup": "",
-      "name": "Option1"
-    },
-    {
-      "id": 2,
-      "propertyGroup": "",
-      "name": "Option2"
-    },
-    {
-      "id": 3,
-      "propertyGroup": "",
-      "name": "Option3"
-    },
-    {
-      "id": 4,
-      "propertyGroup": "",
-      "name": "Option4"
-    },
-    {
-      "id": 5,
-      "propertyGroup": "",
-      "name": "Option5"
-    },
-    {
-      "id": 6,
-      "propertyGroup": "",
-      "name": "Option6"
-    },
-    {
-      "id": 7,
-      "propertyGroup": "",
-      "name": "Option7"
-    },
-    {
-      "id": 8,
-      "propertyGroup": "",
-      "name": "Option8"
-    },
-    {
-      "id": 9,
-      "propertyGroup": "",
-      "name": "Option9"
-    },
-    {
-      "id": 10,
-      "propertyGroup": "",
-      "name": "Option10"
-    }
-  ]
+ {
+    "id": 1,
+    "propertyGroup": "",
+    "name": "Derived Header"
+  },
+  {
+    "id": 2,
+    "propertyGroup": "",
+    "name": "Derived Value"
+  },
+  {
+    "id": 3,
+    "propertyGroup": "",
+    "name": "Derived UOM"
+  },
+  {
+    "id": 4,
+    "propertyGroup": "",
+    "name": "Extension.Attributes"
+  },
+  {
+    "id": 5,
+    "propertyGroup": "",
+    "name": "Extension.Specification"
+  },
+  {
+    "id": 6,
+    "propertyGroup": "",
+    "name": "Extension.Pricing"
+  },
+  {
+    "id": 7,
+    "propertyGroup": "",
+    "name": "Extension.Labor"
+  },
+  {
+    "id": 8,
+    "propertyGroup": "",
+    "name": "Extension.Media"
+  },
+  {
+    "id": 9,
+    "propertyGroup": "",
+    "name": "Extension.Files"
+  },
+  {
+    "id": 10,
+    "propertyGroup": "",
+    "name": "Extension.Geometry"
+  },
+  {
+    "id": 11,
+    "propertyGroup": "",
+    "name": "Extension.Links"
+  },
+  {
+    "id": 12,
+    "propertyGroup": "",
+    "name": "Extension Document"
+  }
+]
