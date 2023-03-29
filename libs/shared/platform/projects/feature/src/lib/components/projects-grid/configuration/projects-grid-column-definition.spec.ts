@@ -107,7 +107,23 @@ describe('ProjectsGridColumnDefinition', () => {
     });
   });
 
-  it(`should return the right value for calculateCellValue`, () => {
+  it(`should return the right value for modifiedBy calculateCellValue`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(ProjectsGridColumnDefinition);
+    const testRowData = {
+      modifiedBy: {
+        firstName: 'testFirstName',
+        lastName: 'testLastName',
+      },
+    };
+    expect(definitions['modifiedBy'].calculateCellValue(testRowData)).toEqual('testFirstName testLastName');
+  });
+
+  it(`should return the right value for projectOwnership calculateCellValue`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
       return <any>'caption';
