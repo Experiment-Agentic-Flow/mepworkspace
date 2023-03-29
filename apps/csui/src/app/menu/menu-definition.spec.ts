@@ -26,7 +26,7 @@ describe('Service: MenuDefinition', () => {
     expect(data.link).toEqual('');
     expect(data.icon).toEqual('icon-company-hvac.svg');
     expect(data.items.length).toEqual(1);
-    expect(data.id).toEqual('companyHVAC');
+    expect(data.id).toEqual('menuCompanyHVAC');
   });
 
   // Enable when projects is added
