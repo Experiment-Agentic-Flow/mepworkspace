@@ -1,6 +1,5 @@
 import { Component, Input, OnInit, OnChanges } from '@angular/core';
-import { PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
-import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
+import { FilterStatusEnum, PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
 
 @Component({
   selector: 'mep-property-value-mapping',
@@ -10,46 +9,49 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 export class PropertyValueMappingComponent implements OnInit, OnChanges {
   readonly translationBaseSelector = 'jobManagement';
   @Input() propertyMappingValues: PropertyValueMappingAccordion[];
-  @Input() filteredValue;
+  @Input() filteredValue: string;
   public newPropertyMappingArray: PropertyValueMappingAccordion[];
 
-  constructor(private jobManagamentFacade: JobManagementFacade) {}
+  constructor() { }
 
   ngOnInit(): void {
-    this.duplicateMappingData();
-  }
-
-  ngOnChanges(){
-    this.filterPropertyMappingData(this.filteredValue);
-  }
-
-  duplicateMappingData():void{
     this.newPropertyMappingArray = JSON.parse(JSON.stringify(this.propertyMappingValues));
   }
 
-  filterPropertyMappingData(newValue:string):void {
-    if(newValue === 'Show All') {
-      this.newPropertyMappingArray = JSON.parse(JSON.stringify(this.propertyMappingValues));
-    }
-    else if(newValue === 'Mapped' || newValue === 'Not Mapped') {
-      this.propertyMappingValues.map((mappingValues, i) => {
-        let gridDataValues = [];
-        if(newValue === 'Mapped') {
+  ngOnChanges(): void {
+    this.filterPropertyMappingData(this.filteredValue);
+  }
+
+  public filterPropertyMappingData(newValue: string): void {
+    let gridDataValues = [];
+
+    switch (newValue) {
+      case FilterStatusEnum.ShowAll:
+        this.newPropertyMappingArray = JSON.parse(JSON.stringify(this.propertyMappingValues));
+        break;
+      case FilterStatusEnum.Mapped:
+        this.propertyMappingValues.map((mappingValues, i) => {
           gridDataValues = mappingValues.propertyValueGridData.map((mappedValue, i) => {
-            if(mappedValue && mappedValue.mappedTo) {
+            if (mappedValue && mappedValue.mappedTo) {
               return mappedValue
             }
           });
-        }
-        if(newValue === 'Not Mapped') {
+          gridDataValues = gridDataValues.filter(item => item);
+          this.newPropertyMappingArray[i].propertyValueGridData = JSON.parse(JSON.stringify(gridDataValues));
+        });
+        break;
+      case FilterStatusEnum.NotMapped:
+        this.propertyMappingValues.map((mappingValues, i) => {
           gridDataValues = mappingValues.propertyValueGridData.map((mappedValue, i) => {
-            if(mappedValue && !mappedValue.mappedTo) {
+            if (mappedValue && !mappedValue.mappedTo) {
               return mappedValue
             }
           });
-        }
-        this.newPropertyMappingArray[i].propertyValueGridData = JSON.parse(JSON.stringify(gridDataValues));
-      });
+          gridDataValues = gridDataValues.filter(item => item);
+          this.newPropertyMappingArray[i].propertyValueGridData = JSON.parse(JSON.stringify(gridDataValues));
+        });
+        break;
     }
   }
+
 }
