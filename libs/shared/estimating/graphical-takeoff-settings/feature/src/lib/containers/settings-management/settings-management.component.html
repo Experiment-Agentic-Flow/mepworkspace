@@ -59,7 +59,7 @@
 
       <div
         id="performance-settings"
-        *ngIf="(enablePerformanceFeature$ | async) && selectedSettingLink === 'performanceSettings.performance'"
+        *ngIf="selectedSettingLink === 'performanceSettings.performance'"
       >
         <mep-performance-settings
           [performanceSettingsViewModel]="performanceSettingsData"
