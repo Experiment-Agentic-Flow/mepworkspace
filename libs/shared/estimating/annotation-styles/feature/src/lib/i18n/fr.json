@@ -70,7 +70,8 @@
     "duplicateName": "Veuillez entrer un nom de style unique",
     "pointPreviewText": "Aperçu de la puce",
     "deleteJobStyleDescription": "Cette action supprimera ce style de ce job. Voulez-vous confirmer la suppression?",
-    "deleteCompanyStyleDescription": "Les styles sont à l'échelle globale. Cette action supprimera ce style dans tous les projets de toute votre organisation. Voulez-vous confirmer la suppression?",
+    "deleteGeneralStyleDescription": "Les styles sont à l'échelle globale. Cette action supprimera ce style dans tous les projets de toute votre organisation. Voulez-vous confirmer la suppression?",
+    "deleteCompanyStyleDescription": "Company styles are global, this action will delete this style for all users. Are you sure you wish to delete?",
     "fontStyle": "Police de caractère",
     "fontSize": "Taille de police",
     "fontWeight": "Poids de la police",
@@ -78,6 +79,7 @@
     "fontWeightBold": "Gras"
   },
   "styleSelector": {
-    "manageStyles": "Gérer les styles"
+    "manageStyles": "Gérer les styles",
+    "filterStyles": "Filtrer les styles"
   }
 }

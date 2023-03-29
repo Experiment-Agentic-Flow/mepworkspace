@@ -66,6 +66,9 @@
       ],
       "@hcworkspace/ecui/ui-common": ["libs/ecui/ui-common/src/index.ts"],
       "@hcworkspace/ecui/utils-common": ["libs/ecui/utils-common/src/index.ts"],
+      "@hcworkspace/electricaldomain/supply/data-access": ["libs/electricaldomain/supply/data-access/src/index.ts"],
+      "@hcworkspace/electricaldomain/supply/feature": ["libs/electricaldomain/supply/feature/src/index.ts"],
+      "@hcworkspace/electricaldomain/supply/model": ["libs/electricaldomain/supply/model/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/attachments/feature": ["libs/hcui/attachments/feature/src/index.ts"],
@@ -325,6 +328,7 @@
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
       "@hcworkspace/shared/gainsight/model": ["libs/shared/gainsight/model/src/index.ts"],
+      "@hcworkspace/shared/hvac/hvac-settings/feature": ["libs/shared/hvac/hvac-settings/feature/src/index.ts"],
       "@hcworkspace/shared/hvac/specifications/data-access": [
         "libs/shared/hvac/specifications/data-access/src/index.ts"
       ],

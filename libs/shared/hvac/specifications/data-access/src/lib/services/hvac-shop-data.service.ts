@@ -3,8 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { HvacSpecificationsConfig } from '../config/hvac-specifications.config';
-import { delay } from 'rxjs/internal/operators';
-import { concatMap } from 'rxjs/internal/operators';
+import { delay, concatMap } from 'rxjs/operators';
 //import { LogsFacade } from '@hcworkspace/shared/legacy/logger'; // TODO - add later, see feature flags
 
 @Injectable({ providedIn: 'root' })
@@ -81,9 +80,16 @@ export class HvacShopDataService {
       { 'gaugeId': 'gauge2Id', 'metalId': 'Aluminum', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
       { 'gaugeId': 'gauge3Id', 'metalId': 'Aluminum', 'gaugeNumber': 'gaugeNumber3', 'cost': 3.00, 'weight': 3.00, },
       { 'gaugeId': 'gauge4Id', 'metalId': 'Aluminum', 'gaugeNumber': 'gaugeNumber4', 'cost': 4.00, 'weight': 4.00, },
-      { 'gaugeId': 'gauge5Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': 'gaugeNumber5', 'cost': 5.00, 'weight': 5.00, },
-      { 'gaugeId': 'gauge6Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': 'gaugeNumber6', 'cost': 6.00, 'weight': 6.00, },
-      { 'gaugeId': 'gauge7Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': 'gaugeNumber7', 'cost': 7.00, 'weight': 7.00, },
+      { 'gaugeId': 'gauge68Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': '28', 'cost': null, 'weight': 5.00, },
+      { 'gaugeId': 'gauge69Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': '26', 'cost': null, 'weight': 6.00, },
+      { 'gaugeId': 'gauge70Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': '24', 'cost': null, 'weight': 7.00, },
+      { 'gaugeId': 'gauge71Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': '22', 'cost': null, 'weight': 5.00, },
+      { 'gaugeId': 'gauge72Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': '20', 'cost': null, 'weight': 6.00, },
+      { 'gaugeId': 'gauge73Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': '18', 'cost': null, 'weight': 7.00, },
+      { 'gaugeId': 'gauge74Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': '16', 'cost': null, 'weight': 5.00, },
+      { 'gaugeId': 'gauge75Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': '14', 'cost': null, 'weight': 6.00, },
+      { 'gaugeId': 'gauge76Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': '12', 'cost': null, 'weight': 7.00, },
+      { 'gaugeId': 'gauge77Id', 'metalId': 'GalvanizedSteel', 'gaugeNumber': '10', 'cost': null, 'weight': 5.00, },
       { 'gaugeId': 'gauge8Id', 'metalId': 'StainlessSteel', 'gaugeNumber': 'gaugeNumber8', 'cost': 8.00, 'weight': 8.00, },
       { 'gaugeId': 'gauge9Id', 'metalId': 'StainlessSteel', 'gaugeNumber': 'gaugeNumber9', 'cost': 9.00, 'weight': 9.00, },
       { 'gaugeId': 'gauge10Id', 'metalId': 'StainlessSteel', 'gaugeNumber': 'gaugeNumber10', 'cost': 10.00, 'weight': 10.00, },

@@ -36,7 +36,6 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   @Input() isOpen = false;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() duplicateItem: EstimateLineItem;
-  @Input() topPosition: string;
   @Input() isDrawingSelectionEnabled = false;
   @Output() duplicationSuccess = new EventEmitter();
 

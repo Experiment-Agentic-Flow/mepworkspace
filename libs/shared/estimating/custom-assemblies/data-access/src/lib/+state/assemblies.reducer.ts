@@ -2,14 +2,13 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
-  FolderStatusMode,  
+  FolderStatusMode,
   SplitterConfig,
-  TopazItem
+  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
-
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
@@ -164,16 +163,24 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.loadFoldersSuccess, (state, action) => {
     //Take latest folders information from the service
-    //Concat new data to existing state data
+    //Concat new data (if any) to existing state data
+    //If no new data, return the current state data
     //Map based on id to exclude duplicate folders
     //Set unique folders into state
-    const allFolders = action.folders.concat(state.folders);
-    const uniqueFolders = [...new Map(allFolders.map((folder) => [folder.id, folder])).values()];
-    return {
-      ...state,
-      isSpinnerVisible: false,
-      folders: [...uniqueFolders],
-    };
+    if(action.folders.length===0){
+      return {
+        ...state,
+        isSpinnerVisible: false,
+      };
+    } else{
+      const allFolders = action.folders.concat(state.folders);
+      const uniqueFolders = [...new Map(allFolders.map((folder) => [folder.id, folder])).values()];
+      return {
+        ...state,
+        isSpinnerVisible: false,
+        folders: [...uniqueFolders],
+      };
+    }
   }),
   on(AssembliesActions.createFolder, (state) => ({
     ...state,
@@ -224,9 +231,13 @@ const assembliesReducer = createReducer(
         : folder
     );
     updateFolderPathChildren(action.movedFolder, updatedFolders);
+    let selectedFolders = { ...state.selectedFolders };
+    selectedFolders[state.selectedRootFolderId] = action.movedFolder.id;
+
     return {
       ...state,
       folders: updatedFolders,
+      selectedFolders: selectedFolders,
       isSpinnerVisible: false,
     };
   }),
@@ -288,7 +299,7 @@ const assembliesReducer = createReducer(
       }
       deletedFolders = toBeDeleted;
     }
-    let currentSelectedFolders = {...state.selectedFolders};
+    let currentSelectedFolders = { ...state.selectedFolders };
     delete currentSelectedFolders[state.selectedRootFolderId];
 
     return {
@@ -299,12 +310,12 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.selectFolder, (state, action) => {
-    let folders = {...state.selectedFolders};
-    folders[action.rootFolderId] = action.selectedFolder.id;
+    let selectedFolders = { ...state.selectedFolders };
+    selectedFolders[action.rootFolderId] = action.selectedFolder.id;
 
     return {
       ...state,
-      selectedFolders: folders,
+      selectedFolders,
     };
   }),
   on(AssembliesActions.selectAssembly, (state, action) => ({

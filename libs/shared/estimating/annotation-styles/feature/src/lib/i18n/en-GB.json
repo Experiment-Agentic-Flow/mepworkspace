@@ -70,14 +70,17 @@
     "duplicateName": "Please enter a unique style name",
     "pointPreviewText": "Point Preview",
     "deleteJobStyleDescription": "This action will delete this style from use on this job. Are you sure you wish to delete?",
-    "deleteCompanyStyleDescription": "Styles are global, this action will delete this style from use on all projects across your entire organisation. Are you sure you wish to delete?",
+    "deleteGeneralStyleDescription": "Styles are global, this action will delete this style from use on all projects across your entire organization. Are you sure you wish to delete?",
+    "deleteCompanyStyleDescription": "Company styles are global, this action will delete this style for all users. Are you sure you wish to delete?",
     "fontStyle": "Font Style",
     "fontSize": "Font Size",
     "fontWeight": "Font Weight",
     "fontWeightRegular": "Regular",
-    "fontWeightBold": "Bold"
+    "fontWeightBold": "Bold",
+    "editCompanyStyleWarning": "Warning, you are making changes to a company style and updates will affect all users!"
   },
   "styleSelector": {
-    "manageStyles": "Manage Styles"
+    "manageStyles": "Manage Styles",
+    "filterStyles": "Filter styles"
   }
 }

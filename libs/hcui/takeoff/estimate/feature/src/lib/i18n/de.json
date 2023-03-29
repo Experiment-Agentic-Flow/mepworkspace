@@ -111,7 +111,8 @@
     "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
     "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
     "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
-    "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
+    "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
+    "takeoffFavoritesLuckinsError":"Start aus den Favoriten nicht möglich, bitte fügen Sie dieses Element erneut zur Favoritenliste hinzu oder ersetzen Sie es"
   },
   "auditTrailAttachments": {
     "title": "Anhänge"
@@ -175,5 +176,8 @@
     "description": "Artikel Bezeichnung",
     "catalogNumber": "Katalognummer",
     "size": "Abmessung"
+  },
+  "unlinkAnnotation": {
+    "successUnlink": "[Successfully unlinked item from annotation]"
   }
 }

@@ -279,6 +279,15 @@ describe('HvacSpecificationsEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
+    
+    it('should do nothing when an undefined material is set', () => {
+      actions$ = hot('a', { a: hvacSpecificationsActions.setSelectedMaterial({ materialId: undefined }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'getGauges').and.returnValue(of(gauges));
+
+      expect(serviceSpy).not.toHaveBeenCalled();
+    });
 
     it('should return loadGaugesFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(ToastService);
