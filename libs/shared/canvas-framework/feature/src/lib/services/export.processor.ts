@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import { CanvasManager, Connection, ActiveCanvas } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/estimating/annotations/util';
@@ -67,7 +67,8 @@ export class ExportProcessor {
     });
 
     const imagePath = overlay.initialDrawingPath;
-    const img = await this.setBackgroundImage(canvas, imagePath, 0, overlay.initialDrawingMatrix, overlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    const img = await this.setBackgroundImage(canvas, imagePath, 0, overlay.initialDrawingMatrix);
+    ActiveCanvas.applyColorToImage(img, overlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
 
     this.setCanvasSizeFromImage(img, canvas);
 
@@ -95,8 +96,7 @@ export class ExportProcessor {
     canvas: fabric.Canvas,
     imageUrl: string,
     rotation: number,
-    transformMatrix: TransformMatrix,
-    color: string = null
+    transformMatrix: TransformMatrix
   ) {
     
     return new Promise<fabric.Image>((resolve) => {
@@ -105,9 +105,6 @@ export class ExportProcessor {
         () => {
           const image = canvas.backgroundImage as fabric.Image;
           
-          if (color){
-            ActiveCanvas.applyColorToImage(image, color);
-          }
           ActiveCanvas.applyImageOptions(image, transformMatrix, rotation);
           
           resolve(image);
