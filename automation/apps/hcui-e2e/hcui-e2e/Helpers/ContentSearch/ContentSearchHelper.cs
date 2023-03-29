@@ -72,6 +72,7 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    //To do : change the references to new SearchContent method
     public void SearchContent(string scenarioRegionIndustry, string contentSearchData, bool searchAssembly = false)
     {
       Content naMechContent = JsonConvert.DeserializeObject<List<Content>>(contentSearchData)[0];
@@ -121,6 +122,52 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.ClickSearchButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
+    public void SearchContent(Content contentRegion, string scenarioRegionIndustry, bool searchAssembly = false)
+    {
+   
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _contentSearchPage.ClickLibraryLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/search");
+      _contentSearchPage.ClickContentSourcesDropdownArrow();
+
+      switch (scenarioRegionIndustry)
+      {
+        case "USMech":
+        case "CAMech":
+          _contentSearchPage.SelectContentSource(contentRegion.Source);
+          _contentSearchPage.EnterDataInContentSourceSearchTextbox(contentRegion.SearchString);
+          break;
+        case "USElec":
+        case "CAElec":
+          if (searchAssembly == true)
+          {
+            _contentSearchPage.SelectContentSource(contentRegion.Source);
+            _contentSearchPage.EnterDataInContentSourceSearchTextbox(contentRegion.AssemblyDescription);
+          }
+          else
+          {
+            _contentSearchPage.SelectContentSource(contentRegion.Source);
+            _contentSearchPage.EnterDataInContentSourceSearchTextbox(contentRegion.SearchString);
+          }
+          break;
+        case "UKMech":
+        case "UKElec":
+          _contentSearchPage.SelectContentSource(contentRegion.Source);
+          _contentSearchPage.EnterDataInContentSourceSearchTextbox(contentRegion.CatalogNumber);
+          break;
+        case "CHMech":
+        case "CHElec":
+          _contentSearchPage.SelectContentSource(contentRegion.Source);
+          _contentSearchPage.EnterDataInContentSourceSearchTextbox(contentRegion.CatalogNumber);
+          break;
+        default:
+          break;
+      }
+      _contentSearchPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
 
     //To do : change the references to new TakeOffContent method
     public void TakeoffContent(string quantity, bool takeoffAssembly = false)
