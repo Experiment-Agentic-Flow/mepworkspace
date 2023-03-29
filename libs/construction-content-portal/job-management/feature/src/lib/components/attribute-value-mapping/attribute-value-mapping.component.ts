@@ -46,22 +46,12 @@ export class AttributeValueMappingComponent implements OnInit {
     this.unsubscribe.next();
   }
 
-  test() {
-    this.propertyMappingValues.forEach(res=>{
-      res.propertyValueGridData.filter(r=>{
-        r.mapStatus === "User Input"
-      })
-    })
-    console.log(this.propertyMappingValues)
-  }
-
   public onItemClick(event) {
     this.filteredValue = event.itemData;
 
   }
 
-
-  public loadJobsData() {
+  private loadJobsData() {
     this.jobManagamentFacade.isAttributeValueMappingDialogVisible$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((res) => {
