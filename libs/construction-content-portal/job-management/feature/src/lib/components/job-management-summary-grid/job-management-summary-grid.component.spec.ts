@@ -19,6 +19,7 @@ describe('JobManagementSummaryGridComponent', () => {
       handleJobTransformDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleAddNewPropertyDialog: () => {},
+      handleAddNewPropertyValueDialog: () => {},
       handleConfirmationDialog: () => {},
       handleAttributeValueMappingDialog: () => {},
       isConfirmationDialogVisible$: of({
@@ -174,6 +175,12 @@ describe('JobManagementSummaryGridComponent', () => {
     spyOn(component, 'onAddNewPropertyDialogClose').and.callThrough();
     component.onAddNewPropertyDialogClose();
     expect(component.onAddNewPropertyDialogClose).toHaveBeenCalled();
+  });
+
+  it('close add new property value dialog', () => {
+    spyOn(component, 'onAddNewPropertyValueDialogClose').and.callThrough();
+    component.onAddNewPropertyValueDialogClose();
+    expect(component.onAddNewPropertyValueDialogClose).toHaveBeenCalled();
   });
 
   it('should display toster message', () => {
