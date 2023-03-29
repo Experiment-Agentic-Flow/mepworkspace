@@ -80,6 +80,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get featureLinkUnlinkAnnotation$() {
         return of(false);
       },
+      get isUnlinkedSuccessfully$() {
+        return of(false);
+      },
+      unlinkAnnotation() {}
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -1648,7 +1652,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
-      let buttonIsDisabled = false;
+      let buttonIsDisabled = true;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
       mepGrid.gridOptions.onSelectionChanged(<any>{
@@ -1665,7 +1669,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
-      let buttonIsDisabled = false;
+      let buttonIsDisabled = true;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
       mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', annotationGroupId: null }] });
@@ -1717,17 +1721,42 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         expect(item.visible).toEqual(testcase.visible);
       });
-    });
 
-    it(`should have the link-off.svg image`, () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      it(`should have the link-off.svg image`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
 
-      expect(item.imageSrc).toEqual('assets/estimation/images/link-off.svg');
+        expect(item.imageSrc).toEqual('assets/estimation/images/link-off.svg');
+      });
+
+      it('should call unlinkAnnotation when the icon is clicked', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+        const unlinkAnnotationSpy = spyOn(stateService, 'unlinkAnnotation');
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
+
+        const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+        mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [selectedRow],
+        });
+        item.itemClicked(undefined);
+        fixture.detectChanges();
+
+        expect(unlinkAnnotationSpy).toHaveBeenCalledOnceWith({
+          estimateLineItemId: selectedRow.id,
+          annotationGroupId: selectedRow.annotationGroupId,
+          estimateId: selectedRow.estimateId,
+        });
+      });
     });
   });
 });

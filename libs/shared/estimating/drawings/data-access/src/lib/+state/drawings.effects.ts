@@ -442,18 +442,13 @@ export class DrawingsEffects implements OnInitEffects {
             .find((x) => x.id === state.estimates.selectedId)
             .measurementSystem.startsWith('Metric');
           const selectedDrawingId = state.drawings.selectedId;
-          return combineLatest([
-            this.scalesService.getScalesForTenant(isMetric, selectedDrawingId),
-            this.stateService.isometricScale$,
-          ]).pipe(
+          return this.scalesService.getScalesForTenant(isMetric, selectedDrawingId).pipe(
             take(1),
-            map(([data, isometricScale]) => {
-              if (isometricScale) {
-                if (isMetric) {
-                  data.push(this.isometricScaleService.getIsoMetricScale());
-                } else {
-                  data.push(this.isometricScaleService.getIsoScale());
-                }
+            map((data) => {
+              if (isMetric) {
+                data.push(this.isometricScaleService.getIsoMetricScale());
+              } else {
+                data.push(this.isometricScaleService.getIsoScale());
               }
 
               return new DrawingScalesLoaded(data);
@@ -671,10 +666,13 @@ export class DrawingsEffects implements OnInitEffects {
       withLatestFrom(this.drawingFacade.drawingOverlays$),
       concatMap((action) => {
         const overlayExists = action[1].some((overlay) => {
-          return overlay.initialDrawingId === action[0].overlay.revisedDrawingId || overlay.revisedDrawingId === action[0].overlay.revisedDrawingId;
+          return (
+            overlay.initialDrawingId === action[0].overlay.revisedDrawingId ||
+            overlay.revisedDrawingId === action[0].overlay.revisedDrawingId
+          );
         });
 
-        if (overlayExists){
+        if (overlayExists) {
           return this.drawingService.deleteAllAssociatedOverlaysForDrawing(action[0].overlay.revisedDrawingId).pipe(
             switchMap(() => {
               return this.drawingService.saveDrawingOverlay(action[0].overlay);
@@ -691,9 +689,8 @@ export class DrawingsEffects implements OnInitEffects {
               return of(new SaveAndSwapDrawingOverlayError(err));
             })
           );
-        }
-        else{
-          return this.drawingService.saveDrawingOverlay(action[0].overlay).pipe( 
+        } else {
+          return this.drawingService.saveDrawingOverlay(action[0].overlay).pipe(
             switchMap(() => {
               return this.drawingService.saveDrawingOverlay(action[0].overlay);
             }),
