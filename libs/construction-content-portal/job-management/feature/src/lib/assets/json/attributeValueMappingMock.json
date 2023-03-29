@@ -9,7 +9,7 @@
       {
         "id": 1,
         "providedName": "Stainless Steel",
-        "mappedTo": null,
+        "mappedTo": "Steel",
         "mapStatus": "User Input"
       },
       {
@@ -36,7 +36,7 @@
       {
         "id": 1,
         "providedName": "Stainless Steel",
-        "mappedTo": null,
+        "mappedTo": "Steel",
         "mapStatus": "User Input"
       },
       {
