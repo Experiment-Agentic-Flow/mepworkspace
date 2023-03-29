@@ -36,7 +36,7 @@
     <div *dxTemplate="let propertyMappingValue of 'item'">
       <dx-data-grid
         id="propertyValueMappingGrid"
-        [dataSource]="propertyMappingValue.attibuteValueGridData"
+        [dataSource]="propertyMappingValue.propertyValueGridData"
         [remoteOperations]="false"
         [allowColumnReordering]="false"
         [rowAlternationEnabled]="false"
@@ -49,7 +49,7 @@
         <dxo-scrolling mode="infinite"></dxo-scrolling>
 
         <dxi-column
-          caption="{{ t('providedName') }}"
+          caption="{{ t('providedValue') }}"
           dataField="providedName"
           cellTemplate="providedNameTemplate"
         ></dxi-column>
