@@ -1438,7 +1438,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   onTradeChecked(change: TradePieceListCheckBox[]) {
     let memberDtoChanges: LabEqRateTableMemberDto[] = [];
-    console.log('change', change);
     let isAllChecked = change.find(i => i.id == this.includeSelectAllOption.id)
     if (isAllChecked && isAllChecked.isChecked) {
       this.labEqRateTable.memberRows.firstOrDefault((member) => (member.hidden = false));
