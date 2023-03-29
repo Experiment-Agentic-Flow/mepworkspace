@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -36,7 +36,7 @@ export class SitesPanelComponent implements OnInit {
 
   constructor(
     private formBuilder: FormBuilder,
-    private confirmationDialog: ConfirmationDialog,
+    private dialogService: MepDialogService,
     private transloco: TranslocoService
   ) {}
 
@@ -105,7 +105,7 @@ export class SitesPanelComponent implements OnInit {
   }
 
   onDelete() {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    const deleteDialog = this.dialogService.deleteConfirmation();
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
         this.deleteSite.emit(this.currentSelectedSite.id);
@@ -115,8 +115,8 @@ export class SitesPanelComponent implements OnInit {
 
   quitDialog() {
     return this.isEdit
-      ? this.confirmationDialog.quitEditConfirmation()
-      : this.confirmationDialog.quitCreateConfirmation();
+      ? this.dialogService.quitEditingConfirmation()
+      : this.dialogService.quitCreatingConfirmation();
   }
 
   updateChangedObject(isChangedForm: boolean) {

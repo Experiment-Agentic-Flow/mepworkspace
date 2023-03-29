@@ -2,10 +2,18 @@
   <div class="attribute-value">
     <div class="attribute-value-container">
       <div class="row attribute-value-header">
-        <div class="col-xl-6">
-          <!-- TODO: FILTER -->
-        </div>
-        <div class="col-xl-6 source-file">
+        <div class="col-xl-6 filter-btn">
+          <dx-drop-down-button
+            id="filterDropdown"
+            text="Filter"
+            [dropDownOptions]="{ width: 120 }"
+            icon="filter"
+            [items]="filterOptions"
+            (onItemClick)="onItemClick($event)"
+          >
+          </dx-drop-down-button>
+      </div>
+      <div class="col-xl-6 source-file">
           <dx-button
             id="attributeSourceDownloadButton"
             class="source-btn"
@@ -19,7 +27,7 @@
         </div>
       </div>
       <div class="attribute-value-grid">
-        <mep-property-value-mapping></mep-property-value-mapping>
+        <mep-property-value-mapping [propertyMappingValues]="propertyMappingValues" [filteredValue]="filteredValue"></mep-property-value-mapping>
       </div>
       <div class="attribute-value-footer d-flex">
         <div>

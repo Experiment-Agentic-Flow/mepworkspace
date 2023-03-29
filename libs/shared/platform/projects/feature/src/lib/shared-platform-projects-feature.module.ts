@@ -14,6 +14,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { ManageProjectComponent } from './components/manage-project/manage-project.component';
 import { ProjectsComponent } from './components/projects-grid/projects.component';
 import { SelectProjectComponent } from './components/select-project/select-project.component';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @NgModule({
   imports: [
@@ -30,6 +31,7 @@ import { SelectProjectComponent } from './components/select-project/select-proje
     ReactiveFormsModule,
     NgSelectModule,
     SharedLegacyUiModule,
+    SharedUserInterfaceMepDialogModule
   ],
   declarations: [ProjectsComponent, ManageProjectComponent, SelectProjectComponent],
   exports: [ProjectsComponent, ManageProjectComponent, SelectProjectComponent],

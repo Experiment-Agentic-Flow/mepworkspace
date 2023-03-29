@@ -47,8 +47,7 @@
     "closeDialogTitle": "Leave?",
     "closeDialogMessage": "Your work will not be saved",
     "closeDialogLeaveButton": "Yes, Leave",
-    "closeDialogStayButton": "Stay",
-    "closeDialogTooltipText": "Close"
+    "closeDialogStayButton": "Stay"
   },
   "assembliesContentSearch": {
     "library": "Library",

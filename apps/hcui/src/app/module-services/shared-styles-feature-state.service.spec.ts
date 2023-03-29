@@ -29,19 +29,6 @@ describe('SharedStylesFeatureStateService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('isIndustrySelectionEnabled$ should provide whether industry selection is enabled', () => {
-    const licenseFacadeStub = TestBed.inject(LicenseFacade);
-    licenseFacadeStub.featureFlagData$ = of(<any>{ TruEst_LC_DEV_DiffLevelsStyles: true });
-
-    let result;
-    const subject = TestBed.inject(SharedStylesFeatureStateService);
-    subject.isIndustrySelectionEnabled$.subscribe(
-      (isIndustrySelectionEnabled) => (result = isIndustrySelectionEnabled)
-    );
-
-    expect(result).toEqual(true);
-  });
-
   it('estimateId$ should provide the selected estimate id', () => {
     const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
     estimatesFacadeStub.selectedEstimateId$ = of('MOCK_ESTIMATE_ID');

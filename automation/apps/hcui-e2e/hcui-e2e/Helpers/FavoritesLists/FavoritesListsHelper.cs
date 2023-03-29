@@ -342,9 +342,8 @@ namespace hcui_e2e.Helpers.FavoritesLists
       CommonStepsToAddItemToAFavoritesList();
     }
 
-    public void AddItemToFavoritesFromItemLibrary()
+    public void AddItemToFavoritesFromItemLibrary(SearchItem searchItem)
     {
-      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[9];
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
       WaitForAllThreeSpinnersToBeInvisible();
       _addItemsPage.ClickFirstItemListFolder();
@@ -352,10 +351,8 @@ namespace hcui_e2e.Helpers.FavoritesLists
       CommonStepsToAddItemToAFavoritesList();
     }
 
-
-    public void AddItemToFavoritesFromAssemblies()
+    public void AddItemToFavoritesFromAssemblies(SearchItem searchItem)
     {
-      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[8];
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
       WaitForAllThreeSpinnersToBeInvisible();
       _addItemsPage.EnterItemSearchText(searchItem.SearchKey);
