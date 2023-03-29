@@ -73,11 +73,7 @@ export class ImportCrossReferenceComponent implements OnInit {
     this.importedFile = [];
   }
   disabledUploadButton() {
-    if (this.importedFile.length) {
-      return false;
-    } else {
-      return true;
-    }
+    return this.importedFile.length ? false : true;
   }
   onImport() {
     this.closePopUp();
