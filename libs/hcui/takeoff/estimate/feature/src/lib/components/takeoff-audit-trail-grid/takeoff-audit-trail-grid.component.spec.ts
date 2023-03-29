@@ -1730,4 +1730,140 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(item.imageSrc).toEqual('assets/estimation/images/link-off.svg');
     });
   });
+
+  describe('Link audit trail item button', () => {
+    [
+      {
+        tooltip: 'estimateTakeoffFeature.linkButtonTooltip',
+        state: 'disabled',
+        selectedRowsData: [{ id: '1', annotationGroupId: null }],
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledLinkButtonTooltip',
+        state: 'enabled',
+        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId' }],
+      },
+      { tooltip: 'estimateTakeoffFeature.disabledLinkButtonTooltip', state: 'disabled', selectedRowsData: [] },
+    ].forEach((testcase) => {
+      it(`should provide a translated tooltip of link button if button is ${testcase.state} `, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate').and.callThrough();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+        let buttonTooltipText = '';
+        item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
+        mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
+        fixture.detectChanges();
+
+        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+      });
+    });
+
+    it('should be disabled if no row has been selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+      let buttonIsDisabled = false;
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toEqual(true);
+    });
+
+    it('should be enabled if selected row does not have an annotation', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+      let buttonIsDisabled = false;
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: '1', annotationGroupId: null }],
+      });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toEqual(false);
+    });
+
+    it('should be disabled if selected row has an annotation', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+      let buttonIsDisabled = false;
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId' }] });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toEqual(true);
+    });
+
+    [
+      {
+        featureLinkUnlinkAnnotation: true,
+        hasGraphicalTakeoff: true,
+        state: 'visible',
+        visible: true,
+      },
+      {
+        featureLinkUnlinkAnnotation: true,
+        hasGraphicalTakeoff: false,
+        state: 'invisible',
+        visible: false,
+      },
+      {
+        featureLinkUnlinkAnnotation: false,
+        hasGraphicalTakeoff: true,
+        state: 'invisible',
+        visible: false,
+      },
+      {
+        featureLinkUnlinkAnnotation: false,
+        hasGraphicalTakeoff: false,
+        state: 'invisible',
+        visible: false,
+      },
+    ].forEach((testcase) => {
+      it(`should be ${testcase.state}`, () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(
+          of(testcase.featureLinkUnlinkAnnotation)
+        );
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        component.hasGraphicalTakeoff = testcase.hasGraphicalTakeoff;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+
+        expect(item.visible).toEqual(testcase.visible);
+      });
+    });
+
+    it(`should have the link.svg image`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+
+      expect(item.imageSrc).toEqual('assets/estimation/images/link.svg');
+    });
+  });
 });
