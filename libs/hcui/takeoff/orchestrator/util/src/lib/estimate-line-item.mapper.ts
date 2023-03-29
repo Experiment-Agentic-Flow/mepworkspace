@@ -3,11 +3,10 @@ import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 const mapToEstimateLineItem = (takeoff: ActiveTakeoff): Partial<EstimateLineItem> => {
-  console.dir(takeoff);
-
   return {
     catalog: takeoff.catalog as any,
     catalogNumber: takeoff.catalogNumber,
+    discountMultiplier: 1,
     isAssembly: false,
     itemDescription: takeoff.description,
     itemId: takeoff.itemId,
@@ -22,7 +21,7 @@ const mapToEstimateLineItem = (takeoff: ActiveTakeoff): Partial<EstimateLineItem
     priceQuantity: takeoff.pricing.priceQuantity,
     priceTotal: takeoff.pricing.priceTotal,
     quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
-    unitPrice: takeoff.pricing.price,    
+    unitPrice: takeoff.pricing.price,
   };
 };
 
