@@ -57,7 +57,6 @@ export const environment: IEnvironment = {
     symbolPoints: false,
     manualCountTool: true,
     lengthTool: true,
-    drawingExport: false,
     autoCountTool: false,
     areaTool: true,
     mergeSplit: true,
