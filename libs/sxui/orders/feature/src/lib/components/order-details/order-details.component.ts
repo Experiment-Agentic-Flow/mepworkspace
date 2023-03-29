@@ -167,7 +167,6 @@ export class OrderDetailsComponent implements OnInit {
         this.orderForm.markAsPristine();
       });
 
-
   }
 
   submitSyncRequest() {
