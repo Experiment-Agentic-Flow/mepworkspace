@@ -511,6 +511,7 @@ describe('ExportProcessor', () => {
 
       spyOn(ActiveCanvas, 'applyImageOptions');
       spyOn(ActiveCanvas, 'applyColorToImage');
+      spyOn(ActiveCanvas, 'removeWhiteFromImage');
 
       // ACT
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
@@ -522,10 +523,11 @@ describe('ExportProcessor', () => {
       expect(canvas.setHeight).toHaveBeenCalledWith(480);
 
       expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingMatrix, 0);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingColor, true);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingColor);
+      expect(ActiveCanvas.removeWhiteFromImage).toHaveBeenCalledWith(overlayImage);
 
       expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingMatrix, 0);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingColor, true);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingColor);
     });
   });
 });
