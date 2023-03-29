@@ -49,6 +49,8 @@
   "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
   "unlinkButtonTooltip": "Dissocier un article d'une annotation",
   "disabledUnlinkButtonTooltip": "Pour dissocier un article d'une annotation, sélectionnez un article associé",
+  "linkButtonTooltip": "Associer un article à une annotation",
+  "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
   "automaticFittingsLabel": "Raccords générés automatiquement",
   "grid": {
     "source": "Source",
