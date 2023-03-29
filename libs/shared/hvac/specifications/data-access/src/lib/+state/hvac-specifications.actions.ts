@@ -39,6 +39,10 @@ export const loadMetalsSuccess = createAction(
 export const loadMetalsFailure = createAction(
   '[HvacSpecifications] Load Metals Failure'
 );
+export const setGauges = createAction(
+  '[HvacSpecifications] Set Gauges',
+  props<({gauges: Gauge[] })>()
+);
 export const setSelectedMaterial = createAction(
   '[HvacSpecifications] Set Selected Material',
   props<({materialId: string })>()

@@ -60,6 +60,10 @@
         "itemType": "Item Type",
         "size": "Size",
         "alternateSource": "Alternate Source",
-        "deleteIcon": "deleteIcon"
+        "deleteIcon": "delete Icon",
+        "cancel":"Cancel",
+        "yesDelete":"Yes, Delete",
+        "deleteAlternateConfirmationText":"Are you sure you want to delete the alternate(s)?",
+        "deleteAlternatesTitle":"Delete Alternates"
     }
 }

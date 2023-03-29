@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -42,7 +42,7 @@ export class ContactsPanelComponent implements OnInit {
 
   constructor(
     private formBuilder: FormBuilder,
-    private confirmationDialog: ConfirmationDialog,
+    private dialogService: MepDialogService,
     private transloco: TranslocoService
   ) {}
 
@@ -75,8 +75,8 @@ export class ContactsPanelComponent implements OnInit {
 
   private quitDialog() {
     return this.isEdit
-      ? this.confirmationDialog.quitEditConfirmation()
-      : this.confirmationDialog.quitCreateConfirmation();
+      ? this.dialogService.quitEditingConfirmation()
+      : this.dialogService.quitCreatingConfirmation();
   }
 
   private get isContactFormChanged() {

@@ -13,8 +13,8 @@ describe('Content search transloco scope', () => {
         jasmine.objectContaining({
           length: 'Length',
           count: 'Count',
-          lengthPlaceholder: 'Enter length',
-          countPlaceholder: 'Enter count',
+          lengthPlaceholder: 'Enter Length',
+          countPlaceholder: 'Enter Count',
           lengthValidationRangeMessage: 'Length must be a number between -9,999,999,999.999 and 9,999,999,999.999',
           lengthZeroValidationMessage: 'Length cannot be 0',
           countValidationRangeMessage: 'Count must be a number between -9,999,999,999.999 and 9,999,999,999.999',
@@ -29,8 +29,8 @@ describe('Content search transloco scope', () => {
         jasmine.objectContaining({
           length: 'Length',
           count: 'Count',
-          lengthPlaceholder: 'Enter length',
-          countPlaceholder: 'Enter count',
+          lengthPlaceholder: 'Enter Length',
+          countPlaceholder: 'Enter Count',
           lengthValidationRangeMessage: 'Length must be a number between -9,999,999,999.999 and 9,999,999,999.999',
           lengthZeroValidationMessage: 'Length cannot be 0',
           countValidationRangeMessage: 'Count must be a number between -9,999,999,999.999 and 9,999,999,999.999',
