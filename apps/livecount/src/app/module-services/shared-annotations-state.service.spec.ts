@@ -29,6 +29,7 @@ describe('SharedAnnotationStateService', () => {
   const drawingsService = {
     getDrawingsForEstimate() {},
     drawingNameExists() {},
+    downloadDrawingOverlay() {},
   };
 
   let notificationsHandler: NotificationsHandler;

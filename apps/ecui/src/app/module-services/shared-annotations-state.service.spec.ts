@@ -73,6 +73,7 @@ describe('SharedAnnotationStateService', () => {
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
     deleteDrawingOverlay() {},
+    downloadDrawingOverlay() {},
     replaceDrawingOverlay() {},
   };
 
