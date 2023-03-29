@@ -194,7 +194,7 @@ export class Transition {
 
     public fieldDisplayNameChanged(viewTypeId: TypeId) {
         this.setupFieldInfos(this.estimate);
-        this.viewState.insertColumnManager.displayCategories = this.getFieldDisplayCategories(viewTypeId);
+        this.viewState.insertColumnManager.displayCategories = [...this.loadFieldDisplayCategories(viewTypeId)]; // create new array object
     }
 
     initialize() {
@@ -438,7 +438,7 @@ export class Transition {
           });
 
           this.setupFieldInfos(estimate);
-          this.getFieldDisplayCategories(TypeId.EstimateItem);
+          this.loadFieldDisplayCategories(TypeId.EstimateItem);
           //updated viewRecFieldInfos from which the field information is fetched while inserting the column
           this.viewState.viewRecFieldInfos = this.allEstimateItemFields;       
       } catch (error) {
@@ -449,7 +449,7 @@ export class Transition {
     public refreshFieldInfoOnWbsDelete() {
         const estimate = this.estimate;
         this.setupFieldInfos(estimate);
-        this.getFieldDisplayCategories(TypeId.EstimateItem);
+        this.loadFieldDisplayCategories(TypeId.EstimateItem);
         this.viewState.viewRecFieldInfos = this.allEstimateItemFields;
     }
 
@@ -466,8 +466,8 @@ export class Transition {
 
             this.viewState.viewRecManager = this.estimateViewRecManager;
             this.viewState.viewRecFieldInfos = this.allEstimateItemFields;
-            this.getFieldDisplayCategories(TypeId.EstimateItem);
-            this.viewState.insertColumnManager.displayCategories = this.estimateItemDisplayCategories;
+            const displayCategories = this.loadFieldDisplayCategories(TypeId.EstimateItem);
+            this.viewState.insertColumnManager.displayCategories = [...displayCategories];
             this.setupFooterText(this.estimate, typeId);
         } else if (typeId === TypeId.TotalsPageRowItem) {
             this.estimateViewRecManager.viewRecTypeId = TypeId.TotalsPageRowItem;
@@ -481,8 +481,8 @@ export class Transition {
 
             this.viewState.viewRecManager = this.estimateViewRecManager;
             this.viewState.viewRecFieldInfos = this.allTotalsPageRowItemFields;
-            this.getFieldDisplayCategories(TypeId.TotalsPageItem);
-            this.viewState.insertColumnManager.displayCategories = this.totalsPageItemDisplayCategories; 
+            const displayCategories = this.loadFieldDisplayCategories(TypeId.TotalsPageItem);
+            this.viewState.insertColumnManager.displayCategories = [...displayCategories]; 
             this.setupFooterText(this.estimate, typeId);
         } else if (typeId === TypeId.WbsItem) {
             this.estimateViewRecManager.viewRecTypeId = TypeId.WbsItem;
@@ -496,13 +496,13 @@ export class Transition {
 
             this.viewState.viewRecManager = this.estimateViewRecManager;
             this.viewState.viewRecFieldInfos = this.allWbsItemFields;
-            this.getFieldDisplayCategories(TypeId.WbsItem);
-            this.viewState.insertColumnManager.displayCategories = this.wbsItemDisplayCategories; 
+            const displayCategories = this.loadFieldDisplayCategories(TypeId.WbsItem);
+            this.viewState.insertColumnManager.displayCategories = [...displayCategories]; 
             this.setupFooterText(this.estimate, typeId);
         } else  {
             this.viewState.viewRecManager = new DefaultViewRecManager(typeId);
             this.viewState.viewRecFieldInfos = [];
-            this.viewState.insertColumnManager.displayCategories = this.getFieldDisplayCategories(typeId);
+            this.viewState.insertColumnManager.displayCategories = [...this.loadFieldDisplayCategories(typeId)];
         }
     }
 
@@ -710,8 +710,8 @@ export class Transition {
         return costTypes;
     }
 
-    public getFieldDisplayCategories(typeId: TypeId): DisplayCategory[] {
-        let cats = [];
+    public loadFieldDisplayCategories(typeId: TypeId): DisplayCategory[] {
+        let cats: DisplayCategory[] = [];
         const wbsLabel = this.wbsDisplayCategoryLabel ?? "Work Breakdown Structures";
  
         if (typeId === TypeId.EstimateItem) {
