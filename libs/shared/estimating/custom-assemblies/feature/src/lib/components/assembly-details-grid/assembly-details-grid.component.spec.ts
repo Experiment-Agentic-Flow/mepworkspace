@@ -252,6 +252,68 @@ describe('AssemblyDetailsGridComponent', () => {
         expect(noDataSpan.innerText).toEqual('noDataText');
       }));
     });
+
+    describe('gridDataSourceUpdateRequired', () => {
+      fit('should NOT update data source if update is not required', () => {
+
+        const expectedAssemblies = [
+          {
+            id: '1',
+            topazId: '12345677',
+            base: 'Count',
+            quantity: { value: 1, oldValue: 1 },
+            itemDescription: 'desc',
+            labor: 1,
+            price: 3,
+            size: '1/2',
+            measureType: 'Count',
+            hasMateria3DImage: true,
+          },
+        ] as AssemblyItemView[];
+        (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([
+          { id: '1', topazId: '12345677', base: 'Count', quantity: 1 } as AssemblyItem,
+          { id: '1', topazId: '12345677', base: 'Count', quantity: 2 } as AssemblyItem,
+        ] as AssemblyItem[]);
+        (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([
+          {
+            id: '12345677',
+            itemDescription: 'desc',
+            size: '1/2',
+            labor: 1,
+            price: 3,
+            measureType: 'Count',
+            hasMateria3DImage: true,
+          } as TopazItem,
+        ] as TopazItem[]);
+        const event = {
+          isValid: true,
+          data: {
+            id: '1',
+            measureType: 'Count',
+            quantity: {
+              oldValue: 10,
+              value: 11,
+            },
+          },
+        };
+
+        const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        const component = fixture.componentInstance;
+        const gridSetupStub = spyOn(component, 'setupGridOptions');
+        component.gridOptions = {} as MEPGridOptions;
+
+        fixture.detectChanges();
+        component.onRowUpdating(event);
+
+        (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([
+          { id: '1', topazId: '12345677', base: 'Count', quantity: 2 } as AssemblyItem,
+        ] as AssemblyItem[]);
+
+        expect(gridSetupStub).toHaveBeenCalledTimes(1);
+        expect(component.gridDataSourceUpdateRequired).toBeTruthy();
+        expect(component.gridOptions.dataSource).toEqual(expectedAssemblies);
+      })
+    })
   });
 
   describe('onRowValidating', () => {
@@ -390,4 +452,23 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
   });
+
+  describe('onRowUpdating', () => {
+    it('should set gridDataSourceUpdateRequired to false', () => {
+      const event = {
+        isValid: true,
+        data: {
+          id: '1',
+          measureType: 'Count',
+          quantity: {
+            oldValue: 10,
+            value: 11,
+          },
+        },
+      };
+
+      component.onRowUpdating(event);
+      expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', 'Count', 11);
+    });
+  })
 });

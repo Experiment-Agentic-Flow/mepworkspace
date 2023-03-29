@@ -25,9 +25,10 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
+  //Initialy the Data source needs to be updated to receive the items from Creator NPM
+  gridDataSourceUpdateRequired = true;
   private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
   private assemblyItemViews: AssemblyItemView[] = [];
-  private editRowIndex = -1;
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
@@ -42,6 +43,12 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([assemblyItems, topazItems]) => {
         if (topazItems.length === 0) {
+          return;
+        }
+        //Check if updating the data source is required
+        //If no update is needed set 'gridDataSourceUpdateRequired' to 'true' in order to wait for the next action that might require update
+        if (!this.gridDataSourceUpdateRequired) {
+          this.gridDataSourceUpdateRequired = true;
           return;
         }
         const items = assemblyItems.map((item) => ({
@@ -85,7 +92,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    this.gridOptions.onEditorPrepared = (event) => this.onEditorPrepared(event);
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.onRowValidating = this.onRowValidating;
     this.gridOptions.onKeyDown = (event) => this.onKeyDown(event);
@@ -117,7 +123,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       },
     ];
     this.gridOptions.onRowUpdated = this.onRowUpdated;
-    this.gridOptions.onCellClick = (event) => this.onCellClick(event);
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
   }
 
   private toolTipDeleteButtonDisabled(): string {
@@ -174,19 +180,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  private onCellClick(e: any) {
-    this.editRowIndex = e.rowIndex;
-  }
-
-
-  // When editing a cell the data source gets updated by the asset service
-  // This causes the grid to refresh
-  // As a result editng focus is lost when editing multiple cells one after the other
-  // This method is used to reset the focus on the cell we want to edit
-  onEditorPrepared(event): void {
-    //const gridInstance = this.mepGrid?.dxGrid?.instance;
-    //gridInstance.editCell(this.editRowIndex, 'quantity.value');
-    var numberbox = NumberBox.getInstance(event.editorElement) as any;
-    numberbox?.focus();
-  }
+  //The data is already in the grid so we do not need to update the Data Source
+  //The data is Updated for Creator in the 'onRowUpdated' method
+  onRowUpdating = (event) => {
+    this.gridDataSourceUpdateRequired = false;
+  };
 }
