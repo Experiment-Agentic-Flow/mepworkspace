@@ -1,8 +1,21 @@
-import { Component, Input, Output, EventEmitter, ViewChild, SimpleChanges, OnChanges, OnDestroy } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild,
+  SimpleChanges,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { StateService } from '../../application-services/state.service';
+import { switchMap, take } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
@@ -11,7 +24,7 @@ import { Subject } from 'rxjs';
   templateUrl: './style-selector.component.html',
   styleUrls: ['./style-selector.component.scss'],
 })
-export class StyleSelectorComponent implements OnChanges, OnDestroy {
+export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   @ViewChild('styleComponent') styleComponent: NgSelectComponent;
   selectedStyleId: string = null;
   filteredStyles: Style[] = [];
@@ -25,11 +38,7 @@ export class StyleSelectorComponent implements OnChanges, OnDestroy {
 
   @Output() styleSelectionChanged = new EventEmitter<string>();
 
-  constructor(public stylesFacade: StylesFacade, private router: Router) {
-    this.stylesFacade.companyStyles$.pipe(takeUntil(this.unsubscribe$)).subscribe((styles) => {
-      this.allStyles = this.filteredStyles = styles;
-    });
-  }
+  constructor(public stylesFacade: StylesFacade, private stateService: StateService, private router: Router) {}
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
@@ -49,6 +58,10 @@ export class StyleSelectorComponent implements OnChanges, OnDestroy {
     }
   }
 
+  ngOnInit(): void {
+    this.setupStyles();
+  }
+
   public onStyleSelectionChanged(style: Style) {
     this.styleSelectionChanged.emit(style.id);
   }
@@ -63,6 +76,19 @@ export class StyleSelectorComponent implements OnChanges, OnDestroy {
   changeFilter($event) {
     // this is needed because ngModel is bound in both ng-select and the child input so it emits twice
     $event.stopPropagation();
+  }
+
+  setupStyles() {
+    this.stateService.isIndustrySelectionEnabled$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        switchMap((isIndustrySelectionEnabled) => {
+          return isIndustrySelectionEnabled ? this.stylesFacade.jobStyles$ : this.stylesFacade.companyStyles$;
+        })
+      )
+      .subscribe((styles) => {
+        this.allStyles = this.filteredStyles = styles;
+      });
   }
 
   clearStyleSearch() {

@@ -24,7 +24,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
 export class FavoritesTakeoffComponent implements OnInit {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
-  @Input() panelHeight = 'calc(100vh - 86px)';
   @Input() showAutomaticFittings = false;
 
   @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
@@ -59,14 +58,7 @@ export class FavoritesTakeoffComponent implements OnInit {
     this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
-    this.stateService.featureDevBreadcrumbs$
-      .pipe(
-        take(1),
-        filter((featureDevBreadcrumbs) => featureDevBreadcrumbs)
-      )
-      .subscribe(() => {
-        this.panelHeight = 'calc(100vh - 119px)';
-      });
+   
     this.stateService.featureTopazDiscoveryUK$
       .pipe(take(1))
       .subscribe((featureTopazDiscoveryUK) => (this.featureTopazDiscoveryUK = featureTopazDiscoveryUK));

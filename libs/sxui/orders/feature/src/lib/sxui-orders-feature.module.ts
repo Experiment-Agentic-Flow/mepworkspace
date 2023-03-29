@@ -17,6 +17,7 @@ import { OrderSelectionComponent } from './components/order-selection/order-sele
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -70,6 +71,7 @@ export const ordersFeatureRoutes: Route[] = [
     DxCheckBoxModule,
     DxDateBoxModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
