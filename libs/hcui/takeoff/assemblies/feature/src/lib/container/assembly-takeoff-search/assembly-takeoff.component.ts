@@ -13,9 +13,6 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
   styleUrls: ['./assembly-takeoff.component.scss'],
 })
 export class AssemblyTakeoffComponent implements OnInit, OnDestroy {
-  @Input() panelHeight = 'calc(100vh - 86px)';
-  @Input() panelTopPosition: string = '39px';
-
   contentSearchOptions = new ContentSearchOptions();
 
   unsubscribe$ = new Subject();

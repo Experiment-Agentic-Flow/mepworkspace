@@ -1,10 +1,10 @@
 <ng-container *transloco="let t; read: 'sharedTakeoffFeature.takeoffPanel'">
   <mep-slider-panel
     id="sharedTakeoffPanel"
-    [canTrapFocus]="true"
+    [canTrapFocus]="true" 
+    [panelHeight]="'calc(100% - 40px)'"
+    [panelTopPosition]="'40px'"
     [panelWidth]="panelWidth"
-    [panelHeight]="panelHeight"
-    [panelTopPosition]="panelTopPosition"
     direction="right"
     [isOpen]="isOpen"
     [showCloseBtn]="true"

@@ -1,21 +1,21 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { AnnotationLayerComponent } from './components/annotation-layer/annotation-layer.component';
-import { ManageAnnotationLayerComponent } from './components/manage-annotation-layer/manage-annotation-layer.component';
-import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
-import { NewLayerComponent } from './components/new-layer/new-layer.component';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { LayerSelectorComponent } from './components/layer-selector/layer-selector.component';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
-
+import { AnnotationLayerComponent } from './components/annotation-layer/annotation-layer.component';
+import { LayerSelectorComponent } from './components/layer-selector/layer-selector.component';
+import { ManageAnnotationLayerComponent } from './components/manage-annotation-layer/manage-annotation-layer.component';
+import { NewLayerComponent } from './components/new-layer/new-layer.component';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 @NgModule({
   imports: [
     CommonModule,
@@ -29,7 +29,9 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepDialogModule,
     NgxTrimDirectiveModule,
+    AngularSvgIconModule,
   ],
   declarations: [AnnotationLayerComponent, ManageAnnotationLayerComponent, NewLayerComponent, LayerSelectorComponent],
   exports: [AnnotationLayerComponent, LayerSelectorComponent],

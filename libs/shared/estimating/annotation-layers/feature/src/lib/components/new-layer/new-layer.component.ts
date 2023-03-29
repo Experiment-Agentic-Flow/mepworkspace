@@ -11,11 +11,14 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./new-layer.component.scss'],
 })
 export class NewLayerComponent implements OnInit {
+  @Input() layer: LayerNode;
   createLayerForm: FormGroup;
   activeLayers$: Observable<LayerNode[]>;
   submitted = false;
-  companyStyles$: Observable<Style[]>;
-  @Input() layer: LayerNode;
+  styles$: Observable<Style[]>;
+
+  readonly eraserIconSrc = this.assetPath('eraser.svg');
+
   constructor(
     public formBuilder: FormBuilder,
     private layersFacade: LayersFacade,
@@ -28,7 +31,7 @@ export class NewLayerComponent implements OnInit {
       layerDefaultStyle: [this.layer?.metadata?.styleReferenceId ?? null],
     });
     this.activeLayers$ = this.layersFacade.activeLayers$;
-    this.companyStyles$ = this.stateService.companyStyles$;
+    this.styles$ = this.stateService.styles$;
   }
 
   get formControls(): { [key: string]: AbstractControl } {
@@ -54,5 +57,10 @@ export class NewLayerComponent implements OnInit {
         this.createLayerForm.value.layerDefaultStyle
       );
     }
+  }
+
+  private assetPath(fileName: string) {
+    // this asset path must be set up to for the app in angular.json
+    return `/assets/estimation/images/${fileName}`;
   }
 }
