@@ -7,8 +7,8 @@ import { MappedToPropertyTemplateComponent } from "./mapped-to-property-template
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-  <dxi-column dataField="mappedTo" caption="Mapped To" cellTemplate="mappedToTemplate"></dxi-column>
-  <mep-mapped-to-cell-template></mep-mapped-to-cell-template>
+  <dxi-column dataField="mappedTo" caption="Mapped To" cellTemplate="mappedToPropertyTemplate"></dxi-column>
+  <mep-mapped-to-property-template></mep-mapped-to-property-template>
 </dx-data-grid>`,
 })
 

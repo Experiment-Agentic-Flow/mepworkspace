@@ -6,7 +6,7 @@ import mappedToMock from '../../../assets/json/mappedToProperty.json'
   selector: 'mep-mapped-to-property-template',
   template: `
     <div
-      *dxTemplate="let cell of 'mappedToTemplate'"
+      *dxTemplate="let cell of 'mappedToPropertyTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
