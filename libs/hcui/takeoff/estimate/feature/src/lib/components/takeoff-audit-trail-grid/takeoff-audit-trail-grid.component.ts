@@ -174,6 +174,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
             )
           ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.unlinkAnnotation();
+        },
         visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
         imageSrc: 'assets/estimation/images/link-off.svg',
       },
@@ -306,6 +309,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
     this.prepareGridToolBar();
+
+    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isUnlinkedSuccessfully$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(
+          ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully]) =>
+            featureLinkUnlinkAnnotation && isUnlinkedSuccessfully
+        )
+      )
+      .subscribe(() => this.refreshGrid());
   }
 
   private addNoDataText(event: any) {
@@ -379,6 +392,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   replaceSelectedRow() {
     this.replaceSelectedRowClicked.emit(this.selectedRows.value[0]);
+  }
+
+  unlinkAnnotation() {
+    this.stateService.unlinkAnnotation({
+      estimateLineItemId: this.selectedRows.value[0].id,
+      annotationGroupId: this.selectedRows.value[0].annotationGroupId,
+      estimateId: this.selectedRows.value[0].estimateId,
+    });
   }
 
   openAttachmentsPanel() {
