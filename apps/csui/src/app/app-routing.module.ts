@@ -13,6 +13,7 @@ import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { MaterialsComponent, ShellComponent, UnderConstructionComponent } from '@hcworkspace/shared/hvac/specifications/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
+import { menuType } from './menu/menu-type';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -29,8 +30,9 @@ const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      isSidebarShown: false,
       featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuCompanyHVAC'],
     },
   },
   {
@@ -44,8 +46,9 @@ const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      isSidebarShown: false,
       featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuMaterials'],
     },
   },
   {
