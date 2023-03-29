@@ -26,3 +26,4 @@ export * from './lib/models/property-value-mapping-accordion.model';
 export * from './lib/models/property-value-mapping-grid.model';
 export * from './lib/models/new-property-value-dialog.model';
 export * from './lib/models/filter-status.model';
+export * from './lib/models/map-status.model';
