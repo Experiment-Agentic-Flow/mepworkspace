@@ -1,0 +1,106 @@
+<ng-container>
+  <div *ngIf="isSelectProjectPopupVisible">
+    <dx-popup
+      id="select-project-popup-id"
+      *transloco="let t; read: 'projects'"
+      [height]="'auto'"
+      [width]="400"
+      [showTitle]="true"
+      title="{{ t('selectProjects') }}"
+      [dragEnabled]="false"
+      [closeOnOutsideClick]="false"
+      [showCloseButton]="false"
+      [visible]="true"
+    >
+      <div id="select-project-popup-description">
+        {{ t('selectProjectsDescription') }}
+      </div>
+      <div class="dialog-buttons">
+        <button id="projectPopupCreateNewButton" type="button" class="theme-button-primary" (click)="createNew()">
+          {{ t('createNew') }}
+        </button>
+        <button
+          id="projectPopupSelectExistingButton"
+          type="button"
+          class="theme-button-primary"
+          (click)="selectExisting()"
+        >
+          {{ t('selectExisting') }}
+        </button>
+      </div>
+    </dx-popup>
+  </div>
+
+  <div *ngIf="isCreateNewPopupVisible">
+    <mep-manage-project
+      id="create-new-popup-id"
+      [isNewProject]="true"
+      [isPopUpVisible]="true"
+      (close)="onCloseCreateProjectModal($event)"
+    >
+    </mep-manage-project>
+  </div>
+
+  <div *ngIf="isSelectExistingProjectPopupVisible">
+    <dx-popup
+      id="select-existing-project-popup-id"
+      *transloco="let t; read: 'projects'"
+      [height]="600"
+      [width]="400"
+      [showTitle]="true"
+      title="{{ t('selectExistingProject') }}"
+      [dragEnabled]="false"
+      [closeOnOutsideClick]="false"
+      [showCloseButton]="false"
+      (onContentReady)="onContentReady($event)"
+      [visible]="true"
+    >
+      <div id="select-existing-project-popup-description">
+        {{ t('selectExistingProjectsDescription') }}
+      </div>
+      <div class="existing-projects-filter">
+        <div class="t-input-icon ticons ticons-search"></div>
+        <input
+          id="txtSearch"
+          class="t-input input-with-icon"
+          type="text"
+          placeholder="{{ t('searchTextForExistingProjects') }}"
+          [ngModel]="filterProjectsText"
+          (ngModelChange)="handleProjectSearch($event)"
+        />
+      </div>
+      <div id="projects-list-virtual-scroll">
+        <cdk-virtual-scroll-viewport itemSize="25" class="projects-list">
+          <div
+            *cdkVirtualFor="let project of filteredProjects"
+            [ngClass]="{ 'active-project': project.id === selectedExistingProjectId }"
+            class="projects-one-by-one"
+          >
+            <div (click)="selectProjectFromList(project.id)">
+              {{ project.name }}
+            </div>
+          </div>
+        </cdk-virtual-scroll-viewport>
+      </div>
+      <div class="dialog-buttons-existing-projects">
+        <button
+          id="selectExistingProjectPopupCancelButton"
+          type="button"
+          class="theme-button-secondary"
+          (click)="cancel()"
+        >
+          {{ t('cancel') }}
+        </button>
+        <button
+          id="selectExistingProjectPopupSelectPropjectButton"
+          type="button"
+          class="theme-button-primary"
+          [disabled]="!isSelectProjectButtonEnabled"
+          (click)="selectProject()"
+        >
+          {{ t('selectProject') }}
+        </button>
+      </div>
+    </dx-popup>
+  </div>
+</ng-container>

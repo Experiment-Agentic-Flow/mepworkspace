@@ -1,4 +1,4 @@
-<div class="px-0" id="assembliesTakeoffContainer" [style.height]="panelHeight">
+<div class="h-100 px-0" id="assembliesTakeoffContainer">
   <mep-content-search
     id="assembliesSearch"
     data-test="assemblies-content-search"
@@ -12,8 +12,6 @@
     [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
     [annotationGroupId]="annotationGroupId"
     [isOpen]="showAddTakeoffPanel$ | async"
-    [panelHeight]="'calc(100% - 86px)'"
-    [panelTopPosition]="'39px'"
     [isQuantityReadOnly]="isQuantityReadOnly"
     (componentReady)="onTakeoffItemComponentReady($event)"
     (isOpenChange)="onTakeoffItemOpenChange($event)"

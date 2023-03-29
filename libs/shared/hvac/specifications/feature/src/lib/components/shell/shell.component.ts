@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
 import { HvacSpecificationsFacade } from '@hcworkspace/shared/hvac/specifications/data-access';
 import { StateService } from '../../application-services/state.service';
-import { take, takeUntil, tap } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-hvac-specifications-shell',

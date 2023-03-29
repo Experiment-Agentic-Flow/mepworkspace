@@ -42,7 +42,6 @@ export class SharedAnnotationStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   enableAddersElevation$: Observable<boolean>;
   enableUnlinkedFeature$: Observable<boolean>;
-  featureAnnotationProperties$: Observable<boolean>;
   featureSaveOverlays$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
@@ -128,9 +127,6 @@ export class SharedAnnotationStateService extends StateService {
           environmentFeatures.lengthTool
       )
     );
-    this.featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties)
-    );
     this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
     this.activeStyleId$ = this.stylesFacade.activeStyleId$;
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
@@ -202,6 +198,10 @@ export class SharedAnnotationStateService extends StateService {
 
   saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
+  }
+
+  replaceDrawingOverlay(overlay: DrawingOverlay) {
+    this.drawingsFacade.replaceDrawingOverlay(overlay);
   }
 
   public getDrawingOverlays(estimateId: string) {

@@ -4,6 +4,17 @@ import * as JobManagementSelectors from './job-management.selectors';
 describe('JobManagement Selectors', () => {
   let state: JobManagementPartialState;
 
+  const jobConfigData = {
+    id: 1,
+    importedFileHeader: "UPC",
+    sampleValue: "123",
+    mappedTo: "UPC Number",
+    businessRule: "Rule 2",
+    notes: "",
+    mapStatus: "User Input",
+    approvalStatus: "Appoved"
+  }
+
   describe('isJobImportDialogVisible', () => {
     it('should return popup visibleflag', () => {
       state = {
@@ -35,16 +46,7 @@ describe('JobManagement Selectors', () => {
       const data = {
         name: 'Signify',
         flag: true,
-        jobConfigData: [{
-          id: 1,
-          importedFileHeader: "UPC",
-          sampleValue: "123",
-          mappedTo: "UPC Number",
-          businessRule: "Rule 2",
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: true
-        }]
+        jobConfigData: [jobConfigData]
       };
       state = {
         jobManagement: {
@@ -52,20 +54,33 @@ describe('JobManagement Selectors', () => {
           jobConfigDialog: {
             name: 'Signify',
             flag: true,
-            jobConfigData: [{
-              id: 1,
-              importedFileHeader: "UPC",
-              sampleValue: "123",
-              mappedTo: "UPC Number",
-              businessRule: "Rule 2",
-              notes: "",
-              mapStatus: "User Input",
-              approvalStatus: true
-            }]
+            jobConfigData: [jobConfigData]
           },
         },
       };
       const result = JobManagementSelectors.isJobConfigDialogVisible(state);
+      expect(result).toEqual(data);
+    });
+  });
+
+  describe('isAttributeValueMappingDialogVisible', () => {
+    it('should return popup visibleflag', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        attributeValueData: []
+      };
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          attributeValueMapping: {
+            name: 'Signify',
+            flag: true,
+            attributeValueData: []
+          },
+        },
+      };
+      const result = JobManagementSelectors.isAttributeValueMappingDialogVisible(state);
       expect(result).toEqual(data);
     });
   });
@@ -84,7 +99,7 @@ describe('JobManagement Selectors', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }]
       };
       state = {
@@ -102,12 +117,34 @@ describe('JobManagement Selectors', () => {
               businessRule: "Rule 2",
               notes: "",
               mapStatus: "User Input",
-              approvalStatus: true
+              approvalStatus: "Approved"
             }]
           },
         },
       };
       const result = JobManagementSelectors.isJobConfigReviewDialogVisible(state);
+      expect(result).toEqual(data);
+    });
+  });
+
+  describe('isJobConfigReworkDialogVisible', () => {
+    it('should return popup visibleflag', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        jobConfigData: [jobConfigData]
+      };
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          jobConfigReworkDialog: {
+            name: 'Signify',
+            flag: true,
+            jobConfigData: [jobConfigData]
+          },
+        },
+      };
+      const result = JobManagementSelectors.isJobConfigReworkDialogVisible(state);
       expect(result).toEqual(data);
     });
   });
@@ -154,32 +191,16 @@ describe('JobManagement Selectors', () => {
     it('should return new header', () => {
       const data = {
         flag: true,
-        newHeaderData: {
-          id: 1,
-          importedFileHeader: "UPC",
-          sampleValue: "123",
-          mappedTo: "UPC Number",
-          businessRule: "Rule 2",
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: true
-        }
+        newHeaderData: jobConfigData,
+        jobConfigData: [jobConfigData]
       }
       state = {
         jobManagement: {
           ...initialJobManagementState,
           addNewHeaderDialog: {
             flag: true,
-            newHeaderData: {
-              id: 1,
-              importedFileHeader: "UPC",
-              sampleValue: "123",
-              mappedTo: "UPC Number",
-              businessRule: "Rule 2",
-              notes: "",
-              mapStatus: "User Input",
-              approvalStatus: true
-            }
+            newHeaderData: jobConfigData,
+            jobConfigData: [jobConfigData]
           },
         },
       };
@@ -191,8 +212,8 @@ describe('JobManagement Selectors', () => {
   describe('isAddNewPropertyDialogVisible', () => {
     it('should return popup visibleflag and selected index', () => {
       const data = {
-        selectedIndex: 1,
         flag: true,
+        jobConfigData: jobConfigData
       };
       state = {
         jobManagement: {

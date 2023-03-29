@@ -1,0 +1,17 @@
+@import 'trimbleThemes/hcui/theme.scss';
+::ng-deep .cross-reference-wrapper .dx-overlay-content {
+  .dx-popup-title {
+    border-bottom: none;
+  }
+  .dx-popup-title .dx-toolbar-label {
+    font-family: $sans-serif;
+    font-style: normal;
+    font-weight: $font-weight-bold;
+    font-size: $font-size-16;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+  }
+  .dx-popup-content {
+    padding-top: 0px;
+  }
+}

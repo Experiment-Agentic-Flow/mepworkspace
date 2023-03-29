@@ -6,9 +6,11 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 
 @Injectable()
 export class BomBreadcrumbsService {
-  constructor(private projectsFacade: SxuiProjectsFacade, private translocoService: TranslocoService) {}
+  constructor(
+    private projectsFacade: SxuiProjectsFacade,
+    private translocoService: TranslocoService) {}
 
-  breadcrumbs$ = combineLatest([this.projectsFacade.selectedProject$, this.projectsFacade.selectedBom$]).pipe(
+  projectBreadCrumbs$ = combineLatest([this.projectsFacade.selectedProject$, this.projectsFacade.selectedBom$]).pipe(
     map(([selectedProject, selectedBom]) => {
       return [
         {
@@ -34,4 +36,47 @@ export class BomBreadcrumbsService {
       ];
     })
   );
+
+  myOrdersBreadCrumbs$ = this.projectsFacade.bom$.pipe(map((bom) => {
+      return [
+        {
+          id: 'myOrders',
+          name: this.translocoService.translateObject('procurementProjects.myOrders'),
+          path: '/orders/myorders'
+        },
+        {
+          id: 'bomName',
+          name: bom.name,
+          path: `/bom/${bom.id}`
+        }
+      ]
+    })
+  );
+
+  orderListBreadCrumbs$ = combineLatest([this.projectsFacade.bom$, this.projectsFacade.selectedProject$]).pipe(
+    map(([bom, project]) => {
+    return [
+      {
+        id: 'projects',
+        name: this.translocoService.translateObject('procurementProjects.projects'),
+        path: '/projects'
+      },
+      {
+        id: 'projectName',
+        name: project?.name,
+        path: '/projects/' + project?.id
+      },
+      {
+        id: 'orderList',
+        name: this.translocoService.translateObject('procurementProjects.orders'),
+        path: '/orders/orderlist'
+      },
+      {
+        id: 'bomName',
+        name: bom.name,
+        path: `/bom/${bom.id}`
+      },
+    ]
+  })
+);
 }

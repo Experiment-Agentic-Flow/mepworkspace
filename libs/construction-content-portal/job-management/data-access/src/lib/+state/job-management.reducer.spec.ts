@@ -2,6 +2,18 @@ import * as JobManagementActions from './job-management.actions';
 import { JobManagementState, jobManagementReducer } from './job-management.reducer';
 
 describe('JobManagement Reducer', () => {
+
+  const jobConfigData = {
+    id: 1,
+    importedFileHeader: "UPC",
+    sampleValue: "123",
+    mappedTo: "UPC Number",
+    businessRule: "Rule 2",
+    notes: "",
+    mapStatus: "User Input",
+    approvalStatus: "Appoved"
+  }
+
   describe('open job import dialog', () => {
     it('should open job import dialog', () => {
       const action = JobManagementActions.handleJobImportDialog({ flag: true });
@@ -27,20 +39,26 @@ describe('JobManagement Reducer', () => {
       const data = {
         name: 'Signify',
         flag: true,
-        jobConfigData: [{
-          id: 1,
-          importedFileHeader: "UPC",
-          sampleValue: "123",
-          mappedTo: "UPC Number",
-          businessRule: "Rule 2",
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: true
-        }]
+        jobConfigData: [jobConfigData]
       };
       const action = JobManagementActions.handleJobConfigDialog({ JobConfigDialog: data });
 
       const result = jobManagementReducer({ jobConfigDialog: { name: '', flag: true } } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('open attribute value mapping dialog', () => {
+    it('should open attribute value mapping dialog', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        attributeValueData: []
+      };
+      const action = JobManagementActions.handleAttributeValueMappingDialog({ AttributeValueMappingDialog: data });
+
+      const result = jobManagementReducer({ attributeValueMapping: { name: '', flag: true } } as JobManagementState, action);
 
       expect(result).toBeTruthy();
     });
@@ -60,10 +78,25 @@ describe('JobManagement Reducer', () => {
           businessRule: "Rule 2",
           notes: "",
           mapStatus: "User Input",
-          approvalStatus: true
+          approvalStatus: "Approved"
         }]
       };
       const action = JobManagementActions.handleJobConfigReviewDialog({ JobConfigReviewDialog: data });
+
+      const result = jobManagementReducer({ jobConfigReviewDialog: { name: '', flag: true } } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('open job config rework dialog', () => {
+    it('should open job config rework dialog', () => {
+      const data = {
+        name: 'Signify',
+        flag: true,
+        jobConfigData: [jobConfigData]
+      };
+      const action = JobManagementActions.handleJobConfigReworkDialog({ JobConfigReworkDialog: data });
 
       const result = jobManagementReducer({ jobConfigReviewDialog: { name: '', flag: true } } as JobManagementState, action);
 
@@ -98,16 +131,8 @@ describe('JobManagement Reducer', () => {
     it('should handle add new header', () => {
       const data = {
         flag: false,
-        newHeaderData: {
-          id: 1,
-          importedFileHeader: "UPC",
-          sampleValue: "123",
-          mappedTo: "UPC Number",
-          businessRule: "Rule 2",
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: true
-        }
+        newHeaderData: jobConfigData,
+        jobConfigData: [jobConfigData]
       }
       const action = JobManagementActions.handleAddNewHeaderDialog({ AddNewHeaderDialog: data });
 
@@ -120,8 +145,8 @@ describe('JobManagement Reducer', () => {
   describe('open add new property dialog', () => {
     it('should open add new property popup', () => {
       const data = {
-        selectedIndex: 1,
         flag: true,
+        jobConfigData: jobConfigData
       };
       const action = JobManagementActions.handleAddNewPropertyDialog({ NewPropertyDialog: data });
 

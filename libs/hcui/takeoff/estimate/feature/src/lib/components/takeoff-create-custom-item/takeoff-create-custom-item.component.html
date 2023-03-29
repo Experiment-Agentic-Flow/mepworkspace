@@ -1,11 +1,11 @@
-<ng-container *transloco="let t; read: 'estimateTakeoff.customItem'">
+<ng-container *transloco="let t; read: 'estimateTakeoffFeature.customItem'">
   <mep-slider-panel
     id="customItemSidePanel"
     direction="right"
-    [canTrapFocus]="true"
+    [canTrapFocus]="true" 
+    [panelHeight]="'calc(100% - 40px)'"
+    [panelTopPosition]="'40px'"
     [panelWidth]="'382'"
-    [panelHeight]="panelHeight"
-    [panelTopPosition]="panelTopPosition"
     [isOpen]="isOpen"
     [showCloseBtn]="true"
     [isFooterHidden]="false"
@@ -47,7 +47,7 @@
             (quantityCleared)="onQuantityCleared()"
           ></mep-item-quantity>
         </div>
-        <div *transloco="let tr; read: 'estimateTakeoff'">
+        <div *transloco="let tr; read: 'estimateTakeoffFeature'">
           <div class="col-12 col-md-12">
             <mep-toggle-button
               id="automaticFittingsToggle"
@@ -92,6 +92,8 @@
           ></mep-pricing-labor>
         </div>
       </form>
+
+      <div class="panel-bottom-spacing"></div>
     </ng-template>
 
     <ng-template #panelFooter>
@@ -107,7 +109,8 @@
         class="theme-button-primary"
         id="submitButton"
         form="itemForm"
-        type="submit"
+        type="button"
+        (click)="onSubmit()"
         [disabled]="isSubmitDisabled"
       >
         {{ t('commit') }}

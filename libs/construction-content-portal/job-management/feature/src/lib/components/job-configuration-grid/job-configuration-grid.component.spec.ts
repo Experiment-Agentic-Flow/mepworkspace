@@ -30,7 +30,7 @@ describe('JobConfigurationGridComponent', () => {
           businessRule: 'Rule 1',
           notes: null,
           mapStatus: 'User Created',
-          approvalStatus: false,
+          approvalStatus: "Not Approved",
         }]
       }),
     });
@@ -61,10 +61,18 @@ describe('JobConfigurationGridComponent', () => {
   });
 
   it('should return flag based on mappedTo value', ()=>{
-    const spy = spyOn(component.emitSubmitButtonStatus, 'emit');
+    const spy = spyOn(component.emitMappedToValue, 'emit');
     spyOn(component, 'receiveMappedToValue').and.callThrough();
     component.receiveMappedToValue();
     expect(component.receiveMappedToValue).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should return flag based on approval status value', ()=>{
+    const spy = spyOn(component.emitApprovalStatusValue, 'emit');
+    spyOn(component, 'receiveApprovalStatusValue').and.callThrough();
+    component.receiveApprovalStatusValue();
+    expect(component.receiveApprovalStatusValue).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
   });
 

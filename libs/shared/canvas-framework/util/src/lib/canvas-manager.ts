@@ -30,7 +30,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -97,8 +97,8 @@ import { PdfManager } from './utils/pdf-manager';
   providedIn: 'root',
 })
 export class CanvasManager {
-  private loadedDrawingUrl = new BehaviorSubject<string>(null);
-  loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
+  private loadedDrawingUrlBehaviorSubject = new BehaviorSubject<string>(null);
+  loadedDrawingUrl$ = this.loadedDrawingUrlBehaviorSubject.asObservable();
 
   private pasteInProgress = false;
   private copyInProgress = false;
@@ -106,6 +106,7 @@ export class CanvasManager {
   private loadDrawingTimeLabel = 0;
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
+  private renderOnPdfCanvas = false;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -118,7 +119,7 @@ export class CanvasManager {
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationToolsHandler: AnnotationToolsHandler,
     private canvasStyleMapper: CanvasStyleMapper,
-    private confirmationDialog: ConfirmationDialog,
+    private dialogService: MepDialogService,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
@@ -423,7 +424,7 @@ export class CanvasManager {
   teardown() {
     this.activeCanvasService.toggleIsCanvasViewportSet(false);
     this.activeCanvasService.resetInitializedCanvasManager();
-    this.loadedDrawingUrl.next(null);
+    this.loadedDrawingUrlBehaviorSubject.next(null);
 
     this.activeCanvasService.setAnyAnnotationsLoaded(false);
 
@@ -582,6 +583,8 @@ export class CanvasManager {
       return;
     }
 
+    this.renderOnPdfCanvas = renderOnPdfCanvas;
+
     const timeLabel = renderOnPdfCanvas
       ? 'loadPdf' + this.loadDrawingTimeLabel++
       : 'loadImage' + this.loadDrawingTimeLabel++;
@@ -624,13 +627,13 @@ export class CanvasManager {
       this.setView(this.nextView);
       this.nextView = null;
     } else {
-      const shouldChangeZoom = this.loadedDrawingUrl.value !== drawingUrl;
+      const shouldChangeZoom = this.loadedDrawingUrlBehaviorSubject.value !== drawingUrl;
       if (shouldChangeZoom) {
         this.fitToViewport();
       }
     }
 
-    this.loadedDrawingUrl.next(drawingUrl);
+    this.loadedDrawingUrlBehaviorSubject.next(drawingUrl);
 
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
   }
@@ -695,11 +698,15 @@ export class CanvasManager {
     });
 
     if (!originalImage || !revisedImage) {
-      const confirmDialog = this.confirmationDialog.okConfirmation(
-        this.translocoService.translate('sharedAnnotations.drawingCompare.errorNotification.unsuccessful'),
-        true
-      );
-      confirmDialog.afterClosed$.subscribe((confirmed) => {
+
+      const dialogOptions = createDialogOptions({
+        message: this.translocoService.translate('sharedAnnotations.drawingCompare.errorNotification.unsuccessful'),
+        primaryButtonText: this.translocoService.translate('ok'),
+        isCloseDisabled: true
+      });
+  
+      const result = this.dialogService.customDialog(dialogOptions);
+      result.afterClosed$.subscribe((confirmed) => {
         if (confirmed) {
           CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
         }
@@ -1968,8 +1975,6 @@ export class CanvasManager {
     if (drawingOverlay.revisedDrawingId === activeDrawingId) {
       const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-      //Reset the matrix first, this stops the matrix from being multiplied onto any existing matrix if it had already been applied to that image
-      ActiveCanvas.resetTransform(image);
       ActiveCanvas.applyTransform(image, drawingOverlay.revisedDrawingMatrix);
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
       overlayMatrix = drawingOverlay.initialDrawingMatrix;
@@ -2001,15 +2006,12 @@ export class CanvasManager {
     ActiveCanvas.fitToViewport();
   }
 
-  removeOverlayImage(activeDrawing: Drawing) {
-    ActiveCanvas.backgroundCanvas.overlayImage = null;
-    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    ActiveCanvas.resetTransform(image);
-
-    //Reset image as if just loaded
-    ActiveCanvas.applyBackgroundImageOptions(activeDrawing.transformMatrix, activeDrawing.rotation);
-    ActiveCanvas.removeImageColorFilters(image);
-    ActiveCanvas.requestRenderAll();
+  async removeOverlayImage(activeDrawing: Drawing) {
+    ActiveCanvas.backgroundCanvas.overlayImage = null;   
+   
+    //Reload active drawing
+    await this.loadDrawing(activeDrawing,this.renderOnPdfCanvas);
+    this.fitToViewport();
   }
 
   drawPaths(paths: any) {

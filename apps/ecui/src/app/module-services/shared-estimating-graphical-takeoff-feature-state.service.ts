@@ -37,11 +37,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   enableDetachedWindows$ = of(false);
   enableDetachedWindowSelect$ = of(false);
-  featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AnnotationProperties || environment.features.annotationProperties)
-  );
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
+  isStylesIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);

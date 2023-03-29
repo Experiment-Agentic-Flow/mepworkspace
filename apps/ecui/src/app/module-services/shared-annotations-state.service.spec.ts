@@ -73,6 +73,7 @@ describe('SharedAnnotationStateService', () => {
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
     deleteDrawingOverlay() {},
+    replaceDrawingOverlay() {},
   };
 
   const scalesFacadeStub = {
@@ -271,17 +272,6 @@ describe('SharedAnnotationStateService', () => {
     subject.saveCalibratedDrawingScale(<any>{});
 
     expect(facadeSpy).toHaveBeenCalled();
-  });
-
-  describe('featureAnnotationProperties$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AnnotationProperties: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.featureAnnotationProperties$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   describe('featureSaveOverlays$', () => {
@@ -580,6 +570,20 @@ describe('SharedAnnotationStateService', () => {
       subject.getDrawingOverlays(estimateId);
 
       expect(getDrawingOverlaysSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('replaceDrawingOverlay', () => {
+    it('should call replaceDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacadeStub, 'replaceDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.replaceDrawingOverlay(overlayMock);
+
+      expect(drawingsFacadeStub.replaceDrawingOverlay).toHaveBeenCalled();
     });
   });
 

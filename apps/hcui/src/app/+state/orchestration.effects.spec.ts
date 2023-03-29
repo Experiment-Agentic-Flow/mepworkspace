@@ -84,6 +84,9 @@ describe('Orchestration effects', () => {
       get featureDevAddTakeoffSaga$() {
         return EMPTY;
       },
+      get featureDevRefactorTakeoff$() {
+        return EMPTY;
+      }
     };
 
     const hcuiEstimatesFacadeStub: HcuiEstimatesFacade = <any>{
@@ -758,8 +761,8 @@ describe('Orchestration effects', () => {
   });
 
   describe('selectOrCreateEstimate$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} 
-          and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
+    it(`should dispatch ${LayersActions.initializeEstimateTree}
+          and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
           and ${ItemManagerActions.clearSelectedFavorite} actions on ${EstimateActions.selectEstimate}`, () => {
       actions$ = hot('a', { a: EstimateActions.selectEstimate({ id: 'some-id' }) });
 
@@ -785,7 +788,7 @@ describe('Orchestration effects', () => {
         cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          c: ItemManagerActions.clearSelectedFavorite()
+          c: ItemManagerActions.clearSelectedFavorite(),
         })
       );
     });
@@ -887,6 +890,7 @@ describe('Orchestration effects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const currentAnnotationGroup = <AnnotationGroup>{
@@ -920,6 +924,7 @@ describe('Orchestration effects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const currentAnnotationGroup = <AnnotationGroup>{

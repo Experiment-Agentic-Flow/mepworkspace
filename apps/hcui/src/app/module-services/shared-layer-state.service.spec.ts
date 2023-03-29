@@ -11,7 +11,7 @@ describe('SharedLayerStateService', () => {
   };
 
   const stylesFacadeStub = <any>{
-    styles$: of([]),
+    companyStyles$: of([]),
   };
 
   const annotationsFacadeStub = <any>{

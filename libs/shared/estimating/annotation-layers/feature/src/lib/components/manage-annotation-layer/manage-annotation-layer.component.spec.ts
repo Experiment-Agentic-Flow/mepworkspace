@@ -4,7 +4,7 @@ import { ManageAnnotationLayerComponent } from './manage-annotation-layer.compon
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Directive, Input } from '@angular/core';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { NewLayerComponent } from '../new-layer/new-layer.component';
 import { of } from 'rxjs';
@@ -13,6 +13,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 import { StateService } from '../../application-services/state.service';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Directive({ selector: '[cdkTrapFocus]' })
 class CdkTrapFocusStubDirective {
@@ -29,12 +30,12 @@ const layersFacadeStub = {
   clearSelectedLayer() {},
 };
 
-const confirmationDialogStub: ConfirmationDialog = <any>{
+const dialogServiceStub: MepDialogService = <any>{
   deleteConfirmation() {},
 };
 
 const stateServiceStub = {
-  styles$: of([]),
+  companyStyles$: of([]),
 };
 
 const layersGridConfigMock = {
@@ -88,7 +89,7 @@ describe('ManageAnnotationLayerComponent', () => {
         { provide: ManageAnnotationLayersGridConfig, useFactory: () => layersGridConfigMock },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+        { provide: MepDialogService, useValue: dialogServiceStub },
       ],
     }).compileComponents();
   });
@@ -180,17 +181,17 @@ describe('ManageAnnotationLayerComponent', () => {
   });
 
   describe('onDeleteLayer()', () => {
-    let confirmationDialogStub: ConfirmationDialog;
-    let layersFacadeStub: LayersFacade;
+    let dialogService: MepDialogService;
+    let layersFacade: LayersFacade;
 
     beforeEach(() => {
-      confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      layersFacadeStub = TestBed.inject(LayersFacade);
+      dialogService = TestBed.inject(MepDialogService);
+      layersFacade = TestBed.inject(LayersFacade);
     });
 
     it('should call layersFacadeStub.deleteLayer if dialogResult is true', () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
-      const deleteLayerSpy = spyOn(layersFacadeStub, 'deleteLayer');
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const deleteLayerSpy = spyOn(layersFacade, 'deleteLayer');
 
       component.onDeleteLayer();
       fixture.detectChanges();
@@ -199,8 +200,8 @@ describe('ManageAnnotationLayerComponent', () => {
     });
 
     it('should not call layersFacadeStub.deleteLayer if dialogResult is false', () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
-      const deleteLayerSpy = spyOn(layersFacadeStub, 'deleteLayer');
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const deleteLayerSpy = spyOn(layersFacade, 'deleteLayer');
 
       component.onDeleteLayer();
       fixture.detectChanges();

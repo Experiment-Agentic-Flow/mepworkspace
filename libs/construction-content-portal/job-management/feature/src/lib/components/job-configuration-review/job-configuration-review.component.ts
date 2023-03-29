@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { JobConfigurationReviewModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { ApprovalStatusEnum, DialogNameEnum, JobConfigurationModel, JobConfigurationReviewModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
 @Component({
   selector: 'mep-job-configuration-review',
   templateUrl: './job-configuration-review.component.html',
@@ -12,44 +13,33 @@ import { takeUntil } from 'rxjs/operators';
 export class JobConfigurationReviewComponent implements OnInit {
 
   readonly translationBaseSelector = 'jobManagement';
+  public importedFileHeaders: JobConfigurationModel[];
   public jobConfigReviewData: JobConfigurationReviewModel[];
   public importedHeadersCount: any;
   public primaryKey: string;
-  public userInputCount: number = 0;
-  public suggestedMapCount: number = 0;
+  public priceEffectiveDate: Date;
   public tabDisabled: boolean = true;
+  public approveButtonStatus: boolean = true;
   private unsubscribe = new Subject<void>();
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
     this.onJobConfigReviewPopulateData();
-  }
-
-  private onJobConfigReviewPopulateData(){
-    this.jobManagamentFacade.isJobConfigReviewDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-      res.jobConfigReviewData.forEach(el=> {
-        switch(el.mapStatus) {
-          case 'User Input':
-            this.userInputCount++;
-            break;
-          case 'Suggested Map':
-            this.suggestedMapCount++;
-            break;
-        }
-      });
-      this.jobConfigReviewData = res.jobConfigReviewData;
-      this.importedHeadersCount = res.jobConfigReviewData.length;
-    });
+    this.importedFileHeaders = importedFileHeaders;
+    this.receiveApprovalStatusValue();
+    
+    // Using static values until API's are ready..
+    this.primaryKey = "UPC";
+    this.priceEffectiveDate = new Date();
   }
 
   public onJobConfigReviewDialogClose(): void {
-    const onJobConfigReviewDialogClose = {
-      name: "",
-      flag: false,
-      jobConfigReviewData: []
+    let confirmDialogObj = {
+      flag: true,
+      parentName: DialogNameEnum.JobConfigurationReview
     }
-    this.jobManagamentFacade.handleJobConfigReviewDialog(onJobConfigReviewDialogClose);
+    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
 
   // Downloading some sample file until backend is ready
@@ -63,7 +53,25 @@ export class JobConfigurationReviewComponent implements OnInit {
     link.remove();
   }
 
+  public receiveApprovalStatusValue() {
+    this.approveButtonStatus = false;
+    this.jobConfigReviewData.filter(res=>{
+      if(res.approvalStatus === ApprovalStatusEnum.NotApproved){
+        this.approveButtonStatus = true;
+        return;
+      }
+    })
+  }
+
   public ngOnDestroy(): void {
     this.unsubscribe.next();
   }
+
+  private onJobConfigReviewPopulateData(){
+    this.jobManagamentFacade.isJobConfigReviewDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
+      this.jobConfigReviewData = res.jobConfigReviewData;
+      this.importedHeadersCount = res.jobConfigReviewData.length;
+    });
+  }
+
 }

@@ -1,7 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
-import { StateService } from '../application-services/state.service';
-import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { SummaryFacade, StateService } from '@hcworkspace/hcui/summary/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({

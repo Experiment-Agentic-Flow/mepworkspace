@@ -216,12 +216,15 @@ export class AppComponent implements OnInit {
   }    
 
   titleBarItemNameChange(nameAndId: {id: string, name: string}) : TitleBarItem{
+    this.titleBarItem = undefined;
     if (this.allTitleBarItems && nameAndId) {
       const me = this.allTitleBarItems.firstOrDefault((dto) => dto.id === nameAndId.id);
       if (me) {
         me.name = nameAndId.name;
       }
       return me;
+    } else if(nameAndId) {
+      return nameAndId;
     }
   }
 
@@ -394,12 +397,11 @@ export class AppComponent implements OnInit {
       this.allTitleBarItems = allTitleBarItems;
     });
 
-    this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => {    
-      // Commenting the below code for MEPTW-4604  
-      // let titleBarItem = this.titleBarItemNameChange(nameAndId);
-      // this.setTitleBarItem(titleBarItem);
-      this.titleBarItemNameChange(nameAndId);
-      this.setTitleBarItem(nameAndId);
+    this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => { 
+      let titleBarItem = this.titleBarItemNameChange(nameAndId);
+      setTimeout(() => {        
+        this.setTitleBarItem(titleBarItem);
+      }, 0);
     });
 
     this.titleBarService.titleBarItem$.pipe(takeUntil(this.unsubscribe)).subscribe((titleBarItem) => {
@@ -442,8 +444,8 @@ export class AppComponent implements OnInit {
 
   setEstimateId(id: string) {
     this.estimateId = id;
-    if (this.location.path().match(this.drawingsURL)) {
-      this.multiWindowService.name = this.estimateId;
+    if (this.location.path().includes(this.drawingsURL)) {
+      this.multiWindowService.name = location.href.split('=')[1];
     }
   }
 
@@ -662,7 +664,7 @@ export class AppComponent implements OnInit {
     if (this.location.path().indexOf(this.estimateOpenedURL) > -1 && menuLink === this.drawingsURL) {
       this.navigateToDrawingsPage();
     } else {
-      this.router.navigate([menuLink]);
+      this.router.navigate([menuLink], menuLink === this.drawingsURL ? { queryParams: { estimateId: this.estimateId } } : {});
     }
   }
 
@@ -672,7 +674,7 @@ export class AppComponent implements OnInit {
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
       localStorage.setItem("estimateId", this.estimateId);
       localStorage.setItem(this.estimateId + "-parentTabId", this.multiWindowService.id);
-      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], { queryParams: { estimateId: this.estimateId } }));
       window.open(url, '_blank');
     }
   }
