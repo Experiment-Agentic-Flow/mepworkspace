@@ -96,7 +96,7 @@ libs/hcui/summary/	                                                @@Willow
 libs/hcui/takeoff/	                                                @@EstimationGroup
 libs/hcui/takeoff/orchestrator                                      @@Quantum
 libs/hcui/wbs/	                                                    @@Quantum
-
+libs/fmsconnect/                                                    @@A-Team
 libs/livecount/	                                                    @@Panthers @@Phoenix @@Galaxy
 
 libs/shared/	                                                    @@EstimationGroup
