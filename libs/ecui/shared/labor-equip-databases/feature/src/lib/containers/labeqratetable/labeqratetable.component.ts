@@ -961,7 +961,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.allLabEqRateTableDtos = allRateTableDtos.filter(dto => dto.databaseId === rateTableDto.databaseId);
       this.allLabEqTradeDtos = allTradeDtos.filter(t => t.databaseId === rateTableDto.databaseId);
       this.allRateTableMemberDtos = allRateTableMemberDtos.filter(rtm => rtm.rateTableId === rateTableDto.id);
-      
       if (rateTableDto.baseRateColumns == undefined && rateTableDto.userRateColumns == undefined) {
         this.setupInitialRateColumns(rateTableDto, labEqDatabase.type);
       }
@@ -1436,37 +1435,35 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.labEqDbsFacade.addUserRate(this.labEqRateTable.id, userRate);
   }
 
-  onTradeChecked(change: TradePieceListCheckBox[]) {
-    let memberDtoChanges: LabEqRateTableMemberDto[] = [];
-    let isAllChecked = change.find(i => i.id == this.includeSelectAllOption.id)
+  onTradeChecked(tradesCheckBoxChanged: TradePieceListCheckBox[]) {
+    let isAllChecked = tradesCheckBoxChanged.find(i => i.id == this.includeSelectAllOption.id);
+    let allMemberDtoChanges: LabEqRateTableMemberDto[] = [];
+
     if (isAllChecked && isAllChecked.isChecked) {
-      this.labEqRateTable.memberRows.firstOrDefault((member) => (member.hidden = false));
-      if (this.allRateTableMemberDtos.length) this.labEqDbsFacade.updateRateTableMember(this.allRateTableMemberDtos);
+      this.updateMemberRows(allMemberDtoChanges, tradesCheckBoxChanged);
+      if (allMemberDtoChanges.length) this.labEqDbsFacade.updateRateTableMember(allMemberDtoChanges);
     } else {
-      this.allRateTableMemberDtos.forEach(dto => {
-        if (dto) {
-          let trade = change.find(i => i.id == dto.tradeId);
-          if(dto.hidden == trade.isChecked) {
-            dto.hidden = !trade.isChecked;
-            memberDtoChanges.push(dto);
-          }
-        }
-      })
-
-      this.tradeCheckboxes = change;
-      this.labEqRateTable.memberRows.forEach(member => {
-        if (member) {
-          let trade = change.find(i => i.id == member.tradeId);
-          member.hidden = !trade.isChecked;
-        }
-      })
-
-      if(memberDtoChanges.length) {
-        this.labEqDbsFacade.updateRateTableMember(memberDtoChanges);
+      this.tradeCheckboxes = tradesCheckBoxChanged;
+      this.updateMemberRows(allMemberDtoChanges, tradesCheckBoxChanged);
+      if(allMemberDtoChanges.length) {
+        this.labEqDbsFacade.updateRateTableMember(allMemberDtoChanges);
       }
     }
-
     this.viewState.refreshGrid(ViewTableRowsChangedReason.condition);
+  }
+
+  updateMemberRows(allMemberDtoChanges: LabEqRateTableMemberDto[], tradesCheckBoxChanged: TradePieceListCheckBox[]) {
+    this.labEqRateTable.memberRows.forEach(member => {
+      if (member) {
+        let trade = tradesCheckBoxChanged.find(i => i.id == member.tradeId);
+        if(member.hidden == trade.isChecked) {
+          member.memberDto.hidden = !trade.isChecked;
+          if(!member.isNewItem) {
+            allMemberDtoChanges.push(member.memberDto);
+          }
+        }
+      }
+    })
   }
 
   // //callbacks from choose box
