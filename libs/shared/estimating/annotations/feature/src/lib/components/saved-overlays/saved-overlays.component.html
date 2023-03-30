@@ -33,7 +33,7 @@
     <button
       id="deleteOverlayButton"
       [disabled]="selectedKeys.length < 1"
-      class="t-button secondary-color t-input-icon ticons ticons-trash_outline action-icon icon-large"
+      class="theme-button-secondary t-input-icon ticons ticons-trash_outline action-icon icon-large"
       title="{{ t('selectOverlayToDelete') }}"
       (click)="onDeleteClicked()"
     ></button>
@@ -42,7 +42,7 @@
       <button
         id="exportOverlayButton"
         [disabled]="selectedKeys.length < 1"
-        class="t-button secondary-color overlay-buttons"
+        class="theme-button-secondary overlay-buttons"
         mepEllipsify
         (click)="onExportOverlayClicked()"
       >

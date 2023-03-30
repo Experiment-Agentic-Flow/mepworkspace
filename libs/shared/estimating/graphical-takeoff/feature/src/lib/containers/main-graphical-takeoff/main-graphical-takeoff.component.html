@@ -91,7 +91,7 @@
           {{ d('deleteMessage') }}
         </div>
         <div id="deleteDialogButtons" class="dialog-buttons">
-          <button id="button-cancel" class="t-button secondary-color" (click)="hideDeleteTakeoffDialog()">
+          <button id="button-cancel" class="theme-button-secondary" (click)="hideDeleteTakeoffDialog()">
             {{ 'cancel' | transloco }}
           </button>
           <button id="buttonDeleteAnnotations" class="t-button danger-button" (click)="deleteTakeoff()">
@@ -279,7 +279,7 @@
           (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
         ></mep-compare-drawings-list>
         <div id="cancelCompareDialogButton" class="dialog-buttons">
-          <button id="buttonCancel" class="t-button secondary-color" (click)="cancelDrawingCompareDialog()">
+          <button id="buttonCancel" class="theme-button-secondary" (click)="cancelDrawingCompareDialog()">
             {{ 'cancelButton' | transloco }}
           </button>
           <button
