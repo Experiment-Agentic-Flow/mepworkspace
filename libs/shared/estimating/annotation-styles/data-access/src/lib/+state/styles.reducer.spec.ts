@@ -818,6 +818,31 @@ describe('styles Reducer', () => {
       expect(result).toBeDefined();
       expect(result.companyStyles).toEqual([expectedResult]);
     });
+
+    [
+      {
+        style: <any>{ id: 'company-style-id', name: 'New name' },
+        companyStylesOutput: [<any>{ id: 'company-style-id', name: 'New name', opacity: 1 }],
+        jobStylesOutput: [<any>{ id: 'job-style-id', jobId: 'job-id', name: 'name', opacity: 1 }],
+      },
+      {
+        style: <any>{ id: 'job-style-id', jobId: 'job-id', name: 'New name' },
+        companyStylesOutput: [<any>{ id: 'company-style-id', name: 'name', opacity: 1 }],
+        jobStylesOutput: [<any>{ id: 'job-style-id', jobId: 'job-id', name: 'New name', opacity: 1 }],
+      },
+    ].forEach((editStyleTestCase) =>
+      it('should edit the company/job style', () => {
+        const state = {
+          companyStyles: [<any>{ id: 'company-style-id', name: 'name', opacity: 1 }],
+          jobStyles: [<any>{ id: 'job-style-id', jobId: 'job-id', name: 'name', opacity: 1 }],
+        };
+        const result = reducer(<any>state, stylesActions.editStyleSuccess({ style: editStyleTestCase.style }));
+
+        expect(result).toBeDefined();
+        expect(result.companyStyles).toEqual(editStyleTestCase.companyStylesOutput);
+        expect(result.jobStyles).toEqual(editStyleTestCase.jobStylesOutput);
+      })
+    );
   });
 
   describe('editStylesError', () => {
