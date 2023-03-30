@@ -23,4 +23,8 @@ export class TakeoffOrchestratorService {
 
     return this.httpClient.post<any>(this.takeoffOrchestratorConfig.takeoffOrchestratorURI, request);
   }
+
+  unlinkAnnotation(unlinkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string }) {
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorConfig.takeoffOrchestratorURI}/unlink`, unlinkItem);
+  }
 }

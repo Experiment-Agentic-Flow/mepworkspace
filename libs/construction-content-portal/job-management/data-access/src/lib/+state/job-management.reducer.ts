@@ -2,6 +2,7 @@ import {
   JobConfigDialog,
   JobTransformDialog,
   NewPropertyDialog,
+  NewPropertyValueDialog,
   AddNewHeaderDialog,
   ConfirmationDialog,
   JobConfigReviewDialog,
@@ -24,6 +25,7 @@ export interface JobManagementState {
   addNewMfrDialogFlag: boolean;
   addNewHeaderDialog: AddNewHeaderDialog;
   addNewPropertyDialog: NewPropertyDialog;
+  addNewPropertyValueDialog: NewPropertyValueDialog;
   confirmationDialog: ConfirmationDialog;
   jobConfigReworkDialog: JobConfigReworkDialog;
   attributeValueMapping: AttributeValueMappingDialog;
@@ -85,6 +87,15 @@ export const initialJobManagementState: JobManagementState = {
     name: null,
     attributeValueData: [],
   },
+  addNewPropertyValueDialog: {
+    flag: false,
+    propertyValueData:{
+      id: null,
+      providedName: null,
+      mappedTo: null,
+      mapStatus: null
+    }
+  }
 };
 
 const reducer = createReducer(
@@ -106,6 +117,10 @@ const reducer = createReducer(
   on(JobManagementActions.handleAddNewPropertyDialog, (state, action) => ({
     ...state,
     addNewPropertyDialog: action.NewPropertyDialog,
+  })),
+  on(JobManagementActions.handleAddNewPropertyValueDialog, (state, action) => ({
+    ...state,
+    addNewPropertyValueDialog: action.NewPropertyValueDialog,
   })),
   on(JobManagementActions.handleConfirmationDialog, (state, action) => ({
     ...state,

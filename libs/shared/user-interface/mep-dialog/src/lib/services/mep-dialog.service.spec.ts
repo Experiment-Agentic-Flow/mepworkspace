@@ -5,7 +5,6 @@ import { DialogService } from '@ngneat/dialog';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {
   defaultDeleteConfirmationDialog,
-  defaultOkConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
   MEPDialogOptions,
@@ -72,31 +71,6 @@ describe('MepDialogService', () => {
           primaryButtonText: options.primaryButtonText,
           secondaryButtonText: options.secondaryButtonText,
           isCloseButtonDisabled: options.isCloseDisabled,
-          closeButtonTooltipText: options.closeButtonTooltipText
-        },
-      });
-    });
-  });
-
-  describe('okConfirmation', () => {
-    it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
-
-      mepDialogService.okConfirmation();
-
-      const translationKey = `${featureScopeName}.`;
-      expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-        enableClose: false,
-        width: defaultOkConfirmationDialog.dialogWidth,
-        height: defaultOkConfirmationDialog.dialogHeight,
-        minHeight: defaultOkConfirmationDialog.dialogMinHeight,
-        data: {
-          title: defaultOkConfirmationDialog.title,
-          message: defaultOkConfirmationDialog.message,
-          primaryButtonText: translationKey + defaultOkConfirmationDialog.primaryButtonText,
-          secondaryButtonText: defaultOkConfirmationDialog.secondaryButtonText,
-          isCloseButtonDisabled: defaultOkConfirmationDialog.isCloseDisabled,
-          closeButtonTooltipText: defaultOkConfirmationDialog.closeButtonTooltipText,
         },
       });
     });
@@ -120,7 +94,6 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultDeleteConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultDeleteConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultDeleteConfirmationDialog.isCloseDisabled,
-          closeButtonTooltipText: translationKey + defaultDeleteConfirmationDialog.closeButtonTooltipText,
         },
       });
     });
@@ -144,7 +117,6 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitEditingConfirmationDialog.isCloseDisabled,
-          closeButtonTooltipText: translationKey + defaultQuitEditingConfirmationDialog.closeButtonTooltipText
         },
       });
     });
@@ -168,7 +140,6 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitCreatingConfirmationDialog.isCloseDisabled,
-          closeButtonTooltipText: translationKey + defaultQuitCreatingConfirmationDialog.closeButtonTooltipText
         },
       });
     });

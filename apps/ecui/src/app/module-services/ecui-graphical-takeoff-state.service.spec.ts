@@ -4,7 +4,7 @@ import { EcuiGraphicalTakeoffStateService } from './ecui-graphical-takeoff-state
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
-import { EstimateItemsFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimateItemsFacade, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 
@@ -27,12 +27,19 @@ describe('GraphicalTakeoffStateService', () => {
       selectEstimateItem(estimateItem: EstimateItem) {},
     }
 
+    const estimatesFacade = {
+      get seletedEstimate$() {
+        return EMPTY;
+      },
+    }
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         EcuiGraphicalTakeoffStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: EstimateItemsFacade, useFactory: () => estimateItemFacade },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
       ],
     });
   });
@@ -135,5 +142,17 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(facadeSpy).toHaveBeenCalledWith('1');
     });
+  });
+
+  it('selectedEstimate$ should return selected estimate id and name from store', () => {
+    const estimate = { id: '1', name: 'Estimate 1' };
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'seletedEstimate$').and.returnValue(of(<any>estimate));
+    const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
+
+    const result = [];
+    service.selectedEstimate$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(estimate);
   });
 });
