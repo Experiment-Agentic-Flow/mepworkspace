@@ -13,13 +13,15 @@
   #closePanel {
     background-color: $col_trimble_gray_light;
     padding: 8px;
-    margin: 4px 0px 0px 0px;
   }
   .panel-footer {
     padding-right: 5px;
     min-height: 48px;
     height: 48px;
     border-top: 1px solid $col_gray_2;
+  }
+  .panel-bottom-spacing {
+    margin-bottom: 16px;
   }
 }
 /* /mep-slider overrides */

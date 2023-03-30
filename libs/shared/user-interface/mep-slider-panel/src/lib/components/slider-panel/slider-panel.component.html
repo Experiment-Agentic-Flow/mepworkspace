@@ -19,8 +19,10 @@
   [cdkTrapFocus]="isOpen && canTrapFocus"
 >
   <div class="header" [hidden]="isHeaderHidden" [style.width]="panelWidth + 'px'">
-    <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
-    <div *ngIf="showCloseBtn">
+    <div class="side-panel-title">
+      <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
+    </div>
+    <div class="d-flex h-100 align-item-center" *ngIf="showCloseBtn">
       <button
         #closePanelButton
         id="closePanel"

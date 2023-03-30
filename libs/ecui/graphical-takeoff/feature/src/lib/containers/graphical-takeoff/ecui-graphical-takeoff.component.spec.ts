@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsSimpleModalComponent } from '@hcworkspace/ecui/ui-common';
+import { BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
@@ -12,7 +12,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { MultiWindowService } from 'ngx-multi-window';
-import { NEVER, of } from 'rxjs';
+import { EMPTY, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
@@ -23,6 +23,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   let fixture: ComponentFixture<EcuiGraphicalTakeoffComponent>;
   let multiWindowService: MultiWindowService;
   let canvasManager: CanvasManager;
+  let titleBarService: TitleBarService;
 
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -70,6 +71,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const toastServiceStub = MockService(ToastService);
     const stateServiceStub = MockService(StateService, {
       selectedEstimateItem$: of(new EstimateItem('1', '')),
+      selectedEstimate$: EMPTY,
       cancelCurrentTakeoff: () => {},
       selectEstimateItem: (estimateItem: EstimateItem) => {},
       saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
@@ -77,6 +79,9 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       clearSelectedAnnotationGroup: () => {},
       deleteAnnotationGroupById: (id: string) => {},
     });
+
+    titleBarService = MockService(TitleBarService);
+    spyOnAllFunctions(titleBarService);
 
     const unitRepositoryStub = <any>{
       getRepositoryByKey: () => {
@@ -105,6 +110,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: TitleBarService, useValue: titleBarService },
       ],
     }).compileComponents();
   });
@@ -288,5 +294,19 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
     expect(component.unlinkDetails).toBeDefined();
     expect(stateService.deleteAnnotationGroupById).toHaveBeenCalledWith(mockAnnotationGroup.id);
+  });
+
+  it('should set title bar item based on state service', () => {
+    const estimate = { id: '1', name: 'Estimate 1' };
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimate$ = of(estimate);
+
+    const titleBarService = TestBed.inject(TitleBarService);
+
+    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(titleBarService.setTitleBarItem).toHaveBeenCalledWith({id: '', name: estimate.name});
   });
 });

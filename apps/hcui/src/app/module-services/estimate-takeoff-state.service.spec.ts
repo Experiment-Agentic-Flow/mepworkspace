@@ -12,7 +12,6 @@ import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworksp
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -36,7 +35,7 @@ describe('EstimateTakeoffStateService', () => {
     get assembliesContentProviders$() {
       return EMPTY;
     },
-    get libraryContentProviders$(){
+    get libraryContentProviders$() {
       return EMPTY;
     }
   };
@@ -59,6 +58,9 @@ describe('EstimateTakeoffStateService', () => {
     get featureLinkUnlinkAnnotation$() {
       return of(false);
     },
+    get featureTopazDiscoveryUK$() {
+      return of(false);
+    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -76,7 +78,7 @@ describe('EstimateTakeoffStateService', () => {
     get selectedEstimate$() {
       return EMPTY;
     },
-    toggleAttachmentsSlider() {},
+    toggleAttachmentsSlider() { },
   };
   const mepAuthenticateFacadeStub = <any>{
     get userId$() {
@@ -105,13 +107,17 @@ describe('EstimateTakeoffStateService', () => {
     get allWbsReferenceData$() {
       return EMPTY;
     },
-    getWbsReferenceData() {},
-    loadNodes() {},
-    getTreeIdColors() {},
+    getWbsReferenceData() { },
+    loadNodes() { },
+    getTreeIdColors() { },
   };
 
   const takeoffOrchestratorFacadeStub = <any>{
-    saveTakeoff() {},
+    get isUnlinkedSuccessfully$() {
+      return EMPTY;
+    },
+    saveTakeoff() { },
+    unlinkAnnotation() { }
   };
 
   const projectsFacadeStub = <any>{
@@ -121,7 +127,7 @@ describe('EstimateTakeoffStateService', () => {
   };
 
   const graphicalTakeoffFacadeStub = <any>{
-    initializeStateForSagaTakeoff() {}
+    initializeStateForSagaTakeoff() { }
   };
 
   const applicationSettingsStub = <any>{
@@ -657,9 +663,9 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set featureLinkUnlinkAnnotation$$', () => {
+    it('should set featureLinkUnlinkAnnotation$', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade,'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
+      spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
 
       const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
@@ -668,5 +674,47 @@ describe('EstimateTakeoffStateService', () => {
 
       expect(emit[0]).toEqual(testcase);
     });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureTopazDiscoveryUK$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureTopazDiscoveryUK$').and.returnValue(of(testcase));
+
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureTopazDiscoveryUK$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isUnlinkedSuccessfully$', () => {
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      spyOnProperty(takeoffOrchestratorFacade, 'isUnlinkedSuccessfully$').and.returnValue(of(testcase));
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.isUnlinkedSuccessfully$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should call unlinkAnnotation on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'unlinkAnnotation');
+    const unlinkInformation = {
+      estimateLineItemId: 'eliId1',
+      estimateId: 'estId1',
+      annotationGroupId: 'annotationGroupId1',
+    };
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.unlinkAnnotation(unlinkInformation);
+
+    expect(takeoffOrchestratorFacade.unlinkAnnotation).toHaveBeenCalledWith(unlinkInformation);
   });
 });

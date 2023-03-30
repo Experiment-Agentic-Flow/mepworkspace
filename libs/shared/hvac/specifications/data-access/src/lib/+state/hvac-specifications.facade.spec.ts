@@ -5,9 +5,14 @@ import { HvacSpecificationsFacade } from '../..';
 import * as hvacSpecificationsActions from './hvac-specifications.actions';
 import { hvacSpecificationsQuery } from './hvac-specifications.selectors';
 import { of, EMPTY } from 'rxjs';
-import { Metal } from '@hcworkspace/shared/hvac/specifications/model';
+import { Gauge, Metal } from '@hcworkspace/shared/hvac/specifications/model';
 
 describe('HvacSpecificationsFacade', () => {
+  const gauges : Gauge[] = [
+    { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+    { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+  ];
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [HvacSpecificationsFacade, provideMockStore()],
@@ -63,6 +68,16 @@ describe('HvacSpecificationsFacade', () => {
     expect(emits[0]).toEqual(selectedMaterialId);
   });
 
+  it('should dispatch an action to set the gauges', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacSpecificationsFacade = TestBed.inject(HvacSpecificationsFacade);
+
+    subject.setGauges(gauges);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacSpecificationsActions.setGauges({ gauges }));
+  });
+
   it('should dispatch an action to set the selected material', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
@@ -116,5 +131,22 @@ describe('HvacSpecificationsFacade', () => {
     const emits = [];
     subject.metals$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(metals);
+  });
+
+  it('should return the gauges', () => {
+    const mockStore = TestBed.inject(Store);
+
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === hvacSpecificationsQuery.getGauges) {
+        return of(gauges);
+      }
+      return EMPTY;
+    });
+
+    const subject: HvacSpecificationsFacade = TestBed.inject(HvacSpecificationsFacade);
+
+    const emits = [];
+    subject.gauges$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(gauges);
   });
 });

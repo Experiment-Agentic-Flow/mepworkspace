@@ -3,7 +3,6 @@ import {
   AssemblyType,
   Catalog,
   ContentItem,
-  ContentProvider,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -17,7 +16,10 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class TakeoffContentService {
-  constructor(private estimateTakeoffFacade: EstimateTakeoffFacade, private stateService: StateService) {}
+  constructor(
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private stateService: StateService,
+  ) { }
 
   prepareContentForTakeoff(contentItemId: string, catalog: Catalog) {
     const contentProvider$ = this.stateService.contentProviders$.pipe(
@@ -38,7 +40,12 @@ export class TakeoffContentService {
             map((contentItem) => {
               const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
               const drawingName = selectedDrawing?.name;
-              const estimateLineItem = this.mapToEstimateLine(contentItem, selectedEstimateId, drawingId, drawingName);
+              const estimateLineItem = this.mapToEstimateLine(
+                contentItem,
+                selectedEstimateId,
+                drawingId,
+                drawingName
+              );
               estimateLineItem.children = contentItem.children?.map((component) =>
                 this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
               );

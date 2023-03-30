@@ -19,7 +19,9 @@ describe('JobManagementSummaryGridComponent', () => {
       handleJobTransformDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleAddNewPropertyDialog: () => {},
+      handleAddNewPropertyValueDialog: () => {},
       handleConfirmationDialog: () => {},
+      handleAttributeValueMappingDialog: () => {},
       isConfirmationDialogVisible$: of({
         flag: true,
         parentName: 'Job Import',
@@ -112,6 +114,17 @@ describe('JobManagementSummaryGridComponent', () => {
         assignee: 'John Doe',
         lastUpdated: '01/01/2023',
       },
+      {
+        id: 5,
+        Head_ID: 1,
+        name: 'Signify1',
+        parentName: 'Signify',
+        mfrName: 'Signify',
+        status: 'Attribute Value Mapping',
+        priority: 'High',
+        assignee: 'John Doe',
+        lastUpdated: '01/01/2023',
+      },
     ];
     cases.forEach((data) => {
       it('should open dialog', () => {
@@ -129,6 +142,7 @@ describe('JobManagementSummaryGridComponent', () => {
       'Derived Header in progress',
       'Configuration Approval Pending',
       'Job Configuration Re-Work Required',
+      'Attribute Value Mapping'
     ];
     cases.forEach((data) => {
       it('should return true/false based on status', () => {
@@ -161,6 +175,12 @@ describe('JobManagementSummaryGridComponent', () => {
     spyOn(component, 'onAddNewPropertyDialogClose').and.callThrough();
     component.onAddNewPropertyDialogClose();
     expect(component.onAddNewPropertyDialogClose).toHaveBeenCalled();
+  });
+
+  it('close add new property value dialog', () => {
+    spyOn(component, 'onAddNewPropertyValueDialogClose').and.callThrough();
+    component.onAddNewPropertyValueDialogClose();
+    expect(component.onAddNewPropertyValueDialogClose).toHaveBeenCalled();
   });
 
   it('should display toster message', () => {
@@ -198,6 +218,14 @@ describe('JobManagementSummaryGridComponent', () => {
         flag: true,
         parentName: 'Job Configuration Review',
       },
+      {
+        flag: true,
+        parentName: 'Job Configuration Rework',
+      },
+      {
+        flag: true,
+        parentName: 'Attribute Value Mapping',
+      }
     ];
 
     cases.forEach((data: any) => {

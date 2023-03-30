@@ -1,1 +1,10 @@
 @import 'trimbleThemes/hcui/theme.scss';
+
+.item-required-mark {
+  color: $col_red;
+}
+
+#itemDescriptionTextArea {
+  border: 1px solid $col_gray_1;
+  resize: none;
+}

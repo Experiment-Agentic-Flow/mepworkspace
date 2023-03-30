@@ -1,4 +1,4 @@
-import { Metal, UpdateMetalRequest } from '@hcworkspace/shared/hvac/specifications/model';
+import { Gauge, Metal, UpdateMetalRequest } from '@hcworkspace/shared/hvac/specifications/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createShop = createAction(
@@ -21,6 +21,13 @@ export const initializeShop = createAction(
   '[HvacSpecifications] Initialize Shop',
   props<{ shopName: string }>()
 );
+export const loadGaugesSuccess = createAction(
+  '[HvacSpecifications] Load Gauges Success',
+  props<{ gauges: Gauge[] }>()
+);
+export const loadGaugesFailure = createAction(
+  '[HvacSpecifications] Load Gauges Failure'
+);
 export const loadMetals = createAction(
   '[HvacSpecifications] Load Metals',
   props<{ shopId: string }>()
@@ -31,6 +38,10 @@ export const loadMetalsSuccess = createAction(
 );
 export const loadMetalsFailure = createAction(
   '[HvacSpecifications] Load Metals Failure'
+);
+export const setGauges = createAction(
+  '[HvacSpecifications] Set Gauges',
+  props<({gauges: Gauge[] })>()
 );
 export const setSelectedMaterial = createAction(
   '[HvacSpecifications] Set Selected Material',
