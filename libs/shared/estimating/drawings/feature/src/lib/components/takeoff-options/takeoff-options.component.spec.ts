@@ -1,10 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { TakeoffOptionsComponent } from './takeoff-options.component';
-import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DxButtonTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
+import { TakeoffOptionsComponent } from './takeoff-options.component';
 
 describe('TakeoffOptionsComponent', () => {
   let component: TakeoffOptionsComponent;
@@ -20,7 +21,7 @@ describe('TakeoffOptionsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [TakeoffOptionsComponent],
+      declarations: [TakeoffOptionsComponent, DxButtonTestDoubleComponent],
       imports: [HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

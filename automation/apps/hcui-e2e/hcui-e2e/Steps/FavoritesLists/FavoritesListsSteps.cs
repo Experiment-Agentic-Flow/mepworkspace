@@ -20,7 +20,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     private ItemHelper _itemHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
-
+   
     private string _favoritesListName = "TestFirstListName";
     private string _scenarioRegionIndustry;
     private string _favoritesListNameEdited = "TestFirstListNameEdited";
@@ -75,7 +75,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     {
       Assert.True(_favoritesListsHelper.CheckFavoritesListEdited(_favoritesListNameEdited));
     }
-
+    
     [When(@"the estimator adds the item to the favourites list from Trade service")]
     [When(@"the estimator adds items to a Favorites List")]
     public void WhenTheEstimatorAddsItemsToAFavoritesList()
@@ -83,6 +83,14 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
+    }
+
+    [When(@"the estimator adds the item to the favourites list from Assemblies")]
+    public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromAssemblies()
+    {
+      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[8];
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.AddItemToFavoritesFromAssemblies(searchItem);
     }
 
     [Then(@"the items are added to the Favorites List")]
@@ -115,11 +123,11 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     }
 
     [When(@"the estimator adds the item to the favourites list from Item Library")]
-    [When(@"the estimator adds the item to the favourites list")]
-    public void WhenTheEstimatorAddsTheItemToTheFavouritesList()
+    public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromItemLibrary()
     {
+      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[9];
       _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
-      _favoritesListsHelper.AddItemToFavoritesFromItemLibrary();
+      _favoritesListsHelper.AddItemToFavoritesFromItemLibrary(searchItem);
     }
   }
 }

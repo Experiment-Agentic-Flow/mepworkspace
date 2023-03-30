@@ -14,8 +14,6 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./hvac-takeoff.component.scss'],
 })
 export class HvacTakeoffComponent implements OnInit, OnDestroy {
-  @Input() panelHeight = 'calc(100vh - 86px)';
-
   contentSearchOptions = new ContentSearchOptions();
   activeTakeoff: ActiveTakeoff;
 

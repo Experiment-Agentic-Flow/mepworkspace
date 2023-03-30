@@ -47,8 +47,7 @@
     "closeDialogTitle": "Quitter?",
     "closeDialogMessage": "Votre travail ne sera pas enregistré",
     "closeDialogLeaveButton": "Oui, quitter",
-    "closeDialogStayButton": "Rester",
-    "closeDialogTooltipText": "Fermer"
+    "closeDialogStayButton": "Rester"
   },
   "assembliesContentSearch": {
     "library": "Bibliothèque",

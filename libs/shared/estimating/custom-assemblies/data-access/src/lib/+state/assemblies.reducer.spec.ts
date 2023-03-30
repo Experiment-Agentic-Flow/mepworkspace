@@ -32,32 +32,49 @@ describe('Assemblies Reducer', () => {
     };
   });
 
-  it('loadFoldersSuccess - should set folders received from action', () => {
-    const expectedFolders = [
-      { id: '123', path: 'Folder1' },
-      { id: '1234', path: 'Folder2' },
-    ] as AssemblyFolder[];
-    const loadFoldersAction = AssembliesActions.loadFoldersSuccess({
-      folders: expectedFolders,
+  describe('loadFoldersSuccess', () => {
+    it('should not update state for folders, update only the spinner if no folders are received from action', () => {
+      const state = Object.freeze({ ...initialState });
+      const loadFoldersAction = AssembliesActions.loadFoldersSuccess({
+        folders: [],
+      });
+
+      const newState = reducer(state, loadFoldersAction);
+
+      expect(newState).toEqual({ ...state, isSpinnerVisible: false });
+      expect(newState.folders).toEqual(state.folders);
     });
 
-    const newState = reducer(initialState, loadFoldersAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
-  });
+    it('should set folders received from action', () => {
+      const state = Object.freeze({ ...initialState });
+      const expectedFolders = [
+        { id: '123', path: 'Folder1' },
+        { id: '1234', path: 'Folder2' },
+      ] as AssemblyFolder[];
+      const loadFoldersAction = AssembliesActions.loadFoldersSuccess({
+        folders: expectedFolders,
+      });
 
-  it('loadFoldersSuccess - should remove duplicate folders', () => {
-    const initialFolders = [{ id: '123', path: 'Folder1' }] as AssemblyFolder[];
-    const expectedFolders = [
-      { id: '123', path: 'Folder1' },
-      { id: '1234', path: 'Folder2' },
-    ] as AssemblyFolder[];
-    initialState.folders = initialFolders;
-    const loadFoldersAction = AssembliesActions.loadFoldersSuccess({
-      folders: expectedFolders,
+      const newState = reducer(state, loadFoldersAction);
+      expect(newState).toEqual({ ...state, folders: expectedFolders });
     });
 
-    const newState = reducer(initialState, loadFoldersAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders, isSpinnerVisible: false });
+    it('should remove duplicate folders', () => {
+      const initialFolders = [{ id: '123', path: 'Folder1' }] as AssemblyFolder[];
+      const expectedFolders = [
+        { id: '123', path: 'Folder1' },
+        { id: '1234', path: 'Folder2' },
+      ] as AssemblyFolder[];
+      initialState.folders = initialFolders;
+      const state = Object.freeze({ ...initialState });
+
+      const loadFoldersAction = AssembliesActions.loadFoldersSuccess({
+        folders: expectedFolders,
+      });
+
+      const newState = reducer(state, loadFoldersAction);
+      expect(newState).toEqual({ ...state, folders: expectedFolders, isSpinnerVisible: false });
+    });
   });
 
   it('loadFolders - should put isSpinnerVisible on true ', () => {
@@ -1232,7 +1249,7 @@ describe('Assemblies Reducer', () => {
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(state, AssembliesActions.addExpandedFolderKey({ folderKey: '3' }));
-      expect(newState).toEqual({ ...state, expandedFoldersKeys: expectedExpandedFoldersKeys });
+      expect(newState).toEqual({ ...state, expandedFoldersKeys: expectedExpandedFoldersKeys, isSpinnerVisible: true });
     });
   });
 
