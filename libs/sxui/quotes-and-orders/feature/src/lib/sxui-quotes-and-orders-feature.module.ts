@@ -4,13 +4,14 @@ import { QuotesAndOrdersListGridComponent } from './components/quotes-and-orders
 import { Route, RouterModule } from '@angular/router';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { featureScopeName, featureScopeLoader } from './transloco.scope';
+import { DxDataGridModule } from 'devextreme-angular';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 export const QuoteAndOrdersFeatureRoute: Route[] = [
   {
     path: '',
     component: QuotesAndOrdersListGridComponent,
-  }
+  },
 ];
 
 @NgModule({
@@ -19,10 +20,9 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
     RouterModule.forChild(QuoteAndOrdersFeatureRoute),
     TranslocoModule,
     TranslocoLocaleModule,
+    DxDataGridModule,
   ],
-  declarations: [
-    QuotesAndOrdersListGridComponent
-  ],
+  declarations: [QuotesAndOrdersListGridComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
