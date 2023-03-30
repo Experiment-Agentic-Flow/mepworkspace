@@ -31,7 +31,7 @@ export class TakeoffOrchestratorEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private takeoffOrchestratorService: TakeoffOrchestratorService
-  ) {}
+  ) { }
 
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
@@ -79,17 +79,35 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
-        const onUnlinkAnnotationSuccess$ = hub
-          .on<boolean>(
-            'UnlinkAnnotationCompleted'
-          )
-          .pipe(
-            map((unlinkResultInformation) => {
-              this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.successUnlink'));
-              return TakeoffOrchestratorActions.unlinkAnnotationSuccess({ unlinkInformation: { success: unlinkResultInformation } });
-            }));
+        const onUnlinkAnnotationSuccess$ = hub.on<boolean>('UnlinkAnnotationCompleted').pipe(
+          map((unlinkResultInformation) => {
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.successUnlink')
+            );
+            return TakeoffOrchestratorActions.unlinkAnnotationSuccess({
+              unlinkInformation: { success: unlinkResultInformation },
+            });
+          })
+        );
 
-        return merge(onTakeoffCreated$, onTakeoffError$, onUnlinkAnnotationSuccess$, of(ngrxSignalr.startSignalRHub(hub)));
+        const onDeleteLineItemAnnotationSuccess$ = hub.on<boolean>('DeleteLineItemAnnotationCompleted').pipe(
+          map((deleteResultInformation) => {
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.deleteItem.successDeleteGeneric')
+            );
+            return TakeoffOrchestratorActions.deleteLineItemAnnotationSuccess({
+              deleteInformation: { success: deleteResultInformation },
+            });
+          })
+        );
+
+        return merge(
+          onTakeoffCreated$,
+          onTakeoffError$,
+          onUnlinkAnnotationSuccess$,
+          onDeleteLineItemAnnotationSuccess$,
+          of(ngrxSignalr.startSignalRHub(hub))
+        );
       })
     )
   );
