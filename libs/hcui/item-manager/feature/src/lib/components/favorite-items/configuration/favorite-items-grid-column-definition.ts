@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -56,7 +57,7 @@ export class FavoriteItemsGridColumnDefinition {
     minWidth: 100,
     width: "15%",
     calculateCellValue: (rowData) => {
-      return rowData.source == Catalog.TopazComponent ?
+      return rowData.source == Catalog.TopazComponent && ContentViewType.UK ?
         this.translocoService.translate(`source.${Catalog.Luckins}`)
         : this.translocoService.translate(`source.${rowData.source}`)
     }
