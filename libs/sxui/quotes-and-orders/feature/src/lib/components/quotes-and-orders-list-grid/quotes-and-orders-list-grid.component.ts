@@ -1,4 +1,7 @@
 import { Component } from '@angular/core';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import mockData from './../../assets/json/mockdata.json'
 
 @Component({
   selector: 'mep-quotes-and-orders-list-grid',
@@ -6,5 +9,16 @@ import { Component } from '@angular/core';
   styleUrls: ['./quotes-and-orders-list-grid.component.scss']
 })
 export class QuotesAndOrdersListGridComponent {
+  quotesAndOrdersListDataSource: DataSource;
+  quotesAndOrdersList: any[] = mockData.quotesAndOrdersSummaryMockData;
+  
+  constructor() {
+    this.quotesAndOrdersListDataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'requestId',
+        data: this.quotesAndOrdersList,
+      })
+    });
+  }
 
 }

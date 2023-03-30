@@ -1,9 +1,9 @@
 {
-    "ordersAndQuotesSummaryMockData": [
+    "quotesAndOrdersSummaryMockData": [
         {
             "requestId": "SX 761",
             "requestType": "Order",
-            "distributorBranch": "-",
+            "distributorBranch": "Distributor Branch 1",
             "contractor": "Trade Service Distributor-1",
             "needByDate": "15/06/2022",
             "shipTo": "15092 Avenue",
@@ -16,7 +16,7 @@
         {
             "requestId": "SX 762",
             "requestType": "Quotes",
-            "distributorBranch": "-",
+            "distributorBranch": "Distributor Branch 2",
             "contractor": "Trade Service Distributor-2",
             "needByDate": "16/06/2022",
             "shipTo": "15093 Avenue",
@@ -29,7 +29,7 @@
         {
             "requestId": "SX 763",
             "requestType": "Order",
-            "distributorBranch": "-",
+            "distributorBranch": "Distributor Branch 3",
             "contractor": "Trade Service Distributor-3",
             "needByDate": "17/06/2022",
             "shipTo": "15094 Avenue",
@@ -42,7 +42,7 @@
         {
             "requestId": "SX 764",
             "requestType": "Quotes",
-            "distributorBranch": "-",
+            "distributorBranch": "Distributor Branch 4",
             "contractor": "Trade Service Distributor-4",
             "needByDate": "18/06/2022",
             "shipTo": "15095 Avenue",
@@ -55,7 +55,7 @@
         {
             "requestId": "SX 765",
             "requestType": "Quotes",
-            "distributorBranch": "-",
+            "distributorBranch": "Distributor Branch 5",
             "contractor": "Trade Service Distributor-5",
             "needByDate": "19/06/2022",
             "shipTo": "15096 Avenue",
@@ -68,7 +68,7 @@
         {
             "requestId": "SX 766",
             "requestType": "Order",
-            "distributorBranch": "-",
+            "distributorBranch": "Distributor Branch 6",
             "contractor": "Trade Service Distributor-6",
             "needByDate": "20/06/2022",
             "shipTo": "15097 Avenue",
@@ -81,7 +81,7 @@
         {
             "requestId": "SX 772",
             "requestType": "Order",
-            "distributorBranch": "-",
+            "distributorBranch": "Distributor Branch 7",
             "contractor": "Trade Service Distributor-7",
             "needByDate": "21/06/2022",
             "shipTo": "15098 Avenue",
@@ -94,7 +94,7 @@
         {
             "requestId": "SX 768",
             "requestType": "Quotes",
-            "distributorBranch": "-",
+            "distributorBranch": "Distributor Branch 8",
             "contractor": "Trade Service Distributor-8",
             "needByDate": "22/06/2022",
             "shipTo": "1600 Avenue",
@@ -107,7 +107,7 @@
         {
             "requestId": "SX 769",
             "requestType": "Order",
-            "distributorBranch": "-",
+            "distributorBranch": "Distributor Branch 9",
             "contractor": "Trade Service Distributor-9",
             "needByDate": "23/06/2022",
             "shipTo": "1605 Avenue",
@@ -120,7 +120,7 @@
         {
             "requestId": "SX 770",
             "requestType": "Quotes",
-            "distributorBranch": "-",
+            "distributorBranch": "Distributor Branch 10",
             "contractor": "Trade Service Distributor-10",
             "needByDate": "25/06/2022",
             "shipTo": "1610 Avenue",
