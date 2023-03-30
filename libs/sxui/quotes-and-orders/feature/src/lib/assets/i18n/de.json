@@ -1,6 +1,6 @@
 ﻿{
-    "ordersAndQuotesListGrid": {
-        "orders&quotes": "Orders & Quotes",
+    "quotesAndOrdersListGrid": {
+        "quotes&Orders": "Quotes & Orders",
         "orders": "Orders",
         "apply":"Apply",
         "showHideColumns": "Show or hide columns",
