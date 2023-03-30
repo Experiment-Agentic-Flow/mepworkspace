@@ -65,16 +65,21 @@ describe('AnnotationDetailsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
+
+    // reset created component so that the one from a previous test is not used accidentally
+    component = undefined;
+    fixture = undefined;
   });
 
   function createComponent() {
     fixture = TestBed.createComponent(AnnotationDetailsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    return component;
   }
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(createComponent()).toBeTruthy();
   });
 
   it('should get annotationDetails on ngOnInit()', () => {
@@ -516,6 +521,7 @@ describe('AnnotationDetailsComponent', () => {
       AnnotationsConstants.GROUP_TYPE.areaAnnotation,
     ].forEach((groupType) => {
       it(`should return true if groupType is '${groupType}'`, () => {
+        createComponent();
         component.annotationType = groupType;
         const canShowAnnotationBadge = component.canShowAnnotationBadge;
 
@@ -526,6 +532,7 @@ describe('AnnotationDetailsComponent', () => {
     [AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.highlighter].forEach(
       (groupType) => {
         it(`should return false if groupType is '${groupType}'`, () => {
+          createComponent();
           component.annotationType = groupType;
           const canShowAnnotationBadge = component.canShowAnnotationBadge;
 
