@@ -162,7 +162,8 @@
     "successReplace": "Remplacement réussi du ou des article(s)",
     "failedReplace": "Erreur lors du remplacement du ou des article(s)",
     "replaceCheckboxText": "Remplacer {{numberOfLineItems}} autre(s) article(s) identique(s) dans la liste d'articles",
-    "replaceCustomItemsText": "{{numberOfLineItems}} élément(s) identique(s) dans la liste d'articles seront remplacés."
+    "replaceCustomItemsText": "{{numberOfLineItems}} élément(s) identique(s) dans la liste d'articles seront remplacés.",
+    "replaceFavoritesLuckinsError":"Échec du remplacement de l'élément par le favori sélectionné"
   },
   "footer": {
     "nextSummary": "Suivant: Aperçu"
