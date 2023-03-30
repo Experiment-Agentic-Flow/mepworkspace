@@ -9,8 +9,8 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/hcui/takeoff/orchestrator/data-access/**/*.ts",
-          "libs/hcui/takeoff/orchestrator/data-access/**/*.html"
+          "libs/hcui/takeoff/orchestrator/util/**/*.ts",
+          "libs/hcui/takeoff/orchestrator/util/**/*.html"
         ]
       }
     },    
