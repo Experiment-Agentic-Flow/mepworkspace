@@ -402,14 +402,15 @@ describe(LabEqRateTableComponent.name, () => {
     component.tradeCheckboxes.push(component.includeSelectAllOption);
     component.onTradeChecked(component.tradeCheckboxes);
     expect(component.labEqRateTable.memberRows[0].hidden).toBe(false);
-    expect(component.labEqRateTable.memberRows[1].hidden).toBe(false);
-    expect(component.labEqRateTable.memberRows[2].hidden).toBe(false);
+    expect(component.labEqRateTable.memberRows[1].hidden).toBe(true);
+    expect(component.labEqRateTable.memberRows[2].hidden).toBe(true);
 
     let index = component.tradeCheckboxes.indexOf(component.includeSelectAllOption);
     component.tradeCheckboxes[index].isChecked = false;
     component.onTradeChecked(component.tradeCheckboxes);
     expect(component.labEqRateTable.memberRows[1].hidden).toBe(true);
     expect(component.labEqRateTable.memberRows[2].hidden).toBe(true);
+    expect(component.labEqRateTable.memberRows[3].hidden).toBe(true);
   });  
 
   xit("should deleteBaseRateColumnRow", () => {
