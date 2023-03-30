@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
+import { StateService } from '../../application-services/state.service';
 
 import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
 
@@ -7,8 +9,15 @@ describe('ExportOverlayDialogComponent', () => {
   let fixture: ComponentFixture<ExportOverlayPopupComponent>;
 
   beforeEach(async () => {
+    const stateServiceMock = MockService(StateService, {
+      downloadDrawingOverlay: () => {}
+    });
+
     await TestBed.configureTestingModule({
       declarations: [ExportOverlayPopupComponent],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ExportOverlayPopupComponent);

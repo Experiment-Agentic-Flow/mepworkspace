@@ -149,6 +149,10 @@ export enum DrawingsActionTypes {
   DeleteDrawingOverlay = '[Drawings] Delete Drawing Overlay',
   DeleteDrawingOverlaySuccess = '[Drawings] Delete Drawing Overlay Success',
   DeleteDrawingOverlayError = '[Drawings] Delete Drawing Overlay Error',
+
+  DownloadDrawingOverlay = '[Drawings] Download Drawing Overlay',
+  DownloadDrawingOverlaySuccess = '[Drawings] Download Drawing Overlay Success',
+  DownloadDrawingOverlayError = '[Drawings] Download Drawing Overlay Error'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -678,6 +682,20 @@ export class DeleteDrawingOverlayError implements Action {
   constructor(public error) {}
 }
 
+export class DownloadDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingOverlay;
+  constructor(public drawingOverlay: DrawingOverlay) {}
+}
+
+export class DownloadDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingOverlaySuccess;
+}
+
+export class DownloadDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingOverlayError;
+  constructor(public error) {}
+}
+
 export type DrawingsAction =
   | EffectsInit
   | LoadDrawings
@@ -785,6 +803,9 @@ export type DrawingsAction =
   | DeleteDrawingOverlay
   | DeleteDrawingOverlaySuccess
   | DeleteDrawingOverlayError
+  | DownloadDrawingOverlay
+  | DownloadDrawingOverlaySuccess
+  | DownloadDrawingOverlayError
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -867,4 +888,8 @@ export const fromDrawingsActions = {
   SortDrawings,
 
   SetDrawingsListFilterText,
+
+  DownloadDrawingOverlay,
+  DownloadDrawingOverlaySuccess,
+  DownloadDrawingOverlayError,
 };
