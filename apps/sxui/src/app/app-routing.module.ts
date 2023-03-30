@@ -151,6 +151,15 @@ const routes: Routes = [
     },
   },
   {
+    path: 'quotesAndOrders',
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    loadChildren: () => import('@hcworkspace/sxui/quotes-and-orders/feature').then((m) => m.SxuiQuotesAndOrdersFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuQuotesAndOrders'],
+    },
+  },
+  {
     path: 'apiError',
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
