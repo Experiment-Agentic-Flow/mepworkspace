@@ -10,11 +10,11 @@ import { Observable, of } from 'rxjs';
 describe('FavoritesService', () => {
   beforeEach(() => {
     const itemManagerFacade = {
-      addFavoriteListItem(favoriteId: string, favoriteListItem: any) {},
+      addFavoriteListItem(favoriteId: string, favoriteListItem: any) { },
     };
 
     const stateServiceSub = {
-      getLuckinsItemDetails() {},
+      getLuckinsItemDetails() { },
       region$: of('US'),
       isTopazDiscoveryEnabled$: of(false),
     };
@@ -274,7 +274,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: 'fit_45684',
-        source: Catalog.TopazComponent,
+        source: Catalog.Luckins,
         sortOrder: 1,
         description: 'Test long description',
         manufacturer: 'test manufacturer name',

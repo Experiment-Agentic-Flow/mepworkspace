@@ -11,7 +11,7 @@ import { StateService } from '../application-services/state.service';
 export class FavoritesService {
 
   constructor(private itemManagerFacade: ItemManagerFacade, private stateService: StateService) {
-    
+
   }
 
   addFavoriteListItemFromContentSearch(favoriteId: string, searchItem: any, sortOrder: number) {
@@ -138,7 +138,7 @@ export class FavoritesService {
   private createDiscoveryFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
       sourceId: searchItemData.id,
-      source: Catalog.TopazComponent,
+      source: Catalog.Luckins,
       sortOrder: sortOrder,
       description: searchItemData.itemDescription,
       manufacturer: searchItemData.manufacturerName,
