@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { EMPTY, of } from 'rxjs';
+import { combineLatest, EMPTY, Observable, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
@@ -63,9 +63,12 @@ export class ContentBrowserEffects {
   createView$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.createView),
-      switchMap(async (action) => {
-        await this.contentDataService.createView(action.filters).toPromise();
-        return contentBrowserActions.createViewSuccess();
+      switchMap((action) => {
+        // await this.contentDataService.createView(action.filters).toPromise();
+        // return contentBrowserActions.createViewSuccess();
+        return this.contentDataService
+          .createView(action.filters)
+          .pipe(map(() => contentBrowserActions.createViewSuccess()));
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -74,11 +77,16 @@ export class ContentBrowserEffects {
   loadManufacturersAndCategories$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.loadManufacturersAndDisciplines),
-      switchMap(async () => {
-        const initialData = await this.contentDataService.getInitialData();
-        return contentBrowserActions.loadFilterCategoriesSuccess({
-          selectionElementChildren: initialData,
-        });
+      switchMap(() => {
+        // const initialData = this.contentDataService.getInitialData();
+        // return contentBrowserActions.loadFilterCategoriesSuccess({
+        //   selectionElementChildren: initialData,
+        // });
+        return this.contentDataService.getInitialData().pipe(
+          map((initialData) => {
+            return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: initialData });
+          })
+        );
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -88,24 +96,36 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.updateSelectedFilters),
       withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$, this.contentBrowserFacade.filterCategories$),
-      switchMap(async ([action, selectedFilters, filterCategories]) => {
+      switchMap(([action, selectedFilters, filterCategories]) => {
         if (!selectedFilters.length) {
-          return contentBrowserActions.changeSelectedManufacturerOrDiscipline();
+          return of(contentBrowserActions.changeSelectedManufacturerOrDiscipline());
         }
         const headingsList = StateUtil.findHeadingById(action.selection, filterCategories);
 
         if (headingsList.length === 2) {
-          const children = await this.contentDataService.getManufacturerOrDisciplineFilteredList(headingsList);
-          return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
+          // const children = await this.contentDataService.getManufacturerOrDisciplineFilteredList(headingsList);
+          // return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
+          return this.contentDataService.getManufacturerOrDisciplineFilteredList(headingsList).pipe(
+            map((children) => {
+              return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
+            })
+          );
         }
         if (headingsList.length === 3) {
-          const children = await this.contentDataService.getComponentGroupFilteredList(headingsList);
-          return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
+          // const children = await this.contentDataService.getComponentGroupFilteredList(headingsList);
+          // return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
+          return this.contentDataService.getComponentGroupFilteredList(headingsList).pipe(
+            map((children) => {
+              return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
+            })
+          );
         }
 
-        return contentBrowserActions.loadFilterCategoriesSuccess({
-          selectionElementChildren: selectedFilters[selectedFilters.length - 1].children,
-        });
+        return of(
+          contentBrowserActions.loadFilterCategoriesSuccess({
+            selectionElementChildren: selectedFilters[selectedFilters.length - 1].children,
+          })
+        );
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -114,16 +134,29 @@ export class ContentBrowserEffects {
   changeEditEntity$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.initializeEditMode),
-      switchMap(async (action) => {
-        const editEntity = await this.contentDataService.getComponentById(action.trimbleId).toPromise();
-        if (!editEntity) {
-          sharedActions.displayWarning({ newWarning: errorUtil.wrongEditComponent });
-          return contentBrowserActions.changeEditEntityFail({
-            errorObject: errorUtil.wrongEditComponent,
-            errorType: errorUtil.warningType,
-          });
-        }
-        return contentBrowserActions.changeEditEntity({ editEntity });
+      switchMap((action) => {
+        // const editEntity = await this.contentDataService.getComponentById(action.trimbleId).toPromise();
+        // if (!editEntity) {
+        //   sharedActions.displayWarning({ newWarning: errorUtil.wrongEditComponent });
+        //   return contentBrowserActions.changeEditEntityFail({
+        //     errorObject: errorUtil.wrongEditComponent,
+        //     errorType: errorUtil.warningType,
+        //   });
+        // }
+        // return contentBrowserActions.changeEditEntity({ editEntity });
+
+        return this.contentDataService.getComponentById(action.trimbleId).pipe(
+          map((editEntity) => {
+            if (!editEntity) {
+              sharedActions.displayWarning({ newWarning: errorUtil.wrongEditComponent });
+              return contentBrowserActions.changeEditEntityFail({
+                errorObject: errorUtil.wrongEditComponent,
+                errorType: errorUtil.warningType,
+              });
+            }
+            return contentBrowserActions.changeEditEntity({ editEntity });
+          })
+        );
       }),
       catchError((error) =>
         of(
@@ -162,21 +195,23 @@ export class ContentBrowserEffects {
   selectPropertiesFromEditEntity$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.changeEditEntity),
-      switchMap(async (action) =>
-        contentBrowserActions.loadBreadcrumbsForDirectRouting({
-          discipline: this.contentDataService.getProperty(
-            action.editEntity,
-            ComponentPropertyPathConstants.TradeDisciplinesPath
-          ),
-          componentGroup: this.contentDataService.getProperty(
-            action.editEntity,
-            ComponentPropertyPathConstants.ComponentGroupPath
-          ),
-          productType: this.contentDataService.getProperty(
-            action.editEntity,
-            ComponentPropertyPathConstants.ProductTypePath
-          ),
-        })
+      switchMap((action) =>
+        of(
+          contentBrowserActions.loadBreadcrumbsForDirectRouting({
+            discipline: this.contentDataService.getProperty(
+              action.editEntity,
+              ComponentPropertyPathConstants.TradeDisciplinesPath
+            ),
+            componentGroup: this.contentDataService.getProperty(
+              action.editEntity,
+              ComponentPropertyPathConstants.ComponentGroupPath
+            ),
+            productType: this.contentDataService.getProperty(
+              action.editEntity,
+              ComponentPropertyPathConstants.ProductTypePath
+            ),
+          })
+        )
       ),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -185,16 +220,18 @@ export class ContentBrowserEffects {
   changePreselectedManufacturer$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.loadPreselectedManufacturerForDirectRouting),
-      switchMap(async (action) => {
-        return contentBrowserActions.changeFilterPropertiesForDirectRouting({
-          filters: {
-            manufacturers: [action.manufacturer],
-            discipline: stringEmpty,
-            componentGroup: stringEmpty,
-            productType: stringEmpty,
-            additionalFilters: [],
-          },
-        });
+      switchMap((action) => {
+        return of(
+          contentBrowserActions.changeFilterPropertiesForDirectRouting({
+            filters: {
+              manufacturers: [action.manufacturer],
+              discipline: stringEmpty,
+              componentGroup: stringEmpty,
+              productType: stringEmpty,
+              additionalFilters: [],
+            },
+          })
+        );
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -203,16 +240,29 @@ export class ContentBrowserEffects {
   changePreselectedComponentGroup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.loadPreselectedComponentGroupForDirectRouting),
-      switchMap(async (action) => {
-        const disciplines = await this.contentDataService.getDisciplinesByComponentGroup(action.componentGroup);
-        if (disciplines && disciplines.length) {
-          return contentBrowserActions.loadBreadcrumbsForDirectRouting({
-            discipline: disciplines[0],
-            componentGroup: action.componentGroup,
-            productType: stringEmpty,
-          });
-        }
-        return contentBrowserActions.loadManufacturersAndDisciplines();
+      switchMap((action) => {
+        // const disciplines = await this.contentDataService.getDisciplinesByComponentGroup(action.componentGroup);
+        // if (disciplines && disciplines.length) {
+        //   return contentBrowserActions.loadBreadcrumbsForDirectRouting({
+        //     discipline: disciplines[0],
+        //     componentGroup: action.componentGroup,
+        //     productType: stringEmpty,
+        //   });
+        // }
+        // return contentBrowserActions.loadManufacturersAndDisciplines();
+        return this.contentDataService.getDisciplinesByComponentGroup(action.componentGroup).pipe(
+          map((disciplines) => {
+            if (disciplines && disciplines.length) {
+              return contentBrowserActions.loadBreadcrumbsForDirectRouting({
+                discipline: disciplines[0],
+                componentGroup: action.componentGroup,
+                productType: stringEmpty,
+              });
+            }
+
+            return contentBrowserActions.loadManufacturersAndDisciplines();
+          })
+        );
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -221,19 +271,59 @@ export class ContentBrowserEffects {
   changePreselectedProductType$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.loadPreselectedProductTypeForDirectRouting),
-      switchMap(async (action) => {
-        const disciplinesRequest = this.contentDataService.getDisciplinesByProductType(action.productType);
-        const componentGroupsRequest = this.contentDataService.getComponentGroupsByProductType(action.productType);
-        const [disciplines, componentGroups] = await Promise.all([disciplinesRequest, componentGroupsRequest]);
-        if (disciplines && componentGroups && disciplines.length && componentGroups.length) {
-          return contentBrowserActions.loadBreadcrumbsForDirectRouting({
-            discipline: disciplines[0],
-            componentGroup: componentGroups[0],
-            productType: action.productType,
-          });
-        }
-        return contentBrowserActions.loadManufacturersAndDisciplines();
+      switchMap((action) => {
+        // const disciplinesRequest = this.contentDataService.getDisciplinesByProductType(action.productType);
+        // const componentGroupsRequest = this.contentDataService.getComponentGroupsByProductType(action.productType);
+        // const [disciplines, componentGroups] = await Promise.all([disciplinesRequest, componentGroupsRequest]);
+        // if (disciplines && componentGroups && disciplines.length && componentGroups.length) {
+        //   return contentBrowserActions.loadBreadcrumbsForDirectRouting({
+        //     discipline: disciplines[0],
+        //     componentGroup: componentGroups[0],
+        //     productType: action.productType,
+        //   });
+
+        // }
+        // return forkJoin(
+        //   this.contentDataService.getDisciplinesByProductType(action.productType),
+        //   this.contentDataService.getComponentGroupsByProductType(action.productType)
+        // ).pipe(
+        //   map(([disciplinesRequest, componentGroupsRequest]) => {
+        //     if (
+        //       disciplinesRequest &&
+        //       componentGroupsRequest &&
+        //       disciplinesRequest.length &&
+        //       componentGroupsRequest.length
+        //     ) {
+        //       return contentBrowserActions.loadBreadcrumbsForDirectRouting({
+        //         discipline: disciplinesRequest[0],
+        //         componentGroup: componentGroupsRequest[0],
+        //         productType: action.productType,
+        //       });
+        //     }
+        //   })
+        // );
+
+        return combineLatest([
+          this.contentDataService.getDisciplinesByProductType(action.productType),
+          this.contentDataService.getComponentGroupsByProductType(action.productType),
+        ]).pipe(
+          map(([disciplinesRequest, componentGroupsRequest]) => {
+            if (
+              disciplinesRequest &&
+              componentGroupsRequest &&
+              disciplinesRequest.length &&
+              componentGroupsRequest.length
+            ) {
+              return contentBrowserActions.loadBreadcrumbsForDirectRouting({
+                discipline: disciplinesRequest[0],
+                componentGroup: componentGroupsRequest[0],
+                productType: action.productType,
+              });
+            }
+          })
+        );
       }),
+
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
   );
@@ -241,16 +331,18 @@ export class ContentBrowserEffects {
   loadBreadcrumbsForDirectRouting$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.loadBreadcrumbsForDirectRouting),
-      switchMap(async (action) =>
-        contentBrowserActions.changeFilterPropertiesForDirectRouting({
-          filters: {
-            manufacturers: [],
-            discipline: action.discipline,
-            componentGroup: action.componentGroup,
-            productType: action.productType,
-            additionalFilters: [],
-          },
-        })
+      switchMap((action) =>
+        of(
+          contentBrowserActions.changeFilterPropertiesForDirectRouting({
+            filters: {
+              manufacturers: [],
+              discipline: action.discipline,
+              componentGroup: action.componentGroup,
+              productType: action.productType,
+              additionalFilters: [],
+            },
+          })
+        )
       )
     )
   );
@@ -259,48 +351,120 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.changeFilterPropertiesForDirectRouting),
       withLatestFrom(this.contentBrowserFacade.filterCategories$),
-      switchMap(async ([action, filterCategories]) => {
-        const disciplinesAndManufacturersRequest: Promise<SearchFilterCategory[]> = filterCategories.length
-          ? Promise.resolve(filterCategories)
+      switchMap(([action, filterCategories]) => {
+        const disciplinesAndManufacturersRequest: Observable<SearchFilterCategory[]> = filterCategories.length
+          ? of(filterCategories)
           : this.contentDataService.getInitialData();
+
         const manufacturerOrDisciplineHeading = action.filters.discipline
           ? this.contentDataService.discipline
           : this.contentDataService.manufacturer;
+
         const manufacturerOrDiscipline = action.filters.discipline
           ? action.filters.discipline
           : action.filters.manufacturers[0];
+
         const componentGroupHeadingsList = [manufacturerOrDisciplineHeading, manufacturerOrDiscipline];
-        const existingComponentGroups = filterCategories
-          .find((item) => item.filterHeading === manufacturerOrDisciplineHeading)
-          ?.children.find((item) => item.filterHeading === manufacturerOrDiscipline).children;
-        const componentGroupsRequest = existingComponentGroups?.length
-          ? Promise.resolve(existingComponentGroups)
+
+        // const existingComponentGroups = filterCategories
+        //   .find((item) => item.filterHeading === manufacturerOrDisciplineHeading)
+        //   ?.children.find((item) => item.filterHeading === manufacturerOrDiscipline).children;
+        const existingComponentGroups = of(
+          filterCategories
+            .find((item) => item.filterHeading === manufacturerOrDisciplineHeading)
+            ?.children.find((item) => item.filterHeading === manufacturerOrDiscipline).children
+        );
+
+        // const componentGroupsRequest = existingComponentGroups?.length
+        //   ? Promise.resolve(existingComponentGroups)
+        //   : this.contentDataService.getManufacturerOrDisciplineFilteredList(componentGroupHeadingsList);
+        const componentGroupsRequest = existingComponentGroups?.pipe(
+          map((result) => {
+            result.length;
+          })
+        )
+          ? existingComponentGroups
           : this.contentDataService.getManufacturerOrDisciplineFilteredList(componentGroupHeadingsList);
-        let productTypesRequest;
+
+        let productTypesRequest: Observable<SearchFilterCategory[]>;
+
         if (action.filters.componentGroup) {
-          const existingProductTypes = existingComponentGroups?.find(
-            (item) => item.filterHeading === action.filters.componentGroup
-          ).children;
+          // const existingProductTypes = existingComponentGroups?.find(
+          //   (item) => item.filterHeading === action.filters.componentGroup
+          // ).children;
+          const existingProductTypes = existingComponentGroups?.pipe(
+            map((result) => {
+              return result.find((items) => items.filterHeading === action.filters.componentGroup).children;
+            })
+          );
+
           const productTypesHeadingsList = [...componentGroupHeadingsList, action.filters.componentGroup];
-          productTypesRequest = existingProductTypes?.length
-            ? Promise.resolve(existingProductTypes)
+
+          //   productTypesRequest = existingProductTypes?.length
+          //     ? Promise.resolve(existingProductTypes)
+          //     : this.contentDataService.getComponentGroupFilteredList(productTypesHeadingsList);
+          // }
+          productTypesRequest = existingProductTypes?.pipe(
+            map((result) => {
+              result.length;
+            })
+          )
+            ? existingProductTypes
             : this.contentDataService.getComponentGroupFilteredList(productTypesHeadingsList);
+
+          // const [disciplinesAndManufacturers, componentGroups, productTypes] = await Promise.all([
+          //   disciplinesAndManufacturersRequest,
+          //   componentGroupsRequest,
+          //   productTypesRequest,
+          // ]);
+          const [disciplinesAndManufacturers, componentGroups, productTypes] = [
+            disciplinesAndManufacturersRequest,
+            componentGroupsRequest,
+            productTypesRequest,
+          ];
+
+          const breadcrumbsData = disciplinesAndManufacturers;
+          // disciplinesAndManufacturers
+          //   .find((item) => item.filterHeading === manufacturerOrDisciplineHeading)
+          //   .children.find((item) => item.filterHeading === manufacturerOrDiscipline).children = componentGroups;
+          // if (productTypes) {
+          //   componentGroups.find((item) => item.filterHeading === action.filters.componentGroup).children = productTypes;
+          // }
+          // return contentBrowserActions.loadFilterCategoriesForDirectRoutingSuccess({
+          //   selectionElementChildren: breadcrumbsData,
+          // });
+          disciplinesAndManufacturers.pipe(
+            map((result) => {
+              componentGroups.pipe(
+                map((resultComponents) => {
+                  result
+                    .find((item) => item.filterHeading === manufacturerOrDisciplineHeading)
+                    .children.find((item) => item.filterHeading === manufacturerOrDiscipline).children =
+                    resultComponents;
+                })
+              );
+            })
+          );
+          if (productTypes) {
+            componentGroups.pipe(
+              map((result) => {
+                productTypes.pipe(
+                  map((resultProduct) => {
+                    result.find((item) => item.filterHeading === action.filters.componentGroup).children =
+                      resultProduct;
+                  })
+                );
+              })
+            );
+          }
+          return breadcrumbsData.pipe(
+            map((result) => {
+              return contentBrowserActions.loadFilterCategoriesForDirectRoutingSuccess({
+                selectionElementChildren: result,
+              });
+            })
+          );
         }
-        const [disciplinesAndManufacturers, componentGroups, productTypes] = await Promise.all([
-          disciplinesAndManufacturersRequest,
-          componentGroupsRequest,
-          productTypesRequest,
-        ]);
-        const breadcrumbsData = disciplinesAndManufacturers;
-        disciplinesAndManufacturers
-          .find((item) => item.filterHeading === manufacturerOrDisciplineHeading)
-          .children.find((item) => item.filterHeading === manufacturerOrDiscipline).children = componentGroups;
-        if (productTypes) {
-          componentGroups.find((item) => item.filterHeading === action.filters.componentGroup).children = productTypes;
-        }
-        return contentBrowserActions.loadFilterCategoriesForDirectRoutingSuccess({
-          selectionElementChildren: breadcrumbsData,
-        });
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -310,33 +474,41 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.loadFilterCategoriesForDirectRoutingSuccess),
       withLatestFrom(this.contentBrowserFacade.filterProperties$),
-      switchMap(async ([action, filterProperties]) => {
+      switchMap(([action, filterProperties]) => {
         const manufacturerOrDisciplineId = filterProperties.discipline
           ? this.contentDataService.disciplineId
           : this.contentDataService.manufacturerId;
+
         const manufacturerOrDisciplineFilterProperty = filterProperties.discipline
           ? filterProperties.discipline
           : filterProperties.manufacturers[0];
+
         const disciplineSearchFilterCategory = action.selectionElementChildren
           .find((item) => item.id === manufacturerOrDisciplineId)
           .children.find((item) => item.filterHeading === manufacturerOrDisciplineFilterProperty);
 
         let selectedFilters = [manufacturerOrDisciplineId, disciplineSearchFilterCategory.id];
+
         if (filterProperties.componentGroup) {
           const componentGroupSearchFilterCategory = disciplineSearchFilterCategory.children.find(
             (item) => item.filterHeading === filterProperties.componentGroup
           );
+
           selectedFilters = [...selectedFilters, componentGroupSearchFilterCategory.id];
+
           if (filterProperties.productType) {
             const productTypeSearchFilterCategory = componentGroupSearchFilterCategory.children.find(
               (item) => item.filterHeading === filterProperties.productType
             );
+
             selectedFilters = [...selectedFilters, productTypeSearchFilterCategory.id];
           }
         }
-        return contentBrowserActions.updateSelectedFilters({
-          selection: selectedFilters,
-        });
+        return of(
+          contentBrowserActions.updateSelectedFilters({
+            selection: selectedFilters,
+          })
+        );
       })
     )
   );
@@ -345,22 +517,25 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.updateSelectedFilters),
       withLatestFrom(this.contentBrowserFacade.filterCategories$),
-      switchMap(async ([action, filterCategories]) => {
+      switchMap(([action, filterCategories]) => {
         const headingsList = StateUtil.findHeadingById(action.selection, filterCategories);
         const lastItemSelected = headingsList[headingsList.length - 1];
 
         if (headingsList.length === 2) {
           return headingsList[0] === this.contentDataService.discipline
-            ? contentBrowserActions.changeSelectedDiscipline({ selected: lastItemSelected })
-            : contentBrowserActions.changeSelectedManufacturer({ selected: [lastItemSelected] });
+            ? of(contentBrowserActions.changeSelectedDiscipline({ selected: lastItemSelected }))
+            : of(contentBrowserActions.changeSelectedManufacturer({ selected: [lastItemSelected] }));
         }
+
         if (headingsList.length === 3) {
-          return contentBrowserActions.changeSelectedComponentGroup({ selected: lastItemSelected });
+          return of(contentBrowserActions.changeSelectedComponentGroup({ selected: lastItemSelected }));
         }
+
         if (headingsList.length === 4) {
-          return contentBrowserActions.changeSelectedProductType({ selected: lastItemSelected });
+          return of(contentBrowserActions.changeSelectedProductType({ selected: lastItemSelected }));
         }
-        return contentBrowserActions.changeSelectedManufacturerOrDiscipline();
+
+        return of(contentBrowserActions.changeSelectedManufacturerOrDiscipline());
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
