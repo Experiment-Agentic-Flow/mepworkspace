@@ -3,7 +3,7 @@
       <span class="font-weight-bold">{{count}} {{ t('itemSelected') }}</span> (<a [routerLink]="" (click)="deselectAllSelectedItems($event)">{{ t('deselectAll') }}</a>):
       <button
         *ngIf="count>0"
-        class="ml-2 t-button secondary-color --small"
+        class="ml-2 theme-button-secondary --small"
         id="apply-discount-multiplier"
         data-test="apply-discount-multiplier"
         (click)="showApplyDiscountDialog($event)">
