@@ -9,9 +9,8 @@ import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItem, AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { featureScopeName } from '../../transloco.scope';
-import NumberBox from 'devextreme/ui/number_box';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -180,7 +179,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  //The data is already in the grid so we do not need to update the Data Source
+  //The data is already in the grid when we update the row quantity so we do not need to update the Data Source
   //The data is Updated for Creator in the 'onRowUpdated' method
   onRowUpdating = (event) => {
     this.gridDataSourceUpdateRequired = false;
