@@ -48,6 +48,19 @@ export const unlinkAnnotationSuccess = createAction(
 export const unlinkAnnotationFailed = createAction('[TakeoffOrchestrator] Unlink Annotation Failed');
 export const unlinkAnnotationCompleted = createAction('[TakeoffOrchestrator] Unlink Annotation Completed');
 
+export const deleteLineItemAnnotation = createAction(
+  '[TakeoffOrchestrator] Delete Line Item Annotation',
+  props<{ deleteItem: { estimateLineItemIdList: string []; annotationGroupId: string; estimateId: string } }>()
+);
+
+export const deleteLineItemAnnotationSuccess = createAction(
+  '[TakeoffOrchestrator] Delete Line Item Annotation Success',
+  props<{ deleteInformation: { success: boolean }; }>()
+);
+
+export const deleteLineItemAnnotationFailed = createAction('[TakeoffOrchestrator] Delete Line Item Annotation Failed');
+export const deleteWithSagaCompleted = createAction('[TakeoffOrchestrator] Delete With Saga Completed');
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
@@ -57,7 +70,11 @@ const takeoffOrchestratorActions = union({
   unlinkAnnotation,
   unlinkAnnotationSuccess,
   unlinkAnnotationFailed,
-  unlinkAnnotationCompleted
+  unlinkAnnotationCompleted,
+  deleteLineItemAnnotation,
+  deleteLineItemAnnotationSuccess,
+  deleteLineItemAnnotationFailed,
+  deleteWithSagaCompleted
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;
