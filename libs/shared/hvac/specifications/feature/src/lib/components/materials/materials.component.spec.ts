@@ -241,14 +241,15 @@ describe('MaterialsComponent', () => {
     });
 
     describe('onItemClick', () => {
-      let event, newEvent;
+      let componentStub;
 
       beforeEach(() => {
-        event = { itemData: { metalId: 'metalId' }, component: { unselectAll() { }, selectItem(data) { } } };
-        newEvent = { itemData: { metalId: 'metalId' }, component: { unselectAll() { }, selectItem(data) { } } };
+        componentStub = { unselectAll() {}, selectItem(data) {} };
       });
 
       it('should re-select the item', fakeAsync(() => {
+        let event = { itemData: { metalId: 'metalId' }, component: componentStub };
+
         const unselectSpy = spyOn(event.component, 'unselectAll');
         const selectSpy = spyOn(event.component, 'selectItem');
 
@@ -259,8 +260,8 @@ describe('MaterialsComponent', () => {
         expect(selectSpy).toHaveBeenCalledWith(event.itemData);
       }));
 
-      it('should not set selectedMaterialItem, undefined metalId and selectedMaterialItem', fakeAsync(() => {
-        event.itemData = 'testData';
+      it('should not set selectedMaterialItem when the selectedMaterialItem is undefined and event.metalId is undefined', fakeAsync(() => {
+        let event = { itemData: 'testData', component: componentStub };
 
         component.onItemClick(event);
         tick();
@@ -268,33 +269,43 @@ describe('MaterialsComponent', () => {
         expect(component.selectedMaterialItem).toBe(undefined);
       }));
 
-      it('should not set selectedMaterialItem, same metalId and selectedMaterialItem', fakeAsync(() => {
-        component.selectedMaterialItem = event.itemData;
+      it('should not set selectedMaterialItem when the selectedMaterialItem.metalId and event.metalId have the same value', fakeAsync(() => {
+        let event = { itemData: { metalId: 'metalId' }, component: componentStub };
 
-        component.onItemClick(newEvent);
+        let metal = { metalId: 'metalId' };
+        component.selectedMaterialItem = metal;
+
+        component.onItemClick(event);
+        tick();
+
+        // Expecting to keep the previous metal id
+        expect(component.selectedMaterialItem).not.toBe(event.itemData);
+        expect(component.selectedMaterialItem).toBe(metal);
+      }));
+
+      it('should set selectedMaterialItem when selectedMaterialItem is undefined and event.metalId is defined', fakeAsync(() => {
+        let event = { itemData: { metalId: 'metalId' }, component: componentStub };
+
+        component.onItemClick(event);
         tick();
 
         expect(component.selectedMaterialItem).toBe(event.itemData);
       }));
 
-      it('should set selectedMaterialItem, defined metalId and undefined selectedMaterialItem', fakeAsync(() => {
-        component.onItemClick(newEvent);
+      it('should set selectedMaterialItem when selectedMaterialItem.metalId has a different value than event.metalId', fakeAsync(() => {
+        let event = { itemData: { metalId: 'newMetalId' }, component: componentStub };
+
+        component.selectedMaterialItem = { metalId: 'metalId' };
+
+        component.onItemClick(event);
         tick();
 
-        expect(component.selectedMaterialItem).toBe(newEvent.itemData);
-      }));
-
-      it('should set selectedMaterialItem, different metal ids', fakeAsync(() => {
-        component.selectedMaterialItem = event.itemData;
-        newEvent.itemData.metalId = 'newMetalId';
-
-        component.onItemClick(newEvent);
-        tick();
-
-        expect(component.selectedMaterialItem).toBe(newEvent.itemData);
+        expect(component.selectedMaterialItem).toBe(event.itemData);
       }));
 
       it('should call setSelectedMaterial on the facade with the selected metalId', fakeAsync(() => {
+        let event = { itemData: { metalId: 'metalId' }, component: componentStub };
+
         component.onItemClick(event);
         tick();
 
@@ -302,6 +313,8 @@ describe('MaterialsComponent', () => {
       }));
 
       it('should set isEditDisabled to false', fakeAsync(() => {
+        let event = { itemData: { metalId: 'metalId' }, component: componentStub };
+
         component.isEditDisabled$.next(true);
 
         component.onItemClick(event);

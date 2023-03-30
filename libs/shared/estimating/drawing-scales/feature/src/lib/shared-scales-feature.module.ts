@@ -4,6 +4,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { ScalesSettingsComponent } from './components/scales-settings/scales-settings.component';
 import { NewScaleComponent } from './components/new-scale/new-scale.component';
@@ -27,6 +28,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     SharedLegacyUtilsCommonModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepDialogModule,
     SharedLegacyUiModule,
     DxDataGridModule,
     DxPopupModule,

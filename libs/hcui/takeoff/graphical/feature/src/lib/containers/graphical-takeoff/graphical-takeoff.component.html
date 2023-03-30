@@ -23,6 +23,7 @@
         </mep-main-graphical-takeoff>
       </as-split-area>
       <as-split-area
+        id="takeoffBottomPanelSplit"
         [size]="bottomPanelSplitSize"
         [minSize]="defaultBottomPanelSplit"
         [maxSize]="defaultCanvasSplit"
@@ -46,7 +47,7 @@
               (activeToolbarItemChange)="onActiveToolbarItemChange()"
             ></mep-takeoff-toolbar>
           </div>
-          <div>
+          <div class="bottom-panel-container">
             <mep-takeoff-bottom-panel
               [activePanel]="activeBottomPanel"
               [annotationGroupId]="annotationGroupId"

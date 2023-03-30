@@ -1,11 +1,9 @@
-import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffComponent } from '@hcworkspace/hcui/takeoff/library/feature';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import {
   AssembliesTakeoffComponent,
   CustomItemsOverviewComponent,
@@ -18,25 +16,11 @@ import {
   TakeoffSearchComponent,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 
-@Component({
-  selector: 'mep-slider-panel',
-  template: ` <ng-container>
-    <ng-template
-      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
-      [ngTemplateOutlet]="contentTemplateRef"
-    ></ng-template>
-  </ng-container>`,
-  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
-  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
-}
 
 describe('GraphicalPanelBottomComponent', () => {
   let component: TakeoffBottomPanelComponent;
@@ -56,7 +40,6 @@ describe('GraphicalPanelBottomComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         TakeoffBottomPanelComponent,
-        SliderPanelMockComponent,
         MockComponent(TakeoffAuditTrailComponent),
         MockComponent(AssembliesTakeoffComponent),
         MockComponent(TakeoffSearchComponent),
@@ -76,45 +59,6 @@ describe('GraphicalPanelBottomComponent', () => {
     fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
     component = fixture.componentInstance;
     expect(component).toBeTruthy();
-  });
-
-  it('should open bottom panel as default', () => {
-    fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const sliderPanelComponent = fixture.debugElement
-      .query(By.directive(SliderPanelComponent))
-      .injector.get(SliderPanelComponent);
-    expect(sliderPanelComponent.isOpen).toBeTruthy();
-  });
-
-  describe('Close Panel', () => {
-    beforeEach(() => {
-      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    });
-
-    it('should emit an event when side panel close', () => {
-      spyOn(component.close, 'emit');
-      const sliderPanelComponent = fixture.debugElement
-        .query(By.directive(SliderPanelComponent))
-        .injector.get(SliderPanelComponent);
-      sliderPanelComponent.close.emit();
-
-      expect(component.close.emit).toHaveBeenCalledWith(true);
-    });
-
-    it('should hide bottom panel when click close button', () => {
-      const sliderPanelComponent = fixture.debugElement
-        .query(By.directive(SliderPanelComponent))
-        .injector.get(SliderPanelComponent);
-      sliderPanelComponent.close.emit();
-      fixture.detectChanges();
-
-      expect(sliderPanelComponent.isOpen).toBeFalsy();
-    });
   });
 
   describe('Takeoff Refactor', () => {
@@ -219,10 +163,6 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(takeoffSearchComponent.annotationGroupId).toEqual('1');
     });
 
-    it('should set takeoff item panel height', () => {
-      expect(takeoffSearchComponent.panelHeight).toEqual('100%');
-    });
-
     it('should emit an event when the takeoff item component is ready', () => {
       spyOn(component.takeoffPanelComponentReady, 'emit');
 
@@ -308,10 +248,6 @@ describe('GraphicalPanelBottomComponent', () => {
       fixture.detectChanges();
 
       expect(assembliesTakeoffComponent.annotationGroupId).toEqual('1');
-    });
-
-    it('should set assemblies takeoff item panel height', () => {
-      expect(assembliesTakeoffComponent.panelHeight).toEqual('100%');
     });
 
     it('should show automatic fittings toggle on takeoff item panel', () => {
@@ -413,10 +349,6 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(favoritesTakeoffComponent.annotationGroupId).toEqual('1');
     });
 
-    it('should set favorites takeoff item panel height', () => {
-      expect(favoritesTakeoffComponent.panelHeight).toEqual('100%');
-    });
-
     it('should emit an event when the favorites takeoff item component open change', () => {
       spyOn(component.takeoffPanelOpenChange, 'emit');
 
@@ -507,10 +439,6 @@ describe('GraphicalPanelBottomComponent', () => {
       fixture.detectChanges();
 
       expect(customItemsOverviewComponent.annotationGroupId).toEqual('1');
-    });
-
-    it('should set custom item panel height', () => {
-      expect(customItemsOverviewComponent.panelHeight).toEqual('100%');
     });
 
     it('should emit an event when the cutom item component open change', () => {
@@ -608,10 +536,6 @@ describe('GraphicalPanelBottomComponent', () => {
       takeoffAuditTrailComponent.duplicateItemPanelOpenChange.emit();
 
       expect(component.duplicateItemPanelOpenChangeFromAuditTrail.emit).toHaveBeenCalled();
-    });
-
-    it('should set duplicate top position on audit trail grid', () => {
-      expect(takeoffAuditTrailComponent.duplicatePanelTopPosition).toEqual('40px');
     });
 
     it('should set has graphical takeoff on audit trail grid', () => {

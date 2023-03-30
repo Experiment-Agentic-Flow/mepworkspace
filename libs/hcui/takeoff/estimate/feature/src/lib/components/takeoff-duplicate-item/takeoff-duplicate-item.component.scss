@@ -2,9 +2,6 @@
 
 /* mep-slider overrides */
 :host ::ng-deep #duplicateTakeoffItemPanel {
-  .side-panel {
-    margin-top: 48px;
-  }
   .header {
     background-color: $col_trimble_gray_light;
     height: 44px;
@@ -13,7 +10,6 @@
   #closePanel {
     background-color: $col_trimble_gray_light;
     padding: 8px;
-    margin: 4px 0px 0px 0px;
   }
   .panel-footer {
     padding-right: 5px;
@@ -22,7 +18,7 @@
     border-top: 1px solid $col_gray_2;
   }
   .panel-bottom-spacing {
-    margin-bottom: 7em;
+    margin-bottom: 16px;
   }
 }
 /* /mep-slider overrides */

@@ -28,4 +28,23 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result).toBeDefined();
     expect(result.takeoffErrorInformation).toBe(takeoffErrorInformation);
   });
+
+  it('should set unlinkInformation when unlinkAnnotationSuccess()', () => {
+    const unlinkInformation = { success: true };
+    const action = TakeoffOrchestratorActions.unlinkAnnotationSuccess({ unlinkInformation: unlinkInformation });
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.unlinkInformation).toBe(unlinkInformation);
+  });
+
+  it('should set unlinkInformation with undefined when unlinkAnnotationCompleted()', () => {
+    const action = TakeoffOrchestratorActions.unlinkAnnotationCompleted();
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.unlinkInformation).toBe(undefined);
+  });
 });

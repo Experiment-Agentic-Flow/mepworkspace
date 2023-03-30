@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
+import { DialogNameEnum, PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-attribute-value-mapping',
@@ -10,14 +12,19 @@ import { DialogNameEnum } from '@hcworkspace/construction-content-portal/job-man
 export class AttributeValueMappingComponent implements OnInit {
 
   readonly translationBaseSelector = 'jobManagement';
+  public filterOptions = ['Show All', 'Mapped', 'Not Mapped'];
+  public propertyMappingValues: PropertyValueMappingAccordion[];
+  private unsubscribe = new Subject<void>();
+  public filteredValue: string = "";
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
+    this.loadJobsData();
   }
 
   // Downloading some sample file until backend is ready
-  public downloadSourceFile(){
+  public downloadSourceFile() {
     const link = document.createElement('a');
     link.setAttribute('target', '_blank');
     link.setAttribute('href', '');
@@ -33,6 +40,23 @@ export class AttributeValueMappingComponent implements OnInit {
       parentName: DialogNameEnum.AttributeValueMapping
     }
     this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
+  }
+
+  public ngOnDestroy(): void {
+    this.unsubscribe.next();
+  }
+
+  public onItemClick(event) {
+    this.filteredValue = event.itemData;
+
+  }
+
+  private loadJobsData() {
+    this.jobManagamentFacade.isAttributeValueMappingDialogVisible$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((res) => {
+        this.propertyMappingValues = res.attributeValueData;
+      });
   }
 
 }

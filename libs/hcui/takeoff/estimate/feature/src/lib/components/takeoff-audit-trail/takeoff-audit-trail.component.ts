@@ -33,11 +33,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isReplaceTakeoffPanelOpen = false;
   duplicateItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
-  featureDevBreadcrumbs: boolean;
 
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean;
-  @Input() duplicatePanelTopPosition: string = '39px'; // Position below application menu bar.
 
   @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
   @Output() removeRow = new EventEmitter<any>();
@@ -65,9 +63,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         };
         this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
       });
-      this.stateService.featureDevBreadcrumbs$
-        .pipe(take(1))
-        .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
   }
 
   onRemoveRow(estimateLineItem) {

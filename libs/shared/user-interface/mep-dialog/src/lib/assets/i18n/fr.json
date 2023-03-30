@@ -8,5 +8,6 @@
   "yesQuit": "Oui, quitter",
   "keepEditing": "Continuer la modification",
   "quitCreate": "Quitter la création ?",
-  "keepCreating": "Continuer la création"
+  "keepCreating": "Continuer la création",
+  "closeButtonTooltipText": "Fermer"
 }
