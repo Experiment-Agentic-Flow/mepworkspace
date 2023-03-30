@@ -274,7 +274,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: 'fit_45684',
-        source: Catalog.Luckins,
+        source: Catalog.TopazComponent,
         sortOrder: 1,
         description: 'Test long description',
         manufacturer: 'test manufacturer name',
