@@ -5,13 +5,23 @@
   "sourceRoot": "libs/hcui/takeoff/orchestrator/util/src",
   "prefix": "hcworkspace",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/takeoff/orchestrator/data-access/**/*.ts",
+          "libs/hcui/takeoff/orchestrator/data-access/**/*.html"
+        ]
+      }
+    },    
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/hcui/takeoff/orchestrator/util/src/test.ts",
         "tsConfig": "libs/hcui/takeoff/orchestrator/util/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/takeoff/orchestrator/util/karma.conf.js"
-      }
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-orchestrator-util"]
     }
   },
   "tags": ["scope:hcui", "type:util"]
