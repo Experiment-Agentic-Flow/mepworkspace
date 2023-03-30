@@ -111,6 +111,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatTabsModule } from '@angular/material/tabs';
 import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
 import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
+import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-orders/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -231,7 +232,8 @@ import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/
     SxuiJobAnalysisDataAccessModule,
     BrowserAnimationsModule,
     MatTabsModule,
-    SxuiJobAnalysisFeatureModule
+    SxuiJobAnalysisFeatureModule,
+    SxuiQuotesAndOrdersFeatureModule
   ],
 
   bootstrap: [AppComponent],
