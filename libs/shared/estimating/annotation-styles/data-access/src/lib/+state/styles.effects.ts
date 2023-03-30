@@ -60,20 +60,20 @@ export class StylesEffects {
     )
   );
 
-  createStyleForNewLayer$ = createEffect(() =>
+  createCompanyStyleForNewLayer$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(StylesActions.createStyleForNewLayer),
+      ofType(StylesActions.createCompanyStyleForNewLayer),
       switchMap((payload) => {
         return this.stylesService.createStyle(payload.style).pipe(
           map((style: Style) => {
-            return StylesActions.createStyleForNewLayerSuccess({
+            return StylesActions.createCompanyStyleForNewLayerSuccess({
               style,
               layerId: payload.layerId,
               layerName: payload.layerName,
             });
           }),
           catchError(() => {
-            return of(StylesActions.createStyleForNewLayerError());
+            return of(StylesActions.createCompanyStyleForNewLayerError());
           })
         );
       })

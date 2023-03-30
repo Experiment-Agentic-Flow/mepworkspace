@@ -716,12 +716,12 @@ describe('styles Reducer', () => {
     });
   });
 
-  describe('createStyleForNewLayerSuccess', () => {
+  describe('createCompanyStyleForNewLayerSuccess', () => {
     it('should set company styles payload and isStyleSaving to true, reset layerId and layerName', () => {
       const mockPayload: Style = <any>{ id: 132557, name: '1/39 = 1' };
       const expectedPayload: Style = <any>{ id: 132557, name: '1/39 = 1', opacity: 1 };
 
-      const action = stylesActions.createStyleForNewLayerSuccess({
+      const action = stylesActions.createCompanyStyleForNewLayerSuccess({
         style: mockPayload,
         layerId: 'layer-id',
         layerName: 'layer-name',
@@ -739,7 +739,7 @@ describe('styles Reducer', () => {
     it('should set opacity for new company style', () => {
       const mockPayload: Style = <any>{ id: 132557, name: 'test', transparency: 20 };
       const expectedResult: Style = <any>{ id: 132557, name: 'test', transparency: 20, opacity: 0.8 };
-      const action = stylesActions.createStyleForNewLayerSuccess({
+      const action = stylesActions.createCompanyStyleForNewLayerSuccess({
         style: mockPayload,
         layerId: 'layer-id',
         layerName: 'layer-name',
@@ -751,9 +751,9 @@ describe('styles Reducer', () => {
     });
   });
 
-  describe('createStyleForNewLayerError', () => {
+  describe('createCompanyStyleForNewLayerError', () => {
     it('should set isStyleSaving to false', () => {
-      const action = stylesActions.createStyleForNewLayerError();
+      const action = stylesActions.createCompanyStyleForNewLayerError();
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();

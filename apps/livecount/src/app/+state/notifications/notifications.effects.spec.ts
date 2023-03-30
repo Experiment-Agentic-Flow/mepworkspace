@@ -5,7 +5,7 @@ import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/ann
 import { DeleteDrawingsSuccess, DeleteDrawingSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { createCompanyStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { createAction, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -237,7 +237,7 @@ describe('NotificationEffects', () => {
       } as Style;
 
       actions$ = hot('-a-|', {
-        a: createStyleForNewLayerSuccess({ style: testStyle, layerId: 'test-layer-id', layerName: 'test-layer-name' }),
+        a: createCompanyStyleForNewLayerSuccess({ style: testStyle, layerId: 'test-layer-id', layerName: 'test-layer-name' }),
       });
       notificationEffects = TestBed.inject(NotificationEffects);
 

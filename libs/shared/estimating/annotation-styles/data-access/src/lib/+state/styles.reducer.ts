@@ -145,7 +145,7 @@ const stylesReducer = createReducer(
     };
   }),
 
-  on(stylesActions.createStyleForNewLayerSuccess, (state, action) => {
+  on(stylesActions.createCompanyStyleForNewLayerSuccess, (state, action) => {
     action.style.opacity = transparencyToOpacity(action.style.transparency);
     return {
       ...state,
@@ -157,7 +157,7 @@ const stylesReducer = createReducer(
     };
   }),
 
-  on(stylesActions.createStyleForNewLayerError, (state) => {
+  on(stylesActions.createCompanyStyleForNewLayerError, (state) => {
     return {
       ...state,
       isStyleSaving: false,
