@@ -163,7 +163,8 @@
     "successReplace": "Erfolgreich ersetzte(r) Artikel",
     "failedReplace": "Artikel konnte(n) nicht ersetzt werden",
     "replaceCheckboxText": "{{numberOfLineItems}} andere identische Artikel im Prüfprotokoll ersetzen",
-    "replaceCustomItemsText": "{{numberOfLineItems}} identische Artikel im Prüfprotokoll werden ersetzt."
+    "replaceCustomItemsText": "{{numberOfLineItems}} identische Artikel im Prüfprotokoll werden ersetzt.",
+    "replaceFavoritesLuckinsError":"Artikel konnte nicht durch den ausgewählten Favoriten ersetzt werden"
   },
   "footer": {
     "nextSummary": "Weiter: Zusammenfassung"
