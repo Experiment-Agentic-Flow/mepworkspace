@@ -21,13 +21,11 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   @ViewChild('lengthInput') lengthInput: DxNumberBoxComponent;
 
   private unsubscribe$ = new Subject();
+  private withoutEmit = { emitEvent: false };
   readonly formControlName = 'takeoffMeasure';
 
-  private isTakeoffMeasureTypeReadOnly = false;
-  private ignoreMeasureTypeChange = false;
-
   readonly measureForm = this.formBuilder.group({
-    measureType: [ItemMeasureType.Count],
+    measureType: new FormControl<ItemMeasureType>({ value: ItemMeasureType.Count, disabled: false }),
     count: new FormControl<number>(null, [this.validateCount.bind(this)]),
     length: new FormControl<number>(null, [this.validateLength.bind(this)]),
   });
@@ -37,7 +35,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   constructor(private takeoffMeasureFacade: TakeoffMeasureFacade, private formBuilder: FormBuilder) {
     this.measureTypes = Object.entries(ItemMeasureType).map(([key, value]) => ({ displayName: key, value }));
   }
-
+  
   private validateCount(control: FormControl) {
     const countValueIsValid = control.value || control.value === 0;
     if (this.isMeasureTypeVisible) {
@@ -85,30 +83,26 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.updateFormOnTakeoffChange();
-    this.updateTakeoffOnFormEdits();
+    this.updateFormValuesOnTakeoffChange();
+    this.updateTakeoffStateOnFormEdits();
 
-    this.takeoffForm.addControl(this.formControlName, this.measureForm, { emitEvent: false });
+    this.takeoffForm.addControl(this.formControlName, this.measureForm, this.withoutEmit);
 
     this.focusQuantityInput();
 
     this.takeoffMeasureFacade.updateTakeoffCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
-      //Allow for undo
-      if (count.quantity === 0) {
-        this.takeoffMeasureFacade.takeoffCountCleared();
-      } else {
-        this.countInput.value = count.quantity;
-      }
+      this.measureForm.controls.count.setValue(count.quantity);
     });
 
     this.takeoffMeasureFacade.updateTakeoffLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
-      //Allow for undo
-      if (length.quantity === 0 && (this.lengthInput.value === null || this.lengthInput.value > 0)) {
-        this.takeoffMeasureFacade.takeoffLengthCleared();
-      } else {
-        this.lengthInput.value = length.quantity;
-      }
+      this.measureForm.controls.length.setValue(length.quantity);
     });
+
+    this.takeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$
+      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
+      .subscribe((isTakeoffMeasureTypeReadOnly) => {
+        this.toggleFormReadOnly(isTakeoffMeasureTypeReadOnly);
+      });
   }
 
   ngOnDestroy(): void {
@@ -147,7 +141,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     }, 1000);
   }
 
-  private updateFormOnTakeoffChange() {
+  private updateFormValuesOnTakeoffChange() {
     this.takeoffMeasureFacade.activeTakeoff$
       .pipe(
         filter((takeoff) => !!takeoff),
@@ -155,26 +149,13 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((takeoff) => {
-        this.measureForm.controls.measureType.setValue(takeoff.measureType, { emitEvent: false });
-        this.measureForm.controls.count.setValue(takeoff.count, { emitEvent: false });
-        this.measureForm.controls.length.setValue(takeoff.length, { emitEvent: false });
-      });
-
-    this.takeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$
-      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
-      .subscribe((isTakeoffMeasureTypeReadOnly) => {
-        this.isTakeoffMeasureTypeReadOnly = isTakeoffMeasureTypeReadOnly;
-        this.ignoreMeasureTypeChange = true;
-        if (isTakeoffMeasureTypeReadOnly) {
-          this.measureForm.controls.measureType.disable();
-        } else {
-          this.measureForm.controls.measureType.enable();
-        }
-        this.ignoreMeasureTypeChange = false;
+        this.measureForm.controls.measureType.setValue(takeoff.measureType, this.withoutEmit);
+        this.measureForm.controls.count.setValue(takeoff.count, this.withoutEmit);
+        this.measureForm.controls.length.setValue(takeoff.length, this.withoutEmit);
       });
   }
 
-  private updateTakeoffOnFormEdits() {
+  private updateTakeoffStateOnFormEdits() {
     this.measureForm.controls.count.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
       this.takeoffMeasureFacade.countUpdated(count);
     });
@@ -186,9 +167,19 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     this.measureForm.controls.measureType.valueChanges
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((measureType: ItemMeasureType) => {
-        if (!this.ignoreMeasureTypeChange) {
           this.takeoffMeasureFacade.measureTypeSelected(measureType);
-        }
       });
+  }
+
+  private toggleFormReadOnly(isTakeoffMeasureTypeReadOnly) {
+    if (isTakeoffMeasureTypeReadOnly) {
+      this.measureForm.controls.measureType.disable(this.withoutEmit);
+      this.measureForm.controls.count.disable(this.withoutEmit);
+      this.measureForm.controls.length.disable(this.withoutEmit);
+    } else {
+      this.measureForm.controls.measureType.enable(this.withoutEmit);
+      this.measureForm.controls.count.enable(this.withoutEmit);
+      this.measureForm.controls.length.enable(this.withoutEmit);
+    }
   }
 }
