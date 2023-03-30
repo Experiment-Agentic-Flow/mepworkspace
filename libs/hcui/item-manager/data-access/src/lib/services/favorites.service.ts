@@ -138,7 +138,7 @@ export class FavoritesService {
   private createDiscoveryFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
       sourceId: searchItemData.id,
-      source: Catalog.Luckins,
+      source: Catalog.TopazComponent,
       sortOrder: sortOrder,
       description: searchItemData.itemDescription,
       manufacturer: searchItemData.manufacturerName,

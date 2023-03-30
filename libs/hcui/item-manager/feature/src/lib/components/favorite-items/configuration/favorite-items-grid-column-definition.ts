@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -6,14 +7,14 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root'
 })
 export class FavoriteItemsGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
-  
+  constructor(private translocoService: TranslocoService) { }
+
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('itemManagerFeature.itemList.catalogNumber'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"15%"
+    width: "15%"
   });
 
   itemDescription = createColumnOptions({
@@ -21,7 +22,7 @@ export class FavoriteItemsGridColumnDefinition {
     caption: this.translocoService.translate('itemManagerFeature.itemList.description'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"20%"    
+    width: "20%"
   });
 
   size = createColumnOptions({
@@ -29,7 +30,7 @@ export class FavoriteItemsGridColumnDefinition {
     caption: this.translocoService.translate('itemManagerFeature.itemList.sizeString'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"15%"
+    width: "15%"
   });
 
   itemType = createColumnOptions({
@@ -37,7 +38,7 @@ export class FavoriteItemsGridColumnDefinition {
     caption: this.translocoService.translate('itemManagerFeature.itemManager.itemType'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"20%"
+    width: "20%"
   });
 
   manufacturer = createColumnOptions({
@@ -45,21 +46,25 @@ export class FavoriteItemsGridColumnDefinition {
     caption: this.translocoService.translate('itemManagerFeature.itemManager.manufacturer'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"15%"
+    width: "15%"
   });
-  
+
   itemSource = createColumnOptions({
     dataField: 'source',
     caption: this.translocoService.translate('itemManagerFeature.itemList.itemSource'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"15%",
-    calculateCellValue: (rowData) => { return this.translocoService.translate(`source.${rowData.source}`)}
+    width: "15%",
+    calculateCellValue: (rowData) => {
+      return rowData.source == Catalog.TopazComponent ?
+        this.translocoService.translate(`source.${Catalog.Luckins}`)
+        : this.translocoService.translate(`source.${rowData.source}`)
+    }
   });
 
   sortOrder = createColumnOptions({
     dataField: 'sortOrder',
-    dataType: 'number',  
+    dataType: 'number',
     visible: false,
     cssClass: 'read-only-cell',
     sortOrder: "asc"
