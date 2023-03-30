@@ -134,9 +134,9 @@ describe('StylesFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
-  it('createStyleForNewLayer() should dispatch the action createStyleForNewLayer', () => {
+  it('createCompanyStyleForNewLayer() should dispatch the action createCompanyStyleForNewLayer', () => {
     const mockStyle = <any>{ name: 'test' };
-    const action = StylesActions.createStyleForNewLayer({
+    const action = StylesActions.createCompanyStyleForNewLayer({
       style: mockStyle,
       layerId: 'layer-id',
       layerName: 'layer-name',
@@ -145,7 +145,7 @@ describe('StylesFacade', () => {
     spyOn(mockStore, 'dispatch');
 
     const subject = TestBed.inject(StylesFacade);
-    subject.createStyleForNewLayer(mockStyle, 'layer-id', 'layer-name');
+    subject.createCompanyStyleForNewLayer(mockStyle, 'layer-id', 'layer-name');
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });

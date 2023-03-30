@@ -250,7 +250,11 @@ export class NewStyleComponent implements OnInit {
 
     if (this.isCreateStyleMode) {
       if (this.layerIdForNewStyle) {
-        this.stylesFacade.createStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
+        this.stylesFacade.createCompanyStyleForNewLayer(
+          createdStyle,
+          this.layerIdForNewStyle,
+          this.layerNameForNewStyle
+        );
       } else {
         this.stylesFacade.createStyle(createdStyle);
       }
@@ -288,7 +292,7 @@ export class NewStyleComponent implements OnInit {
     this.transparencyValue = e.target.value;
   }
 
-  get shouldShowWarning(){
+  get shouldShowWarning() {
     return this.isEditStyleMode && this.isIndustrySelectionEnabled && this.styleLevel === StyleLevel.Company;
   }
 
