@@ -743,4 +743,10 @@ describe(LabEqRateTableComponent.name, () => {
     expect(acquireAllDataSpy).toHaveBeenCalled();
     expect(closeSidePanelSpy).toHaveBeenCalled();
   }));
+
+  it("should reload grid on switching rate table",()=>{
+    const titleBarService = TestBed.inject(TitleBarService);
+    titleBarService.selectTitleBarItem("1");
+    expect(component.rateTableIsLoading).toBeTruthy();
+  })
 });
