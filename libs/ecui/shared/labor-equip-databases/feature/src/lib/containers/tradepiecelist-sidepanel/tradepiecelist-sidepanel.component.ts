@@ -10,7 +10,7 @@ export class TradePieceListCheckBox {
   name: string;
   isChecked: boolean; 
 
-  constructor(trade: {id: string, code: string, name: string}, isChecked = true) {
+  constructor(trade: {id: string, code: string, name: string}, isChecked = false) {
     this.id = trade.id;
     this.code = trade.code;
     this.name = trade.name;
@@ -53,6 +53,24 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
     @Input() isRateTable = false;
     @Output() checkBoxChanged = new EventEmitter<TradePieceListCheckBoxChange>();
 
+    @Output() checkBoxChangedWithAllOption = new EventEmitter<TradePieceListCheckBox[]>();
+
+  @Input("includeSelectAllOption") set setIncludeSelectAllOption(value: TradePieceListCheckBox) {
+    if (value) {
+      this.allTradesCheckbox = value;
+      if (!this.tradePieceList.find(i => i.id == value.id) && this.tradePieceList.length) {
+        let isTradeNotChecked = this.tradePieceList.find(trade => !trade.isChecked);
+        this.tradePieceList.splice(0, 0, this.allTradesCheckbox);
+        if(!isTradeNotChecked) {
+          this.tradePieceList[0].isChecked = true;
+        }
+        this.allTradePieceList = this.tradePieceList;
+      }
+    }
+  }
+
+  allTradesCheckbox: TradePieceListCheckBox;
+
     private translationLanguageChanged: TranslationLanguageChanged;
     //private focusHelper = new FocusHelper();
     public allCheckBoxLabel: string = "All";
@@ -83,13 +101,43 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
     }
 
     checkBoxLabel(trade: TradePieceListCheckBox): string {
-      return trade.code + " - " + trade.name;
+      if(this.allTradesCheckbox && this.allTradesCheckbox.id == trade.id) {
+        return trade.name;
+      } else {
+        return trade.code + " - " + trade.name;
+      }
     }
 
-    checkBoxClicked(id: string) {
-      if (this.isDisabled(id))
-        return;
+  checkBoxClicked(id: string) {
+    if (this.isDisabled(id))
+      return;
+    if (this.allTradesCheckbox) {
+      let selectedTrades = this.tradePieceList.filter(trade => trade.isChecked == true)
+      if (selectedTrades.includes(this.allTradesCheckbox) && id == this.allTradesCheckbox.id) {
+        this.tradePieceList.forEach(t => t.isChecked = false);
+      } else if (!selectedTrades.includes(this.allTradesCheckbox) && id == this.allTradesCheckbox.id) {
+        this.tradePieceList.forEach(t => t.isChecked = true);
+      } else if (selectedTrades.includes(this.allTradesCheckbox) && id !== this.allTradesCheckbox.id) {
+        const selectAllOptionIndex = this.tradePieceList.indexOf(this.allTradesCheckbox);
+        this.tradePieceList[selectAllOptionIndex].isChecked = false;
+        let trade = this.tradePieceList.find(trade => trade.id == id);
+        trade.isChecked = false;
+      } else if (!selectedTrades.includes(this.allTradesCheckbox) && id !== this.allTradesCheckbox.id) {
+        let trade = this.tradePieceList.find(trade => trade.id == id);
+        trade.isChecked = !trade.isChecked;
+        selectedTrades = this.tradePieceList.filter(trade => trade.isChecked == true);
+        if (selectedTrades.length === this.tradePieceList.length - 1) {
+          this.tradePieceList.forEach(t => t.isChecked = true);
+        }
+      }
+      this.checkBoxChangedWithAllOption.emit(this.tradePieceList);
+    } else {
+      this.checkboxSelection(id);
+    }
+    this.allTradePieceList = this.tradePieceList;
+    }
 
+    checkboxSelection(id: string) {
       if (id == this.allCheckBoxId) {
         if ( ! this.allChecked)
           this.tradePieceList.forEach(t => t.isChecked = true);
@@ -138,10 +186,15 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
   onSearchTextChanged() {
     if(this.includeSearchFilter) {
       let searchText = this.searchTextLogic.value;
-      this.tradePieceList = this.allTradePieceList.filter(trade => trade.name.toLowerCase().includes(searchText.toLowerCase()) || trade.code.toLowerCase().includes(searchText.toLowerCase()));
-      if(this.tradePieceList.length <= 0) {
-        this.searchTextLogic.errorCode = 'noMatchesFound'
+      if(searchText) {
+        this.tradePieceList = this.allTradePieceList.filter(trade => trade.name.toLowerCase().includes(searchText.toLowerCase()) || trade.code.toLowerCase().includes(searchText.toLowerCase()));
+        if(this.tradePieceList.length <= 0) {
+          this.searchTextLogic.errorCode = 'noMatchesFound'
+        }
+      } else {
+        this.tradePieceList = this.allTradePieceList;
       }
+
     }
   }
 

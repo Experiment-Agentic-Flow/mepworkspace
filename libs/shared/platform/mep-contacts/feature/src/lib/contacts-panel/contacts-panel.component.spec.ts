@@ -3,12 +3,11 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-
 import { ContactsPanelComponent } from './contacts-panel.component';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;
@@ -84,11 +83,11 @@ describe('ContactsPanelComponent', () => {
     langChanges$: of(),
   };
 
-  const confirmationDialogStub: ConfirmationDialog = <any>{
-    quitCreateConfirmation() {
+  const dialogServiceStub: MepDialogService = <any>{
+    quitCreatingConfirmation() {
       return { afterClosed$: of(undefined) };
     },
-    quitEditConfirmation() {
+    quitEditingConfirmation() {
       return { afterClosed$: of(undefined) };
     },
   };
@@ -100,7 +99,7 @@ describe('ContactsPanelComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
     }).compileComponents();
   });
@@ -221,7 +220,7 @@ describe('ContactsPanelComponent', () => {
       component.selectedContact = testContactWithId;
       component.selectedContact.country = 'DE';
 
-      const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({
+      const confirmSpy = spyOn(dialogServiceStub, 'quitCreatingConfirmation').and.returnValue({
         afterClosed$: of(true),
       });
 
@@ -327,7 +326,7 @@ describe('ContactsPanelComponent', () => {
         component.selectedContact = contact;
         spyOn(component, 'reset');
 
-        const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({
+        const confirmSpy = spyOn(dialogServiceStub, 'quitCreatingConfirmation').and.returnValue({
           afterClosed$: of(true),
         });
 
@@ -374,7 +373,7 @@ describe('ContactsPanelComponent', () => {
         component.contactForm.markAsTouched();
         fixture.detectChanges();
 
-        spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(true) });
+        spyOn(dialogServiceStub, 'quitCreatingConfirmation').and.returnValue({ afterClosed$: of(true) });
 
         component.onOpenPanel();
         tick(1000);
@@ -393,7 +392,7 @@ describe('ContactsPanelComponent', () => {
 
         fixture.detectChanges();
 
-        spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(false) });
+        spyOn(dialogServiceStub, 'quitCreatingConfirmation').and.returnValue({ afterClosed$: of(false) });
 
         component.onOpenPanel();
         tick(1000);
@@ -411,9 +410,9 @@ describe('ContactsPanelComponent', () => {
           fixture.detectChanges();
 
           if (isEdit) {
-            spyOn(confirmationDialogStub, 'quitEditConfirmation').and.returnValue({ afterClosed$: of(false) });
+            spyOn(dialogServiceStub, 'quitEditingConfirmation').and.returnValue({ afterClosed$: of(false) });
           } else {
-            spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(false) });
+            spyOn(dialogServiceStub, 'quitCreatingConfirmation').and.returnValue({ afterClosed$: of(false) });
           }
 
           component.onOpenPanel();
@@ -444,7 +443,7 @@ describe('ContactsPanelComponent', () => {
         spyOn(component, 'reset');
         spyOn<any>(component, 'resetAndPatch');
 
-        const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({
+        const confirmSpy = spyOn(dialogServiceStub, 'quitCreatingConfirmation').and.returnValue({
           afterClosed$: of(false),
         });
 

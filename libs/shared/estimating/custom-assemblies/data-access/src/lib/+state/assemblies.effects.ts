@@ -87,6 +87,17 @@ export class AssembliesEffects {
     )
   );
 
+  createFolderSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.createFolderSuccess),
+      withLatestFrom(this.assembliesFacade.selectedRootFolderId$),
+      map(([action, selectedRootFolderId]) => {
+        if (action.newFolder.parentId !== selectedRootFolderId)
+          return AssembliesActions.addExpandedFolderKey({ folderKey: action.newFolder.parentId });
+      })
+    )
+  );
+
   editFolder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.editFolder),

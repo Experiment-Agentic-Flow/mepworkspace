@@ -24,12 +24,11 @@ export class ScalesService {
         this.stateService.allCalibratedScales$,
       ]),
       this.stateService.selectedDrawing$,
-      this.stateService.isometricScale$,
       this.stateService.isMetric$,
       this.stateService.userId$,
     ]).pipe(
       distinctUntilChanged(),
-      map(([combinedScaleLists, drawing, isometricScale, isMetric, userId]) => {
+      map(([combinedScaleLists, drawing, isMetric, userId]) => {
         const filteredByUoMScaleLists = combinedScaleLists.map((scaleList) =>
           scaleList.filter((scale) => scale.drawingUoM?.isMetric === isMetric)
         );
@@ -50,7 +49,7 @@ export class ScalesService {
         const orphanedOldScale = oldScales.find((x) => x.id === drawing?.scaleId);
         const metricOrIsoScale = [];
 
-        if (isometricScale && drawing?.scale?.scaleType !== ScaleType.NoScale) {
+        if (drawing?.scale?.scaleType !== ScaleType.NoScale) {
           if (isMetric) {
             metricOrIsoScale.push(this.isometricScaleService.getIsoMetricScale());
           } else {

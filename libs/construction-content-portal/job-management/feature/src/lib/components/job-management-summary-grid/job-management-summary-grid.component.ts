@@ -4,6 +4,7 @@ import {
   AssigneeListModel,
   JobsModel,
   NewPropertyDialog,
+  NewPropertyValueDialog,
   ConfirmationDialog,
   JobConfigDialog,
   JobTransformDialog,
@@ -45,6 +46,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public isJobConfigReviewDialogVisible$: Observable<JobConfigReviewDialog>;
   public isJobConfigReworkDialogVisible$: Observable<JobConfigReworkDialog>;
   public isAttributeValueMappingDialogVisible$: Observable<AttributeValueMappingDialog>
+  public isAddNewPropertyValueDialogVisible$: Observable<NewPropertyValueDialog>
   public isToastVisibleFlag = false;
   public isConfigExistsFlag = false;
   public manufacturerName: string;
@@ -74,6 +76,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.isJobConfigDialogVisible$ = this.jobManagamentFacade.isJobConfigDialogVisible$;
     this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
     this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
+    this.isAddNewPropertyValueDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyValueDialogVisible$;
     this.isJobTransformDialogVisible$ = this.jobManagamentFacade.isJobTransformDialogVisible$;
     this.isConfirmationDialogVisible$ = this.jobManagamentFacade.isConfirmationDialogVisible$;
     this.isJobConfigReviewDialogVisible$ = this.jobManagamentFacade.isJobConfigReviewDialogVisible$;
@@ -187,6 +190,19 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       jobConfigData: this.jobConfigData,
     };
     this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
+  }
+
+  public onAddNewPropertyValueDialogClose() {
+    let newPropertyValueDialog: NewPropertyValueDialog = {
+      flag: false,
+      propertyValueData:{
+        id: null,
+        providedName: null,
+        mappedTo: null,
+        mapStatus: null
+      }
+    };
+    this.jobManagamentFacade.handleAddNewPropertyValueDialog(newPropertyValueDialog);
   }
 
   // Using static toaster until API's are ready

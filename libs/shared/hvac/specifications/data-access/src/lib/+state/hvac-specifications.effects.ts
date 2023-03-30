@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as hvacSpecificationsActions from './hvac-specifications.actions';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
-import { map, switchMap, catchError } from 'rxjs/operators';
+import { map, switchMap, catchError, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -99,6 +99,9 @@ export class HvacSpecificationsEffects {
   setSelectedMaterial$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacSpecificationsActions.setSelectedMaterial),
+      filter(action => {
+        return (action != undefined && action.materialId != undefined);
+      }),
       switchMap((action) => {
         return this.hvacShopDataService.getGauges(action.materialId).pipe(
           map((gauges) => {

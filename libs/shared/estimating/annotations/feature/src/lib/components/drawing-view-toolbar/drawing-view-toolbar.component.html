@@ -1,62 +1,59 @@
-<feature-toggle-provider [features]="featureFlagData$ | async">
-  <div
-    class="side-bar"
-    [class.toolbar-disabled]="disabled"
-    [ngClass]="{
-      'vertical-center': toolbarPosition === 'center',
-      'vertical-top': toolbarPosition === 'top'
-    }"
-    *transloco="let t; read: 'sharedAnnotations'"
-  >
-    <div *ngIf="!isInDrawingCompareMode">
+<div
+  class="side-bar"
+  [class.toolbar-disabled]="disabled"
+  [ngClass]="{
+    'vertical-center': toolbarPosition === 'center',
+    'vertical-top': toolbarPosition === 'top'
+  }"
+  *transloco="let t; read: 'sharedAnnotations'"
+>
+  <div *ngIf="!isInDrawingCompareMode">
+    <button
+      id="drawingsList"
+      type="button"
+      [ngClass]="{ btnactive: drawingsActive }"
+      class="btn btn-light"
+      (keyup)="$event.preventDefault(); $event.stopPropagation()"
+      (click)="onDrawingsSelected($event)"
+      title="{{ t('drawingsPanel.drawings') }}"
+    >
+      <svg-icon class="canvas-toolbar-svg-icon" src="/assets/estimation/images/rename-drawing.svg"></svg-icon>
+    </button>
+  </div>
+
+  <canvas-toolbar [tools]="navigationTools" (toolSelectedEvent)="onToolSelected($event)" stackVertical="true">
+  </canvas-toolbar>
+  <ng-container *ngIf="!isInDrawingCompareMode">
+    <div *ngIf="!detachedMode">
       <button
-        id="drawingsList"
+        id="filterAnnotations"
         type="button"
-        [ngClass]="{ btnactive: drawingsActive }"
+        [ngClass]="{ btnactive: filterActive }"
         class="btn btn-light"
         (keyup)="$event.preventDefault(); $event.stopPropagation()"
-        (click)="onDrawingsSelected($event)"
-        title="{{ t('drawingsPanel.drawings') }}"
+        (click)="onFilterSelected($event)"
+        title="{{ t('filters.annotationFilters') }}"
       >
-        <svg-icon class="canvas-toolbar-svg-icon" src="/assets/estimation/images/rename-drawing.svg"></svg-icon>
+        <i class="ticons ticons-filter"></i>
       </button>
     </div>
-
-    <canvas-toolbar [tools]="navigationTools" (toolSelectedEvent)="onToolSelected($event)" stackVertical="true">
-    </canvas-toolbar>
-    <ng-container *ngIf="!isInDrawingCompareMode">
-      <div *ngIf="!detachedMode">
-        <button
-          id="filterAnnotations"
-          type="button"
-          [ngClass]="{ btnactive: filterActive }"
-          class="btn btn-light"
-          (keyup)="$event.preventDefault(); $event.stopPropagation()"
-          (click)="onFilterSelected($event)"
-          title="{{ t('filters.annotationFilters') }}"
-        >
-          <i class="ticons ticons-filter"></i>
-        </button>
-      </div>
-      <button
-        *featureToggle="'TruEst_LC_PinnedViews'"
-        id="views"
-        type="button"
-        [ngClass]="{ btnactive: viewsActive }"
-        class="btn btn-light"
-        (keyup)="$event.preventDefault(); $event.stopPropagation()"
-        (click)="onViewsSelected($event)"
-        title="{{ t('views.views') }}"
-      >
-        <i class="ticons ticons-solid_camera"></i>
-      </button>
-      <mep-drawing-rotation
-        iconStyle="trimble"
-        [activeDrawing]="activeDrawing"
-        (rotationChangedEvent)="onRotationChanged($event)"
-        [canRotate]="canRotate"
-        stackVertical="true"
-      ></mep-drawing-rotation>
-    </ng-container>
-  </div>
-</feature-toggle-provider>
+    <button
+      id="views"
+      type="button"
+      [ngClass]="{ btnactive: viewsActive }"
+      class="btn btn-light"
+      (keyup)="$event.preventDefault(); $event.stopPropagation()"
+      (click)="onViewsSelected($event)"
+      title="{{ t('views.views') }}"
+    >
+      <i class="ticons ticons-solid_camera"></i>
+    </button>
+    <mep-drawing-rotation
+      iconStyle="trimble"
+      [activeDrawing]="activeDrawing"
+      (rotationChangedEvent)="onRotationChanged($event)"
+      [canRotate]="canRotate"
+      stackVertical="true"
+    ></mep-drawing-rotation>
+  </ng-container>
+</div>
