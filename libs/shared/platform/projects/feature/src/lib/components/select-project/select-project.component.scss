@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 :host :ng-deep .project-select.ng-dropdown-panel:not(.ignore-overrides) {
   //due to a bug with the 'appendTo' functionality of the ng-select that ignores existing overrides
