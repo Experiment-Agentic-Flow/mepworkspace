@@ -257,7 +257,17 @@ describe('AssemblyDetailsGridComponent', () => {
       it('should NOT update data source if update is not required', () => {
         const expectedAssembly = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
         component.gridOptions.dataSource = expectedAssembly;
-        component.gridDataSourceUpdateRequired = false;
+        const event = {
+          isValid: true,
+          data: {
+            quantity: {
+              oldValue: 10,
+              value: 11,
+            },
+          },
+        };
+
+        component.onRowUpdated(event);
 
         (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([
           { id: '1', quantity: 1 } as AssemblyItem,
@@ -265,7 +275,6 @@ describe('AssemblyDetailsGridComponent', () => {
         (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
 
         expect(component.gridOptions.dataSource).toEqual(expectedAssembly);
-        expect(component.gridDataSourceUpdateRequired).toBeTruthy();
       })
     })
   });
@@ -406,23 +415,4 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
   });
-
-  describe('onRowUpdating', () => {
-    it('should set gridDataSourceUpdateRequired to false', () => {
-      const event = {
-        isValid: true,
-        data: {
-          id: '1',
-          measureType: 'Count',
-          quantity: {
-            oldValue: 10,
-            value: 11,
-          },
-        },
-      };
-
-      component.onRowUpdating(event);
-      expect(component.gridDataSourceUpdateRequired).toBeFalsy();
-    });
-  })
 });

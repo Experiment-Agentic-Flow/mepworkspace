@@ -24,10 +24,10 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
-  //Initialy the Data source needs to be updated to receive the items from Creator NPM
-  gridDataSourceUpdateRequired = true;
   private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
   private assemblyItemViews: AssemblyItemView[] = [];
+  //Initialy the Data source needs to be updated to receive the items from Creator NPM
+  private gridDataSourceUpdateRequired = true;
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
@@ -122,7 +122,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       },
     ];
     this.gridOptions.onRowUpdated = this.onRowUpdated;
-    this.gridOptions.onRowUpdating = this.onRowUpdating;
   }
 
   private toolTipDeleteButtonDisabled(): string {
@@ -164,6 +163,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   onRowUpdated = (event) => {
+    //The data is already in the grid when we update the row quantity so we do not need to update the Data Source
+    //The data is Updated for Creator in the 'onRowUpdated' method
+    this.gridDataSourceUpdateRequired = false;
     event.data.quantity.oldValue = event.data.quantity.value;
     const updateAssemblyItem = event.data as AssemblyItemView;
     this.assembliesFacade.updateAssemblyItemIn3D(
@@ -178,10 +180,4 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       this.validateAssembly.emit(true);
     }
   }
-
-  //The data is already in the grid when we update the row quantity so we do not need to update the Data Source
-  //The data is Updated for Creator in the 'onRowUpdated' method
-  onRowUpdating = (event) => {
-    this.gridDataSourceUpdateRequired = false;
-  };
 }
