@@ -43,6 +43,10 @@ export class StylesFacade {
     this.store.dispatch(StylesActions.createCompanyStyleForNewLayer({ style, layerId, layerName }));
   }
 
+  createJobStyleForNewLayer(style: Style, layerId: string, layerName: string) {
+    this.store.dispatch(StylesActions.createJobStyleForNewLayer({ style, layerId, layerName }));
+  }
+
   setActiveStyle(styleId: string) {
     this.store.dispatch(StylesActions.setActiveStyle({ styleId: styleId }));
   }

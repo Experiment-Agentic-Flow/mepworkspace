@@ -85,6 +85,18 @@ export const createCompanyStyleForNewLayerSuccess = createAction(
 
 export const createCompanyStyleForNewLayerError = createAction(StylesActionTypes.createCompanyStyleForNewLayerError);
 
+export const createJobStyleForNewLayer = createAction(
+  StylesActionTypes.createJobStyleForNewLayer,
+  props<{ style: Style; layerId: string; layerName: string }>()
+);
+
+export const createJobStyleForNewLayerSuccess = createAction(
+  StylesActionTypes.createJobStyleForNewLayerSuccess,
+  props<{ style: Style; layerId: string; layerName: string }>()
+);
+
+export const createJobStyleForNewLayerError = createAction(StylesActionTypes.createJobStyleForNewLayerError);
+
 export const setActiveStyle = createAction(StylesActionTypes.setActiveStyle, props<{ styleId: string }>());
 
 export const resetActiveStyle = createAction(StylesActionTypes.resetActiveStyle);

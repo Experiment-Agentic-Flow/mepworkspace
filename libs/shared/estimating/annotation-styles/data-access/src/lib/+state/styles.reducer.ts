@@ -157,7 +157,19 @@ const stylesReducer = createReducer(
     };
   }),
 
-  on(stylesActions.createCompanyStyleForNewLayerError, (state) => {
+  on(stylesActions.createJobStyleForNewLayerSuccess, (state, action) => {
+    action.style.opacity = transparencyToOpacity(action.style.transparency);
+    return {
+      ...state,
+      jobStyles: [...state.jobStyles, action.style],
+      popupVisible: false,
+      isStyleSaving: false,
+      layerIdForNewStyle: null,
+      layerNameForNewStyle: null,
+    };
+  }),
+
+  on(stylesActions.createCompanyStyleForNewLayerError, stylesActions.createJobStyleForNewLayerError, (state) => {
     return {
       ...state,
       isStyleSaving: false,
@@ -202,7 +214,9 @@ const stylesReducer = createReducer(
 
     return {
       ...state,
-      companyStyles: isDeletedCompanyStyle ? state.companyStyles.filter((style) => style.id !== deletedStyleId) : state.companyStyles,
+      companyStyles: isDeletedCompanyStyle
+        ? state.companyStyles.filter((style) => style.id !== deletedStyleId)
+        : state.companyStyles,
       jobStyles: isDeletedJobStyle ? state.jobStyles.filter((style) => style.id !== deletedStyleId) : state.jobStyles,
       selectedStyleId: null,
     };

@@ -80,6 +80,26 @@ export class StylesEffects {
     )
   );
 
+  createJobStyleForNewLayer$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActions.createJobStyleForNewLayer),
+      switchMap((payload) => {
+        return this.stylesService.createStyle(payload.style).pipe(
+          map((style: Style) => {
+            return StylesActions.createJobStyleForNewLayerSuccess({
+              style,
+              layerId: payload.layerId,
+              layerName: payload.layerName,
+            });
+          }),
+          catchError(() => {
+            return of(StylesActions.createJobStyleForNewLayerError());
+          })
+        );
+      })
+    )
+  );
+
   editStyle$ = createEffect(() =>
     this.actions$.pipe(
       ofType(StylesActions.editStyle),
