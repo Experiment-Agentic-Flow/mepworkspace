@@ -14,8 +14,10 @@ import mockData from './../../assets/json/mockdata.json';
 export class PriceRequestListGridComponent implements OnInit {
   priceRequestListDataSource: DataSource;
   priceRequestList: JobDetails[] = mockData.jobAnalysisMockData;
-
-  constructor(private router: Router) {
+  
+  constructor(
+    private router: Router
+  ) {
     this.priceRequestListDataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',

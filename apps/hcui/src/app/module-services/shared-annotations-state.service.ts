@@ -43,7 +43,6 @@ export class SharedAnnotationStateService extends StateService {
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
-  isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   isDrawingsLoaded$: Observable<boolean>;
@@ -140,7 +139,6 @@ export class SharedAnnotationStateService extends StateService {
     this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
     this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
     this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
-    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
@@ -203,6 +201,10 @@ export class SharedAnnotationStateService extends StateService {
 
   saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
+  }
+
+  replaceDrawingOverlay(overlay: DrawingOverlay) {
+    this.drawingsFacade.replaceDrawingOverlay(overlay);
   }
 
   getDrawingOverlays(estimateId: string) {

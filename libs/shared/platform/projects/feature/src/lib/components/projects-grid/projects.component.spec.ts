@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultLinkToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -15,6 +15,7 @@ import { StateService as ProjectSharedFeatureStateServiceInterface } from '../..
 import { ManageProjectComponent } from '../../components/manage-project/manage-project.component';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import { ProjectsComponent } from './projects.component';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -161,7 +162,10 @@ describe('ProjectsComponent', () => {
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: ProjectSharedFeatureStateServiceInterface, useFactory: () => stateServiceStub },
         { provide: Router, useFactory: () => router },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
+        {
+          provide: MepDialogService,
+          useFactory: () => MockService(MepDialogService, { deleteConfirmation() {} } as any),
+        },
       ],
     }).compileComponents();
   });
@@ -292,13 +296,13 @@ describe('ProjectsComponent', () => {
         pager: {
           allowedPageSizes: [25, 50, 100],
           visible: true,
-          showPageSizeSelector: true
+          showPageSizeSelector: true,
         },
         paging: {
-           enabled: true,
-           pageIndex: 0,
-           pageSize: 25
-        }
+          enabled: true,
+          pageIndex: 0,
+          pageSize: 25,
+        },
       };
 
       fixture.detectChanges();
@@ -308,13 +312,13 @@ describe('ProjectsComponent', () => {
           paging: {
             enabled: true,
             pageIndex: 0,
-            pageSize: 25
+            pageSize: 25,
           },
           pager: {
             allowedPageSizes: [25, 50, 100],
             visible: true,
-            showPageSizeSelector: true
-          }
+            showPageSizeSelector: true,
+          },
         })
       );
     });
@@ -323,8 +327,8 @@ describe('ProjectsComponent', () => {
       expect(component.gridOptions).toEqual(
         jasmine.objectContaining({
           paging: {
-            pageSize: 100
-          }
+            pageSize: 100,
+          },
         })
       );
     });
@@ -376,8 +380,8 @@ describe('ProjectsComponent', () => {
 
   describe('deleteProject', () => {
     it('should call deleteConfirmation', async () => {
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({
+      const dialogService = TestBed.inject(MepDialogService);
+      const deleteSpy = spyOn(dialogService, 'deleteConfirmation').and.returnValue({
         afterClosed$: of(false),
       });
 
@@ -388,9 +392,9 @@ describe('ProjectsComponent', () => {
       expect(deleteSpy).toHaveBeenCalled();
     });
 
-    it('should call deleteProject on the facade paasing the project id if confirmation is true and set isDataLoaded to false and projectIdDeleting to the project id', async () => {
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+    it('should call deleteProject on the facade passing the project id if confirmation is true and set isDataLoaded to false and projectIdDeleting to the project id', async () => {
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       const projectsFacade = TestBed.inject(ProjectsFacade);
       const projectsFacadeSpy = spyOn(projectsFacade, 'deleteProject');
       component.isDataLoaded = true;
@@ -404,8 +408,8 @@ describe('ProjectsComponent', () => {
     });
 
     it('should not call deleteProject on the facade or set isDataLoaded to false if confirmation is false ', async () => {
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
       const projectsFacade = TestBed.inject(ProjectsFacade);
       const projectsFacadeSpy = spyOn(projectsFacade, 'deleteProject');
       component.isDataLoaded = true;

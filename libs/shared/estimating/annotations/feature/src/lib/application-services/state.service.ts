@@ -28,7 +28,6 @@ export abstract class StateService {
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract activeLayerId$: Observable<string>;
   abstract selectedSearchId$: Observable<string>;
-  abstract isometricScale$: Observable<boolean>;
   abstract isMetric$: Observable<boolean>;
   abstract activeDrawingSearches$: Observable<SearchResult[]>;
   abstract isCountedUpdated$: Observable<boolean>;
@@ -46,6 +45,7 @@ export abstract class StateService {
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean);
+  abstract replaceDrawingOverlay(overlay: DrawingOverlay);
   abstract getDrawingOverlays(estimateId: string);
   abstract setActiveStyle(styleId: string);
   abstract setActiveLayer(layerId: string);

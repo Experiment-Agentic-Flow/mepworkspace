@@ -46,6 +46,7 @@ import {
   GetDrawingOverlays,
   DeleteDrawingOverlay,
   SaveAndSwapDrawingOverlay,
+  ReplaceDrawingOverlay,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -57,7 +58,6 @@ describe('DrawingsFacade', () => {
   beforeEach(() => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
-    stateService.isometricScale$ = of(false);
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
@@ -698,6 +698,19 @@ describe('DrawingsFacade', () => {
       subject.saveDrawingOverlay(mockOverlay, true);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveAndSwapDrawingOverlay({ name: "Test "} as DrawingOverlay));
+    })
+  });
+
+  describe('replaceDrawingOverlay', ()=>{
+    it('should dispatch a ReplaceDrawingOverlay action',()=>{
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const mockOverlay = { name: "Test "} as DrawingOverlay;
+
+      subject.replaceDrawingOverlay(mockOverlay);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new ReplaceDrawingOverlay({ name: "Test "} as DrawingOverlay));
     })
   });
 

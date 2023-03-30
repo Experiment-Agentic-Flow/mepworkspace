@@ -73,6 +73,7 @@ describe('SharedAnnotationStateService', () => {
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
     deleteDrawingOverlay() {},
+    replaceDrawingOverlay() {},
   };
 
   const scalesFacadeStub = {
@@ -412,17 +413,6 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
-  describe('isometricScale$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('createLinkedView', () => {
     it('Should call viewsFacade.createLinkedView', () => {
       const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
@@ -569,6 +559,20 @@ describe('SharedAnnotationStateService', () => {
       subject.getDrawingOverlays(estimateId);
 
       expect(getDrawingOverlaysSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('replaceDrawingOverlay', () => {
+    it('should call replaceDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacadeStub, 'replaceDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.replaceDrawingOverlay(overlayMock);
+
+      expect(drawingsFacadeStub.replaceDrawingOverlay).toHaveBeenCalled();
     });
   });
 

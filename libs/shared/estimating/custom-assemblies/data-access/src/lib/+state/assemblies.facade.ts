@@ -4,6 +4,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   MeasureType,
+  SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
@@ -32,6 +33,11 @@ export class AssembliesFacade {
   expandedFoldersKeys$ = this.store.select(assembliesQuery.getExpandedFoldersKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
+
+  splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
+  splitterConfigurationForAssemblyBuilder$ = this.store.select(
+    assembliesQuery.getSplitterConfigurationForAssemblyBuilder
+  );
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
@@ -69,8 +75,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
   }
 
-  selectedFolderChanged(selectedFolder: AssemblyFolder) {
-    this.store.dispatch(AssembliesActions.selectFolder({ folder: selectedFolder }));
+  selectedFolderChanged(selectedFolder: AssemblyFolder, rootFolderId: string) {
+    this.store.dispatch(AssembliesActions.selectFolder({ selectedFolder, rootFolderId }));
   }
 
   resetError() {
@@ -147,5 +153,9 @@ export class AssembliesFacade {
 
   duplicateAssembly(assemblyId: string) {
     this.store.dispatch(AssembliesActions.duplicateAssembly({ assemblyId }));
+  }
+
+  saveSplitterConfiguration(config: SplitterConfig) {
+    this.store.dispatch(AssembliesActions.saveSplitterConfiguration({ config }));
   }
 }

@@ -188,6 +188,23 @@
   </dx-scroll-view>
   </dx-popup>
 
+  <!-- Attribute value mapping Dialog -->
+  <dx-popup *ngIf="isAttributeValueMappingDialogVisible$ | async as attribute"
+    [position]="'top'"
+    [fullScreen]="true"
+    [dragEnabled]="false"
+    [height]="'auto'"
+    [showTitle]="true"
+    [title]="attribute.name + ': ' + t('attributeValueMapping') "
+    [visible]="attribute.flag"
+    [showCloseButton]="false"
+    [wrapperAttr]="{ class: 'job-management-grid' }"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-attribute-value-mapping *ngIf="attribute.flag"></mep-attribute-value-mapping>
+  </dx-scroll-view>
+  </dx-popup>
+
   <!-- Add New Header Dialog -->
   <dx-popup *ngIf="isAddNewHeaderDialogVisible$ | async as newHeader"
     [position]="'top'"
@@ -205,21 +222,38 @@
   </dx-scroll-view>
   </dx-popup>
 
-  <!-- Add New Property Dialog -->
-  <dx-popup *ngIf="isAddNewPropertyDialogVisible$ | async as newProperty"
+  <!-- Add New Header Map Dialog -->
+  <dx-popup *ngIf="isAddNewPropertyDialogVisible$ | async as newHeaderMap"
     [position]="'top'"
     [width]="360"
     [height]="'auto'"
     [dragEnabled]="false"
     [showTitle]="true"
     [title]="t('addNewHeaderMap')"
-    [visible]="newProperty.flag"
+    [visible]="newHeaderMap.flag"
     (onHiding)="onAddNewPropertyDialogClose()"
   >
   <dx-scroll-view class="scroll-view">
-    <mep-add-new-property-map (isToastVisible)="isToastVisible($event)" *ngIf="newProperty.flag"></mep-add-new-property-map>
+    <mep-add-new-header-map (isToastVisible)="isToastVisible($event)" *ngIf="newHeaderMap.flag"></mep-add-new-header-map>
   </dx-scroll-view>
   </dx-popup>
+
+    <!-- Add New Property Value Map Dialog -->
+    <dx-popup *ngIf="isAddNewPropertyValueDialogVisible$ | async as newPropertyMap"
+    [position]="'top'"
+    [width]="360"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('addNewPropertyValue')"
+    [visible]="newPropertyMap.flag"
+    (onHiding)="onAddNewPropertyValueDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-add-new-property-value (isToastVisible)="isToastVisible($event)" *ngIf="newPropertyMap.flag"></mep-add-new-property-value>
+  </dx-scroll-view>
+  </dx-popup>
+
 
   <!-- Configuration exists confirmation Dialog -->
   <dx-popup
