@@ -18,7 +18,7 @@ import { LibraryTakeoffDetailComponent } from '../library-takeoff-detail/library
 describe('LibraryTakeoffDetailComponent', () => {
   beforeEach(waitForAsync(() => {
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
-    const libraryTakeoffFacade = MockService(LibraryTakeoffFacade, { availableSizes$: of([]) });
+    const libraryTakeoffFacade = MockService(LibraryTakeoffFacade, { availableSizes$: of([]), selectedSize$: of('') });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],

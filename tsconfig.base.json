@@ -141,6 +141,7 @@
       "@hcworkspace/hcui/takeoff/hvac/model": ["libs/hcui/takeoff/hvac/model/src/index.ts"],
       "@hcworkspace/hcui/takeoff/library/data-access": ["libs/hcui/takeoff/library/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/library/feature": ["libs/hcui/takeoff/library/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/shared/data-access": ["libs/hcui/takeoff/shared/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/shared/feature": ["libs/hcui/takeoff/shared/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/shared/model": ["libs/hcui/takeoff/shared/model/src/index.ts"],
