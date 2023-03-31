@@ -25,7 +25,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
   @ViewChild('selectStandard', { static: true }) selectStandard: TemplateRef<any>;
 
   private readonly unsubscribe$ = new Subject();
-  // update this to include non-standard standards as necessary
   standardsDataSource: Standard[];
   dialogParameters = undefined;
   toolbarItems = [];
