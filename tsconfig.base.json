@@ -330,11 +330,11 @@
       "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
       "@hcworkspace/shared/gainsight/model": ["libs/shared/gainsight/model/src/index.ts"],
       "@hcworkspace/shared/hvac/hvac-settings/feature": ["libs/shared/hvac/hvac-settings/feature/src/index.ts"],
-      "@hcworkspace/shared/hvac/specifications/data-access": [
-        "libs/shared/hvac/specifications/data-access/src/index.ts"
+      "@hcworkspace/shared/hvac/standards/data-access": [
+        "libs/shared/hvac/standards/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/hvac/specifications/feature": ["libs/shared/hvac/specifications/feature/src/index.ts"],
-      "@hcworkspace/shared/hvac/specifications/model": ["libs/shared/hvac/specifications/model/src/index.ts"],
+      "@hcworkspace/shared/hvac/standards/feature": ["libs/shared/hvac/standards/feature/src/index.ts"],
+      "@hcworkspace/shared/hvac/standards/model": ["libs/shared/hvac/standards/model/src/index.ts"],
       "@hcworkspace/shared/legacy/ipaddress": ["libs/shared/legacy/ipaddress/src/index.ts"],
       "@hcworkspace/shared/legacy/logger": ["libs/shared/legacy/logger/src/index.ts"],
       "@hcworkspace/shared/legacy/ui": ["libs/shared/legacy/ui/src/index.ts"],
