@@ -8,18 +8,12 @@ import * as TakeoffPricingQuery from './takeoff-pricing.selectors';
 
 describe('TakeoffPricingFacade', () => {
   let actions$: ReplaySubject<any>;
-  const initialState: SharedTakeoffState = {
-    activeTakeoff: undefined,
-    isTakeoffMeasureTypeReadOnly: false,
-    isTakeoffPanelOpen: false,
-    isLoaded: false,
-  };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [TakeoffPricingFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
+      providers: [TakeoffPricingFacade, provideMockStore({ }), provideMockActions(() => actions$)],
     });
   });
 
