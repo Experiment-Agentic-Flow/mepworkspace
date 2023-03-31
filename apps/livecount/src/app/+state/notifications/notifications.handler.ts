@@ -373,11 +373,11 @@ export class NotificationsHandler {
       this.stylesFacade.jobStyles$,
     ])
       .pipe(
+        take(1),
         map(([featureDevDiffLevelsStyles, companyStyles, jobStyles]) => {
           const styles = featureDevDiffLevelsStyles ? jobStyles : companyStyles;
           return styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase());
         }),
-        take(1)
       )
       .subscribe((style) => {
         if (style) {
