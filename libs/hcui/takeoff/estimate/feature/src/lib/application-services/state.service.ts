@@ -52,6 +52,7 @@ export abstract class StateService {
   abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract featureTopazDiscoveryUK$: Observable<boolean>;
   abstract isUnlinkedSuccessfully$: Observable<boolean>;
+  abstract isDeleteTakeoffSagaEnabled$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
@@ -59,4 +60,5 @@ export abstract class StateService {
   abstract saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);
   abstract unlinkAnnotation(unlinkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string });
   abstract initializeGraphicalTakeoffStateForSaga();
+  abstract deleteTakeoff(deleteItem: { estimateLineItemIdList: string[], annotationGroupId: string, estimateId: string });
 }
