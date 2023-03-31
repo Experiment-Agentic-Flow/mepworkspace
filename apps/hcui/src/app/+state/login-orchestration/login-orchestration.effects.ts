@@ -201,7 +201,7 @@ export class LoginOrchestrationEffects {
         if (
           featureFlagData.TruEst_AccessCraftTable &&
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
-          this.assembliesHelper.checkRegionWithIndustries(
+          this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustriesConfig.regionsIndustries,
             action.applicationSettings.region,
             action.applicationSettings.selectedIndustries
