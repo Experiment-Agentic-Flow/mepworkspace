@@ -70,7 +70,6 @@
     'hcui-canvas-container': hasBottomPanel
   }"
 >
-
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
     <dx-popup
       #deleteTakeoffDialog
@@ -164,12 +163,16 @@
     <mep-canvas-alert *ngIf="takeoffEditingDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
   </div>
 
-  <div *transloco="let d; read: 'sharedAnnotations.drawingCompare.overlayShownAlert'" class="canvas-alert-container overlay-alert-container">
+  <div
+    *transloco="let d; read: 'sharedAnnotations.drawingCompare.overlayShownAlert'"
+    class="canvas-alert-container overlay-alert-container"
+  >
     <mep-canvas-alert
-      *ngIf="(currentDrawingOverlay !== null)"
+      *ngIf="currentDrawingOverlay !== null"
       [message]="d('message')"
       [closeButtonText]="d('closeButton')"
-      (closeButtonClicked)="onCloseCurrentOverlay()">
+      (closeButtonClicked)="onCloseCurrentOverlay()"
+    >
     </mep-canvas-alert>
   </div>
 
@@ -415,7 +418,7 @@
   [mepSpinner]="isStyleSaving$ | async"
   mepSpinnerSize="large"
 >
-  <mep-new-style [style]="style"></mep-new-style>
+  <mep-new-style [style]="style" [styleLevel]="styleLevel"></mep-new-style>
 </dx-popup>
 
 <mep-snackbar
