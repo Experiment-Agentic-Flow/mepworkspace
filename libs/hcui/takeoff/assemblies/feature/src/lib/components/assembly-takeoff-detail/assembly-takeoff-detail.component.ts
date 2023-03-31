@@ -1,9 +1,8 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-assembly-takeoff-detail',
@@ -14,28 +13,23 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
 
   isDestroyed$ = new Subject<void>();
-  takeoffDetail: ActiveTakeoff;
-
-  get descriptionControl() {
-    return this.takeoffForm.get('description');
-  }
-
   constructor(private sharedTakeoffFacade: SharedTakeoffFacade) {}
 
   ngOnInit(): void {
     this.setupTakeoffForm();
 
-    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.isDestroyed$)).subscribe((activeTakeoff) => {
-      this.takeoffDetail = activeTakeoff;
-      if (activeTakeoff) {
-        this.descriptionControl.reset();
-        this.descriptionControl.setValue(activeTakeoff.description);
-      }
-    });
+    this.sharedTakeoffFacade.activeTakeoff$
+      .pipe(
+        filter((takeoff) => !!takeoff),
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((takeoff) => {
+        this.takeoffForm.controls.description.setValue(takeoff.description, { emitEvent: false });
+      });
   }
 
   private setupTakeoffForm() {
-    this.takeoffForm.addControl('description', new FormControl('', [Validators.required]));
+    this.takeoffForm.addControl('description', new FormControl('', []));
   }
 
   ngOnDestroy() {
