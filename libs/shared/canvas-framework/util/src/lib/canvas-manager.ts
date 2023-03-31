@@ -92,7 +92,6 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { PdfLoader } from './utils/pdf-loader';
 import { PdfManager } from './utils/pdf-manager';
-import WorkspaceTool from './tools/workspace';
 
 @Injectable({
   providedIn: 'root',
@@ -1648,21 +1647,21 @@ export class CanvasManager {
   }
 
   temporaryLockByGroupType(groupType: any, renderCanvas: any) {
-    this.forEachObject(obj => {
+    this.forEachObject((obj) => {
       if (obj.groupType === groupType) {
-          obj.set({
+        obj.set({
           selectable: false,
           hasControls: false,
           hasBorders: false,
           locked: true,
         });
       }
-    })
+    });
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
   temporaryDisableAll() {
-    this.forEachObject(obj => {
+    this.forEachObject((obj) => {
       obj.set({
         selectable: false,
         hasControls: false,
@@ -1675,12 +1674,12 @@ export class CanvasManager {
   }
 
   private forEachObject(func: (obj) => void) {
-    ActiveCanvas.canvas.getObjects().forEach(func)
+    ActiveCanvas.canvas.getObjects().forEach(func);
   }
 
   disableAllTakeoff() {
     this.clearSelection();
-    this.forEachObject(obj => {
+    this.forEachObject((obj) => {
       if (this.annotationObjectInfo.isLinked(obj)) {
         obj.set({
           selectable: false,
@@ -1689,24 +1688,24 @@ export class CanvasManager {
           locked: true,
         });
       }
-    })
+    });
     ActiveCanvas.canvas.requestRenderAll();
   }
 
   enableAllTakeoff() {
-    this.forEachObject(obj => {
+    this.forEachObject((obj) => {
       if (this.annotationObjectInfo.isLinked(obj)) {
         obj.set({
           locked: false,
         });
         Utilities.setObjectSelectionBehavior(obj);
       }
-    })
+    });
     ActiveCanvas.canvas.requestRenderAll();
   }
 
   disableAllExcept(groupId: string) {
-    this.forEachObject(obj => {
+    this.forEachObject((obj) => {
       if (obj.groupId && obj.groupId.toLowerCase() !== groupId.toLowerCase()) {
         obj.set({
           selectable: false,
@@ -1715,7 +1714,7 @@ export class CanvasManager {
           locked: true,
         });
       }
-    })
+    });
     ActiveCanvas.canvas.requestRenderAll();
   }
 
