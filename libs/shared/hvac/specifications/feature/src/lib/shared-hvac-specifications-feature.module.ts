@@ -20,6 +20,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
 import { MaterialDetailsComponent } from './components/material-details/material-details.component';
 import { SharedHvacSettingsFeatureModule } from '@hcworkspace/shared/hvac/hvac-settings/feature';
+import { FlatSheetPriceCellTemplateComponent } from './components/material-details/templates/flat-sheet-price-cell-template.component';
 
 @NgModule({
   imports: [
@@ -46,6 +47,7 @@ import { SharedHvacSettingsFeatureModule } from '@hcworkspace/shared/hvac/hvac-s
     EditDialogComponent,
     MaterialDetailsComponent,
     WeightCellTemplateComponent,
+    FlatSheetPriceCellTemplateComponent,
     UnderConstructionComponent
   ],
   providers: [

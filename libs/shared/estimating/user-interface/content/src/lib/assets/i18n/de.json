@@ -1,7 +1,8 @@
 {
   "itemDescription": {
     "itemDescription": "Bezeichnung",
-    "descriptionRequired": "Die Bezeichnung ist erforderlich"
+    "descriptionRequired": "Die Bezeichnung ist erforderlich",
+    "placeholder": "Beschreibung eingeben"
   },
   "itemCatalogNumber": {
     "catalogNumber": "Katalognummer"
