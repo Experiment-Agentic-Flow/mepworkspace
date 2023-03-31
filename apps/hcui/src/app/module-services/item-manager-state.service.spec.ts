@@ -11,6 +11,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { MockService } from 'ng-mocks';
+import { ContentViewTypeService } from '../services/content-view-type.service';
 
 describe('ItemManagerStateService', () => {
   let assembliesHelper: AssembliesHelper;
@@ -36,6 +37,10 @@ describe('ItemManagerStateService', () => {
     selectedCustomer$: of(),
   };
 
+  const contentViewTypeService = MockService(ContentViewTypeService, {
+    viewType$: EMPTY,
+  });
+
   beforeEach(() => {
     assembliesHelper = MockService(AssembliesHelper);
     spyOnAllFunctions(assembliesHelper);
@@ -50,6 +55,7 @@ describe('ItemManagerStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacade },
         { provide: AssembliesHelper, useValue: assembliesHelper },
+        { provide: ContentViewTypeService, useFactory: () => contentViewTypeService}
       ],
     });
   });
@@ -125,13 +131,17 @@ describe('ItemManagerStateService', () => {
       { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
       { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
       { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
-      { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
-      ].forEach((testCase) =>
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-OTHER',
+        checkRegionWithIndustries: false,
+        accessCraftTableEnabled: false,
+      },
+    ].forEach((testCase) =>
       it(`should provide value ${testCase.accessCraftTableEnabled} for accessCraftTable when 
         feature flag is ${testCase.featureFlag},
         feature is ${testCase.feature} and 
         checkRegionWithIndustries is ${testCase.checkRegionWithIndustries}`, (done) => {
-
         const trimbleLicense = {
           features: [testCase.feature],
         } as TrimbleLicense;
@@ -139,9 +149,7 @@ describe('ItemManagerStateService', () => {
         licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
         licenseFacade.license$ = of(trimbleLicense);
 
-        (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(
-          testCase.checkRegionWithIndustries
-        );
+        (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(testCase.checkRegionWithIndustries);
 
         const subject = TestBed.inject(ItemManagerStateService);
         subject.accessCraftTableEnabled$.subscribe((result) => {
