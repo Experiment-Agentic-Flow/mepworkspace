@@ -26,27 +26,31 @@ export class JobConfigurationComponent implements OnInit {
   public jobConfigurationData: JobConfigurationModel[];
   private unsubscribe = new Subject<void>();
   public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
+  public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
   public tabs: any[];
   public breadcrumbList: Breadcrumb[] = [];
   public activeTab = 'Job Configuration';
+  public isToastVisibleFlag = false;
+  public jobConfigData: JobConfigurationModel = {
+    id: null,
+    importedFileHeader: null,
+    sampleValue: null,
+    mappedTo: null,
+    businessRule: null,
+    notes: null,
+    mapStatus: null,
+    approvalStatus: null,
+  };
 
   constructor(private jobManagamentFacade: JobManagementFacade, private router: Router) { }
 
   ngOnInit(): void {
     this.onJobConfigPopulateData();
+    this.loadTabs();
     this.importedFileHeaders = importedFileHeaders;
     this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
-    this.tabs = [
-      {
-        id: JobManagamentTabs.JobConfiguration,
-        label: JobManagamentTabs.JobConfiguration,
-        active: true
-      },
-      {
-        id: JobManagamentTabs.JobConfigurationPreview,
-        label: JobManagamentTabs.JobConfigurationPreview,
-      }
-    ]
+    this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
+
     this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
     if(!this.breadcrumbList) {
       this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
@@ -108,6 +112,42 @@ export class JobConfigurationComponent implements OnInit {
 
   public receiveApprovalStatusValue(event: boolean){
     this.approvalStatusValueCheck = event;
+  }
+
+  public onAddNewHeaderDialogClose() {
+    let newHeader: AddNewHeaderDialog = {
+      flag: false,
+      newHeaderData: this.jobConfigData,
+      jobConfigData: [],
+    };
+    this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
+  }
+
+  public onAddNewPropertyDialogClose() {
+    let newPropertyDialog: NewPropertyDialog = {
+      flag: false,
+      jobConfigData: this.jobConfigData,
+    };
+    this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
+  }
+
+  // Using static toaster until API's are ready
+  public isToastVisible(eve: boolean) {
+    this.isToastVisibleFlag = eve;
+  }
+
+  private loadTabs() {
+    this.tabs = [
+      {
+        id: JobManagamentTabs.JobConfiguration,
+        label: JobManagamentTabs.JobConfiguration,
+        active: true
+      },
+      {
+        id: JobManagamentTabs.JobConfigurationPreview,
+        label: JobManagamentTabs.JobConfigurationPreview,
+      }
+    ]
   }
 
   private onJobConfigPopulateData() {

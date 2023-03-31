@@ -42,7 +42,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public isAddNewMfrDialogVisible$: Observable<boolean>;
   public isConfirmationDialogVisible$: Observable<ConfirmationDialog>;
   public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
-  public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
   public isJobTransformDialogVisible$: Observable<JobTransformDialog>;
   public isJobConfigReviewDialogVisible$: Observable<JobConfigReviewDialog>;
   public isJobConfigReworkDialogVisible$: Observable<JobConfigReworkDialog>;
@@ -76,7 +75,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.isJobImportDialogVisible$ = this.jobManagamentFacade.isJobImportDialogVisible$;
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
     this.isJobConfigDialogVisible$ = this.jobManagamentFacade.isJobConfigDialogVisible$;
-    this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
     this.isAddNewPropertyValueDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyValueDialogVisible$;
     this.isJobTransformDialogVisible$ = this.jobManagamentFacade.isJobTransformDialogVisible$;
     this.isConfirmationDialogVisible$ = this.jobManagamentFacade.isConfirmationDialogVisible$;
@@ -192,23 +190,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.isConfigExistsFlag = false;
   }
 
-  public onAddNewHeaderDialogClose() {
-    let newHeader: AddNewHeaderDialog = {
-      flag: false,
-      newHeaderData: this.jobConfigData,
-      jobConfigData: [],
-    };
-    this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
-  }
-
-  public onAddNewPropertyDialogClose() {
-    let newPropertyDialog: NewPropertyDialog = {
-      flag: false,
-      jobConfigData: this.jobConfigData,
-    };
-    this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
-  }
-
   public onAddNewPropertyValueDialogClose() {
     let newPropertyValueDialog: NewPropertyValueDialog = {
       flag: false,
@@ -220,11 +201,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       }
     };
     this.jobManagamentFacade.handleAddNewPropertyValueDialog(newPropertyValueDialog);
-  }
-
-  // Using static toaster until API's are ready
-  public isToastVisible(eve: boolean) {
-    this.isToastVisibleFlag = eve;
   }
 
   public onConfirmDialogYes() {

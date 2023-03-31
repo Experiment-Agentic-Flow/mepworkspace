@@ -205,25 +205,8 @@
   </dx-scroll-view>
   </dx-popup>
 
-  <!-- Add New Header Dialog -->
-  <dx-popup *ngIf="isAddNewHeaderDialogVisible$ | async as newHeader"
-    [position]="'top'"
-    [width]="360"
-    [height]="'auto'"
-    [maxHeight]="600"
-    [dragEnabled]="false"
-    [showTitle]="true"
-    [title]="t('addNewHeader')"
-    [visible]="newHeader.flag"
-    (onHiding)="onAddNewHeaderDialogClose()"
-  >
-  <dx-scroll-view class="scroll-view">
-    <mep-add-new-header *ngIf="newHeader.flag"></mep-add-new-header>
-  </dx-scroll-view>
-  </dx-popup>
-
-    <!-- Add New Property Value Map Dialog -->
-    <dx-popup *ngIf="isAddNewPropertyValueDialogVisible$ | async as newPropertyMap"
+  <!-- Add New Property Value Map Dialog -->
+  <dx-popup *ngIf="isAddNewPropertyValueDialogVisible$ | async as newPropertyMap"
     [position]="'top'"
     [width]="360"
     [height]="'auto'"
@@ -237,7 +220,6 @@
     <mep-add-new-property-value (isToastVisible)="isToastVisible($event)" *ngIf="newPropertyMap.flag"></mep-add-new-property-value>
   </dx-scroll-view>
   </dx-popup>
-
 
   <!-- Configuration exists confirmation Dialog -->
   <dx-popup

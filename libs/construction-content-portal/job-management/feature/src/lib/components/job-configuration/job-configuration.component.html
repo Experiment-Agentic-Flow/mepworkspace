@@ -35,6 +35,7 @@
         </div>
         <div class="col-xl-2 add-new-header">
           <dx-button
+            id="addNewHeaderBtn"
             class="download-btn"
             stylingMode="outlined"
             type="default"
@@ -45,6 +46,7 @@
         </div>
         <div class="col-xl-6 source-file">
           <dx-button
+            id="jobConfigSourceFileBtn"
             class="source-btn"
             stylingMode="outlined"
             type="default"
@@ -77,8 +79,9 @@
       </div>
       <div class="job-config-footer">
         <div class="row">
-          <div class="col-xl-12">
+          <div class="btns col-xl-12">
               <dx-button
+                id="jobConfigCancelBtn"
                 class="cancel-btn"
                 stylingMode="outlined"
                 type="default"
@@ -87,6 +90,7 @@
               >
               </dx-button>
               <dx-button
+                id="jobConfigSaveBtn"
                 class="save-btn"
                 stylingMode="contained"
                 type="default"
@@ -94,6 +98,7 @@
               >
               </dx-button>
               <dx-button
+                id="jobConfigSubmitBtn"
                 class="submit-btn"
                 stylingMode="contained"
                 type="default"
@@ -113,6 +118,7 @@
         <div class="col-xl-6"></div>
         <div class="col-xl-6 source-file-preview">
           <dx-button
+            id="jobConfigPreviewSourceBtn"
             class="source-btn"
             stylingMode="outlined"
             type="default"
@@ -131,6 +137,7 @@
 
   <!-- Add New Header Map Dialog -->
   <dx-popup *ngIf="isAddNewPropertyDialogVisible$ | async as newHeaderMap"
+    id="addNewHeaderMapPopup"
     [position]="'top'"
     [width]="360"
     [height]="'auto'"
@@ -138,12 +145,35 @@
     [showTitle]="true"
     [title]="t('addNewHeaderMap')"
     [visible]="newHeaderMap.flag"
+    (onHiding)="onAddNewPropertyDialogClose()"
   >
   <dx-scroll-view class="scroll-view">
-    <mep-add-new-header-map *ngIf="newHeaderMap.flag"></mep-add-new-header-map>
+    <mep-add-new-header-map (isToastVisible)="isToastVisible($event)" *ngIf="newHeaderMap.flag"></mep-add-new-header-map>
+  </dx-scroll-view>
+  </dx-popup>
+
+  <!-- Add New Header Dialog -->
+  <dx-popup *ngIf="isAddNewHeaderDialogVisible$ | async as newHeader"
+    id="addNewHeaderPopup"
+    [position]="'top'"
+    [width]="360"
+    [height]="'auto'"
+    [maxHeight]="600"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('addNewHeader')"
+    [visible]="newHeader.flag"
+    (onHiding)="onAddNewHeaderDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-add-new-header *ngIf="newHeader.flag"></mep-add-new-header>
   </dx-scroll-view>
   </dx-popup>
 
 </div>
+
+<!-- Using static toaster until API's are ready -->
+<dx-toast [(visible)]="isToastVisibleFlag" [type]="'success'" [message]="'Request Submitted'">
+</dx-toast>
 
 
