@@ -402,6 +402,22 @@ describe('Active Canvas', () => {
     });
   });
 
+  describe('removeWhiteFromImage()', () => {
+    it('should add a remove color filter to an image ', () => {
+      const mockImage = <any>{
+        filters: [],
+        applyFilters() {},
+      };
+
+      spyOn(mockImage, 'applyFilters');
+
+      ActiveCanvas.removeWhiteFromImage(mockImage);
+
+      expect(mockImage.applyFilters).toHaveBeenCalled();
+      expect(mockImage.filters[0]).toBeInstanceOf(fabric.Image.filters.RemoveColor);
+    });
+  });
+
   describe('setCanvasTextureSize()', () => {
     it('should set the canvas size to the biggest width if largest width is bigger than the largest height of an array of images', () => {
       const imageArray = [

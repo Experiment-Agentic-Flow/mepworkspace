@@ -426,20 +426,6 @@ describe('DrawingGridComponent', () => {
         ],
       ]);
     });
-
-    it('should always provide the same drawings observable', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([]);
-      drawingsFacade.convertingDrawings$ = <any>of([]);
-
-      const fixture = TestBed.createComponent(DrawingGridComponent);
-      fixture.detectChanges();
-
-      const drawingsA = fixture.componentInstance.drawings$;
-      const drawingsB = fixture.componentInstance.drawings$;
-
-      expect(drawingsA === drawingsB).toBeTruthy();
-    });
   });
 
   describe('onToolbarPreparing', () => {
@@ -1479,6 +1465,27 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
 
       expect(drawingFacade.downloadDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should NOT work with the original drawing', () => {
+      // This test is needed so that we ensure the grid is not modifying the immutable state data and causing a break.
+      // For e.g. if we want to rename the drawing name clicking on the name, writing the new name and pressing enter
+      // or clicking outside the grid. If we are not creating a copy of the state data the page will break
+      // and all the functionalities will not work anymore.
+      const drawings = Object.freeze([{ name: 'drawing-name' }]) as Drawing[];
+      const allScales = [{ name: 'scale-name1' }, { name: 'scale-name2' }] as Scale[];
+      const scales = [{ name: 'scale-name1' }] as Scale[];
+      drawingsFacade.allDrawings$ = of(drawings);
+      drawingsFacade.convertingDrawings$ = of([]);
+      drawingsFacade.allScales$ = of(allScales);
+      scalesServiceStub.scales$ = of(scales);
+
+      component.ngOnInit();
+
+      const hasTheSameReference = component.drawings[0] === drawings[0];
+      expect(hasTheSameReference).toEqual(false);
     });
   });
 });

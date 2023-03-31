@@ -89,16 +89,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.assembliesFacade.expandedFoldersKeys$.pipe(takeUntil(this.unsubscribe$)).subscribe((expandedFoldersKeys) => {
       this.folderIdsToExpand = expandedFoldersKeys;
     });
-
-    this.assembliesFacade.saveFolderStatus$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
-      if (
-        status === FolderStatusMode.Done &&
-        this.selectedFolder &&
-        !this.treeList.instance.isRowExpanded(this.selectedFolder.id)
-      ) {
-        this.onRowExpanding({ key: this.selectedFolder.id });
-      }
-    });
   }
 
   ngAfterViewInit() {
@@ -135,7 +125,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     if (selectedRowData.length === 1 && selectedRowData[0].id !== this.selectedFolder?.id) {
       this.assembliesFacade.selectedFolderChanged(selectedRowData[0], this.rootValue);
       //this is needed when the page is reached from a redirect, from assembly-builder with "Close" for ex.
-      //because the selected folder might be outside the view (somwhere down in the list)
+      //because the selected folder might be outside the view (somewhere down in the list)
       e.component.navigateToRow(e.selectedRowKeys[0]);
     }
   }
