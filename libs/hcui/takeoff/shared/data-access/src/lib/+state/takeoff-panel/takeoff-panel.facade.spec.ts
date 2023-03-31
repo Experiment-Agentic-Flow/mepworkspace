@@ -10,12 +10,6 @@ import { TakeoffPanelFacade } from './takeoff-panel.facade';
 
 describe('SharedTakeoffPanelFacade', () => {
   let actions$: ReplaySubject<any>;
-  const initialState: SharedTakeoffState = {
-    activeTakeoff: undefined,
-    isTakeoffMeasureTypeReadOnly: false,
-    isTakeoffPanelOpen: false,
-    isLoaded: false,
-  };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -24,9 +18,7 @@ describe('SharedTakeoffPanelFacade', () => {
       imports: [],
       providers: [
         TakeoffPanelFacade,
-        provideMockStore({
-          initialState,
-        }),
+        provideMockStore({ }),
         provideMockActions(() => actions$),
       ],
     });

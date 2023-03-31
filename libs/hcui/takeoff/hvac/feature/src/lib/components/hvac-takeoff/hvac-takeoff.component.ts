@@ -7,6 +7,7 @@ import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transl
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 
 @Component({
   selector: 'mep-hvac-takeoff',
@@ -27,6 +28,7 @@ export class HvacTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private sharedTakeoffFacade: SharedTakeoffFacade,
+    private hvacTakeoffFacade: HvacTakeoffFacade,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     const featureScope = scopes.find((x) => x.scope === featureScopeName);
@@ -48,7 +50,7 @@ export class HvacTakeoffComponent implements OnInit, OnDestroy {
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemAdded$.subscribe((e) => {
       const searchedItem = e.data as any;
-      this.sharedTakeoffFacade.takeoffContentSelected(
+      this.hvacTakeoffFacade.takeoffContentSelected(
         searchedItem.catalog,
         searchedItem.itemId
       );
