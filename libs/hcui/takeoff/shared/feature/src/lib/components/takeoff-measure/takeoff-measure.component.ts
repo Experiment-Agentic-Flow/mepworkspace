@@ -1,6 +1,6 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
 
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -14,7 +14,6 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
 })
 export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
-  @Input() isValidationEnabled = false;
   @Input() isMeasureTypeVisible = true;
 
   @ViewChild('countInput') countInput: DxNumberBoxComponent;
@@ -25,12 +24,14 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   readonly formControlName = 'takeoffMeasure';
 
   readonly measureForm = this.formBuilder.group({
-    measureType: new FormControl<ItemMeasureType>({ value: ItemMeasureType.Count, disabled: false }),
+    measureType: new FormControl<ItemMeasureType>(ItemMeasureType.Count),
     count: new FormControl<number>(null, [this.validateCount.bind(this)]),
     length: new FormControl<number>(null, [this.validateLength.bind(this)]),
   });
 
   readonly measureTypes: { displayName: string; value: ItemMeasureType }[];
+
+  isMeasureReadOnly$: Observable<boolean>;
 
   constructor(private takeoffMeasureFacade: TakeoffMeasureFacade, private formBuilder: FormBuilder) {
     this.measureTypes = Object.entries(ItemMeasureType).map(([key, value]) => ({ displayName: key, value }));
@@ -98,11 +99,8 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
       this.measureForm.controls.length.setValue(length.quantity);
     });
 
-    this.takeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$
-      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
-      .subscribe((isTakeoffMeasureTypeReadOnly) => {
-        this.toggleFormReadOnly(isTakeoffMeasureTypeReadOnly);
-      });
+    this.isMeasureReadOnly$ = this.takeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$
+      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$));
   }
 
   ngOnDestroy(): void {
@@ -111,7 +109,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   onMeasureTypeChange() {
-    this.takeoffMeasureFacade.measureTypeSelected(this.measureForm.controls.measureType.value);
     this.focusQuantityInput();
   }
 
@@ -169,17 +166,5 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
       .subscribe((measureType: ItemMeasureType) => {
           this.takeoffMeasureFacade.measureTypeSelected(measureType);
       });
-  }
-
-  private toggleFormReadOnly(isTakeoffMeasureTypeReadOnly) {
-    if (isTakeoffMeasureTypeReadOnly) {
-      this.measureForm.controls.measureType.disable(this.withoutEmit);
-      this.measureForm.controls.count.disable(this.withoutEmit);
-      this.measureForm.controls.length.disable(this.withoutEmit);
-    } else {
-      this.measureForm.controls.measureType.enable(this.withoutEmit);
-      this.measureForm.controls.count.enable(this.withoutEmit);
-      this.measureForm.controls.length.enable(this.withoutEmit);
-    }
   }
 }
