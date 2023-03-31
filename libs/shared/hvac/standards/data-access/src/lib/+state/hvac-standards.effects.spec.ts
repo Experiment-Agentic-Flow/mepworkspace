@@ -321,7 +321,7 @@ describe('HvacStandardsEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should redirect to /apiError when an error occurs on getAllStandards', () => {
+    it('should redirect to /apiError when an error occurs on getStandards', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(ToastService);
