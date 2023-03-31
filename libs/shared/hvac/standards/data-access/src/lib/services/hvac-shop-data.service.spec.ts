@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HvacShopDataService } from './hvac-shop-data.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Gauge, Metal, Shop } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacShopDataService', () => {
   const config: HvacStandardsConfig = <any>{};
@@ -135,6 +135,26 @@ describe('HvacShopDataService', () => {
     }));
   });
 
+  describe('editStandard', () => {
+    it('should return an edited standard', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const name = 'New standard name';
+      const standardId = 'standardId';
+      const request = {name: 'Old standard name'};
+      const editedStandard = {name: name, standardId: standardId};
+      const editStandardSpy = spyOn(service, 'editMockStandard').and.returnValue(editedStandard);
+      const emissions = [];
+      service.editStandard(standardId, request).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(editStandardSpy).toHaveBeenCalledTimes(1);
+      expect(editStandardSpy).toHaveBeenCalledWith(standardId, request);
+      expect(emissions[0]).toEqual(editedStandard);
+    }));
+  });
+
   describe('getAllMetals', () => {
     it('should get all metals', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
@@ -171,7 +191,7 @@ describe('HvacShopDataService', () => {
     it('should return an edited metal', () => {
       const metalId = 'metalId';
       const name = 'New metal name';
-      const request = {name: name, shopId: 'shopId'};
+      const request : UpdateMetalRequest = {name: name};
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       const editedMetal = service.editMockMetal(metalId, request);
 
@@ -205,6 +225,49 @@ describe('HvacShopDataService', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       const gauges = service.getMockGauges('Aluminum');
       expect(gauges.length).toBe(4);
+    });
+  });
+
+  describe('getStandards', () => {
+    it('should get all standards', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      // mock the results so that we can test what we get back
+      const testStandards: Standard[] = [
+        { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)"},
+        { "standardId": "GalvanizedSteel SMACNA", "name": "Galvanized Steel SMACNA (Mock)"},
+      ];
+      const getStandardsSpy = spyOn(service, 'getMockStandards').and.returnValue(testStandards);
+      const emissions = [];
+      service.getStandards(null).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(getStandardsSpy).toHaveBeenCalledTimes(1);
+      expect(emissions[0]).toEqual(testStandards);
+    }));
+  });
+
+  describe('getMockStandards', () => {
+    it('should get standards', () => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const standards = service.getMockStandards();
+      expect(standards[0].standardId).toBe("Aluminum SMACNA Low Pressure");
+      expect(standards[0].name).toBe("Aluminum SMACNA Low Pressure (Mock)");
+      expect(standards.length).toBe(37);
+    });
+  });
+
+  describe('editMockStandard', () => {
+    it('should return an edited standard', () => {
+      const standardId = 'standardId';
+      const name = 'New standard name';
+      const request : UpdateStandardRequest = {name: name};
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const editedStandard = service.editMockStandard(standardId, request);
+
+      expect(editedStandard.name).toBe(name);
+      expect(editedStandard.standardId).toBe(standardId);
     });
   });
 });

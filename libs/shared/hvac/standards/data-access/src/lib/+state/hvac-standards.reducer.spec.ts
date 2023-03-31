@@ -5,7 +5,7 @@ import {
   initialState,
 } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
-import { Gauge, Metal } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandards Reducer', () => {
   const gauges : Gauge[] = [
@@ -42,6 +42,26 @@ describe('HvacStandards Reducer', () => {
     expect(result.metals.length).toEqual(2);
   });
 
+  it('should edit standard on editStandardSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      termsOfService: null,
+      standards: [
+        { standardId: 'standardId1', name: 'Standard 1' },
+        { standardId: 'standardId2', name: 'Standard 2' },
+      ],
+    };
+
+    const standard = { standardId: 'standardId1', name: 'Standard 1 Edited' };
+
+    const action = hvacStandardsActions.editStandardSuccess({ payload: standard });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    // the state order is not necessarily preserved, so finding them by index won't work
+    expect(result.standards.find((m) => m.standardId == 'standardId1').name).toEqual('Standard 1 Edited');
+    expect(result.standards.find((m) => m.standardId == 'standardId2').name).toEqual('Standard 2');
+    expect(result.standards.length).toEqual(2);
+  });
+
   it('should set gauges on loadGaugesSuccess', () => {
     const previousState: HvacStandardsState = <any>{};
 
@@ -65,6 +85,21 @@ describe('HvacStandards Reducer', () => {
 
     expect(result.metals[0].name).toEqual('Metal 1');
     expect(result.metals).toEqual(metals);
+  });
+
+  it('should set standards on loadStandardsSuccess', () => {
+    const previousState: HvacStandardsState = <any>{};
+
+    const standards: Standard[] = [
+      { standardId: 'standardId1', name: 'Standard 1' },
+      { standardId: 'standardId2', name: 'Standard 2' },
+    ];
+
+    const action = hvacStandardsActions.loadStandardsSuccess({ standards });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    expect(result.standards[0].name).toEqual('Standard 1');
+    expect(result.standards).toEqual(standards);
   });
 
   it('should set gauges on setGauges', () => {
@@ -91,6 +126,19 @@ describe('HvacStandards Reducer', () => {
     const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
     expect(result.selectedMaterialId).toEqual(selectedMaterialId);
+  });
+
+  it('should set selectedStandardId on setSelectedStandard', () => {
+    const previousState: HvacStandardsState = <any>{
+      selectedStandardId: null,
+    };
+
+    const selectedStandardId = 'selectedStandardId';
+
+    const action = hvacStandardsActions.setSelectedStandard({ standardId: selectedStandardId });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    expect(result.selectedStandardId).toEqual(selectedStandardId);
   });
 
   it('should return the previous state', () => {
