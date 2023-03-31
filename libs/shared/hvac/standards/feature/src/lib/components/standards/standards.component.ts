@@ -77,15 +77,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
         hideItem$: of(false),
         id: 'selectStandard',
       }),
-      createToolbarItem({
-        ...defaultEditToolbarItem,
-        disableItem$: this.isEditDisabled$,
-        tooltipText: this.getEditItemTooltip(),
-        location: 'after',
-        itemClicked: (action: MEPToolbarItem) => {
-          this.openEditDialog();
-        },
-      }),
+      // createToolbarItem({
+      //   ...defaultEditToolbarItem,
+      //   disableItem$: this.isEditDisabled$,
+      //   tooltipText: this.getEditItemTooltip(),
+      //   location: 'after',
+      //   itemClicked: (action: MEPToolbarItem) => {
+      //     this.openEditDialog();
+      //   },
+      // }),
     ] as MEPToolbarItem[];
   }
 
