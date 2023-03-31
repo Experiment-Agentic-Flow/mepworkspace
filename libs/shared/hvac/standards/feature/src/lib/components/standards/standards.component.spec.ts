@@ -143,7 +143,7 @@ describe('StandardsComponent', () => {
           label: 'en.hvacStandards.standards.editStandardDialog.standardName',
           cancel: 'en.cancelButton',
           submit: 'en.saveButton',
-          maxLength: 50,
+          maxLength: 128,
           duplicateNameErrorMessage: 'en.hvacStandards.standards.editStandardDialog.duplicateNameMessage',
         };
 
