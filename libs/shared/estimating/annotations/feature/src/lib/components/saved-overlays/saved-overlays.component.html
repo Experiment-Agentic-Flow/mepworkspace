@@ -1,13 +1,14 @@
 <div id="overlayContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
+  <h3 class="subtitle" id="drawingComparePanelHeaderSubtitle">{{ t('savedOverlays') }}</h3>
   <div class="header-row">
     <div id="nameHeader" class="list-header">{{ t('name') }}</div>
     <div id="useAsBackgroundHeader" class="list-header">{{ t('view') }}</div>
   </div>
 
-  <div class="list-container" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
+  <div class="list-container">
     <dx-list
       #savedOverlaysList
-      [dataSource]="savedOverlays"
+      [dataSource]="overlaysForDrawing"
       (onSelectionChanged)="onSelectionChanged($event)"
       [selectionMode]="single"
       [activeStateEnabled]="true"
@@ -40,8 +41,7 @@
 
     <div class="text-buttons">
       <button
-        id="exportOverlayButton"
-        [disabled]="selectedKeys.length < 1"
+        id="exportOverlayButton"       
         class="t-button secondary-color overlay-buttons"
         mepEllipsify
         (click)="onExportOverlayClicked()"
@@ -59,10 +59,4 @@
       </button>
     </div>
   </div>
-</div>
-
-
-
-<div id="exportOverlaysDialogContainer" *transloco="let d; read: 'sharedAnnotations.exportOverlays'">
-  <mep-export-overlay-popup [overlays]="savedOverlays" [isOpen]="isExportOverlayPopupOpen" (closeClicked)="onCloseExportOverlayClicked()"></mep-export-overlay-popup>
 </div>
