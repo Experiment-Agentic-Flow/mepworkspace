@@ -15,6 +15,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
 export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   @Input() isValidationEnabled = false;
+  @Input() isMeasureTypeVisible = true;
 
   @ViewChild('countInput') countInput: DxNumberBoxComponent;
   @ViewChild('lengthInput') lengthInput: DxNumberBoxComponent;
@@ -38,17 +39,47 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   private validateCount(control: FormControl) {
-    const valueIsValid = control.value || control.value === 0;
-    if (this.measureForm && this.measureForm.controls.measureType.value === ItemMeasureType.Count && !valueIsValid) {
-      return { required: true };
+    const countValueIsValid = control.value || control.value === 0;
+    if (this.isMeasureTypeVisible) {
+      // Only Count entry allowed
+      if (
+        this.measureForm &&
+        this.measureForm.controls.measureType.value === ItemMeasureType.Count &&
+        !countValueIsValid
+      ) {
+        return { required: true };
+      }
+    } else {
+      // Count & Length entry allowed
+      if (!countValueIsValid) {
+        const lengthValueIsValid = this.lengthInput?.value || this.lengthInput?.value === 0;
+        if (this.measureForm && !lengthValueIsValid) {
+          return { required: true };
+        }
+      }
     }
     return null;
   }
 
   private validateLength(control: FormControl) {
-    const valueIsValid = control.value || control.value === 0;
-    if (this.measureForm && this.measureForm.controls.measureType.value === ItemMeasureType.Length && !valueIsValid) {
-      return { required: true };
+    const lengthValueIsValid = control.value || control.value === 0;
+    if (this.isMeasureTypeVisible) {
+      // Only Length entry allowed
+      if (
+        this.measureForm &&
+        this.measureForm.controls.measureType.value === ItemMeasureType.Length &&
+        !lengthValueIsValid
+      ) {
+        return { required: true };
+      }
+    } else {
+      // Count & Length entry allowed
+      if (!lengthValueIsValid) {
+        const countValueIsValid = this.countInput?.value || this.countInput?.value === 0;
+        if (this.measureForm && !countValueIsValid) {
+          return { required: true };
+        }
+      }
     }
     return null;
   }
@@ -62,11 +93,21 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     this.focusQuantityInput();
 
     this.takeoffMeasureFacade.updateTakeoffCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
-      this.countInput.value = count.quantity;
+      //Allow for undo
+      if (count.quantity === 0) {
+        this.takeoffMeasureFacade.takeoffCountCleared();
+      } else {
+        this.countInput.value = count.quantity;
+      }
     });
 
     this.takeoffMeasureFacade.updateTakeoffLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
-      this.lengthInput.value = length.quantity;
+      //Allow for undo
+      if (length.quantity === 0 && (this.lengthInput.value === null || this.lengthInput.value > 0)) {
+        this.takeoffMeasureFacade.takeoffLengthCleared();
+      } else {
+        this.lengthInput.value = length.quantity;
+      }
     });
   }
 
@@ -76,6 +117,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   onMeasureTypeChange() {
+    this.takeoffMeasureFacade.measureTypeSelected(this.measureForm.controls.measureType.value);
     this.focusQuantityInput();
   }
 
@@ -89,6 +131,11 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
 
   focusQuantityInput() {
     setTimeout(() => {
+      if (!this.isMeasureTypeVisible) {
+        this.lengthInput.instance.focus();
+        return;
+      }
+
       switch (this.measureForm.controls.measureType.value) {
         case ItemMeasureType.Count:
           this.countInput.instance.focus();

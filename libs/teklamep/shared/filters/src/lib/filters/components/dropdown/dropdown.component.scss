@@ -83,7 +83,11 @@
       padding-bottom: 1px;
     }
 
-    .dx-texteditor-container .dx-texteditor-input-container {
+    .dx-texteditor-container {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+    .dx-texteditor-input-container {
       padding-right: 0;
       padding-left: 0;
       min-width: 30px;
@@ -95,7 +99,10 @@
       }
 
       .dx-tag + .dx-texteditor-input {
+        min-width: 2px;
+        width: 2px;
         padding-left: 2px;
+        max-width: 105px;
       }
 
       .dx-placeholder {
@@ -105,6 +112,7 @@
           padding: 1px 8px 1px;
         }
       }
+    }
     }
 
     .dx-texteditor-buttons-container {
@@ -160,6 +168,7 @@
     .dx-tag-container {
       align-items: center;
       padding-left: 1px;
+      max-width: 140px;
       .dx-tag {
         height: 22px;
         display: flex;
@@ -170,6 +179,7 @@
           margin: 0px;
           padding: 0px 18px 0px 5px;
           min-width: 10px;
+          max-width: 105px;
           background-color: $col_trimble_blue_mid;
           border-radius: 0px;
           color: $col_white;

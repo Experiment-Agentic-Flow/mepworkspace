@@ -192,6 +192,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   private translationLanguageChanged: TranslationLanguageChanged;
   private rowNumberPrefix: string;
 
+  includeSelectAllOption: TradePieceListCheckBox = {id: this.translation.translate('labEqRateTable.allTrades'), name: this.translation.translate('labEqRateTable.allTrades'), code: '', isChecked: false};
+
   // Deleted rate table
   deleted = false;
   rateTablesUrl = "/labor/databases";
@@ -352,6 +354,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           this.labEqDbsFacade.updateRateTableMember(members);
         } else {
           this.addBaseRateAndCustomRateColumnId(row);
+          row.memberDto.hidden = false;
           this.labEqDbsFacade.createRateTableMembers(row.memberDto);
           row.isNewItem = false;
         }
@@ -890,6 +893,18 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         }
       });
 
+      this.titleBarService.selectedId$.subscribe((id) => {
+        this.rateTableIsLoading = true;
+        setTimeout(() => {
+          const routerRateTableId =  this.parseRateTableFromUrl(this.router.url)
+          if(id === routerRateTableId.rateTableId) {
+            this.onCloseSidePanel();
+            this.acquireAllData(id);
+            this.refreshGrid();
+          } 
+        }, 1000);
+      });
+
     this.undoRedoStack.clear();
   }
 
@@ -947,7 +962,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.allLabEqRateTableDtos = allRateTableDtos.filter(dto => dto.databaseId === rateTableDto.databaseId);
       this.allLabEqTradeDtos = allTradeDtos.filter(t => t.databaseId === rateTableDto.databaseId);
       this.allRateTableMemberDtos = allRateTableMemberDtos.filter(rtm => rtm.rateTableId === rateTableDto.id);
-      
       if (rateTableDto.baseRateColumns == undefined && rateTableDto.userRateColumns == undefined) {
         this.setupInitialRateColumns(rateTableDto, labEqDatabase.type);
       }
@@ -1015,6 +1029,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.viewRecManager.viewRecParent = this.labEqRateTable;
 
     this.gotLaborRateTableData();
+    this.labEqRateTable.memberRows.forEach(member=> {
+      if(member.isNewItem) {
+        this.addBaseRateAndCustomRateColumnId(member);
+      }
+    })
   }
 
   assignMemberRows() {
@@ -1031,7 +1050,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         memberDto.rateTableId = rateTableId;
         memberDto.tradeId = trade.id;
         memberDto.databaseId = databaseId;
-        memberDto.hidden = false;
+        memberDto.hidden = true;
         memberDto.isDeleted = false;
         isNewItem = true;
       }
@@ -1417,25 +1436,35 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.labEqDbsFacade.addUserRate(this.labEqRateTable.id, userRate);
   }
 
-  onTradeChecked(change: TradePieceListCheckBoxChange) {
-    if (change.id === TradePieceListCheckBoxChange.allCheckBoxId) {
-      if (change.isChecked) this.labEqRateTable.memberRows.firstOrDefault((member) => (member.hidden = false));
-      this.labEqDbsFacade.updateRateTableMember(this.allRateTableMemberDtos);
+  onTradeChecked(tradesCheckBoxChanged: TradePieceListCheckBox[]) {
+    let isAllChecked = tradesCheckBoxChanged.find(i => i.id == this.includeSelectAllOption.id);
+    let allMemberDtoChanges: LabEqRateTableMemberDto[] = [];
+
+    if (isAllChecked && isAllChecked.isChecked) {
+      this.updateMemberRows(allMemberDtoChanges, tradesCheckBoxChanged);
+      if (allMemberDtoChanges.length) this.labEqDbsFacade.updateRateTableMember(allMemberDtoChanges);
     } else {
-      const member = this.labEqRateTable.memberRows.firstOrDefault((member) => member.tradeId == change.id);
+      this.tradeCheckboxes = tradesCheckBoxChanged;
+      this.updateMemberRows(allMemberDtoChanges, tradesCheckBoxChanged);
+      if(allMemberDtoChanges.length) {
+        this.labEqDbsFacade.updateRateTableMember(allMemberDtoChanges);
+      }
+    }
+    this.viewState.refreshGrid(ViewTableRowsChangedReason.condition);
+  }
+
+  updateMemberRows(allMemberDtoChanges: LabEqRateTableMemberDto[], tradesCheckBoxChanged: TradePieceListCheckBox[]) {
+    this.labEqRateTable.memberRows.forEach(member => {
       if (member) {
-        const rateTableMemberDto = this.allRateTableMemberDtos.find(item => item.id === member.id);
-        member.hidden = !change.isChecked;
-        if (rateTableMemberDto) {
-          rateTableMemberDto.hidden = !change.isChecked;
+        let trade = tradesCheckBoxChanged.find(i => i.id == member.tradeId);
+        if(member.hidden == trade.isChecked) {
+          member.memberDto.hidden = !trade.isChecked;
           if(!member.isNewItem) {
-            this.labEqDbsFacade.updateRateTableMember([rateTableMemberDto]);
+            allMemberDtoChanges.push(member.memberDto);
           }
         }
       }
-    }
-
-    this.viewState.refreshGrid(ViewTableRowsChangedReason.condition);
+    })
   }
 
   // //callbacks from choose box
@@ -1565,9 +1594,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         } else {
           this.valueAmountLogic.setInitialValue("");
         }
-      } else {
-        this.onCloseSidePanel();
-      }
+      } 
     }
    }
 
@@ -1906,11 +1933,15 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   changeBaseRateColumnName(baseRateColumnRow: BaseRateColumnRow) {
     const index = this.baseRateColumnRows.indexOf(baseRateColumnRow);
     const newName = baseRateColumnRow.nameLogic.value.trim();
-    let dupName = this.baseRateColumnRows.firstOrDefault((bcr) => bcr != baseRateColumnRow && bcr.name == newName);
-    if (dupName) {
+    let dupBaseRateColumnName = this.baseRateColumnRows.firstOrDefault((bcr) => bcr != baseRateColumnRow && bcr.name == newName);
+    let dupCustomRateColumnName = this.userRateColumnRows.firstOrDefault((ucr) => ucr.name == newName);
+
+    if (dupBaseRateColumnName || dupCustomRateColumnName) {
       baseRateColumnRow.nameLogic.errorCode = "nameAlreadyExists2";
     } else {
-      baseRateColumnRow.name = newName;
+      if(baseRateColumnRow.name != newName) {
+        baseRateColumnRow.name = newName;
+      } else { return; }
 
       let ciNewName = this.createBaseRateColumnInfo(index, newName);
       let match = this.viewState.columns.firstOrDefault((ci) => ci.fieldName == ciNewName.fieldName);
@@ -1941,6 +1972,15 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     } else {
       this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
       this.recalcOnChanges(true);
+      this.getSelectedCellValue();
+    }
+  }
+  getSelectedCellValue() {
+    const selection = this.viewState.getSelection();
+    if(selection) {
+      const columIndex = selection.range.column1;
+      const rowIndex = selection.range.row1;
+      this.gridCellClicked({event: {} as MouseEvent, rowIndex: rowIndex, columnIndex: columIndex});
     }
   }
 
@@ -1980,11 +2020,15 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   changeUserRateColumnName(userRateColumnRow: UserRateColumnRow) {
     const index = this.userRateColumnRows.indexOf(userRateColumnRow);
     const newName = userRateColumnRow.nameLogic.value.trim();
-    let dupName = this.userRateColumnRows.firstOrDefault((ucr) => ucr != userRateColumnRow && ucr.name == newName);
-    if (dupName) {
+    let dupNameInUserRateColumn = this.userRateColumnRows.firstOrDefault((ucr) => ucr != userRateColumnRow && ucr.name == newName);
+    let dupNameInBaseRateColumn = this.baseRateColumnRows.firstOrDefault((bcr) => bcr.name == newName);
+
+    if (dupNameInUserRateColumn || dupNameInBaseRateColumn) {
       userRateColumnRow.nameLogic.errorCode = "nameAlreadyExists2";
     } else {
-      userRateColumnRow.name = newName;
+      if (userRateColumnRow.name !== newName) {
+        userRateColumnRow.name = newName;
+      } else { return; }
 
       let ciNewName = this.createUserRateColumnInfo(index);
       let match = this.viewState.columns.firstOrDefault((ci) => ci.fieldName == ciNewName.fieldName);

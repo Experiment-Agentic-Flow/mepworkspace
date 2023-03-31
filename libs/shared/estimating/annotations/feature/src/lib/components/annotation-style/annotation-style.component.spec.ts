@@ -18,7 +18,7 @@ describe('AnnotationStyleComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [MockComponent(StyleSelectorComponent), AnnotationStyleComponent],
+      declarations: [AnnotationStyleComponent, MockComponent(StyleSelectorComponent)],
       providers: [{ provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub }],
     }).compileComponents();
   });

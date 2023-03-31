@@ -35,23 +35,8 @@
           {{ priceRequestListDataSource.totalCount() }} {{ t(getTranslation(priceRequestListDataSource.totalCount())) }}
         </dxi-item>
         <dxi-item location="after">
-          <dx-button
-            class="export-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{ t('export') }}"
-            icon="/assets/images/export.svg"
-          >
-          </dx-button>
-
-          <dx-button
-            class="import-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{ t('import') }}"
-            icon="/assets/images/import.svg"
-          >
-          </dx-button>
+          <mep-job-analysis-export-button></mep-job-analysis-export-button>
+          <mep-job-analysis-import-button></mep-job-analysis-import-button>
         </dxi-item>
       </dxo-toolbar>
       <dxi-column caption="{{ t('job') }}">

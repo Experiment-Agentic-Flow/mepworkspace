@@ -245,6 +245,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       setSelectedSearchId: jasmine.createSpy('setSelectedSearchId') as any,
       updateSelectedMatches: jasmine.createSpy('updateSelectedMatches') as any,
       updateCounts: jasmine.createSpy('updateCounts') as any,
+      isStylesIndustrySelectionEnabled$: EMPTY,
       isCountedUpdated$: EMPTY,
       activeDrawingSearches$: of([]),
       selectedEstimate$: EMPTY,
@@ -697,6 +698,16 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onCompareDrawingClicked();
 
       expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
+    });
+  });
+
+  describe('currentOverlayChanged', () => {
+    it('Should set currentDrawingOverlay to the overlay passed in ', () => {
+      component.currentDrawingOverlay = null;
+
+      component.currentOverlayChanged(<any>{ id: '123' });
+
+      expect(component.currentDrawingOverlay).toEqual(<any>{ id: '123' });
     });
   });
 
@@ -3154,6 +3165,50 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.ngOnInit();
 
       expect(component.knownLength.uom).toEqual(defaultKnownLength.uom);
+    });
+  });
+
+  describe('load job styles in ngOnInit', () => {
+    it('should load job styles when they are not loaded and styles industry selection feature is enabled', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of([]);
+      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(true);
+      stateService.selectedEstimateId$ = of('estimate-id');
+
+      component.ngOnInit();
+
+      expect(loadJobStylesSpy).toHaveBeenCalledWith('estimate-id');
+    });
+
+    it('should not load job styles when they are already loaded', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of(<any>[{ id: '1', jobId: 'job-id', name: 'style-name' }]);
+      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(true);
+      stateService.selectedEstimateId$ = of('estimate-id');
+
+      component.ngOnInit();
+
+      expect(loadJobStylesSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not load job styles when styles industry selection feature is not enabled', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of([]);
+      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(false);
+      stateService.selectedEstimateId$ = of('estimate-id');
+
+      component.ngOnInit();
+
+      expect(loadJobStylesSpy).not.toHaveBeenCalled();
     });
   });
 

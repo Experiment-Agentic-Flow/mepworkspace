@@ -247,6 +247,7 @@
             <items-container
               *ngIf="itemSelected"
               [library]="library"
+              [labEqData]="labEqData"
               [selectedChipWbsHierarchies]="selectedChipWbsHierarchies"
               (fieldChanged)="onItemFieldChanged($event)"
               (itemDeleted)="onItemDeleted($event)"

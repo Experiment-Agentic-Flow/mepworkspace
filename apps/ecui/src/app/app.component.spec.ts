@@ -1,4 +1,4 @@
-import { TestBed, ComponentFixture, waitForAsync } from '@angular/core/testing';
+import { TestBed, ComponentFixture, waitForAsync, fakeAsync, tick } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { Component, Input, NgZone } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -514,13 +514,23 @@ describe('AppComponent', () => {
   });
 
   it('should check constructor calls', async () => {
+    const mockEstimate = {id: '1', name: 'Estimate 1'};
+    const mockUrl = '/drawings?estimateId=1';
     const router: Router = TestBed.inject(Router);
+
+    component.allEstimates = [mockEstimate] as MEPEstimateDto[];
+
+    spyOn(router.events, 'pipe').and.returnValue(of(new NavigationEnd(1, mockUrl, mockUrl)));
 
     expect(component.showVerticalMenu).toBe(false);
     expect(component.showRightNavMenu).toBe(true);
 
-    await fixture.ngZone.run(() => router.navigate(['drawings']));
+    await fixture.ngZone.run(() => router.navigate(['drawings'], { queryParams: { estimateId: mockEstimate.id } }));
     fixture.detectChanges();
+
+    // TODO fix: setTimeout
+    // expect(component.titleBarItem.id).toBe(mockEstimate.id);
+    // expect(component.titleBarItem.name).toBe(mockEstimate.name);
     expect(component.showRightNavMenu).toBe(false);
 
     component.graphicalTakeoffMenuItems = [
@@ -555,6 +565,15 @@ describe('AppComponent', () => {
     window.dispatchEvent(new Event('unload'));
     fixture.detectChanges();
     expect(localStorage).toBeDefined();
+  });
+
+  it('should hide signout button for graphical takeoff page', async () => {
+    expect(component.showRightNavMenu).toBe(true);
+
+    const router: Router = TestBed.inject(Router);
+    await fixture.ngZone.run(() => router.navigate(['graphical-takeoff']));
+    
+    expect(component.showRightNavMenu).toBe(false);
   });
 
   it('should navigate', () => {
@@ -706,6 +725,7 @@ describe('AppComponent', () => {
   });
 
   it('should disable the application, if the parent tab is closed',()=>{
+    component.activeEstimate = {id: '1', name: 'Estimate 2'} as MEPEstimateDto;
     locationSpy.and.returnValue('/graphical-takeoff');
     spyOn(localStorage,'getItem').and.returnValue('undefined');
 
@@ -735,7 +755,7 @@ describe('AppComponent', () => {
 
   });
 
-  it("should update the name on the header on name change",()=>{
+  it("should update the name on the header on name change",fakeAsync(()=>{
     let setSpy = spyOn(component, "setTitleBarItem");
     let titleSpy = spyOn(component, "titleBarItemNameChange");
     
@@ -744,10 +764,24 @@ describe('AppComponent', () => {
     let titleBarService = TestBed.inject(TitleBarService);
     spyOnProperty(titleBarService, "titleBarItemName$").and.returnValue(of({id: '1', name: "name"}));
     titleBarService.updateTitleBarItemName('1','name');
-
+    tick(0);
     expect(setSpy).toHaveBeenCalled();
     expect(titleSpy).toHaveBeenCalled();
     //To Do: Fix this assert
     //expect(component.titleBarItem.name).toEqual("name");
-  });
+  }));
+
+  it("should update the title bar name",  fakeAsync(() => {
+    const router = TestBed.inject(Router);
+    spyOnProperty(router, 'url', 'get').and.returnValue('/estimates/1');
+
+    let titleBarItem = { id: '1', name: "new" };
+    component.allTitleBarItems = [titleBarItem];
+
+    let titleBarService = TestBed.inject(TitleBarService);
+    spyOnProperty(titleBarService, "titleBarItemName$").and.returnValue(of({ id: '1', name: "name" }));
+    component.ngOnInit();
+    tick(0);
+    expect(component.titleBarItem.name).toEqual("name");
+  }));
 });

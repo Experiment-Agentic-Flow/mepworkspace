@@ -209,6 +209,7 @@
             (clipboardChanged)="gridClipboardChanged()"
             (menuItemSelected)="menuItemClicked($event)"
             (menuDropStateChange)="updateToolbarButtonTooltips($event)"
+            [isEstimateGrid]="true"
             >
             Loading Spreadsheet...
             </twine-spreadsheet>
@@ -297,9 +298,11 @@
                       [isAnEmptyRow]="!selectedRowIsQuantifiable"
                       [unitByCodeRepository]="unitByCodeRepository"
                       [estimateItem]="takeoffCalculatorEstimateItem"
-                      [variableLinkStatus]="variablesLinks"
+                      [passes]="takeoffCalculatorEstimateItem?.passesByNumber"
                       (onAdd)="onAdd($event)"
                       (onSubtract)="onSubtract($event)"
+                      (onReplacePass)="onReplacePass($event)"
+                      (onRemovePass)="onRemovePass($event)"
                       [enableTakeoff2D]="featureEnableTakeoff2D"
                       (takeoff2DButtonClicked)="navigateToDrawingsPage()"
                     ></twineworkspace-takeoff-calculator>
@@ -425,7 +428,7 @@
           text="{{tl('ok')}}"
           title="{{tl('ok')}}"
           (onButton)="router.navigate([estimatesUrl])"
-          isButtonMedium="true"
+          [isButtonMedium]="true"
           width="112px"
           height="32px"
           borderRadius="2px"

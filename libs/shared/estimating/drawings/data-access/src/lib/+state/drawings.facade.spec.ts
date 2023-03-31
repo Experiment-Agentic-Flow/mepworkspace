@@ -46,6 +46,8 @@ import {
   GetDrawingOverlays,
   DeleteDrawingOverlay,
   SaveAndSwapDrawingOverlay,
+  ReplaceDrawingOverlay,
+  DownloadDrawingOverlay,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -57,7 +59,6 @@ describe('DrawingsFacade', () => {
   beforeEach(() => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
-    stateService.isometricScale$ = of(false);
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
@@ -701,6 +702,19 @@ describe('DrawingsFacade', () => {
     })
   });
 
+  describe('replaceDrawingOverlay', ()=>{
+    it('should dispatch a ReplaceDrawingOverlay action',()=>{
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const mockOverlay = { name: "Test "} as DrawingOverlay;
+
+      subject.replaceDrawingOverlay(mockOverlay);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new ReplaceDrawingOverlay({ name: "Test "} as DrawingOverlay));
+    })
+  });
+
   describe('getDrawingOverlays', ()=>{
     it('should dispatch GetDrawingOverlays action',()=>{
       const mockStore = TestBed.inject(Store);
@@ -724,6 +738,22 @@ describe('DrawingsFacade', () => {
       subject.deleteDrawingOverlay(mockid);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawingOverlay(mockid));
+    })
+  });
+
+  describe('downloadDrawingOverlay', ()=>{
+    it('should dispatch DownloadDrawingOverlay action',()=>{
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const mockOverlay = <any>{
+        name: 'test-overlay',
+        id: 'test-id'
+      };
+
+      subject.downloadDrawingOverlay(mockOverlay);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new DownloadDrawingOverlay(mockOverlay));
     })
   });
 });

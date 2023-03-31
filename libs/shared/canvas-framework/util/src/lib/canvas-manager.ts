@@ -30,7 +30,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -134,7 +134,7 @@ export class CanvasManager {
     private annotationToolsHandler: AnnotationToolsHandler,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
-    private confirmationDialog: ConfirmationDialog,
+    private dialogService: MepDialogService,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
@@ -681,11 +681,15 @@ export class CanvasManager {
     });
 
     if (!originalImage || !revisedImage) {
-      const confirmDialog = this.confirmationDialog.okConfirmation(
-        this.translocoService.translate('sharedAnnotations.drawingCompare.errorNotification.unsuccessful'),
-        true
-      );
-      confirmDialog.afterClosed$.subscribe((confirmed) => {
+
+      const dialogOptions = createDialogOptions({
+        message: this.translocoService.translate('sharedAnnotations.drawingCompare.errorNotification.unsuccessful'),
+        primaryButtonText: this.translocoService.translate('ok'),
+        isCloseDisabled: true
+      });
+  
+      const result = this.dialogService.customDialog(dialogOptions);
+      result.afterClosed$.subscribe((confirmed) => {
         if (confirmed) {
           CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
         }

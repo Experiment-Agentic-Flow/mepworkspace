@@ -47,6 +47,8 @@
   "enabledReplaceButtonTooltip": "Replace Item",
   "disabledReplaceButtonTooltip": "To replace an item, select a row first",
   "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
+  "unlinkButtonTooltip": "Unlink item from annotation",
+  "disabledUnlinkButtonTooltip": "To unlink item from annotation, select a linked item",
   "automaticFittingsLabel": "Automatically Generate Fittings",
   "grid": {
     "source": "Source",
@@ -108,7 +110,8 @@
     "assemblyDescriptionNotUnique": "Assembly Description must be unique",
     "assemblyAddItemSuccess": "Successfully added item to the assembly",
     "assemblyAddItemFailure": "Failed to add item to the assembly",
-    "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated"
+    "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated",
+    "takeoffFavoritesLuckinsError":"Unable to takeoff from Favorites, please re-add/replace this item in the Favorite List"
   },
   "auditTrailAttachments": {
     "title": "Attachments"
@@ -159,7 +162,8 @@
     "successReplace": "Successfully replaced item(s)",
     "failedReplace": "Failed to replace item(s)",
     "replaceCheckboxText": "Replace {{numberOfLineItems}} other identical item(s) in the Audit Trail",
-    "replaceCustomItemsText": "{{numberOfLineItems}} identical item(s) in the Audit Trail will be replaced."
+    "replaceCustomItemsText": "{{numberOfLineItems}} identical item(s) in the Audit Trail will be replaced.",
+    "replaceFavoritesLuckinsError":"Failed to replace item with selected Favorite"
   },
   "footer": {
     "nextSummary": "Next: Summary"
@@ -173,5 +177,8 @@
     "description": "Item Description",
     "catalogNumber": "Catalog Number",
     "size": "Size"
+  },
+  "unlinkAnnotation": {
+    "successUnlink": "Successfully unlinked item from annotation"
   }
 }

@@ -22,7 +22,7 @@ import {
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
   AssembliesActions,
   AssembliesHelper,
@@ -169,7 +169,7 @@ export class LoginOrchestrationEffects {
         new RequestLoadUserSettings(),
         loadScales(),
         LayersAction.initializeLayersForest(),
-        loadStyles(),
+        loadCompanyStyles(),
       ])
     )
   );

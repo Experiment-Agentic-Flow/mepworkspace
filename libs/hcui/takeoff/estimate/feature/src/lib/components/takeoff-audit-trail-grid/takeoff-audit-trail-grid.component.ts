@@ -66,10 +66,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
+  isLinkUnlinkAnnotationEnabled: boolean;
   unsubscribe$ = new Subject();
 
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
+  @Input() hasGraphicalTakeoff: boolean = false;
 
   @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
@@ -157,6 +159,27 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'unlink',
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0 && rows[0].annotationGroupId != null
+                ? this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.unlinkAnnotation();
+        },
+        visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
+        imageSrc: 'assets/estimation/images/link-off.svg',
+      },
       {
         ...defaultCustomButtonToolbarItem,
         id: 'attachments',
@@ -274,6 +297,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.isLineItemAttachmentsEnabled = enabled;
     });
 
+    this.stateService.featureLinkUnlinkAnnotation$.pipe(take(1)).subscribe((enabled) => {
+      this.isLinkUnlinkAnnotationEnabled = enabled;
+    });
+
     this.stateService.userId$
       .pipe(
         take(1),
@@ -282,6 +309,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
     this.prepareGridToolBar();
+
+    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isUnlinkedSuccessfully$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(
+          ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully]) =>
+            featureLinkUnlinkAnnotation && isUnlinkedSuccessfully
+        )
+      )
+      .subscribe(() => this.refreshGrid());
   }
 
   private addNoDataText(event: any) {
@@ -355,6 +392,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   replaceSelectedRow() {
     this.replaceSelectedRowClicked.emit(this.selectedRows.value[0]);
+  }
+
+  unlinkAnnotation() {
+    this.stateService.unlinkAnnotation({
+      estimateLineItemId: this.selectedRows.value[0].id,
+      annotationGroupId: this.selectedRows.value[0].annotationGroupId,
+      estimateId: this.selectedRows.value[0].estimateId,
+    });
   }
 
   openAttachmentsPanel() {

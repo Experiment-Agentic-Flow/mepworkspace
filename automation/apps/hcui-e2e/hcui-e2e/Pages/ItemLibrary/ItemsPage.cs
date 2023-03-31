@@ -1,7 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace hcui_e2e.Pages.ItemLibrary
 {
@@ -17,9 +16,9 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byCatalogueNumber = By.Id("txtCatalogNumber");
     private By _byCreateItemButton = By.Id("createButton");
     private By _byCreateNewCustomItembutton = By.Id("btnCreateNewCustomItem");
+    private By _byFolderNameDisplayed = By.CssSelector("[class=\"folder-text sort-order-1\"]");
     private By _byItemDescription = By.Id("txtItemDescription");
     private By _byItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-1\"]");
-    private By _byFolderNameDisplayed = By.CssSelector("[class=\"folder-text sort-order-1\"]");
     private By _byItemType = By.CssSelector("ng-select[id='txtItemType'] input[type='text']");
     private By _byLabor = By.Id("txtLabor");
     private By _byLaborUnit = By.Id("txtLaborQuantity");
@@ -28,6 +27,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byPrice = By.Id("txtPrice");
     private By _byPriceUnit = By.Id("txtPriceQuantity");
     private By _byQuantityIs = By.Id("quantity-is");
+    private By _byLengthBased = By.Id("length-based");
     private By _bySizeOne = By.Id("txtSizeOne");
     private By _bySizeThree = By.Id("txtSizeThree");
     private By _bySizeTwo = By.Id("txtSizeTwo");
@@ -113,6 +113,12 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void SelectCountQuantityIs(string CountBasedQuantityIs)
     {
       ActionsHelper.ClickOnEqualText(_byQuantityIs, CountBasedQuantityIs);
+    }
+
+    public void SelectLengthQuantityIs(string LengthBasedQuantityIs)
+    {
+      ActionsHelper.Click(_byQuantityIs);
+      ActionsHelper.ClickOnEqualText(_byLengthBased, LengthBasedQuantityIs);
     }
 
     public void EnterCatalogueNumber(string catalogueNumber)

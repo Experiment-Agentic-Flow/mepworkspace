@@ -1,12 +1,23 @@
-<div id="modalContainer">
+<div id="modalContainer" *transloco="let t; read: 'mepDialog'">
   <div id="modalHeader">
     <div id="title-div">
       <h2 id="modalTitle">{{ ref?.data?.title }}</h2>
     </div>
     <div id="closePanelContainer" *ngIf="!ref?.data?.isCloseButtonDisabled">
-      <button id="closePanelBtn" class="btn close-icon-holder" [dialogClose]="">
+      <button id="closePanelBtn" #closePanelBtn class="btn close-icon-holder" [dialogClose]="">
         <i class="ticons ticons-content_close"></i>
       </button>
+      <dx-tooltip
+        [target]="closePanelBtn"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [hideOnOutsideClick]="false"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('closeButtonTooltipText') }}</p>
+        </div>
+      </dx-tooltip>
     </div>
   </div>
 
