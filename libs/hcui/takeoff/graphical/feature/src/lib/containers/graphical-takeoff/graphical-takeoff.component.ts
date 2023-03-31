@@ -101,10 +101,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       take(1), filter(([featureRefactorTakeoff, featureRefactorAssemblyTakeoff]) => 
         !!featureRefactorTakeoff || !!featureRefactorAssemblyTakeoff)).subscribe(() => {
         // Takeoff / Annotations orchestration streams. Alternatively these could be handled via graphical orchestration effects rather than here within the container
-        this.cancelRunOnTakeoffCancelled();
         this.createRunOnTakeoffStarted();
         this.resetRunOnTakeoffMeasureChanged();
         this.resetRunOnTakeoffQuantityCleared();
+        this.resetOnTakeoffFinished();
 
         this.updateTakeoffCountOnAnnotationDrawn();
         this.updateTakeoffLengthOnAnnotationDrawn();
@@ -238,8 +238,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  private cancelRunOnTakeoffCancelled() {
-    this.sharedTakeoffFacade.takeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+  private resetOnTakeoffFinished() {
+    this.sharedTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isNewTakeoffInProgress = false;
       this.openBottomPanel();
       this.stateService.cancelCurrentTakeoff();
