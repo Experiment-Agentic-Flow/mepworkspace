@@ -165,29 +165,11 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.isConfigExistsFlag).toBeFalsy();
   });
 
-  it('close add new header dialog', () => {
-    spyOn(component, 'onAddNewHeaderDialogClose').and.callThrough();
-    component.onAddNewHeaderDialogClose();
-    expect(component.onAddNewHeaderDialogClose).toHaveBeenCalled();
-  });
-
-  it('close add new property dialog', () => {
-    spyOn(component, 'onAddNewPropertyDialogClose').and.callThrough();
-    component.onAddNewPropertyDialogClose();
-    expect(component.onAddNewPropertyDialogClose).toHaveBeenCalled();
-  });
 
   it('close add new property value dialog', () => {
     spyOn(component, 'onAddNewPropertyValueDialogClose').and.callThrough();
     component.onAddNewPropertyValueDialogClose();
     expect(component.onAddNewPropertyValueDialogClose).toHaveBeenCalled();
-  });
-
-  it('should display toster message', () => {
-    let data = true;
-    spyOn(component, 'isToastVisible').and.callThrough();
-    component.isToastVisible(data);
-    expect(component.isToastVisible).toHaveBeenCalled();
   });
 
   it('handle confirmation dialog on button click no', () => {

@@ -18,6 +18,7 @@ describe('JobConfigurationComponent', () => {
       handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleConfirmationDialog: () => {},
+      handleAddNewPropertyDialog: () => {},
       isJobConfigDialogVisible$: of({
         name: "Signify",
         flag: true,
@@ -227,6 +228,37 @@ describe('JobConfigurationComponent', () => {
         expect(result).toEqual(data.expected);
       });
     });
+  });
+
+  it('close add new header dialog', () => {
+    spyOn(component, 'onAddNewHeaderDialogClose').and.callThrough();
+    component.onAddNewHeaderDialogClose();
+    expect(component.onAddNewHeaderDialogClose).toHaveBeenCalled();
+  });
+
+  it('close add new property dialog', () => {
+    spyOn(component, 'onAddNewPropertyDialogClose').and.callThrough();
+    component.onAddNewPropertyDialogClose();
+    expect(component.onAddNewPropertyDialogClose).toHaveBeenCalled();
+  });
+
+  it('should display toster message', () => {
+    let data = true;
+    spyOn(component, 'isToastVisible').and.callThrough();
+    component.isToastVisible(data);
+    expect(component.isToastVisible).toHaveBeenCalled();
+  });
+
+  it('should set the selected tab when a tab is clicked', () => {
+    component.activeTab = "Job Management";
+    fixture.detectChanges();
+
+    const tabSelected = { detail: "Job Management" };
+    component.onTabChange(tabSelected);
+    fixture.detectChanges();
+    component.onTabChange(tabSelected);
+
+    expect(component.activeTab).toEqual("Job Management");
   });
 
 });
