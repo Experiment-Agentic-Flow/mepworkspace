@@ -39,7 +39,7 @@ export class AttributeValueMappingComponent implements OnInit {
       flag: true,
       parentName: DialogNameEnum.AttributeValueMapping
     }
-    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
+    //this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
 
   public ngOnDestroy(): void {
@@ -52,11 +52,11 @@ export class AttributeValueMappingComponent implements OnInit {
   }
 
   private loadJobsData() {
-    this.jobManagamentFacade.isAttributeValueMappingDialogVisible$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((res) => {
-        this.propertyMappingValues = res.attributeValueData;
-      });
+    // this.jobManagamentFacade.isAttributeValueMappingDialogVisible$
+    //   .pipe(takeUntil(this.unsubscribe))
+    //   .subscribe((res) => {
+    //     this.propertyMappingValues = res.attributeValueData;
+    //   });
   }
 
 }

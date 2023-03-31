@@ -6,6 +6,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
+import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
 @Component({
   selector: 'mep-job-configuration',
   templateUrl: './job-configuration.component.html',
@@ -151,9 +152,8 @@ export class JobConfigurationComponent implements OnInit {
   }
 
   private onJobConfigPopulateData() {
-    this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-      this.jobConfigurationData = res.jobConfigData;
-      res.jobConfigData.forEach(el=> {
+    this.jobConfigurationData = jobConfigMock1
+    this.jobConfigurationData.forEach(el=> {
         switch(el.mapStatus) {
           case 'User Input':
             this.userInputCount++;
@@ -163,6 +163,18 @@ export class JobConfigurationComponent implements OnInit {
             break;
         }
       })
-    })
+    // this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
+    //   this.jobConfigurationData = res.jobConfigData;
+    //   res.jobConfigData.forEach(el=> {
+    //     switch(el.mapStatus) {
+    //       case 'User Input':
+    //         this.userInputCount++;
+    //         break;
+    //       case 'Suggested Map':
+    //         this.suggestedMapCount++;
+    //         break;
+    //     }
+    //   })
+    // })
   }
 }
