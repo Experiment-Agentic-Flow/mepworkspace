@@ -15,7 +15,7 @@ import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
 
 @Component({
-  selector: 'mep-csui-standards',
+  selector: 'mep-hvac-standards',
   templateUrl: './standards.component.html',
   styleUrls: ['./standards.component.scss']
 })
@@ -100,7 +100,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       submitButtonIsEnabled: this.isSubmitButtonEnabled,
       primaryCallback: this.dialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
-      maxLength: 50,
+      maxLength: 128,
       list$: this.getStandardsForUniqueNameCheck(),
       duplicateNameErrorMessage: this.translocoService.translate(
         'hvacStandards.standards.editStandardDialog.duplicateNameMessage'

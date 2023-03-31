@@ -11,7 +11,7 @@
     "title": "Standards",
     "link": "Manage Standards",
     "selectAStandard": "Select a Standard",
-    "noItemsBody": "Select a standard in the left panel to see its settings.",
+    "noItemsBody": "Select a standard in the left panel.",
     "loadStandardsError": "Failed to load standards.",
     "editStandardError": "Failed to edit standard.",
     "editStandardTooltip": "Edit Standard",
