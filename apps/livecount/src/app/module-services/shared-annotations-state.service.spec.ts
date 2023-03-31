@@ -29,6 +29,7 @@ describe('SharedAnnotationStateService', () => {
   const drawingsService = {
     getDrawingsForEstimate() {},
     drawingNameExists() {},
+    downloadDrawingOverlay() {},
   };
 
   let notificationsHandler: NotificationsHandler;
@@ -385,17 +386,6 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
-  describe('isometricScale$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableDetachedWindowSelect$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -598,6 +588,20 @@ describe('SharedAnnotationStateService', () => {
       subject.deleteDrawingOverlay(estimateId);
 
       expect(drawingsFacadeStub.deleteDrawingOverlay).toHaveBeenCalled();
+    });
+  });
+
+  describe('downloadDrawingOverlay', () => {
+    it('should call downloadDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacadeStub, 'downloadDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.downloadDrawingOverlay(overlayMock);
+
+      expect(drawingsFacadeStub.downloadDrawingOverlay).toHaveBeenCalledWith(overlayMock);
     });
   });
 });

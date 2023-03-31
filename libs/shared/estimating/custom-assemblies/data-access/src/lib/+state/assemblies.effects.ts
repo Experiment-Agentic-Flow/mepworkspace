@@ -23,7 +23,7 @@ function mapDiscoveryItemResponseToTopazItem(item: DiscoveryItemResponse): Topaz
 
   const topazItem: TopazItem = {
     id: item.componentId,
-    itemDescription: item.product.description,
+    itemDescription: item.product.name,
     size: discoveryItemMapper.componentSize(item),
     price: priceLaborDetail.unitPrice ?? 0,
     labor: priceLaborDetail.laborHours ?? 0,
@@ -83,6 +83,17 @@ export class AssembliesEffects {
             return of(AssembliesActions.createFolderFailure({ error }));
           })
         );
+      })
+    )
+  );
+
+  createFolderSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.createFolderSuccess),
+      withLatestFrom(this.assembliesFacade.selectedRootFolderId$),
+      map(([action, selectedRootFolderId]) => {
+        if (action.newFolder.parentId !== selectedRootFolderId)
+          return AssembliesActions.addExpandedFolderKey({ folderKey: action.newFolder.parentId });
       })
     )
   );

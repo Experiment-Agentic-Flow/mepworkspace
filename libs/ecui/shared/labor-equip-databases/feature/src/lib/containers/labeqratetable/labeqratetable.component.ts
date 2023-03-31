@@ -192,6 +192,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   private translationLanguageChanged: TranslationLanguageChanged;
   private rowNumberPrefix: string;
 
+  includeSelectAllOption: TradePieceListCheckBox = {id: this.translation.translate('labEqRateTable.allTrades'), name: this.translation.translate('labEqRateTable.allTrades'), code: '', isChecked: false};
+
   // Deleted rate table
   deleted = false;
   rateTablesUrl = "/labor/databases";
@@ -352,6 +354,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           this.labEqDbsFacade.updateRateTableMember(members);
         } else {
           this.addBaseRateAndCustomRateColumnId(row);
+          row.memberDto.hidden = false;
           this.labEqDbsFacade.createRateTableMembers(row.memberDto);
           row.isNewItem = false;
         }
@@ -897,6 +900,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           if(id === routerRateTableId.rateTableId) {
             this.onCloseSidePanel();
             this.acquireAllData(id);
+            this.refreshGrid();
           } 
         }, 1000);
       });
@@ -958,7 +962,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.allLabEqRateTableDtos = allRateTableDtos.filter(dto => dto.databaseId === rateTableDto.databaseId);
       this.allLabEqTradeDtos = allTradeDtos.filter(t => t.databaseId === rateTableDto.databaseId);
       this.allRateTableMemberDtos = allRateTableMemberDtos.filter(rtm => rtm.rateTableId === rateTableDto.id);
-      
       if (rateTableDto.baseRateColumns == undefined && rateTableDto.userRateColumns == undefined) {
         this.setupInitialRateColumns(rateTableDto, labEqDatabase.type);
       }
@@ -1047,7 +1050,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         memberDto.rateTableId = rateTableId;
         memberDto.tradeId = trade.id;
         memberDto.databaseId = databaseId;
-        memberDto.hidden = false;
+        memberDto.hidden = true;
         memberDto.isDeleted = false;
         isNewItem = true;
       }
@@ -1433,25 +1436,35 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.labEqDbsFacade.addUserRate(this.labEqRateTable.id, userRate);
   }
 
-  onTradeChecked(change: TradePieceListCheckBoxChange) {
-    if (change.id === TradePieceListCheckBoxChange.allCheckBoxId) {
-      if (change.isChecked) this.labEqRateTable.memberRows.firstOrDefault((member) => (member.hidden = false));
-      this.labEqDbsFacade.updateRateTableMember(this.allRateTableMemberDtos);
+  onTradeChecked(tradesCheckBoxChanged: TradePieceListCheckBox[]) {
+    let isAllChecked = tradesCheckBoxChanged.find(i => i.id == this.includeSelectAllOption.id);
+    let allMemberDtoChanges: LabEqRateTableMemberDto[] = [];
+
+    if (isAllChecked && isAllChecked.isChecked) {
+      this.updateMemberRows(allMemberDtoChanges, tradesCheckBoxChanged);
+      if (allMemberDtoChanges.length) this.labEqDbsFacade.updateRateTableMember(allMemberDtoChanges);
     } else {
-      const member = this.labEqRateTable.memberRows.firstOrDefault((member) => member.tradeId == change.id);
+      this.tradeCheckboxes = tradesCheckBoxChanged;
+      this.updateMemberRows(allMemberDtoChanges, tradesCheckBoxChanged);
+      if(allMemberDtoChanges.length) {
+        this.labEqDbsFacade.updateRateTableMember(allMemberDtoChanges);
+      }
+    }
+    this.viewState.refreshGrid(ViewTableRowsChangedReason.condition);
+  }
+
+  updateMemberRows(allMemberDtoChanges: LabEqRateTableMemberDto[], tradesCheckBoxChanged: TradePieceListCheckBox[]) {
+    this.labEqRateTable.memberRows.forEach(member => {
       if (member) {
-        const rateTableMemberDto = this.allRateTableMemberDtos.find(item => item.id === member.id);
-        member.hidden = !change.isChecked;
-        if (rateTableMemberDto) {
-          rateTableMemberDto.hidden = !change.isChecked;
+        let trade = tradesCheckBoxChanged.find(i => i.id == member.tradeId);
+        if(member.hidden == trade.isChecked) {
+          member.memberDto.hidden = !trade.isChecked;
           if(!member.isNewItem) {
-            this.labEqDbsFacade.updateRateTableMember([rateTableMemberDto]);
+            allMemberDtoChanges.push(member.memberDto);
           }
         }
       }
-    }
-
-    this.viewState.refreshGrid(ViewTableRowsChangedReason.condition);
+    })
   }
 
   // //callbacks from choose box

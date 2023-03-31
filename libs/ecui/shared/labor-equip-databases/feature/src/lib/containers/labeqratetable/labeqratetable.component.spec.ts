@@ -52,6 +52,7 @@ import { ChangeMethod, ColumnInfo, DataType, TrackableChange, TrackableChangeUpd
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import {
+  TradePieceListCheckBox,
   TradePieceListCheckBoxChange, TradePieceListSidePanelComponent,
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { WjContextMenu, WjMenu } from '@grapecity/wijmo.angular2.input';
@@ -387,15 +388,29 @@ describe(LabEqRateTableComponent.name, () => {
 
 
   it("should onTradeChecked", () => {
-    const check = new TradePieceListCheckBoxChange("2", true);
-    
-    component.onTradeChecked(check);
-    
-    check.id = "-1";
-    component.onTradeChecked(check);
+    const dbs = MockLabEqDbDto.getMockDbs();
+    const trades = MockLabEqTradeDto.getMockTrades();
+    const tbls = MockLabEqRateTableDto.getMockRateTables();
+    const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
+    component.loadRateTableData(tbls[0], dbs[0], tbls, mem, trades);
+    expect(component.labEqRateTable).toBeDefined();
+    expect(component.labEqRateTable.memberRows[1].hidden).toBe(true);
 
-    check.id = TradePieceListCheckBoxChange.allCheckBoxId;
-    component.onTradeChecked(check);
+    component.includeSelectAllOption = {id: 'alltrades', code: undefined, isChecked: true, name: 'alltrades'};
+    component.tradeCheckboxes = trades.map(trade => new TradePieceListCheckBox(trade));
+    component.tradeCheckboxes[0].isChecked = true;
+    component.tradeCheckboxes.push(component.includeSelectAllOption);
+    component.onTradeChecked(component.tradeCheckboxes);
+    expect(component.labEqRateTable.memberRows[0].hidden).toBe(false);
+    expect(component.labEqRateTable.memberRows[1].hidden).toBe(true);
+    expect(component.labEqRateTable.memberRows[2].hidden).toBe(true);
+
+    let index = component.tradeCheckboxes.indexOf(component.includeSelectAllOption);
+    component.tradeCheckboxes[index].isChecked = false;
+    component.onTradeChecked(component.tradeCheckboxes);
+    expect(component.labEqRateTable.memberRows[1].hidden).toBe(true);
+    expect(component.labEqRateTable.memberRows[2].hidden).toBe(true);
+    expect(component.labEqRateTable.memberRows[3].hidden).toBe(true);
   });  
 
   xit("should deleteBaseRateColumnRow", () => {
@@ -728,4 +743,10 @@ describe(LabEqRateTableComponent.name, () => {
     expect(acquireAllDataSpy).toHaveBeenCalled();
     expect(closeSidePanelSpy).toHaveBeenCalled();
   }));
+
+  it("should reload grid on switching rate table",()=>{
+    const titleBarService = TestBed.inject(TitleBarService);
+    titleBarService.selectTitleBarItem("1");
+    expect(component.rateTableIsLoading).toBeTruthy();
+  })
 });

@@ -1,7 +1,8 @@
 {
   "itemDescription": {
     "itemDescription": "Description",
-    "descriptionRequired": "Description is required"
+    "descriptionRequired": "Description is required",
+    "placeholder": "Enter Description"
   },
   "itemCatalogNumber": {
     "catalogNumber": "Catalogue Number"

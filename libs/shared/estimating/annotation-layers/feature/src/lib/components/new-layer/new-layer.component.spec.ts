@@ -31,7 +31,7 @@ describe('NewLayerComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   const stateServiceStub = {
-    companyStyles$: of([]),
+    styles$: of([]),
   };
 
   const layersFacadeStub = {

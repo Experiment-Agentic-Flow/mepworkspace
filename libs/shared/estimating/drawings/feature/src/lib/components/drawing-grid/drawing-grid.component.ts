@@ -1,26 +1,25 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Observable, combineLatest, BehaviorSubject, Subject } from 'rxjs';
-import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
-import { DrawingGridConfig } from './configuration/drawing-grid.config';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Router } from '@angular/router';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../application-services/state.service';
-import { ScalesService } from '../../services/scales.service';
-import { Router } from '@angular/router';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { custom } from 'devextreme/ui/dialog';
-import ScrollView from 'devextreme/ui/scroll_view';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
+import { TranslocoService } from '@ngneat/transloco';
+import { custom } from 'devextreme/ui/dialog';
+import ScrollView from 'devextreme/ui/scroll_view';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { ScalesService } from '../../services/scales.service';
 import { scopeName } from '../../transloco.scope';
+import { DrawingGridConfig } from './configuration/drawing-grid.config';
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -49,7 +48,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   noDigitalDrawingsSelected$ = new BehaviorSubject(true);
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
-  drawingExportDisabled$: Observable<boolean>;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
 
   constructor(
@@ -61,7 +59,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService,
     private router: Router
   ) {
-    this.drawingExportDisabled$ = this.stateService.drawingExportDisabled$;
     this.configureGridOptions();
     this.stateService.userId$
       .pipe(
@@ -126,22 +123,19 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
           const oldScale = oldScales.find((x) => x.id === drawing?.scaleId);
           const orphanedScale = this.oldScales.find((x) => x.id === oldScale?.id);
           const scale = allScales.find((x) => x.id === drawing?.scaleId);
+
+          drawing = { ...drawing };
+
           if (!drawing.imagePath && !drawing.pngPath) {
-            // As part of HON-19335 the direct state change has been resolved
-            // This update should be moved into the reducer, but remains here as per last owner implementation
-            const updatedDrawing = { ...drawing };
-            updatedDrawing.createdDate = null;
-            drawing = updatedDrawing;
+            drawing.createdDate = null;
           }
+
           if (!drawing.scaleId || drawing.scaleId === NOT_SET_SCALE_ID) {
-            return {
-              ...drawing,
-              scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected'),
-            };
-          }
-          if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID && !orphanedScale && oldScale && !scale) {
+            drawing.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+          } else if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID && !orphanedScale && oldScale && !scale) {
             this.oldScales.push(oldScale);
           }
+
           return drawing;
         });
 
@@ -219,7 +213,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.download'),
         templateCssClass: 'ticons ticons-file_download',
         iconOnly: true,
-        hideItem$: this.drawingExportDisabled$,
         itemClicked: () => this.download(),
       },
       {
