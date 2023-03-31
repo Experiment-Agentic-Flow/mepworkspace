@@ -12,8 +12,12 @@
     [showBusy]="false"
   >
     <div *mepFormTemplate="let form of 'details'">
-      <mep-item-description [description]="description"></mep-item-description>
-      <mep-takeoff-measure [takeoffForm]="form"></mep-takeoff-measure>
+      <div class="theme-form-group">
+        <mep-item-description [description]="description"></mep-item-description>
+      </div>
+      <div class="theme-form-group">
+        <mep-takeoff-measure [takeoffForm]="form"></mep-takeoff-measure>
+      </div>
     </div>
   </mep-takeoff-panel>
 </div>

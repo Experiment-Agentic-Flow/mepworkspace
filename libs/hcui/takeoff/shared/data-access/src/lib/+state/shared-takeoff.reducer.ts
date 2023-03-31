@@ -2,7 +2,7 @@ import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { Action, ActionReducer, createReducer, INIT, on } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import {
-  contentSelected,
+  takeoffContentLoading,
   takeoffDetailsLoaded,
   takeoffFinished,
   takeoffPanelCancelled,
@@ -56,7 +56,7 @@ export const sharedTakeoffReducer = createReducer(
     isTakeoffPanelOpen: false,
     isLoaded: false,
   })),
-  on(contentSelected, (state, action) => ({
+  on(takeoffContentLoading, (state, action) => ({
     ...state,
     activeTakeoff: {
       count: null,
@@ -130,7 +130,6 @@ export const sharedTakeoffReducer = createReducer(
       length: action.length,
     },
   })),
-
   on(measureTypeSelected, (state, action) => {
     return {
       ...state,
@@ -150,8 +149,6 @@ export const sharedTakeoffReducer = createReducer(
       },
     };
   }),
-
-  // Count/length updated by graphical takeoff
   on(updateTakeoffCount, (state) => ({
     ...state,
     isTakeoffMeasureTypeReadOnly: true,
@@ -160,7 +157,6 @@ export const sharedTakeoffReducer = createReducer(
     ...state,
     isTakeoffMeasureTypeReadOnly: true,
   })),
-
   on(takeoffPriceCalculated, (state, action) => ({
     ...state,
     activeTakeoff: {
@@ -209,7 +205,6 @@ export const sharedTakeoffReducer = createReducer(
       },
     };
   }),
-
   on(takeoffFinished, (state, action) => ({
     ...initialState,
   }))
