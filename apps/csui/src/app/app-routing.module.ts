@@ -11,7 +11,7 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { MaterialsComponent, ShellComponent, UnderConstructionComponent } from '@hcworkspace/shared/hvac/specifications/feature';
+import { MaterialsComponent, ShellComponent, UnderConstructionComponent } from '@hcworkspace/shared/hvac/standards/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { menuType } from './menu/menu-type';
 
