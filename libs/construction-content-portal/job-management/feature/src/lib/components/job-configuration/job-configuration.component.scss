@@ -144,6 +144,18 @@
   }
 }
 
+::ng-deep .job-configuration-breadcrumbs {
+  height: 49px;
+  border-bottom: 1px solid $col_gray_2;
+  padding: 12px 24px;
+  font-size: 16px;
+  background-color: $col-white;
+  .breadcrumb .breadcrumb-inactive {
+    color: #0063a3;
+    cursor: pointer;
+  }
+}
+
 ::ng-deep .primary-key.ng-dropdown-panel:not(.ignore-overrides) {
   margin-top: 4px;
   border-radius: 0px;
