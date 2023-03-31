@@ -16,6 +16,7 @@ import {
   JobConfigurationModel,
   AttributeValueMappingDialog,
 } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import assigneeMockData from './../../assets/json/assigneeList.json';
@@ -26,6 +27,7 @@ import jobConfigReviewMock1 from './../../assets/json/jobConfigurationReviewMock
 import jobTransformMockData from './../../assets/json/jobTransformationMock1.json';
 import jobConfigReWorkMock1 from './../../assets/json/jobConfigurationReworkMock1.json';
 import attributeValueMappingMock from '../../assets/json/attributeValueMappingMock.json';
+import { Router } from '@angular/router';
 @Component({
   selector: 'mep-job-management-summary-grid',
   templateUrl: './job-management-summary-grid.component.html',
@@ -41,7 +43,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public isConfirmationDialogVisible$: Observable<ConfirmationDialog>;
   public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
   public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
-  public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
   public isJobTransformDialogVisible$: Observable<JobTransformDialog>;
   public isJobConfigReviewDialogVisible$: Observable<JobConfigReviewDialog>;
   public isJobConfigReworkDialogVisible$: Observable<JobConfigReworkDialog>;
@@ -52,6 +53,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public manufacturerName: string;
   private unsubscribe = new Subject<void>();
   public parentDialogName: string;
+
   public confirmDialogObj: ConfirmationDialog = {
     flag: false,
     parentName: '',
@@ -67,7 +69,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     approvalStatus: null,
   };
 
-  constructor(private jobManagamentFacade: JobManagementFacade) {}
+  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router,) {}
 
   ngOnInit(): void {
     this.getJobs();
@@ -75,7 +77,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
     this.isJobConfigDialogVisible$ = this.jobManagamentFacade.isJobConfigDialogVisible$;
     this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
-    this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
     this.isAddNewPropertyValueDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyValueDialogVisible$;
     this.isJobTransformDialogVisible$ = this.jobManagamentFacade.isJobTransformDialogVisible$;
     this.isConfirmationDialogVisible$ = this.jobManagamentFacade.isConfirmationDialogVisible$;
@@ -101,10 +102,26 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       case JobManagementStatus.HeaderMapping:
         onJobOpen = {
           name: data.name,
-          flag: true,
+          flag: false,
           jobConfigData: jobConfigMock1,
         };
         this.jobManagamentFacade.handleJobConfigDialog(onJobOpen);
+        const breadCrumbs = [
+          {
+            name: 'job configuration',
+            path: '/jobManagement',
+          },
+          {
+            name: 'child',
+            path: '',
+          },
+        ]
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/jobConfiguration'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
         break;
       case JobManagementStatus.HeaderMappingApproved:
         this.isConfigExistsFlag = true;
