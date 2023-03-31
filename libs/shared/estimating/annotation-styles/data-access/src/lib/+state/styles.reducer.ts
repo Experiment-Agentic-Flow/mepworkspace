@@ -185,7 +185,8 @@ const stylesReducer = createReducer(
 
   on(stylesActions.resetActiveStyle, (state) => {
     //resetting active style will check for default style in the list of styles
-    const existingDefaultStyle = getExistingDefaultStyle(state.companyStyles);
+    const styles = state.jobStyles.length > 0 ? state.jobStyles : state.companyStyles;
+    const existingDefaultStyle = getExistingDefaultStyle(styles);
 
     return {
       ...state,
