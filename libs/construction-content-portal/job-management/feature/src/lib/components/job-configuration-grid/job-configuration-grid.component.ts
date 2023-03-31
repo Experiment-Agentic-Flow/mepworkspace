@@ -3,6 +3,8 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { Router } from '@angular/router';
 @Component({
   selector: 'mep-job-configuration-grid',
   templateUrl: './job-configuration-grid.component.html',
@@ -19,12 +21,14 @@ export class JobConfigurationGridComponent implements OnInit {
   public importedHeadersCount: any;
   private unsubscribe = new Subject<void>();
 
-  constructor(private jobManagamentFacade: JobManagementFacade) {}
+
+  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router) {}
 
   ngOnInit(): void {
     this.loadJobsData();
     this.receiveMappedToValue();
     this.receiveApprovalStatusValue();
+
   }
 
   public ngOnDestroy(): void {
