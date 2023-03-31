@@ -12,7 +12,6 @@ export class ExportOverlayPopupComponent implements OnInit {
   @Input() isOpen: boolean;
 
   @Output() closeClicked = new EventEmitter();
-  @Output() exportOverlayClicked = new EventEmitter();
 
   selectedOverlays: Set<string> = new Set([]);
 
