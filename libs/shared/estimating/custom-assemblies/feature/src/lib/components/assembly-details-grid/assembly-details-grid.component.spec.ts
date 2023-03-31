@@ -252,6 +252,31 @@ describe('AssemblyDetailsGridComponent', () => {
         expect(noDataSpan.innerText).toEqual('noDataText');
       }));
     });
+
+    describe('gridDataSourceUpdateRequired', () => {
+      it('should NOT update data source if update is not required', () => {
+        const expectedAssembly = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
+        component.gridOptions.dataSource = expectedAssembly;
+        const event = {
+          isValid: true,
+          data: {
+            quantity: {
+              oldValue: 10,
+              value: 11,
+            },
+          },
+        };
+
+        component.onRowUpdated(event);
+
+        (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([
+          { id: '1', quantity: 1 } as AssemblyItem,
+        ] as AssemblyItem[]);
+        (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
+
+        expect(component.gridOptions.dataSource).toEqual(expectedAssembly);
+      })
+    })
   });
 
   describe('onRowValidating', () => {
