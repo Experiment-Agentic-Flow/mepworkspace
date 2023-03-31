@@ -791,8 +791,8 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const component = fixture.componentInstance;
       component.assemblyItems = [{ id: '1' }, { id: '2' }] as any;
 
-      const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-      spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
       component.mepGrid = {
         dxGrid: {
@@ -817,8 +817,8 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const component = fixture.componentInstance;
       component.assemblyItems = [{ id: '1' }, { id: '2' }] as any;
 
-      const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-      spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
       component.mepGrid = {
         dxGrid: {
           instance: {
@@ -898,8 +898,8 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
         const spyDeleteItemClicked = spyOn(component.deleteItemClicked, 'emit');
 
-        const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-        spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+        const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+        spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
         component.mepGrid = {
           dxGrid: {

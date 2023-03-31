@@ -76,6 +76,22 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
+    it('isShowV1Estimates$ should return TruEst_DEV_ShowV1Estimates FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector == licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_ShowV1Estimates: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.isShowV1Estimates$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
     it('featureTopazDiscoveryUK$ should return TruEst_TopazDiscoveryUK FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
@@ -86,6 +102,22 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureTopazDiscoveryUK$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureDevDiffLevelsStyles$ should return TruEst_LC_DEV_DiffLevelsStyles FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_LC_DEV_DiffLevelsStyles: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDevDiffLevelsStyles$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });
@@ -580,5 +612,21 @@ describe('LicenseFacade', () => {
     facade.featureDevRefactorTakeoff$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
+  });
+
+  [true, false].forEach((value) => {
+    it('featureLinkUnlinkAnnotation$ should return TruEst_LinkUnlinkAnnotation FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_LinkUnlinkAnnotation: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureLinkUnlinkAnnotation$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
   });
 });

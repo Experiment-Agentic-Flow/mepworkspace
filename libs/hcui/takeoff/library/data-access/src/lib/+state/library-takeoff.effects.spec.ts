@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -46,198 +47,192 @@ describe('LibraryTakeoffEffects', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('loadDetails$', () => {
-    describe('Content Provider Lookup', () => {
-      it('should load details from the content provider that matches the content that was selected', () => {
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
-
-        const expectedProvider = {
-          providerKey: 'test-catalog',
-          getContentDetails: (): any => {},
-        };
-
-        const getContentDetailsSpy = spyOn(expectedProvider, 'getContentDetails').and.returnValue(of({}));
-        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
-        mockStateService.contentProviders$ = of([
-          expectedProvider,
-          { providerKey: 'other-provider', getContentDetails: () => undefined },
-        ] as any);
-
-        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
-        const effect = TestBed.inject(LibraryTakeoffEffects);
-        effect.loadDetails$.subscribe();
-
-        expect(getContentDetailsSpy).toHaveBeenCalledTimes(1);
-      });
-
-      it('should not load details if the Catalog is Assemblies', () => {
-        const selectedContent = { catalog: 'Assemblies', itemId: 'item-id-1' };
-
-        const expectedProvider = {
-          providerKey: 'Assemblies',
-          getContentDetails: (): any => {},
-        };
-
-        const getContentDetailsSpy = spyOn(expectedProvider, 'getContentDetails').and.returnValue(of({}));
-        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
-        mockStateService.contentProviders$ = of([
-          expectedProvider,
-          { providerKey: 'other-provider', getContentDetails: () => undefined },
-        ] as any);
-
-        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
-        const effect = TestBed.inject(LibraryTakeoffEffects);
-        effect.loadDetails$.subscribe();
-
-        expect(getContentDetailsSpy).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('Dispatched Actions', () => {
+  describe('contentLoading$', () => {
+    it('should dispatch a contentLoading action when content has been selected for takeoff', () => {
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
-      const provider = {
+      actions$.next(LibraryTakeoffAction.contentSelected(selectedContent));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
+      const emits = [];
+      effect.contentLoading$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoading(selectedContent));
+    });
+  });
+
+  describe('loadContent$', () => {
+    it('should load additional content details from the correct provider when content has been selected for takeoff', () => {
+      const expectedProvider = {
         providerKey: 'test-catalog',
-        getContentDetails: (): any => {},
+        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of({})),
       };
 
-      it('should dispatch takeoffDetailsLoaded action with the item details', () => {
-        const itemDetails = {
-          catalog: 'test-catalog',
-          catalogNumber: 'cat-no',
-          itemDescription: 'desc',
-          itemId: 'item-id-1',
-          itemType: 'item-type',
-          measureType: 'count',
-          manufacturerName: 'manu',
-        };
-        spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
-        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
-        mockStateService.contentProviders$ = of([provider] as any);
+      const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
+      mockStateService.contentProviders$ = of([
+        expectedProvider,
+        { providerKey: 'other-provider', getContentDetails: () => undefined },
+      ] as any);
 
-        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
-        const effect = TestBed.inject(LibraryTakeoffEffects);
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
+      actions$.next(LibraryTakeoffAction.contentSelected(selectedContent));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
 
-        const emits = [];
-        effect.loadDetails$.subscribe((action) => emits.push(action));
+      // Act
+      effect.loadContent$.subscribe();
 
-        expect(emits).toEqual(
-          jasmine.arrayContaining([
-            SharedTakeoffAction.takeoffDetailsLoaded({
-              takeoff: <any>{
-                catalog: 'test-catalog',
-                catalogNumber: 'cat-no',
-                description: 'desc',
-                itemId: 'item-id-1',
-                itemType: 'item-type',
-                measureType: 'count',
-                manufacturer: 'manu',
-              },
-            }),
-          ])
-        );
-      });
+      // Assert
+      expect(expectedProvider.getContentDetails).toHaveBeenCalled();
+    });
 
-      it('should dispatch sizes loaded action containing all of the available sizes', () => {
-        const itemDetails = {
-          availableSizes: [{ size: 'size-a' }, { size: 'size-b' }],
-        };
-        spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
+    it('should dispatch a content details loaded action containing the loaded details', () => {
+      const contentDetails = {
+        catalog: 'item-catalog',
+        itemId: 'item-id',
+        catalogNumber: 'cat-no',
+        itemDescription: 'component',
+        measureType: ItemMeasureType.Count,
+        manufacturerName: 'Trimble',
+      };
 
-        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
-        mockStateService.contentProviders$ = of([provider] as any);
+      const expectedProvider = {
+        providerKey: 'item-catalog',
+        getContentDetails: () => of(contentDetails),
+      };
 
-        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
-        const effect = TestBed.inject(LibraryTakeoffEffects);
+      const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
+      mockStateService.contentProviders$ = of([expectedProvider] as any);
 
-        const emits = [];
-        effect.loadDetails$.subscribe((action) => emits.push(action));
+      const selectedContent = { catalog: 'item-catalog', itemId: 'item-id' };
+      actions$.next(LibraryTakeoffAction.contentSelected(selectedContent));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
 
-        expect(emits).toEqual(
-          jasmine.arrayContaining([LibraryTakeoffAction.availableSizesLoaded({ sizes: ['size-a', 'size-b'] })])
-        );
-      });
+      // Act
+      const emits = [];
+      effect.loadContent$.subscribe((action) => emits.push(action));
 
-      it('should dispatch the sizes loaded action containing the single size specified', () => {
-        const itemDetails = {
-          size: 'size-a',
-          availableSizes: undefined,
-        };
-        spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
+      // Assert
+      expect(emits[0]).toEqual(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+    });
+  });
 
-        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
-        mockStateService.contentProviders$ = of([provider] as any);
+  describe('availableSizes$', () => {
+    it('should dispatch sizes loaded action containing all of the available sizes', () => {
+      const contentDetails = {
+        availableSizes: [{ size: 'size-a' }, { size: 'size-b' }],
+      };
+      actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
 
-        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
-        const effect = TestBed.inject(LibraryTakeoffEffects);
+      const emits = [];
+      effect.availableSizes$.subscribe((action) => emits.push(action));
 
-        const emits = [];
-        effect.loadDetails$.subscribe((action) => emits.push(action));
+      expect(emits).toEqual(
+        jasmine.arrayContaining([LibraryTakeoffAction.availableSizesLoaded({ sizes: ['size-a', 'size-b'] })])
+      );
+    });
 
-        expect(emits).toEqual(
-          jasmine.arrayContaining([LibraryTakeoffAction.availableSizesLoaded({ sizes: ['size-a'] })])
-        );
-      });
+    it('should dispatch the sizes loaded action containing the single size specified', () => {
+      const contentDetails = {
+        size: 'size-a',
+        availableSizes: undefined,
+      };
+      actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
 
-      it('should dispatch the sizes loaded action if no size is specified', () => {
-        const itemDetails = {
-          size: ' ',
-          availableSizes: undefined,
-        };
-        spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
+      const emits = [];
+      effect.availableSizes$.subscribe((action) => emits.push(action));
 
-        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
-        mockStateService.contentProviders$ = of([provider] as any);
+      expect(emits).toEqual(
+        jasmine.arrayContaining([LibraryTakeoffAction.availableSizesLoaded({ sizes: ['size-a'] })])
+      );
+    });
 
-        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
-        const effect = TestBed.inject(LibraryTakeoffEffects);
+    it('should dispatch the sizes loaded action containg an empty array when no size is provided', () => {
+      const contentDetails = {
+        size: ' ',
+        availableSizes: undefined,
+      };
+      actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
 
-        const emits = [];
-        effect.loadDetails$.subscribe((action) => emits.push(action));
+      const emits = [];
+      effect.availableSizes$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual(jasmine.arrayContaining([LibraryTakeoffAction.availableSizesLoaded({ sizes: [] })]));
-      });
+      expect(emits).toEqual(jasmine.arrayContaining([LibraryTakeoffAction.availableSizesLoaded({ sizes: [] })]));
+    });
+  });
 
-      it('should dispatch the price loaded action containing the unit price and price quantity', () => {
-        const itemDetails = {
-          unitPrice: 12.45,
-          priceQuantity: 7,
-        };
-        spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
+  describe('takeoffDetails$', () => {
+    it('should map content details loaded action into takeoff details loaded action', () => {
+      const contentDetails = {
+        catalog: 'item-catalog',
+        itemId: 'item-id',
+        catalogNumber: 'cat-no',
+        itemDescription: 'description',
+        itemType: 'item-type',
+        measureType: ItemMeasureType.Count,
+        manufacturerName: 'Trimble',
+      };
+      actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
 
-        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
-        mockStateService.contentProviders$ = of([provider] as any);
+      const emits = [];
+      effect.takeoffDetails$.subscribe((action) => emits.push(action));
 
-        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
-        const effect = TestBed.inject(LibraryTakeoffEffects);
+      expect(emits[0]).toEqual(
+        SharedTakeoffAction.takeoffDetailsLoaded({
+          takeoff: {
+            catalog: 'item-catalog',
+            itemId: 'item-id',
+            catalogNumber: 'cat-no',
+            description: 'description',
+            itemType: 'item-type',
+            measureType: ItemMeasureType.Count,
+            manufacturer: 'Trimble',
+          } as any,
+        })
+      );
+    });
+  });
 
-        const emits = [];
-        effect.loadDetails$.subscribe((action) => emits.push(action));
+  describe('pricingDetails$', () => {
+    it('should map content details loaded action into takeoff price loaded action', () => {
+      const contentDetails = {
+        unitPrice: 1.12,
+        priceQuantity: 100,
+      };
+      actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
 
-        expect(emits[2]).toEqual(
-          jasmine.objectContaining(SharedTakeoffAction.takeoffPriceLoaded(<any>{ price: 12.45, priceQuantity: 7 }))
-        );
-      });
+      const emits = [];
+      effect.pricingDetails$.subscribe((action) => emits.push(action));
 
-      it('should dispatch the labor loaded action containing the labor and labor unit', () => {
-        const itemDetails = {
-          laborHours: 12.45,
-          laborQuantity: 7,
-        };
-        spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
+      expect(emits[0]).toEqual(
+        SharedTakeoffAction.takeoffPriceLoaded({
+          price: 1.12,
+          priceQuantity: 100,
+        })
+      );
+    });
+  });
 
-        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
-        mockStateService.contentProviders$ = of([provider] as any);
+  describe('laborDetails$', () => {
+    it('should map content details loaded action into takeoff labor loaded action', () => {
+      const contentDetails = {
+        laborHours: 1.123,
+        laborQuantity: 100,
+      };
+      actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
 
-        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
-        const effect = TestBed.inject(LibraryTakeoffEffects);
+      const emits = [];
+      effect.laborDetails$.subscribe((action) => emits.push(action));
 
-        const emits = [];
-        effect.loadDetails$.subscribe((action) => emits.push(action));
-
-        expect(emits[3]).toEqual(
-          jasmine.objectContaining(SharedTakeoffAction.takeoffLaborLoaded(<any>{ labor: 12.45, laborUnit: 7 }))
-        );
-      });
+      expect(emits[0]).toEqual(
+        SharedTakeoffAction.takeoffLaborLoaded({
+          labor: 1.123,
+          laborUnit: 100,
+        })
+      );
     });
   });
 
@@ -248,7 +243,7 @@ describe('LibraryTakeoffEffects', () => {
         if (selector === LibraryTakeoffQuery.getLibraryTakeoffState) {
           return of({} as LibraryTakeoffState);
         }
-      })
+      });
       actions$.next(LibraryTakeoffAction.takeoffCommitted);
       const effect = TestBed.inject(LibraryTakeoffEffects);
 

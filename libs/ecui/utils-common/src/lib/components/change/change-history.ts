@@ -204,6 +204,7 @@ export class ChangeHelper {
     changeHistoryRow.objectId = cm.objectId;
     changeHistoryRow.rowTitle = label;
     changeHistoryRow.changeType = cm.changeType;
+    changeHistoryRow.changeMethod = cm.changeMethod;
 
     // Hide Update per Tim
     if (cm.changeType !== ChangeType.Update) {

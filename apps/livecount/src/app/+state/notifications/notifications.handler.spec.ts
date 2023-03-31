@@ -70,7 +70,7 @@ describe('NotificationsHandler', () => {
     spyOnAllFunctions(mepAuthenticateFacade);
 
     stylesFacade = MockService(StylesFacade);
-    stylesFacade.styles$ = NEVER;
+    stylesFacade.companyStyles$ = NEVER;
     stylesFacade.activeStyle$ = NEVER;
     stylesFacade.activeStyleId$ = NEVER;
     stylesFacade.toggleCreateStyleForLayerDialog = () => {};
@@ -354,7 +354,7 @@ describe('NotificationsHandler', () => {
                 ]);
               }
             });
-            stylesFacade.styles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
+            stylesFacade.companyStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
             stylesFacade.activeStyleId$ = of(styleId);
 
             notificationsHandler.handle({
@@ -386,7 +386,7 @@ describe('NotificationsHandler', () => {
                 observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
               }
             });
-            stylesFacade.styles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
+            stylesFacade.companyStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
 
             notificationsHandler.handle({
               action: NOTIFICATION_COMMANDS.addTakeoff,
@@ -417,7 +417,7 @@ describe('NotificationsHandler', () => {
                 observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
               }
             });
-            stylesFacade.styles$ = of([]);
+            stylesFacade.companyStyles$ = of([]);
 
             notificationsHandler.handle({
               action: NOTIFICATION_COMMANDS.addTakeoff,

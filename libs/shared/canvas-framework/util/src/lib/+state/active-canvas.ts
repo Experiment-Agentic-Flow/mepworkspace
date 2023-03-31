@@ -302,6 +302,13 @@ export default class ActiveCanvas {
     image.applyFilters();
   }
 
+  static removeWhiteFromImage(image: fabric.Image) {
+    const f = fabric.Image.filters;
+    const removeWhiteFilter = new f.RemoveColor();
+    image.filters.push(removeWhiteFilter);
+    image.applyFilters();
+  }
+
   static locked = false;
 
   static processEvent = {

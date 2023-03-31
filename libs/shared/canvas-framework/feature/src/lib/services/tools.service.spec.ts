@@ -41,7 +41,6 @@ describe('ToolsService', () => {
       enableDebugTool$: of(),
       selectedDrawing$: of(),
       keyboardShortcuts$: of(),
-      enableLinkedViewTool$: of(),
       featureMeasurementSummary$: of(),
     });
 
@@ -243,9 +242,7 @@ describe('ToolsService', () => {
   });
 
   describe('getNonTakeoffTools()', () => {
-    it('should return all non takeoff tools if all features are enabled', () => {
-      stateService.enableLinkedViewTool$ = of(true);
-
+    it('should return all non takeoff tools', () => {
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
 
       expect(tools).toEqual([
@@ -262,8 +259,6 @@ describe('ToolsService', () => {
     });
 
     it('should only include tools that work on detached if requested', () => {
-      stateService.enableLinkedViewTool$ = of(true);
-
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
 
       expect(tools).toEqual([
@@ -277,15 +272,9 @@ describe('ToolsService', () => {
       ]);
     });
 
-    it('should not include linkedView if not enabled', () => {
-      stateService.enableLinkedViewTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.linkedView);
-    });
-
     it('should not include dimension and linkedView tools for detached window', () => {
-      stateService.enableLinkedViewTool$ = of(true);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
+
       expect(tools).not.toContain(toolsProvider.dimensionLine);
       expect(tools).not.toContain(toolsProvider.linkedView);
     });

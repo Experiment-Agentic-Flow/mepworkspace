@@ -101,22 +101,8 @@ describe('TakeoffCreateCustomItemComponent', () => {
     });
 
     describe('Configuration', () => {
-      it('should set the panel height', () => {
-        component.panelHeight = '100';
-        fixture.detectChanges();
-
-        expect(sliderPanel.panelHeight).toEqual('100');
-      });
-
       it('should set the panel width', () => {
         expect(sliderPanel.panelWidth).toEqual('382');
-      });
-
-      it('should set the top position', () => {
-        component.panelTopPosition = '20';
-        fixture.detectChanges();
-
-        expect(sliderPanel.panelTopPosition).toEqual('20');
       });
 
       it('should show the panel on the right', () => {
@@ -658,6 +644,16 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
           expect(component.takeoffCommitSuccess.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: true });
         });
+      });
+
+      it(`submit button should call onSubmit()`, () => {
+        setupFixture();
+        const onSubmitSpy = spyOn(component, 'onSubmit');
+
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        expect(onSubmitSpy).toHaveBeenCalledTimes(1);
       });
 
       it('should call generateAutoFittingsWithLineItems when generateAutomaticFittings is true and current line item has annotations', () => {

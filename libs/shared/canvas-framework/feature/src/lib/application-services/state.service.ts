@@ -41,7 +41,6 @@ export abstract class StateService {
   abstract enableDebugTool$: Observable<boolean>;
   abstract enableManualLinkedCountTool$: Observable<boolean>;
   abstract enableManualLinkedLengthTool$: Observable<boolean>;
-  abstract enableLinkedViewTool$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
   abstract enableRenderPDFOnCanvas$: Observable<boolean>;

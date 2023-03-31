@@ -36,7 +36,7 @@ export class TakeoffOrchestratorEffects {
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(SIGNALR_HUB_UNSTARTED),
-      ngrxSignalr.switchMapHubToAction(({hub}) => {
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onTakeoffCreated$ = hub
           .on<{ estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>(
             'CreateLineItemsAnnotationCompleted'
@@ -69,6 +69,7 @@ export class TakeoffOrchestratorEffects {
               return TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffResultInformation });
             })
           );
+
         const onTakeoffError$ = hub
           .on<{ descriptionNotUniqueError?: boolean; errorMessage?: string }>('CreateLineItemsAnnotationError')
           .pipe(
@@ -77,7 +78,18 @@ export class TakeoffOrchestratorEffects {
               return TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: takeoffErrorInformation });
             })
           );
-        return merge(onTakeoffCreated$, onTakeoffError$, of(ngrxSignalr.startSignalRHub(hub)));
+
+        const onUnlinkAnnotationSuccess$ = hub
+          .on<boolean>(
+            'UnlinkAnnotationCompleted'
+          )
+          .pipe(
+            map((unlinkResultInformation) => {
+              this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.successUnlink'));
+              return TakeoffOrchestratorActions.unlinkAnnotationSuccess({ unlinkInformation: { success: unlinkResultInformation } });
+            }));
+
+        return merge(onTakeoffCreated$, onTakeoffError$, onUnlinkAnnotationSuccess$, of(ngrxSignalr.startSignalRHub(hub)));
       })
     )
   );
@@ -98,6 +110,24 @@ export class TakeoffOrchestratorEffects {
               TakeoffOrchestratorActions.takeoffError({
                 takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: error },
               })
+            );
+          })
+        )
+      )
+    )
+  );
+
+  unlinkAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.unlinkAnnotation),
+      switchMap((action) =>
+        this.takeoffOrchestratorService.unlinkAnnotation(action.unlinkItem).pipe(
+          switchMap(() => {
+            return EMPTY;
+          }),
+          catchError(() => {
+            return of(
+              TakeoffOrchestratorActions.unlinkAnnotationFailed()
             );
           })
         )

@@ -6,6 +6,7 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { Route, RouterModule } from '@angular/router';
+import { HcuiTakeoffHvacDataAccessModule } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 
 export const takeoffHvacFeatureRoutes: Route[] = [
   {
@@ -19,6 +20,7 @@ export const takeoffHvacFeatureRoutes: Route[] = [
     CommonModule,
     TranslocoModule,
     SharedContentSearchFeatureModule,
+    HcuiTakeoffHvacDataAccessModule,
     HcuiTakeoffSharedFeatureModule,
     SharedEstimatingUserInterfaceContentModule,
     RouterModule.forChild(takeoffHvacFeatureRoutes)

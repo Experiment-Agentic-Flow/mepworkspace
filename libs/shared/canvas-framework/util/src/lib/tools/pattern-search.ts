@@ -7,7 +7,7 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import { FABRIC_MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
+import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
 import { CanvasBackgroundManager } from '../core/canvas-background.manager';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -147,6 +147,17 @@ export default class PatternSearchTool extends AnnotationTool {
     }
 
     this.canvas.clear();
+  }
+
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+    const data = {
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
+    };
+
+    this.resetToolState();
+
+    return data;
   }
 
   private isValidCoordinate(coordinate: number): boolean {

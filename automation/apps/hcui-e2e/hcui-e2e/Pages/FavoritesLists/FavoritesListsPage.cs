@@ -47,6 +47,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _bySource = By.CssSelector("[data-test-field=\"source\"]");
     private By _byUniqueWarningMessage = By.CssSelector("[class=\"text-danger\"]");
 
+
     #endregion
 
     #region Methods
@@ -77,13 +78,13 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public void ClickFavoritesListsLink() 
     {
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
-      _spinner.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigOrangerSpinnerToBeInvisible();
       WaitHelper.WaitUntilElementExists(_byFavoritesLists);
       ActionsHelper.MoveToElement(_byFavoritesLists);
       NavigationHelper.ClickOnNavigationLink(_byFavoritesLists);
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
-      _spinner.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigOrangerSpinnerToBeInvisible();
       WaitHelper.WaitUntilUrlContains("favorites");
     }
 
@@ -104,6 +105,8 @@ namespace hcui_e2e.Pages.FavoritesLists
     }
 
     public void ClickSaveButton() => ActionsHelper.Click(_byModalSubmit);
+
+    public void ClickClosePanel() => ActionsHelper.Click(_byClosePanel);
 
     public void ClickTitleName(string title) => ActionsHelper.Click(By.CssSelector("[title=\"" + title + "\"]"));
 
