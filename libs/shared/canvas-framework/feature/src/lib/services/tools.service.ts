@@ -28,7 +28,6 @@ export class ToolsService implements OnDestroy {
   private enableAreaTool = false;
   private enableLegend = false;
   private enableDebugTool = false;
-  private enableLinkedViewTool = false;
   private enableAddersAndElevations = false;
   private isMeasurementSummary = false;
   alive = true;
@@ -68,9 +67,6 @@ export class ToolsService implements OnDestroy {
       });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
-    });
-    stateService.enableLinkedViewTool$.pipe(takeWhile(() => this.alive)).subscribe((enableLinkedViewTool) => {
-      this.enableLinkedViewTool = enableLinkedViewTool;
     });
     stateService.enableAddersElevation$.pipe(takeWhile(() => this.alive)).subscribe((enableAddersElevation) => {
       this.enableAddersAndElevations = enableAddersElevation;
@@ -461,9 +457,7 @@ export class ToolsService implements OnDestroy {
 
     !detached && tools.push(this.toolsProvider.dimensionLine);
 
-    if (this.enableLinkedViewTool) {
-      !detached && tools.push(this.toolsProvider.linkedView);
-    }
+    !detached && tools.push(this.toolsProvider.linkedView);
 
     return tools;
   }

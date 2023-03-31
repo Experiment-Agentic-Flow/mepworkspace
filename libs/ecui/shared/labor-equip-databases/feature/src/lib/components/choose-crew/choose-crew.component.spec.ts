@@ -108,9 +108,13 @@ describe('ChooseCrewComponent', () => {
 
   it("should emit on cancel click",()=>{
     let cancelSpy = spyOn(component.onClickCancel,'emit');
+    let selectSpy = spyOn(component,'select');
+    let selection = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 1 };
 
+    sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selection));
     component.clickedCancel();
     expect(cancelSpy).toHaveBeenCalled();
+    expect(selectSpy).toHaveBeenCalled();
 
   });
 

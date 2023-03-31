@@ -22,5 +22,7 @@ namespace hcui_e2e.Helpers.Content
     public string AssemblyDescription { get; set; }
     public string Measure { get; set; }
     public string SearchString { get; set; }
+    public string Manufacturer { get; set; }
+
   }
 }

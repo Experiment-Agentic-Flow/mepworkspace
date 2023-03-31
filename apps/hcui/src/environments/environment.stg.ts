@@ -55,7 +55,6 @@ export const environment: IEnvironment = {
     symbolPoints: false,
     manualCountTool: false,
     lengthTool: false,
-    drawingExport: false,
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
@@ -65,7 +64,6 @@ export const environment: IEnvironment = {
     detachedWindows: false,
     debugTools: false,
     selectionOutline: false,
-    linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
     measurementSummary: false,
@@ -156,6 +154,7 @@ export const environment: IEnvironment = {
     regionsIndustries: [
       { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
       { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] }
     ],
   },
   contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',

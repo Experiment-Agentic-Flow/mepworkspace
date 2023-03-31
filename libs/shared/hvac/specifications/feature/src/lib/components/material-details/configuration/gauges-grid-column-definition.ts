@@ -3,13 +3,14 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
 import { featureScopeName } from '../../../transloco.scope';
+import { FlatSheetPriceCellTemplateComponent } from '../templates/flat-sheet-price-cell-template.component';
 
 @Injectable()
 export class GaugesGridColumnDefinition {
-  
+
   isMetric = false;
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   get gauge() {
     return createColumnOptions({
@@ -32,7 +33,7 @@ export class GaugesGridColumnDefinition {
       caption: this.getWeightsCaption(),
       dataField: 'weight',
       name: 'weight',
-      customCellTemplate : {
+      customCellTemplate: {
         templateName: 'weightTemplate',
         component: WeightCellTemplateComponent
       },
@@ -48,14 +49,18 @@ export class GaugesGridColumnDefinition {
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
+      customCellTemplate: {
+        templateName: 'flatSheetPriceTemplate',
+        component: FlatSheetPriceCellTemplateComponent
+      },
     })
   }
 
   private getWeightsCaption() {
-    const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.kilogramAbbreviated`)
-     : this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.poundsAbbreviated`);
-     const areaUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.squareMetersAbbreviated`)
-     : this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.squareFeetAbbreviated`);
+    const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
+      : this.translocoService.translate(`${featureScopeName}.materials.units.pound`);
+    const areaUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.squareMeter`)
+      : this.translocoService.translate(`${featureScopeName}.materials.units.squareFoot`);
 
     const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.weight`) + ' ' + `(${weightUnitSymbol}/${areaUnitSymbol})`;
     return caption;
@@ -63,8 +68,8 @@ export class GaugesGridColumnDefinition {
 
   private getFlatSheetPriceCaption() {
     const currencySymbol = '$';
-    const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.kilogramAbbreviated`)
-     : this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.poundsAbbreviated`);
+    const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
+      : this.translocoService.translate(`${featureScopeName}.materials.units.pound`);
 
     const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.flatSheetPrice`)
       + ' ' + `(${currencySymbol}/${weightUnitSymbol})`;

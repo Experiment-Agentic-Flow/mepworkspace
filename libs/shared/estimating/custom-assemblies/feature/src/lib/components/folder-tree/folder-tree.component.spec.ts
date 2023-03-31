@@ -35,7 +35,6 @@ describe('FolderTreeComponent', () => {
     assembliesFacade.selectedFolder$ = new Subject<AssemblyFolder>();
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     assembliesFacade.expandedFoldersKeys$ = new Subject<string[]>();
-    assembliesFacade.saveFolderStatus$ = new Subject<FolderStatusMode>();
 
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
@@ -792,25 +791,6 @@ describe('FolderTreeComponent', () => {
       (assembliesFacade.expandedFoldersKeys$ as Subject<string[]>).next(mockExpandedFoldersKeys);
 
       expect(component.folderIdsToExpand).toEqual(mockExpandedFoldersKeys);
-    });
-
-    it('should call onRowExpanding when the folder is created with success and the row is not expanded and selectedFolder has value', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      assembliesFacade.selectedFolder$ = of({ id: '1', path: '' } as AssemblyFolder);
-
-      initializeComponent();
-      component.treeList = <any>{
-        instance: <any>{
-          isRowExpanded() {
-            return false;
-          },
-        },
-      };
-
-      const onRowExpandingSpy = spyOn(component, 'onRowExpanding');
-      (assembliesFacade.saveFolderStatus$ as Subject<FolderStatusMode>).next(FolderStatusMode.Done);
-
-      expect(onRowExpandingSpy).toHaveBeenCalledWith({ key: '1' });
     });
   });
 
