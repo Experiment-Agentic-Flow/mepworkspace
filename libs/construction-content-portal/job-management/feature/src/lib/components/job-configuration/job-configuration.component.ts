@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { AddNewHeaderDialog, JobConfigurationModel, DialogNameEnum, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AddNewHeaderDialog, JobConfigurationModel, DialogNameEnum, NewPropertyDialog, JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -26,20 +26,9 @@ export class JobConfigurationComponent implements OnInit {
   public jobConfigurationData: JobConfigurationModel[];
   private unsubscribe = new Subject<void>();
   public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
-  tabs: any[];
+  public tabs: any[];
   public breadcrumbList: Breadcrumb[] = [];
-
-    // public breadcrumbList: Breadcrumb[] = [];
-    // breadcrumbList = [
-    //   {
-    //     name: 'job configuration',
-    //     path: '/jobManagement',
-    //   },
-    //   {
-    //     name: 'child',
-    //     path: '',
-    //   },
-    // ]
+  public activeTab = 'Job Configuration';
 
   constructor(private jobManagamentFacade: JobManagementFacade, private router: Router) { }
 
@@ -49,13 +38,13 @@ export class JobConfigurationComponent implements OnInit {
     this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
     this.tabs = [
       {
-        id: "Job Configuration",
-        label: "Job Configuration",
+        id: JobManagamentTabs.JobConfiguration,
+        label: JobManagamentTabs.JobConfiguration,
         active: true
       },
       {
-        id: "Job Configuration Preview",
-        label: "Job Configuration Preview",
+        id: JobManagamentTabs.JobConfigurationPreview,
+        label: JobManagamentTabs.JobConfigurationPreview,
       }
     ]
     this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
@@ -64,10 +53,8 @@ export class JobConfigurationComponent implements OnInit {
     }
   }
 
-  activeTab = 'Job Configuration';
-
   onTabChange(event) {
-    this.activeTab = "Job Configuration Preview";
+    this.activeTab = event.detail;
   }
 
   public onJobConfigDialogClose(): void {

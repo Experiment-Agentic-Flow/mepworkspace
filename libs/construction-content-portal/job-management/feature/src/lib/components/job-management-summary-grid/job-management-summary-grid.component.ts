@@ -108,11 +108,11 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         this.jobManagamentFacade.handleJobConfigDialog(onJobOpen);
         const breadCrumbs = [
           {
-            name: 'job configuration',
+            name: 'Job Configuration',
             path: '/jobManagement',
           },
           {
-            name: 'child',
+            name:  this.manufacturerName,
             path: '',
           },
         ]

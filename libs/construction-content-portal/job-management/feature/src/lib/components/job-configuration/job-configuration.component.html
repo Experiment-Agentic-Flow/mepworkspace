@@ -1,10 +1,8 @@
 <div *transloco="let t; read: translationBaseSelector">
-  <div class="job-analysis-breadcrumbs" *ngIf="breadcrumbList?.length">
+  <div class="job-configuration-breadcrumbs" *ngIf="breadcrumbList?.length">
     <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
   </div>
-  <div>
-    Signify: Job Configuration
-  </div>
+
   <modus-tabs [tabs]="tabs" (tabChange)="onTabChange($event)"></modus-tabs>
 
   <div *ngIf="activeTab === 'Job Configuration'">
