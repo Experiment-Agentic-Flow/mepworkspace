@@ -54,6 +54,24 @@ export class HvacStandardsEffects {
     )
   );
 
+  editStandard$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.editStandard),
+      switchMap((action) =>
+        this.hvacShopDataService.editStandard(action.payload.standardId, action.payload.request).pipe(
+          map((standard) => {
+            return hvacStandardsActions.editStandardSuccess({ payload: standard });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.editStandardError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.editStandardFailure({ payload: innerError }));
+          })
+        )
+      )
+    )
+  );
+
   initializeShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacStandardsActions.initializeShop),
@@ -89,6 +107,24 @@ export class HvacStandardsEffects {
             const innerError = this.createErrorMessage('hvacStandards.materials.loadMetalsError', error);
             this.showApiError(innerError);
             return of(hvacStandardsActions.loadMetalsFailure());
+          })
+        );
+      })
+    )
+  );
+
+  loadStandards$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.loadStandards),
+      switchMap((action) => {
+        return this.hvacShopDataService.getStandards(action.shopId).pipe(
+          map((standards) => {
+            return hvacStandardsActions.loadStandardsSuccess({ standards });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.loadStandardsError', error);
+            this.showApiError(innerError);
+            return of(hvacStandardsActions.loadStandardsFailure());
           })
         );
       })

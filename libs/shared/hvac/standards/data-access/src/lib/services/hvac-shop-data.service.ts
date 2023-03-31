@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap } from 'rxjs/operators';
 //import { LogsFacade } from '@hcworkspace/shared/legacy/logger'; // TODO - add later, see feature flags
@@ -15,6 +15,10 @@ export class HvacShopDataService {
 
   editMockMetal(metalId: string, request: UpdateMetalRequest): Metal {
     return {metalId: metalId, name: request.name} as Metal;
+  }
+
+  editMockStandard(standardId: string, request: UpdateStandardRequest): Standard {
+    return {standardId: standardId, name: request.name} as Standard;
   }
 
   getMockMetals(): Metal[] {
@@ -147,6 +151,49 @@ export class HvacShopDataService {
     return mockGauges.filter(gauge => gauge.metalId == metalId);
   }
 
+  getMockStandards(): Standard[] {
+    const standards: Standard[] = [
+      { standardId: "Aluminum SMACNA Low Pressure", name: "Aluminum SMACNA Low Pressure (Mock)"},
+      { standardId: "Bulk CS Welded", name: "Bulk CS Welded (Mock)"},
+      { standardId: "Galvanized SMACNA Low Pressure", name: "Galvanized SMACNA Low Pressure (Mock)"},
+      { standardId: "Galvanized SMACNA Medium Pressure", name: "Galvanized SMACNA Medium Pressure (Mock)"},
+      { standardId: "Stainless Steel SMACNA Low Pressure", name: "Stainless Steel SMACNA Low Pressure (Mock)"},
+      { standardId: "s15", name: "swwwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeeeeeeeeeeewwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"},
+      { standardId: "s16", name: "s16 (Mock)"},
+      { standardId: "s17", name: "s17 (Mock)"},
+      { standardId: "s18", name: "s18 (Mock)"},
+      { standardId: "s19", name: "s19 (Mock)"},
+      { standardId: "s20", name: "s20 (Mock)"},
+      { standardId: "s21", name: "s21 (Mock)"},
+      { standardId: "s22", name: "s22 (Mock)"},
+      { standardId: "s23", name: "s23 (Mock)"},
+      { standardId: "s24", name: "s24 (Mock)"},
+      { standardId: "s25", name: "s25 (Mock)"},
+      { standardId: "s26", name: "s26 (Mock)"},
+      { standardId: "s27", name: "s27 (Mock)"},
+      { standardId: "s28", name: "s28 (Mock)"},
+      { standardId: "s29", name: "s29 (Mock)"},
+      { standardId: "s30", name: "s30 (Mock)"},
+      { standardId: "s31", name: "s31 (Mock)"},
+      { standardId: "s32", name: "s32 (Mock)"},
+      { standardId: "s33", name: "s33 (Mock)"},
+      { standardId: "s34", name: "s34 (Mock)"},
+      { standardId: "s35", name: "s35 (Mock)"},
+      { standardId: "s36", name: "s36 (Mock)"},
+      { standardId: "s37", name: "s37 (Mock)"},
+      { standardId: "s38", name: "s38 (Mock)"},
+      { standardId: "s39", name: "s39 (Mock)"},
+      { standardId: "s40", name: "s40 (Mock)"},
+      { standardId: "s41", name: "s41 (Mock)"},
+      { standardId: "s42", name: "s42 (Mock)"},
+      { standardId: "s43", name: "s43 (Mock)"},
+      { standardId: "s44", name: "s44 (Mock)"},
+      { standardId: "s45", name: "s45 (Mock)"},
+      { standardId: "s46", name: "s46 (Mock)"},
+    ];
+    return standards;
+  }
+
   createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
     console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'createShop start'); // TODO remove logging
 
@@ -162,7 +209,7 @@ export class HvacShopDataService {
   }
 
   editMetal(metalId: string, request: UpdateMetalRequest): Observable<Metal> {
-    //return this.httpClient.put<Metal>(`${this.config.hvacShopDataURI}/metals/${metal.metalId}`, metal);
+    //return this.httpClient.put<Metal>(`${this.config.hvacShopDataURI}/metals/${metal.metalId}`, request);
 
     const mockMetal = this.editMockMetal(metalId, request);
 
@@ -171,6 +218,20 @@ export class HvacShopDataService {
       concatMap( metal => {
         console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Metal edited:', mockMetal); // TODO remove logging
         return of(metal);
+      })
+    );
+  }
+
+  editStandard(standardId: string, request: UpdateStandardRequest): Observable<Standard> {
+    //return this.httpClient.put<Standard>(`${this.config.hvacShopDataURI}/standards/${standard.metalId}`, request);
+
+    const mockStandard = this.editMockStandard(standardId, request);
+
+    return of(mockStandard).pipe(
+      delay(1500),
+      concatMap( standard => {
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Standard edited:', mockStandard); // TODO remove logging
+        return of(standard);
       })
     );
   }
@@ -200,6 +261,20 @@ export class HvacShopDataService {
       concatMap( item => {
         console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Shops retrieved:', availableShops); // TODO remove logging
         return of(item);
+      })
+    );
+  }
+
+  getStandards(shopId: string): Observable<Standard[]> {
+    //return this.httpClient.get<Metal[]>(`${this.config.hvacShopDataURI}/standards/${shopId}`);
+
+    const mockStandards = this.getMockStandards();
+
+    return of(mockStandards).pipe(
+      delay(1500),
+      concatMap( standards => {
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Standards loaded:', mockStandards); // TODO remove logging
+        return of(standards);
       })
     );
   }
