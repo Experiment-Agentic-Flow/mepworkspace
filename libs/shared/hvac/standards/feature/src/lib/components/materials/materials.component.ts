@@ -15,7 +15,7 @@ import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
 
 @Component({
-  selector: 'mep-csui-materials',
+  selector: 'mep-hvac-materials',
   templateUrl: './materials.component.html',
   styleUrls: ['./materials.component.scss']
 })
