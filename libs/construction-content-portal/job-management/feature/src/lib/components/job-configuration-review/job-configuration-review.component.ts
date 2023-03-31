@@ -68,10 +68,10 @@ export class JobConfigurationReviewComponent implements OnInit {
   }
 
   private onJobConfigReviewPopulateData(){
-    this.jobManagamentFacade.isJobConfigReviewDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-      this.jobConfigReviewData = res.jobConfigReviewData;
-      this.importedHeadersCount = res.jobConfigReviewData.length;
-    });
+    // this.jobManagamentFacade.isJobConfigReviewDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
+    //   this.jobConfigReviewData = res.jobConfigReviewData;
+    //   this.importedHeadersCount = res.jobConfigReviewData.length;
+    // });
   }
 
 }

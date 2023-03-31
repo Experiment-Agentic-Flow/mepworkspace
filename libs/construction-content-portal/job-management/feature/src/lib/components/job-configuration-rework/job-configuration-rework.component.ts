@@ -77,9 +77,9 @@ export class JobConfigurationReworkComponent implements OnInit {
   }
 
   private onJobConfigReworkPopulateData() {
-    this.jobManagamentFacade.isJobConfigReworkDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe((res) => {
-      this.jobConfigReworkData = res.jobConfigData;
-      this.importedHeadersCount = res.jobConfigData.length;
-    });
+    // this.jobManagamentFacade.isJobConfigReworkDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe((res) => {
+    //   this.jobConfigReworkData = res.jobConfigData;
+    //   this.importedHeadersCount = res.jobConfigData.length;
+    // });
   }
 }

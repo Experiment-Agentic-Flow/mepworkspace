@@ -25,18 +25,18 @@ export class JobTransformationComponent implements OnInit {
   }
 
   private getJobTransformDataAndSplit(): void {
-    this.jobManagamentFacade.isJobTransformDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-      this.derivedHeader = res.jobTransformData.map((item, i) => {
-        return {id:item.id, derivedHeaderName : item.derivedHeaderName,derivedHeaderValue:item.derivedHeaderValue};
-      });
-      this.derivedValue = res.jobTransformData.map((item, i) => {
-        return {id:item.id, derivedValueName : item.derivedValueName,derivedSampleValue:item.derivedSampleValue};
-      });
-      this.derivedUom = res.jobTransformData.map((item, i) => {
-        return {id:item.id, derivedUomName : item.derivedUomName,derivedUomValue:item.derivedUomValue};
-      });
-      this.jobTransformData = res.jobTransformData;
-    })
+    // this.jobManagamentFacade.isJobTransformDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
+    //   this.derivedHeader = res.jobTransformData.map((item, i) => {
+    //     return {id:item.id, derivedHeaderName : item.derivedHeaderName,derivedHeaderValue:item.derivedHeaderValue};
+    //   });
+    //   this.derivedValue = res.jobTransformData.map((item, i) => {
+    //     return {id:item.id, derivedValueName : item.derivedValueName,derivedSampleValue:item.derivedSampleValue};
+    //   });
+    //   this.derivedUom = res.jobTransformData.map((item, i) => {
+    //     return {id:item.id, derivedUomName : item.derivedUomName,derivedUomValue:item.derivedUomValue};
+    //   });
+    //   this.jobTransformData = res.jobTransformData;
+    // })
   }
 
   public onJobTransformDialogClose(): void {

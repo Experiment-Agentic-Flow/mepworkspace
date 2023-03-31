@@ -19,16 +19,16 @@ export interface JobManagementState {
   loaded: boolean; // has the JobManagement list been loaded
   error?: string | null; // last known error (if any)
   jobImportDialogFlag: boolean;
-  jobConfigDialog: JobConfigDialog;
-  jobConfigReviewDialog: JobConfigReviewDialog;
-  jobTransformDialog: JobTransformDialog;
+  // jobConfigDialog: JobConfigDialog;
+  // jobConfigReviewDialog: JobConfigReviewDialog;
+  // jobTransformDialog: JobTransformDialog;
   addNewMfrDialogFlag: boolean;
   addNewHeaderDialog: AddNewHeaderDialog;
   addNewPropertyDialog: NewPropertyDialog;
   addNewPropertyValueDialog: NewPropertyValueDialog;
   confirmationDialog: ConfirmationDialog;
-  jobConfigReworkDialog: JobConfigReworkDialog;
-  attributeValueMapping: AttributeValueMappingDialog;
+  // jobConfigReworkDialog: JobConfigReworkDialog;
+  // attributeValueMapping: AttributeValueMappingDialog;
 }
 export interface JobManagementPartialState {
   readonly [JOB_MANAGEMENT_FEATURE_KEY]: JobManagementState;
@@ -58,35 +58,35 @@ export const initialJobManagementState: JobManagementState = {
     flag: false,
     jobConfigData: jobConfigurationData,
   },
-  jobConfigDialog: {
-    name: null,
-    flag: false,
-    jobConfigData: [],
-  },
-  jobTransformDialog: {
-    name: null,
-    flag: false,
-    jobTransformData: [],
-  },
+  // jobConfigDialog: {
+  //   name: null,
+  //   flag: false,
+  //   jobConfigData: [],
+  // },
+  // jobTransformDialog: {
+  //   name: null,
+  //   flag: false,
+  //   jobTransformData: [],
+  // },
   confirmationDialog: {
     flag: false,
     parentName: null,
   },
-  jobConfigReviewDialog: {
-    name: null,
-    flag: false,
-    jobConfigReviewData: [],
-  },
-  jobConfigReworkDialog: {
-    name: null,
-    flag: false,
-    jobConfigData: [],
-  },
-  attributeValueMapping: {
-    flag: false,
-    name: null,
-    attributeValueData: [],
-  },
+  // jobConfigReviewDialog: {
+  //   name: null,
+  //   flag: false,
+  //   jobConfigReviewData: [],
+  // },
+  // jobConfigReworkDialog: {
+  //   name: null,
+  //   flag: false,
+  //   jobConfigData: [],
+  // },
+  // attributeValueMapping: {
+  //   flag: false,
+  //   name: null,
+  //   attributeValueData: [],
+  // },
   addNewPropertyValueDialog: {
     flag: false,
     propertyValueData:{
@@ -102,14 +102,14 @@ const reducer = createReducer(
   initialJobManagementState,
   on(JobManagementActions.handleJobImportDialog, (state, action) => ({ ...state, jobImportDialogFlag: action.flag })),
   on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, addNewMfrDialogFlag: action.flag })),
-  on(JobManagementActions.handleJobConfigDialog, (state, action) => ({
-    ...state,
-    jobConfigDialog: action.JobConfigDialog,
-  })),
-  on(JobManagementActions.handleJobTransformDialog, (state, action) => ({
-    ...state,
-    jobTransformDialog: action.JobTransformDialog,
-  })),
+  // on(JobManagementActions.handleJobConfigDialog, (state, action) => ({
+  //   ...state,
+  //   jobConfigDialog: action.JobConfigDialog,
+  // })),
+  // on(JobManagementActions.handleJobTransformDialog, (state, action) => ({
+  //   ...state,
+  //   jobTransformDialog: action.JobTransformDialog,
+  // })),
   on(JobManagementActions.handleAddNewHeaderDialog, (state, action) => ({
     ...state,
     addNewHeaderDialog: action.AddNewHeaderDialog,
@@ -126,18 +126,18 @@ const reducer = createReducer(
     ...state,
     confirmationDialog: action.ConfirmationDialog,
   })),
-  on(JobManagementActions.handleJobConfigReviewDialog, (state, action) => ({
-    ...state,
-    jobConfigReviewDialog: action.JobConfigReviewDialog,
-  })),
-  on(JobManagementActions.handleJobConfigReworkDialog, (state, action) => ({
-    ...state,
-    jobConfigReworkDialog: action.JobConfigReworkDialog,
-  })),
-  on(JobManagementActions.handleAttributeValueMappingDialog, (state, action) => ({
-    ...state,
-    attributeValueMapping: action.AttributeValueMappingDialog,
-  }))
+  // on(JobManagementActions.handleJobConfigReviewDialog, (state, action) => ({
+  //   ...state,
+  //   jobConfigReviewDialog: action.JobConfigReviewDialog,
+  // })),
+  // on(JobManagementActions.handleJobConfigReworkDialog, (state, action) => ({
+  //   ...state,
+  //   jobConfigReworkDialog: action.JobConfigReworkDialog,
+  // })),
+  // on(JobManagementActions.handleAttributeValueMappingDialog, (state, action) => ({
+  //   ...state,
+  //   attributeValueMapping: action.AttributeValueMappingDialog,
+  // }))
 );
 
 export function jobManagementReducer(state: JobManagementState | undefined, action: Action) {

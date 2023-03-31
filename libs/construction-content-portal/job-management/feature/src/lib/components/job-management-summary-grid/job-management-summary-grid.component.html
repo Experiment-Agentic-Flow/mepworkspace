@@ -52,7 +52,7 @@
     <div *dxTemplate="let cell of 'jobNameCellTemplate'">
       <div
         [ngClass]="statusCheck(cell.data.status) ? 'header-name-click' : 'header-name-default'"
-        (click)="onDialogOpen(cell.data)">{{cell.data.name}}
+        (click)="onJobNameClick(cell.data)">{{cell.data.name}}
       </div>
     </div>
 
@@ -121,7 +121,7 @@
   </dx-popup>
 
   <!-- Job Configuration Dialog -->
-  <dx-popup *ngIf="isJobConfigDialogVisible$ | async as jobConfig"
+  <!-- <dx-popup *ngIf="isJobConfigDialogVisible$ | async as jobConfig"
     [position]="'top'"
     [fullScreen]="true"
     [dragEnabled]="false"
@@ -135,10 +135,10 @@
   <dx-scroll-view class="scroll-view">
     <mep-job-configuration *ngIf="jobConfig.flag"></mep-job-configuration>
   </dx-scroll-view>
-  </dx-popup>
+  </dx-popup> -->
 
   <!-- Job Configuration Review Dialog -->
-  <dx-popup *ngIf="isJobConfigReviewDialogVisible$ | async as jobConfigReview"
+  <!-- <dx-popup *ngIf="isJobConfigReviewDialogVisible$ | async as jobConfigReview"
     [position]="'top'"
     [fullScreen]="true"
     [dragEnabled]="false"
@@ -152,10 +152,10 @@
   <dx-scroll-view class="scroll-view">
     <mep-job-configuration-review *ngIf="jobConfigReview.flag"></mep-job-configuration-review>
   </dx-scroll-view>
-  </dx-popup>
+  </dx-popup> -->
 
   <!-- Job Configuration Rework Dialog -->
-  <dx-popup *ngIf="isJobConfigReworkDialogVisible$ | async as jobConfigRework"
+  <!-- <dx-popup *ngIf="isJobConfigReworkDialogVisible$ | async as jobConfigRework"
     [position]="'top'"
     [fullScreen]="true"
     [dragEnabled]="false"
@@ -169,10 +169,10 @@
   <dx-scroll-view class="scroll-view">
     <mep-job-configuration-rework *ngIf="jobConfigRework.flag"></mep-job-configuration-rework>
   </dx-scroll-view>
-  </dx-popup>
+  </dx-popup> -->
 
   <!-- Job Transformation Dialog -->
-  <dx-popup *ngIf="isJobTransformDialogVisible$ | async as jobTransform"
+  <!-- <dx-popup *ngIf="isJobTransformDialogVisible$ | async as jobTransform"
     [position]="'top'"
     [fullScreen]="true"
     [dragEnabled]="false"
@@ -186,10 +186,10 @@
   <dx-scroll-view class="scroll-view">
     <mep-job-transformation *ngIf="jobTransform.flag"></mep-job-transformation>
   </dx-scroll-view>
-  </dx-popup>
+  </dx-popup> -->
 
   <!-- Attribute value mapping Dialog -->
-  <dx-popup *ngIf="isAttributeValueMappingDialogVisible$ | async as attribute"
+  <!-- <dx-popup *ngIf="isAttributeValueMappingDialogVisible$ | async as attribute"
     [position]="'top'"
     [fullScreen]="true"
     [dragEnabled]="false"
@@ -203,10 +203,27 @@
   <dx-scroll-view class="scroll-view">
     <mep-attribute-value-mapping *ngIf="attribute.flag"></mep-attribute-value-mapping>
   </dx-scroll-view>
-  </dx-popup>
+  </dx-popup> -->
 
-  <!-- Add New Property Value Map Dialog -->
-  <dx-popup *ngIf="isAddNewPropertyValueDialogVisible$ | async as newPropertyMap"
+  <!-- Add New Header Dialog -->
+  <!-- <dx-popup *ngIf="isAddNewHeaderDialogVisible$ | async as newHeader"
+    [position]="'top'"
+    [width]="360"
+    [height]="'auto'"
+    [maxHeight]="600"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('addNewHeader')"
+    [visible]="newHeader.flag"
+    (onHiding)="onAddNewHeaderDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-add-new-header *ngIf="newHeader.flag"></mep-add-new-header>
+  </dx-scroll-view>
+  </dx-popup> -->
+
+    <!-- Add New Property Value Map Dialog -->
+    <!-- <dx-popup *ngIf="isAddNewPropertyValueDialogVisible$ | async as newPropertyMap"
     [position]="'top'"
     [width]="360"
     [height]="'auto'"
@@ -219,10 +236,10 @@
   <dx-scroll-view class="scroll-view">
     <mep-add-new-property-value (isToastVisible)="isToastVisible($event)" *ngIf="newPropertyMap.flag"></mep-add-new-property-value>
   </dx-scroll-view>
-  </dx-popup>
+  </dx-popup> -->
 
   <!-- Configuration exists confirmation Dialog -->
-  <dx-popup
+  <!-- <dx-popup
     [width]="360"
     [height]="'auto'"
     [dragEnabled]="false"
@@ -240,7 +257,7 @@
       </div>
     </div>
   </dx-scroll-view>
-  </dx-popup>
+  </dx-popup> -->
 
   <!-- Common Cancel Dialog -->
   <dx-popup *ngIf="isConfirmationDialogVisible$ | async as confirmDialog"
