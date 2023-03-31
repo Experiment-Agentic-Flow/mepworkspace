@@ -19,7 +19,7 @@ namespace sxui_e2e.Steps
     private OrderDetailPage _orderDetailPage;
     private OrderHelper _orderHelper;
     private Spinners _spinner;
-    OrderFieldsData _orderFieldsData;
+    private OrderFieldsData _orderFieldsData;
 
     public string actualDate;
     public string expectedOrder;
