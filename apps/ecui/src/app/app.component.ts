@@ -445,7 +445,7 @@ export class AppComponent implements OnInit {
 
     this.multiWindowService.onWindows().subscribe((knownWindows) => {
       this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
-      if (this.location.path().match(this.drawingsURL) || this.location.path().match(this.graphicalTakeoffURL)) {
+      if (this.location.path().match(this.drawingsURL) || this.location.path().match(this.graphicalTakeoffURL) || this.location.path().match(this.settingsURL)) {
         if (this.activeEstimate) {
           let parentTabId = localStorage.getItem(this.activeEstimate.id + "-parentTabId");
           if (parentTabId === "undefined" && !this.disableApplication) {
@@ -458,13 +458,33 @@ export class AppComponent implements OnInit {
         let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
         let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
         if (childWindow.length <= 0 && drawingsMenu) {
-            drawingsMenu.selected = false;
-        }
-        else if(drawingsMenu) {
+          drawingsMenu.selected = false;
+        } else if (drawingsMenu) {
           drawingsMenu.selected = true;
+        } else if (childWindow.length > 0) {
+          this.resetParentTabId(this.getEstimateIdByWindowId());
         }
+      } else if (this.location.path()){
+        this.resetParentTabId(this.getEstimateIdByWindowId());
       }
     });
+  }
+
+  getEstimateIdByWindowId(): string {
+    let estimateId: string;
+    Object.values(localStorage).forEach((value, index) => {
+      if (value === this.multiWindowService.id) {
+        let key = localStorage.key(index);
+        estimateId = key?.split('-parentTabId')[0];
+      }
+    });
+    return estimateId;
+  }
+
+  resetParentTabId(estimateId: string) {
+    if (estimateId) {
+      localStorage.setItem(estimateId + '-parentTabId', undefined);
+    }
   }
 
   setEstimateId(id: string) {
