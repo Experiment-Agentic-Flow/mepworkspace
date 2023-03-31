@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { AddNewHeaderDialog, JobConfigurationModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
-import { Subject } from 'rxjs';
+import { AddNewHeaderDialog, JobConfigurationModel, DialogNameEnum, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
 @Component({
@@ -23,12 +25,49 @@ export class JobConfigurationComponent implements OnInit {
   public tabDisabled: boolean = true;
   public jobConfigurationData: JobConfigurationModel[];
   private unsubscribe = new Subject<void>();
+  public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
+  tabs: any[];
+  public breadcrumbList: Breadcrumb[] = [];
 
-  constructor(private jobManagamentFacade: JobManagementFacade) { }
+    // public breadcrumbList: Breadcrumb[] = [];
+    // breadcrumbList = [
+    //   {
+    //     name: 'job configuration',
+    //     path: '/jobManagement',
+    //   },
+    //   {
+    //     name: 'child',
+    //     path: '',
+    //   },
+    // ]
+
+  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router) { }
 
   ngOnInit(): void {
     this.onJobConfigPopulateData();
     this.importedFileHeaders = importedFileHeaders;
+    this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
+    this.tabs = [
+      {
+        id: "Job Configuration",
+        label: "Job Configuration",
+        active: true
+      },
+      {
+        id: "Job Configuration Preview",
+        label: "Job Configuration Preview",
+      }
+    ]
+    this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
+    if(!this.breadcrumbList) {
+      this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
+    }
+  }
+
+  activeTab = 'Job Configuration';
+
+  onTabChange(event) {
+    this.activeTab = "Job Configuration Preview";
   }
 
   public onJobConfigDialogClose(): void {
