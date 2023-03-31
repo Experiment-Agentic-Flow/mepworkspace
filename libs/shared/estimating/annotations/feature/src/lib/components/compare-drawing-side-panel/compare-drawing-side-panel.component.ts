@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -29,10 +29,10 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
   private _currentOverlay: DrawingOverlay;
   @Input() set currentOverlay(value: DrawingOverlay) {
     if(value === null) {
-      this.canvasManager.removeOverlayImage(this.activeDrawing);
+      this.canvasManager.removeOverlayImage();
     }
     else {
-      this.canvasManager.setOverlayImage(value, this.activeDrawing.id);
+      this.setOverlayImageOnCanvas(value);
     }
     this._currentOverlay = value;
     this.currentOverlayChange.emit(value);
@@ -89,5 +89,38 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
     else{
       this.currentOverlay = null;
     }
+  }
+
+  private setOverlayImageOnCanvas(drawingOverlay: DrawingOverlay) {
+    let overlayDrawingPath: string;
+    let overlayMatrix: TransformMatrix;
+    let invertOverlayMatrix = false;
+    if (drawingOverlay.revisedDrawingId === this.activeDrawing.id) {
+      // revised is active => overlay is the initial
+      overlayDrawingPath = drawingOverlay.initialDrawingPath;
+
+      if (this.activeDrawing.transformMatrix) {
+        overlayMatrix = drawingOverlay.initialDrawingMatrix;
+      } else {
+        // the active image will not have the matrix if the overlay
+        // was created without copying annotations
+        invertOverlayMatrix = true;
+        overlayMatrix = drawingOverlay.revisedDrawingMatrix;
+      }
+    } else {
+      // original is active => overlay is the revised
+      overlayDrawingPath = drawingOverlay.revisedDrawingPath;
+      overlayMatrix = drawingOverlay.revisedDrawingMatrix;
+    }
+
+    this.canvasManager.setOverlayImage({
+      overlayDrawingPath,
+      overlayMatrix,
+      invertOverlayMatrix,
+      overlayColor: drawingOverlay.revisedDrawingColor,
+      activeColor: drawingOverlay.initialDrawingColor,
+    }).catch(() => {
+      console.error('Setting overlay image on canvas failed.');
+    });
   }
 }
