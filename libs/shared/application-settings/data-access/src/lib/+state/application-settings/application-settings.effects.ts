@@ -30,14 +30,16 @@ export class ApplicationSettingsEffects {
       switchMap(() =>
         this.applicationSettingsService.getApplicationSettings().pipe(
           map((settings) => {
-            if (!settings.region) {
+            if (!settings.region || settings.selectedIndustries?.length === 0) {
               return ApplicationActions.selectRegionForApplicationSettings();
-            } else if (settings.region && !settings.industry) {
-              settings.industry = DiscriminatorIndustry.Mechanical;
-              return ApplicationActions.setDefaultIndustrySettings({ applicationSettings: settings });
+            } else {
+              return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
             }
-            setSelectedIndustriesIfNeeded(settings);
-            return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
+            // } else if (settings.region && !settings.industry) {
+            //   settings.industry = DiscriminatorIndustry.Mechanical;
+            //   return ApplicationActions.setDefaultIndustrySettings({ applicationSettings: settings });
+            // }
+            // setSelectedIndustriesIfNeeded(settings);            
           }),
           catchError((error) => {
             return of(ApplicationActions.loadApplicationSettingsFailure({ error }));
@@ -51,10 +53,10 @@ export class ApplicationSettingsEffects {
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.saveApplicationSettings),
       switchMap((action) => {
-        const appSettings = { ...action.applicationSettings };
-        setSelectedIndustriesIfNeeded(appSettings);
+        // const appSettings = { ...action.applicationSettings };
+        // setSelectedIndustriesIfNeeded(appSettings);
 
-        return this.applicationSettingsService.saveApplicationSettings(appSettings).pipe(
+        return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
           map((applicationSettings: ApplicationSettings) => {
             if (action.applicationSettings.isEditMode) {
               this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
