@@ -22,12 +22,13 @@ import { scopeName } from '../transloco.scope';
   styleUrls: ['./region-selection.component.scss'],
 })
 export class RegionSelectionComponent implements OnInit {
-  applicationSettingsModel: ApplicationSettings = <any>{
+  applicationSettingsModel: ApplicationSettings = {
     region: null,
     industry: null,
     tenant: null,
     regionSettings: null,
     isEditMode: false,
+    selectedIndustries: [],
   };
 
   mousedownEvent = new Event('mousedown');
@@ -35,15 +36,15 @@ export class RegionSelectionComponent implements OnInit {
   industryRegions = ['UK', 'US', 'CA', 'CH'];
   industries = [];
   isRegionSaved = false;
-  isIndustrySaved = false;
-  isIndustryEnabled = false;
+  //isIndustrySaved = false;
+  //isIndustryEnabled = false;
   isSubmitEnabled = false;
   isEditOrReset = false;
   isApplicationSettingsPending$: Observable<boolean> = this.appSettingsFacade.isApplicationSettingsPending$;
   productSKU: string;
-  allowedRegions: string[] = null;
-  regions: { region: string; localisedRegion: string }[];
-  unsubscribe$ = new Subject();
+  //allowedRegions: string[] = null;
+  regions: { region: string; localizedRegion: string }[];
+ // unsubscribe$ = new Subject();
 
   constructor(
     private appSettingsStateService: StateService,
@@ -72,28 +73,25 @@ export class RegionSelectionComponent implements OnInit {
     this.appSettingsStateService.hvacIndustryEnabled$.pipe(take(1)).subscribe((isHvacEnabled) => {
       for (const industry in DiscriminatorIndustry) {
         if (industry !== DiscriminatorIndustry.HVAC || isHvacEnabled) {
-          const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-          this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
+          const localized = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+          this.industries.push(<any>{ industry: industry, localizedIndustry: localized, checked: false });
         }
       }
     });
 
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
-      const appSettings = cloneDeep(applicationSettings);
+      const appSettings: ApplicationSettings = cloneDeep(applicationSettings);
       this.applicationSettingsModel.industry = appSettings.industry;
       this.applicationSettingsModel.region = appSettings.region;
       this.applicationSettingsModel.selectedIndustries = appSettings.selectedIndustries || [];
-      this.isRegionSaved = !!appSettings.region;
-      this.isIndustrySaved = !!appSettings.industry;
-    });
 
-    if (
-      (!this.applicationSettingsModel.selectedIndustries ||
-        this.applicationSettingsModel.selectedIndustries.length < 1) &&
-      this.applicationSettingsModel.industry
-    ) {
-      this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
-    }
+      if (!this.hasSelectedIndustry() && this.applicationSettingsModel.industry) {
+        this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
+      }
+
+      this.isRegionSaved = !!appSettings.region;
+      //this.isIndustrySaved = !!appSettings.industry;
+    });
 
     this.industries.forEach((industry) => {
       industry.checked = this.applicationSettingsModel.selectedIndustries.includes(industry.industry);
@@ -127,7 +125,7 @@ export class RegionSelectionComponent implements OnInit {
     };
 
     this.regions = Object.entries(regionsRecord).map(([regionKey, regionValue]) => {
-      return { region: regionKey, localisedRegion: regionValue };
+      return { region: regionKey, localizedRegion: regionValue };
     });
   }
 
@@ -139,22 +137,23 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   onRegionChanged(e) {
-    this.isSubmitEnabled = false;
-    this.isIndustryEnabled = false;
+    this.isSubmitEnabled = this.canSubmitApplicationSettings();
+    // this.isSubmitEnabled = false;
+    // this.isIndustryEnabled = false;
 
-    const selectedRegion = this.applicationSettingsModel.region;
-    if (this.industryRegions.indexOf(selectedRegion) !== -1) {
-      this.isIndustryEnabled = true;
-      this.onIndustryChanged(e);
-    } else {
-      this.applicationSettingsModel.industry = DiscriminatorIndustry.Mechanical;
-      this.isSubmitEnabled = true;
-    }
+    // const selectedRegion = this.applicationSettingsModel.region;
+    // if (this.industryRegions.indexOf(selectedRegion) !== -1) {
+    //   this.isIndustryEnabled = true;
+    //   this.onIndustryChanged(e);
+    // } else {
+    //   this.applicationSettingsModel.industry = DiscriminatorIndustry.Mechanical;
+    //   this.isSubmitEnabled = true;
+    // }
   }
 
-  onIndustryChanged(e) {
-    this.isSubmitEnabled = !!this.applicationSettingsModel.industry;
-  }
+  // private onIndustryChanged(e) {
+  //   this.isSubmitEnabled = !!this.applicationSettingsModel.industry;
+  // }
 
   onSelectedIndustriesChanged(e, industry) {
     if (e.target.checked) {
@@ -167,11 +166,15 @@ export class RegionSelectionComponent implements OnInit {
       );
     }
 
-    this.isSubmitEnabled = this.applicationSettingsModel.selectedIndustries.length > 0;
+    this.isSubmitEnabled = this.canSubmitApplicationSettings();
   }
 
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
+
+    //put first selected industry as default
+    this.applicationSettingsModel.industry = this.applicationSettingsModel.selectedIndustries[0];
+
     this.applicationSettingsModel.isEditMode = this.isEditOrReset;
     this.appSettingsFacade.buildApplicationSettingsByRegion(this.applicationSettingsModel);
   }
@@ -181,6 +184,14 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe$.next();
+   // this.unsubscribe$.next();
+  }
+
+  private hasSelectedIndustry(): boolean {
+    return this.applicationSettingsModel.selectedIndustries.length > 0;
+  }
+
+  private canSubmitApplicationSettings(): boolean {
+    return this.applicationSettingsModel.region && this.hasSelectedIndustry();
   }
 }
