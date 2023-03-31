@@ -26,6 +26,7 @@ describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
+    featureDevDiffLevelsStyles$: of(),
   };
 
   const estimatesFacadeStub = {
@@ -372,6 +373,19 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
+  describe('isIndustrySelectionEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureDevDiffLevelsStyles$ = of(value);
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        let result: boolean;
+        subject.isIndustrySelectionEnabled$.subscribe((res) => result = res);
+        expect(result).toEqual(value);
+      })
+    );
+  });
+
   it('should call the setActiveLayer on the layersFacade when setActiveStyle is called', () => {
     const layersFacadeStub = TestBed.inject(LayersFacade);
     const facadeSpy = spyOn(layersFacadeStub, 'setActiveLayer');
@@ -499,7 +513,7 @@ describe('SharedAnnotationStateService', () => {
       expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
     });
   });
-  
+
   describe('createLinkedView', () => {
     it('Should call viewsFacade.createLinkedView', () => {
       const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;

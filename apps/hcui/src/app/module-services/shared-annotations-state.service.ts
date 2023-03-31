@@ -51,6 +51,7 @@ export class SharedAnnotationStateService extends StateService {
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   drawingOverlays$: Observable<DrawingOverlay[]>;
+  isIndustrySelectionEnabled$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -150,7 +151,7 @@ export class SharedAnnotationStateService extends StateService {
     );
 
     this.drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
-
+    this.isIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
     //end of constructor
   }
 
