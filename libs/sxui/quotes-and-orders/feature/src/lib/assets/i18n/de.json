@@ -1,0 +1,20 @@
+﻿{
+    "ordersAndQuotesListGrid": {
+        "orders&quotes": "Orders & Quotes",
+        "orders": "Orders",
+        "apply":"Apply",
+        "showHideColumns": "Show or hide columns",
+        "requestId": "Request ID",
+        "requestType": "Request Type",
+        "distributorBranch": "Distributor Branch",
+        "contractor": "Contractor",
+        "needByDate": "Need By Date",
+        "shipTo": "Ship To",
+        "lineCount": "Line Count",
+        "totalCost": "Total Cost",
+        "submittedOn": "Submitted On",
+        "submittedBy": "Submitted By",
+        "status": "Status",
+        "action": "Action"
+    }
+}

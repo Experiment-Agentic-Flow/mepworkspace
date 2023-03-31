@@ -1,4 +1,5 @@
 import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { featureScopeName as sharedFeatureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
@@ -22,7 +23,7 @@ export class LibraryTakeoffComponent implements OnInit, OnDestroy {
   constructor(
     private stateService: HcuiTakeoffLibraryFeatureStateService,
     private translocoService: TranslocoService,
-    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private libraryTakeoffFacade: LibraryTakeoffFacade,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     const sharedFeatureScope = scopes.find((x) => x.scope === sharedFeatureScopeName);
@@ -36,14 +37,14 @@ export class LibraryTakeoffComponent implements OnInit, OnDestroy {
     this.contentSearchOptions.actions.addSearchItem.text =
       this.translocoService.translateObject('takeoff.addTakeoffButton');
 
-    this.stateService.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((configs) => {
-      this.contentSearchOptions.providers = configs;
+    this.stateService.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
+      this.contentSearchOptions.providers = providers;
     });
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemAdded$.subscribe((e) => {
-      this.sharedTakeoffFacade.takeoffContentSelected(e.providerKey, e.data.id);
+      this.libraryTakeoffFacade.takeoffContentSelected(e.providerKey, e.data.id);
     });
   }
 

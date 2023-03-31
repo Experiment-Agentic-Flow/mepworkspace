@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { concatMap, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
@@ -19,40 +18,79 @@ export class LibraryTakeoffEffects {
     private store: Store
   ) {}
 
-  loadDetails$ = createEffect(() =>
+  contentLoading$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SharedTakeoffActions.contentSelected),
+      ofType(LibraryTakeoffAction.contentSelected),
+      map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId }))
+    )
+  );
+
+  loadContent$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LibraryTakeoffAction.contentSelected),
       withLatestFrom(this.stateService.contentProviders$),
-      filter(([action, providers]) => action.catalog !== Catalog.Assemblies),
       switchMap(([action, providers]) => {
         return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId);
       }),
-      concatMap((details) => {
+      map((content) => LibraryTakeoffAction.contentDetailsLoaded({ content }))
+    )
+  );
+
+  availableSizes$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LibraryTakeoffAction.contentDetailsLoaded),
+      map((action) => {
         let mappedSizes: string[] = [];
-        if (details.availableSizes?.length > 0) {
-          mappedSizes = details.availableSizes.map((s) => s.size);
-        } else if (!!details.size?.trim()) {
-          mappedSizes = [details.size];
+        if (action.content.availableSizes?.length > 0) {
+          mappedSizes = action.content.availableSizes.map((s) => s.size);
+        } else if (!!action.content.size?.trim()) {
+          mappedSizes = [action.content.size];
         }
-        return [
-          LibraryTakeoffAction.availableSizesLoaded({
-            sizes: mappedSizes,
-          }),
-          SharedTakeoffActions.takeoffDetailsLoaded({
-            takeoff: <ActiveTakeoff>{
-              catalog: details.catalog,
-              catalogNumber: details.catalogNumber,
-              description: details.itemDescription,
-              itemId: details.itemId,
-              itemType: details.itemType,
-              measureType: details.measureType,
-              manufacturer: details.manufacturerName,
-            },
-          }),
-          SharedTakeoffActions.takeoffPriceLoaded({ price: details.unitPrice, priceQuantity: details.priceQuantity }),
-          SharedTakeoffActions.takeoffLaborLoaded({ labor: details.laborHours, laborUnit: details.laborQuantity }),
-        ];
+        return LibraryTakeoffAction.availableSizesLoaded({ sizes: mappedSizes });
       })
+    )
+  );
+
+  takeoffDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LibraryTakeoffAction.contentDetailsLoaded),
+      map((action) =>
+        SharedTakeoffActions.takeoffDetailsLoaded({
+          takeoff: <ActiveTakeoff>{
+            catalog: action.content.catalog,
+            catalogNumber: action.content.catalogNumber,
+            description: action.content.itemDescription,
+            itemId: action.content.itemId,
+            itemType: action.content.itemType,
+            measureType: action.content.measureType,
+            manufacturer: action.content.manufacturerName,
+          },
+        })
+      )
+    )
+  );
+
+  pricingDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LibraryTakeoffAction.contentDetailsLoaded),
+      map((action) =>
+        SharedTakeoffActions.takeoffPriceLoaded({
+          price: action.content.unitPrice,
+          priceQuantity: action.content.priceQuantity,
+        })
+      )
+    )
+  );
+
+  laborDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LibraryTakeoffAction.contentDetailsLoaded),
+      map((action) =>
+        SharedTakeoffActions.takeoffLaborLoaded({
+          labor: action.content.laborHours,
+          laborUnit: action.content.laborQuantity,
+        })
+      )
     )
   );
 
