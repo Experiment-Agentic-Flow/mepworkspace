@@ -1,5 +1,9 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+#jobsPreviewGrid{
+  max-height: calc(100vh - 250px) !important;
+}
+
 .imported-header-column, .mapped-to-column {
   font-family: 'Open Sans';
   font-style: normal;

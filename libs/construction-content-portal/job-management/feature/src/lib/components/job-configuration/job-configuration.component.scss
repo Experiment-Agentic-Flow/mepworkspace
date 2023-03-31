@@ -16,14 +16,7 @@
     }
 
     .add-new-header {
-      margin-top: 24px;
-      button {
-        border: 1px solid $col_blue_light_1;
-        margin-top: 24px;
-        height: 35px;
-        line-height: 18px;
-        width: 160px;
-      }
+      margin-top: 22px;
       .download-btn {
         height: 35px;
         width: 160px;
@@ -47,14 +40,13 @@
   }
 
   .job-config-footer {
-    width: 95%;
-    height: 56px;
-    position: fixed;
-    bottom: 0;
     background-color: $col_white;
-    padding: 10px;
-    justify-content: flex-end;
+    text-align: end;
     box-shadow: 0px -1px 4px rgba(206, 206, 223, 0.3);
+    .btns {
+      box-shadow: 0px -1px 4px rgba(206, 206, 223, 0.3);
+      padding: 10px 30px;
+    }
     .save-btn {
       margin-left: 10px;
       height: 35px;
@@ -69,10 +61,6 @@
       height: 35px;
       width: 87px;
     }
-  }
-
-  .job-config-grid{
-    margin-bottom: 50px;
   }
 
   .status-count {
@@ -92,7 +80,7 @@
           font-family: 'Open Sans';
           font-style: normal;
           font-weight: 600;
-          font-size: 12px;
+          font-size: 13px;
           line-height: 18px;
         }
       }
@@ -109,7 +97,7 @@
           font-family: 'Open Sans';
           font-style: normal;
           font-weight: 600;
-          font-size: 12px;
+          font-size: 13px;
           line-height: 18px;
         }
       }
