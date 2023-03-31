@@ -150,6 +150,22 @@ describe('StylesFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
+  it('createJobStyleForNewLayer() should dispatch the action createJobStyleForNewLayer', () => {
+    const mockStyle = <any>{ name: 'test', jobId: 'job-id' };
+    const action = StylesActions.createJobStyleForNewLayer({
+      style: mockStyle,
+      layerId: 'layer-id',
+      layerName: 'layer-name',
+    });
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.createJobStyleForNewLayer(mockStyle, 'layer-id', 'layer-name');
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
   it('setSelectedStyle() should dispatch action setSelectedStyle', () => {
     const mockStyleId = 'test';
     const action = StylesActions.setSelectedStyle({ styleId: mockStyleId });

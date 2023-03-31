@@ -14,7 +14,7 @@ const getActiveStyle = createSelector(
   getJobStyles,
   stateActiveStyleId,
   (companyStyles: Style[], jobStyles: Style[], activeStyleId: string) => {
-    let styles;
+    let styles: Style[];
 
     if (jobStyles.length > 0) {
       styles = jobStyles;
