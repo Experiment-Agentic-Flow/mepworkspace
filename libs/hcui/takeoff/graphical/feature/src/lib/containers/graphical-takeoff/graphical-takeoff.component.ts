@@ -424,8 +424,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
       case CANVAS_CALLBACK_NAME.cancelRunCallBack:
-        if (e.data.isExternal === false) {
-          // User has clicked Cancel from the canvas context menu, or undone the last count/length segment
+        // Checking for if the user has: 
+        // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run 
+        // B. pressed Escape during an active run 
+        // NOTE: pressing Escape when a run does not exist has the same callback args as re-initializing the run and therefore cannot be handled
+        const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;  
+        const inProgressRunCancelledWithEscapeKey = (e.data.isExternal === undefined && !!e.data.groupId)
+        if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
           if (this.isNewTakeoffInProgress) {
             this.sharedTakeoffFacade.cancelTakeoff();
           } else {

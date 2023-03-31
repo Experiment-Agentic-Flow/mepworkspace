@@ -1667,7 +1667,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).toHaveBeenCalled();
       }));
 
-      xit('should call cancel takeOff and set the isNewTakeoffInProgress flag to false', () => {
+      it('should cancel takeOff when the user has selected "Cancel" via the conext menu or "Undo" and no more segments exist', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         spyOn(sharedTakeoffFacade, 'cancelTakeoff');
         const takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs = {
@@ -1685,7 +1685,26 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).not.toHaveBeenCalled();
         expect(sharedTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
-        expect(component.isNewTakeoffInProgress).toEqual(false);
+      });
+
+      it('should cancel takeOff when the user has pressed the Escape key and the active run has segments', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        spyOn(sharedTakeoffFacade, 'cancelTakeoff');
+        const takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs = {
+          estimateLineItem: <EstimateLineItem>{ id: '1' },
+          api: {
+            commit: () => {},
+            cancel: () => {},
+            clearItemQuantity: () => {},
+            closeTakeoffPanel: jasmine.createSpy('closeTakeoffPanel'),
+          },
+        };
+        component.isNewTakeoffInProgress = true;
+
+        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: { isExternal: undefined, groupId: 'group-id' } });
+        
+        expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).not.toHaveBeenCalled();
+        expect(sharedTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
       });
     });
 
