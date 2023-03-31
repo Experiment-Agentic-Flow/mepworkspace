@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace sxui_e2e.TestData
 {
   class ProjectFieldsData
