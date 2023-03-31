@@ -288,19 +288,19 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           this.confirmDeleteOrder();
         },
       },
-      {
-        ...defaultCustomButtonToolbarItem,
-        templateCssClass: 'theme-button-outline',
-        id: 'cancelOrderButton',
-        text: this.translocoService.translateObject('orders.cancelOrder'),
-        hideItem$: this.ordersFacade.order$.pipe(
-          filter((order) => !!order),
-          map(
-            (order) =>
-              !(order.status.value === OrderStatusEnum.Resubmitted || order.status.value === OrderStatusEnum.ChangesPending)
-          )
-        ),
-      },
+      // {
+      //   ...defaultCustomButtonToolbarItem,
+      //   templateCssClass: 'theme-button-outline',
+      //   id: 'cancelOrderButton',
+      //   text: this.translocoService.translateObject('orders.cancelOrder'),
+      //   hideItem$: this.ordersFacade.order$.pipe(
+      //     filter((order) => !!order),
+      //     map(
+      //       (order) =>
+      //         !(order.status.value === OrderStatusEnum.Resubmitted || order.status.value === OrderStatusEnum.ChangesPending)
+      //     )
+      //   ),
+      // },
       {
         ...defaultSecondaryButtonToolbarItem,
         id: 'saveOrderButton',
@@ -357,6 +357,23 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         },
       },
     ] as MEPToolbarItem[];
+
+    this.ordersFacade.order$.pipe(
+      filter((order) => !!order),
+      map(
+        (order) =>
+          (order.status.value === OrderStatusEnum.Resubmitted || order.status.value === OrderStatusEnum.ChangesPending)
+      )
+    ).subscribe((data) => {
+      if (data){
+        this.ordersToolbarItems.splice(3, 0,{
+          ...defaultCustomButtonToolbarItem,
+          templateCssClass: 'theme-button-outline',
+          id: 'cancelOrderButton',
+          text: this.translocoService.translateObject('orders.cancelOrder'),
+        } )
+      }
+    });
   }
 
   private showZeroQuantityItemsErrorDialog() {
