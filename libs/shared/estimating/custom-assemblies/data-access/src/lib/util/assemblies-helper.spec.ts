@@ -36,7 +36,7 @@ describe('Service: AssembliesHelper', () => {
   ].forEach((testCase) =>
     it(`should return ${testCase.expected} when region ${testCase.region} and industry ${testCase.industry} are in ${testCase.regionsIndustries}`, () => {
       const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
-      const result = assembliesHelper.checkRegionWithIndustries(
+      const result = assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
         testCase.regionsIndustries,
         testCase.region,
         testCase.industry
@@ -67,7 +67,7 @@ describe('Service: AssembliesHelper', () => {
   ].forEach((testCase) =>
     it(`should return ${testCase.expected} when region ${testCase.region} and industry ${testCase.industry} are not in ${testCase.regionsIndustries}`, () => {
       const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
-      const result = assembliesHelper.checkRegionWithIndustries(
+      const result = assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
         testCase.regionsIndustries,
         testCase.region,
         testCase.industry
@@ -90,7 +90,7 @@ describe('Service: AssembliesHelper', () => {
       DiscriminatorIndustry.Mechanical,
       DiscriminatorIndustry.Electrical,
     ];
-    const result = assembliesHelper.getOrderedRegionIndustries(regionsIndustries, Discriminator.UK, industries);
+    const result = assembliesHelper.getOrderedSelectedSupportedIndustries(regionsIndustries, Discriminator.UK, industries);
     expect(result).toEqual(expectedIndustries);
   });
 });
