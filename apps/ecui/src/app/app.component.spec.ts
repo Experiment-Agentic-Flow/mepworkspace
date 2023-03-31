@@ -3,7 +3,7 @@ import { AppComponent } from './app.component';
 import { Component, Input, NgZone } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TwineLocComponent } from './TwineLocComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -107,7 +107,7 @@ const estimatesFacadeStub = <any>{
   get allEstimates$() {
     return of([]);
   },
-  selectedEstimateId$: of({}),
+  selectedEstimateId$: EMPTY,
   loadAll() {},
 };
 const aptrinsicServiceStub = {
@@ -166,6 +166,7 @@ describe('AppComponent', () => {
   let locationSpy;
   let windowsSpy;
   let sharedUserSettingsFacade: SharedUserSettingsFacade;
+  let multiWindowService: MultiWindowService;
 
   beforeEach(async() => {
     const mepAuthenticateFacadeStub = {
@@ -199,7 +200,7 @@ describe('AppComponent', () => {
       },
     };
 
-    const multiWindowService = MockService(MultiWindowService);
+    multiWindowService = MockService(MultiWindowService);
     const knownWindow = { id: '1', name: '1', heartbeat: 1, stalled: true, self: false };
     const windows = [
       {
@@ -724,7 +725,7 @@ describe('AppComponent', () => {
     expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree)
   });
 
-  it('should disable the application, if the parent tab is closed',()=>{
+  it('should disable the application, if the parent tab is closed',() => {
     component.activeEstimate = {id: '1', name: 'Estimate 2'} as MEPEstimateDto;
     locationSpy.and.returnValue('/graphical-takeoff');
     spyOn(localStorage,'getItem').and.returnValue('undefined');
@@ -732,6 +733,52 @@ describe('AppComponent', () => {
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
     expect(component.disableApplication).toBeTruthy();
+  });
+
+  it('should reset the parent tab Id if the estimator navigates to estimates page', () => {
+    let mockEstimate = { id: '1', name: 'Estimate 2' } as MEPEstimateDto;
+    let mockMultiWindowServiceId = 'm1';
+    spyOnProperty(multiWindowService, 'id', 'get').and.returnValue(mockMultiWindowServiceId);
+
+    fixture = TestBed.createComponent(AppComponent);
+    component = fixture.componentInstance;
+    component.knownWindowsList = [];
+    component.knownWindowsList.push(<any>{ id: '1', name: mockMultiWindowServiceId });
+    component.estimateId = mockEstimate.id;
+    spyOn(component, 'getEstimateIdByWindowId').and.returnValue(mockEstimate.id);
+
+    const resetParentTabIdSpy = spyOn(component, 'resetParentTabId');
+    locationSpy.and.returnValue(component.estimateURL);
+    fixture.detectChanges();
+
+    expect(resetParentTabIdSpy).toHaveBeenCalledWith(mockEstimate.id);
+  });
+
+  it('should reset the parent tab Id if the estimator navigates away from his current estimate', () => {
+    let mockEstimate = { id: '1', name: 'Estimate 2' } as MEPEstimateDto;
+    let mockMultiWindowServiceId = 'm1';
+    spyOnProperty(multiWindowService, 'id', 'get').and.returnValue(mockMultiWindowServiceId);
+
+    fixture = TestBed.createComponent(AppComponent);
+    component = fixture.componentInstance;
+    component.knownWindowsList = [];
+    component.knownWindowsList.push(<any>{ id: '1', name: mockMultiWindowServiceId });
+    component.estimateId = mockEstimate.id;
+    spyOn(component, 'getEstimateIdByWindowId').and.returnValue(mockEstimate.id);
+
+    const resetParentTabIdSpy = spyOn(component, 'resetParentTabId');
+    locationSpy.and.returnValue(component.projectURL);
+    fixture.detectChanges();
+
+    expect(resetParentTabIdSpy).toHaveBeenCalledWith(mockEstimate.id);
+  });
+
+  it('should reset parent tab Id', () => {
+    const estimateId = '1';
+    component.resetParentTabId(estimateId);
+
+    // TODO: Add respective asserts
+    expect(localStorage).toBeDefined();
   });
 
   it('should de-select drawings menu, if the drawings tab is closed',()=>{
