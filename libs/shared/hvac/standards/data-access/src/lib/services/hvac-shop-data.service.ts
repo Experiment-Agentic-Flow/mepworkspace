@@ -158,7 +158,7 @@ export class HvacShopDataService {
       { standardId: "Galvanized SMACNA Low Pressure", name: "Galvanized SMACNA Low Pressure (Mock)"},
       { standardId: "Galvanized SMACNA Medium Pressure", name: "Galvanized SMACNA Medium Pressure (Mock)"},
       { standardId: "Stainless Steel SMACNA Low Pressure", name: "Stainless Steel SMACNA Low Pressure (Mock)"},
-      { standardId: "zs15", name: "zswwwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeeeeeeeeeeewwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"},
+      { standardId: "zs15", name: "tswwwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeeeeeeeeeeewwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"},
       { standardId: "zs16", name: "zs16 (Mock)"},
       { standardId: "zs17", name: "zs17 (Mock)"},
       { standardId: "zs18", name: "zs18 (Mock)"},
@@ -209,7 +209,7 @@ export class HvacShopDataService {
   }
 
   editMetal(metalId: string, request: UpdateMetalRequest): Observable<Metal> {
-    //return this.httpClient.put<Metal>(`${this.config.hvacShopDataURI}/metals/${metal.metalId}`, request);
+    //return this.httpClient.put<Metal>(`${this.config.hvacShopDataURI}/metals/${metalId}`, request);
 
     const mockMetal = this.editMockMetal(metalId, request);
 
@@ -223,7 +223,7 @@ export class HvacShopDataService {
   }
 
   editStandard(standardId: string, request: UpdateStandardRequest): Observable<Standard> {
-    //return this.httpClient.put<Standard>(`${this.config.hvacShopDataURI}/standards/${standard.metalId}`, request);
+    //return this.httpClient.put<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`, request);
 
     const mockStandard = this.editMockStandard(standardId, request);
 
