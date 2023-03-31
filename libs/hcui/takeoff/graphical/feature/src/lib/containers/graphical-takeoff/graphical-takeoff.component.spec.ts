@@ -35,7 +35,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
-  const takeoffCancelledSubject = new Subject<void>();
+  const takeoffFinishedSubject = new Subject<void>();
   const takeoffQtyClearedSubject = new Subject<void>();
 
   beforeEach(async () => {
@@ -49,7 +49,7 @@ describe('GraphicalTakeoffComponent', () => {
       isTakeoffLoaded$: of(false),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
-      takeoffCancelled$: takeoffCancelledSubject.asObservable(),
+      takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
 
     const stateServiceStub = MockService(StateService, {
@@ -149,25 +149,6 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('Takeoff / Annotations Orchestration', () => {
-    describe('takeoffCancelled$', () => {
-      it('should open the bottom panel and call the cancelCurrentTakeoff service', fakeAsync(() => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureDevRefactorTakeoff$ = of(true);
-  
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
-        
-        spyOn(stateService, 'cancelCurrentTakeoff');
-        spyOn(component, 'openBottomPanel');
-        fixture.detectChanges();
-  
-        takeoffCancelledSubject.next();
-  
-        expect(component.openBottomPanel).toHaveBeenCalled();
-        expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
-      }));
-    });
-  
     describe('measureTypeChanged$', () => {
       it('should reset takeoff and create a new annotation group', fakeAsync(() => {
         const stateService = TestBed.inject(StateService);
@@ -287,6 +268,25 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.closeBottomPanel).toHaveBeenCalled();
         expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
         expect(stateService.createAnnotationGroup).not.toHaveBeenCalled();
+      }));
+    });
+
+    describe('takeoffFinished$', () => {
+      it('should open the bottom panel and call the cancelCurrentTakeoff service to reset annotation state', fakeAsync(() => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureDevRefactorTakeoff$ = of(true);
+  
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        
+        spyOn(stateService, 'cancelCurrentTakeoff');
+        spyOn(component, 'openBottomPanel');
+        fixture.detectChanges();
+  
+        takeoffFinishedSubject.next();
+  
+        expect(component.openBottomPanel).toHaveBeenCalled();
+        expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       }));
     });
 
