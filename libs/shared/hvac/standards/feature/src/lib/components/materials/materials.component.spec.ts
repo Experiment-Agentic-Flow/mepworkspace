@@ -143,7 +143,7 @@ describe('MaterialsComponent', () => {
           label: 'en.hvacStandards.materials.editMaterialDialog.materialName',
           cancel: 'en.cancelButton',
           submit: 'en.saveButton',
-          maxLength: 50,
+          maxLength: 128,
           duplicateNameErrorMessage: 'en.hvacStandards.materials.editMaterialDialog.duplicateNameMessage',
         };
 
