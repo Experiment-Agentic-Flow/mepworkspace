@@ -14,14 +14,7 @@ const getActiveStyle = createSelector(
   getJobStyles,
   stateActiveStyleId,
   (companyStyles: Style[], jobStyles: Style[], activeStyleId: string) => {
-    let styles: Style[];
-
-    if (jobStyles.length > 0) {
-      styles = jobStyles;
-    } else {
-      styles = companyStyles;
-    }
-
+    const styles = jobStyles.length > 0 ? jobStyles : companyStyles;
     return styles.find((style) => style.id === activeStyleId) || styles.find((style) => style.id === 'default') || null;
   }
 );
