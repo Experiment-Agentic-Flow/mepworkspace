@@ -325,6 +325,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Output() onSubtract = new EventEmitter<TakeoffCalculatorResult>();
   @Output() onReplacePass = new EventEmitter<TakeoffCalculatorResult>();
   @Output() onRemovePass = new EventEmitter<TakeoffCalculatorResult>();
+  @Output() updatePass = new EventEmitter<Pass>();
   @Output() reviewPass = new EventEmitter<Pass>();
   @Output() onValueChanged = new EventEmitter();
   @Output() takeoff2DButtonClicked = new EventEmitter();
@@ -1618,6 +1619,7 @@ export class TakeoffCalculatorResult {
 export enum TakeoffCalculatorMessageKey {
   Add = "takeoffCalculator.add",
   Subtract = "takeoffCalculator.subtract",
+  UpdatePass = "takeoffCalculator.updatePass",
   ReplacePass = "takeoffCalculator.replacePass",
   RemovePass = "takeoffCalculator.removePass",
   AnnotationsChanged = "takeoffCalculator.annotationsChanged",

@@ -671,7 +671,7 @@ describe('EstimateComponent', () => {
 
     let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(resultValue.results[0].value);
 
-    component.onAddOrSubtractOrReplace(resultValue, ChangeMethod.AddQuantity);
+    component.applyTakeoffCalculatorResult(resultValue, ChangeMethod.AddQuantity);
 
     expect(doUnitConversionSpy).toHaveBeenCalledWith(resultValue.results[0].value, component.takeoffCalculator.takeoffCalculatorState.result.unit, item.takeoffUnit);
     expect(component.takeoffCalculator.takeoffCalculatorState.result.value).toBe(11);
@@ -700,7 +700,7 @@ describe('EstimateComponent', () => {
     resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
     resultValue.values = [];
 
-    component.onAddOrSubtractOrReplace(resultValue, ChangeMethod.SubtractQuantity);
+    component.applyTakeoffCalculatorResult(resultValue, ChangeMethod.SubtractQuantity);
     expect(component.takeoffCalculatorEstimateItem.isAssemblyHeader).toBe(true);
   });
 
@@ -727,7 +727,7 @@ describe('EstimateComponent', () => {
     resultValue.values = [];
 
     const updateItemTakeoffQtySpy = spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
-    component.onAddOrSubtractOrReplace(resultValue, ChangeMethod.AddQuantity);
+    component.applyTakeoffCalculatorResult(resultValue, ChangeMethod.AddQuantity);
     expect(updateItemTakeoffQtySpy).toHaveBeenCalled();
   });
 
@@ -738,7 +738,7 @@ describe('EstimateComponent', () => {
     resultValue.values = [];
 
     const updateItemTakeoffQtySpy = spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
-    component.onAddOrSubtractOrReplace(resultValue, ChangeMethod.AddQuantity);
+    component.applyTakeoffCalculatorResult(resultValue, ChangeMethod.AddQuantity);
     expect(updateItemTakeoffQtySpy).not.toHaveBeenCalled();
   });
 
@@ -1568,7 +1568,7 @@ describe('EstimateComponent', () => {
     it('changes should be detected whenever takeoff quantity result is changed with add button click', () => {
       const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
       createComponent();
-      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtractOrReplace');
+      const onAddOrSubtractSpy = spyOn(component, 'applyTakeoffCalculatorResult');
       const result = new TakeoffCalculatorResult();
       result.results = [ new FormulaResult("1", "", 3, "ft")];
       var change = { key: TakeoffCalculatorMessageKey.Add, value: result };
@@ -1582,7 +1582,7 @@ describe('EstimateComponent', () => {
     it('changes should be detected whenever takeoff quantity result is changed with subtract button click', () => {
       const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
       createComponent();
-      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtractOrReplace');
+      const onAddOrSubtractSpy = spyOn(component, 'applyTakeoffCalculatorResult');
       const result = new TakeoffCalculatorResult();
       result.results = [ new FormulaResult("1", "", 3, "ft")];      
       var change = { key: TakeoffCalculatorMessageKey.Subtract, value: result };
@@ -1593,10 +1593,10 @@ describe('EstimateComponent', () => {
       expect(onAddOrSubtractSpy).toHaveBeenCalledWith(result, ChangeMethod.SubtractQuantity);
     });
 
-    it('should not call onAddOrSubtractOrReplace function if change value is null after change detection', () => {
+    it('should not call applyTakeoffCalculatorResult function if change value is null after change detection', () => {
       const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
       createComponent();
-      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtractOrReplace');
+      const onAddOrSubtractSpy = spyOn(component, 'applyTakeoffCalculatorResult');
       var change = { key: TakeoffCalculatorMessageKey.Add, value: null };
       takeoffCalculatorService.changes$ = of(change);
 
@@ -1958,7 +1958,7 @@ describe('EstimateComponent', () => {
 
     component.onAdd(resultValue);
     component.onSubtract(resultValue);
-
+    component.onUpdatePass(resultValue);
     component.onReplacePass(resultValue);
     component.onRemovePass(resultValue);
 

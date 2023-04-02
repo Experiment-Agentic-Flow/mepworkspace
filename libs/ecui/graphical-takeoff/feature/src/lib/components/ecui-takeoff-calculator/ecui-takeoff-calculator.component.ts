@@ -152,6 +152,12 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.RemovePass, results);
   }
 
+  onUpdatePass(results: TakeoffCalculatorResult) {
+    this.takeoffCalculatorService.clear(TakeoffCalculatorMessageKey.UpdatePass);
+
+    this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.UpdatePass, results);
+  }
+
   onReviewPass(pass: {passNumber: number, type: string}) {
     this.itemCalculatorHeaderPrefix = "";
     if (pass) {

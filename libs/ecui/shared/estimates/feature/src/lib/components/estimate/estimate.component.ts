@@ -3419,7 +3419,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
 
   onReplacePass(results: TakeoffCalculatorResult) {
-    this.onAddOrSubtractOrReplace(results, ChangeMethod.ReplacePass);
+    this.applyTakeoffCalculatorResult(results, ChangeMethod.ReplacePass);
   }
 
 /*
@@ -3437,18 +3437,22 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 */
 
   onAdd(results: TakeoffCalculatorResult) {
-    this.onAddOrSubtractOrReplace(results, ChangeMethod.AddQuantity);
+    this.applyTakeoffCalculatorResult(results, ChangeMethod.AddQuantity);
   }
 
   onSubtract(results: TakeoffCalculatorResult) {
-    this.onAddOrSubtractOrReplace(results, ChangeMethod.SubtractQuantity);
+    this.applyTakeoffCalculatorResult(results, ChangeMethod.SubtractQuantity);
+  }
+
+  onUpdatePass(results: TakeoffCalculatorResult) {
+    this.applyTakeoffCalculatorResult(results, ChangeMethod.UpdateQuantity);
   }
 
   /*
   onAddOrSubtract(resultValue: number, subtract: boolean) {
   */
 
-  onAddOrSubtractOrReplace(results: TakeoffCalculatorResult, changeMethod: ChangeMethod) {
+  applyTakeoffCalculatorResult(results: TakeoffCalculatorResult, changeMethod: ChangeMethod) {
     const estimateItem = this.takeoffCalculatorEstimateItem;
     if (!estimateItem) {
       return;
@@ -3506,12 +3510,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.replaceItemTakeoffQty(estimateItem, resultValue, resultUnit, variableValues, passRemark, passNumberReplaced);
     } else if (changeMethod === ChangeMethod.RemovePass) {
       this.removeItemTakeoffQty(estimateItem, passNumberReplaced);
-    } else if (resultValue && (changeMethod === ChangeMethod.AddQuantity || changeMethod === ChangeMethod.SubtractQuantity)) {
-      const isSubtract = changeMethod === ChangeMethod.SubtractQuantity;
-      const passType = isSubtract ? PassType.Subtract : PassType.Add;
+    } else if (resultValue && (changeMethod === ChangeMethod.AddQuantity || changeMethod === ChangeMethod.SubtractQuantity || changeMethod === ChangeMethod.UpdateQuantity)) {
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
       const takeoffUnit = estimateItem.takeoffUnit ?? "";
       const convertedValue = this.unitRepository.doUnitConversion(resultValue, resultUnit, takeoffUnit);
+      let passType = PassType.Add;
+      
+      if (changeMethod === ChangeMethod.SubtractQuantity)
+        passType = PassType.Subtract;
+      else if (changeMethod === ChangeMethod.UpdateQuantity)
+        passType = PassType.Update;
 
       //on clicking ADD/Sub on assembly header level, a member can have conversion error, so skip add/sub opertaion for the member
       if (convertedValue) {
@@ -3570,6 +3578,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (value) {
       if (key === TakeoffCalculatorMessageKey.Add || 
           key === TakeoffCalculatorMessageKey.Subtract ||
+          key === TakeoffCalculatorMessageKey.UpdatePass ||
           key === TakeoffCalculatorMessageKey.ReplacePass || 
           key === TakeoffCalculatorMessageKey.RemovePass) {
         
@@ -3583,6 +3592,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             this.onAdd(result);  
         else if (key === TakeoffCalculatorMessageKey.Subtract)
             this.onSubtract(result);  
+        else if (key === TakeoffCalculatorMessageKey.UpdatePass)
+            this.onUpdatePass(result);         
         else if (key === TakeoffCalculatorMessageKey.ReplacePass)
             this.onReplacePass(result);  
         else if (key === TakeoffCalculatorMessageKey.RemovePass)              
