@@ -55,7 +55,7 @@ describe('NewStyleComponent', () => {
 
   const stylesFacadeStub = {
     createStyle: () => {},
-    createStyleForNewLayer: () => {},
+    createCompanyStyleForNewLayer: () => {},
     toggleCreateStyleDialog() {},
     editStyle: () => {},
     companyStyles$: of(),
@@ -436,11 +436,11 @@ describe('NewStyleComponent', () => {
       component.style = null;
       spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createStyleForNewLayer');
+      spyOn(stylesFacade, 'createCompanyStyleForNewLayer');
 
       component.onCreateStyle();
       expect(component.styleForm.invalid).toEqual(false);
-      expect(stylesFacade.createStyleForNewLayer).toHaveBeenCalledWith(
+      expect(stylesFacade.createCompanyStyleForNewLayer).toHaveBeenCalledWith(
         NEW_COMPANY_STYLE_MOCK,
         'layer-id',
         'layer-name'

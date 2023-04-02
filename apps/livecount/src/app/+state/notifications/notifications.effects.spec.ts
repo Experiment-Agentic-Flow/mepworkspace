@@ -5,7 +5,11 @@ import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/ann
 import { DeleteDrawingsSuccess, DeleteDrawingSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import {
+  createCompanyStyleForNewLayerSuccess,
+  createJobStyleForNewLayerSuccess,
+  setActiveStyle,
+} from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { createAction, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -231,13 +235,38 @@ describe('NotificationEffects', () => {
   });
 
   describe('sendUpdateStyleForLayer$', () => {
-    it('should send setLayerStyle message', () => {
+    it('should send setLayerStyle message when createCompanyStyleForNewLayerSuccess', () => {
       const testStyle = {
         id: 'test-style-id',
       } as Style;
 
       actions$ = hot('-a-|', {
-        a: createStyleForNewLayerSuccess({ style: testStyle, layerId: 'test-layer-id', layerName: 'test-layer-name' }),
+        a: createCompanyStyleForNewLayerSuccess({
+          style: testStyle,
+          layerId: 'test-layer-id',
+          layerName: 'test-layer-name',
+        }),
+      });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.setNewLayerStyle$).toBeObservable(
+        hot('-a-|', {
+          a: setLayerStyle({ styleId: testStyle.id, layerId: 'test-layer-id', layerName: 'test-layer-name' }),
+        })
+      );
+    });
+
+    it('should send setLayerStyle message when createJobStyleForNewLayerSuccess', () => {
+      const testStyle = {
+        id: 'test-style-id',
+      } as Style;
+
+      actions$ = hot('-a-|', {
+        a: createJobStyleForNewLayerSuccess({
+          style: testStyle,
+          layerId: 'test-layer-id',
+          layerName: 'test-layer-name',
+        }),
       });
       notificationEffects = TestBed.inject(NotificationEffects);
 

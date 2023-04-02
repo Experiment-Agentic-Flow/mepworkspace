@@ -5,6 +5,7 @@ import { WeightCellTemplateComponent } from './weight-cell-template.component';
 describe('WeightCellTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
     localizeNumber() {},
+    getLocale() {return 'en-US'},
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -34,9 +35,9 @@ describe('WeightCellTemplateComponent', () => {
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
       spyOn(translocoLocaleService, 'localizeNumber');
 
-      const result = component.formatWeight(100);
+      component.formatWeight(100);
 
-      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(100, 'decimal');
+      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(100, 'decimal', 'en-US', { maximumFractionDigits: 4 });
     });
   });
 });
