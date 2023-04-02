@@ -124,7 +124,7 @@ import {
   TakeoffCalculatorResult,
   TakeoffCalculatorService,
   TakeoffCalculatorState,
-  TakeoffQuantityResultKey,
+  TakeoffCalculatorMessageKey,
   TakeoffVariable,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
@@ -138,6 +138,7 @@ import { LabEqTradeServiceStub } from "libs/ecui/shared/labor-equip-databases/da
 import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
 import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
 import { WbsHierarchyNotifier, WbsItemNotifier, WbsTypeNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
+import { Pass } from "../../data/pass";
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 let messageSpy;
@@ -188,6 +189,12 @@ export async function estCompBeforeEachAsync() {
     getUnits: () => {
       return of([]);
     },
+    getBaseLengthUnit: () => { 
+      return "ft";
+    },
+    getBaseAreaUnit: () => { 
+      return "sqft";
+    },    
     doUnitConversion: (num: number, unit1: string, unit2: string, ) => {
       return num*2;
     }
@@ -1564,7 +1571,7 @@ describe('EstimateComponent', () => {
       const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtractOrReplace');
       const result = new TakeoffCalculatorResult();
       result.results = [ new FormulaResult("1", "", 3, "ft")];
-      var change = { key: TakeoffQuantityResultKey.Add, value: result };
+      var change = { key: TakeoffCalculatorMessageKey.Add, value: result };
       takeoffCalculatorService.changes$ = of(change);
 
       component.ngOnInit();
@@ -1578,7 +1585,7 @@ describe('EstimateComponent', () => {
       const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtractOrReplace');
       const result = new TakeoffCalculatorResult();
       result.results = [ new FormulaResult("1", "", 3, "ft")];      
-      var change = { key: TakeoffQuantityResultKey.Subtract, value: result };
+      var change = { key: TakeoffCalculatorMessageKey.Subtract, value: result };
       takeoffCalculatorService.changes$ = of(change);
 
       component.ngOnInit();
@@ -1590,7 +1597,7 @@ describe('EstimateComponent', () => {
       const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
       createComponent();
       const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtractOrReplace');
-      var change = { key: TakeoffQuantityResultKey.Add, value: null };
+      var change = { key: TakeoffCalculatorMessageKey.Add, value: null };
       takeoffCalculatorService.changes$ = of(change);
 
       component.ngOnInit();
@@ -1951,6 +1958,12 @@ describe('EstimateComponent', () => {
 
     component.onAdd(resultValue);
     component.onSubtract(resultValue);
+
+    component.onReplacePass(resultValue);
+    component.onRemovePass(resultValue);
+
+    component.onReviewPass(undefined);
+    component.onReviewPass(new Pass());    
 
   });
 
