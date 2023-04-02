@@ -38,6 +38,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
 import { Pass, PassType, PassValue } from "./pass";
+import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 
 export class EstimateViewRecManager implements ViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
@@ -92,6 +93,7 @@ export class EstimateViewRecManager implements ViewRecManager {
     public viewState: ViewState,
     public viewRecTypeId: string,
     public translation: TranslocoService,
+    public takeoffCalculatorService: TakeoffCalculatorService,
     public undoRedoStack: UndoRedoStack    
   ) {
     this.inActiveEstimateItemStyle = new CssStyleOverride();
@@ -541,7 +543,7 @@ export class EstimateViewRecManager implements ViewRecManager {
             trackableChangeUpdate.changeMethod = changeMethod;
             const fieldNamesFromChangesFrom = this.getPropertyPathsFromObject(entity.typeId, trackableChangeUpdate.fromValues);
             const fieldNamesFromChangesTo = this.getPropertyPathsFromObject(entity.typeId, trackableChangeUpdate.toValues);
-            FieldUtils.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo).forEach((elem) => changedFieldNames.push(elem));
+            FieldPath.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo).forEach((elem) => changedFieldNames.push(elem));
 
             changedFieldNames.push(fieldName);
 
@@ -757,6 +759,11 @@ export class EstimateViewRecManager implements ViewRecManager {
     return { viewRecs: entities, fieldName: fieldName };
   }
 
+  public isPassChangeMethod(changeMethod: ChangeMethod) {
+    return changeMethod === ChangeMethod.AddQuantity || changeMethod === ChangeMethod.SubtractQuantity || changeMethod === ChangeMethod.UpdateQuantity || 
+      changeMethod === ChangeMethod.ReplacePass || changeMethod === ChangeMethod.RemovePass;
+  }
+
   public doUndoRedoFieldChange(uc: UndoableChangeField, isRedo: boolean, uiContext: object): boolean {
     const estimate = this.viewRecParent as Estimate;
     const valuesObject = isRedo ? uc.toValues : uc.fromValues;
@@ -797,13 +804,30 @@ export class EstimateViewRecManager implements ViewRecManager {
           }
         }
       } else {
+        const isQtyField = uc.baseChangeFieldName === EstimateItem.nameof("takeoffQuantity");
         const fieldNames = FieldPath.getPropertyPathsFromObject(valuesObject);
         const fieldNamesOther = FieldPath.getPropertyPathsFromObject(otherValuesObject);
-        fieldNamesFromChanges = FieldUtils.combinePathArrays(fieldNames, fieldNamesOther);
-        fieldNamesFromChanges.forEach(fieldName => {
+        fieldNamesFromChanges = FieldPath.combinePathArrays(fieldNames, fieldNamesOther);
+        if (isQtyField && this.isPassChangeMethod(uc.changeMethod)) {
+          const passesByNumberKey = EstimateItem.nameof("passesByNumber");
+          let passFieldNames = fieldNamesFromChanges.filter(fn => fn.startsWith(passesByNumberKey + "."));
+          let nonPassFieldNames = fieldNamesFromChanges.filter(fn => ! fn.startsWith(passesByNumberKey + "."));
+          passFieldNames = passFieldNames.map(fn => FieldPath.getPartialObjectPath(fn, 2));
+          fieldNamesFromChanges = FieldPath.combinePathArrays(nonPassFieldNames, passFieldNames);
+        }  
+
+        FieldPath.sortPropertyPaths(fieldNamesFromChanges).forEach(fieldName => {
           let value = FieldPath.getValueFromPropertyPath(valuesObject, fieldName);
+          if (value === undefined) {
+            value = estimateItem.getDefaultValueByFieldName(fieldName);
+          }
+
           estimateItem.setFieldValue(fieldName, value);
         });
+
+        if (isQtyField && this.isPassChangeMethod(uc.changeMethod) && this.takeoffCalculatorService) {
+          this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));              
+        }
 
         if (this.uiContextActiveComponent.component instanceof SpreadsheetComponent) {
           this.viewState.setSelectionByRowIdAndFieldName(estimateItem.id, uc.baseChangeFieldName);
