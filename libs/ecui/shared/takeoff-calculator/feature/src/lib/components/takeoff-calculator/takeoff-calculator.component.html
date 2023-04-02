@@ -12,7 +12,7 @@
       <div #variableField id="variableField" class="row" style="overflow: auto; height: auto; min-height: 137px">
         <div *ngFor="let item of variablesList; let ix = index" class="col-12" style="padding-top: 25px; height: auto">
           <div *ngIf=" ! hideVariables" class="row">
-            <div [ngClass]="showLinkButtons ? 'col-10' : 'col-12'" style="margin-bottom: 6px">
+            <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'" style="margin-bottom: 6px">
           <text-input
             [id]="item.id"
             [textInput]="item.textInputLogic"
@@ -23,6 +23,8 @@
             [maxLength]=""
             [title]="item.toolTip"
             [isBubbleErrorToolTip]="true"
+            [leftIcon]="item.linked ? item.linkedIcon : ''"
+            [leftIconFontSize]="20" 
             [rightLabel]="true"
             [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : missingUnitPlaceholderText"
             [isRightLabelReadOnly]="true"
@@ -34,15 +36,24 @@
             (focus)="onFocusVariable(item)"
             (editingComplete)="onChangeVariableValue(item)"
           >
-            <!-- [placeHolder]="item.variable.name" -->
           </text-input>
-        </div>
-            <div *ngIf="item.isLinkable && showLinkButtons" class="col link-button">
-          <icon-button [icon]="'solid_link'" [id]="item.id + 'link-button'" [iconColor]="'#CBCDD6'" [pressedColor]="'#006638'"
-            title="{{tl('takeoffCalculator.pressToLink')}}" pressedTitle="{{tl('takeoffCalculator.linked')}}"
-                [pressed]="item.linked" [disabled]="!canLinkVariables"
-                [disabledColor]="!canLinkVariables ? '#006638' : undefined" (onButton)="onLinkButtonClick(item)">
-          </icon-button>
+          </div>
+          <div *ngIf="item.isLinkable && showLinkButtons" class="col-1" style="padding-top: 25px">
+            <icon-button [id]="item.id + 'link-button'"
+              [icon]="item.linked ? 'link_remove' : 'link_add'" 
+              title="{{tl(item.linked ? 'takeoffCalculator.clickToUnlink' : 'takeoffCalculator.clickToLink')}}" 
+              [disabled]="!canLinkVariables"
+              [disabledColor]="!canLinkVariables ? '#006638' : undefined" 
+              (onButton)="item.linked ? onUnlinkButtonClick(item) : onLinkButtonClick(item)">
+            </icon-button>
+          </div>
+          <div *ngIf="item.isLinkable && showLinkButtons" class="col-1" style="padding-top: 25px">
+            <icon-button [id]="item.id + 'showlink-button'"
+              icon="eye_visibility" 
+              title="{{tl('takeoffCalculator.showLink')}}"
+              [disabled]="!canLinkVariables || !item.linked"
+              (onButton)="onShowLinkButtonClick(item)">
+            </icon-button>
           </div>
           <div
             *ngIf="
@@ -69,20 +80,20 @@
         class="row"
         style="padding-top: 20px"
       >
-        <div [ngClass]="showLinkButtons ? 'col-10' : 'col-12'">
+        <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'">
           <div class="row" #qtyResult id="qtyResult">
             <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col-12">
               <text-input
                 id="quantityResultInput"
                 [textInput]="quantityResultLogic"
                 [includeMagicLabel]="true"
-                [label]="tl('takeoffCalculator.quantityResult')"
+                [label]="quantityResultLabel"
                 [alwaysShowLabel]="true"
                 [placeHolder]="resultPlaceholder"
                 [maxLength]=""
                 [rightLabel]="true"
-                [rightPlaceholder]="formulaUnit ? formulaUnit : missingUnitPlaceholderText"
-                [rightTextTitle]="formulaUnit"
+                [rightPlaceholder]="resultUnit ? resultUnit : missingUnitPlaceholderText"
+                [rightTextTitle]="resultUnit"
                 [isRightLabelReadOnly]="true"
                 rightTextSize="12px"
                 [isCssMedium]="true"
@@ -223,61 +234,68 @@
               </secondary-button>
             </div>
           </div>
-
-          <div *ngIf="showPassButtons"
-            class="row"
-            id="passButtonsLabel"
-            style="margin-top: 10px"
-          >
-            <div>
-              <input-label [label]="passNumberLabel" inputId="takeoff-calculator-pass-previous-button" [hasValue]="true" [alwaysShowLabel]="true"></input-label>          
-            </div>
-          </div>
-
-          <div *ngIf="showPassButtons"
-            class="row"
-            #passButtons
-            id="passButtons"
-            style="margin-top: 3px"
-          >
-       
-            <div *ngIf="showPassPreviousButton" class="col-auto">
-              <secondary-button
-                id="takeoff-calculator-pass-previous-button"
-                text="{{tl('passes.passPreviousButton')}}"
-                title="{{tl('passes.passPreviousButton')}}"
-                [rightIcon]="false"
-                [isButtonMedium]="true"
-                [darkGreyBgColor]="true"
-                height="2.5em"
-                [disabled]="disablePassPreviousButton"
-                (onButton)="onPassPreviousClicked()"
-              >
-              </secondary-button>
-            </div>
-    
-            <!-- <div class="col text-center centervertical">
-              <span height="2.5em">{{passNumberLabel}}</span>
-            </div>
-     -->
-            <div *ngIf="showPassNextButton" class="col mr-4">
-              <secondary-button
-                id="takeoff-calculator-pass-next-button"
-                text="{{tl('passes.passNextButton')}}"
-                title="{{tl('passes.passNextButton')}}"              
-                [rightIcon]="false"
-                [isButtonMedium]="true"
-                [darkGreyBgColor]="true"
-                height="2.5em"
-                [disabled]="disablePassNextButton"
-                (onButton)="onPassNextClicked()"
-              >
-              </secondary-button>
-            </div>
-          </div>      
-  
         </div>
+
       </div>
+
+        <div *ngIf="showPassControls" class="row"> 
+          <div style="font-size: 16px" class="col cursor-pointer" click-on-enter-or-space (click)="passPanelExpancCollapeClicked()"> 
+            {{passesHeaderTitle}} 
+          </div> 
+          <div class="col-auto cursor-pointer" style="font-size: 24px;"> 
+              <i tabindex="0" [ngClass]="passPanelIsExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'" 
+              click-on-enter-or-space (click)="passPanelExpancCollapeClicked()"></i> 
+          </div> 
+        </div> 
+
+        <div *ngIf="passPanelIsExpanded"
+          id="passLabel"
+          style="margin-top: 5px; margin-bottom: 5px; font-size: 13px"
+        >
+          <!-- basics, could bo a much better job here -->
+          <div class="row" >{{currentPassTitle}}</div>
+          <div class="row" *ngIf="numberOfOutOfSyncPasses" [style.color]="'red'">{{numberOfOutOfSyncPassesTitle}}</div>
+          <div class="row" >{{numberOfPassesTitle}}</div>
+        </div>
+
+        <div *ngIf="passPanelIsExpanded" class="row" id="passButtons">
+    
+          <div *ngIf="showPassPreviousButton" class="col-auto">
+            <primary-button
+              id="takeoff-calculator-pass-previous-button"
+              text="{{tl('passes.passPreviousButton')}}"
+              title="{{tl('passes.passPreviousButton')}}"
+              icon="arrow_prev"
+              [rightIcon]="false"
+              [isButtonMedium]="true"
+              [darkGreyBgColor]="true"
+              height="2.5em"
+              [disabled]="disablePassPreviousButton"
+              (onButton)="onPassPreviousClicked()"
+            >
+            </primary-button>
+          </div>
+  
+          <!-- <div class="col text-center centervertical">
+            <span height="2.5em">{{passNumberLabel}}</span>
+          </div>
+  -->
+          <div *ngIf="showPassNextButton" class="col mr-4">
+            <primary-button
+              id="takeoff-calculator-pass-next-button"
+              text="{{tl('passes.passNextButton')}}"
+              title="{{tl('passes.passNextButton')}}"              
+              icon="arrow_next"
+              [rightIcon]="true"
+              [isButtonMedium]="true"
+              [darkGreyBgColor]="true"
+              height="2.5em"
+              [disabled]="disablePassNextButton"
+              (onButton)="onPassNextClicked()"
+            >
+            </primary-button>
+          </div>
+        </div>
     </div>
     <ng-template #noCalculator>
       <div class="mt-5">
@@ -293,19 +311,29 @@
         </twineworkspace-empty-state>
       </div>
 
-      <div class="flex-row d-flex justify-content-center">
+      <!-- <div class="flex-row d-flex justify-content-center">
         <div *ngIf="showTakeoff2DButton" class="col-auto">
           <ng-container *ngTemplateOutlet="takeoff2DButton"></ng-container>   
         </div>   
-      </div>
+      </div> -->
 
     </ng-template>
 
     <ng-template #takeoff2DButton>
+    
       <tertiary-button id="takeoff-calculator-takeoff2D-button" text="{{tl('takeoffCalculator.takeoff2DButton')}}"
-        title="{{tl('takeoffCalculator.takeoff2DButton')}}" [rightIcon]="false" height="2.5em" isButtonMedium="true"
+        title="{{tl('takeoffCalculator.takeoff2DButton')}}" height="2.5em" isButtonMedium="true"
         (onButton)="onTakeoff2DClicked()">
       </tertiary-button>
+   
+      <!-- <icon-button id="takeoff-calculator-takeoff2D-button" 
+        title="{{tl('takeoffCalculator.takeoff2DButton')}}" 
+        icon="icon-drawings.svg" 
+        [isSvgIcon]="true" 
+        [invertSvg]="true" 
+        height="2.5em" 
+        (onButton)="onTakeoff2DClicked()">
+      </icon-button> -->
     </ng-template>
     <!-- In future, it may be required-->
     <!-- <div *ngIf="!variablesList" #noAssembliesSelected class="card h-100 mw-100">

@@ -200,7 +200,7 @@ import {
   TakeoffCalculatorService,
   TakeoffCalculatorMessageKey,
   GraphicalTakeoffUtils,
-  TakeoffVariable,
+  PassesChange
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import {
@@ -379,6 +379,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   // Panel toolbar
   expandCollapseTitles: string[] = ["Expand", "Collapse"];
   sidePanelTitle: string;
+  sidePanelTitlePrefixes: { [sidePanelName: string]: string } = {};
   selectedPanelToolbarName: string;
 
   customUnitEditor: UnitCustomEditor;
@@ -922,7 +923,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         ) {
           this.estimateItemFacade.clearEstimateItemsState(); 
           this.setTakeoffCalculatorEstimateItem(estimateItem);
-          this.sendMessage('estimateItemSelected', estimateItem);
+          this.sendMessage('estimateItemSelected', estimateItem ? estimateItem.toDto() : undefined);
         }
       //}
       //this.changeHelper.selectItem(estimateItem.id, EstimateItem.typeId);
@@ -965,7 +966,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     if (!fieldName.startsWith(FieldPath.nameof<EstimateItem>("costItemsByCode")) && !fieldName.startsWith(FieldPath.nameof<EstimateItem>("wbsItemsByCode"))) {
       this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
-      this.sendMessage('estimateItemSelected', this.takeoffCalculatorEstimateItem);
+      this.sendMessage('estimateItemSelected', this.takeoffCalculatorEstimateItem ? this.takeoffCalculatorEstimateItem.toDto() : undefined);
     }
   }
 
@@ -1297,17 +1298,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 */
 
-public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: string) {
-  for (let pass of estimateItem.passTable.passes) {
-    for (let passValue of pass.values) {
-      if (passValue.annotationId === annotationId) {
-          return true;
-      }        
+  public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: string) {
+    const passes = Object.values(estimateItem.passesByNumber);
+    for (let pass of passes) {
+      for (let passValue of pass.values) {
+        if (passValue.annotationId === annotationId) {
+            return true;
+        }        
+      }
     }
-  }
 
   return false;
-}
+  }
 
   resetForEstimate() {
     if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
@@ -2699,8 +2701,8 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
   }
 
   // Snackbar stuff
-  showSnackbar(message: string, actionType = SnackbarEntryActionType.None) {
-    this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Success, message, actionType);
+  showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
+    this.snackbarService.show("twineworkspace-estimates", messageType, message, actionType);
   }
 
   get activeSidePanelIsGroupSort(): boolean {
@@ -2730,6 +2732,9 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
         break;
     }
     this.selectedPanelToolbarName = this.panelToolbarHelper.items.mustFind((it) => it.selected).name;
+    if (this.sidePanelTitlePrefixes[this.selectedPanelToolbarName])
+      this.sidePanelTitle = this.sidePanelTitlePrefixes[this.selectedPanelToolbarName] + " - " + this.sidePanelTitle;
+
     this.onOpenSidePanel();
   }
 
@@ -2796,6 +2801,8 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
 
     if (this.selectedPanelToolbarName) {
       this.sidePanelTitle = this.translation.translate(prefix + this.selectedPanelToolbarName + ".panelTitle");
+      if (this.sidePanelTitlePrefixes[this.selectedPanelToolbarName])
+        this.sidePanelTitle = this.sidePanelTitlePrefixes[this.selectedPanelToolbarName] + " - " + this.sidePanelTitle;
     }
   }
 
@@ -3243,6 +3250,23 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
     return Object.keys(annotations);
   }
 
+  onReviewPass(pass: Pass) {
+    if (pass && pass.type !== PassType.New) {
+      //const key = "passes.passNumberTitle" + FieldUtils.toCapitalized(pass.type);
+      //const prefix = this.translation.translate(key).replace("[[value]]", pass.passNumber.toString());
+      const key = "passes.passReviewPrefix";      
+      const prefix = this.translation.translate(key);
+      this.sidePanelTitlePrefixes[PtbItemNames.takeoffCalculator] = prefix;
+    } else if (this.sidePanelTitlePrefixes[PtbItemNames.takeoffCalculator])
+      delete(this.sidePanelTitlePrefixes[PtbItemNames.takeoffCalculator]);
+
+    if (this.selectedPanelToolbarName === PtbItemNames.takeoffCalculator) {
+      const prefix = "estimates.estimate.panelToolbar." + PtbItemNames.takeoffCalculator;
+      this.sidePanelTitle = this.translation.translate(prefix + ".panelTitle");
+      if (this.sidePanelTitlePrefixes[this.selectedPanelToolbarName])
+        this.sidePanelTitle = this.sidePanelTitlePrefixes[this.selectedPanelToolbarName] + " - " + this.sidePanelTitle;            
+    }
+  }
 
   public replaceItemTakeoffQty(
     estimateItem: EstimateItem,
@@ -3252,19 +3276,15 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
     passRemark: string,
     passNumberReplaced: number
   ) {
-    const fieldName = EstimateItem.nameof("takeoffQuantity");
-    const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-    const takeoffUnit = estimateItem.takeoffUnit ?? "";
-    const toValue = this.unitRepository.doUnitConversion(resultValue, resultUnit, estimateItem.takeoffUnit);
     const passKey = Pass.composePassNumberFieldName(passNumberReplaced);
     const replacedPass = estimateItem.passesByNumber[passKey];
 
     if (replacedPass) {
+      const fieldName = EstimateItem.nameof("takeoffQuantity");
+      const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
+      const takeoffUnit = estimateItem.takeoffUnit ?? "";
       const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
-      const fromValue = this.unitRepository.doUnitConversion(replacedPass.result.value, replacedPass.result.unit, estimateItem.takeoffUnit);
       const oldValue = takeoffQuantity;
-      const diff = replacedPass.type === PassType.Subtract ? -(toValue - fromValue) : (toValue - fromValue);
-      const newValue = takeoffQuantity + diff;
       const passValues: PassValue[] = [];
       const passResult = new PassValue(
         "",
@@ -3278,62 +3298,83 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
           passValues.push(passValue);
         });
       }
-      
-      estimateItem.takeoffQuantity = newValue;
-      estimateItem.passesByNumber = { ...estimateItem.passesByNumber};
-      estimateItem.passTable.passes = PassTable.loadPassesByNumber(estimateItem.passesByNumber);
 
-      const pass = estimateItem.replacePass(passNumberReplaced, replacedPass.type, passRemark, passValues, passResult);
-      const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
-      trackableChangeUpdate.changeMethod = ChangeMethod.ReplacePass;
+      let passTable = new PassTable(estimateItem.passesByNumber);
 
-      trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: replacedPass };
-      trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
+      const newPass = passTable.replacePass(passNumberReplaced, replacedPass.type, passRemark, passValues, passResult);
 
-      const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
-      if (! estimateItem.takeoffId) {
-        if (annotationsAfter.length) {
-          estimateItem.takeoffId = FieldUtils.createGuidString();
-          trackableChangeUpdate.fromValues[EstimateItem.nameof("takeoffId")] = "";
-          trackableChangeUpdate.toValues[EstimateItem.nameof("takeoffId")] = estimateItem.takeoffId;
+      const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
+
+      if (newValue === undefined) {
+        this.showSnackbar(this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
+      } else {
+        estimateItem.takeoffQuantity = newValue;
+        estimateItem.passesByNumber = passTable.passesByNumber;
+
+        const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+
+        // special case when the takeoff qty did not chamge (maybe other fields did change)
+        if (oldValue == estimateItem.takeoffQuantity) {
+          FieldPath.setValueFromPropertyPath(trackableChangeUpdate.fromValues, fieldName, oldValue);
+          FieldPath.setValueFromPropertyPath(trackableChangeUpdate.toValues, fieldName, estimateItem.takeoffQuantity);
         }
+
+        trackableChangeUpdate.changeMethod = ChangeMethod.ReplacePass;
+
+        trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: replacedPass };
+        trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: newPass };
+
+        const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
+        if (! estimateItem.takeoffId) {
+          if (annotationsAfter.length) {
+            estimateItem.takeoffId = FieldUtils.createGuidString();
+            trackableChangeUpdate.fromValues[EstimateItem.nameof("takeoffId")] = "";
+            trackableChangeUpdate.toValues[EstimateItem.nameof("takeoffId")] = estimateItem.takeoffId;
+          }
+        }
+
+        this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, this.uiContext);
+
+        this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
       }
-
-      this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
-
-      this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
     }
   }
 
   public removeItemTakeoffQty(
     estimateItem: EstimateItem,
-    passNumberRemoved: number
+    passNumberToRemove: number
   ) {
-    const fieldName = EstimateItem.nameof("takeoffQuantity");
-    const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-    const takeoffUnit = estimateItem.takeoffUnit ?? "";
-    const passKey = Pass.composePassNumberFieldName(passNumberRemoved);
+    const passKey = Pass.composePassNumberFieldName(passNumberToRemove);
     const removedPass = estimateItem.passesByNumber[passKey];
 
     if (removedPass) {
+      const fieldName = EstimateItem.nameof("takeoffQuantity");
+      const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
+      const takeoffUnit = estimateItem.takeoffUnit ?? "";
       const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
       const oldValue = takeoffQuantity;
-      const diff = removedPass.type === PassType.Subtract ? (removedPass.result.value) : -(removedPass.result.value);
-      const newValue = takeoffQuantity + diff;
       
-      estimateItem.takeoffQuantity = newValue;
-      estimateItem.passesByNumber = { ...estimateItem.passesByNumber};
-      delete estimateItem.passesByNumber[passKey];
-      estimateItem.passTable.passes = PassTable.loadPassesByNumber(estimateItem.passesByNumber);
-      const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
-      trackableChangeUpdate.changeMethod = ChangeMethod.RemovePass;
+      let passTable = new PassTable(estimateItem.passesByNumber);
 
-      trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: removedPass };
-      
-      this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
+      passTable.removePass(passNumberToRemove);
 
-      const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
-      this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);      
+      let newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
+      if (newValue === undefined) {
+          this.showSnackbar(this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
+      } else {      
+          estimateItem.takeoffQuantity = newValue;      
+          estimateItem.passesByNumber = passTable.passesByNumber;
+
+          const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+          trackableChangeUpdate.changeMethod = ChangeMethod.RemovePass;
+
+          trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: removedPass };
+          
+          this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, this.uiContext);
+
+          const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
+          this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);    
+      }  
     }
   }
 
@@ -3370,8 +3411,9 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
       } finally {
         this.undoRedoStack.endBlock();
         this.estimateDataAccess.batchUpdateEnd(() => {});
-  
-        this.sendMessage('estimateItemSelected', estimateItem);
+        
+        this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));              
+        //this.sendMessage("estimateItemSelected", estimateItem.toDto());
       }
     }
 
@@ -3446,7 +3488,8 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
       this.undoRedoStack.endBlock();
       this.estimateDataAccess.batchUpdateEnd(() => {});
 
-      this.sendMessage('estimateItemSelected', estimateItem);
+      this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));              
+      //this.sendMessage('estimateItemSelected', estimateItem.toDto());
     }
   }
 
@@ -3466,21 +3509,14 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
     } else if (resultValue && (changeMethod === ChangeMethod.AddQuantity || changeMethod === ChangeMethod.SubtractQuantity)) {
       const isSubtract = changeMethod === ChangeMethod.SubtractQuantity;
       const passType = isSubtract ? PassType.Subtract : PassType.Add;
-      let newValue: number;
-      // EstimateItem.initialize sets takeoffQuantity already
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
       const takeoffUnit = estimateItem.takeoffUnit ?? "";
       const convertedValue = this.unitRepository.doUnitConversion(resultValue, resultUnit, takeoffUnit);
 
       //on clicking ADD/Sub on assembly header level, a member can have conversion error, so skip add/sub opertaion for the member
       if (convertedValue) {
+        const fieldName = EstimateItem.nameof("takeoffQuantity");
         const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
-
-        if (isSubtract) {
-          newValue = takeoffQuantity - convertedValue;
-        } else {
-          newValue = takeoffQuantity + convertedValue;
-        }
         const oldValue = takeoffQuantity;
 
         const passValues: PassValue[] = [];
@@ -3496,29 +3532,37 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
           });
         }
         
-        estimateItem.takeoffQuantity = newValue;
+        let passTable = new PassTable(estimateItem.passesByNumber);
 
-        const pass = estimateItem.addPass(passType, passRemark, passValues, passResult);
-        const passKey = Pass.composePassNumberFieldName(pass.passNumber);
-        const fieldName = EstimateItem.nameof("takeoffQuantity");
-        const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
-        trackableChangeUpdate.changeMethod = changeMethod;
-
-        trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
+        const pass = passTable.addPass(passType, passRemark, passValues, passResult);
         
-        const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
-        if (! estimateItem.takeoffId) {
-          if (annotationsAfter.length) {
-            estimateItem.takeoffId = FieldUtils.createGuidString();
-            trackableChangeUpdate.fromValues[EstimateItem.nameof("takeoffId")] = "";
-            trackableChangeUpdate.toValues[EstimateItem.nameof("takeoffId")] = estimateItem.takeoffId;
-          }
-        }
-  
-        this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
+        const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
+        if (newValue === undefined) {
+          this.showSnackbar(this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
+        } else {        
+          estimateItem.takeoffQuantity = newValue;
+          estimateItem.passesByNumber = passTable.passesByNumber;
 
-        this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
+          const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+          trackableChangeUpdate.changeMethod = changeMethod;
+
+          const passKey = Pass.composePassNumberFieldName(pass.passNumber);
+          trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
+          
+          const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
+          if (! estimateItem.takeoffId) {
+            if (annotationsAfter.length) {
+              estimateItem.takeoffId = FieldUtils.createGuidString();
+              trackableChangeUpdate.fromValues[EstimateItem.nameof("takeoffId")] = "";
+              trackableChangeUpdate.toValues[EstimateItem.nameof("takeoffId")] = estimateItem.takeoffId;
+            }
+          }
+    
+          this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, this.uiContext);
+
+          this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
         }
+      }
     }
   }
 
@@ -4180,7 +4224,7 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
 
     this.estimateItemFacade.selectEstimateItem(estimateItem);
 
-    this.sendMessage('estimateItemSelected', estimateItem);
+    this.sendMessage('estimateItemSelected', estimateItem.toDto());
   }
 
   private updateCanvasLinks(newCanvasLink: CanvasLink, estimateItem: EstimateItem, oldValue: string, isLinkedAnnotationDeleted: boolean = false) {
