@@ -198,7 +198,7 @@ import {
   TakeoffCalculatorComponent,
   TakeoffCalculatorResult,
   TakeoffCalculatorService,
-  TakeoffQuantityResultKey,
+  TakeoffCalculatorMessageKey,
   GraphicalTakeoffUtils,
   TakeoffVariable,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
@@ -1231,28 +1231,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.navigationFacade.setIsSidebarExpanded(false);
 
     this.takeoffCalculatorService.changes$.subscribe((change) => {
-      if (change.value) {
-        if (change.key === TakeoffQuantityResultKey.Add || 
-            change.key === TakeoffQuantityResultKey.Subtract ||
-            change.key === TakeoffQuantityResultKey.ReplacePass || 
-            change.key === TakeoffQuantityResultKey.RemovePass) {
-          
-          let result: TakeoffCalculatorResult;
-          if (typeof change.value === "string")
-              result = JSON.parse(change.value) as TakeoffCalculatorResult;
-          else
-              result = change.value;
-
-          if (change.key === TakeoffQuantityResultKey.Add)
-              this.onAdd(result);  
-          else if (change.key === TakeoffQuantityResultKey.Subtract)
-              this.onSubtract(result);  
-          else if (change.key === TakeoffQuantityResultKey.ReplacePass)
-              this.onReplacePass(result);  
-          else if (change.key === TakeoffQuantityResultKey.RemovePass)              
-              this.onRemovePass(result);  
-        }
-      }
+      this.processTakeoffCalculatorServiceChanges(change.key, change.value);
     });
 
     // Clear undo/redo stack
@@ -3230,7 +3209,7 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
     if (changes.length) {
 
       // send to graphical takeoff window so it can update
-      this.takeoffCalculatorService.store(TakeoffQuantityResultKey.AnnotationsChanged, changes);      
+      this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.AnnotationsChanged, changes);      
 
       // report changes directly in case graphical takeoff window is not open
       GraphicalTakeoffUtils.annotationsChanged(this.stateService, changes);
@@ -3243,7 +3222,7 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
       const changes = [new AnnotationsChange(takeoffId, annotationsBefore, annotationsAfter)];
     
       // send to graphical takeoff window so it can update
-      this.takeoffCalculatorService.store(TakeoffQuantityResultKey.AnnotationsChanged, changes);
+      this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.AnnotationsChanged, changes);
 
       // report changes directly in case graphical takeoff window is not open
       GraphicalTakeoffUtils.annotationsChanged(this.stateService, changes);
@@ -3540,6 +3519,31 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
 
         this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
         }
+    }
+  }
+
+  processTakeoffCalculatorServiceChanges(key: string, value: any) {
+    if (value) {
+      if (key === TakeoffCalculatorMessageKey.Add || 
+          key === TakeoffCalculatorMessageKey.Subtract ||
+          key === TakeoffCalculatorMessageKey.ReplacePass || 
+          key === TakeoffCalculatorMessageKey.RemovePass) {
+        
+        let result: TakeoffCalculatorResult;
+        if (typeof value === "string")
+            result = JSON.parse(value) as TakeoffCalculatorResult;
+        else
+            result = value;
+
+        if (key === TakeoffCalculatorMessageKey.Add)
+            this.onAdd(result);  
+        else if (key === TakeoffCalculatorMessageKey.Subtract)
+            this.onSubtract(result);  
+        else if (key === TakeoffCalculatorMessageKey.ReplacePass)
+            this.onReplacePass(result);  
+        else if (key === TakeoffCalculatorMessageKey.RemovePass)              
+            this.onRemovePass(result);  
+      } 
     }
   }
 
