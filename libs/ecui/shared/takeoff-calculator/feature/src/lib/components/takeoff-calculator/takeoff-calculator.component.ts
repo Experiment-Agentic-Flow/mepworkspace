@@ -1175,12 +1175,22 @@ export class TakeoffCalculatorResult {
   }
 }
 
-export enum TakeoffQuantityResultKey {
-  Add = "takeoffQuantityAdd",
-  Subtract = "takeoffQuantitySubtract",
-  ReplacePass = "takeoffQuantityReplacepass",
-  RemovePass = "takeoffQuantityRemovePass",
-  AnnotationsChanged = "annotationsChanged"
+export enum TakeoffCalculatorMessageKey {
+  Add = "takeoffCalculator.add",
+  Subtract = "takeoffCalculator.subtract",
+  ReplacePass = "takeoffCalculator.replacePass",
+  RemovePass = "takeoffCalculator.removePass",
+  AnnotationsChanged = "takeoffCalculator.annotationsChanged",
+  PassesChanged = "takeoffCalculator.passesChanged",
+  //PassReview = "takeoffCalculator.passReview"
+}
+
+// Need to find a better home for this
+export class PassesChange {
+  constructor (
+    public estimateItemId: string,
+    public passesByNumber: { [passNumberAsString: string]: Pass }) {
+    }
 }
 
 // Need to find a better home for this
