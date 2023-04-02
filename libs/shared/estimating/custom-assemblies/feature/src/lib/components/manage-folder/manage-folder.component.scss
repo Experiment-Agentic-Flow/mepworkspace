@@ -9,6 +9,7 @@
     height: 34px;
     font-size: $font-size-large;
     display: flex;
+
     align-items: center;
     padding: 0 10px;
     color: $col_gray_7;
@@ -23,10 +24,7 @@
       margin-bottom: $spacing-01;
     }
   }
-  .clear-button {
-    top: 30px !important;
-  }
-
+  
   .checkbox-container {
     display: inline-block;
     gap: $spacing-02;
@@ -50,3 +48,4 @@
 :host ::ng-deep .dx-overlay-content.dx-toast-content.dx-resizable {
   width: 100% !important;
 }
+

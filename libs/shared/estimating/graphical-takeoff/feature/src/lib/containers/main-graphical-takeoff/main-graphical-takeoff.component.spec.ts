@@ -27,6 +27,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
@@ -3277,6 +3278,26 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.ngOnInit();
 
       expect(loadJobStylesSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('styleLevel setup in ngOnInit', () => {
+    it('should set style level as company when style industry selection flag is disabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(false);
+
+      component.ngOnInit();
+
+      expect(component.styleLevel).toEqual(StyleLevel.Company);
+    });
+
+    it('should set style level as job when style industry selection flag is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(true);
+
+      component.ngOnInit();
+
+      expect(component.styleLevel).toEqual(StyleLevel.Job);
     });
   });
 

@@ -234,6 +234,44 @@ describe('AssembliesEffects', () => {
     });
   });
 
+  describe('createFolderSuccess$', () => {
+    it(`should dispatch addExpandedFolderKey action when newFolder.parentId is not rootFolder`, () => {
+      assembliesFacade.selectedRootFolderId$ = of('rootFolderId');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.createFolderSuccess({
+          newFolder: {
+            id: '1',
+            parentId: 'parentId',
+          } as AssemblyFolder,
+        }),
+      });
+
+      expect(subject.createFolderSuccess$).toBeObservable(
+        cold('-b', { b: AssembliesActions.addExpandedFolderKey({ folderKey: 'parentId' }) })
+      );
+    });
+
+    it(`should not dispatch addExpandedFolderKey action when newFolder.parentId is rootFolder`, () => {
+      assembliesFacade.selectedRootFolderId$ = of('rootFolderId');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.createFolderSuccess({
+          newFolder: {
+            id: '1',
+            parentId: 'rootFolderId',
+          } as AssemblyFolder,
+        }),
+      });
+
+      expect(subject.createFolderSuccess$).toBeObservable(cold('-b', { b: undefined }));
+    });
+  });
+
   describe('editFolder$', () => {
     it('should dispatch an action to editFolderSuccess when folder was edited', () => {
       const serviceStub = TestBed.inject(AssembliesService);
@@ -573,7 +611,6 @@ describe('AssembliesEffects', () => {
           product: {
             name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -616,8 +653,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -661,8 +698,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -705,8 +742,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -749,8 +786,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -793,8 +830,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -837,8 +874,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',

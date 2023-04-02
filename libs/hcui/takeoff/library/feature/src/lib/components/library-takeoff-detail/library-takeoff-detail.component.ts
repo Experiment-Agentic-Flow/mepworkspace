@@ -26,6 +26,10 @@ export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
 
     this.availableSizes$ = this.libraryTakeoffFacade.availableSizes$;
 
+    this.libraryTakeoffFacade.selectedSize$.pipe(takeUntil(this.isDestroyed$)).subscribe((selectedSize) => {
+      this.takeoffForm.controls.size.setValue(selectedSize, { emitEvent: false });
+    });
+
     this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.isDestroyed$)).subscribe((activeTakeoff) => {
       this.takeoffDetail = activeTakeoff;
     });
