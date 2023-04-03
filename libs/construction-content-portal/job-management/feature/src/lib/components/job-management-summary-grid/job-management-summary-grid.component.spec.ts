@@ -6,6 +6,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementSummaryGridComponent } from './job-management-summary-grid.component';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('JobManagementSummaryGridComponent', () => {
   let component: JobManagementSummaryGridComponent;
@@ -26,9 +28,10 @@ describe('JobManagementSummaryGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [JobManagementSummaryGridComponent],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
+      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(JobManagementSummaryGridComponent);

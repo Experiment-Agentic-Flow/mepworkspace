@@ -13,6 +13,7 @@ import { takeUntil } from 'rxjs/operators';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
 import { Router } from '@angular/router';
+import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-job-management-summary-grid',
   templateUrl: './job-management-summary-grid.component.html',
@@ -46,7 +47,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     approvalStatus: null,
   };
 
-  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router,) {}
+  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router, private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
     this.getJobs();
@@ -69,13 +70,13 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.manufacturerName = data.parentName;
     let breadCrumbs = [
       {
-        name: 'Job Management',
+        name: this.translocoService.translate(`jobManagement.title`),
         path: '/jobManagement',
       },
     ];
     switch (data.status) {
       case JobManagementStatus.HeaderMapping:
-        breadCrumbs.push({ name: 'Job Configuration' + ' (' + this.manufacturerName + ')', path: '' });
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.jobConfiguration`) + ' (' + this.manufacturerName + ')', path: '' });
         localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
         this.router.navigate(['/jobManagement/jobConfiguration'], {
           state: {
@@ -87,7 +88,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         this.isConfigExistsFlag = true;
         break;
       case JobManagementStatus.DerivedHeaderInProgress:
-        breadCrumbs.push({ name: 'Job Transformation' + ' (' + this.manufacturerName + ')', path: '' });
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.jobTransformation`) + ' (' + this.manufacturerName + ')', path: '' });
         localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
         this.router.navigate(['/jobManagement/jobTransformation'], {
           state: {
@@ -96,7 +97,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         })
         break;
       case JobManagementStatus.ConfigurationApprovalPending:
-        breadCrumbs.push({ name: 'Configuration Review' + ' (' + this.manufacturerName + ')', path: '' });
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.jobConfigurationReview`) + ' (' + this.manufacturerName + ')', path: '' });
         localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
         this.router.navigate(['/jobManagement/jobConfigurationReview'], {
           state: {
@@ -105,7 +106,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         })
         break;
       case JobManagementStatus.ConfigurationReworkRequired:
-        breadCrumbs.push({ name: 'Configuration Rework' + ' (' + this.manufacturerName + ')', path: '' });
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.configurationRework`) + ' (' + this.manufacturerName + ')', path: '' });
         localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
         this.router.navigate(['/jobManagement/jobConfigurationRework'], {
           state: {
@@ -114,7 +115,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         })
         break;
       case JobManagementStatus.AttributeValueMapping:
-        breadCrumbs.push({ name: 'Attribute Value Mapping' + ' (' + this.manufacturerName + ')', path: '' });
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.attributeValueMapping`) + ' (' + this.manufacturerName + ')', path: '' });
         localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
         this.router.navigate(['/jobManagement/attributeValueMapping'], {
           state: {
@@ -149,11 +150,11 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public onConfigExistsDialogOpen() {
     const breadCrumbs = [
       {
-        name: 'Job Management',
+        name: this.translocoService.translate(`jobManagement.title`),
         path: '/jobManagement',
       },
       {
-        name: 'Job Configuration' + ' (' + this.manufacturerName + ')',
+        name: this.translocoService.translate(`jobManagement.jobConfiguration`) + ' (' + this.manufacturerName + ')',
         path: '',
       },
     ]
