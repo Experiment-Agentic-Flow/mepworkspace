@@ -10,7 +10,7 @@ import {
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { TranslocoService } from '@ngneat/transloco';
 import * as cloneDeep from 'lodash/cloneDeep';
-import { Observable, Subject } from 'rxjs';
+import { Observable } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 
 import { StateService } from '../application-services/state.service';
@@ -36,15 +36,11 @@ export class RegionSelectionComponent implements OnInit {
   industryRegions = ['UK', 'US', 'CA', 'CH'];
   industries = [];
   isRegionSaved = false;
-  //isIndustrySaved = false;
-  //isIndustryEnabled = false;
   isSubmitEnabled = false;
   isEditOrReset = false;
   isApplicationSettingsPending$: Observable<boolean> = this.appSettingsFacade.isApplicationSettingsPending$;
   productSKU: string;
-  //allowedRegions: string[] = null;
   regions: { region: string; localizedRegion: string }[];
- // unsubscribe$ = new Subject();
 
   constructor(
     private appSettingsStateService: StateService,
@@ -89,8 +85,7 @@ export class RegionSelectionComponent implements OnInit {
         this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
       }
 
-      this.isRegionSaved = !!appSettings.region;
-      //this.isIndustrySaved = !!appSettings.industry;
+      this.isRegionSaved = !!appSettings.region;      
     });
 
     this.industries.forEach((industry) => {
@@ -138,22 +133,7 @@ export class RegionSelectionComponent implements OnInit {
 
   onRegionChanged(e) {
     this.isSubmitEnabled = this.canSubmitApplicationSettings();
-    // this.isSubmitEnabled = false;
-    // this.isIndustryEnabled = false;
-
-    // const selectedRegion = this.applicationSettingsModel.region;
-    // if (this.industryRegions.indexOf(selectedRegion) !== -1) {
-    //   this.isIndustryEnabled = true;
-    //   this.onIndustryChanged(e);
-    // } else {
-    //   this.applicationSettingsModel.industry = DiscriminatorIndustry.Mechanical;
-    //   this.isSubmitEnabled = true;
-    // }
   }
-
-  // private onIndustryChanged(e) {
-  //   this.isSubmitEnabled = !!this.applicationSettingsModel.industry;
-  // }
 
   onSelectedIndustriesChanged(e, industry) {
     if (e.target.checked) {
@@ -181,10 +161,6 @@ export class RegionSelectionComponent implements OnInit {
 
   goToHome() {
     this.location.back();
-  }
-
-  ngOnDestroy(): void {
-   // this.unsubscribe$.next();
   }
 
   private hasSelectedIndustry(): boolean {
