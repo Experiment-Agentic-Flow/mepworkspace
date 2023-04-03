@@ -137,23 +137,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     };
   }
 
-  private showCellNotification = (cell: { data?: any; column?: Column }) => {
-    const notification = createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: 'assets/shared/images/user-cell-notification.svg',
-    });
-    if (
-      cell.column.dataField === this.bomGridColumnDefinition.supplierPrice.dataField &&
-      cell.data.priceOrigin === PriceOrigin.UserDefined
-    ) {
-      notification.visible = true;
-      notification.tooltip = this.translocoService.translateObject(
-        'procurementProjects.projectDetails.bomGrid.pricing.userDefinedPriceTooltip'
-      );
-    }
-    return notification;
-  };
-
   onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
     if (e.isSuccess && !e.isFinal) return;
 
