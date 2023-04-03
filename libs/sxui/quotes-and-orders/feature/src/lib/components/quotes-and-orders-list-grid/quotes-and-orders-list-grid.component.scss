@@ -1,122 +1,183 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 :host ::ng-deep .orders-quotes-outer-wrapper {
-    .header {
-        font-family: $sans-serif;
-        font-style: normal;
-        font-weight: $font-weight-regular;
-        font-size: 24px;
-        line-height: 36px;
-        letter-spacing: 0.005em;
-        color: $col_gray_13;
-    }
+  .header {
+    font-family: $sans-serif;
+    font-style: normal;
+    font-weight: $font-weight-regular;
+    font-size: 24px;
+    line-height: 36px;
+    letter-spacing: 0.005em;
+    color: $col_gray_13;
+  }
 
-    .header-row {
-        padding: 24px 32px;
-        background-color: #f1f1f6;
-    }
+  .header-row {
+    padding: 24px 32px;
+    background-color: #f1f1f6;
+  }
 
-    .list-count {
-        padding: 16px 24px;
-        background-color: $col-white;
-        font-family: $sans-serif;
-    }
+  .list-count {
+    padding: 16px 24px;
+    background-color: $col-white;
+    font-family: $sans-serif;
+  }
 }
 
 :host ::ng-deep #quotesAndOrdersListGrid {
-    .dx-datagrid-text-content {
-        font-family: $sans-serif;
-        font-style: normal !important;
-        font-size: $font-size-14;
-        font-weight: $font-weight-semi-bold;
-        line-height: 20px !important;
-        color: $col_gray_14 !important;
+  .dx-datagrid-text-content {
+    font-family: $sans-serif;
+    font-style: normal !important;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 20px !important;
+    color: $col_gray_14 !important;
+  }
+
+  .dx-datagrid-column-chooser-button {
+    background: $col-white;
+    border: none;
+
+    .dx-icon {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .dx-datagrid .dx-header-filter {
+    color: #464b52;
+    margin-left: 6px;
+  }
+
+  .dx-datagrid .dx-header-filter.dx-header-filter-empty {
+    color: rgb(148 148 148 / 50%) !important;
+  }
+
+  .dx-template-wrapper {
+    .dx-header-filter-menu {
+      .dx-overlay-content {
+        padding-bottom: 16px;
+      }
+
+      .dx-popup-content {
+        padding: 20px 20px 16px 20px;
+      }
+
+      .dx-popup-bottom {
+        padding-top: 0px !important;
+      }
+    }
+  }
+
+  .dx-header-row td {
+    background-color: $col_gray_12;
+  }
+
+  .dx-datagrid-text-content {
+    background-color: $col_gray_12;
+    color: #464b52;
+  }
+
+  .dx-column-indicators {
+    margin-top: 12px;
+    margin-right: 8px;
+    color: #464b52;
+  }
+
+  .dx-datagrid-text-content {
+    font-family: $sans-serif;
+    font-style: normal !important;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 20px !important;
+    color: $col_gray_14 !important;
+  }
+
+  .dx-datagrid .dx-datagrid-headers {
+    border-bottom: none;
+    border-top: none;
+
+    tr:nth-child(1).dx-column-lines > td {
+      border-right: 1px solid $col_gray_11;
     }
 
-    .dx-datagrid-column-chooser-button {
-        background: $col-white;
-        border: none;
-
-        .dx-icon {
-            width: 28px;
-            height: 28px;
-        }
+    tr:nth-child(2).dx-column-lines {
+      border-top: 1px solid $col_gray_11;
     }
 
-    .dx-datagrid .dx-header-filter {
-        color: #464b52;
-        margin-left: 6px;
+    tr:nth-child(2).dx-column-lines > td {
+      border-right: 1px solid $col_gray_11;
     }
 
-    .dx-datagrid .dx-header-filter.dx-header-filter-empty {
-        color: rgb(148 148 148 / 50%) !important;
+    td {
+      font-family: $sans-serif !important;
     }
-
-    .dx-template-wrapper {
-        .dx-header-filter-menu {
-            .dx-overlay-content {
-                padding-bottom: 16px;
-            }
-
-            .dx-popup-content {
-                padding: 20px 20px 16px 20px;
-            }
-
-            .dx-popup-bottom {
-                padding-top: 0px !important;
-            }
-        }
-    }
-
-    .dx-header-row td {
-        background-color: $col_gray_12;
-    }
-
-    .dx-datagrid-text-content {
-        background-color: $col_gray_12;
-        color: #464b52;
-    }
-
-    .dx-column-indicators {
-        margin-top: 12px;
-        margin-right: 8px;
-        color: #464b52;
-    }
-
-    .dx-datagrid-text-content {
-        font-family: $sans-serif;
-        font-style: normal !important;
-        font-size: $font-size-14;
-        font-weight: $font-weight-semi-bold;
-        line-height: 20px !important;
-        color: $col_gray_14 !important;
-    }
-
-    .dx-datagrid .dx-datagrid-headers {
-        border-bottom: none;
-        border-top: none;
-
-        tr:nth-child(1).dx-column-lines>td {
-            border-right: 1px solid $col_gray_11;
-        }
-
-        tr:nth-child(2).dx-column-lines {
-            border-top: 1px solid $col_gray_11;
-        }
-
-        tr:nth-child(2).dx-column-lines>td {
-            border-right: 1px solid $col_gray_11;
-        }
-
-        td {
-            font-family: $sans-serif !important;
-        }
-    }
-
-
-
+  }
+}
+::ng-deep .dx-header-filter-menu {
+  .dx-overlay-content {
+    padding-bottom: 16px;
+  }
+  .dx-popup-content {
+    padding: 20px 20px 16px 20px;
+  }
+  .dx-popup-bottom {
+    padding-top: 0px !important;
+  }
 }
 
 ::ng-deep .custom-column-chooser-btn {
-    border-right: 1px solid $col_gray_11;
+  border-right: 1px solid $col_gray_11;
+}
+
+::ng-deep .dx-dropdownbutton.action-btn {
+  margin: 0px 10px;
+  .dx-button-normal {
+    background-color: transparent !important;
+    color: #2d6da3;
+    border: none;
+    border-radius: 0px;
+  }
+  .dx-button-content {
+    padding: 7px 18px 8px;
+  }
+}
+
+::ng-deep #quotesAndOrdersActionOptionsWrapper .dx-overlay-content {
+  min-width: 200px !important;
+}
+
+::ng-deep .quotes-and-orders-action-btn-options {
+  .item-icon {
+    margin: 0px 5px;
+    text-align: center;
+    width: 24px;
+  }
+  .item-name {
+    margin-left: 10px;
+    font-family: $sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: $font-size-14;
+  }
+}
+
+:host ::ng-deep .quotes-orders-approved .colored-chip {
+  color: #006638 !important;
+  background-color: #e0eccf !important;
+  border-color: #e0eccf !important;
+}
+
+:host ::ng-deep .quotes-orders-pending .colored-chip {
+  color: #0063A3 !important;
+  background-color: #DCEDF9 !important;
+  border-color: #DCEDF9 !important;
+}
+
+:host ::ng-deep .quotes-orders-declined,
+:host ::ng-deep .quotes-orders-canceled {
+  .colored-chip {
+    color: #ab1f26 !important;
+    background-color: #fbd4d7 !important;
+    border-color: #fbd4d7 !important;
+  }
 }
