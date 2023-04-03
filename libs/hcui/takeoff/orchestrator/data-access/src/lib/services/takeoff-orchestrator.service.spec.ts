@@ -90,7 +90,11 @@ describe('TakeoffOrchestratorService', () => {
 
   describe('unlinkAnnotation', () => {
     it('should unlink the annotation', () => {
-      const item = { estimateLineItemId: 'estimateLineItemId1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+      const item = {
+        estimateLineItemId: 'estimateLineItemId1',
+        annotationGroupId: 'annotationGroupId1',
+        estimateId: 'estId1',
+      };
 
       const config = TestBed.inject(TakeoffOrchestratorConfig);
       config.takeoffOrchestratorURI = 'http://takeoffOrchestrator.service';
@@ -101,6 +105,27 @@ describe('TakeoffOrchestratorService', () => {
       subject.unlinkAnnotation(item).subscribe();
 
       const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI + '/unlink');
+      expect(requestResult.request.method).toEqual('POST');
+    });
+  });
+
+  describe('deleteTakeoff', () => {
+    it('should delete the takeoff', () => {
+      const item = {
+        estimateLineItemIdList: ['estimateLineItemId1'],
+        annotationGroupId: 'annotationGroupId1',
+        estimateId: 'estId1',
+      };
+
+      const config = TestBed.inject(TakeoffOrchestratorConfig);
+      config.takeoffOrchestratorURI = 'http://takeoffOrchestrator.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.deleteTakeoff(item).subscribe();
+
+      const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI + '/delete');
       expect(requestResult.request.method).toEqual('POST');
     });
   });

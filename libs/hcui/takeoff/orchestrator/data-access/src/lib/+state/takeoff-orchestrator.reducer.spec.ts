@@ -47,4 +47,23 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result).toBeDefined();
     expect(result.unlinkInformation).toBe(undefined);
   });
+
+  it('should set deleteInformation when deleteTakeoffSuccess()', () => {
+    const deleteInformation = { success: true };
+    const action = TakeoffOrchestratorActions.deleteTakeoffSuccess({ deleteInformation: deleteInformation });
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.deleteInformation).toBe(deleteInformation);
+  });
+
+  it('should set deleteInformation with undefined when deleteTakeoffWithSagaCompleted()', () => {
+    const action = TakeoffOrchestratorActions.deleteTakeoffWithSagaCompleted();
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.deleteInformation).toBe(undefined);
+  });
 });
