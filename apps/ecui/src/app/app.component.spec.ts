@@ -109,6 +109,7 @@ const estimatesFacadeStub = <any>{
   },
   selectedEstimateId$: EMPTY,
   loadAll() {},
+  updateEstimate(est: MEPEstimateDto) {},
 };
 const aptrinsicServiceStub = {
   initializeGainsight() {},
@@ -165,6 +166,7 @@ describe('AppComponent', () => {
   let store: Store<TestSchema>;
   let locationSpy;
   let windowsSpy;
+  let onMessageSpy;
   let sharedUserSettingsFacade: SharedUserSettingsFacade;
   let multiWindowService: MultiWindowService;
 
@@ -213,6 +215,7 @@ describe('AppComponent', () => {
     ];
     windowsSpy = spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
     spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
+    onMessageSpy = spyOn(multiWindowService, 'onMessage').and.returnValue(of(<any>{}));
 
     sharedUserSettingsFacade = MockService(SharedUserSettingsFacade);
 
@@ -831,4 +834,31 @@ describe('AppComponent', () => {
     tick(0);
     expect(component.titleBarItem.name).toEqual("name");
   }));
+
+  it('should update estimates store and title bar item when est info name changes', () => {
+    fixture = TestBed.createComponent(AppComponent);
+    component = fixture.componentInstance;
+    component.activeEstimate = <any>{ id: '1234' };
+
+    let estimatesFacade = TestBed.inject(EstimatesFacade);
+    let updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
+    let mockEstimate = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
+
+    const message = {
+      messageId: '1',
+      sendTime: 1,
+      senderId: '',
+      event: 'updateEstimate',
+      recipientId: '12',
+      type: 0,
+      data: { estimate: mockEstimate },
+    };
+    onMessageSpy.and.returnValue(of(message));
+
+    fixture.detectChanges();
+
+    expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
+    expect(component.titleBarItem.id).toBe('');
+    expect(component.titleBarItem.name).toBe(mockEstimate.name);
+  });
 });
