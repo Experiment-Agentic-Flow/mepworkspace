@@ -54,7 +54,9 @@ describe('Service: AssembliesHelper', () => {
         industry: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
       },
     ].forEach((testCase) =>
-      it(`should return true when region ${testCase.region} and industry ${testCase.industry} are in ${testCase.regionsIndustries}`, () => {
+      it(`should return true when region=${testCase.region} and industry=${testCase.industry} are in ${JSON.stringify(
+        testCase.regionsIndustries
+      )}`, () => {
         const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
         const result = assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
           testCase.regionsIndustries,
@@ -164,7 +166,9 @@ describe('Service: AssembliesHelper', () => {
         industry: undefined,
       },
     ].forEach((testCase) =>
-      it(`should return false when region ${testCase.region} and industry ${testCase.industry} are not in ${testCase.regionsIndustries}`, () => {
+      it(`should return false when region=${testCase.region} and industry=${JSON.stringify(
+        testCase.industry
+      )} are not in: ${JSON.stringify(testCase.regionsIndustries)}`, () => {
         const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
         const result = assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
           testCase.regionsIndustries,
@@ -249,7 +253,9 @@ describe('Service: AssembliesHelper', () => {
         industry: undefined,
       },
     ].forEach((testCase) =>
-      it(`should return empty array when region ${testCase.region} and industry ${testCase.industry} are not in ${testCase.regionsIndustries}`, () => {
+      it(`should return empty array when region=${testCase.region} and industry=${JSON.stringify(
+        testCase.industry
+      )} are not in: ${JSON.stringify(testCase.regionsIndustries)}`, () => {
         const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
         const result = assembliesHelper.getOrderedSelectedSupportedIndustries(
           testCase.regionsIndustries,

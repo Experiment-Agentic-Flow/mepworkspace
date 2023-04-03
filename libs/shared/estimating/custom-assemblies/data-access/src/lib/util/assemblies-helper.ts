@@ -73,9 +73,6 @@ export class AssembliesHelper {
   }
 
   private isValidList(list: {}[]): boolean {
-    if (!list || list.length === 0) {
-      return false;
-    }
-    return true;
+    return list?.length > 0;
   }
 }
