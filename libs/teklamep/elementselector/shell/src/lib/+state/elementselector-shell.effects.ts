@@ -8,13 +8,19 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as actions from './elementselector-shell.actions';
 import * as sharedActions from '@hcworkspace/teklamep/shared/state';
-import {  Discipline, ductRoundCategories, RoundShape, saddleFittingName, UtilsService } from '@hcworkspace/teklamep/elementselector/util';
+import {
+  Discipline,
+  ductRoundCategories,
+  RoundShape,
+  saddleFittingName,
+  UtilsService,
+} from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 
 import { FiltersService } from '../filters/filters.service';
-import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ElementSelectorConfig, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ContentService, FilterItem } from '@hcworkspace/teklamep/shared/content-service';
 
 @Injectable()
@@ -37,12 +43,17 @@ export class ElementSelectorEffects {
       switchMap((action) =>
         this.filtersService.getAvailableDisciplines().pipe(
           map((disciplinesQueryResult) => {
+            const disciplines =
+              UserConfig.IsDisciplineGiven || UserConfig.getPortalConfig<ElementSelectorConfig>()?.discipline
+                ? this.getCorrectElements(
+                    disciplinesQueryResult,
+                    UserConfig.Discipline ?? UserConfig.getPortalConfig<ElementSelectorConfig>()?.discipline
+                  )
+                : disciplinesQueryResult;
             return actions.loadDisciplinesSuccess({
               editComponent: action.editComponent,
               commonProperties: action.commonProperties,
-              disciplines: UserConfig.IsDisciplineGiven
-                ? this.getCorrectElements(disciplinesQueryResult, UserConfig.Discipline)
-                : disciplinesQueryResult,
+              disciplines: disciplines,
             });
           })
         )
@@ -70,7 +81,7 @@ export class ElementSelectorEffects {
               editStore.editComponent.attributes != undefined &&
               editStore.editComponent.attributes.shape != undefined
             ) {
-             shape = this.utilService.getCorrectShapeBasedOnEditComponent (editStore.editComponent);
+              shape = this.utilService.getCorrectShapeBasedOnEditComponent(editStore.editComponent);
             }
             if (editStore.commonProperties != undefined && editStore.commonProperties.shape != undefined) {
               shape = {
@@ -78,12 +89,17 @@ export class ElementSelectorEffects {
                 id: editStore.commonProperties.shape,
               };
             }
+            const shapes =
+              UserConfig.IsShapeGiven || UserConfig.getPortalConfig<ElementSelectorConfig>()?.shape
+                ? this.getCorrectElements(
+                    shapesQueryResult,
+                    UserConfig.Shape ?? UserConfig.getPortalConfig<ElementSelectorConfig>()?.shape
+                  )
+                : shapesQueryResult;
             return actions.loadShapesSuccess({
               editComponent: (action as any).editComponent,
               commonProperties: (action as any).commonProperties,
-              shapes: UserConfig.IsShapeGiven
-                ? this.getCorrectElements(shapesQueryResult, UserConfig.Shape)
-                : shapesQueryResult,
+              shapes: shapes,
               shape,
             });
           })
@@ -109,7 +125,7 @@ export class ElementSelectorEffects {
 
             if (action.editComponent) {
               newFittingValue = action.editComponent.product.type.toLocaleLowerCase().includes(saddleFittingName)
-                ? saddleFittingName 
+                ? saddleFittingName
                 : action.editComponent.product.class.toLocaleLowerCase();
             } else if (
               action.commonProperties &&
@@ -168,14 +184,18 @@ export class ElementSelectorEffects {
           noContent: true,
         });
 
-        if (UserConfig.TrimbleIdForEdit && storeEdit.isComponentLoading) {
+        if (
+          (UserConfig.TrimbleIdForEdit || UserConfig.getPortalConfig<ElementSelectorConfig>()?.trimbleIdForEdit) &&
+          storeEdit.isComponentLoading
+        ) {
           return of(noContentAction);
         }
 
         let fittings = [storeFilters.fitting];
         if (
           storeFilters.discipline.toLocaleLowerCase() !== Discipline.Piping.toLocaleLowerCase() &&
-          UserConfig.OpenMode === OpenMode.ForFlowpaths &&
+          (UserConfig.getPortalConfig<ElementSelectorConfig>()?.openMode ?? UserConfig.OpenMode) ===
+            OpenMode.ForFlowpaths &&
           storeFilters.shape.name.toLocaleLowerCase() === RoundShape.toLocaleLowerCase()
         ) {
           fittings = [...ductRoundCategories.keys()];
@@ -297,7 +317,9 @@ export class ElementSelectorEffects {
       ofType(actions.loadFittingsSuccess, actions.changeFitting),
       withLatestFrom(this.filtersStore.select(fromESShellReducer.getFittings)),
       map(([action, store]) => {
-        let mapKey = [...store.fittingsMap.keys()].find((key) => action.newFitting.toLocaleLowerCase()===key.toLocaleLowerCase());
+        let mapKey = [...store.fittingsMap.keys()].find(
+          (key) => action.newFitting.toLocaleLowerCase() === key.toLocaleLowerCase()
+        );
         return actions.loadSelectablePropertiesHeaderSuccess({
           selectablePropertiesHeader: store.fittingsMap.get(mapKey),
         });

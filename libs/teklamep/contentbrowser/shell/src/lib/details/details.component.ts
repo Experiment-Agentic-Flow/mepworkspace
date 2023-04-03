@@ -22,7 +22,7 @@ import { PumpMapper } from './categories/pump-mapper';
 import { DefaultMapper } from './categories/default-mapper';
 import { FloorFCUMapper } from './categories/floorFCU-mapper';
 import { RadiatorMapper } from './categories/radiator-mapper';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ContentBrowserConfig, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ExpansionTankMapper } from './categories/expansion-tank-mapper';
 import { HeatExchangerMapper } from './categories/heat-exchanger-mapper';
 import { AccessoriesMapper } from './categories/accessories-mapper';
@@ -47,7 +47,7 @@ export class DetailsComponent implements OnInit {
   filterData = new FilterData();
   filterManager: FilterManager;
   filterProperties: FilterProperties;
-  noContentAvailable = 'noContentAvailable'
+  noContentAvailable = 'noContentAvailable';
   disabledFilters = false;
   currentIndex = 1;
   pageSize = 30;
@@ -75,7 +75,7 @@ export class DetailsComponent implements OnInit {
     this.setFilterProperties();
     this.initializeFilters();
     this.setViewCreationEmitter();
-    if (UserConfig.TrimbleIdForEdit) {
+    if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.trimbleIdForEdit || UserConfig.TrimbleIdForEdit) {
       this.contentBrowserFacade.editEntity$.pipe(first((item) => item.componentId)).subscribe((editEntity) => {
         this.firstTimeEdit = true;
         this.editProduct = editEntity;

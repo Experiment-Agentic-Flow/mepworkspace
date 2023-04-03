@@ -6,7 +6,13 @@ import { Component, HostListener, Inject, OnInit } from '@angular/core';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store, select } from '@ngrx/store';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import {
+  ContentBrowserConfig,
+  DataTransformationType,
+  ReceiveController,
+  RequestController,
+  UserConfig,
+} from '@hcworkspace/teklamep/shared/utils/user-config';
 import { FORBIDDEN, UNAUTHORIZED } from 'http-status-codes';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { combineLatest, Observable, of } from 'rxjs';
@@ -24,8 +30,7 @@ import {
 import { map } from 'rxjs/operators';
 import { CacheService } from '@hcworkspace/teklamep/shared/cache-db';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { ReceiveController } from '../recieveController';
-import { RequestController } from '../requestController';
+import { ContentBrowserReceiveController } from '../content-browser-receive-controller';
 
 @Component({
   selector: 'mep-content-browser-shell',
@@ -97,8 +102,7 @@ export class ContentBrowserShellComponent implements OnInit {
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
-    const c = new ReceiveController();
-    this.receiveMessageService.registerController(c);
+    this.receiveMessageService.registerController(new ContentBrowserReceiveController());
     this.gainsightKey = gainsightKey;
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
@@ -111,7 +115,18 @@ export class ContentBrowserShellComponent implements OnInit {
 
   ngOnInit(): void {
     const url = new URL(window.location.href);
-    this.boundObjectName = UserConfig.setBoundObject(url);
+    UserConfig.setCommunicationConfig<ContentBrowserConfig>(url, {
+      accessToken: DataTransformationType.Default,
+      consent: DataTransformationType.Default,
+      featureFlags: DataTransformationType.JsonParse,
+      isEditMode: DataTransformationType.Default,
+      preselectedComponentGroup: DataTransformationType.Default,
+      preselectedProductType: DataTransformationType.Default,
+      trimbleIdForEdit: DataTransformationType.Default,
+    });
+    if (!UserConfig.BasePortalConfig?.accessToken) {
+      this.boundObjectName = UserConfig.setBoundObject(url);
+    }
     if (UserConfig.ClearCache) {
       this.cacheService.clearCache();
     }
@@ -119,28 +134,37 @@ export class ContentBrowserShellComponent implements OnInit {
     this.setError();
     this.setSelectedItem();
     this.setFilterProperties();
-    if (UserConfig.FeatureFlags[UserConfig.showSearchBar]) {
+    if (
+      UserConfig.getPortalConfig<ContentBrowserConfig>()?.featureFlags[UserConfig.showSearchBar] ||
+      UserConfig.FeatureFlags[UserConfig.showSearchBar]
+    ) {
       this.showSearchBar = true;
     }
-    if (UserConfig.PreselectedProductType && !UserConfig.IsEditMode) {
+    if (
+      (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType &&
+        !UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode) ||
+      (UserConfig.PreselectedProductType && !UserConfig.IsEditMode)
+    ) {
       this.navbarDisabled = true;
     }
-    if (UserConfig.IsEditMode) {
+    if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode || UserConfig.IsEditMode) {
       this.primaryButtonTextName = 'edit';
     }
 
-    this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
+    this.trimbleIdForEdit =
+      UserConfig.getPortalConfig<ContentBrowserConfig>()?.trimbleIdForEdit ?? UserConfig.TrimbleIdForEdit;
   }
 
   /**
    * Show the modal for collecting data and store the consent
    */
   private setupDataSharing() {
+    const consent = UserConfig.getPortalConfig<ContentBrowserConfig>()?.consent ?? UserConfig.Consent;
     this.gainsightHelper.consent.subscribe((userConsent) => (this.consent = userConsent));
     this.gainsightHelper.setupDataSharing(
       this.gainsightKey,
       IdentifyService.defaultCBAccount,
-      UserConfig.Consent,
+      consent,
       this.boundObjectName
     );
   }

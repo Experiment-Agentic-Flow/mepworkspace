@@ -8,7 +8,7 @@ import { SystemProperties, SystemManagerItem } from '@hcworkspace/teklamep/syste
 import { __core_private_testing_placeholder__ } from '@angular/core/testing';
 import '@hcworkspace/teklamep/shared/content-service';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { SystemManagerConfig, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Injectable({
   providedIn: 'root',
@@ -26,7 +26,8 @@ export class DataManagerService {
    */
   public getData(): Array<SystemManagerItem> {
     try {
-      const dataString = UserConfig.Content ?? JSON.stringify(List);
+      const dataString =
+        UserConfig.getPortalConfig<SystemManagerConfig>()?.content ?? UserConfig.Content ?? JSON.stringify(List);
       this.systemProperties = JSON.parse(dataString).default ?? JSON.parse(dataString);
       for (let prop of this.systemProperties) {
         prop.systemCode = prop.systemCode && prop.systemCode.trim() !== '' ? prop.systemCode : undefined;
@@ -47,7 +48,7 @@ export class DataManagerService {
    */
   public getAccessToken(): string {
     try {
-      return UserConfig.AccessToken;
+      return UserConfig.BasePortalConfig?.accessToken ?? UserConfig.AccessToken;
     } catch (ex) {
       return undefined;
     }
@@ -59,7 +60,7 @@ export class DataManagerService {
    */
   public getConsent(): string {
     try {
-      return UserConfig.Consent;
+      return UserConfig.BasePortalConfig?.consent ?? UserConfig.Consent;
     } catch (ex) {
       return undefined;
     }
@@ -71,7 +72,9 @@ export class DataManagerService {
    */
   public getSelectedDiscipline(): string {
     try {
-      return UserConfig.PreselectedDiscipline;
+      return (
+        UserConfig.getPortalConfig<SystemManagerConfig>()?.preselectedDiscipline ?? UserConfig.PreselectedDiscipline
+      );
     } catch (ex) {
       return undefined;
     }
