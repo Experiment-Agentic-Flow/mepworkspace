@@ -13,7 +13,6 @@ import { Component } from '@angular/core';
         [text]="cell.data.status"
         [ngClass]="getStatusColorClass(cell.data.status)"
         [showClearButton]="false"
-        id="quotesOrdersStatusValue{{cell.rowIndex}}"
       ></mep-chip>
     </div>
   `,
