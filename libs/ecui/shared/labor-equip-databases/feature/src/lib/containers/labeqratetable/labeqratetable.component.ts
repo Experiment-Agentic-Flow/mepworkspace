@@ -2078,7 +2078,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       userRateColumnRow.name = newName;
       
     }
-    let dupNameInUserRateColumn = this.userRateColumnRows.firstOrDefault((ucr) => ucr != userRateColumnRow && ucr.name == newName);
+    let dupNameInUserRateColumn = this.userRateColumnRows.firstOrDefault((ucr) => ucr != userRateColumnRow && ucr.name.toLowerCase() == newName.toLowerCase());
     let dupNameInBaseRateColumn = this.baseRateColumnRows.firstOrDefault((bcr) => bcr.name == newName);
     this.duplicateAndUniqueNames(this.userRateColumnRows)
     this.uniqueNames.forEach((x)=>{
