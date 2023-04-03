@@ -329,13 +329,11 @@ describe('DrawingCompareSidePanelComponent', () => {
       });
     });
 
-    it('if if the clicked overlay exists in the list and is already shown, it should remove the current overlay image', () => {
+    it('if the clicked overlay exists in the list and is already shown, it should remove the current overlay image', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
       component.activeDrawing = <any>{ id: 'activeDrawing_123' };
       component.currentOverlay = <any>{ id: '123456789' };
-      spyOn(canvasManager, 'setOverlayImage');
-      spyOn(canvasManager, 'removeOverlayImage');
       component.overlaysForDrawing = <any>[
         { id: '123', name: 'Test1' },
         { id: '456', name: 'Test2' },
@@ -355,8 +353,6 @@ describe('DrawingCompareSidePanelComponent', () => {
       const component = fixture.componentInstance;
       component.activeDrawing = <any>{ id: 'activeDrawing_123' };
       component.currentOverlay = <any>{ id: '123456789' };
-      spyOn(canvasManager, 'setOverlayImage');
-      spyOn(canvasManager, 'removeOverlayImage');
       component.overlaysForDrawing = <any>[
         { id: '123', name: 'Test1' },
         { id: '456', name: 'Test2' },
