@@ -1,7 +1,7 @@
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, EMPTY, ReplaySubject, throwError } from 'rxjs';
+import { Observable, of, EMPTY, throwError } from 'rxjs';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ngrxSignalr, TakeoffOrchestratorEffects } from './takeoff-orchestrator.effects';
@@ -65,6 +65,9 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'UnlinkAnnotationCompleted') {
               return EMPTY;
             }
+            if (eventName === 'DeleteTakeoffCompleted') {
+              return EMPTY;
+            }
           }),
         };
         spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -126,6 +129,9 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'UnlinkAnnotationCompleted') {
               return EMPTY;
             }
+            if (eventName === 'DeleteTakeoffCompleted') {
+              return EMPTY;
+            }
           }),
         };
         spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -154,7 +160,9 @@ describe('TakeoffOrchestratorEffects', () => {
           })
         );
         expect(toastService.success).toHaveBeenCalledTimes(1);
-        expect(toastService.success).toHaveBeenCalledWith('en.estimateTakeoffFeature.insertItem.automaticFittingsSuccess');
+        expect(toastService.success).toHaveBeenCalledWith(
+          'en.estimateTakeoffFeature.insertItem.automaticFittingsSuccess'
+        );
       });
     });
 
@@ -179,6 +187,9 @@ describe('TakeoffOrchestratorEffects', () => {
             return of(takeoffErrorInformation);
           }
           if (eventName === 'UnlinkAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'DeleteTakeoffCompleted') {
             return EMPTY;
           }
         }),
@@ -224,13 +235,16 @@ describe('TakeoffOrchestratorEffects', () => {
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
           if (eventName === 'CreateLineItemsAnnotationCompleted') {
-            return EMPTY
+            return EMPTY;
           }
           if (eventName === 'CreateLineItemsAnnotationError') {
             return EMPTY;
           }
           if (eventName === 'UnlinkAnnotationCompleted') {
             return of(unlinkResult);
+          }
+          if (eventName === 'DeleteTakeoffCompleted') {
+            return EMPTY;
           }
         }),
       };
@@ -254,7 +268,62 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
           a: TakeoffOrchestratorActions.unlinkAnnotationSuccess({
-            unlinkInformation: { success: unlinkResult }
+            unlinkInformation: { success: unlinkResult },
+          }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+      expect(toastService.success).toHaveBeenCalledTimes(1);
+      expect(toastService.success).toHaveBeenCalledWith(message);
+    });
+
+    it('should start hub, handle "DeleteTakeoffCompleted" event and show a success toast message', () => {
+      const message = 'Successfully deleted';
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.success = jasmine.createSpy('success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoffFeature.deleteItem.successDeleteGeneric')
+        .and.returnValue(message);
+
+      const deleteResult = true;
+      const hub = {
+        on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+          if (eventName === 'CreateLineItemsAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'CreateLineItemsAnnotationError') {
+            return EMPTY;
+          }
+          if (eventName === 'UnlinkAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'DeleteTakeoffCompleted') {
+            return of(deleteResult);
+          }
+        }),
+      };
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: createAction(SIGNALR_HUB_UNSTARTED),
+      });
+
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
+            deleteInformation: { success: deleteResult },
           }),
           b: { type: 'fake-startSignalRHub', hub },
         })
@@ -340,7 +409,11 @@ describe('TakeoffOrchestratorEffects', () => {
 
   describe('unlinkAnnotation$', () => {
     it('should trigger the saga orchestration workflow by performing a request using unlinkAnnotation() method', () => {
-      const item = { estimateLineItemId: 'estimateLineItemId1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+      const item = {
+        estimateLineItemId: 'estimateLineItemId1',
+        annotationGroupId: 'annotationGroupId1',
+        estimateId: 'estId1',
+      };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.unlinkAnnotation({ unlinkItem: item }),
       });
@@ -355,7 +428,11 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should dispatch unlinkAnnotationFailed when there is an error thrown by takeoffOrchestratorService.unlinkAnnotation()', () => {
-      const item = { estimateLineItemId: 'estimateLineItemId1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+      const item = {
+        estimateLineItemId: 'estimateLineItemId1',
+        annotationGroupId: 'annotationGroupId1',
+        estimateId: 'estId1',
+      };
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.unlinkAnnotation({ unlinkItem: item }),
@@ -363,13 +440,61 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const errorMessage = <any>{ message: 'Server error' };
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkAnnotation').and.returnValue(throwError(errorMessage));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkAnnotation').and.returnValue(
+        throwError(errorMessage)
+      );
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.unlinkAnnotation$).toBeObservable(
         hot('a', {
           a: TakeoffOrchestratorActions.unlinkAnnotationFailed(),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('deleteTakeoff$', () => {
+    it('should trigger the saga orchestration workflow by performing a request using deleteTakeoff() method', () => {
+      const item = {
+        estimateLineItemIdList: ['estimateLineItemId1'],
+        annotationGroupId: 'annotationGroupId1',
+        estimateId: 'estId1',
+      };
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItem: item }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'deleteTakeoff').and.returnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.deleteTakeoff$).toBeObservable(cold(''));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch deleteTakeoffFailed when there is an error thrown by takeoffOrchestratorService.deleteTakeoff()', () => {
+      const item = {
+        estimateLineItemIdList: ['estimateLineItemId1'],
+        annotationGroupId: 'annotationGroupId1',
+        estimateId: 'estId1',
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItem: item }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const errorMessage = <any>{ message: 'Server error' };
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'deleteTakeoff').and.returnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.deleteTakeoff$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.deleteTakeoffFailed(),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);

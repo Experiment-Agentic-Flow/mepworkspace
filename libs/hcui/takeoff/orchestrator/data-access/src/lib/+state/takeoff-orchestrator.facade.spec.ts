@@ -128,4 +128,18 @@ describe('Service: TakeoffOrchestrator', () => {
 
     expect(emits[0]).toBeTruthy();
   });
+
+  it('deleteTakeoff() should dispatch an deleteTakeoff() action with the line item id list, estimate id and annotationGroup id', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const item = { estimateLineItemIdList: ['estimateLineItemId1'], annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+
+    subject.deleteTakeoff(item);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.deleteTakeoff({ deleteItem: item })
+    );
+  });
+
 });

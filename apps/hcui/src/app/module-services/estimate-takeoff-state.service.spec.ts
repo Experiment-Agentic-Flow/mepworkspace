@@ -61,6 +61,9 @@ describe('EstimateTakeoffStateService', () => {
     get featureTopazDiscoveryUK$() {
       return of(false);
     },
+    get featureDeleteTakeoffSaga$() {
+      return EMPTY;
+    }
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -117,7 +120,8 @@ describe('EstimateTakeoffStateService', () => {
       return EMPTY;
     },
     saveTakeoff() { },
-    unlinkAnnotation() { }
+    unlinkAnnotation() { },
+    deleteTakeoff() { }
   };
 
   const projectsFacadeStub = <any>{
@@ -716,5 +720,33 @@ describe('EstimateTakeoffStateService', () => {
     service.unlinkAnnotation(unlinkInformation);
 
     expect(takeoffOrchestratorFacade.unlinkAnnotation).toHaveBeenCalledWith(unlinkInformation);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isDeleteTakeoffSagaEnabled$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(testcase));
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.isDeleteTakeoffSagaEnabled$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should call deleteInformation on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'deleteTakeoff');
+    const deleteInformation = {
+      estimateLineItemIdList: ['eliId1'],
+      estimateId: 'estId1',
+      annotationGroupId: 'annotationGroupId1',
+    };
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.deleteTakeoff(deleteInformation);
+
+    expect(takeoffOrchestratorFacade.deleteTakeoff).toHaveBeenCalledWith(deleteInformation);
   });
 });
