@@ -35,7 +35,6 @@ describe('FolderTreeComponent', () => {
     assembliesFacade.selectedFolder$ = new Subject<AssemblyFolder>();
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     assembliesFacade.expandedFoldersKeys$ = new Subject<string[]>();
-    assembliesFacade.saveFolderStatus$ = new Subject<FolderStatusMode>();
 
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
@@ -682,7 +681,7 @@ describe('FolderTreeComponent', () => {
       expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
     });
 
-    it(`should call loadFolders when selectedRootFolderId$ emits and the folders have not been previously loaded`, () => {
+    it(`should call loadFolders when selectedRootFolderId$ emits and the folders for this selected root folder have not been previously loaded`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
 
@@ -699,7 +698,7 @@ describe('FolderTreeComponent', () => {
       expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
     });
 
-    it(`should not call loadFolders when selectedRootFolderId$ emits and the folders have been previously loaded`, () => {
+    it(`should not call loadFolders when selectedRootFolderId$ emits and the folders for this selected root folder have been previously loaded`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
       const folders = [{ id: '3', folderName: 'folder', parentId: '2' }] as AssemblyFolder[];
@@ -792,25 +791,6 @@ describe('FolderTreeComponent', () => {
       (assembliesFacade.expandedFoldersKeys$ as Subject<string[]>).next(mockExpandedFoldersKeys);
 
       expect(component.folderIdsToExpand).toEqual(mockExpandedFoldersKeys);
-    });
-
-    it('should call onRowExpanding when the folder is created with success and the row is not expanded and selectedFolder has value', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      assembliesFacade.selectedFolder$ = of({ id: '1', path: '' } as AssemblyFolder);
-
-      initializeComponent();
-      component.treeList = <any>{
-        instance: <any>{
-          isRowExpanded() {
-            return false;
-          },
-        },
-      };
-
-      const onRowExpandingSpy = spyOn(component, 'onRowExpanding');
-      (assembliesFacade.saveFolderStatus$ as Subject<FolderStatusMode>).next(FolderStatusMode.Done);
-
-      expect(onRowExpandingSpy).toHaveBeenCalledWith({ key: '1' });
     });
   });
 

@@ -15,6 +15,14 @@ describe('JobManagement Selectors', () => {
     approvalStatus: "Appoved"
   }
 
+  const propertyValueData = {
+    id: 1,
+    providedName: "PropertyName",
+    mappedTo: "Property Value",
+    mapStatus: "User Input"
+  }
+
+
   describe('isJobImportDialogVisible', () => {
     it('should return popup visibleflag', () => {
       state = {
@@ -222,6 +230,23 @@ describe('JobManagement Selectors', () => {
         },
       };
       const result = JobManagementSelectors.isAddNewPropertyDialogVisible(state);
+      expect(result).toEqual(data);
+    });
+  });
+
+  describe('isAddNewPropertyValueDialogVisible', () => {
+    it('should return popup visibleflag and selected index', () => {
+      const data = {
+        flag: true,
+        propertyValueData: propertyValueData
+      };
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          addNewPropertyValueDialog: data,
+        },
+      };
+      const result = JobManagementSelectors.isAddNewPropertyValueDialogVisible(state);
       expect(result).toEqual(data);
     });
   });

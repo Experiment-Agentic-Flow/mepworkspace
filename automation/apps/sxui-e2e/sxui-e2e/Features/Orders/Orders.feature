@@ -40,3 +40,13 @@ Then the order is deleted
 Examples:
       | user           |
       | ProjectOwner   |
+
+@Orders
+Scenario: Edit Order
+Given the <user> has logged in
+When the user edits an order
+Then the order is edited
+
+Examples:
+      | user           |
+      | ProjectOwner   |

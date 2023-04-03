@@ -43,7 +43,6 @@ export class SharedAnnotationStateService extends StateService {
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
-  isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   isDrawingsLoaded$: Observable<boolean>;
@@ -52,6 +51,7 @@ export class SharedAnnotationStateService extends StateService {
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   drawingOverlays$: Observable<DrawingOverlay[]>;
+  isIndustrySelectionEnabled$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -140,7 +140,6 @@ export class SharedAnnotationStateService extends StateService {
     this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
     this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
     this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
-    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
@@ -152,7 +151,7 @@ export class SharedAnnotationStateService extends StateService {
     );
 
     this.drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
-
+    this.isIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
     //end of constructor
   }
 
@@ -215,5 +214,9 @@ export class SharedAnnotationStateService extends StateService {
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
+  }
+
+  downloadDrawingOverlay(overlay: DrawingOverlay) {
+    this.drawingsFacade.downloadDrawingOverlay(overlay);
   }
 }

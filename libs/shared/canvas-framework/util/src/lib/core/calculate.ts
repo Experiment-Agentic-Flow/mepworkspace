@@ -1,6 +1,7 @@
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
+import { CanvasBackgroundManager } from './canvas-background.manager';
 
 export default class Calculate {
   static getMagnitudeBetweenPoints(x1: number, y1: number, x2: number, y2: number): number {
@@ -329,12 +330,11 @@ export default class Calculate {
 
   static getScaleMultiplier(scale: any): number {
     if (scale && scale.scaleType !== ScaleType.NoScale) {
+      const lengthInInches = scale.drawingLength / scale.screenLength / CanvasBackgroundManager.getDpi();
       if (scale.screenUoM.isMetric) {
-        return parseFloat(
-          ((scale.drawingLength / scale.screenLength / Config.DRAWING_DPI) * Config.CMMULTIPLIER).toString()
-        );
+        return parseFloat((lengthInInches * Config.CMMULTIPLIER).toString());
       } else {
-        return parseFloat((scale.drawingLength / scale.screenLength / Config.DRAWING_DPI).toString());
+        return parseFloat(lengthInInches.toString());
       }
     }
     return 1; //default scale multiplier
@@ -407,7 +407,7 @@ export default class Calculate {
   public static getCanvasCoordsFromPatternCoords(patternX: number, patternY: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / Config.DRAWING_DPI;
+    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / CanvasBackgroundManager.getDpi();
 
     let x = patternX / vectorRasterDpiRatio;
 
@@ -438,7 +438,7 @@ export default class Calculate {
       height: img.height * img.scaleY,
       originX: img.originX,
       originY: img.originY,
-      dpi: Config.DRAWING_DPI,
+      dpi: CanvasBackgroundManager.getDpi(),
     });
   }
 

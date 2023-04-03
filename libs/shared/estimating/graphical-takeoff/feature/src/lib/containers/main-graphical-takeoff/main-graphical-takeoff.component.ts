@@ -169,13 +169,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   navigationToolsDisabled$ = combineLatest([
     this.stateService.selectedDrawing$,
-    this.canvasManager.loadedDrawingUrl$,
+    this.canvasManager.loadedDrawingId$,
   ]).pipe(
-    map(([selectedDrawing, loadedDrawingUrl]) => {
-      const disabled =
-        !loadedDrawingUrl ||
-        !selectedDrawing?.isDigitalDrawing ||
-        ![selectedDrawing.imagePath, selectedDrawing.pngPath, selectedDrawing.pdfPath].includes(loadedDrawingUrl);
+    map(([selectedDrawing, loadedDrawingId]) => {
+      const disabled = !selectedDrawing || !selectedDrawing.isDigitalDrawing || selectedDrawing.id !== loadedDrawingId;
       return disabled;
     })
   );
@@ -524,7 +521,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe),
         filter((updateStatus) => !!updateStatus)
       )
-      .subscribe((isAnnotationScaleUpdated) => {
+      .subscribe(() => {
         if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
           this.scaleChanged.emit({
             activeDrawing: this.activeDrawing,
@@ -603,16 +600,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     combineLatest([
       this.stateService.activeDrawingSearches$,
       this.stateService.isCountedUpdated$,
-      this.canvasManager.loadedDrawingUrl$,
+      this.canvasManager.loadedDrawingId$,
       this.annotationsFacade.annotationGroups$,
     ])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingUrl, annotationGroups]) => {
-        const isActiveDrawingLoaded =
-          loadedDrawingUrl &&
-          [this.activeDrawing?.imagePath, this.activeDrawing?.pngPath, this.activeDrawing?.pdfPath].includes(
-            loadedDrawingUrl
-          );
+      .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingId, annotationGroups]) => {
+        const isActiveDrawingLoaded = this.activeDrawing && this.activeDrawing.id === loadedDrawingId;
 
         if (isActiveDrawingLoaded) {
           const allCountableAnnotations = this.annotationObjectInfo.getCountableAnnotationsForGroups(annotationGroups);
@@ -682,6 +675,22 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
     });
+
+    combineLatest([
+      this.stateService.selectedEstimateId$,
+      this.stateService.isStylesIndustrySelectionEnabled$,
+      this.stylesFacade.jobStyles$,
+    ])
+      .pipe(
+        take(1),
+        filter(
+          ([, isStylesIndustrySelectionEnabled, jobStyles]) =>
+            isStylesIndustrySelectionEnabled && jobStyles.length === 0
+        )
+      )
+      .subscribe(([estimateId]) => {
+        this.stylesFacade.loadJobStyles(estimateId);
+      });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {

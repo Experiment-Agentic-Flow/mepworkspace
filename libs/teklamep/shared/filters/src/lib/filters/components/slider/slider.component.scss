@@ -1,4 +1,5 @@
 @import '../../../../../../styles/colors.scss';
+@import 'trimbleThemes/hcui/theme';
 
 .dx-field {
   margin-bottom: 8px;
@@ -29,6 +30,15 @@
        ::ng-deep.dx-slider-label{
          top: -8px;
        }
+
+       ::ng-deep .dx-tooltip-wrapper .dx-overlay-content{ 
+        background-color: $col_neutral_gray_7;
+        opacity: 0.9;
+        .dx-popup-content {
+          padding: 0!important;
+          line-height: normal;
+        }
+      }
     }
     width: 100%;
     .loading-label{

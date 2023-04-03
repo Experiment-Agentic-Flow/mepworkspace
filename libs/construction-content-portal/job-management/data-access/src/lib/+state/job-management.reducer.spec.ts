@@ -14,6 +14,13 @@ describe('JobManagement Reducer', () => {
     approvalStatus: "Appoved"
   }
 
+  const propertyValueData = {
+    id: 1,
+    providedName: "PropertyName",
+    mappedTo: "Property Value",
+    mapStatus: "User Input"
+  }
+
   describe('open job import dialog', () => {
     it('should open job import dialog', () => {
       const action = JobManagementActions.handleJobImportDialog({ flag: true });
@@ -151,6 +158,20 @@ describe('JobManagement Reducer', () => {
       const action = JobManagementActions.handleAddNewPropertyDialog({ NewPropertyDialog: data });
 
       const result = jobManagementReducer({ addNewPropertyDialog: data } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('open add new property value dialog', () => {
+    it('should open add new property value popup', () => {
+      const data = {
+        flag: true,
+        propertyValueData: propertyValueData
+      };
+      const action = JobManagementActions.handleAddNewPropertyValueDialog({ NewPropertyValueDialog: data });
+
+      const result = jobManagementReducer({ addNewPropertyValueDialog: data } as JobManagementState, action);
 
       expect(result).toBeTruthy();
     });

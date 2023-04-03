@@ -44,6 +44,7 @@ describe('ExportService', () => {
   const exportProcessorStub = {
     createCanvasForExport() {},
     exportCanvasToPdf() {},
+    createCanvasForOverlayExport() {},
   };
 
   beforeEach(() => {
@@ -97,6 +98,23 @@ describe('ExportService', () => {
       const service: ExportService = TestBed.inject(ExportService);
       service.exportDrawingWithAnnotations('drawing-1', [{id: 'annotation-group-id'} as AnnotationGroup]).subscribe((_) => {
         expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith({id: 'drawing-1', name: 'drawing-1'} as Drawing, [{id: 'annotation-group-id'} as AnnotationGroup]);
+        done();
+      });
+    });
+  });
+
+  describe('exportOverlay', () => {
+    it('should return result of processOverlay', (done) => {
+      const exportProcessor = TestBed.inject(ExportProcessor);
+      spyOn(exportProcessor, 'createCanvasForOverlayExport');
+      spyOn(exportProcessor, 'exportCanvasToPdf').and.returnValue(mockPDFDoc);
+
+      const service: ExportService = TestBed.inject(ExportService);
+      const overlayMock = <any>{
+        name: 'test'
+      };
+      service.exportOverlay(overlayMock).subscribe((_) => {
+        expect(exportProcessor.createCanvasForOverlayExport).toHaveBeenCalledWith(overlayMock);
         done();
       });
     });

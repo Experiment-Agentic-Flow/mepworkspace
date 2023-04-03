@@ -1,6 +1,5 @@
+import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Observable } from 'rxjs';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 export abstract class StateService {
   abstract enableMultiSelection$: Observable<boolean>;
@@ -16,10 +15,8 @@ export abstract class StateService {
   abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   abstract selectedPhysicalDrawingId$: Observable<string>;
-  abstract isometricScale$: Observable<boolean>;
   abstract isMetric$: Observable<boolean>;
   abstract enableDetachedWindows$: Observable<boolean>;
-  abstract drawingExportDisabled$: Observable<boolean>;
   abstract setProjectOnEstimateRoute: string;
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number);
