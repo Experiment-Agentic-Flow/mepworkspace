@@ -10,14 +10,23 @@ const getGauges = createSelector(getHvacStandardsState, (state: HvacStandardsSta
 
 const getMetals = createSelector(getHvacStandardsState, (state: HvacStandardsState) => state.metals);
 
+const getStandards = createSelector(getHvacStandardsState, (state: HvacStandardsState) => state.standards);
+
 const getSelectedMaterialId = createSelector(
   getHvacStandardsState,
   (state: HvacStandardsState) => state.selectedMaterialId
 );
 
+const getSelectedStandardId = createSelector(
+  getHvacStandardsState,
+  (state: HvacStandardsState) => state.selectedStandardId
+);
+
 export const hvacStandardsQuery = {
   getGauges,
   getMetals,
+  getStandards,
   getSelectedMaterialId,
   getSelectedShopId,
+  getSelectedStandardId,
 };

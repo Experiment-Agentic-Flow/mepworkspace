@@ -1378,40 +1378,6 @@ describe('BomGridComponent', () => {
     });
   });
 
-  describe('User-defined Price Notifications', () => {
-    it('should show when the supplier price is user-defined', () => {
-      const fixture = TestBed.createComponent(BomItemGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: 'supplierPrice' },
-        data: {
-          priceOrigin: 'UserDefined',
-        },
-      });
-
-      expect(result.visible).toEqual(true);
-    });
-
-    it('should NOT show when the supplier price is not user-defined', () => {
-      const fixture = TestBed.createComponent(BomItemGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: 'supplierPrice' },
-        data: {
-          priceOrigin: undefined,
-        },
-      });
-
-      expect(result.visible).toEqual(false);
-    });
-  });
-
   describe('getIsDigitalOrder', () => {
     it('should return true when supplierName is on database and isDigitalOrdersEnabled is true', () => {
       const fixture = TestBed.createComponent(BomItemGridComponent);

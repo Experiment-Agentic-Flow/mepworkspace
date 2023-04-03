@@ -405,6 +405,7 @@
       "@hcworkspace/sxui/procurement-projects/model": ["libs/sxui/procurement-projects/model/src/index.ts"],
       "@hcworkspace/sxui/utils-common": ["libs/sxui/utils-common/src/index.ts"],
       "@hcworkspace/sxui/quotes-and-orders/feature": ["libs/sxui/quotes-and-orders/feature/src/index.ts"],
+      "@hcworkspace/sxui/quotes-and-orders/model": ["libs/sxui/quotes-and-orders/model/src/index.ts"],
       "@hcworkspace/takeoff/estimate/data-access": ["libs/hcui/takeoff/estimate/data-access/src/index.ts"],
       "@hcworkspace/takeoff/estimate/feature": ["libs/hcui/takeoff/estimate/feature/src/index.ts"],
       "@hcworkspace/takeoff/estimate/model": ["libs/hcui/takeoff/estimate/model/src/index.ts"],

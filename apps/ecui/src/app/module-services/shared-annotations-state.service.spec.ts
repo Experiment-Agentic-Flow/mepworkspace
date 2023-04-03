@@ -26,6 +26,7 @@ describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
+    featureDevDiffLevelsStyles$: of(),
   };
 
   const estimatesFacadeStub = {
@@ -294,6 +295,18 @@ describe('SharedAnnotationStateService', () => {
         drawingFacadeStub.isDownloadDrawingOverlayInProgress$ = hot('a', { a: value });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.isDownloadDrawingOverlayInProgress$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('isIndustrySelectionEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureDevDiffLevelsStyles$ = of(value);
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        let result: boolean;
+        subject.isIndustrySelectionEnabled$.subscribe((res) => (result = res));
+        expect(result).toEqual(value);
       })
     );
   });
