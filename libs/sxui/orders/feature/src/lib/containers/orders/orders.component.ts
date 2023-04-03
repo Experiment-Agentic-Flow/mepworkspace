@@ -374,6 +374,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         } )
       }
     });
+    
   }
 
   private showZeroQuantityItemsErrorDialog() {
