@@ -22,7 +22,7 @@ export class JobConfigurationReviewComponent implements OnInit {
   public approveButtonStatus: boolean = true;
   public breadcrumbList: Breadcrumb[] = [];
   public tabs: any[];
-  public activeTab = 'Header Mapping And Business Rule Review';
+  public activeTab = JobManagamentTabs.JobConfigurationReview;
 
   constructor(private router: Router, private translocoService: TranslocoService ) { }
 
