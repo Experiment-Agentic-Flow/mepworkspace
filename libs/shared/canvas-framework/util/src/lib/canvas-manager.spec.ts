@@ -1359,9 +1359,8 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
     });
-
-    it(`should apply the transform to the active drawing if the active drawing is the revised image used in the overlay
-          and load the initial drawing as the overlay`, async () => {
+    
+    it('should load overlay with inverted matrix if requested', async () => {
       const backgroundImage = {
         left: 150,
         top: 75,
