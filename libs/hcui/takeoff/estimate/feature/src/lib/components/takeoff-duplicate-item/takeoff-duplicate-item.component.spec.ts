@@ -243,7 +243,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.duplicate', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateItem.duplicate', undefined, 'en')
         .and.returnValue('translated-duplicate-button-text');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
@@ -557,7 +557,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.cancel', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateItem.cancel', undefined, 'en')
         .and.returnValue('translated-cancel-button-text');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
@@ -619,7 +619,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.quantity', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateItem.quantity', undefined, 'en')
         .and.returnValue('translated-quantity');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
@@ -660,7 +660,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.quantityValidationRangeMessage', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateItem.quantityValidationRangeMessage', undefined, 'en')
         .and.returnValue('translated-quantityValidationRangeMessage');
       component.duplicateAuditTrailForm.get('quantity').markAsTouched();
       const quantityNumberBox = fixture.debugElement
@@ -750,7 +750,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.drawing', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateItem.drawing', undefined, 'en')
         .and.returnValue('translated-drawing');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);

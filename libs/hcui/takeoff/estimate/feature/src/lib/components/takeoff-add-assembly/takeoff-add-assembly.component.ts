@@ -32,8 +32,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   @Input() annotationGroupId: string;
   @Input() isOpen: boolean;
   @Input() alwaysShowClearButton = false;
-  @Input() panelHeight: string = null;
-  @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
   @Input() isQuantityReadOnly: boolean;
   @Output() isOpenChange = new EventEmitter<boolean>();
@@ -271,6 +269,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
             quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
           }
       );
+      if (this.currentAnnotation) {
+        this.currentAnnotation.description = this.estimateLineItem.itemDescription;
+      }
 
       if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
         if (!this.currentAnnotation.user) {
@@ -295,7 +296,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.startAssemblyCommitFailureStream();
     } catch (error) {
       this.showBusy = false;
-      this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+      this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
     }
   }
 

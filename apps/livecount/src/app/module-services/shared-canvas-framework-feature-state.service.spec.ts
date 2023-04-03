@@ -58,16 +58,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     });
   });
 
-  describe('enableCopyPasteAnnotations$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_CopyPasteAnnotations: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableCopyPasteAnnotations$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
   describe('enableMergeSplitAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -173,16 +163,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { LC_DebugTools: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableDebugTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-  describe('enableLinkedViewTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LinkedViews: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableLinkedViewTool$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

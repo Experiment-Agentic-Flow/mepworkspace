@@ -11,14 +11,24 @@ import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import {
-  DxButtonModule, DxCheckBoxModule,
-  DxContextMenuModule, DxDataGridModule, DxFileUploaderModule, DxListModule, DxLoadIndicatorModule, DxPopupModule,
-  DxScrollViewModule, DxSelectBoxModule, DxTemplateModule, DxTextBoxModule,
-  DxTooltipModule
+  DxButtonModule,
+  DxCheckBoxModule,
+  DxContextMenuModule,
+  DxDataGridModule,
+  DxFileUploaderModule,
+  DxListModule,
+  DxLoadIndicatorModule,
+  DxPopupModule,
+  DxScrollViewModule,
+  DxSelectBoxModule,
+  DxTemplateModule,
+  DxTextBoxModule,
+  DxTooltipModule,
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
@@ -68,6 +78,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedLegacyUiModule,
     DxContextMenuModule,
     SharedUserInterfaceDirectivesModule,
+    SharedUserInterfaceMepDialogModule,
   ],
   declarations: [
     DrawingScaleComponent,

@@ -68,7 +68,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureDevBreadcrumbs$: Observable<boolean>;
   featureDevRefactorTakeoff$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
-  companySettings$: Observable<CompanySettings>;  
+  companySettings$: Observable<CompanySettings>;
+  featureLinkUnlinkAnnotation$: Observable<boolean>;
+  featureTopazDiscoveryUK$: Observable<boolean>;
+  isUnlinkedSuccessfully$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -170,6 +173,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
+    this.featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
+    this.featureTopazDiscoveryUK$ = this.licenseFacade.featureTopazDiscoveryUK$;
+    this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
@@ -186,6 +192,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
     this.takeoffOrchestratorFacade.saveTakeoff(lineItems, annotationGroup);
+  }
+
+  unlinkAnnotation(unlinkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string }) {
+    this.takeoffOrchestratorFacade.unlinkAnnotation(unlinkItem);
   }
 
   initializeGraphicalTakeoffStateForSaga() {

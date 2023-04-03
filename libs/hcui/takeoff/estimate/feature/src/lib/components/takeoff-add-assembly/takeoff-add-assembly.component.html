@@ -1,10 +1,10 @@
-<ng-container *transloco="let t; read: 'estimateTakeoff.addItem'">
+<ng-container *transloco="let t; read: 'estimateTakeoffFeature.addItem'">
   <mep-slider-panel
     id="addTakeoffAssemblySlider"
     [canTrapFocus]="true"
+    [panelHeight]="'calc(100% - 40px)'"
+    [panelTopPosition]="'40px'"
     [panelWidth]="581"
-    [panelHeight]="panelHeight"
-    [panelTopPosition]="panelTopPosition"
     direction="right"
     [isOpen]="isOpen"
     [showCloseBtn]="true"
@@ -97,6 +97,8 @@
           ></mep-pricing-labor>
         </div>
       </form>
+
+      <div class="panel-bottom-spacing"></div>
     </ng-template>
 
     <ng-template #panelFooter>

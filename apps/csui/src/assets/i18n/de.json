@@ -13,18 +13,20 @@
     "signOut": "Ausloggen",
     "signOutConfirm": "Wollen Sie sich wirklich abmelden?",
     "signOutCancel": "Abbrechen",
+    "manageMyTrimbleAccount": "[Manage MyTrimble Account]",
     "tooltip": {
       "mainMenu": "Hauptmenü",
       "home": "Startseite",
       "help": "Hilfe",
       "profile": "Profil"
     },
-    "companySettings": "Unternehmenseinstellungen"
+    "userSettings": "[User Settings]"
   },
   "leftNavigation": {
-    "projects": "Projekte",
-    "myOrders": "Meine Bestellungen",
-    "mySuppliers": "Meine Lieferanten"
+    "companyHVAC": "Company HVAC",
+    "materials": "Materials",
+    "standards": "Standards",
+    "projects": "Projekte"
   },
   "yesDelete": "Ja, löschen",
   "permanentlyDeleteItem": "Artikel endgültig löschen?",

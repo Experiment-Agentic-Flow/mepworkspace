@@ -1,22 +1,18 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.Linq;
-using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Pages.AuditTrail
 {
   public class AuditTrailPage : BasePageModel
   {
-    private WaitHelper _waitHelper;
     public AuditTrailPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _waitHelper = new WaitHelper(webDriverManager);
     }
 
-    // By elements
+    #region By elements
     private By _byCusomItemLink = By.Id("estimateTakeoffCustomItem");
     private By _byCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
     private By _byItemDescription = By.CssSelector("[data-test-field=\"itemDescription\"]");
@@ -42,14 +38,16 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byGreenToastMessage = By.Id("dx-toast-message");
     private By _byAuditTrailDataTable = By.CssSelector("#mepGrid > div > div.dx-datagrid-rowsview.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated > div > div > div.dx-scrollable-content > div > table > tbody");
     private By _byAllRowsInAuditTrailGrid = By.TagName("tr");
+    private By _byReplaceIcon = By.Id("replace");
+    #endregion
 
-    // IWebElement elements
+    #region IWebElement elements
     private IWebElement _noDataText => WebDriver.FindElement(_byNoData);
     private IWebElement _auditTrailGrid => WebDriver.FindElement(By.Id("auditTrailGrid"));
     private IWebElement _auditTrailDataTable => _auditTrailGrid.FindElement(_byAuditTrailDataTable);
+    #endregion
 
-
-    // IReadOnlyCollection<IWebElement elements
+    #region IReadOnlyCollection<IWebElement elements
     private IReadOnlyCollection<IWebElement> _allCatalogNumbers => WebDriver.FindElements(_byCatalogNumber);
     private IReadOnlyCollection<IWebElement> _allItemDescriptions => WebDriver.FindElements(_byItemDescription);
     private IReadOnlyCollection<IWebElement> _allSizes => WebDriver.FindElements(_bySize);
@@ -70,8 +68,9 @@ namespace hcui_e2e.Pages.AuditTrail
     private IReadOnlyCollection<IWebElement> _allWorkBreakdowns => WebDriver.FindElements(_byWorkBreakdown);
     private IReadOnlyCollection<IWebElement> _allRowsInAuditTrailGrid => _auditTrailDataTable.FindElements(_byAllRowsInAuditTrailGrid);
     private IReadOnlyCollection<IWebElement> _allRowSelectors => _auditTrailDataTable.FindElements(_byRowSelector);
+    #endregion
 
-    // methods    
+    #region methods
     public void ClickCustomItemsLink() => ActionsHelper.Click(_byCusomItemLink);
     public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_allCatalogNumbers.ElementAt(index), _byCatalogNumber);
     public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_allItemDescriptions.ElementAt(index), _byItemDescription);
@@ -93,13 +92,15 @@ namespace hcui_e2e.Pages.AuditTrail
     public string ReturnTextForWorkBreakdown(int index) => ActionsHelper.ReturnText(_allWorkBreakdowns.ElementAt(index), _byWorkBreakdown);
     public string ReturnTextForNoData() => ActionsHelper.ReturnText(_noDataText, _byNoData);
     public void ClickOnDeleteIcon() => ActionsHelper.Click(_byDeleteButton);
+    public void ClickOnReplaceIcon() => ActionsHelper.Click(_byReplaceIcon);
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_allRowSelectors.ElementAt(index));
     public int ReturnNoOfRowsInGrid() => _allRowsInAuditTrailGrid.Count-1;
-    public void WaitForCatalogNumberHeaderToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
-    public void WaitForItemDescriptionToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byItemDescription);
-    public void WaitForDeleteIconToBeClickableAndVisible() => _waitHelper.WaitUntilElementIsClickable(_byDeleteButton);
-    public void WaitForNotDataTextToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byNoData);
+    public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
+    public void WaitForItemDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
+    public void WaitForDeleteIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDeleteButton);
+    public void WaitForReplaceIconToBeClickableAndVisible()=> WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
+    public void WaitForNotDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
     public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
-
+    #endregion
   }
 }

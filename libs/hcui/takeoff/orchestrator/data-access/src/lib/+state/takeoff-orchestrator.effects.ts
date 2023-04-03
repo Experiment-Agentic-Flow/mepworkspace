@@ -36,7 +36,7 @@ export class TakeoffOrchestratorEffects {
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(SIGNALR_HUB_UNSTARTED),
-      ngrxSignalr.switchMapHubToAction(({hub}) => {
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onTakeoffCreated$ = hub
           .on<{ estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>(
             'CreateLineItemsAnnotationCompleted'
@@ -56,28 +56,40 @@ export class TakeoffOrchestratorEffects {
               if (hasAutomaticFittings) {
                 const numberOfFittings = lineItems.length - 1;
                 this.toastService.success(
-                  this.translocoService.translate('estimateTakeoff.insertItem.automaticFittingsSuccess', {
+                  this.translocoService.translate('estimateTakeoffFeature.insertItem.automaticFittingsSuccess', {
                     itemDescription,
                     numberOfFittings,
                   })
                 );
               } else {
                 this.toastService.success(
-                  this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
+                  this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', { itemDescription })
                 );
               }
               return TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffResultInformation });
             })
           );
+
         const onTakeoffError$ = hub
           .on<{ descriptionNotUniqueError?: boolean; errorMessage?: string }>('CreateLineItemsAnnotationError')
           .pipe(
             map((takeoffErrorInformation) => {
-              this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+              this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
               return TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: takeoffErrorInformation });
             })
           );
-        return merge(onTakeoffCreated$, onTakeoffError$, of(ngrxSignalr.startSignalRHub(hub)));
+
+        const onUnlinkAnnotationSuccess$ = hub
+          .on<boolean>(
+            'UnlinkAnnotationCompleted'
+          )
+          .pipe(
+            map((unlinkResultInformation) => {
+              this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.successUnlink'));
+              return TakeoffOrchestratorActions.unlinkAnnotationSuccess({ unlinkInformation: { success: unlinkResultInformation } });
+            }));
+
+        return merge(onTakeoffCreated$, onTakeoffError$, onUnlinkAnnotationSuccess$, of(ngrxSignalr.startSignalRHub(hub)));
       })
     )
   );
@@ -93,11 +105,29 @@ export class TakeoffOrchestratorEffects {
             return EMPTY;
           }),
           catchError((error) => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
             return of(
               TakeoffOrchestratorActions.takeoffError({
                 takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: error },
               })
+            );
+          })
+        )
+      )
+    )
+  );
+
+  unlinkAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.unlinkAnnotation),
+      switchMap((action) =>
+        this.takeoffOrchestratorService.unlinkAnnotation(action.unlinkItem).pipe(
+          switchMap(() => {
+            return EMPTY;
+          }),
+          catchError(() => {
+            return of(
+              TakeoffOrchestratorActions.unlinkAnnotationFailed()
             );
           })
         )

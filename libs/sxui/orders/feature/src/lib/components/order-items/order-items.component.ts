@@ -16,8 +16,8 @@ import {
   defaultMEPCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderLineResponse, OrderResponse, OrderStatusEnum, Paginated, ProgressStatusEnum, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
@@ -41,7 +41,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   @Input() syncToERPButtonEnabled = false;
-  @Input() order: OrderViewModel;
+  @Input() order: OrderResponse;
   @Input() isOrderSaved: boolean;
 
   @Output() synOrderButtonClicked = new EventEmitter<boolean>();
@@ -52,7 +52,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private mepGrid: MEPGridComponent;
   private unsubscribe$ = new Subject();
 
-  selectedOrderLines: OrderLineViewModel[];
+  orderLines: OrderLineResponse[];
   syncDateTime: Date;
   isOrderSync = false;
   isDigitalAndChangesPending: boolean;
@@ -60,12 +60,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   readonly translationBaseSelector = 'orders.orderItems';
 
   gridOptions: MEPGridOptions;
-  selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
+  selectedRows$ = new BehaviorSubject<OrderLineResponse[]>([]);
   isSendToERPEnabled$: Observable<boolean>;
-  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalPrice.dataField);
+  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalCost.dataField);
   orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
   isGridInitialized$ = new BehaviorSubject(false);
   isAcceptAllChangesEnabled$: Observable<boolean>;
+  defaultDate = '0001-01-01T00:00:00.0000000Z'; // this constant will be deteled when the new PUT endpoint will be implemented in order
+                                                // to save on database the status of erpSync
 
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -76,7 +78,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private dialogService: MepDialogService,
     private toastService: MepToastService,
     private stateService: StateService,
-    private location: Location
+    private location: Location,
+    private orderSerice: OrderService
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
@@ -85,19 +88,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
       this.setupToolbar();
-      this.setVisibilityOfSyncButton();
       this.setVisibilityOfAcceptAllChangesButton();
-
-      this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
-        this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
-        this.gridOptions.dataSource = this.selectedOrderLines;
-      });
+      this.setupDatasource();
     });
 
     this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
       this.isDigitalAndChangesPending =
         order?.isDigital &&
-        (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
+        (order.status.value === OrderStatusEnum.ChangesPending || order.status.value === OrderStatusEnum.Resubmitted);
     });
 
     combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
@@ -115,8 +113,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(): void {
-    this.setupDatasource();
-    this.isOrderSynchronized();
+    if(this.order) {
+      this.setupDatasource();
+      this.isOrderSynchronized();
+      this.setVisibilityOfSyncButton();
+    }
   }
 
   setupGridOptions(): void {
@@ -167,18 +168,43 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setupDatasource(): void {
-    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
-      this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
-      if (this.gridOptions) {
-        this.gridOptions.dataSource = this.selectedOrderLines;
+    let results: OrderLineResponse[] = [];
+
+    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      if(result) {
+        this.orderLines = cloneDeep(result.items?.filter((orderLine) => !orderLine.isDeleted));
+
+        for(let index = 2; index <= result?.totalPages; index++) {
+          this.orderSerice.getOrderLinesByOrderId(this.order?.id).pipe(
+            map(
+              (pageResult) =>
+                <Paginated<OrderLineResponse>> {
+                  ...pageResult,
+                  items: [...pageResult?.items].map(
+                    (orderLines) => <OrderLineResponse>{ ...orderLines }
+                  )
+                }
+              )
+            ).subscribe((response) => {
+            response.items.forEach((item) => {
+              results.push(item);
+            })
+          });
+
+          this.orderLines = results;
+        }
+
+        if (this.gridOptions) {
+          this.gridOptions.dataSource = this.orderLines;
+        }
       }
     });
   }
 
   isOrderSynchronized(): void {
-    if (this.order?.hasSynced === true) {
+    if(this.order.erpSync.syncDateTime && this.order.erpSync.syncDateTime.toString() !== this.defaultDate) {
       this.isOrderSync = true;
-      this.syncDateTime = this.order.syncDateTime;
+      this.syncDateTime = this.order.erpSync.syncDateTime;
     } else {
       this.syncDateTime = undefined;
     }
@@ -263,10 +289,12 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     if (event.newData.costCode != undefined) {
-      this.selectedOrderLines.forEach((orderLines) => {
+      this.orderLines.forEach((orderLines) => {
         if (orderLines.id === event.oldData.id) {
           orderLines.costCode = event.newData.costCode;
         }
+
+        this.ordersFacade.orderLines$ = of({ items: this.orderLines } as Paginated<OrderLineResponse>)
       });
     }
   };
@@ -283,8 +311,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private onRowPrepared(event: RowPreparedEvent) {
     if (
       !!event.data &&
-      this.order.isDigital &&
-      (this.order.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted) &&
+      this.order?.isDigital &&
+      (this.order?.status.value === OrderStatusEnum.ChangesPending || this.order.status.value === OrderStatusEnum.Resubmitted) &&
       !(event.data[this.ordersColumnsDefinitions.supplierQuantity.dataField] > 0)
     ) {
       Array.from(event.rowElement.children).forEach((cell: any) => {
@@ -323,7 +351,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private deleteOrderLine(orderLineId: string) {
     const confirmationDialogTitle = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.title`);
     const confirmationDialogMessage =
-      this.selectedOrderLines.length > 1
+      this.orderLines.length > 1
         ? this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.message`)
         : this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.lastItemWarning`);
     const confirmationDialogContinue = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.continue`);
@@ -344,7 +372,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         take(1)
       )
       .subscribe(() => {
-        if (this.selectedOrderLines.length > 1) {
+        if (this.orderLines.length > 1) {
           this.deleteOrderItem(orderLineId);
         } else {
           this.deleteLastOrderItem(orderLineId);
@@ -357,7 +385,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   acceptAllChanges() {
-    const orderLinesIds = this.selectedOrderLines
+    const orderLinesIds = this.orderLines
       .filter((orderLine) => this.isOrderLineWithChangesNeeded(orderLine))
       .map((orderLine) => orderLine.id);
 
@@ -383,14 +411,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           take(1)
         )
         .subscribe(() => {
-          this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
+          this.ordersFacade.syncOrder(this.order, this.orderLines);
 
           this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-            this.syncDateTime = this.order.syncDateTime;
+            this.syncDateTime = this.order.erpSync.syncDateTime;
           });
 
           this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-            const orderNumber = this.order.purchaseOrderNo;
+            const orderNumber = this.order.number;
 
             this.toastService.error(
               this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
@@ -444,10 +472,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private validateOrderItems(): boolean {
     let wrongPriceMessage: string;
 
-    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter(
-      (orderLine) => orderLine.totalPrice === 0
+    const orderLinesCountWithWrongPrice = this.orderLines.filter(
+      (orderLine) => orderLine.totalCost === 0
     ).length;
-    const orderLinesValidCostCode = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
+    const orderLinesValidCostCode = this.orderLines.every((orderLine) => orderLine.costCode);
 
     if (orderLinesCountWithWrongPrice !== 0) {
       wrongPriceMessage =
@@ -475,7 +503,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private setVisibilityOfSyncButton() {
     this.isSendToERPEnabled$ = combineLatest([
       this.stateService.isSendToERPEnabled$,
-      this.ordersFacade.order$.pipe(map((order) => order?.hasSynced)),
+      this.ordersFacade.order$.pipe(map((order) => {
+        return order.erpSync.syncDateTime && order.erpSync.syncDateTime.toString() !== this.defaultDate ? true : false;
+      })),
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
   }
 
@@ -483,14 +513,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.isAcceptAllChangesEnabled$ = combineLatest([
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
-          orderLines.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
+          orderLines.items.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
         )
       ),
       this.ordersFacade.order$.pipe(
         map(
           (order) =>
             order?.isDigital &&
-            (order.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted)
+            (order.status.value === OrderStatusEnum.ChangesPending || this.order.status.value === OrderStatusEnum.Resubmitted)
         )
       ),
     ]).pipe(
@@ -501,9 +531,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     );
   }
 
-  private isOrderLineWithChangesNeeded(orderLine: OrderLineViewModel): boolean {
+  private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
     return (
-      (orderLine.supplierPrice !== orderLine.totalPrice || orderLine.supplierQuantity !== orderLine.quantity) &&
+      (orderLine.supplierPrice !== orderLine.totalCost || orderLine.supplierQuantity !== orderLine.quantity) &&
       orderLine.supplierQuantity > 0
     );
   }
@@ -513,18 +543,18 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       switchMap((orderLines) => {
         if (orderLines?.length === 0) return of(0);
         return of(
-          orderLines.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2)
+          orderLines?.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2)
         );
       })
     );
   }
 
-  private setGridColumnEditing(order: OrderViewModel) {
+  private setGridColumnEditing(order: OrderResponse) {
     const isEditable = !(
       order.isDigital &&
-      (order.status === OrderStatusEnum.Submitted ||
-        order.status === OrderStatusEnum.ChangesPending ||
-        order.status === OrderStatusEnum.Resubmitted)
+      (order.status.value === OrderStatusEnum.Submitted ||
+        order.status.value === OrderStatusEnum.ChangesPending ||
+        order.status.value === OrderStatusEnum.Resubmitted)
     );
     const gridOptions = this.gridConfig.getGridOptions();
     gridOptions.columns
@@ -539,10 +569,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       });
   }
 
-  setGridColumnVisibility(order: OrderViewModel) {
+  setGridColumnVisibility(order: OrderResponse) {
     const isVisible =
       order.isDigital &&
-      (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
+      (order.status.value === OrderStatusEnum.ChangesPending || order.status.value === OrderStatusEnum.Resubmitted);
     const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
 
     columnsToBeVisible.forEach((columnName) => {
@@ -550,10 +580,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  setGridColumnCaption(order: OrderViewModel) {
+  setGridColumnCaption(order: OrderResponse) {
     const isRenamed =
       order.isDigital &&
-      (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
+      (order.status.value === OrderStatusEnum.ChangesPending || order.status.value === OrderStatusEnum.Resubmitted);
     const columnsToRename = ['totalPrice', 'quantity'];
     const currentColumnsCaption = ['price', 'quantity'];
     const newColumnsCaption = ['submittedPrice', 'submittedQuantity'];

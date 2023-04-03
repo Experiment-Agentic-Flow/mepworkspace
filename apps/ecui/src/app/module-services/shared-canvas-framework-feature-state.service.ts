@@ -24,9 +24,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
   providedIn: 'root',
 })
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
-  enableCopyPasteAnnotations$: Observable<boolean>;
   enableMergeSplitAnnotations$: Observable<boolean>;
-  enableArrowTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
   enableManualLinkedCountTool$: Observable<boolean> = of(false);
   enableManualLinkedLengthTool$: Observable<boolean> = of(false);
@@ -46,7 +44,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
-  enableLinkedViewTool$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
   featureMeasurementSummary$: Observable<boolean>;
   enableRenderPDFOnCanvas$: Observable<boolean>;
@@ -64,17 +61,11 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     const environmentFeatures = environment.features;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
 
-    this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
-    );
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
     );
     this.enableDrawingCompare$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
-    );
-    this.enableArrowTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_ArrowAnnotation || environmentFeatures.arrowTool)
     );
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
@@ -84,9 +75,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
-    );
-    this.enableLinkedViewTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_LinkedViews || environmentFeatures.linkedViews)
     );
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)

@@ -71,28 +71,6 @@
     background-color: #f1f1f6;
   }
 
-  .dx-button.import-btn {
-    margin: 0px 5px;
-    height: 32px;
-
-    .dx-icon {
-      float: right;
-      margin-left: 10px;
-      margin-right: 0px;
-    }
-  }
-
-  .dx-button.export-btn {
-    margin: 0px 5px;
-    height: 32px;
-
-    .dx-icon {
-      float: right;
-      margin-left: 10px;
-      margin-right: 0px;
-    }
-  }
-
   .margin-right-24 {
     margin-right: 24px;
   }
@@ -239,6 +217,12 @@
 
 .fx-flex-50 {
   @include fx-flex-width(50%);
+}
+.fx-flex-20 {
+  @include fx-flex-width(10%);
+}
+.fx-flex-80 {
+  @include fx-flex-width(80%);
 }
 
 ::ng-deep .dx-popup-bottom.dx-toolbar {

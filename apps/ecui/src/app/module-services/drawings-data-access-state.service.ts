@@ -11,10 +11,9 @@ import { map } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class DrawingsDataAccessStateService extends StateService {
-  selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+  selectedEstimateId$: Observable<string>;
   currentUserId$ = this.mepAuthenticateFacade.userId$;
   sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
-  isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
   isNoDrawingRequired$ = of(true);
   validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;
 
@@ -22,9 +21,12 @@ export class DrawingsDataAccessStateService extends StateService {
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private annotationsService: AnnotationsService
+    private annotationsService: AnnotationsService,
   ) {
     super();
+    // Using location href because data access state service will be invoked before the router renders
+    let estimateId = location.href.split('=')[1];
+    this.selectedEstimateId$ = of(estimateId);
   }
 
   loadAnnotationsForDrawing(drawingId: string): Observable<Object> {
