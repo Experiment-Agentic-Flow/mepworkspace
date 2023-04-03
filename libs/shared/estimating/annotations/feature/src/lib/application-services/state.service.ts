@@ -38,6 +38,7 @@ export abstract class StateService {
   abstract currentAdderOrElevationValue$: Observable<number>;
   abstract drawingsListFilterText$: Observable<string>;
   abstract drawingOverlays$: Observable<DrawingOverlay[]>;
+  abstract isIndustrySelectionEnabled$: Observable<boolean>;
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;

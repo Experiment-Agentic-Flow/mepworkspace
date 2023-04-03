@@ -21,6 +21,7 @@ import { WeightCellTemplateComponent } from './components/material-details/templ
 import { MaterialDetailsComponent } from './components/material-details/material-details.component';
 import { SharedHvacSettingsFeatureModule } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { FlatSheetPriceCellTemplateComponent } from './components/material-details/templates/flat-sheet-price-cell-template.component';
+import { StandardsComponent } from './components/standards/standards.component';
 
 @NgModule({
   imports: [
@@ -48,7 +49,8 @@ import { FlatSheetPriceCellTemplateComponent } from './components/material-detai
     MaterialDetailsComponent,
     WeightCellTemplateComponent,
     FlatSheetPriceCellTemplateComponent,
-    UnderConstructionComponent
+    UnderConstructionComponent,
+    StandardsComponent
   ],
   providers: [
     DatePipe,
