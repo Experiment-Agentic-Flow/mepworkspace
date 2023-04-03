@@ -650,7 +650,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         }
 
         if ( ! wbsHierarchy)
-          wbsHierarchy = this.wbsHierarchiesAndNone[0]; // if user's pref setting is invalid, pick the first entry
+          wbsHierarchy = this.wbsHierarchiesAndNone.last(); // if user's pref setting is invalid, pick the last entry as none
 
         this.organizeByWbsChanged(wbsHierarchy.id, true);
       }
