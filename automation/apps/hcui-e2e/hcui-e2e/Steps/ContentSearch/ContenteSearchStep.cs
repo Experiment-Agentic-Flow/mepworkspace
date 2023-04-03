@@ -35,6 +35,8 @@ namespace hcui_e2e.Steps.ContentSearch
     Content naElecLengthAndCountBasedAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
     Content naElecTradeServiceItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     Content naElecCusAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[10];
+    Content naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[11];
+    Content Cus_naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[12];
     public ContenteSearchStep(AuditTrailPage auditTrailPage, CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
       _auditTrailPage = auditTrailPage;
@@ -92,6 +94,18 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.TakeoffCustomAssembly(naElecAssembliesContent, quantity, true);
     }
 
+    [When(@"the estimator choose to Take off a length and count based Custom Assembly")]
+    public void WhenTheEstimatorChooseToTakeOffALengthAndCountBasedCustomAssembly()
+    {
+      _contentSearchHelper.SearchForAssemblyFromCustomItem(naElecLnCAssembliesContent.Source, naElecLnCAssembliesContent.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddAssemblyItem();
+
+      _contentSearchHelper.TakeoffCustomAssembly(naElecLnCAssembliesContent, quantity, true);
+    }
+
     [Then(@"the Custom Assembly is displayed in the audit trail")]
     public void ThenTheCustomAssemblyIsDisplayedInTheAuditTrail()
     {
@@ -99,6 +113,15 @@ namespace hcui_e2e.Steps.ContentSearch
 
       AssertHelper(naElecCusAssembliesContent);
     }
+
+    [Then(@"the Length and Count Custom Assembly is displayed in the audit trail")]
+    public void ThenTheLengthAndCountCustomAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+
+      AssertHelper(Cus_naElecLnCAssembliesContent);
+    }
+
 
     [When(@"the estimator searches for length based assembly content")]
     public void WhenTheEstimatorSearchesForLengthBasedAssemblyContent()
