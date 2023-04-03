@@ -124,6 +124,9 @@
     padding-top: 0px !important;
   }
 }
+::ng-deep .dx-popup-bottom.dx-toolbar {
+  padding: 40px 15px 0px 40px;
+}
 
 ::ng-deep .custom-column-chooser-btn {
   border-right: 1px solid $col_gray_11;
