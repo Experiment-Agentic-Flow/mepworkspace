@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { ActionItem } from '@hcworkspace/sxui/quotes-and-orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -34,7 +35,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class QuotesAndOrdersActionsCellTemplateComponent {
   private readonly translationBaseSelector = 'quotesAndOrders.quotesAndOrdersListGrid';
-  actionItems: any[] = [];
+  actionItems: ActionItem[] = [];
 
   constructor(private translocoService: TranslocoService) {}
 
