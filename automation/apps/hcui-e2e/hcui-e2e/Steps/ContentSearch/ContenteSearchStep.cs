@@ -37,6 +37,7 @@ namespace hcui_e2e.Steps.ContentSearch
     Content naElecCusAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[10];
     Content naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[11];
     Content Cus_naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[12];
+    Content Cus_naElecLengthAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[13];
     public ContenteSearchStep(AuditTrailPage auditTrailPage, CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
       _auditTrailPage = auditTrailPage;
@@ -81,6 +82,18 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.SearchForAssembly(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
     }
 
+    [When(@"the estimator choose to Take off a length based Custom Assembly")]
+    public void WhenTheEstimatorChooseToTakeOffALengthBasedCustomAssembly()
+    {
+      _contentSearchHelper.SearchForAssemblyFromCustomItem(naElecLengthBasedAssemblies.Source, naElecLengthBasedAssemblies.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddAssemblyItem();
+
+      _contentSearchHelper.TakeoffCustomAssembly(naElecLengthBasedAssemblies, quantity, true);
+    }
+
 
     [When(@"the estimator choose to Take off a count based Custom Assembly")]
     public void WhenTheEstimatorChooseToTakeOffACountBasedCustomAssembly()
@@ -122,6 +135,13 @@ namespace hcui_e2e.Steps.ContentSearch
       AssertHelper(Cus_naElecLnCAssembliesContent);
     }
 
+    [Then(@"the Length based Custom Assembly is displayed in the audit trail")]
+    public void ThenTheLengthBasedCustomAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+
+      AssertHelper(Cus_naElecLengthAssembliesContent);
+    }
 
     [When(@"the estimator searches for length based assembly content")]
     public void WhenTheEstimatorSearchesForLengthBasedAssemblyContent()
@@ -245,7 +265,6 @@ namespace hcui_e2e.Steps.ContentSearch
       _projectHelper.DeleteAllProjects();
     }
 
-
     [When(@"the estimator cancels take off")]
     public void WhenTheEstimatorCancelsTakeOff()
     {
@@ -361,6 +380,8 @@ namespace hcui_e2e.Steps.ContentSearch
       Assert.Equal(contentIndustry.Origin, _auditTrailPage.ReturnTextForOrigin(index));
 
       Assert.Equal(contentIndustry.Source, _auditTrailPage.ReturnTextForSource(index));
+
+      //Assert.Equal(contentIndustry.Manufacturer, _auditTrailPage.ReturnTextForManufacturer(index));
     }
   }
 }
