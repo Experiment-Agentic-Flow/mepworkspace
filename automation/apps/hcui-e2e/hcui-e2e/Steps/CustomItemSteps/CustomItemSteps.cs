@@ -101,7 +101,12 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _projectHelper.DeleteAllProjects();
     }
 
-
+    [Then(@"the Custom Length Based Item is displayed in audit trail grid")]
+    public void ThenTheCustomLengthBasedItemIsDisplayedInAuditTrailGrid()
+    {
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customLengthItem, 1);
+      _projectHelper.DeleteAllProjects();
+    }
 
     [Then(@"the length based custom item is created and displayed in custom item grid")]
     public void ThenTheLengthBasedCustomItemIsCreatedAndDisplayedInCustomItemGrid()
