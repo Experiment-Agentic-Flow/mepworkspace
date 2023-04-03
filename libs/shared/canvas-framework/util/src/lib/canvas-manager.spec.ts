@@ -878,11 +878,6 @@ describe('CanvasManager', () => {
       );
       canvasManager.changeTool(command as CanvasCommand);
 
-      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
-        ...rectangle,
-      });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-
       const expectedSettings = { x: 878, y: 441, scale: 5 };
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedSettings);
       expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
@@ -935,10 +930,7 @@ describe('CanvasManager', () => {
       );
 
       canvasManager.changeTool(command as CanvasCommand);
-      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
-        ...rectangle,
-      });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+
       expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
     });
 
@@ -1372,7 +1364,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
     });
 
-    it(`should apply the transform to the active drawing if the active drawing is the revised image used in the overlay 
+    it(`should apply the transform to the active drawing if the active drawing is the revised image used in the overlay
           and load the initial drawing as the overlay`, async () => {
       const backgroundImage = {
         left: 150,

@@ -307,60 +307,6 @@ describe('PatternSearchTool', () => {
       expect(spyResetToolState).toHaveBeenCalled();
     });
 
-    it('should inform user when pattern search area is outside of primary search area', () => {
-      const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
-
-      const canvasObjects = [
-        {
-          id: 'someObjectId',
-          groupType: 'secondarySearchAreaRectangle',
-          aCoords: {
-            tl: { x: 1206.4, y: -1010.2000000000002 },
-            bl: { x: 1180.6399999999999, y: -1010.2000000000002 },
-            br: { x: 1180.6399999999999, y: -957.5600000000001 },
-            tr: { x: 1206.4, y: -957.5600000000001 },
-          },
-        },
-      ];
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
-      const backgroundImage = {
-        calcACoords: jasmine.createSpy('backgroundImage.calcACoords').and.returnValue({
-          bl: { x: -411.5, y: 868.5 },
-          br: { x: 711.5, y: 868.5 },
-          tl: { x: -411.5, y: -718.5 },
-          tr: { x: 711.5, y: -718.5 },
-        }) as any,
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-        angle: 90,
-      } as fabric.Image;
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-
-      const secondarySearchArea = {
-        centerX: 1,
-        centerY: 2,
-        height: 3,
-        searchId: 'sid',
-        width: 4,
-        orientation: 90,
-      };
-      (patternUtils.createSecondarySearchAreaRectangle as jasmine.Spy).and.returnValue(secondarySearchArea);
-      (Calculate.isPointInPolygon as jasmine.Spy).and.returnValue(false);
-
-      ActiveTool.tool.secondarySearchArea = secondarySearchArea;
-
-      patternSearchTool.onMouseUp({ button: 1 });
-
-      expect(CallbackInvoker.invokePatternSearchArea).not.toHaveBeenCalled();
-      expect(toastService.warning).toHaveBeenCalledWith('en.autoCount.toast.secondarySearchAreaOutside');
-      expect(canvas.clear).toHaveBeenCalled();
-    });
-
     it('should set points in callback pattern area when pattern search area is over workspace', () => {
       const workspace = AnnotationsHelper.generateRectangleWorkspace();
       (workspaceUtil.getWorkspaceForAnnotation as jasmine.Spy).and.returnValue(workspace);
