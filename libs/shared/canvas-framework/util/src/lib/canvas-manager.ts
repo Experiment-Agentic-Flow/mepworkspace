@@ -698,13 +698,12 @@ export class CanvasManager {
     });
 
     if (!originalImage || !revisedImage) {
-
       const dialogOptions = createDialogOptions({
         message: this.translocoService.translate('sharedAnnotations.drawingCompare.errorNotification.unsuccessful'),
         primaryButtonText: this.translocoService.translate('ok'),
-        isCloseDisabled: true
+        isCloseDisabled: true,
       });
-  
+
       const result = this.dialogService.customDialog(dialogOptions);
       result.afterClosed$.subscribe((confirmed) => {
         if (confirmed) {
@@ -948,7 +947,7 @@ export class CanvasManager {
     }
 
     if (tool.secondarySearchArea) {
-      this.drawSecondarySearchArea(tool.secondarySearchArea);
+      this.calculatePositionForSecondarySearchArea(tool.secondarySearchArea);
     }
 
     this.activeCanvasService.setSecondarySearchAreaInProgress(!!tool.secondarySearchArea);
@@ -1001,10 +1000,8 @@ export class CanvasManager {
     ActiveTool.tool.paused = false;
   }
 
-  private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
+  private calculatePositionForSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
     const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({ ...secondarySearchArea });
-    ActiveCanvas.canvas.add(rectangle);
-    ActiveCanvas.canvas.requestRenderAll();
 
     const viewport = {
       width: ActiveCanvas.backgroundCanvas.getWidth(),
@@ -2007,10 +2004,10 @@ export class CanvasManager {
   }
 
   async removeOverlayImage(activeDrawing: Drawing) {
-    ActiveCanvas.backgroundCanvas.overlayImage = null;   
-   
+    ActiveCanvas.backgroundCanvas.overlayImage = null;
+
     //Reload active drawing
-    await this.loadDrawing(activeDrawing,this.renderOnPdfCanvas);
+    await this.loadDrawing(activeDrawing, this.renderOnPdfCanvas);
     this.fitToViewport();
   }
 
