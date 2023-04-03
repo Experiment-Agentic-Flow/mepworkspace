@@ -61,4 +61,5 @@ export abstract class StateService {
   abstract renameDrawing(drawingId: string, newName: string, oldName: string);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract deleteDrawingOverlay(drawingOverlayId: string);
+  abstract downloadDrawingOverlay(overlay: DrawingOverlay);
 }

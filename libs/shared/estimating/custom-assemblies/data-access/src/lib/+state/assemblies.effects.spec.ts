@@ -611,7 +611,6 @@ describe('AssembliesEffects', () => {
           product: {
             name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -654,8 +653,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -699,8 +698,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -743,8 +742,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -787,8 +786,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -831,8 +830,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -875,8 +874,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',

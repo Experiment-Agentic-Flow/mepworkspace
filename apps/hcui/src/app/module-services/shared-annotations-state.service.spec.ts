@@ -75,6 +75,7 @@ describe('SharedAnnotationStateService', () => {
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
     deleteDrawingOverlay() {},
+    downloadDrawingOverlay() {},
     replaceDrawingOverlay() {},
   };
 
@@ -663,6 +664,20 @@ describe('SharedAnnotationStateService', () => {
       subject.deleteDrawingOverlay(estimateId);
 
       expect(drawingsFacadeStub.deleteDrawingOverlay).toHaveBeenCalled();
+    });
+  });
+
+  describe('downloadDrawingOverlay', () => {
+    it('should call downloadDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacadeStub, 'downloadDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.downloadDrawingOverlay(overlayMock);
+
+      expect(drawingsFacadeStub.downloadDrawingOverlay).toHaveBeenCalledWith(overlayMock);
     });
   });
 });
