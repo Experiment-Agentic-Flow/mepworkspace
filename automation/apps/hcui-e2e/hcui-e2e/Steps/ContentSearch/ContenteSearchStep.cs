@@ -1,4 +1,6 @@
 using hcui_e2e.Helpers.Content;
+using hcui_e2e.Helpers.CustomAssembly;
+using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Pages.AuditTrail;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -21,6 +23,7 @@ namespace hcui_e2e.Steps.ContentSearch
     private string _scenarioRegionIndustry;
     private int index = 0;
     private string quantity = "  10  ";
+    private CustomAssemblyHelper _customAssemblyHelper;
 
 
     Content naMechContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
@@ -31,10 +34,12 @@ namespace hcui_e2e.Steps.ContentSearch
     Content naElecLengthBasedAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
     Content naElecLengthAndCountBasedAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
     Content naElecTradeServiceItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
-    public ContenteSearchStep(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+    Content naElecCusAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[10];
+    public ContenteSearchStep(AuditTrailPage auditTrailPage, CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
+      _customAssemblyHelper = customAssemblyHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
@@ -72,6 +77,27 @@ namespace hcui_e2e.Steps.ContentSearch
     public void WhenTheEstimatorSearchesForAssemblyContent()
     {
       _contentSearchHelper.SearchForAssembly(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
+    }
+
+
+    [When(@"the estimator choose to Take off a count based Custom Assembly")]
+    public void WhenTheEstimatorChooseToTakeOffACountBasedCustomAssembly()
+    {
+      _contentSearchHelper.SearchForAssemblyFromCustomItem(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddAssemblyItem();
+
+      _contentSearchHelper.TakeoffCustomAssembly(naElecAssembliesContent, quantity, true);
+    }
+
+    [Then(@"the Custom Assembly is displayed in the audit trail")]
+    public void ThenTheCustomAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+
+      AssertHelper(naElecCusAssembliesContent);
     }
 
     [When(@"the estimator searches for length based assembly content")]
