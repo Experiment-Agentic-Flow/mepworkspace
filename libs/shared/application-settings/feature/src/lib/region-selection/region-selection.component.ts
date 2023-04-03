@@ -40,7 +40,7 @@ export class RegionSelectionComponent implements OnInit {
   isEditOrReset = false;
   isApplicationSettingsPending$: Observable<boolean> = this.appSettingsFacade.isApplicationSettingsPending$;
   productSKU: string;
-  regions: { region: string; localizedRegion: string }[];
+  regions: { region: string; localisedRegion: string }[];
 
   constructor(
     private appSettingsStateService: StateService,
@@ -69,8 +69,8 @@ export class RegionSelectionComponent implements OnInit {
     this.appSettingsStateService.hvacIndustryEnabled$.pipe(take(1)).subscribe((isHvacEnabled) => {
       for (const industry in DiscriminatorIndustry) {
         if (industry !== DiscriminatorIndustry.HVAC || isHvacEnabled) {
-          const localized = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-          this.industries.push(<any>{ industry: industry, localizedIndustry: localized, checked: false });
+          const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+          this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
         }
       }
     });
@@ -120,7 +120,7 @@ export class RegionSelectionComponent implements OnInit {
     };
 
     this.regions = Object.entries(regionsRecord).map(([regionKey, regionValue]) => {
-      return { region: regionKey, localizedRegion: regionValue };
+      return { region: regionKey, localisedRegion: regionValue };
     });
   }
 

@@ -25,6 +25,10 @@ export class ApplicationSettingsEffects {
             if (!settings.region || settings.selectedIndustries?.length === 0) {
               return ApplicationActions.selectRegionForApplicationSettings();
             } else {
+              if (!settings.industry) {
+                //put first selected industry as default. Workaround for old records when have selected industries but not default.
+                settings.industry = settings.selectedIndustries[0];
+              }
               return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
             }
           }),
