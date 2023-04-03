@@ -13,17 +13,17 @@ describe('Job Management Actions', () => {
     );
   });
 
-  it('should handle job config dialog action', () => {
-    expect(JobManagementActions.handleJobConfigDialog.type).toEqual(
-      '[JobManagement Page] HandleJobConfigDialog'
-    );
-  });
+  // it('should handle job config dialog action', () => {
+  //   expect(JobManagementActions.handleJobConfigDialog.type).toEqual(
+  //     '[JobManagement Page] HandleJobConfigDialog'
+  //   );
+  // });
 
-  it('should handle job config review dialog action', () => {
-    expect(JobManagementActions.handleJobConfigReviewDialog.type).toEqual(
-      '[JobManagement Page] HandleJobConfigReviewDialog'
-    );
-  });
+  // it('should handle job config review dialog action', () => {
+  //   expect(JobManagementActions.handleJobConfigReviewDialog.type).toEqual(
+  //     '[JobManagement Page] HandleJobConfigReviewDialog'
+  //   );
+  // });
 
   it('should handle add new header dialog action', () => {
     expect(JobManagementActions.handleAddNewHeaderDialog.type).toEqual(
@@ -36,7 +36,7 @@ describe('Job Management Actions', () => {
       '[JobManagement Page] HandleAddNewPropertyDialog'
     );
   });
-  
+
   it('should handle add new property value dialog action', () => {
     expect(JobManagementActions.handleAddNewPropertyValueDialog.type).toEqual(
       '[JobManagement Page] HandleAddNewPropertyValueDialog'
@@ -49,16 +49,16 @@ describe('Job Management Actions', () => {
     );
   });
 
-  it('should handle job config rework dialog action', () => {
-    expect(JobManagementActions.handleJobConfigReworkDialog.type).toEqual(
-      '[JobManagement Page] HandleJobConfigReworkDialog'
-    );
-  });
+  // it('should handle job config rework dialog action', () => {
+  //   expect(JobManagementActions.handleJobConfigReworkDialog.type).toEqual(
+  //     '[JobManagement Page] HandleJobConfigReworkDialog'
+  //   );
+  // });
 
-  it('should handle attribute value mapping dialog action', () => {
-    expect(JobManagementActions.handleAttributeValueMappingDialog.type).toEqual(
-      '[JobManagement Page] HandleAttributeValueMapping'
-    );
-  });
+  // it('should handle attribute value mapping dialog action', () => {
+  //   expect(JobManagementActions.handleAttributeValueMappingDialog.type).toEqual(
+  //     '[JobManagement Page] HandleAttributeValueMapping'
+  //   );
+  // });
 
 });

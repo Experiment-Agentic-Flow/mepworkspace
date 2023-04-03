@@ -1,9 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { DialogNameEnum, PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-
+import attributeValueMappingMock from '../../assets/json/attributeValueMappingMock.json';
 @Component({
   selector: 'mep-attribute-value-mapping',
   templateUrl: './attribute-value-mapping.component.html',
@@ -16,11 +18,16 @@ export class AttributeValueMappingComponent implements OnInit {
   public propertyMappingValues: PropertyValueMappingAccordion[];
   private unsubscribe = new Subject<void>();
   public filteredValue: string = "";
+  public breadcrumbList: Breadcrumb[] = [];
 
-  constructor(private jobManagamentFacade: JobManagementFacade) { }
+  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router) { }
 
   ngOnInit(): void {
     this.loadJobsData();
+    this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
+    if (!this.breadcrumbList) {
+      this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
+    }
   }
 
   // Downloading some sample file until backend is ready
@@ -52,6 +59,7 @@ export class AttributeValueMappingComponent implements OnInit {
   }
 
   private loadJobsData() {
+    this.propertyMappingValues = attributeValueMappingMock;
     // this.jobManagamentFacade.isAttributeValueMappingDialogVisible$
     //   .pipe(takeUntil(this.unsubscribe))
     //   .subscribe((res) => {

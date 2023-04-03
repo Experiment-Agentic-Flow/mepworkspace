@@ -57,10 +57,10 @@
       height: 35px;
       width: 87px;
     }
-    .cancel-btn {
-      height: 35px;
-      width: 87px;
-    }
+    // .cancel-btn {
+    //   height: 35px;
+    //   width: 87px;
+    // }
   }
 
   .status-count {
@@ -139,7 +139,7 @@
   font-size: 16px;
   background-color: $col-white;
   .breadcrumb .breadcrumb-inactive {
-    color: #0063a3;
+    color: $col_blue_light_1;
     cursor: pointer;
   }
 }
