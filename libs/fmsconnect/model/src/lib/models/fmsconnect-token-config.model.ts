@@ -4,8 +4,3 @@ export interface TokenConfig {
     refreshToken?: string, //(optional)
     expiresIn?: number, //(optional)
 }
-
-export interface ExplorerConfig {
-    projectId: string,
-    folderId?: string, //(optional)
-}

@@ -1,6 +1,6 @@
 # fmsconnect-models
 
-This library was generated with [Nx](https://nx.dev).
+There are 2 models in this app: TokenConfig and ExlorerConfig.
 
 ## Running unit tests
 

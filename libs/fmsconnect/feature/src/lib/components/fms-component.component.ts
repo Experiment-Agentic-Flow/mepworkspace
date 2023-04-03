@@ -9,7 +9,7 @@ import { FmsEnvironmentsConfig } from '../config/fms-environments.config';
 @Component({
   selector: 'mep-fms-component',
   templateUrl: './fms-component.component.html',
-  styleUrls: ['./fms-component.component.css']
+  styleUrls: ['./fms-component.component.scss']
 })
 export class FmsComponent implements OnInit {
   constructor(private route: ActivatedRoute,
