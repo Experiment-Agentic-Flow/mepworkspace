@@ -1,6 +1,6 @@
 namespace sxui_e2e.TestData
 {
-  class OrderFieldsData
+  public class OrderFieldsData
   {
     public string BOMName { get; set; }
     public string BOMDescription { get; set; }
