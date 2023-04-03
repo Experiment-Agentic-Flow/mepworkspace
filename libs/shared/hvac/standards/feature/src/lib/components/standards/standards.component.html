@@ -1,0 +1,61 @@
+<div class="standards" *transloco="let t; read: 'hvacStandards.standards'"
+  [mepSpinner]="isSpinnerVisible"
+  mepSpinnerSize="medium">
+
+  <as-split direction="horizontal" unit="pixel" gutterSize="0">
+    <as-split-area size="284" id="standardsTreeArea">
+      <mep-tree
+        #mepTree
+        [toolbarItems]="toolbarItems"
+        [dataSource]="standardsDataSource"
+        [idPrefix]="'standards'"
+        [displayExpr]="'name'"
+        [keyExpr]="'standardId'"
+        [width]="284"
+        (itemClickEvent)="onItemClick($event)"
+        >
+      </mep-tree>
+    </as-split-area>
+
+    <as-split-area size="*">
+      <hvac-standards-standard-details #standardDetails id="standardDetails" *ngIf="selectedStandardItem; else noSelectedStandard"></hvac-standards-standard-details>
+
+      <ng-template #noSelectedStandard>
+        <div id="noItemsCardContainer">
+          <div id="noItemsCard">
+            <div id="noItemsMessage">
+              <div id="noItemsTitle">{{ t('selectAStandard') }}</div>
+              <div id="noItemsBody">{{ t('noItemsBody') }}</div>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </as-split-area>
+  </as-split>
+
+  <dx-popup
+    #editDialog
+    id="editStandardDialog"
+    [width]="358"
+    [height]="171"
+    [showTitle]="true"
+    [title]="dialogParameters?.title"
+    [dragEnabled]="false"
+    [shading]="true"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    [visible]="dialogParameters"
+    (onHidden)="onDialogHidden($event)"
+    [wrapperAttr]="{ class: 'dx-edit-dialog' }"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <mep-hvac-edit-dialog [data]="dialogParameters"></mep-hvac-edit-dialog>
+    </div>
+  </dx-popup>
+</div>
+
+<ng-template #selectStandard class="select-standard-template">
+  <span class="select-standard" *transloco="let t; read: 'hvacStandards.standards'">
+    {{ t('selectAStandard') }}
+  </span>
+</ng-template>
