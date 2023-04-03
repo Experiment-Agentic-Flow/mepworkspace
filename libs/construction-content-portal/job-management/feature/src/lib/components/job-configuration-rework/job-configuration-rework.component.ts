@@ -20,7 +20,7 @@ export class JobConfigurationReworkComponent implements OnInit {
   private unsubscribe = new Subject<void>();
   public tabDisabled: boolean = true;
   public tabs: any[];
-  public activeTab = 'Header Mapping And Business Rule Rework';
+  public activeTab = JobManagamentTabs.JobConfigurationRework;
   public breadcrumbList: Breadcrumb[] = [];
   public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
   public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
@@ -127,7 +127,7 @@ export class JobConfigurationReworkComponent implements OnInit {
       }
     ]
   }
-  
+
   private onJobConfigReworkPopulateData() {
     this.jobConfigReworkData = jobConfigReWorkMock1;
   }
