@@ -1961,12 +1961,11 @@ export class CanvasManager {
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
   }
 
-  async removeOverlayImage(activeDrawing: Drawing) {
-    ActiveCanvas.backgroundCanvas.overlayImage = null;
-
-    //Reload active drawing
-    await this.loadDrawing(activeDrawing,this.renderOnPdfCanvas);
-    this.fitToViewport();
+  async removeOverlayImage() {
+    if (ActiveCanvas.backgroundCanvas) {
+      ActiveCanvas.backgroundCanvas.overlayImage = null;
+    }
+    this.activeOverlayColorSubject$.next(null);
   }
 
   drawPaths(paths: any) {
