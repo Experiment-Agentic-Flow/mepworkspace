@@ -900,6 +900,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           if(id === routerRateTableId.rateTableId) {
             this.onCloseSidePanel();
             this.acquireAllData(id);
+            this.refreshGrid();
           } 
         }, 1000);
       });

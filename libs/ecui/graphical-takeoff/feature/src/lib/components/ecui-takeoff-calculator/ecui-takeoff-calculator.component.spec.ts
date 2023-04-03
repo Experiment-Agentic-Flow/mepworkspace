@@ -383,6 +383,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
   it('should respond to changes to linked annotations', () => {
     const changeValue = {takeoffId: "some id", annotationsBefore: [], annotationsAfter: []};
+    createComponent();
     fixture.detectChanges();
 
     //const spy = spyOn(component.stateService, "unlinkTakeoffs");    
