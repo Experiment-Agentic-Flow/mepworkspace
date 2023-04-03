@@ -153,7 +153,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         path: '/jobManagement',
       },
       {
-        name:  this.manufacturerName,
+        name: 'Job Configuration' + ' (' + this.manufacturerName + ')',
         path: '',
       },
     ]
