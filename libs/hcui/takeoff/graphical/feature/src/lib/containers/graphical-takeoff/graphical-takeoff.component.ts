@@ -426,8 +426,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.cancelRunCallBack:
         // Checking for if the user has: 
         // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run 
-        // B. pressed Escape during an active run 
-        // NOTE: pressing Escape when a run does not exist has the same callback args as re-initializing the run and therefore cannot be handled
+        // B. pressed the cancel shortcut key during an active run 
+        // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
         const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;  
         const inProgressRunCancelledWithEscapeKey = (e.data.isExternal === undefined && !!e.data.groupId)
         if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
