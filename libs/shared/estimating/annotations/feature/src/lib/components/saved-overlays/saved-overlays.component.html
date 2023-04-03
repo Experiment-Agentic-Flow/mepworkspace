@@ -5,7 +5,7 @@
     <div id="useAsBackgroundHeader" class="list-header">{{ t('view') }}</div>
   </div>
 
-  <div class="list-container">
+  <div class="list-container" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
     <dx-list
       #savedOverlaysList
       [dataSource]="overlaysForDrawing"

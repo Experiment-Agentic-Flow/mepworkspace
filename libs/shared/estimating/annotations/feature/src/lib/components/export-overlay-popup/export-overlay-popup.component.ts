@@ -15,7 +15,7 @@ export class ExportOverlayPopupComponent implements OnInit, OnDestroy {
 
   @Output() closeClicked = new EventEmitter();
 
-  private unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject();
   selectedOverlays: Set<string> = new Set([]);
   exportInProgress = false;
 

@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { drawingsQuery } from './drawings.selectors';
+import { truncate } from 'fs/promises';
 
 describe('Drawings Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -66,6 +67,7 @@ describe('Drawings Selectors', () => {
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         drawingsListFilterText: '',
         drawingOverlayList: [],
+        isDownloadDrawingOverlayInProgress: false
       },
       busy: false,
     };
@@ -154,6 +156,17 @@ describe('Drawings Selectors', () => {
   });
 
   it("getDrawingsLoaded() should return the current 'loaded' status", () => {
+    const result = drawingsQuery.getDrawingsLoaded(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it("getIsDownloadDrawingOverlayInProgress() should return the current 'loaded' status", () => {
+    storeState = {
+      drawings: {
+        isDownloadDrawingOverlayInProgress: truncate
+      },
+    };
     const result = drawingsQuery.getDrawingsLoaded(storeState);
 
     expect(result).toBe(true);
