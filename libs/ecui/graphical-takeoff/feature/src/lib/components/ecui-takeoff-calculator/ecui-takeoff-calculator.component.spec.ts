@@ -445,7 +445,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     createComponent();    
     fixture.detectChanges();
     
-    component.selectedEstimateItem = new EstimateItem("1", estimateItemId);
+    component.setSelectedEstimateItem(new EstimateItem("1", estimateItemId));
 
     changeValue.estimateItemId = component.selectedEstimateItem.id;
 
@@ -456,7 +456,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     expect(component.passes).toBeTruthy();
 
     component.onReviewPass(undefined);
+    expect(component.itemCalculatorHeaderPrefix).toBeFalsy();
     component.onReviewPass(new Pass());
-
+    expect(component.itemCalculatorHeaderPrefix).toBeTruthy();
   });   
 });
