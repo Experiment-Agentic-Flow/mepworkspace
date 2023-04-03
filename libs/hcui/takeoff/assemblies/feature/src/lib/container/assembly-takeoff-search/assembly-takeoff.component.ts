@@ -1,5 +1,5 @@
-import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { featureScopeName as sharedFeatureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -20,7 +20,7 @@ export class AssemblyTakeoffComponent implements OnInit, OnDestroy {
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
     private translocoService: TranslocoService,
-    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     const featureScope = scopes.find((x) => x.scope === sharedFeatureScopeName);
@@ -38,7 +38,7 @@ export class AssemblyTakeoffComponent implements OnInit, OnDestroy {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemAdded$.subscribe((e) => {
-      this.sharedTakeoffFacade.takeoffContentSelected(e.providerKey, e.data.id);
+      this.assemblyTakeoffFacade.takeoffContentSelected(e.providerKey, e.data.id);
     });
   }
 

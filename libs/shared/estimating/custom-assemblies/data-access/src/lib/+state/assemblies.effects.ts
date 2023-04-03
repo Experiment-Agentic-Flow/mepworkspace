@@ -23,7 +23,7 @@ function mapDiscoveryItemResponseToTopazItem(item: DiscoveryItemResponse): Topaz
 
   const topazItem: TopazItem = {
     id: item.componentId,
-    itemDescription: item.product.description,
+    itemDescription: item.product.name,
     size: discoveryItemMapper.componentSize(item),
     price: priceLaborDetail.unitPrice ?? 0,
     labor: priceLaborDetail.laborHours ?? 0,

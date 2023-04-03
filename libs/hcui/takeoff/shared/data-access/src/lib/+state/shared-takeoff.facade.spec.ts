@@ -10,38 +10,17 @@ import * as TakeoffSelectors from './shared-takeoff.selectors';
 
 describe('SharedTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
-  const initialState: SharedTakeoffState = {
-    activeTakeoff: undefined,
-    isTakeoffMeasureTypeReadOnly: false,
-    isTakeoffPanelOpen: false,
-    isLoaded: false,
-  };
-
+  
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [SharedTakeoffFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
+      providers: [SharedTakeoffFacade, provideMockStore({ }), provideMockActions(() => actions$)],
     });
   });
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
-  });
-
-  it('takeoffContentSelected() should dispatch takeoff content selected action', () => {
-    const storeMock = TestBed.inject(MockStore);
-    const dispatchSpy = spyOn(storeMock, 'dispatch');
-
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.takeoffContentSelected(Catalog.Topaz, '');
-
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      TakeoffActions.contentSelected({
-        catalog: Catalog.Topaz,
-        itemId: '',
-      })
-    );
   });
 
   describe('activeTakeoff$', () => {

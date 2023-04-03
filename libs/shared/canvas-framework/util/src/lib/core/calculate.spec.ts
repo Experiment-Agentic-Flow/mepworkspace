@@ -5,6 +5,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import Calculate from './calculate';
+import { CanvasBackgroundManager } from './canvas-background.manager';
 
 describe('Calculate', () => {
   beforeEach(() => {
@@ -13,6 +14,8 @@ describe('Calculate', () => {
     spyOn(ActiveCanvas.polygonLengthText, 'set');
 
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
+
+    spyOn(CanvasBackgroundManager, 'getDpi').and.returnValue(96);
   });
 
   let polygon;

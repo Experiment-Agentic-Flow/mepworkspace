@@ -19,11 +19,6 @@ export class SharedTakeoffFacade {
   takeoffCancelled$: Observable<void>;
   takeoffFinished$: Observable<void>;
 
-  // Shared Events
-  takeoffContentSelected(catalog: string, itemId: string) {
-    this.store.dispatch(TakeoffActions.contentSelected({ catalog, itemId }));
-  }
-
   constructor(private store: Store<any>, private actions$: Actions) {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getActiveTakeoff);
 

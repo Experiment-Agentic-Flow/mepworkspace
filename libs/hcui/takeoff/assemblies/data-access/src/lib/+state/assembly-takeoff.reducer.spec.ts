@@ -1,6 +1,7 @@
 import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './assembly-takeoff.reducer';
+import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 
 describe('AssemblyTakeoffReducer', () => {
   let state: AssemblyTakeoffState;
@@ -16,6 +17,18 @@ describe('AssemblyTakeoffReducer', () => {
       const result = assemblyTakeoffReducer(state, action);
 
       expect(result).toBe(state);
+    });
+  });
+
+  describe('contentSelected', () => {
+    it('should set the catalog the current content being taken off originates from', () => {
+      const contentCatalog = 'catalog';
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyTakeoffAction.contentSelected({ catalog: contentCatalog, itemId: '' })
+      );
+
+      expect(result.contentCatalog).toEqual(contentCatalog);
     });
   });
 });

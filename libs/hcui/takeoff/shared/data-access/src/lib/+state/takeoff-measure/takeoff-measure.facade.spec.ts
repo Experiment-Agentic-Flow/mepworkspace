@@ -4,19 +4,12 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
-import { SharedTakeoffPartialState, SharedTakeoffState } from '../shared-takeoff.reducer';
+import { SharedTakeoffPartialState} from '../shared-takeoff.reducer';
 import * as TakeoffActions from '../shared-takeoff.actions';
 import * as TakeoffMeasureActions from './takeoff-measure.actions';
 import { TakeoffMeasureFacade } from './takeoff-measure.facade';
 
 describe('TakeoffMeasureFacade', () => {
-  const initialState: SharedTakeoffState = {
-    activeTakeoff: undefined,
-    isTakeoffMeasureTypeReadOnly: false,
-    isTakeoffPanelOpen: false,
-    isLoaded: false,
-  };
-
   let store: MockStore<SharedTakeoffPartialState>;
   let actions$: ReplaySubject<any>;
 
@@ -26,9 +19,7 @@ describe('TakeoffMeasureFacade', () => {
       imports: [],
       providers: [
         TakeoffMeasureFacade,
-        provideMockStore({
-          initialState,
-        }),
+        provideMockStore({ }),
         provideMockActions(() => actions$),
       ],
     });
