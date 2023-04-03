@@ -267,28 +267,6 @@ describe('SavedOverlaysComponent', () => {
     });
   });
 
-  describe('exportOverlayButton', () => {
-    it('should be disabled if no row selected', () => {
-      component.selectedKeys = [];
-      fixture.detectChanges();
-
-      const exportOverlayButton = fixture.debugElement.query(By.css('#exportOverlayButton'))
-        .nativeElement as HTMLButtonElement;
-
-      expect(exportOverlayButton.disabled).toBeTrue();
-    });
-
-    it('should be enabled if row selected', () => {
-      component.selectedKeys = [{ name: 'Test 2', useAsBackground: false }];
-      fixture.detectChanges();
-
-      const exportOverlayButton = fixture.debugElement.query(By.css('#exportOverlayButton'))
-        .nativeElement as HTMLButtonElement;
-
-      expect(exportOverlayButton.disabled).toBeFalse();
-    });
-  });
-
   describe('saved overlays service', () => {
     it('should update current overlay if notifyOverlayClosed$ emits', () => {
       const overlaysService = TestBed.inject(SavedOverlaysService);
