@@ -443,7 +443,7 @@ describe('AssemblyLibrarySearchService', () => {
           { provider: 'accubid', data: { accubidLabor: 123, uom: '456', uomQuantity: 789, currency: 'USD' } },
         ] as DiscoveryContributor[]
       }
-      const assemblyConmponentSummary: any = {
+      const assemblyComponentSummary: any = {
         quantity: 1,
         frequency: 1
       }
@@ -476,7 +476,7 @@ describe('AssemblyLibrarySearchService', () => {
         } as LaborData
       }
 
-      const result = subject.mapItemDetailsToAssemblyComponent(topazRespnseItem, assemblyConmponentSummary);
+      const result = subject.mapItemDetailsToAssemblyComponent(topazRespnseItem, assemblyComponentSummary);
 
       expect(result).toEqual(expectedResult);
     });
