@@ -49,7 +49,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   //public isAttributeValueMappingDialogVisible$: Observable<AttributeValueMappingDialog>
   //public isAddNewPropertyValueDialogVisible$: Observable<NewPropertyValueDialog>
   public isToastVisibleFlag = false;
-  //public isConfigExistsFlag = false;
+  public isConfigExistsFlag = false;
   public manufacturerName: string;
   private unsubscribe = new Subject<void>();
   public parentDialogName: string;
@@ -163,18 +163,18 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public onJobNameClick(data) {
     this.manufacturerName = data.parentName;
     let onJobOpen;
+    const breadCrumbs = [
+      {
+        name: 'Job Management',
+        path: '/jobManagement',
+      },
+      {
+        name:  this.manufacturerName,
+        path: '',
+      },
+    ]
     switch (data.status) {
       case JobManagementStatus.HeaderMapping:
-        const breadCrumbs = [
-          {
-            name: 'Job Configuration',
-            path: '/jobManagement',
-          },
-          {
-            name:  this.manufacturerName,
-            path: '',
-          },
-        ]
         localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
         this.router.navigate(['/jobManagement/jobConfiguration'], {
           state: {
@@ -183,9 +183,15 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         })
         break;
       case JobManagementStatus.HeaderMappingApproved:
-        //this.isConfigExistsFlag = true;
+        this.isConfigExistsFlag = true;
         break;
       case JobManagementStatus.DerivedHeaderInProgress:
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/jobTransformation'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
         // onJobOpen = {
         //   name: this.manufacturerName,
         //   flag: true,
@@ -194,6 +200,12 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         // this.jobManagamentFacade.handleJobTransformDialog(onJobOpen);
         break;
       case JobManagementStatus.ConfigurationApprovalPending:
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/jobConfigurationReview'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
         // onJobOpen = {
         //   name: data.name,
         //   flag: true,
@@ -202,6 +214,12 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         // this.jobManagamentFacade.handleJobConfigReviewDialog(onJobOpen);
         break;
       case JobManagementStatus.ConfigurationReworkRequired:
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/jobConfigurationRework'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
         // onJobOpen = {
         //   name: data.name,
         //   flag: true,
@@ -210,6 +228,12 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         // this.jobManagamentFacade.handleJobConfigReworkDialog(onJobOpen);
         break;
       case JobManagementStatus.AttributeValueMapping:
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/attributeValueMapping'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
         // onJobOpen = {
         //   name: this.manufacturerName,
         //   flag: true,
@@ -237,19 +261,35 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  // public onConfigExistsDialogClose() {
-  //   this.isConfigExistsFlag = false;
-  // }
+  public onConfigExistsDialogClose() {
+    this.isConfigExistsFlag = false;
+  }
 
-  // public onConfigExistsDialogOpen() {
-  //   const onJobConfigDialogOpen = {
-  //     name: this.manufacturerName,
-  //     flag: true,
-  //     jobConfigData: jobConfigMock2,
-  //   };
-  //   this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
-  //   this.isConfigExistsFlag = false;
-  // }
+  public onConfigExistsDialogOpen() {
+    // const onJobConfigDialogOpen = {
+    //   name: this.manufacturerName,
+    //   flag: true,
+    //   jobConfigData: jobConfigMock2,
+    // };
+    // this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+    // this.isConfigExistsFlag = false;
+    const breadCrumbs = [
+      {
+        name: 'Job Management',
+        path: '/jobManagement',
+      },
+      {
+        name:  this.manufacturerName,
+        path: '',
+      },
+    ]
+    localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+    this.router.navigate(['/jobManagement/jobConfiguration'], {
+      state: {
+        breadCrumbs: breadCrumbs,
+      },
+    })
+  }
 
   // public onAddNewHeaderDialogClose() {
   //   let newHeader: AddNewHeaderDialog = {

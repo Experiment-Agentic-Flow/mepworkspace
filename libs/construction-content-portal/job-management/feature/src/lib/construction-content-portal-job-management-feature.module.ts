@@ -61,6 +61,22 @@ export const jobManagementFeatureRoutes: Route[] = [
   {
     path: 'jobConfiguration',
     component: JobConfigurationComponent
+  },
+  {
+    path: 'jobConfigurationRework',
+    component: JobConfigurationReworkComponent
+  },
+  {
+    path: 'jobConfigurationReview',
+    component: JobConfigurationReviewComponent
+  },
+  {
+    path: 'jobTransformation',
+    component: JobTransformationComponent
+  },
+  {
+    path: 'attributeValueMapping',
+    component: AttributeValueMappingComponent
   }
 ];
 

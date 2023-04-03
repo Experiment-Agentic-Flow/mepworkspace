@@ -58,17 +58,17 @@ export class JobConfigurationComponent implements OnInit {
     }
   }
 
-  onTabChange(event) {
+  public onTabChange(event) {
     this.activeTab = event.detail;
   }
 
-  public onJobConfigDialogClose(): void {
-    let confirmDialogObj = {
-      flag: true,
-      parentName: DialogNameEnum.JobConfig
-    }
-    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
-  }
+  // public onJobConfigDialogClose(): void {
+  //   let confirmDialogObj = {
+  //     flag: true,
+  //     parentName: DialogNameEnum.JobConfig
+  //   }
+  //   this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
+  // }
 
   // Downloading some sample file until backend is ready
   public downloadSourceFile(){
@@ -152,7 +152,7 @@ export class JobConfigurationComponent implements OnInit {
   }
 
   private onJobConfigPopulateData() {
-    this.jobConfigurationData = jobConfigMock1
+    this.jobConfigurationData = jobConfigMock1;
     this.jobConfigurationData.forEach(el=> {
         switch(el.mapStatus) {
           case 'User Input':

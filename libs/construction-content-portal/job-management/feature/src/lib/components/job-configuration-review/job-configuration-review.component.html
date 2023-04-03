@@ -1,71 +1,34 @@
 <div *transloco="let t; read: translationBaseSelector">
-  <ul class="nav nav-tabs" >
-    <li class="nav-item">
-      <a
-        class="nav-link active"
-        id="headerMappingReviewTab"
-        href="#headerMappingReview"
-        data-toggle="tab"
-        role="tab"
-        aria-controls="headerMappingReview"
-        aria-selected="true"
-        >
-        {{ t('headerMappingAndBusinessReview') }}
-      </a>
-    </li>
-    <li class="nav-item">
-      <a
-        [ngClass]="tabDisabled ? 'nav-link' : 'nav-link disabled'"
-        id="headerMappingPreviewTab"
-        href="#headerMappingPreview"
-        data-toggle="tab"
-        role="tab"
-        aria-controls="headerMappingPreview"
-        aria-selected="false"
-      >
-        {{ t('jobConfigurationPreview') }}
-      </a>
-    </li>
-  </ul>
+  <div class="job-configuration-breadcrumbs" *ngIf="breadcrumbList?.length">
+    <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
+  </div>
 
-  <div class="tab-content" id="jobConfigReviewTabContent">
-    <!-- First Tab -->
-    <div class="tab-pane fade show active" id="headerMappingReview" role="tabpanel" aria-labelledby="headerMappingReviewTab">
+  <modus-tabs [tabs]="tabs" (tabChange)="onTabChange($event)"></modus-tabs>
+
+  <div *ngIf="activeTab === 'Header Mapping And Business Rule Review'">
+    <div class="job-configuration-review-default">
       <div class="row job-config-header">
         <div class="col-xl-2">
           <label for="Input1">{{ t('priceEffective') }}*</label>
           <div class="dx-fieldset">
             <div class="dx-field">
               <div class="dx-field-value">
-                <dx-date-box type="date" [(ngModel)]="priceEffectiveDate" placeholder="{{t('dateFormat')}}"></dx-date-box>
+                <dx-date-box type="date" [(ngModel)]="priceEffectiveDate"
+                  placeholder="{{t('dateFormat')}}"></dx-date-box>
               </div>
             </div>
-            </div>
+          </div>
         </div>
         <div class="col-xl-2">
           <label for="Input1">{{ t('primaryKey') }}*</label>
-          <ng-select
-            class="primary-key"
-            [items]="importedFileHeaders"
-            bindLabel="importedFileHeader"
-            [multiple]="false"
-            [clearable]="false"
-            [searchable]="true"
-            [appendTo]="'body'"
-            [(ngModel)]="primaryKey"
-            placeholder="{{t('select')}}"
-          >
-        </ng-select>
+          <ng-select id="primaryKeyDropdown" class="primary-key" [items]="importedFileHeaders"
+            bindLabel="importedFileHeader" [multiple]="false" [clearable]="false" [searchable]="true"
+            [appendTo]="'body'" [(ngModel)]="primaryKey" placeholder="{{t('select')}}">
+          </ng-select>
         </div>
         <div class="col-xl-8 source-file">
-          <dx-button
-            class="source-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{ t('sourceFile') }}"
-            icon="/assets/images/download.svg"
-            (click)="downloadSourceFile()"
-          >
+          <dx-button id="downloadSourceFileBtn" class="source-btn" stylingMode="outlined" type="default"
+            text="{{ t('sourceFile') }}" icon="/assets/images/download.svg" (click)="downloadSourceFile()">
           </dx-button>
         </div>
       </div>
@@ -79,105 +42,75 @@
           [showBorders]="false"
           [showRowLines]="false"
           [showColumnLines]="false"
-          [hoverStateEnabled]="true"
-        >
+          [hoverStateEnabled]="true">
+
           <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
           <dxo-scrolling mode="infinite"></dxo-scrolling>
 
-          <dxi-column
-            [minWidth]="270"
-            caption="{{ t('importedFile') }} ({{ importedHeadersCount }})"
-            dataField="importedFileHeader"
-            cellTemplate="importedHeaderTemplate"
-          ></dxi-column>
-          <dxi-column
-            caption="{{ t('propertyGroup') }}"
-            dataField="propertyGroup"
-            cellTemplate="propertyGroupTemplate"
-          ></dxi-column>
-          <dxi-column
-            [minWidth]="220"
-            caption="{{ t('mapped') }}"
-            dataField="mappedTo"
-            cellTemplate="mappedToTemplate"
-          ></dxi-column>
-          <dxi-column
-            caption="{{ t('businessRule') }}"
-            dataField="businessRule"
-            cellTemplate="businessRulesTemplate"
-          ></dxi-column>
-          <dxi-column
-            caption="{{ t('notes') }}"
-            dataField="notes"
-            cellTemplate="notesTemplate"
-          ></dxi-column>
-          <dxi-column
-            caption="{{ t('approvalStatus') }}"
-            dataField="approvalStatus"
-            cellTemplate="approvalStatusTemplate"
-          ></dxi-column>
+          <dxi-column [minWidth]="270" caption="{{ t('importedFile') }} ({{ importedHeadersCount }})"
+            dataField="importedFileHeader" cellTemplate="importedHeaderTemplate"></dxi-column>
+          <dxi-column caption="{{ t('propertyGroup') }}" dataField="propertyGroup"
+            cellTemplate="propertyGroupTemplate"></dxi-column>
+          <dxi-column [minWidth]="220" caption="{{ t('mapped') }}" dataField="mappedTo"
+            cellTemplate="mappedToTemplate"></dxi-column>
+          <dxi-column caption="{{ t('businessRule') }}" dataField="businessRule"
+            cellTemplate="businessRulesTemplate"></dxi-column>
+          <dxi-column caption="{{ t('notes') }}" dataField="notes" cellTemplate="notesTemplate"></dxi-column>
+          <dxi-column caption="{{ t('approvalStatus') }}" dataField="approvalStatus"
+            cellTemplate="approvalStatusTemplate"></dxi-column>
+
           <mep-property-group-template></mep-property-group-template>
-          <mep-approval-status-cell-template (emitApprovalStatusValue)="receiveApprovalStatusValue()"></mep-approval-status-cell-template>          <mep-business-rules-cell-template></mep-business-rules-cell-template>
+          <mep-approval-status-cell-template (emitApprovalStatusValue)="receiveApprovalStatusValue()"></mep-approval-status-cell-template>
+          <mep-business-rules-cell-template></mep-business-rules-cell-template>
           <mep-imported-header-cell-template></mep-imported-header-cell-template>
           <mep-mapped-to-cell-template></mep-mapped-to-cell-template>
           <mep-notes-cell-template></mep-notes-cell-template>
         </dx-data-grid>
       </div>
-      <div class="job-config-footer d-flex">
-        <div>
-          <dx-button
-            class="footer-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{t('cancel')}}"
-            (click)="onJobConfigReviewDialogClose()"
-          >
-          </dx-button>
-        </div>
-        <div>
-          <dx-button
-            class="footer-btn"
-            stylingMode="contained"
-            type="default"
-            text="{{t('save')}}"
-          >
-          </dx-button>
-        </div>
-        <div>
-          <dx-button
-            class="footer-btn"
-            stylingMode="contained"
-            type="default"
-            text="{{t('reWork')}}"
-          >
-          </dx-button>
-        </div>
-        <div>
-          <dx-button
-            class="footer-btn"
-            stylingMode="contained"
-            type="default"
-            text="{{t('approve')}}"
-            [disabled]="approveButtonStatus"
-          >
-          </dx-button>
+
+      <div class="job-config-footer">
+        <div class="row">
+          <div class="btns col-xl-12">
+            <!-- <dx-button id="jobConfigReviewCancelBtn" class="cancel-btn" stylingMode="outlined" type="default"
+              text="{{t('cancel')}}" (click)="onJobConfigReviewDialogClose()">
+            </dx-button> -->
+            <dx-button
+              id="jobConfigReviewSaveBtn"
+              class="save-btn"
+              stylingMode="contained"
+              type="default"
+              text="{{t('save')}}">
+            </dx-button>
+            <dx-button
+              id="jobConfigReviewReworkBtn"
+              class="rework-btn"
+              stylingMode="contained"
+              type="default"
+              text="{{t('reWork')}}">
+            </dx-button>
+            <dx-button
+              id="jobConfigReviewApproveBtn"
+              class="approve-btn"
+              stylingMode="contained"
+              type="default"
+              text="{{t('approve')}}"
+              [disabled]="approveButtonStatus">
+            </dx-button>
+            <div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- Second Tab -->
-    <div class="tab-pane fade" id="headerMappingPreview" role="tabpanel" aria-labelledby="headerMappingPreviewTab">
+  <div *ngIf="activeTab === 'Job Configuration Preview'">
+    <div class="job-configuration-review-preview">
       <div class="row job-config-header">
         <div class="col-xl-6"></div>
         <div class="col-xl-6 source-file-preview">
-          <dx-button
-            class="source-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{ t('sourceFile') }}"
-            icon="/assets/images/download.svg"
-            (click)="downloadSourceFile()"
-          >
+          <dx-button id="jobConfigReviewPreviewSourceBtn" class="source-btn" stylingMode="outlined" type="default"
+            text="{{ t('sourceFile') }}" icon="/assets/images/download.svg" (click)="downloadSourceFile()">
           </dx-button>
         </div>
       </div>
@@ -188,4 +121,3 @@
   </div>
 
 </div>
-
