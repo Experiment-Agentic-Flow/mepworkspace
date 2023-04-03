@@ -666,11 +666,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         .translate('fieldDisplayNames.labEqRateTable.' + translocoKey)
         .replace('[[index]]', count.toString());
       if (translocoKey === 'baseRate') {
-        if (!this.labEqRateTable.baseRateColumns?.any((baserate) => baserate.name === defaultName)) {
+        if (!this.labEqRateTable.baseRateColumns?.any((baserate) => baserate.name.toLowerCase() === defaultName.toLowerCase())) {
           break;
         }
       } else if (translocoKey === 'userRate') {
-        if (!this.labEqRateTable.userRateColumns?.any((userrate) => userrate.name === defaultName)) {
+        if (!this.labEqRateTable.userRateColumns?.any((userrate) => userrate.name.toLowerCase() === defaultName.toLowerCase())) {
           break;
         }
       }

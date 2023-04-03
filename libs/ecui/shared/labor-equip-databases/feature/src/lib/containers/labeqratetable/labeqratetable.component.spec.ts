@@ -759,4 +759,14 @@ describe(LabEqRateTableComponent.name, () => {
     expect(component.baseRateColumnRows[0].nameLogic.errorCode).toBe('');
 
   });
+  it("should check for case sensitive", () => {
+    component.addBaseRateColumn();
+    component.baseRateColumnRows[0].name = 'name';
+    let br = new BaseRateColumn();
+    br.name = 'NAME'
+    component.baseRateColumnRows.push(new BaseRateColumnRow(br));
+    component.changeBaseRateColumnName(component.baseRateColumnRows[1],'name');
+    expect(component.baseRateColumnRows[1].nameLogic.errorCode).toBe('nameAlreadyExists2');
+
+  });
 });
