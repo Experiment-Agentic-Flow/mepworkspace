@@ -15,6 +15,10 @@
         "submittedOn": "Submitted On",
         "submittedBy": "Submitted By",
         "status": "Status",
-        "action": "Action"
+        "action": "Action",
+        "downloadPDF":"Download PDF",
+        "downloadExcel":"Download Excel",
+        "downloadEDI":"Download EDI",
+        "fileDownloadedSuccessfully":"File downloaded successfully"
     }
 }
