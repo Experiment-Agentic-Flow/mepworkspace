@@ -1,6 +1,6 @@
 import { using } from 'jasmine-test-cases';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { Gauge, Metal } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('Hvac standards Selectors', () => {
   describe('getSelectedShopId', () => {
@@ -27,6 +27,20 @@ describe('Hvac standards Selectors', () => {
           }
         };
         const result : string = hvacStandardsQuery.getSelectedMaterialId(storeState);
+        expect(result).toEqual(expectedResult);
+      });
+  });
+
+  describe('getSelectedStandardId', () => {
+    using
+      .cases(['StandardId1', 'StandardId2'])
+      .it('should return the selected standard id', (expectedResult) => {
+        const storeState = {
+          'hvac-standards': {
+            selectedStandardId: expectedResult
+          }
+        };
+        const result : string = hvacStandardsQuery.getSelectedStandardId(storeState);
         expect(result).toEqual(expectedResult);
       });
   });
@@ -60,6 +74,22 @@ describe('Hvac standards Selectors', () => {
       };
       const result = hvacStandardsQuery.getMetals(storeState);
       expect(result).toEqual(metals);
+    });
+  });
+
+  describe('getStandards', () => {
+    it('should return the standards', () => {
+      const standards: Standard[] = [
+        { standardId: 'standardId1', name: 'Standard 1'},
+        { standardId: 'standardId2', name: 'Standard 2'},
+      ];
+      const storeState = {
+        'hvac-standards': {
+          standards: standards
+        }
+      };
+      const result = hvacStandardsQuery.getStandards(storeState);
+      expect(result).toEqual(standards);
     });
   });
 });

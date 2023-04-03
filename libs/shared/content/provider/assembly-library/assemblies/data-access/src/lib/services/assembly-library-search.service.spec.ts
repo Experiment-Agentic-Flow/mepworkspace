@@ -1,13 +1,14 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryAttributes, DiscoveryContributor, DiscoveryItemResponse, DiscoveryProduct, DiscoveryReference } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
+import { LaborData, LengthCountAssemblyComponent, PricingData } from '@hcworkspace/shared/content/provider/model';
 
 describe('AssemblyLibrarySearchService', () => {
   let state: StateService;
@@ -420,6 +421,64 @@ describe('AssemblyLibrarySearchService', () => {
       );
 
       expect(result.calculationType).toEqual('Count');
+    });
+
+    it('should map all properties correctly', () => {
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      const topazRespnseItem: DiscoveryItemResponse = {
+        componentId: '517185',
+        componentName: 'Topaz Item',
+        references: { catalogNumber: 'SCH16B' } as DiscoveryReference,
+        attributes: { material: 'Metal' } as DiscoveryAttributes,
+        componentGroup: 'topaz group',
+        product: {
+          name: 'topaz item name',
+          class: 'topaz item class',
+          type: 'topaz item type',
+          line: 'topaz item line',
+          manufacturerName: 'topaz item manufacturer name'
+        } as DiscoveryProduct,
+        contributors: [
+          { provider: 'traser', data: { column3Price: 123, uom: '456', uomQuantity: 789, currency: 'USD' } },
+          { provider: 'accubid', data: { accubidLabor: 123, uom: '456', uomQuantity: 789, currency: 'USD' } },
+        ] as DiscoveryContributor[]
+      }
+      const assemblyComponentSummary: any = {
+        quantity: 1,
+        frequency: 1
+      }
+      const expectedResult: LengthCountAssemblyComponent = {
+        componentId: '517185',
+        componentName: 'Topaz Item',
+        calculationType: 'Count',
+        quantity: 1,
+        frequency: 1,
+        catalogNumber: 'SCH16B',
+        productName: 'topaz item name',
+        componentGroup: 'topaz group',
+        productClass: 'topaz item class',
+        productType: 'topaz item type',
+        productLine: 'topaz item line',
+        material: 'Metal',
+        manufacturerName: 'topaz item manufacturer name',
+        pricing: {
+          provider: 'traser',
+          list: 123,
+          uom: '456',
+          uomQuantity: 789,
+          currency: 'USD',
+        } as PricingData,
+        labor: {
+          provider: 'accubid',
+          value: 123,
+          uom: '456',
+          uomQuantity: 789
+        } as LaborData
+      }
+
+      const result = subject.mapItemDetailsToAssemblyComponent(topazRespnseItem, assemblyComponentSummary);
+
+      expect(result).toEqual(expectedResult);
     });
   });
 

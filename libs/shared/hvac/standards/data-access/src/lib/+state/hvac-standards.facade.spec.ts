@@ -5,7 +5,7 @@ import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
-import { Gauge, Metal } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {
   const gauges : Gauge[] = [
@@ -68,6 +68,23 @@ describe('HvacStandardsFacade', () => {
     expect(emits[0]).toEqual(selectedMaterialId);
   });
 
+  it('should return the selected standard id', () => {
+    const mockStore = TestBed.inject(Store);
+    const selectedStandardId = 'standardId';
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === hvacStandardsQuery.getSelectedStandardId) {
+        return of(selectedStandardId);
+      }
+      return EMPTY;
+    });
+
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    const emits = [];
+    subject.selectedStandardId$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(selectedStandardId);
+  });
+
   it('should dispatch an action to set the gauges', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
@@ -89,6 +106,17 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedMaterial({ materialId }));
   });
 
+  it('should dispatch an action to set the selected standard', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const standardId = 'standardId';
+
+    subject.setSelectedStandard(standardId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedStandard({ standardId }));
+  });
+
   it('should dispatch an action to load the metals', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
@@ -98,6 +126,17 @@ describe('HvacStandardsFacade', () => {
     subject.loadMetals(shopId);
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadMetals({ shopId }));
+  });
+
+  it('should dispatch an action to load the standards', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const shopId = 'shopId';
+
+    subject.loadStandards(shopId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandards({ shopId }));
   });
 
   it('should dispatch an action to edit the metals', () => {
@@ -110,6 +149,18 @@ describe('HvacStandardsFacade', () => {
     subject.editMetal(metalId, request);
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editMetal({ payload: { metalId, request } }));
+  });
+
+  it('should dispatch an action to edit the standards', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const standardId = 'standardId';
+    const request = { name: 'Standard name'};
+
+    subject.editStandard(standardId, request);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editStandard({ payload: { standardId, request } }));
   });
 
   it('should return the metals', () => {
@@ -148,5 +199,26 @@ describe('HvacStandardsFacade', () => {
     const emits = [];
     subject.gauges$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(gauges);
+  });
+
+  it('should return the standards', () => {
+    const mockStore = TestBed.inject(Store);
+    const standards: Standard[] = [
+      { standardId: 'standardId1', name: 'Standard 1' },
+      { standardId: 'standardId2', name: 'Standard 2' },
+    ];
+
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === hvacStandardsQuery.getStandards) {
+        return of(standards);
+      }
+      return EMPTY;
+    });
+
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    const emits = [];
+    subject.standards$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(standards);
   });
 });
