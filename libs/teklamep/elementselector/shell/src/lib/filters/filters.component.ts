@@ -10,7 +10,7 @@ import * as util from '@hcworkspace/teklamep/elementselector/util';
 import * as fromESShellAction from '../+state/elementselector-shell.actions';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 import { FilterItem, Property } from '@hcworkspace/teklamep/shared/content-service';
-import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ElementSelectorConfig, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { TranslocoService } from '@ngneat/transloco';
 import { first, take } from 'rxjs/operators';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
@@ -65,7 +65,7 @@ export class FiltersComponent implements OnInit {
     });
 
     this.filtersStore.pipe(select(fromESShellReducer.getShape)).subscribe((data) => {
-        this.currentShape = data.shape;   
+      this.currentShape = data.shape;
     });
 
     this.filtersStore.pipe(select(fromESShellReducer.getFittings)).subscribe((data) => {
@@ -95,8 +95,11 @@ export class FiltersComponent implements OnInit {
           }));
           this.categories = sortObjectsArrayByProperties(this.categories, nameof<FilterItem>('name'));
           if (this.categories && fitting) {
-            this.currentFitting = this.categories.find((category) =>  fitting.includes(category.id)) || this.categories[0];
-            this.isFitting = UserConfig.OpenMode === OpenMode.ForFittings;
+            this.currentFitting =
+              this.categories.find((category) => fitting.includes(category.id)) || this.categories[0];
+            this.isFitting =
+              (UserConfig.getPortalConfig<ElementSelectorConfig>()?.openMode ?? UserConfig.OpenMode) ===
+              OpenMode.ForFittings;
           }
         });
     }
@@ -141,7 +144,7 @@ export class FiltersComponent implements OnInit {
           newShape: event.itemData,
         })
       );
-      
+
       this.filtersStore.dispatch(
         fromESShellAction.changeProductLine({
           newSelectedProductLine: util.emptyString,

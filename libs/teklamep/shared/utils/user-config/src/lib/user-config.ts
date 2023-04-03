@@ -3,6 +3,28 @@
  */
 
 import { Injectable } from '@angular/core';
+import { DataInput, PortalConfigBase, PortalConfigurationManager } from './portal-configuration';
+
+export interface ElementSelectorConfig extends PortalConfigBase {
+  openMode: OpenMode;
+  isEditMode: boolean;
+  discipline: string;
+  shape: string;
+  trimbleIdForEdit: string;
+  commonProperties: Record<string, string>;
+}
+
+export interface ContentBrowserConfig extends PortalConfigBase {
+  isEditMode: boolean;
+  preselectedProductType: string;
+  preselectedComponentGroup: string;
+  trimbleIdForEdit: string;
+}
+
+export interface SystemManagerConfig extends PortalConfigBase {
+  content: string;
+  preselectedDiscipline: string;
+}
 
 export enum OpenMode {
   /// Pipes and Ducts
@@ -32,6 +54,7 @@ export class UserConfig {
   private static featureFlags: Record<string, boolean> = {};
   private static commonProperties: Record<string, string> = {};
   private static inputObjectName = UserConfig.stringEmpty;
+  private static portalConfig: PortalConfigBase;
   private static resultBoundObjectName: string;
   private static isDisciplineGiven = false;
   private static isShapeGiven = false;
@@ -68,6 +91,14 @@ export class UserConfig {
   ];
 
   public static showSearchBar = 'ShowSearchBar';
+
+  static get BasePortalConfig(): PortalConfigBase {
+    return UserConfig.portalConfig;
+  }
+
+  static getPortalConfig<T extends PortalConfigBase>(): T {
+    return UserConfig.portalConfig as T;
+  }
 
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
@@ -171,6 +202,12 @@ export class UserConfig {
 
   static resetPreselectedProductType() {
     this.preselectedProductType = UserConfig.stringEmpty;
+  }
+
+  static setCommunicationConfig<T extends PortalConfigBase>(params: URL, input: DataInput<T>): void {
+    this.getParametersFromURL(params);
+    const configurationManager = new PortalConfigurationManager();
+    this.portalConfig = configurationManager.getConfig<T>(input);
   }
 
   static setBoundObject(params: URL): string {

@@ -9,12 +9,18 @@ import * as fromESShellAction from './../+state/elementselector-shell.actions';
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import {
+  DataTransformationType,
+  ElementSelectorConfig,
+  OpenMode,
+  UserConfig,
+} from '@hcworkspace/teklamep/shared/utils/user-config';
 import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { SelectedItem, UtilsService } from '@hcworkspace/teklamep/elementselector/util';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { CacheService } from '@hcworkspace/teklamep/shared/cache-db';
+import { RequestController } from '../../../../../contentbrowser/shell/src/lib/requestController';
 
 @Component({
   selector: 'hcworkspace-element-selector-shell',
@@ -55,6 +61,7 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService,
     private readonly gainsightHelper: GainsightHelper,
+    private requestController: RequestController,
     private readonly cacheService: CacheService,
     private readonly utilsService: UtilsService,
     @Inject('gainsightKey') gainsightKey: string
@@ -67,8 +74,22 @@ export class ElementSelectorShellComponent implements OnInit {
    */
   ngOnInit() {
     const url = new URL(window.location.href);
-    this.boundObjectName = UserConfig.setBoundObject(url);
-    this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
+    UserConfig.setCommunicationConfig<ElementSelectorConfig>(url, {
+      accessToken: DataTransformationType.Default,
+      consent: DataTransformationType.Default,
+      featureFlags: DataTransformationType.JsonParse,
+      isEditMode: DataTransformationType.Default,
+      trimbleIdForEdit: DataTransformationType.Default,
+      commonProperties: DataTransformationType.JsonParse,
+      discipline: DataTransformationType.Default,
+      openMode: DataTransformationType.Default,
+      shape: DataTransformationType.Default,
+    });
+    if (!UserConfig.BasePortalConfig?.accessToken) {
+      this.boundObjectName = UserConfig.setBoundObject(url);
+    }
+    this.isFlowpathSelector =
+      OpenMode.ForFlowpaths === (UserConfig.getPortalConfig<ElementSelectorConfig>()?.openMode ?? UserConfig.OpenMode);
 
     if (UserConfig.ClearCache) {
       this.cacheService.clearCache();
@@ -88,16 +109,17 @@ export class ElementSelectorShellComponent implements OnInit {
    * Loads edit component
    */
   private initialize() {
-    if (UserConfig.TrimbleIdForEdit) {
+    const id = UserConfig.getPortalConfig<ElementSelectorConfig>()?.trimbleIdForEdit ?? UserConfig.TrimbleIdForEdit;
+    const commonProperties =
+      UserConfig.getPortalConfig<ElementSelectorConfig>().commonProperties ?? UserConfig.CommonProperties;
+    if (id) {
       this.storeEditComponent.dispatch(
         fromESShellAction.loadToBeEditedComponent({
-          id: UserConfig.TrimbleIdForEdit,
+          id: id,
         })
       );
-    } else if (UserConfig.CommonProperties && Object.keys(UserConfig.CommonProperties).length) {
-      this.storeEditComponent.dispatch(
-        fromESShellAction.loadCommonProperties({ commonProperties: UserConfig.CommonProperties })
-      );
+    } else if (commonProperties && Object.keys(commonProperties).length) {
+      this.storeEditComponent.dispatch(fromESShellAction.loadCommonProperties({ commonProperties: commonProperties }));
     } else {
       this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null, commonProperties: null }));
     }
@@ -111,7 +133,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.gainsightHelper.setupDataSharing(
       this.gainsightKey,
       IdentifyService.defaultESAccount,
-      UserConfig.Consent,
+      UserConfig.Consent ?? UserConfig.getPortalConfig<ElementSelectorConfig>().consent,
       this.boundObjectName
     );
   }
@@ -236,9 +258,11 @@ export class ElementSelectorShellComponent implements OnInit {
   }
 
   private getAdditionalParametersForNewRelic() {
-    let additionalParameters: any = UserConfig.TrimbleIdForEdit
-      ? { errorType: 'warning', issuedId: UserConfig.TrimbleIdForEdit }
-      : { errorType: 'warning' };
+    const issuedId =
+      UserConfig.TrimbleIdForEdit || UserConfig.getPortalConfig<ElementSelectorConfig>()?.trimbleIdForEdit
+        ? UserConfig.getPortalConfig<ElementSelectorConfig>()?.trimbleIdForEdit ?? UserConfig.TrimbleIdForEdit
+        : undefined;
+    let additionalParameters: any = issuedId ? { errorType: 'warning', issuedId: issuedId } : { errorType: 'warning' };
 
     if (this.selectedManufacturerName) {
       additionalParameters = { ...additionalParameters, manufacturer: this.selectedManufacturerName };
@@ -285,6 +309,8 @@ export class ElementSelectorShellComponent implements OnInit {
    * Method called on place/edit button
    */
   primaryButtonMethod() {
+    this.requestController.place(this.parsedValue);
+    this.requestController.closeWindow();
     this.aptrinsicService.aptrinsicTrack(
       this.primaryButtonTextName === 'place' ? AptrinsicConstants.placeButton : AptrinsicConstants.editButton,
       {}
@@ -296,6 +322,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * Method called on cancel button
    */
   secondaryButtonMethod() {
+    this.requestController.closeWindow();
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.cancelButton, {});
     if (this.enablePrimaryButton) {
       this.sendSelectedItemDataToGainsight();

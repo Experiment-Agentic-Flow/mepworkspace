@@ -22,7 +22,7 @@ export class RequestController {
   /**
    * Place
    */
-  public place(object: any) {
-    this.messageHandler.sendRequest('place', { obj: object }); //'obj' is the exact variable name from backend
+  public place(serializedObject: string) {
+    this.messageHandler.sendRequest('returnSerializedObject', { serializedString: serializedObject }); //'serializedString' is the exact variable name from backend
   }
 }

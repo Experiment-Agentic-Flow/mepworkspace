@@ -8,7 +8,11 @@ import { SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import {
+  DataTransformationType,
+  SystemManagerConfig,
+  UserConfig,
+} from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -71,7 +75,16 @@ export class SystemManagerShellComponent implements OnInit {
 
   ngOnInit() {
     const url = new URL(window.location.href);
-    this.boundObjectName = UserConfig.setBoundObject(url);
+    UserConfig.setCommunicationConfig<SystemManagerConfig>(url, {
+      accessToken: DataTransformationType.Default,
+      consent: DataTransformationType.Default,
+      featureFlags: DataTransformationType.JsonParse,
+      content: DataTransformationType.Default,
+      preselectedDiscipline: DataTransformationType.Default,
+    });
+    if (!UserConfig.BasePortalConfig?.accessToken) {
+      this.boundObjectName = UserConfig.setBoundObject(url);
+    }
 
     this.populateLists();
     UserConfig.AccessToken = this.dataManager.getAccessToken();
@@ -96,7 +109,7 @@ export class SystemManagerShellComponent implements OnInit {
     this.gainsightHelper.setupDataSharing(
       this.gainisghtKey,
       IdentifyService.defaultSMAccount,
-      UserConfig.Consent,
+      UserConfig.BasePortalConfig?.consent ?? UserConfig.Consent,
       this.boundObjectName
     );
   }

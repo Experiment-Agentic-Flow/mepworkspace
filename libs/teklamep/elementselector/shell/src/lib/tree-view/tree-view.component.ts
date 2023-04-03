@@ -30,7 +30,7 @@ import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { combineLatest } from 'rxjs';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ElementSelectorConfig, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Component({
   selector: 'hcworkspace-tree-view',
@@ -114,7 +114,10 @@ export class TreeViewComponent implements OnInit {
 
       // if is edit mode we should show loading till the selectable propertis are loaded only first time
       this.showLoadingScreenOnTreeView =
-        UserConfig.IsEditMode && this.firstSelectablePropsLoad ? selectablePropsLoadingState : treeViewLoadingState;
+        (UserConfig.getPortalConfig<ElementSelectorConfig>()?.isEditMode || UserConfig.IsEditMode) &&
+        this.firstSelectablePropsLoad
+          ? selectablePropsLoadingState
+          : treeViewLoadingState;
 
       // when selectablePropsLoadingState is true first time we should set firstLaodOfComponents on false
       if (selectablePropsLoadingState && this.firstSelectablePropsLoad) {
