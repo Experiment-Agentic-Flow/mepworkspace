@@ -514,9 +514,9 @@ export class AnnotationsEffects {
     )
   );
 
-  annotationStyleChanged$ = createEffect(() =>
+  annotationCompanyStyleChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationActions.annotationStyleChanged),
+      ofType(AnnotationActions.annotationCompanyStyleChanged),
       withLatestFrom(this.stylesFacade.companyStyles$, this.annotationsFacade.selectedAnnotationGroup$),
       concatMap(([action, styles, selectedAnnotation]) => {
         const selectedStyle = styles.find((s) => s.id === action.selectedStyleId);
@@ -551,6 +551,44 @@ export class AnnotationsEffects {
       })
     )
   );
+
+  annotationJobStyleChanged$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(AnnotationActions.annotationJobStyleChanged),
+    withLatestFrom(this.stylesFacade.jobStyles$, this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, styles, selectedAnnotation]) => {
+      const selectedStyle = styles.find((s) => s.id === action.selectedStyleId);
+      const {
+        lineColor: baseStroke,
+        fillColor: baseFill,
+        strokeWidth,
+        pointStyle: circleStyle,
+        pointColor: baseVertexStroke,
+        pointSize: radius,
+        pointText,
+        opacity,
+      } = selectedStyle;
+
+      const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
+      const commandArgs: AnnotationPropertiesToUpdate = {
+        groupId: selectedAnnotation.id,
+        strokeWidth,
+        baseVertexStroke,
+        baseFill,
+        baseStrokeDashArray,
+        baseStroke,
+        styleId: action.selectedStyleId,
+        circleStyle,
+        radius,
+        opacity,
+        pointText,
+        symbolPointId: selectedStyle.symbolPointId,
+      };
+
+      return of(AnnotationActions.updateAnnotationProperties(commandArgs));
+    })
+  )
+);
 
   annotationWorkspaceLabelChanged$ = createEffect(() =>
     this.actions$.pipe(

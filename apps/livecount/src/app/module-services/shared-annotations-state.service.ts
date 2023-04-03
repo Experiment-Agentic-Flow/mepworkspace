@@ -46,13 +46,13 @@ export class SharedAnnotationStateService extends StateService {
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
-  isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   isDrawingsLoaded$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(true);
   currentAdderOrElevationValue$: Observable<number>;
+  isIndustrySelectionEnabled$: Observable<boolean>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
 
@@ -136,7 +136,6 @@ export class SharedAnnotationStateService extends StateService {
     this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
     this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
     this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
-    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
@@ -145,6 +144,7 @@ export class SharedAnnotationStateService extends StateService {
     this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
+    this.isIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
 
     //end of constructor
   }
@@ -210,5 +210,10 @@ export class SharedAnnotationStateService extends StateService {
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
+  }
+
+  
+  downloadDrawingOverlay(overlay: DrawingOverlay) {
+    this.drawingsFacade.downloadDrawingOverlay(overlay);
   }
 }

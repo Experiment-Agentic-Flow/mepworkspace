@@ -101,22 +101,8 @@ describe('TakeoffCreateCustomItemComponent', () => {
     });
 
     describe('Configuration', () => {
-      it('should set the panel height', () => {
-        component.panelHeight = '100';
-        fixture.detectChanges();
-
-        expect(sliderPanel.panelHeight).toEqual('100');
-      });
-
       it('should set the panel width', () => {
         expect(sliderPanel.panelWidth).toEqual('382');
-      });
-
-      it('should set the top position', () => {
-        component.panelTopPosition = '20';
-        fixture.detectChanges();
-
-        expect(sliderPanel.panelTopPosition).toEqual('20');
       });
 
       it('should show the panel on the right', () => {

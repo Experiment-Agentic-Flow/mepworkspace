@@ -68,8 +68,8 @@ export class OrdersEffects {
     this.actions$.pipe(
       ofType(OrdersActions.syncOrderSuccess),
       concatMapTo(this.ordersFacade.order$.pipe(take(1))),
-      mergeMap((order, _) => {
-        return [OrdersActions.saveOrder(), OrdersActions.loadOrder({ orderId: order.id })];
+      mergeMap((_) => {
+        return [OrdersActions.saveOrder()];
       })
     )
   );

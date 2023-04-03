@@ -4,26 +4,36 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-
+import { StateService } from '../../application-services/state.service';
 import { StyleSelectorComponent } from './style-selector.component';
 
 describe('StyleSelectorComponent', () => {
   let component: StyleSelectorComponent;
   let fixture: ComponentFixture<StyleSelectorComponent>;
-  const stylesFacadeStub = {
-    companyStyles$: of(),
-    jobStyles$: of(),
-  };
-
-  const router: Router = <any>{
-    navigate() {},
-  };
+  let stylesFacade: StylesFacade;
+  let stateService: StateService;
+  let router: Router;
 
   beforeEach(async () => {
+    stylesFacade = MockService(StylesFacade, {
+      companyStyles$: of(),
+      jobStyles$: of(),
+    });
+
+    stateService = MockService(StateService, {
+      isIndustrySelectionEnabled$: of(false),
+    });
+
+    router = {
+      navigate: (() => {}) as any,
+    } as Router;
+
     await TestBed.configureTestingModule({
       imports: [
         NgSelectModule,
@@ -35,8 +45,9 @@ describe('StyleSelectorComponent', () => {
       declarations: [StyleSelectorComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
-        { provide: Router, useFactory: () => router },
+        { provide: StylesFacade, useValue: stylesFacade },
+        { provide: StateService, useValue: stateService },
+        { provide: Router, useValue: router },
       ],
     }).compileComponents();
   });
@@ -54,6 +65,10 @@ describe('StyleSelectorComponent', () => {
 
   describe('ngOnChanges()', () => {
     it('should set _selectedStyle for the input selectedStyle', () => {
+      const COMPANY_STYLES_MOCK = <any>[{ id: '1', name: 'company-style-1' }];
+      stateService.isIndustrySelectionEnabled$ = of(false);
+      stylesFacade.companyStyles$ = of(COMPANY_STYLES_MOCK);
+
       createComponent();
       component.selectedStyleId = null;
       component.ngOnChanges({ selectedStyle: new SimpleChange(null, 'test-style-Id', true) });
@@ -71,6 +86,30 @@ describe('StyleSelectorComponent', () => {
     });
   });
 
+  it('setupStyles() should set company styles if industry selection feature is not enabled', () => {
+    const COMPANY_STYLES_MOCK = <any>[{ id: '1', name: 'company-style-1' }];
+    stateService.isIndustrySelectionEnabled$ = of(false);
+    stylesFacade.companyStyles$ = of(COMPANY_STYLES_MOCK);
+
+    fixture = TestBed.createComponent(StyleSelectorComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.filteredStyles).toEqual(COMPANY_STYLES_MOCK);
+  });
+
+  it('setupStyles() should set job styles if industry selection feature is enabled', () => {
+    const JOB_STYLES_MOCK = <any>[{ id: '1', jobId: 'job-id-1', name: 'job-style-1' }];
+    stateService.isIndustrySelectionEnabled$ = of(true);
+    stylesFacade.jobStyles$ = of(JOB_STYLES_MOCK);
+
+    fixture = TestBed.createComponent(StyleSelectorComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.filteredStyles).toEqual(JOB_STYLES_MOCK);
+  });
+
   it('onStyleSelectionChanged should emit styleSelectionChanged event', () => {
     createComponent();
     spyOn(component.styleSelectionChanged, 'emit');
@@ -79,7 +118,6 @@ describe('StyleSelectorComponent', () => {
   });
 
   it('should call onManageStyleClicked', () => {
-    const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
 
     createComponent();
@@ -92,6 +130,10 @@ describe('StyleSelectorComponent', () => {
   });
 
   it('openStyleSelector() should open styleComponent', () => {
+    const COMPANY_STYLES_MOCK = <any>[{ id: '1', name: 'company-style-1' }];
+    stateService.isIndustrySelectionEnabled$ = of(false);
+    stylesFacade.companyStyles$ = of(COMPANY_STYLES_MOCK);
+
     createComponent();
     const styleSpy = spyOn(component.styleComponent, 'open');
     component.openStyleSelector();
@@ -111,12 +153,12 @@ describe('StyleSelectorComponent', () => {
 
   describe('style filtering', () => {
     it('should filter styles based on filter text and return filtered list', () => {
-      stylesFacadeStub.companyStyles$ = of([
+      stylesFacade.companyStyles$ = of([
         { id: 'styleId1', name: 'style1' },
         { id: 'styleId2', name: 'style2' },
         { id: 'styleId3', name: 'style3' },
         { id: 'styleId4', name: 'style4' },
-      ]);
+      ] as Style[]);
 
       createComponent();
 
@@ -134,8 +176,8 @@ describe('StyleSelectorComponent', () => {
           { id: 'styleId2', name: 'style2' },
           { id: 'styleId3', name: 'style3' },
           { id: 'styleId4', name: 'style4' },
-        ];
-        stylesFacadeStub.companyStyles$ = of(stylesArray);
+        ] as Style[];
+        stylesFacade.companyStyles$ = of(stylesArray);
 
         createComponent();
 
@@ -148,12 +190,12 @@ describe('StyleSelectorComponent', () => {
     });
 
     it('should reset filter when clear is called', () => {
-      stylesFacadeStub.companyStyles$ = of([
+      stylesFacade.companyStyles$ = of([
         { id: 'styleId1', name: 'style1' },
         { id: 'styleId2', name: 'style2' },
         { id: 'styleId3', name: 'style3' },
         { id: 'styleId4', name: 'style4' },
-      ]);
+      ] as Style[]);
 
       createComponent();
 

@@ -21,6 +21,7 @@ export abstract class StateService {
   abstract enableDetachedWindows$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
+  abstract isStylesIndustrySelectionEnabled$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract loadAllScales();
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);

@@ -13,6 +13,7 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { FABRIC_MOUSE_EVENT_BUTTONS, MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
+import { CanvasBackgroundManager } from '../core/canvas-background.manager';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PatternUtils } from '../core/utilities.pattern';
@@ -44,6 +45,8 @@ describe('PatternSearchTool', () => {
     spyOn(Calculate, 'getPatternCoordsFromCanvasCoords');
     spyOn(Calculate, 'is90DegreesRotation');
     spyOn(Calculate, 'isPointInPolygon');
+
+    spyOn(CanvasBackgroundManager, 'getDpi').and.returnValue(96);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -82,6 +85,15 @@ describe('PatternSearchTool', () => {
 
     patternSearchTool = new PatternSearchTool(patternUtils, toastService, translocoService, utilities, workspaceUtil);
     patternSearchTool.initialize(canvas);
+  });
+
+  describe('cancelRun', () => {
+    it('should call Utilities.resetActiveTool', () => {
+      spyOn(Utilities, 'resetActiveTool');
+      patternSearchTool.cancelRun({ isExternal: false });
+
+      expect(Utilities.resetActiveTool).toHaveBeenCalled();
+    });
   });
 
   describe('onMouseUp', () => {

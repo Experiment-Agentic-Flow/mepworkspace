@@ -79,7 +79,9 @@
   }
 }
 
-#pricing-and-labor, #item-details, #takeoff-section {
+#pricing-and-labor,
+#item-details,
+#takeoff-section {
   padding: 0 15px;
 }
 
@@ -165,14 +167,17 @@ input::-webkit-inner-spin-button {
   max-width: 77px;
 }
 
-.header{
+.header {
   display: flex;
   justify-content: flex-start;
   max-height: 50px;
 }
 
 :host ::ng-deep #createCustomItemSliderPanel {
-  & .side-panel {
-    margin-top: 40px;
+  .header {
+    .title {
+      margin: 4px 0 0 4px;
+      padding: 8px;
+    }
   }
 }

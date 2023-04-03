@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -38,7 +38,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private layersFacade: LayersFacade,
     private layerGridConfig: ManageAnnotationLayersGridConfig,
-    private confirmationDialog: ConfirmationDialog,
+    private dialogService: MepDialogService,
     private stateService: StateService
   ) {
     this.configureGridOptions();
@@ -46,6 +46,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   private configureGridOptions() {
     this.gridOptions = this.layerGridConfig.getGridOptions();
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
@@ -92,7 +93,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     ] as MEPToolbarItem[];
 
     //Wanted to refresh the grid on any changes in layers or styles
-    combineLatest([this.layersFacade.activeLayers$, this.stateService.companyStyles$])
+    combineLatest([this.layersFacade.activeLayers$, this.stateService.styles$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([activeLayers, _]) => {
         this.gridOptions.dataSource = activeLayers;
@@ -131,7 +132,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   }
 
   onDeleteLayer() {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    const deleteDialog = this.dialogService.deleteConfirmation();
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.layersFacade.deleteLayer();
