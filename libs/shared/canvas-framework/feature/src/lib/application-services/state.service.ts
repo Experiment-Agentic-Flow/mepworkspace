@@ -8,11 +8,7 @@ import {
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract enableCopyPasteAnnotations$: Observable<boolean>;
-
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
-
-  abstract enableArrowTool$: Observable<boolean>;
 
   abstract enableDrawingCompare$: Observable<boolean>;
 
@@ -45,7 +41,6 @@ export abstract class StateService {
   abstract enableDebugTool$: Observable<boolean>;
   abstract enableManualLinkedCountTool$: Observable<boolean>;
   abstract enableManualLinkedLengthTool$: Observable<boolean>;
-  abstract enableLinkedViewTool$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
   abstract enableRenderPDFOnCanvas$: Observable<boolean>;

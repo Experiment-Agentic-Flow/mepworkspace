@@ -5,7 +5,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -19,7 +19,6 @@ import { ToolsProvider } from './tools.provider';
   providedIn: 'root',
 })
 export class ToolsService implements OnDestroy {
-  private enableArrowTool = false;
   private enableDrawingCompare = false;
   private enableManualCountTool = false;
   private enableManualLinkedCountTool = false;
@@ -29,7 +28,6 @@ export class ToolsService implements OnDestroy {
   private enableAreaTool = false;
   private enableLegend = false;
   private enableDebugTool = false;
-  private enableLinkedViewTool = false;
   private enableAddersAndElevations = false;
   private isMeasurementSummary = false;
   alive = true;
@@ -39,9 +37,6 @@ export class ToolsService implements OnDestroy {
     stateService: StateService,
     private translocoService: TranslocoService
   ) {
-    stateService.enableArrowTool$.pipe(takeWhile(() => this.alive)).subscribe((enableArrowTool) => {
-      this.enableArrowTool = enableArrowTool;
-    });
     stateService.enableManualCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualCountTool) => {
       this.enableManualCountTool = enableManualCountTool;
     });
@@ -72,9 +67,6 @@ export class ToolsService implements OnDestroy {
       });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
-    });
-    stateService.enableLinkedViewTool$.pipe(takeWhile(() => this.alive)).subscribe((enableLinkedViewTool) => {
-      this.enableLinkedViewTool = enableLinkedViewTool;
     });
     stateService.enableAddersElevation$.pipe(takeWhile(() => this.alive)).subscribe((enableAddersElevation) => {
       this.enableAddersAndElevations = enableAddersElevation;
@@ -459,17 +451,13 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.rectangle);
     tools.push(this.toolsProvider.circle);
     tools.push(this.toolsProvider.stickyNote);
-    if (this.enableArrowTool) {
-      tools.push(this.toolsProvider.arrow);
-    }
+    tools.push(this.toolsProvider.arrow);
     tools.push(this.toolsProvider.highlighterLine);
     tools.push(this.toolsProvider.highlighter);
 
     !detached && tools.push(this.toolsProvider.dimensionLine);
 
-    if (this.enableLinkedViewTool) {
-      !detached && tools.push(this.toolsProvider.linkedView);
-    }
+    !detached && tools.push(this.toolsProvider.linkedView);
 
     return tools;
   }

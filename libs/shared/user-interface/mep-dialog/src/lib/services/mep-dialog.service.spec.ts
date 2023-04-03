@@ -5,7 +5,6 @@ import { DialogService } from '@ngneat/dialog';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {
   defaultDeleteConfirmationDialog,
-  defaultOkConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
   MEPDialogOptions,
@@ -72,29 +71,6 @@ describe('MepDialogService', () => {
           primaryButtonText: options.primaryButtonText,
           secondaryButtonText: options.secondaryButtonText,
           isCloseButtonDisabled: options.isCloseDisabled,
-        },
-      });
-    });
-  });
-
-  describe('okConfirmation', () => {
-    it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
-
-      mepDialogService.okConfirmation();
-
-      const translationKey = `${featureScopeName}.`;
-      expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-        enableClose: false,
-        width: defaultOkConfirmationDialog.dialogWidth,
-        height: defaultOkConfirmationDialog.dialogHeight,
-        minHeight: defaultOkConfirmationDialog.dialogMinHeight,
-        data: {
-          title: defaultOkConfirmationDialog.title,
-          message: defaultOkConfirmationDialog.message,
-          primaryButtonText: translationKey + defaultOkConfirmationDialog.primaryButtonText,
-          secondaryButtonText: defaultOkConfirmationDialog.secondaryButtonText,
-          isCloseButtonDisabled: defaultOkConfirmationDialog.isCloseDisabled,
         },
       });
     });

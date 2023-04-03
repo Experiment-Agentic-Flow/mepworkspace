@@ -97,7 +97,6 @@ import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CO
 import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
-import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
@@ -135,7 +134,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let multiWindowService: MultiWindowService;
   let annotationsService: AnnotationsService;
-  let savedOverlaysService: SavedOverlaysService
+  let savedOverlaysService: SavedOverlaysService;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -246,6 +245,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       setSelectedSearchId: jasmine.createSpy('setSelectedSearchId') as any,
       updateSelectedMatches: jasmine.createSpy('updateSelectedMatches') as any,
       updateCounts: jasmine.createSpy('updateCounts') as any,
+      isStylesIndustrySelectionEnabled$: EMPTY,
       isCountedUpdated$: EMPTY,
       activeDrawingSearches$: of([]),
       selectedEstimate$: EMPTY,
@@ -766,6 +766,16 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onCompareDrawingClicked();
 
       expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
+    });
+  });
+
+  describe('currentOverlayChanged', () => {
+    it('Should set currentDrawingOverlay to the overlay passed in ', () => {
+      component.currentDrawingOverlay = null;
+
+      component.currentOverlayChanged(<any>{ id: '123' });
+
+      expect(component.currentDrawingOverlay).toEqual(<any>{ id: '123' });
     });
   });
 
@@ -3226,6 +3236,50 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('load job styles in ngOnInit', () => {
+    it('should load job styles when they are not loaded and styles industry selection feature is enabled', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of([]);
+      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(true);
+      stateService.selectedEstimateId$ = of('estimate-id');
+
+      component.ngOnInit();
+
+      expect(loadJobStylesSpy).toHaveBeenCalledWith('estimate-id');
+    });
+
+    it('should not load job styles when they are already loaded', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of(<any>[{ id: '1', jobId: 'job-id', name: 'style-name' }]);
+      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(true);
+      stateService.selectedEstimateId$ = of('estimate-id');
+
+      component.ngOnInit();
+
+      expect(loadJobStylesSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not load job styles when styles industry selection feature is not enabled', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of([]);
+      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(false);
+      stateService.selectedEstimateId$ = of('estimate-id');
+
+      component.ngOnInit();
+
+      expect(loadJobStylesSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('allLayers$ subscribe in ngOnInit', () => {
     it('should set value for layers', () => {
       const layers = new Object() as LayerNode[];
@@ -3800,21 +3854,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: false, name: 'physical-drawing' } as Drawing);
 
         expect(component.closeFilterAndViewsPanel).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('annotationProperties', () => {
-      describe('isAnnotationPanelEnabled$', () => {
-        [true, false].forEach((value) =>
-          it(`should provide value (${value}) based on feature flag`, () => {
-            stateService.featureAnnotationProperties$ = hot('a', { a: value });
-
-            component.ngOnInit();
-            fixture.detectChanges();
-
-            expect(component.isAnnotationPanelEnabled$).toBeObservable(hot('a', { a: value }));
-          })
-        );
       });
     });
 
@@ -5340,7 +5379,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const overlaysService = TestBed.inject(SavedOverlaysService);
       spyOn(overlaysService, 'closeOverlayClicked');
       component.currentDrawingOverlay = <any>{ id: 'test' };
-      
+
       component.onCloseCurrentOverlay();
 
       expect(component.currentDrawingOverlay).toBeNull();

@@ -18,8 +18,9 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DataProviderMock } from '../mocks/data.provider.mock';
 import { DiscoveryService } from '../discovery-service/discovery.service';
-import { UserConfig } from '../user-config/user-config';
 import { using } from 'jasmine-test-cases';
+import { SolutionsState } from './quick-connector-shell.reducer';
+import { Store } from '@ngrx/store';
 
 describe('QCEffects', () => {
   let qcEffects: QCEffects;
@@ -28,6 +29,7 @@ describe('QCEffects', () => {
   const state = {
     Solutions: {
       solutions: StateMocks.solutionsWithArticleData,
+      solutionsWithDescriptions: null,
       selectedSolution: null,
       showSolutionsLoadingScreen: true,
       error: null,
@@ -116,15 +118,34 @@ describe('QCEffects', () => {
 
     const service = TestBed.inject(DiscoveryService);
 
-    spyOn(service, 'getComponents').and.returnValue(cold('b|', { b: DataProviderMock.noEntities }));
+    spyOn(service, 'getComponents').and.returnValue(cold('b|', { b: [] }));
 
     expect(qcEffects.loadEntities$).toBeObservable(
       hot('-a', {
         a: actions.loadDescriptions({
-          entities: StateMocks.noEntities,
+          entities: [],
         }),
       })
     );
+  });
+
+  it('loadEntities - direct connection', () => {
+    actions$ = hot('-a', {
+      a: actions.loadSuccess({ solutions: StateMocks.directConnectionSolution }),
+    });
+    
+    const service = TestBed.inject(DiscoveryService);
+
+    spyOn(service, 'getComponents').and.returnValue(cold('b|', { b: [] }));
+
+    expect(qcEffects.loadEntities$).toBeObservable(
+      hot('-a', {
+        a: actions.loadDescriptions({
+          entities: [],
+        }),
+      })
+    );
+  
   });
 
   it('loadEntitites throw error', () => {

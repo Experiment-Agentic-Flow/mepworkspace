@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
@@ -166,6 +166,17 @@ describe('SharedDrawingsStateService', () => {
     expect(emits[0]).toEqual('Estimate Id 1');
   });
 
+  describe('setProjectOnEstimateRoute', () => {
+    [null, 'set-project'].forEach((value) => {
+      it(`should return ${value} if ${value ? 'has' : 'has NOT'} redirect route to set project page`, () => {
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        subject.setProjectOnEstimateRoute = value;
+
+        expect(subject.setProjectOnEstimateRoute).toEqual(value);
+      });
+    });
+  });
+
   it('should saveEstimate', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
@@ -205,17 +216,6 @@ describe('SharedDrawingsStateService', () => {
     expect(selectPhysicalDrawingSpy).toHaveBeenCalledWith(drawingId);
   });
 
-  describe('isometricScale$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableDetachedWindows$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -223,17 +223,6 @@ describe('SharedDrawingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
         const subject = TestBed.inject(SharedDrawingsStateService);
         expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('drawingExportDisabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingExport: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.drawingExportDisabled$).toBeObservable(hot('a', { a: !value }));
       })
     );
   });

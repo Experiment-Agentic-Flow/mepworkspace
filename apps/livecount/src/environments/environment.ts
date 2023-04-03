@@ -26,7 +26,7 @@ export const environment: IEnvironment = {
   },
   get annotationsStylesURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
-   //return 'http://localhost:49791/annotationsstyles';
+    //return 'http://localhost:49791/annotationsstyles';
   },
 
   get licenseURIv3() {
@@ -97,25 +97,15 @@ export const environment: IEnvironment = {
     return 'https://lmp-stg.mepdevelopment.com';
   },
   features: {
-    copyPasteAnnotations: false,
     addersElevation: true,
     settings: true,
-    dimensionTool: false,
-    arrowTool: false,
-    highlighterTool: false,
-    rectangularWorkspaceTool: false,
-    showOnDrawing: false,
     drawingLegend: true,
     symbolPoints: false,
-    polygonWorkspaceTool: false,
     manualCountTool: true,
     lengthTool: true,
-    annotationProperties: false,
-    drawingExport: false,
     autoCountTool: false,
     areaTool: true,
     mergeSplit: true,
-    canvasRendering: false,
     createJobs: false,
     drawingCompare: false,
     keyboardShortcuts: false,
@@ -125,8 +115,6 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
-    pinnedViews: false,
-    linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
     measurementSummary: false,

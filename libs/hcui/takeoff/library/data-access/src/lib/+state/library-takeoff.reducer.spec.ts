@@ -20,6 +20,15 @@ describe('LibraryTakeoffReducer', () => {
     });
   });
 
+  describe('contentSelected', () => {
+    it('should set the catalog the content originates from', () => {
+      const contentCatalog = 'catalog';
+      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentSelected({ catalog: contentCatalog, itemId: '' }));
+
+      expect(result.contentCatalog).toEqual(contentCatalog);
+    });
+  });
+
   describe('availableSizesLoaded', () => {
     it('should set the available sizes', () => {
       const loadedSizes = ['1x1', '2x2'];

@@ -44,7 +44,7 @@
           ></titlebar-dropdown>
         </div>
       </div>
-      <div *ngIf="showRightNavMenu" class="col disableSelection">
+      <div class="col disableSelection">
         <div class="float-right">
           <div class="dropdown">
             <button class="dropdown-toggle user-icon-button" type="button" aria-haspopup="true" aria-expanded="false">
@@ -137,7 +137,7 @@
             id="{{ item.id }}"
             [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
             routerLink="{{ item.link }}"
-            (click)="clickMenu(item.text)"
+            (click)="clickMenu(item.text, item.link)"
             tabindex="0"
             (keyup)="onKeyMenu($event, item.text, item.link)"
             [title]="isMenuExpanded ? '' : item.text"

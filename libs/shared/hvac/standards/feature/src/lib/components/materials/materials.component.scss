@@ -1,0 +1,93 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+
+.materials {
+  height: 100%;
+  width: 100%;
+  background-color: white;
+}
+
+::ng-deep as-split > as-split-area.as-split-area#materialsTreeArea {
+  overflow-y: hidden;
+}
+
+::ng-deep mep-tree {
+  width: 284px;
+  height: 100%;
+  display: block;
+
+  & #materialsTreeToolbar {
+    width: 100%;
+  }
+
+  & #materialsTreeView {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.select-material {
+  font-weight: 700;
+  font-size: 12px;
+  color: $col_gray_13;
+  padding-left: 4px;
+}
+
+#noItemsCardContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100% - 50px);
+  width: 100%;
+}
+
+#noItemsCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 400px;
+  height: 192px;
+  background-color: $col_neutral_gray_light;
+  border-radius: 32px;
+
+  background-image: url('/assets/images/left-panel.svg');
+  background-repeat: no-repeat;
+  background-position: 50% 16%;
+}
+
+#noItemsMessage {
+  padding-top: 80px;
+}
+
+#noItemsTitle {
+  width: 400px;
+  height: 14px;
+
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 28px;
+
+  text-align: center;
+  letter-spacing: 0.0015em;
+  text-transform: capitalize;
+  color: $col_trimble_gray;
+
+}
+
+#noItemsBody {
+  width: 400px;
+  height: 21px;
+  padding-top: 22px;
+
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+  text-align: center;
+  letter-spacing: 0.0015em;
+  color: black;
+}

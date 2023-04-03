@@ -39,12 +39,10 @@ export class SharedAnnotationStateService extends StateService {
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   enableAddersElevation$: Observable<boolean>;
   enableUnlinkedFeature$: Observable<boolean>;
-  featureAnnotationProperties$: Observable<boolean>;
   featureSaveOverlays$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
-  isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   isDrawingsLoaded$: Observable<boolean>;
@@ -124,9 +122,6 @@ export class SharedAnnotationStateService extends StateService {
           environmentFeatures.lengthTool
       )
     );
-    this.featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties)
-    );
     this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
     this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
       map(([layer, styleId]) => {
@@ -144,7 +139,6 @@ export class SharedAnnotationStateService extends StateService {
     this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
     this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
     this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
-    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
@@ -209,11 +203,19 @@ export class SharedAnnotationStateService extends StateService {
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
   }
 
+  replaceDrawingOverlay(overlay: DrawingOverlay) {
+    this.drawingsFacade.replaceDrawingOverlay(overlay);
+  }
+
   getDrawingOverlays(estimateId: string) {
     this.drawingsFacade.getDrawingOverlays(estimateId);
   }
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
+  }
+
+  downloadDrawingOverlay(overlay: DrawingOverlay) {
+    this.drawingsFacade.downloadDrawingOverlay(overlay);
   }
 }

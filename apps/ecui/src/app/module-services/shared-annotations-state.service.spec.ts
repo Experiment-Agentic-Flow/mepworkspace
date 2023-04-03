@@ -73,6 +73,8 @@ describe('SharedAnnotationStateService', () => {
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
     deleteDrawingOverlay() {},
+    downloadDrawingOverlay() {},
+    replaceDrawingOverlay() {},
   };
 
   const scalesFacadeStub = {
@@ -273,17 +275,6 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  describe('featureAnnotationProperties$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AnnotationProperties: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.featureAnnotationProperties$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('featureSaveOverlays$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -421,17 +412,6 @@ describe('SharedAnnotationStateService', () => {
 
       expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
     });
-  });
-
-  describe('isometricScale$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   describe('createLinkedView', () => {
@@ -583,6 +563,20 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
+  describe('replaceDrawingOverlay', () => {
+    it('should call replaceDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacadeStub, 'replaceDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.replaceDrawingOverlay(overlayMock);
+
+      expect(drawingsFacadeStub.replaceDrawingOverlay).toHaveBeenCalled();
+    });
+  });
+
   describe('deleteDrawingOverlay', () => {
     it('should call deleteDrawingOverlay from DrawingsFacade', () => {
       const estimateId = 'estimateId';
@@ -596,6 +590,20 @@ describe('SharedAnnotationStateService', () => {
       subject.deleteDrawingOverlay(estimateId);
 
       expect(drawingsFacadeStub.deleteDrawingOverlay).toHaveBeenCalled();
+    });
+  });
+
+  describe('downloadDrawingOverlay', () => {
+    it('should call downloadDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacadeStub, 'downloadDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.downloadDrawingOverlay(overlayMock);
+
+      expect(drawingsFacadeStub.downloadDrawingOverlay).toHaveBeenCalledWith(overlayMock);
     });
   });
 });

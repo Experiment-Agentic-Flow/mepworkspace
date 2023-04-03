@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { combineLatest, forkJoin, from, Observable, throwError } from 'rxjs';
 import { catchError, map, switchMap, take } from 'rxjs/operators';
 import { DrawingsFacade } from '../+state/drawings.facade';
@@ -77,10 +77,24 @@ export class ExportService {
     );
   }
 
+  exportOverlay(overlay: DrawingOverlay): Observable<any> {
+    return from(
+      (async () => {
+        await this.processOverlay(overlay);
+      })()
+    );
+  }
+
   private async processFile(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
     const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
     const doc = this.exportProcessor.exportCanvasToPdf(canvas);
     this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
+  }
+
+  private async processOverlay(overlay: DrawingOverlay) {
+    const canvas = await this.exportProcessor.createCanvasForOverlayExport(overlay);
+    const doc = this.exportProcessor.exportCanvasToPdf(canvas);
+    this.saveOrZipDoc(doc, `${overlay.name}.pdf`, undefined);
   }
 
   private saveOrZipDoc(doc: jsPDF, fileName: string, zipFile: JSZip) {

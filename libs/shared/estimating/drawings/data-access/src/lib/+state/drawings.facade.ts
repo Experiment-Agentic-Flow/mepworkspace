@@ -44,6 +44,8 @@ import {
   GetDrawingOverlays,
   DeleteDrawingOverlay,
   SaveAndSwapDrawingOverlay,
+  ReplaceDrawingOverlay,
+  DownloadDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -264,6 +266,10 @@ export class DrawingsFacade {
       this.store.dispatch(new SaveDrawingOverlay(overlay));
     }
   }
+
+  replaceDrawingOverlay(overlay: DrawingOverlay) {
+    this.store.dispatch(new ReplaceDrawingOverlay(overlay));
+  }
   
   getDrawingOverlays(estimateId: string) {
     this.store.dispatch(new GetDrawingOverlays(estimateId));
@@ -271,5 +277,9 @@ export class DrawingsFacade {
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
+  }
+
+  downloadDrawingOverlay(drawingOverlay: DrawingOverlay) {
+    this.store.dispatch(new DownloadDrawingOverlay(drawingOverlay));
   }
 }

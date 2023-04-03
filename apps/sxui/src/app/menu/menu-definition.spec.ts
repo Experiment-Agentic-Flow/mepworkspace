@@ -84,4 +84,18 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menujobAnalysis');
   });
+
+  it(`should provide the quotes and orders menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.quotesAndOrders();
+    expect(data.link).toEqual('/quotesAndOrders');
+    expect(data.icon).toEqual('icon-quotes-and-orders.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuQuotesAndOrders');
+  });
 });

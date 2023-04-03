@@ -23,12 +23,13 @@
         </mep-main-graphical-takeoff>
       </as-split-area>
       <as-split-area
+        id="takeoffBottomPanelSplit"
         [size]="bottomPanelSplitSize"
         [minSize]="defaultBottomPanelSplit"
         [maxSize]="defaultCanvasSplit"
       >
         <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
-          <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
+          <div id="takeoff-toolbar" *transloco="let t; read: 'graphicalTakeoffFeature'">
             <mep-takeoff-toolbar
               [showHvacTakeoff]="showHvacTakeoff$ | async"
               [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
@@ -46,7 +47,7 @@
               (activeToolbarItemChange)="onActiveToolbarItemChange()"
             ></mep-takeoff-toolbar>
           </div>
-          <div>
+          <div class="bottom-panel-container">
             <mep-takeoff-bottom-panel
               [activePanel]="activeBottomPanel"
               [annotationGroupId]="annotationGroupId"

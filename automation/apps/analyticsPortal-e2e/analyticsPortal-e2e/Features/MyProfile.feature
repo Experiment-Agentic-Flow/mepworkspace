@@ -30,7 +30,7 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
- Scenario: Edit MyProfile : Check Cancel/no change operation
+ Scenario: Edit MyProfile - Check Cancel/no change operation
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User makes changes and clicks Cancel/Close buttons
@@ -44,7 +44,7 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
- Scenario: Display MyProfile : Choose A Company tab for Internal User
+ Scenario: Display MyProfile - Choose A Company tab for Internal User
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button
@@ -56,7 +56,7 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
- Scenario: Edit MyProfile : Choose A Company > Select Contractor report
+ Scenario: Edit MyProfile - Choose A Company > Select Contractor report
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button and selects Contractor report type
@@ -69,7 +69,7 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
- Scenario: Edit MyProfile : Choose A Company > Select Manufacturer report
+ Scenario: Edit MyProfile - Choose A Company > Select Manufacturer report
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button and selects Manufacturer report type
@@ -82,7 +82,7 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
- Scenario: Edit MyProfile : Choose A Company > Select Internal report
+ Scenario: Edit MyProfile - Choose A Company > Select Internal report
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button and selects Contractor report type
@@ -95,7 +95,7 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
- Scenario: Edit MyProfile : Choose A Company > Select Manufacturer report by text entry
+ Scenario: Edit MyProfile - Choose A Company > Select Manufacturer report by text entry
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button and selects Manufacturer report type
@@ -108,7 +108,7 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
- Scenario: Edit MyProfile : Choose A Company > Check cancel/no change operation
+ Scenario: Edit MyProfile - Choose A Company > Check cancel/no change operation
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button and selects Manufacturer report type

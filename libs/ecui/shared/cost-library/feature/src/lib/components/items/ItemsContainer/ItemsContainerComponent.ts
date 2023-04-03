@@ -37,6 +37,7 @@ import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { LabEqAllData } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 
 export class Expanded {
   itemRow: ItemRow = null;
@@ -100,6 +101,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       this.scrollTo(index);
     }
   }
+  @Input() labEqData: LabEqAllData;
 
   @Output() fieldChanged = new EventEmitter<{
     itemRow: ItemRow;

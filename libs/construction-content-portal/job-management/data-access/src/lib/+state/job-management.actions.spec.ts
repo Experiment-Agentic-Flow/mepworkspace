@@ -36,10 +36,28 @@ describe('Job Management Actions', () => {
       '[JobManagement Page] HandleAddNewPropertyDialog'
     );
   });
+  
+  it('should handle add new property value dialog action', () => {
+    expect(JobManagementActions.handleAddNewPropertyValueDialog.type).toEqual(
+      '[JobManagement Page] HandleAddNewPropertyValueDialog'
+    );
+  });
 
   it('should handle confirmation dialog action', () => {
     expect(JobManagementActions.handleConfirmationDialog.type).toEqual(
       '[JobManagement Page] HandleConfirmationDialog'
+    );
+  });
+
+  it('should handle job config rework dialog action', () => {
+    expect(JobManagementActions.handleJobConfigReworkDialog.type).toEqual(
+      '[JobManagement Page] HandleJobConfigReworkDialog'
+    );
+  });
+
+  it('should handle attribute value mapping dialog action', () => {
+    expect(JobManagementActions.handleAttributeValueMappingDialog.type).toEqual(
+      '[JobManagement Page] HandleAttributeValueMapping'
     );
   });
 

@@ -1,6 +1,6 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, SimpleChange, ViewChild } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, SimpleChange, ViewChild, AfterViewInit } from "@angular/core";
 import { Wbs as WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { Observable, Subscription } from "rxjs";
+import { Observable, Subject, Subscription } from "rxjs";
 import { DataType, DataTypeUtils, FlagField } from "@hcworkspace/ecui/utils-common";
 import { CostType } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, CostTypeFlags, CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
@@ -21,7 +21,9 @@ import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "libs/ecui/shared/cos
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqRateTable } from "@hcworkspace/ecui/shared/estimates/feature";
 import { LoggerService } from "@hcworkspace/shared/legacy/logger";
-import { ChooseCrewComponent, ChooseCrewResult, LabEqAllData, LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { ChooseCrewComponent, ChooseCrewResult, LabEqAllData } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { LabEqService } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/utils/labeq-service";
+import { filter, takeUntil } from "rxjs/operators";
 
 @Component({
     // tslint:disable-next-line: component-selector
@@ -31,7 +33,7 @@ import { ChooseCrewComponent, ChooseCrewResult, LabEqAllData, LabEqDataLoader } 
         "./item-form-cost-row.component.css"
     ]
 })
-export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
+export class ItemFormCostRowComponent implements OnChanges, OnDestroy, AfterViewInit {
     @Input() item: Item; // do not use!  Use itemRow.item
     @Input() costItem: CLCostItem;
     @Input() itemRow: ItemRow;
@@ -39,6 +41,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() updated$: Observable<ItemUpdate<CLCostItem>>;
     @Input() isEstimateItem = false; //to format estimate dialog styles
     @Output() fieldChanged = new EventEmitter<object>();
+    @Input() labEqData: LabEqAllData;
 
     public costType: CostType;
 
@@ -47,18 +50,21 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     public dataEntryLogics: DataEntryLogic[];
     public label: string;
     public iconName: string;
-    public labEqAllData: LabEqAllData;
     //public hasProductivity: boolean;
     public prodUnits:  {id: string, name: string}[];
     private _updatedSubscription: Subscription;
     private translationLanguageChanged: TranslationLanguageChanged;
+
     @ViewChild('chooseCrewDialog') chooseCrewDialog: BsComponentModalComponent;
     @ViewChild('chooseCrewComponent') chooseCrewComponent: ChooseCrewComponent;
     
-    constructor(public itemService: CostLibraryItemService, private readonly translation: TranslocoService, private readonly _snackbarService: SnackbarService, private labEqDataLoader: LabEqDataLoader) {
+    constructor(public itemService: CostLibraryItemService,
+        private readonly translation: TranslocoService,
+        private readonly _snackbarService: SnackbarService,
+        private labeqService: LabEqService) {
         // tslint:disable-next-line: no-use-before-declare
-        this.prodUnits = [ { id: ConversionUnitKey.TimePerQty, name: "Time/Qty" }, 
-                           { id: ConversionUnitKey.QtyPerTime, name: "Qty/Time" } ];
+        this.prodUnits = [{ id: ConversionUnitKey.TimePerQty, name: "Time/Qty" },
+        { id: ConversionUnitKey.QtyPerTime, name: "Qty/Time" }];
         this.label = "";
         this.iconName = "";
         this.columnInfos = [];
@@ -83,20 +89,17 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
 
     }
 
-    ngOnInit(){
-        this.labEqDataLoader.loadAll().subscribe((labEqAllData: LabEqAllData)=>{
-            this.labEqAllData = labEqAllData;
-            if (this.chooseCrewComponent) {
-                const laborDatabases = labEqAllData.databases.filter(db => db.type == LabEqType.Labor);
-                const laborRateTables = labEqAllData.rateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
-                this.chooseCrewComponent.loadData(
-                  laborDatabases, 
-                  labEqAllData.trades, 
-                  labEqAllData.crews, 
-                  laborRateTables, 
-                  labEqAllData.rateTableMembers);
-              }
-        });
+    ngAfterViewInit(){
+        if (this.chooseCrewComponent && this.labEqData) {
+            const laborDatabases = this.labEqData.databases.filter(db => db.type == LabEqType.Labor);
+            const laborRateTables = this.labEqData.rateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
+            this.chooseCrewComponent.loadData(
+                laborDatabases,
+                this.labEqData.trades,
+                this.labEqData.crews,
+                laborRateTables,
+                this.labEqData.rateTableMembers);
+        }
     }
 
     ngOnChanges(changes: SimpleChanges) {
@@ -183,7 +186,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
             //const formatExtras = ":S+:Z+"; // show seps, show 0
             const formatExtras = ":S+:Z-"; // show seps, no 0
             this.columnInfos.forEach(columnInfo => {
-                const entry = new DataEntryInfo(columnInfo.dataEntryMode, columnInfo.fieldName, columnInfo.dataType, columnInfo.fieldDisplayName, columnInfo.width, columnInfo.align, columnInfo.format + formatExtras, columnInfo.rules);
+                const entry = new DataEntryInfo(columnInfo.dataEntryMode, columnInfo.fieldName, columnInfo.dataType, columnInfo.fieldDisplayName, columnInfo.width, columnInfo.align, columnInfo.format + formatExtras, columnInfo.rules, columnInfo.isReadOnly);
                 entries.push(entry);
             });
 
@@ -298,7 +301,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
       if (! logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("code")) {
         const codeLogic = logic ?? this.dataEntryLogics.firstOrDefault(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("code"));
         const crewsOrFleets = isLabEqLabor ? this.itemRow.collections.labEqCrews : this.itemRow.collections.labEqFleets;
-        const crewsOrFleetsThisDb = labEqDatabaseId ? crewsOrFleets.filter(cf => cf.databaseId === labEqDatabaseId) : [{id: "", code: "", name: ""} ];
+        const crewsOrFleetsThisDb = labEqDatabaseId ? crewsOrFleets.filter(cf => cf.databaseId === labEqDatabaseId) : [];
         codeLogic.setUpCrews(crewsOrFleetsThisDb);
       }
 
@@ -610,7 +613,7 @@ class ItemFormCostRowColumns {
     static genericColInfosCostLibLabor = [
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversionByUnit"), "dataType": DataType.Number, "format": "V8", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversionUnit"), "dataType": DataType.String, format: "", align: "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("code"), "dataType": DataType.String, format: "", align: "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("code"), "dataType": DataType.String, format: "", align: "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput, "isReadOnly" : true },
         { "fieldDisplayName": "", "fieldName": "SelectCrew", align: "right", "width": 115, "height": 37, "dataEntryMode": DataEntryMode.Button },
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("rate"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, align: "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },

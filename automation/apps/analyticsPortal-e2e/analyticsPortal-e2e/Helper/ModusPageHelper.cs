@@ -17,6 +17,7 @@ namespace analyticsPortal_e2e.Helper
     private WebDriverManager _webDriverManager;
     private readonly HelpPage _helpPage;
     private readonly DataHelper _dataHelper;
+    private readonly TidPage _tidPage;
 
     public ModusPageHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
@@ -24,6 +25,7 @@ namespace analyticsPortal_e2e.Helper
       _waitHelper = new WaitHelper(_webDriverManager);
       _helpPage = new HelpPage(_webDriverManager);
       _dataHelper = new DataHelper(output);
+      _tidPage = new TidPage(_webDriverManager);
     }
 
     public List<string> GetAllContactInfoLinks()
@@ -39,7 +41,7 @@ namespace analyticsPortal_e2e.Helper
     public bool IsContactInfoModalOpen()
     {
       bool result = false;
-      bool modal = _helpPage.ContactInformationModalisDisplayed();
+      bool modal = _helpPage.IsContactInfoModalOpen();           //  .ContactInformationModalisDisplayed();
       string text = _helpPage.ContactInformationModalTitle();
       if (modal && text == "Contact Information")
       {
@@ -97,6 +99,19 @@ namespace analyticsPortal_e2e.Helper
       int numberOfPages = pdfDoc.GetNumberOfPages();
 
       return numberOfPages;
+    }
+
+    public bool IsLicensingPortalOpenInNewBrowserTab()        
+    {
+      var browserTabs = _webDriverManager.WebDriver.WindowHandles;
+      _webDriverManager.WebDriver.SwitchTo().Window(browserTabs[1]);
+
+      bool result = _tidPage.LicensePortalLogoClickableWait();
+      _waitHelper.PowerNap("medium");
+      _webDriverManager.WebDriver.Close();                              //close browser tab, switch back to original tab
+      _webDriverManager.WebDriver.SwitchTo().Window(browserTabs[0]);
+
+      return result;
     }
 
   }

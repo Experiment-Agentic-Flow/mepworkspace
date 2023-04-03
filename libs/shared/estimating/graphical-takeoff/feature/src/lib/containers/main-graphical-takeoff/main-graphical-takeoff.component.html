@@ -306,7 +306,6 @@
 
 <mep-annotation-properties
   *ngIf="isAnnotationPropertiesVisible"
-  [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block' : 'none'"
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
@@ -327,7 +326,7 @@
   [isOpen]="isDrawingComparePanelOpen"
   (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
   (compareDrawingClicked)="onCompareDrawingClicked()"
-  [(currentOverlay)]="currentDrawingOverlay"
+  (currentOverlayChange)="currentOverlayChanged($event)"
 >
 </mep-drawing-compare-side-panel>
 
