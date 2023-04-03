@@ -6,6 +6,7 @@ import { ImageUtil } from '@hcworkspace/shared/legacy/util';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Calculate from './calculate';
+import { CanvasBackgroundManager } from './canvas-background.manager';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
 const { GROUP_TYPE } = AnnotationsConstants;
@@ -31,13 +32,9 @@ export class PatternUtils {
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
     const width = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
     const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
-    const rectangle = ObjectFactory.buildRectangle(
-      options,
-      coords.y,
-      coords.x,
-      width / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI),
-      height / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI)
-    );
+    const dpiRatio = Config.PNG_IMAGE_DPI / CanvasBackgroundManager.getDpi();
+
+    const rectangle = ObjectFactory.buildRectangle(options, coords.y, coords.x, width / dpiRatio, height / dpiRatio);
 
     rectangle.strokeWidth = 2;
     rectangle.width += rectangle.strokeWidth;
