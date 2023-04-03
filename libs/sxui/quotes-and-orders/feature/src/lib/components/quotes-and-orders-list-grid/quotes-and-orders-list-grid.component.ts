@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import mockData from './../../assets/json/mockdata.json';
+import { QuoteAndOrder } from '@hcworkspace/sxui/quotes-and-orders/model';
 
 @Component({
   selector: 'mep-quotes-and-orders-list-grid',
@@ -10,7 +11,7 @@ import mockData from './../../assets/json/mockdata.json';
 })
 export class QuotesAndOrdersListGridComponent {
   quotesAndOrdersListDataSource: DataSource;
-  quotesAndOrdersList: any[] = mockData.quotesAndOrdersSummaryMockData;
+  quotesAndOrdersList: QuoteAndOrder[] = mockData.quotesAndOrdersSummaryMockData;
 
   constructor() {
     this.quotesAndOrdersListDataSource = new DataSource({
