@@ -115,7 +115,7 @@ export class AssemblyLibrarySearchService {
     mappedData.quantity = assemblyComponentSummary.quantity;
     mappedData.frequency = assemblyComponentSummary.frequency;
     mappedData.catalogNumber = itemDetails.references.catalogNumber;
-    mappedData.productName = itemDetails.product.description;
+    mappedData.productName = itemDetails.product.name;
     mappedData.componentGroup = itemDetails.componentGroup;
     mappedData.productClass = itemDetails.product.class;
     mappedData.productType = itemDetails.product.type;
