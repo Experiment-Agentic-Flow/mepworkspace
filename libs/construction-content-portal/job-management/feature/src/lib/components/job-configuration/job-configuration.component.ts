@@ -1,10 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { AddNewHeaderDialog, JobConfigurationModel, DialogNameEnum, NewPropertyDialog, JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AddNewHeaderDialog, JobConfigurationModel, NewPropertyDialog, JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
 import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
 @Component({
@@ -30,7 +30,7 @@ export class JobConfigurationComponent implements OnInit {
   public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
   public tabs: any[];
   public breadcrumbList: Breadcrumb[] = [];
-  public activeTab = 'Job Configuration';
+  public activeTab = JobManagamentTabs.JobConfiguration;
   public isToastVisibleFlag = false;
   public jobConfigData: JobConfigurationModel = {
     id: null,
@@ -43,32 +43,27 @@ export class JobConfigurationComponent implements OnInit {
     approvalStatus: null,
   };
 
-  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router) { }
+  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router, private translocoService: TranslocoService ) { }
 
   ngOnInit(): void {
+    this.assignDefaultData();
     this.onJobConfigPopulateData();
     this.loadTabs();
-    this.importedFileHeaders = importedFileHeaders;
-    this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
-    this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
-
-    this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
-    if(!this.breadcrumbList) {
-      this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
-    }
   }
 
   public onTabChange(event) {
     this.activeTab = event.detail;
   }
 
-  // public onJobConfigDialogClose(): void {
-  //   let confirmDialogObj = {
-  //     flag: true,
-  //     parentName: DialogNameEnum.JobConfig
-  //   }
-  //   this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
-  // }
+  public assignDefaultData():void {
+    this.importedFileHeaders = importedFileHeaders;
+    this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
+    this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
+    this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
+    if(!this.breadcrumbList) {
+      this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
+    }
+  }
 
   // Downloading some sample file until backend is ready
   public downloadSourceFile(){
@@ -85,16 +80,7 @@ export class JobConfigurationComponent implements OnInit {
     let newHeader: AddNewHeaderDialog = {
       flag: true,
       jobConfigData: this.jobConfigurationData,
-      newHeaderData: {
-        id: null,
-        importedFileHeader: null,
-        sampleValue: null,
-        mappedTo: null,
-        businessRule: null,
-        notes: null,
-        mapStatus: null,
-        approvalStatus: null
-    }
+      newHeaderData: this.jobConfigData
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
   }
@@ -141,12 +127,12 @@ export class JobConfigurationComponent implements OnInit {
     this.tabs = [
       {
         id: JobManagamentTabs.JobConfiguration,
-        label: JobManagamentTabs.JobConfiguration,
+        label: this.translocoService.translate(`jobManagement.jobConfiguration`),
         active: true
       },
       {
         id: JobManagamentTabs.JobConfigurationPreview,
-        label: JobManagamentTabs.JobConfigurationPreview,
+        label: this.translocoService.translate(`jobManagement.jobConfigurationPreview`),
       }
     ]
   }
@@ -163,18 +149,5 @@ export class JobConfigurationComponent implements OnInit {
             break;
         }
       })
-    // this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-    //   this.jobConfigurationData = res.jobConfigData;
-    //   res.jobConfigData.forEach(el=> {
-    //     switch(el.mapStatus) {
-    //       case 'User Input':
-    //         this.userInputCount++;
-    //         break;
-    //       case 'Suggested Map':
-    //         this.suggestedMapCount++;
-    //         break;
-    //     }
-    //   })
-    // })
   }
 }

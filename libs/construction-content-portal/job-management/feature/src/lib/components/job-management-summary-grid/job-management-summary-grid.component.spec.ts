@@ -15,19 +15,14 @@ describe('JobManagementSummaryGridComponent', () => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
-      handleJobTransformDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleAddNewPropertyDialog: () => {},
       handleAddNewPropertyValueDialog: () => {},
       handleConfirmationDialog: () => {},
-      handleAttributeValueMappingDialog: () => {},
       isConfirmationDialogVisible$: of({
         flag: true,
         parentName: 'Job Import',
       }),
-      handleJobConfigReviewDialog: () => {},
-      handleJobConfigReworkDialog: () => {},
     });
 
     TestBed.configureTestingModule({
@@ -127,10 +122,10 @@ describe('JobManagementSummaryGridComponent', () => {
       },
     ];
     cases.forEach((data) => {
-      it('should open dialog', () => {
-        spyOn(component, 'onDialogOpen').and.callThrough();
-        component.onDialogOpen(data);
-        expect(component.onDialogOpen).toHaveBeenCalled();
+      it('should on Job Name Click', () => {
+        spyOn(component, 'onJobNameClick').and.callThrough();
+        component.onJobNameClick(data);
+        expect(component.onJobNameClick).toHaveBeenCalled();
       });
     });
   });
@@ -165,13 +160,6 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.isConfigExistsFlag).toBeFalsy();
   });
 
-
-  it('close add new property value dialog', () => {
-    spyOn(component, 'onAddNewPropertyValueDialogClose').and.callThrough();
-    component.onAddNewPropertyValueDialogClose();
-    expect(component.onAddNewPropertyValueDialogClose).toHaveBeenCalled();
-  });
-
   it('handle confirmation dialog on button click no', () => {
     spyOn(component, 'onConfirmDialogNo').and.callThrough();
     component.onConfirmDialogNo();
@@ -187,26 +175,6 @@ describe('JobManagementSummaryGridComponent', () => {
       {
         flag: true,
         parentName: 'Add New MFR',
-      },
-      {
-        flag: true,
-        parentName: 'Job Configuration',
-      },
-      {
-        flag: true,
-        parentName: 'Job Transformation',
-      },
-      {
-        flag: true,
-        parentName: 'Job Configuration Review',
-      },
-      {
-        flag: true,
-        parentName: 'Job Configuration Rework',
-      },
-      {
-        flag: true,
-        parentName: 'Attribute Value Mapping',
       }
     ];
 

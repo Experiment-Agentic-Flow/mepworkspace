@@ -2,7 +2,6 @@
   <div class="job-configuration-breadcrumbs" *ngIf="breadcrumbList?.length">
     <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
   </div>
-
   <div class="job-transformation">
     <div class="row job-transform-header">
       <div class="col-xl-12 source-file">
@@ -32,27 +31,20 @@
     <div class="job-transform-footer">
       <div class="row">
         <div class="btns col-xl-12">
-      <!-- <dx-button
-          class="cancel-btn"
-          stylingMode="outlined"
-          type="default"
-          text="{{t('cancel')}}"
-          (click)="onJobTransformDialogClose()">
-        </dx-button> -->
-      <dx-button
-        id="jobTransformSaveBtn"
-        class="save-btn"
-        stylingMode="contained"
-        type="default"
-        text="{{t('save')}}">
-      </dx-button>
-      <dx-button
-        id="jobTransformSubmitBtn"
-        class="submit-btn"
-        stylingMode="contained"
-        type="default"
-        text="{{t('startMapping')}}">
-      </dx-button>
+          <dx-button
+            id="jobTransformSaveBtn"
+            class="save-btn"
+            stylingMode="contained"
+            type="default"
+            text="{{t('save')}}">
+          </dx-button>
+          <dx-button
+            id="jobTransformSubmitBtn"
+            class="submit-btn"
+            stylingMode="contained"
+            type="default"
+            text="{{t('startMapping')}}">
+          </dx-button>
         </div>
       </div>
     </div>

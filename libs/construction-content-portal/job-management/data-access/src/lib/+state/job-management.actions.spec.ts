@@ -13,18 +13,6 @@ describe('Job Management Actions', () => {
     );
   });
 
-  // it('should handle job config dialog action', () => {
-  //   expect(JobManagementActions.handleJobConfigDialog.type).toEqual(
-  //     '[JobManagement Page] HandleJobConfigDialog'
-  //   );
-  // });
-
-  // it('should handle job config review dialog action', () => {
-  //   expect(JobManagementActions.handleJobConfigReviewDialog.type).toEqual(
-  //     '[JobManagement Page] HandleJobConfigReviewDialog'
-  //   );
-  // });
-
   it('should handle add new header dialog action', () => {
     expect(JobManagementActions.handleAddNewHeaderDialog.type).toEqual(
       '[JobManagement Page] HandleAddNewHeaderDialog'
@@ -48,17 +36,5 @@ describe('Job Management Actions', () => {
       '[JobManagement Page] HandleConfirmationDialog'
     );
   });
-
-  // it('should handle job config rework dialog action', () => {
-  //   expect(JobManagementActions.handleJobConfigReworkDialog.type).toEqual(
-  //     '[JobManagement Page] HandleJobConfigReworkDialog'
-  //   );
-  // });
-
-  // it('should handle attribute value mapping dialog action', () => {
-  //   expect(JobManagementActions.handleAttributeValueMappingDialog.type).toEqual(
-  //     '[JobManagement Page] HandleAttributeValueMapping'
-  //   );
-  // });
 
 });
