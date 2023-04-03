@@ -18,10 +18,14 @@ constructor(private httpClient: HttpClient, @Inject(SupplyDataAccessConfig) priv
 getSupplyOptions(projectId: string, supplyId: string) : Observable<SupplyEntity>{
     // this.v1 = this.httpClient.get<SupplyEntity>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
     // return this.v1;
+    console.log('GetSupplyOptions URL:');
+    console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
     return this.httpClient.get<SupplyEntity>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
 }
 
 getSupplyOptionsWithCurrentState(projectId: string, supplyId: string, currentState: ViewSupply ) : Observable<SupplyEntity>{
+    console.log('GetSupplyOptionsWithCurrentState URL');
+    console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
     return this.httpClient.post<SupplyEntity>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`,
                                       currentState)
 }
@@ -63,7 +67,8 @@ updateSupply(projectId: string, supplyId: string, proposedState: ViewSupply) : O
     //     protectiveEquipotentialBonding : false
     // }
     // }
-
+    console.log('UpdateSupply URL:');
+    console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/apply/${projectId}/${supplyId}`);
     return this.httpClient.post<ApplyResponse>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/apply/${projectId}/${supplyId}`,proposedState);
 
 }
