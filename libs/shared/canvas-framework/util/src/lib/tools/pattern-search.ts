@@ -8,6 +8,7 @@ import Config from '../config/config';
 import { FABRIC_MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
+import { CanvasBackgroundManager } from '../core/canvas-background.manager';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PatternUtils } from '../core/utilities.pattern';
@@ -174,7 +175,7 @@ export default class PatternSearchTool extends AnnotationTool {
 
   private calculatePatternArea(object: fabric.Rect) {
     const { x, y } = Calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
-    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / Config.DRAWING_DPI;
+    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / CanvasBackgroundManager.getDpi();
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
