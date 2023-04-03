@@ -11,6 +11,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { MockService } from 'ng-mocks';
+import { ContentViewTypeService } from '../services/content-view-type.service';
 
 describe('ItemManagerStateService', () => {
   let assembliesHelper: AssembliesHelper;
@@ -36,6 +37,10 @@ describe('ItemManagerStateService', () => {
     selectedCustomer$: of(),
   };
 
+  const contentViewTypeService = MockService(ContentViewTypeService, {
+    viewType$: EMPTY,
+  });
+
   beforeEach(() => {
     assembliesHelper = MockService(AssembliesHelper);
     spyOnAllFunctions(assembliesHelper);
@@ -50,6 +55,7 @@ describe('ItemManagerStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacade },
         { provide: AssembliesHelper, useValue: assembliesHelper },
+        { provide: ContentViewTypeService, useFactory: () => contentViewTypeService },
       ],
     });
   });
