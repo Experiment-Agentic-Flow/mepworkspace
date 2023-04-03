@@ -55,13 +55,12 @@
             }
           ]
         }
-      },
-      "defaultConfiguration":"development"
+      }
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "browserTarget": "electricaldomain:development"
+        "browserTarget": "electricaldomain:build"
       },
       "configurations": {
         "production": {
