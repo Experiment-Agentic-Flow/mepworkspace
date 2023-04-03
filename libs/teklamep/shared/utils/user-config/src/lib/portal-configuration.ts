@@ -10,14 +10,19 @@ export type DataInput<T> = {
 export class PortalConfigurationManager {
   private _inputObjectName = 'inputDataBoundObject';
 
-  public getConfig<T extends PortalConfigBase>(object: DataInput<T>): T {
+  public getConfig<T extends PortalConfigBase>(dataInput: DataInput<T>): T {
     let result = {};
-    if (!object) {
-      throw new Error('object cannot be null');
+    if (!dataInput) {
+      console.log('dataInput is null');
+      return;
+    }
+    if (!window[this._inputObjectName]) {
+      console.log('Input BoundObject not Found');
+      return;
     }
 
-    Object.keys(object).forEach((key) => {
-      const value = this.getProperty(key, object[key]);
+    Object.keys(dataInput).forEach((key) => {
+      const value = this.getProperty(key, dataInput[key]);
       result[key] = value;
     });
 
