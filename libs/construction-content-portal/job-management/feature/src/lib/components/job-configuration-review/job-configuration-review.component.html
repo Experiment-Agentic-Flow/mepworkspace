@@ -1,11 +1,12 @@
 <div *transloco="let t; read: translationBaseSelector">
+  
   <div class="job-configuration-breadcrumbs" *ngIf="breadcrumbList?.length">
     <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
   </div>
 
   <modus-tabs [tabs]="tabs" (tabChange)="onTabChange($event)"></modus-tabs>
 
-  <div *ngIf="activeTab === 'Header Mapping And Business Rule Review'">
+  <div *ngIf="activeTab === t('headerMappingAndBusinessReview')">
     <div class="job-configuration-review-default">
       <div class="row job-config-header">
         <div class="col-xl-2">
@@ -67,13 +68,9 @@
           <mep-notes-cell-template></mep-notes-cell-template>
         </dx-data-grid>
       </div>
-
       <div class="job-config-footer">
         <div class="row">
           <div class="btns col-xl-12">
-            <!-- <dx-button id="jobConfigReviewCancelBtn" class="cancel-btn" stylingMode="outlined" type="default"
-              text="{{t('cancel')}}" (click)="onJobConfigReviewDialogClose()">
-            </dx-button> -->
             <dx-button
               id="jobConfigReviewSaveBtn"
               class="save-btn"
@@ -96,15 +93,13 @@
               text="{{t('approve')}}"
               [disabled]="approveButtonStatus">
             </dx-button>
-            <div>
-            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <div *ngIf="activeTab === 'Job Configuration Preview'">
+  <div *ngIf="activeTab === t('jobConfigurationPreview')">
     <div class="job-configuration-review-preview">
       <div class="row job-config-header">
         <div class="col-xl-6"></div>
