@@ -52,6 +52,7 @@ describe('SharedAnnotationStateService', () => {
     pendingConversions$: of(),
     conversionResults$: of(),
     drawingsListFilterText$: of(),
+    isDownloadDrawingOverlayInProgress$: of(false),
     loadAll() {},
     loadAllScales() {},
     selectDrawing() {},
@@ -282,6 +283,17 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SaveOverlays: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.featureSaveOverlays$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('isDownloadDrawingOverlayInProgress$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on the drawing state value`, () => {
+        const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+        drawingFacadeStub.isDownloadDrawingOverlayInProgress$ = hot('a', { a: value });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.isDownloadDrawingOverlayInProgress$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
