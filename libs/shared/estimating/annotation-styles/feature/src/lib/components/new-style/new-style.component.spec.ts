@@ -56,6 +56,7 @@ describe('NewStyleComponent', () => {
   const stylesFacadeStub = {
     createStyle: () => {},
     createCompanyStyleForNewLayer: () => {},
+    createJobStyleForNewLayer: () => {},
     toggleCreateStyleDialog() {},
     editStyle: () => {},
     companyStyles$: of(),
@@ -426,7 +427,7 @@ describe('NewStyleComponent', () => {
       expect(stylesFacade.createStyle).toHaveBeenCalledWith(NEW_JOB_STYLE_MOCK);
     });
 
-    it('should create style for new layer when layer id is provided', () => {
+    it('should create company style for new layer when layer id is provided', () => {
       stylesFacadeStub.layerIdForNewStyle$ = of('layer-id');
       stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
 
@@ -445,6 +446,26 @@ describe('NewStyleComponent', () => {
         'layer-id',
         'layer-name'
       );
+    });
+
+    it('should create job style for new layer when layer id is provided', () => {
+      stylesFacadeStub.layerIdForNewStyle$ = of('layer-id');
+      stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
+      stateServiceStub.estimateId$ = of('job-id');
+
+      initComponent();
+
+      component.styleForm.patchValue(NEW_JOB_STYLE_FORM_DATA_MOCK);
+      component.style = null;
+      component.styleLevel = StyleLevel.Job;
+
+      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      spyOn(stylesFacade, 'createJobStyleForNewLayer');
+
+      component.onCreateStyle();
+      expect(component.styleForm.invalid).toEqual(false);
+      expect(stylesFacade.createJobStyleForNewLayer).toHaveBeenCalledWith(NEW_JOB_STYLE_MOCK, 'layer-id', 'layer-name');
     });
 
     it('should create a duplicate style if the corresponding input is set', () => {
