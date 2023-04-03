@@ -135,7 +135,7 @@ export class AppComponent implements OnInit {
   private saveAndClearTabMultiWindowService() {
     let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
     if (this.location.path().match(this.estimateURL) && this.multiWindowService.id === parentTabId) {
-      localStorage.setItem(this.estimateId + "-parentTabId", undefined);
+      this.resetParentTabId(this.estimateId );
     }
     this.multiWindowService.saveWindow();
     this.multiWindowService.clear();
@@ -439,13 +439,9 @@ export class AppComponent implements OnInit {
 
     this.knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== this.multiWindowService.id);
 
-    this.knownWindowsList = this.multiWindowService
-      .getKnownWindows()
-      .filter((window) => window.id !== this.multiWindowService.id);
-
     this.multiWindowService.onWindows().subscribe((knownWindows) => {
       this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
-      if (this.location.path().match(this.drawingsURL) || this.location.path().match(this.graphicalTakeoffURL) || this.location.path().match(this.settingsURL)) {
+      if (this.isTakeoffPage()) {
         if (this.activeEstimate) {
           let parentTabId = localStorage.getItem(this.activeEstimate.id + "-parentTabId");
           if (parentTabId === "undefined" && !this.disableApplication) {
@@ -455,21 +451,36 @@ export class AppComponent implements OnInit {
           }
         }
       } else if (this.location.path().match(this.estimateURL)) {
-        let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
-        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
-        if (childWindow.length <= 0 && drawingsMenu) {
-          drawingsMenu.selected = false;
-        } else if (drawingsMenu) {
-          drawingsMenu.selected = true;
-        } else if (childWindow.length > 0) {
-          this.resetParentTabId(this.getEstimateIdByWindowId());
-        }
+          this.onLoadingEstimates();
       } else if (this.location.path()){
         this.resetParentTabId(this.getEstimateIdByWindowId());
       }
     });
   }
+  
+  isTakeoffPage(): boolean {
+    if (
+      this.location.path().match(this.drawingsURL) ||
+      this.location.path().match(this.graphicalTakeoffURL) ||
+      this.location.path().match(this.settingsURL)
+    ){
+      return true;
+    }
+    return false;
+  }
 
+  onLoadingEstimates(){
+    let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
+    let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
+    if (childWindow.length <= 0 && drawingsMenu) {
+      drawingsMenu.selected = false;
+    } else if (drawingsMenu) {
+      drawingsMenu.selected = true;
+    } else if (childWindow.length > 0) {
+      this.resetParentTabId(this.getEstimateIdByWindowId());
+    }
+  }
+  
   getEstimateIdByWindowId(): string {
     let estimateId: string;
     Object.values(localStorage).forEach((value, index) => {
