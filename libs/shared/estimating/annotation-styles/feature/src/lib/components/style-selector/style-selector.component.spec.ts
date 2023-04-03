@@ -7,7 +7,7 @@ import { StateService } from '../../application-services/state.service';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
@@ -167,6 +167,9 @@ describe('StyleSelectorComponent', () => {
 
   describe('style filtering', () => {
     it('should filter styles based on filter text and return filtered list', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(false);
+
       stylesFacadeStub.companyStyles$ = of([
         { id: 'styleId1', name: 'style1' },
         { id: 'styleId2', name: 'style2' },
@@ -185,6 +188,9 @@ describe('StyleSelectorComponent', () => {
 
     [null, undefined, ''].forEach((value) => {
       it(`should not filter styles if filter text is ${value === '' ? 'empty string' : value}`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isIndustrySelectionEnabled$ = of(false);
+
         const stylesArray = [
           { id: 'styleId1', name: 'style1' },
           { id: 'styleId2', name: 'style2' },
@@ -204,6 +210,9 @@ describe('StyleSelectorComponent', () => {
     });
 
     it('should reset filter when clear is called', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(false);
+
       stylesFacadeStub.companyStyles$ = of([
         { id: 'styleId1', name: 'style1' },
         { id: 'styleId2', name: 'style2' },
