@@ -20,12 +20,12 @@
     <div class="count-length-div" [ngClass]="isMeasureTypeVisible ? 'with-type-selector-parent' : 'no-type-selector-parent'">
       <div *ngIf="!isMeasureTypeVisible || measureForm.controls.measureType.value === 'length'"
            class="length-div" [ngClass]="isMeasureTypeVisible ? 'with-type-selector-child' : 'no-type-selector-child'">
-        <label class="theme-input-label theme-input-required-asterisk" data-test-label="length">{{ t('length') }}</label>
+        <label class="theme-input-label" [class.theme-input-required-asterisk]="!isLengthDisabled" data-test-label="length">{{ t('length') }}</label>
         <dx-number-box
           #lengthInput
           id="lengthInput"
           class="length-input"
-          [placeholder]="t('lengthPlaceholder')"
+          [placeholder]="isLengthDisabled ? '' : t('lengthPlaceholder')"
           [alwaysShowClearButton]="true"
           (clearButtonClicked)="onLengthCleared()"
           valueChangeEvent="keyup"
@@ -33,19 +33,20 @@
           data-test-input="length"
           format="#,##0.##"
           mepClearButton
-          [readOnly]="isMeasureReadOnly$ | async"
+          [readOnly]="isLengthDisabled || (isMeasureReadOnly$ | async)"
+          [min]="minLengthValue"
         >
         </dx-number-box>
       </div>
 
       <div *ngIf="!isMeasureTypeVisible || measureForm.controls.measureType.value === 'count'"
            class="count-div" [ngClass]="isMeasureTypeVisible ? 'with-type-selector-child' : 'no-type-selector-child'">
-        <label class="theme-input-label theme-input-required-asterisk" data-test-label="count">{{ t('count') }}</label>
+        <label class="theme-input-label" [class.theme-input-required-asterisk]="!isCountDisabled" data-test-label="count">{{ t('count') }}</label>
         <dx-number-box
           #countInput
           id="countInput"
           class="count-input"
-          [placeholder]="t('countPlaceholder')"
+          [placeholder]="isCountDisabled ? '' : t('countPlaceholder')"
           [alwaysShowClearButton]="true"
           (clearButtonClicked)="onCountCleared()"
           valueChangeEvent="keyup"
@@ -53,7 +54,8 @@
           data-test-input="count"
           format="#,##0.##"
           mepClearButton
-          [readOnly]="isMeasureReadOnly$ | async"
+          [readOnly]="isCountDisabled || (isMeasureReadOnly$ | async)"
+          [min]="minCountValue"
         >
         </dx-number-box>
       </div>

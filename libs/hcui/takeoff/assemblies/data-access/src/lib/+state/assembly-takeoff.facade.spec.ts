@@ -3,7 +3,9 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
+import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import { AssemblyTakeoffFacade } from './assembly-takeoff.facade';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -36,6 +38,20 @@ describe('AssemblyTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(
         AssemblyTakeoffAction.contentSelected({ catalog: 'catalog', itemId: 'item-id' })
       );
+    });
+  });
+
+  describe('assemblyType$', () => {
+    it('should provide the current assembly type from state', () => {
+      const expectedAssemblyType = AssemblyType.LengthAndCount;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyType, expectedAssemblyType);
+
+      const subject = TestBed.inject(AssemblyTakeoffFacade);
+      let actualAssemblyType;
+      subject.assemblyType$.subscribe((assemblyType) => (actualAssemblyType = assemblyType));
+
+      expect(actualAssemblyType).toEqual(expectedAssemblyType);
     });
   });
 });
