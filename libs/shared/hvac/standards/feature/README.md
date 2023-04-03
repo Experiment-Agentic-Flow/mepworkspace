@@ -12,6 +12,16 @@ The shop entity is not currently visible to the end user, it is managed internal
 
 This library uses and manages the hvac-standards state object through the data-access library. 
 
+### Components
+
+**MaterialsComponent** - Responsible for the materials UI, consists primarily of the materials tree view (which in practice is a flat list) on the left and the gauges grid on the right.
+
+**MaterialDetailsComponent** - Primarily responsible for the behavior of the gauges grid.
+
+**StandardsComponent** - Responsible for the standards UI, consists primarily of the standards tree view on the left and standard / pressure class settings ont he right.
+
+**EditDialogComponent** - Used for editing the material and standard name.
+
 ## User Interface
 
 Shell:
@@ -21,3 +31,11 @@ Shell:
 Materials:
 
 ![Current state of shared-hvac-standards-feature materials](src/lib/assets/images/materials.png)
+
+Standards:
+
+![Current state of shared-hvac-standards-feature stadards](src/lib/assets/images/standards.png)
+
+Edit dialog:
+
+![Current state of shared-hvac-standards-feature edit dialog](src/lib/assets/images/edit-dialog.png)
