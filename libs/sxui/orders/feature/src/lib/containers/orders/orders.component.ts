@@ -288,19 +288,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           this.confirmDeleteOrder();
         },
       },
-      // {
-      //   ...defaultCustomButtonToolbarItem,
-      //   templateCssClass: 'theme-button-outline',
-      //   id: 'cancelOrderButton',
-      //   text: this.translocoService.translateObject('orders.cancelOrder'),
-      //   hideItem$: this.ordersFacade.order$.pipe(
-      //     filter((order) => !!order),
-      //     map(
-      //       (order) =>
-      //         !(order.status.value === OrderStatusEnum.Resubmitted || order.status.value === OrderStatusEnum.ChangesPending)
-      //     )
-      //   ),
-      // },
       {
         ...defaultSecondaryButtonToolbarItem,
         id: 'saveOrderButton',
@@ -374,7 +361,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         } )
       }
     });
-    
+
   }
 
   private showZeroQuantityItemsErrorDialog() {
