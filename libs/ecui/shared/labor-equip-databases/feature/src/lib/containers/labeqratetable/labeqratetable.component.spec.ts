@@ -759,7 +759,7 @@ describe(LabEqRateTableComponent.name, () => {
     expect(component.baseRateColumnRows[0].nameLogic.errorCode).toBe('');
 
   });
-  it("should check for case sensitive", () => {
+  it("should check for case sensitive in baserate", () => {
     component.addBaseRateColumn();
     component.baseRateColumnRows[0].name = 'name';
     let br = new BaseRateColumn();
@@ -767,6 +767,17 @@ describe(LabEqRateTableComponent.name, () => {
     component.baseRateColumnRows.push(new BaseRateColumnRow(br));
     component.changeBaseRateColumnName(component.baseRateColumnRows[1],'name');
     expect(component.baseRateColumnRows[1].nameLogic.errorCode).toBe('nameAlreadyExists2');
+
+  });
+  it("should check for case sensitive in userrate", () => {
+    let ur = new UserRateColumn();
+    ur.name = 'NAME'
+    component.userRateColumnRows.push(new UserRateColumnRow(ur));
+    let ur1 = new UserRateColumn();
+    ur1.name = 'name'
+    component.userRateColumnRows.push(new UserRateColumnRow(ur1));
+    component.changeUserRateColumnName(component.userRateColumnRows[1],'name');
+    expect(component.userRateColumnRows[1].nameLogic.errorCode).toBe('nameAlreadyExists2');
 
   });
 });
