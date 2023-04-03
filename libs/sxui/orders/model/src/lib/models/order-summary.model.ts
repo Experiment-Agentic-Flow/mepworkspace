@@ -1,4 +1,6 @@
+import { Status } from './common/status.model';
 import { OrderStatusEnum } from './enum/order-status-enum';
+import { ProgressStatusEnum } from './enum/progress-status-enum';
 
 export class OrderSummary {
   id: string;
@@ -13,4 +15,5 @@ export class OrderSummary {
   totalCost: number;
   totalQuantity: number;
   status: OrderStatusEnum;
+  ErpSyncStatus: Status<ProgressStatusEnum>
 }
