@@ -54,10 +54,12 @@ describe('NewStyleComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   const stylesFacadeStub = {
-    createStyle: () => {},
+    createCompanyStyle: () => {},
+    createJobStyle: () => {},
     createCompanyStyleForNewLayer: () => {},
     toggleCreateStyleDialog() {},
-    editStyle: () => {},
+    editCompanyStyle: () => {},
+    editJobStyle: () => {},
     companyStyles$: of(),
     jobStyles$: of(),
     layerIdForNewStyle$: of('layer-id'),
@@ -145,6 +147,30 @@ describe('NewStyleComponent', () => {
 
   const EXISTING_COMPANY_STYLE_FORM_DATA_MOCK = {
     ...EXISTING_COMPANY_STYLE_MOCK,
+    pointStyle: { pointStyle: 'circle', symbolPointId: 'symbol-point-id' },
+  };
+
+  const EXISTING_JOB_STYLE_MOCK: Style = {
+    id: 'id',
+    jobId: 'job-id',
+    name: 'test',
+    strokeWidth: 2,
+    symbolPointId: 'symbol-point-id',
+    highlighterWidth: 20,
+    highlighterColor: '#002D5B',
+    fillColor: '#002D5B',
+    linePattern: LinePatternType.Solid,
+    pointStyle: CIRCLE_STYLES.circle,
+    pointSize: 3,
+    pointText: 'test',
+    pointColor: '#002D5B',
+    transparency: 0,
+    lineColor: '#002D5B',
+    industries: [IndustryType.Electrical],
+  };
+
+  const EXISTING_JOB_STYLE_FORM_DATA_MOCK = {
+    ...EXISTING_JOB_STYLE_MOCK,
     pointStyle: { pointStyle: 'circle', symbolPointId: 'symbol-point-id' },
   };
 
@@ -402,11 +428,11 @@ describe('NewStyleComponent', () => {
       component.styleLevel = StyleLevel.Company;
       spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createStyle');
+      spyOn(stylesFacade, 'createCompanyStyle');
       component.onCreateStyle();
 
       expect(component.styleForm.invalid).toEqual(false);
-      expect(stylesFacade.createStyle).toHaveBeenCalledWith(NEW_COMPANY_STYLE_MOCK);
+      expect(stylesFacade.createCompanyStyle).toHaveBeenCalledWith(NEW_COMPANY_STYLE_MOCK);
     });
 
     it('should create a job style when form is valid', () => {
@@ -419,11 +445,11 @@ describe('NewStyleComponent', () => {
       component.styleLevel = StyleLevel.Job;
       spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createStyle');
+      spyOn(stylesFacade, 'createJobStyle');
       component.onCreateStyle();
 
       expect(component.styleForm.invalid).toEqual(false);
-      expect(stylesFacade.createStyle).toHaveBeenCalledWith(NEW_JOB_STYLE_MOCK);
+      expect(stylesFacade.createJobStyle).toHaveBeenCalledWith(NEW_JOB_STYLE_MOCK);
     });
 
     it('should create style for new layer when layer id is provided', () => {
@@ -447,7 +473,7 @@ describe('NewStyleComponent', () => {
       );
     });
 
-    it('should create a duplicate style if the corresponding input is set', () => {
+    it('should create a duplicate company style if the corresponding input is set', () => {
       initComponent();
       component.isDuplicateStyle = true;
       component.style = EXISTING_COMPANY_STYLE_MOCK;
@@ -455,11 +481,27 @@ describe('NewStyleComponent', () => {
 
       spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createStyle');
+      spyOn(stylesFacade, 'createCompanyStyle');
       component.onCreateStyle();
 
       expect(component.styleForm.invalid).toEqual(false);
-      expect(stylesFacade.createStyle).toHaveBeenCalledWith(EXISTING_COMPANY_STYLE_MOCK);
+      expect(stylesFacade.createCompanyStyle).toHaveBeenCalledWith(EXISTING_COMPANY_STYLE_MOCK);
+    });
+
+    it('should create a duplicate job style if the corresponding input is set', () => {
+      initComponent();
+      component.isDuplicateStyle = true;
+      component.style = EXISTING_JOB_STYLE_MOCK;
+      component.styleLevel = StyleLevel.Job;
+      component.styleForm.patchValue(EXISTING_JOB_STYLE_FORM_DATA_MOCK);
+
+      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      spyOn(stylesFacade, 'createJobStyle');
+      component.onCreateStyle();
+
+      expect(component.styleForm.invalid).toEqual(false);
+      expect(stylesFacade.createJobStyle).toHaveBeenCalledWith(EXISTING_JOB_STYLE_MOCK);
     });
 
     it('should not create style if when no context for create/duplicate is found', () => {
@@ -467,7 +509,7 @@ describe('NewStyleComponent', () => {
       component.styleForm.patchValue(EXISTING_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = EXISTING_COMPANY_STYLE_MOCK;
       const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'createStyle');
+      const expectedSpy = spyOn(stylesFacade, 'createCompanyStyle');
 
       component.onCreateStyle();
 
@@ -486,16 +528,29 @@ describe('NewStyleComponent', () => {
       expect(component.styleForm.invalid).toEqual(true);
     });
 
-    it('should edit the style when form is valid', () => {
+    it('should edit the company style when form is valid', () => {
       initComponent();
       component.styleForm.patchValue(EXISTING_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = EXISTING_COMPANY_STYLE_MOCK;
       const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'editStyle');
+      const expectedSpy = spyOn(stylesFacade, 'editCompanyStyle');
 
       component.onEditStyle();
 
       expect(expectedSpy).toHaveBeenCalledWith(EXISTING_COMPANY_STYLE_MOCK);
+    });
+
+    it('should edit the job style when form is valid', () => {
+      initComponent();
+      component.styleForm.patchValue(EXISTING_JOB_STYLE_FORM_DATA_MOCK);
+      component.style = EXISTING_JOB_STYLE_MOCK;
+      component.styleLevel = StyleLevel.Job;
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'editJobStyle');
+
+      component.onEditStyle();
+
+      expect(expectedSpy).toHaveBeenCalledWith(EXISTING_JOB_STYLE_MOCK);
     });
 
     it('should appear a warning when a company style is edited with the warning flag on', () => {
