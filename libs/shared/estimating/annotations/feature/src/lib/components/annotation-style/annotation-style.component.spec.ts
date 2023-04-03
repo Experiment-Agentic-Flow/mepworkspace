@@ -14,7 +14,8 @@ describe('AnnotationStyleComponent', () => {
 
   const annotationsFacadeStub = {
     selectedAnnotationStyleId$: of(),
-    selectedAnnotationStyleChanged: () => {},
+    selectedAnnotationCompanyStyleChanged: () => {},
+    selectedAnnotationJobStyleChanged: () => {}
   };
 
   const stateServiceStub = {
@@ -42,22 +43,31 @@ describe('AnnotationStyleComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  [
-    { styleLevel: StyleLevel.Company, isIndustrySelectionEnabled: false },
-    { styleLevel: StyleLevel.Job, isIndustrySelectionEnabled: true },
-  ].forEach((testData) => {
-    it(`should call onSelectedAnnotationStyleChanged() for (${testData.styleLevel}) styles with the isIndustrySelectionEnabled flag (${testData.isIndustrySelectionEnabled})`, () => {
+    it(`should call selectedAnnotationCompanyStyleChanged for  styles with the isIndustrySelectionEnabled flag off`, () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(testData.isIndustrySelectionEnabled);
+      stateService.isIndustrySelectionEnabled$ = of(false);
       fixture = TestBed.createComponent(AnnotationStyleComponent);
       component = fixture.componentInstance;
       
-      const expectedSpy = spyOn(annotationsFacade, 'selectedAnnotationStyleChanged');
+      const expectedSpy = spyOn(annotationsFacade, 'selectedAnnotationCompanyStyleChanged');
 
       component.onSelectedAnnotationStyleChanged('id-1');
       fixture.detectChanges();
-      expect(expectedSpy).toHaveBeenCalledWith('id-1', testData.styleLevel);
+      expect(expectedSpy).toHaveBeenCalledWith('id-1');
     });
-  });
+
+    it(`should call selectedAnnotationJobStyleChanged for  styles with the isIndustrySelectionEnabled flag on`, () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(true);
+      fixture = TestBed.createComponent(AnnotationStyleComponent);
+      component = fixture.componentInstance;
+      
+      const expectedSpy = spyOn(annotationsFacade, 'selectedAnnotationJobStyleChanged');
+
+      component.onSelectedAnnotationStyleChanged('id-1');
+      fixture.detectChanges();
+      expect(expectedSpy).toHaveBeenCalledWith('id-1');
+    });
 });

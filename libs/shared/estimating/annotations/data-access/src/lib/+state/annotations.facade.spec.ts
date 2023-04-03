@@ -816,7 +816,7 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
 
-      facade.selectedAnnotationStyleChanged('id-1',StyleLevel.Company);
+      facade.selectedAnnotationCompanyStyleChanged('id-1');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationCompanyStyleChanged('id-1'));
     });
 
@@ -825,7 +825,7 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
 
-      facade.selectedAnnotationStyleChanged('id-1',StyleLevel.Job);
+      facade.selectedAnnotationJobStyleChanged('id-1');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationJobStyleChanged('id-1'));
     });
   });

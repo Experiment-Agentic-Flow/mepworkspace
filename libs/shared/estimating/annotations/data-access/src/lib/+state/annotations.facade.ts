@@ -243,12 +243,12 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotation());
   }
 
-  selectedAnnotationStyleChanged(styleId: string, styleLevel: StyleLevel) {
-    if (styleLevel == StyleLevel.Company) {
-      this.store.dispatch(AnnotationActions.annotationCompanyStyleChanged(styleId));
-    } else {
-      this.store.dispatch(AnnotationActions.annotationJobStyleChanged(styleId));
-    }
+  selectedAnnotationCompanyStyleChanged(styleId: string) {
+    this.store.dispatch(AnnotationActions.annotationCompanyStyleChanged(styleId));
+  }
+
+  selectedAnnotationJobStyleChanged(styleId: string) {
+    this.store.dispatch(AnnotationActions.annotationJobStyleChanged(styleId));
   }
 
   setSelectedAnnotationIds(annotationIds: string[]) {
