@@ -1,12 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { JobConfigurationModel, AddNewHeaderDialog, DialogNameEnum, ApprovalStatusEnum, JobManagamentTabs, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { JobConfigurationModel, AddNewHeaderDialog, ApprovalStatusEnum, JobManagamentTabs, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 import jobConfigReWorkMock1 from './../../assets/json/jobConfigurationReworkMock1.json';
-
 
 @Component({
   selector: 'mep-job-configuration-rework',
@@ -36,12 +35,16 @@ export class JobConfigurationReworkComponent implements OnInit {
     mapStatus: null,
     approvalStatus: null,
   };
-  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router) {}
+  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router, private translocoService: TranslocoService ) {}
 
   ngOnInit(): void {
+    this.assignDefaultData();
     this.onJobConfigReworkPopulateData();
     this.receiveApprovalStatusValue();
     this.loadTabs();
+  }
+
+  public assignDefaultData():void {
     this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
     this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
 
@@ -54,15 +57,6 @@ export class JobConfigurationReworkComponent implements OnInit {
   public onTabChange(event) {
     this.activeTab = event.detail;
   }
-
-  // public onJobConfigReworkDialogClose() {
-  //   let confirmDialogObj = {
-  //     flag: true,
-  //     parentName: DialogNameEnum.JobConfigurationRework
-  //   }
-  //   this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
-
-  // }
 
   public ngOnDestroy(): void {
     this.unsubscribe.next();
@@ -88,16 +82,7 @@ export class JobConfigurationReworkComponent implements OnInit {
     let newHeader: AddNewHeaderDialog = {
       flag: true,
       jobConfigData: this.jobConfigReworkData,
-      newHeaderData: {
-        id: null,
-        importedFileHeader: null,
-        sampleValue: null,
-        mappedTo: null,
-        businessRule: null,
-        notes: null,
-        mapStatus: null,
-        approvalStatus: null
-    }
+      newHeaderData: this.jobConfigData
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
   }
@@ -133,22 +118,17 @@ export class JobConfigurationReworkComponent implements OnInit {
     this.tabs = [
       {
         id: JobManagamentTabs.JobConfigurationRework,
-        label: JobManagamentTabs.JobConfigurationRework,
+        label: this.translocoService.translate(`jobManagement.headerMappingAndBusinessRework`),
         active: true
       },
       {
         id: JobManagamentTabs.JobConfigurationPreview,
-        label: JobManagamentTabs.JobConfigurationPreview,
+        label: this.translocoService.translate(`jobManagement.jobConfigurationPreview`),
       }
     ]
   }
-
-
+  
   private onJobConfigReworkPopulateData() {
     this.jobConfigReworkData = jobConfigReWorkMock1;
-    // this.jobManagamentFacade.isJobConfigReworkDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe((res) => {
-    //   this.jobConfigReworkData = res.jobConfigData;
-    //   this.importedHeadersCount = res.jobConfigData.length;
-    // });
   }
 }
