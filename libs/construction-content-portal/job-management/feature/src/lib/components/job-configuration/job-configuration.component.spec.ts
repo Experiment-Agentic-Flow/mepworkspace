@@ -3,8 +3,10 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
+import { JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 import { JobConfigurationComponent } from './job-configuration.component';
 
 describe('JobConfigurationComponent', () => {
@@ -15,42 +17,25 @@ describe('JobConfigurationComponent', () => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleConfirmationDialog: () => {},
       handleAddNewPropertyDialog: () => {},
-      isJobConfigDialogVisible$: of({
-        name: "Signify",
-        flag: true,
-        jobConfigData: [
-          {
-          id: 1,
-          importedFileHeader: 'UPC',
-          sampleValue: '1223',
-          mappedTo: 'UPC',
-          businessRule: 'Rule 1',
-          notes: null,
-          mapStatus: 'User Input',
-          approvalStatus: "Not Approved",
-        },
-        {
-          id: 2,
-          importedFileHeader: 'UPC',
-          sampleValue: '1223',
-          mappedTo: 'UPC',
-          businessRule: 'Rule 1',
-          notes: null,
-          mapStatus: 'Suggested Map',
-          approvalStatus: "Not Approved",
-        }
-      ]
-      }),
     });
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+      ],
       declarations: [JobConfigurationComponent],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+      providers: [
+        { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(JobConfigurationComponent);
@@ -167,12 +152,6 @@ describe('JobConfigurationComponent', () => {
     });
   });
 
-  it('should close job config dialog', () => {
-    spyOn(component, 'onJobConfigDialogClose').and.callThrough();
-    component.onJobConfigDialogClose();
-    expect(component.onJobConfigDialogClose).toHaveBeenCalled();
-  });
-
   it('should download the sample file', () => {
     spyOn(component, 'downloadSourceFile').and.callThrough();
     component.downloadSourceFile();
@@ -250,15 +229,15 @@ describe('JobConfigurationComponent', () => {
   });
 
   it('should set the selected tab when a tab is clicked', () => {
-    component.activeTab = "Job Management";
+    component.activeTab = JobManagamentTabs.JobConfiguration;
     fixture.detectChanges();
 
-    const tabSelected = { detail: "Job Management" };
+    const tabSelected = { detail: "Job Configuration" };
     component.onTabChange(tabSelected);
     fixture.detectChanges();
     component.onTabChange(tabSelected);
 
-    expect(component.activeTab).toEqual("Job Management");
+    expect(component.activeTab).toEqual("Job Configuration");
   });
 
 });

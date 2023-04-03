@@ -5,9 +5,11 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { DxPopupModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { JobConfigurationReworkComponent } from './job-configuration-rework.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
 
 describe('JobConfigurationReworkComponent', () => {
   let component: JobConfigurationReworkComponent;
@@ -15,35 +17,8 @@ describe('JobConfigurationReworkComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobConfigReworkDialog: () => {},
       handleAddNewHeaderDialog: () => {},
-      handleConfirmationDialog: () => {},
-      isJobConfigReworkDialogVisible$: of({
-        name: 'Signify',
-        flag: true,
-        jobConfigData: [
-          {
-            id: 1,
-            importedFileHeader: 'UPC',
-            sampleValue: '1223',
-            mappedTo: 'UPC',
-            businessRule: 'Rule 1',
-            notes: null,
-            mapStatus: 'User Input',
-            approvalStatus: 'Approved',
-          },
-          {
-            id: 2,
-            importedFileHeader: 'UPC',
-            sampleValue: '1223',
-            mappedTo: 'UPC',
-            businessRule: 'Rule 1',
-            notes: null,
-            mapStatus: 'User Input',
-            approvalStatus: 'Not Approved',
-          },
-        ],
-      }),
+      handleAddNewPropertyDialog: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -54,9 +29,11 @@ describe('JobConfigurationReworkComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         DxPopupModule,
+        TranslocoTestingModule, 
+        TranslocoLocaleModule.forRoot()
       ],
       declarations: [JobConfigurationReworkComponent],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(JobConfigurationReworkComponent);
@@ -66,12 +43,6 @@ describe('JobConfigurationReworkComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should close job config rework dialog', () => {
-    spyOn(component, 'onJobConfigReworkDialogClose').and.callThrough();
-    component.onJobConfigReworkDialogClose();
-    expect(component.onJobConfigReworkDialogClose).toHaveBeenCalled();
   });
 
   it('should download the sample file', () => {
@@ -92,4 +63,34 @@ describe('JobConfigurationReworkComponent', () => {
     expect(component.receiveApprovalStatusValue).toHaveBeenCalled();
   });
 
+  it('should display toster message', () => {
+    let data = true;
+    spyOn(component, 'isToastVisible').and.callThrough();
+    component.isToastVisible(data);
+    expect(component.isToastVisible).toHaveBeenCalled();
+  });
+
+  it('should set the selected tab when a tab is clicked', () => {
+    component.activeTab = JobManagamentTabs.JobConfigurationRework;
+    fixture.detectChanges();
+
+    const tabSelected = { detail: "Header Mapping and Business Rule Rework" };
+    component.onTabChange(tabSelected);
+    fixture.detectChanges();
+    component.onTabChange(tabSelected);
+
+    expect(component.activeTab).toEqual("Header Mapping and Business Rule Rework");
+  });
+
+  it('close add new header dialog', () => {
+    spyOn(component, 'onAddNewHeaderDialogClose').and.callThrough();
+    component.onAddNewHeaderDialogClose();
+    expect(component.onAddNewHeaderDialogClose).toHaveBeenCalled();
+  });
+
+  it('close add new property dialog', () => {
+    spyOn(component, 'onAddNewPropertyDialogClose').and.callThrough();
+    component.onAddNewPropertyDialogClose();
+    expect(component.onAddNewPropertyDialogClose).toHaveBeenCalled();
+  });
 });

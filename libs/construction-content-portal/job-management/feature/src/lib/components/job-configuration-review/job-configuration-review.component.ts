@@ -1,10 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { ApprovalStatusEnum, DialogNameEnum, JobConfigurationModel, JobConfigurationReviewModel, JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
+import { ApprovalStatusEnum, JobConfigurationModel, JobConfigurationReviewModel, JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
 import jobConfigReviewMock1 from './../../assets/json/jobConfigurationReviewMock1.json';
 @Component({
@@ -14,7 +12,6 @@ import jobConfigReviewMock1 from './../../assets/json/jobConfigurationReviewMock
 })
 
 export class JobConfigurationReviewComponent implements OnInit {
-
   readonly translationBaseSelector = 'jobManagement';
   public importedFileHeaders: JobConfigurationModel[];
   public jobConfigReviewData: JobConfigurationReviewModel[];
@@ -27,37 +24,29 @@ export class JobConfigurationReviewComponent implements OnInit {
   public tabs: any[];
   public activeTab = 'Header Mapping And Business Rule Review';
 
-  private unsubscribe = new Subject<void>();
-
-  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router) { }
+  constructor(private router: Router, private translocoService: TranslocoService ) { }
 
   ngOnInit(): void {
+    this.assignDefaultData()
     this.onJobConfigReviewPopulateData();
-    this.importedFileHeaders = importedFileHeaders;
     this.receiveApprovalStatusValue();
     this.loadTabs();
+  }
 
+  public assignDefaultData():void {
+    // Using static values until API's are ready..
+    this.primaryKey = "UPC";
+    this.priceEffectiveDate = new Date();
+    this.importedFileHeaders = importedFileHeaders;
     this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
     if(!this.breadcrumbList) {
       this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
     }
-
-    // Using static values until API's are ready..
-    this.primaryKey = "UPC";
-    this.priceEffectiveDate = new Date();
   }
 
   public onTabChange(event) {
     this.activeTab = event.detail;
   }
-
-  // public onJobConfigReviewDialogClose(): void {
-  //   let confirmDialogObj = {
-  //     flag: true,
-  //     parentName: DialogNameEnum.JobConfigurationReview
-  //   }
-  //   this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
-  // }
 
   // Downloading some sample file until backend is ready
   public downloadSourceFile(){
@@ -80,30 +69,21 @@ export class JobConfigurationReviewComponent implements OnInit {
     })
   }
 
-  public ngOnDestroy(): void {
-    this.unsubscribe.next();
-  }
-
   private loadTabs() {
     this.tabs = [
       {
         id: JobManagamentTabs.JobConfigurationReview,
-        label: JobManagamentTabs.JobConfigurationReview,
+        label: this.translocoService.translate(`jobManagement.headerMappingAndBusinessReview`),
         active: true
       },
       {
         id: JobManagamentTabs.JobConfigurationPreview,
-        label: JobManagamentTabs.JobConfigurationPreview,
+        label: this.translocoService.translate(`jobManagement.jobConfigurationPreview`),
       }
     ]
   }
 
   private onJobConfigReviewPopulateData(){
-    this.jobConfigReviewData = jobConfigReviewMock1
-    // this.jobManagamentFacade.isJobConfigReviewDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-    //   this.jobConfigReviewData = res.jobConfigReviewData;
-    //   this.importedHeadersCount = res.jobConfigReviewData.length;
-    // });
+    this.jobConfigReviewData = jobConfigReviewMock1;
   }
-
 }
