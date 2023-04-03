@@ -1,4 +1,8 @@
 <div *transloco="let t; read: translationBaseSelector">
+  <div class="job-configuration-breadcrumbs" *ngIf="breadcrumbList?.length">
+    <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
+  </div>
+
   <div class="attribute-value">
     <div class="attribute-value-container">
       <div class="row attribute-value-header">
@@ -29,9 +33,10 @@
       <div class="attribute-value-grid">
         <mep-property-value-mapping [propertyMappingValues]="propertyMappingValues" [filteredValue]="filteredValue"></mep-property-value-mapping>
       </div>
-      <div class="attribute-value-footer d-flex">
-        <div>
-          <dx-button
+      <div class="attribute-value-footer">
+        <div class="row">
+          <div class="btns col-xl-12">
+            <dx-button
             id="attributeCancelButton"
             class="cancel-btn"
             stylingMode="outlined"
@@ -40,8 +45,6 @@
             (click)="onAttributeValueMappingDialogClose()"
           >
           </dx-button>
-        </div>
-        <div>
           <dx-button
             id="attributeSaveButton"
             class="save-btn"
@@ -50,8 +53,6 @@
             text="{{t('save')}}"
           >
           </dx-button>
-        </div>
-        <div>
           <dx-button
             id="attributeCompleteButton"
             class="complete-btn"
@@ -60,6 +61,7 @@
             text="{{t('complete')}}"
           >
           </dx-button>
+          </div>
         </div>
       </div>
     </div>
