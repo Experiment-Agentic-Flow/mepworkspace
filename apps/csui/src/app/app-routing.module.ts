@@ -11,7 +11,7 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { MaterialsComponent, ShellComponent, UnderConstructionComponent } from '@hcworkspace/shared/hvac/standards/feature';
+import { MaterialsComponent, ShellComponent, UnderConstructionComponent, StandardsComponent } from '@hcworkspace/shared/hvac/standards/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { menuType } from './menu/menu-type';
 
@@ -49,6 +49,22 @@ const routes: Routes = [
       featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuMaterials'],
+    },
+  },
+  {
+    path: 'standards',
+    component: StandardsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuStandards'],
     },
   },
   {

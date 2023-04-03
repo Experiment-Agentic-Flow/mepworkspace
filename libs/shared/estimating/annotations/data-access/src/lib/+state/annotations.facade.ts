@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   AnnotationGroup,
@@ -242,8 +243,12 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotation());
   }
 
-  selectedAnnotationStyleChanged(styleId: string) {
-    this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
+  selectedAnnotationCompanyStyleChanged(styleId: string) {
+    this.store.dispatch(AnnotationActions.annotationCompanyStyleChanged(styleId));
+  }
+
+  selectedAnnotationJobStyleChanged(styleId: string) {
+    this.store.dispatch(AnnotationActions.annotationJobStyleChanged(styleId));
   }
 
   setSelectedAnnotationIds(annotationIds: string[]) {

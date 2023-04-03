@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { HvacStandardsPartialState } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { Gauge, UpdateMetalRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, UpdateMetalRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable({ providedIn: 'root' })
 export class HvacStandardsFacade {
@@ -11,11 +11,17 @@ export class HvacStandardsFacade {
 
   metals$ = this.store.select(hvacStandardsQuery.getMetals);
   gauges$ = this.store.select(hvacStandardsQuery.getGauges);
+  standards$ = this.store.select(hvacStandardsQuery.getStandards);
   selectedMaterialId$ = this.store.select(hvacStandardsQuery.getSelectedMaterialId);
   selectedShopId$ = this.store.select(hvacStandardsQuery.getSelectedShopId);
+  selectedStandardId$ = this.store.select(hvacStandardsQuery.getSelectedStandardId);
 
   editMetal(metalId: string, request: UpdateMetalRequest) {
     this.store.dispatch(hvacStandardsActions.editMetal({ payload: { metalId, request } }));
+  }
+
+  editStandard(standardId: string, request: UpdateStandardRequest) {
+    this.store.dispatch(hvacStandardsActions.editStandard({ payload: { standardId, request } }));
   }
 
   initializeShop(shopName: string) {
@@ -26,11 +32,19 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.loadMetals({ shopId }));
   }
 
+  loadStandards(shopId: string) {
+    this.store.dispatch(hvacStandardsActions.loadStandards({ shopId }));
+  }
+
   setGauges(gauges: Gauge[]) {
     this.store.dispatch(hvacStandardsActions.setGauges({ gauges }));
   }
 
   setSelectedMaterial(materialId: string) {
     this.store.dispatch(hvacStandardsActions.setSelectedMaterial({ materialId }));
+  }
+
+  setSelectedStandard(standardId: string) {
+    this.store.dispatch(hvacStandardsActions.setSelectedStandard({ standardId }));
   }
 }

@@ -5,7 +5,7 @@ import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HvacStandardsEffects } from './hvac-standards.effects';
-import { Gauge, Metal, Shop } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, Shop, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
@@ -29,6 +29,8 @@ describe('HvacStandardsEffects', () => {
       getAllMetals() { },
       editMetal() { },
       getGauges() { },
+      getStandards() { },
+      editStandard() { },
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: ToastService = <any>{
@@ -96,6 +98,49 @@ describe('HvacStandardsEffects', () => {
       expect(hvacStandardsEffects.editMetal$).toBeObservable(
         hot('(a)', {
           a: hvacStandardsActions.editMetalFailure({ payload: expectedError }),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+  describe('editStandard$ effect', () => {
+    const standardId = 'standardId';
+    const request = { name: 'Standard Name 1'};
+    const standard = { standardId: standardId, name: 'New Name' };
+    it('should return editStandardSuccess with the edited standard on success', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.editStandard({ payload: { standardId, request } }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'editStandard').and.returnValue(of(standard));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.editStandard$).toBeObservable(
+        hot('a', {
+          a: hvacStandardsActions.editStandardSuccess({ payload: standard }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should return editStandardFailure with the error message on failure', () => {
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: hvacStandardsActions.editStandard({ payload: { standardId, request } }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'editStandard').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacStandards.standards.editStandardError', error: 'error!' };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.editStandard$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.editStandardFailure({ payload: expectedError }),
         })
       );
 
@@ -249,6 +294,50 @@ describe('HvacStandardsEffects', () => {
       expect(hvacStandardsEffects.loadMetals$).toBeObservable(
         hot('(a)', {
           a: hvacStandardsActions.loadMetalsFailure(),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+  describe('loadStandards$', () => {
+    it('should return loadStandardsSuccess action when it is called', () => {
+      const shopId = 'shopId';
+      const standards: Standard[] = [
+        { standardId: 'standardId1', name: 'Standard 1' },
+        { standardId: 'standardId2', name: 'Standard 2' },
+      ];
+      actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ shopId }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'getStandards').and.returnValue(of(standards));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.loadStandards$).toBeObservable(hot('a', { a: hvacStandardsActions.loadStandardsSuccess({ standards }) }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should redirect to /apiError when an error occurs on getStandards', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ shopId: 'shopId' }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'getStandards').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardsError', error: 'error!' };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.loadStandards$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.loadStandardsFailure(),
         })
       );
 

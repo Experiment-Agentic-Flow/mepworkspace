@@ -51,6 +51,7 @@ export class SharedAnnotationStateService extends StateService {
   isCountedUpdated$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(false);
   currentAdderOrElevationValue$: Observable<any>;
+  isIndustrySelectionEnabled$ : Observable<boolean>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   isDownloadDrawingOverlayInProgress$: Observable<boolean>;
@@ -141,6 +142,8 @@ export class SharedAnnotationStateService extends StateService {
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
     this.isDownloadDrawingOverlayInProgress$ = this.drawingsFacade.isDownloadDrawingOverlayInProgress$;
 
+    this.isIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
+    
     //end of constructor
   }
 

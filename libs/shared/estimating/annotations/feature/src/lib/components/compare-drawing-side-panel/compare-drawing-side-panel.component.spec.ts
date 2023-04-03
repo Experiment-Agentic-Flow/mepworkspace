@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryL
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -29,18 +29,20 @@ export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent
 }
 
 describe('DrawingCompareSidePanelComponent', () => {
-  let stateServiceMock: StateService;
+  let stateService: StateService;
   let canvasManager: CanvasManager;
 
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
+    (canvasManager.setOverlayImage as jasmine.Spy).and.returnValue(Promise.resolve());
 
-    stateServiceMock = <any>{
+    stateService = MockService(StateService, {
       selectedEstimateId$: of('estimate-id'),
       drawingOverlays$: of([]),
-      selectedDrawing: of(<any>{ id: '1234' }),
-      deleteDrawingOverlay() {},
-    };
+      selectedDrawing$: of({ id: '1234' } as Drawing),
+      deleteDrawingOverlay: jasmine.createSpy('deleteDrawingOverlay') as any,
+    });
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -49,12 +51,12 @@ describe('DrawingCompareSidePanelComponent', () => {
         MockComponent(MepInfographicComponent),
         SliderPanelMockComponent,
         MockComponent(SavedOverlaysComponent),
-        MockComponent(ExportOverlayPopupComponent)
+        MockComponent(ExportOverlayPopupComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceMock },
-        { provide: CanvasManager, useFactory: () => canvasManager },
+        { provide: StateService, useValue: stateService },
+        { provide: CanvasManager, useValue: canvasManager },
       ],
     }).compileComponents();
   });
@@ -91,7 +93,6 @@ describe('DrawingCompareSidePanelComponent', () => {
 
   describe('Saved Overlays List', () => {
     it('should show the saved overlays list if there are overlays saved that match', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.drawingOverlays$ = of([{ id: '123', name: 'Test1', initialDrawingId: '5678' } as DrawingOverlay]);
       stateService.selectedDrawing$ = of(<any>{ id: '5678' });
 
@@ -107,7 +108,6 @@ describe('DrawingCompareSidePanelComponent', () => {
     });
 
     it('should not show the saved overlays list if there are no overlays saved', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.drawingOverlays$ = of([]);
       stateService.selectedDrawing$ = of(<any>{ id: '5678' });
 
@@ -130,7 +130,7 @@ describe('DrawingCompareSidePanelComponent', () => {
         { id: 'Overlay_1', name: 'Test1', initialDrawingId: '5678', revisedDrawingId: '9101112' },
         { id: 'Overlay_2', name: 'Test3', initialDrawingId: '9101112', revisedDrawingId: '1234' },
         { id: 'Overlay_3', name: 'Test2', initialDrawingId: '1234', revisedDrawingId: '5678' },
-      ]);     
+      ]);
 
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
@@ -147,11 +147,9 @@ describe('DrawingCompareSidePanelComponent', () => {
     });
   });
 
-
   describe('overlaysForDrawing$', () => {
     it(`should create a list that contains only overlays where either the initial drawing or the revised drawing match the current active drawing 
         and set the active drawing to the selected drawing`, () => {
-      const stateService = TestBed.inject(StateService);
       stateService.drawingOverlays$ = of(<any>[
         { id: 'Overlay_1', name: 'Test1', initialDrawingId: '5678', revisedDrawingId: '9101112' },
         { id: 'Overlay_2', name: 'Test3', initialDrawingId: '9101112', revisedDrawingId: '1234' },
@@ -174,7 +172,6 @@ describe('DrawingCompareSidePanelComponent', () => {
     });
 
     it('should not show the saved overlays list if there are no overlays saved', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.drawingOverlays$ = of([]);
       stateService.selectedDrawing$ = of(<any>{ id: '5678' });
 
@@ -192,7 +189,6 @@ describe('DrawingCompareSidePanelComponent', () => {
 
   describe('No Saved Overlays Infographic', () => {
     it('should show the Infographic if there are no overlays saved', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.drawingOverlays$ = of([]);
       stateService.selectedDrawing$ = of(<any>{ id: '5678' });
 
@@ -207,7 +203,6 @@ describe('DrawingCompareSidePanelComponent', () => {
     });
 
     it('should not show the Infographic if there are overlays saved that match the active drawing', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.drawingOverlays$ = of([{ id: '123', name: 'Test1', initialDrawingId: '5678' } as DrawingOverlay]);
       stateService.selectedDrawing$ = of(<any>{ id: '5678' });
 
@@ -223,29 +218,118 @@ describe('DrawingCompareSidePanelComponent', () => {
   });
 
   describe('onShowOverlayClicked', () => {
-    it('should find the overlay to show from a list of overlays and call setOverlayImage if the overlay is to be shown and set current overlay to the overlay to be shown', () => {
-      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
-      const component = fixture.componentInstance;
-      component.currentOverlay = null;
-      component.activeDrawing = <any>{ id: 'activeDrawing_123' };
-      spyOn(canvasManager, 'setOverlayImage');
-      spyOn(canvasManager, 'removeOverlayImage');
-      component.overlaysForDrawing = <any>[
-        { id: '123', name: 'Test1' },
-        { id: '456', name: 'Test2' },
-      ];
+    describe('if the clicked overlay exists in the list and is different', () => {
+      describe('if the active drawing is NOT the revised in the overlay', () => {
+        it('should set the overlay on the canvas using revised data', () => {
+          const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+          const component = fixture.componentInstance;
+          component.currentOverlay = null;
+          component.activeDrawing = { id: 'test-initial-drawing-id' } as Drawing;
+          const expectedOverlay = {
+            id: '456',
+            name: 'Test2',
+            initialDrawingId: 'test-initial-drawing-id',
+            initialDrawingPath: 'test-initial-drawing-path',
+            revisedDrawingId: 'test-revised-drawing-id',
+            revisedDrawingPath: 'test-revised-drawing-path',
+            initialDrawingColor: 'test-initial-color',
+            initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+            revisedDrawingColor: 'test-revised-color',
+            revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
+          } as DrawingOverlay;
+          component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
+          (canvasManager.setOverlayImage as jasmine.Spy).calls.reset();
+          (canvasManager.removeOverlayImage as jasmine.Spy).calls.reset();
 
-      component.onShowOverlayClicked({ show: true, overlayId: '456' });
+          component.onShowOverlayClicked({ show: true, overlayId: '456' });
 
-      expect(canvasManager.setOverlayImage).toHaveBeenCalledWith(
-        <any>{ id: '456', name: 'Test2' },
-        'activeDrawing_123'
-      );
-      expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
-      expect(component.currentOverlay).toEqual(<any>{ id: '456', name: 'Test2' });
+          expect(canvasManager.setOverlayImage).toHaveBeenCalledWith({
+            overlayDrawingPath: 'test-revised-drawing-path',
+            overlayMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
+            invertOverlayMatrix: false,
+            overlayColor: 'test-revised-color',
+            activeColor: 'test-initial-color',
+          });
+          expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
+          expect(component.currentOverlay).toEqual(expectedOverlay);
+        });
+      });
+
+      describe('if the active drawing is the revised in the overlay', () => {
+        it('if the active drawing does NOT have a transform matrix, should set the overlay on the canvas using initial data and inverted revised transform matrix', () => {
+          const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+          const component = fixture.componentInstance;
+          component.currentOverlay = null;
+          component.activeDrawing = { id: 'test-revised-drawing-id' } as Drawing;
+          const expectedOverlay = {
+            id: '456',
+            name: 'Test2',
+            initialDrawingId: 'test-initial-drawing-id',
+            initialDrawingPath: 'test-initial-drawing-path',
+            revisedDrawingId: 'test-revised-drawing-id',
+            revisedDrawingPath: 'test-revised-drawing-path',
+            initialDrawingColor: 'test-initial-color',
+            initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+            revisedDrawingColor: 'test-revised-color',
+            revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
+          } as DrawingOverlay;
+          component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
+          (canvasManager.setOverlayImage as jasmine.Spy).calls.reset();
+          (canvasManager.removeOverlayImage as jasmine.Spy).calls.reset();
+
+          component.onShowOverlayClicked({ show: true, overlayId: '456' });
+
+          expect(canvasManager.setOverlayImage).toHaveBeenCalledWith({
+            overlayDrawingPath: 'test-initial-drawing-path',
+            overlayMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
+            invertOverlayMatrix: true,
+            overlayColor: 'test-revised-color',
+            activeColor: 'test-initial-color',
+          });
+          expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
+          expect(component.currentOverlay).toEqual(expectedOverlay);
+        });
+
+        it('if the active drawing does have a transform matrix, should set the overlay on the canvas using initial data', () => {
+          const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+          const component = fixture.componentInstance;
+          component.currentOverlay = null;
+          component.activeDrawing = {
+            id: 'test-revised-drawing-id',
+            transformMatrix: { a: -1, b: -2, c: -3, d: -4, tx: -5, ty: -6 },
+          } as Drawing;
+          const expectedOverlay = {
+            id: '456',
+            name: 'Test2',
+            initialDrawingId: 'test-initial-drawing-id',
+            initialDrawingPath: 'test-initial-drawing-path',
+            revisedDrawingId: 'test-revised-drawing-id',
+            revisedDrawingPath: 'test-revised-drawing-path',
+            initialDrawingColor: 'test-initial-color',
+            initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+            revisedDrawingColor: 'test-revised-color',
+            revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
+          } as DrawingOverlay;
+          component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
+          (canvasManager.setOverlayImage as jasmine.Spy).calls.reset();
+          (canvasManager.removeOverlayImage as jasmine.Spy).calls.reset();
+
+          component.onShowOverlayClicked({ show: true, overlayId: '456' });
+
+          expect(canvasManager.setOverlayImage).toHaveBeenCalledWith({
+            overlayDrawingPath: 'test-initial-drawing-path',
+            overlayMatrix: Object({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+            invertOverlayMatrix: false,
+            overlayColor: 'test-revised-color',
+            activeColor: 'test-initial-color',
+          });
+          expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
+          expect(component.currentOverlay).toEqual(expectedOverlay);
+        });
+      });
     });
 
-    it('should remove the current overlay image if show is false and set current overlay to null', () => {
+    it('if if the clicked overlay exists in the list and is already shown, it should remove the current overlay image', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
       component.activeDrawing = <any>{ id: 'activeDrawing_123' };
@@ -256,15 +340,17 @@ describe('DrawingCompareSidePanelComponent', () => {
         { id: '123', name: 'Test1' },
         { id: '456', name: 'Test2' },
       ];
+      (canvasManager.setOverlayImage as jasmine.Spy).calls.reset();
+      (canvasManager.removeOverlayImage as jasmine.Spy).calls.reset();
 
       component.onShowOverlayClicked({ show: false, overlayId: '456' });
 
       expect(canvasManager.setOverlayImage).not.toHaveBeenCalled();
-      expect(canvasManager.removeOverlayImage).toHaveBeenCalledWith(<any>{ id: 'activeDrawing_123' });
+      expect(canvasManager.removeOverlayImage).toHaveBeenCalledWith();
       expect(component.currentOverlay).toBeNull();
     });
 
-    it('should remove the current overlay image if the overlay to show is not in the list of saved overlays and set current overlay to null', () => {
+    it('if clicked overlay is not in the list, it should remove the current overlay image', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
       component.activeDrawing = <any>{ id: 'activeDrawing_123' };
@@ -275,22 +361,23 @@ describe('DrawingCompareSidePanelComponent', () => {
         { id: '123', name: 'Test1' },
         { id: '456', name: 'Test2' },
       ];
+      (canvasManager.setOverlayImage as jasmine.Spy).calls.reset();
+      (canvasManager.removeOverlayImage as jasmine.Spy).calls.reset();
 
       component.onShowOverlayClicked({ show: true, overlayId: '789' });
 
-      expect(canvasManager.removeOverlayImage).toHaveBeenCalledWith(<any>{ id: 'activeDrawing_123' });
+      expect(canvasManager.setOverlayImage).not.toHaveBeenCalled();
+      expect(canvasManager.removeOverlayImage).toHaveBeenCalledWith();
       expect(component.currentOverlay).toBeNull();
     });
   });
 
   describe('onDeleteClicked', () => {
     it('should delete the drawing overlay', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'deleteDrawingOverlay');
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
       component.currentOverlay = null;
-      spyOn(canvasManager, 'removeOverlayImage');
+      (canvasManager.removeOverlayImage as jasmine.Spy).calls.reset();
 
       component.onDeleteClicked({ id: '456' });
 
@@ -299,13 +386,11 @@ describe('DrawingCompareSidePanelComponent', () => {
     });
 
     it('should first clear the overlay from the screen if currently being viewed before then deleting the drawing overlay', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'deleteDrawingOverlay');
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
       component.activeDrawing = <any>{ id: '123' };
       component.currentOverlay = <any>{ id: '456' };
-      spyOn(canvasManager, 'removeOverlayImage');
+      (canvasManager.removeOverlayImage as jasmine.Spy).calls.reset();
 
       component.onDeleteClicked({ id: '456' });
 
@@ -319,7 +404,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
       component.isExportOverlayPopupOpen = false;
-     
+
       component.onExportOverlayClicked();
 
       expect(component.isExportOverlayPopupOpen).toBe(true);
@@ -331,7 +416,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
       component.isExportOverlayPopupOpen = true;
-     
+
       component.onCloseExportOverlayClicked();
 
       expect(component.isExportOverlayPopupOpen).toBe(false);
