@@ -1,0 +1,46 @@
+import { TestBed } from '@angular/core/testing';
+import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Action } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ReplaySubject } from 'rxjs';
+import * as HvacTakeoffAction from './hvac-takeoff.actions';
+import { HvacTakeoffEffects } from './hvac-takeoff.effects';
+
+describe('HvacTakeoffEffects', () => {
+  let actions$: ReplaySubject<Action>;
+
+  beforeEach(() => {
+    actions$ = new ReplaySubject(1);
+    let initialState = {} as any;
+
+    TestBed.configureTestingModule({
+      providers: [
+        HvacTakeoffEffects,
+        provideMockActions(() => actions$),
+        provideMockStore({ initialState }),
+      ],
+    });
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
+  it('should create', () => {
+    const subject = TestBed.inject(HvacTakeoffEffects);
+    expect(subject).toBeTruthy();
+  });
+
+  describe('contentLoading$', () => {
+    it('should dispatch a contentLoading action when content has been selected for takeoff', () => {
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
+      actions$.next(HvacTakeoffAction.contentSelected(selectedContent));
+      const effect = TestBed.inject(HvacTakeoffEffects);
+      const emits = [];
+      effect.contentLoading$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoading(selectedContent));
+    });
+  });
+});

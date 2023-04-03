@@ -27,7 +27,8 @@
     "myOrders": "Mes commandes",
     "mySuppliers": "Mes fournisseurs",
     "contractorManagement": "Manage Contractors",
-    "jobAnalysis": "Job Analysis"
+    "jobAnalysis": "Job Analysis",
+    "quotesAndOrders":"Quotes & Orders"
   },
   "yesDelete": "Oui, supprimer",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
