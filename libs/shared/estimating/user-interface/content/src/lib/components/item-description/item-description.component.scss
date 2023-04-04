@@ -1,10 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-.item-required-mark {
-  color: $col_red;
-}
-
 #itemDescriptionTextArea {
-  border: 1px solid $col_gray_1;
+  height: 60px;
   resize: none;
 }

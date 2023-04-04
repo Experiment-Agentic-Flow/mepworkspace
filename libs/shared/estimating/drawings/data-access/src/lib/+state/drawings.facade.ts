@@ -45,6 +45,7 @@ import {
   DeleteDrawingOverlay,
   SaveAndSwapDrawingOverlay,
   ReplaceDrawingOverlay,
+  DownloadDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -276,5 +277,9 @@ export class DrawingsFacade {
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
+  }
+
+  downloadDrawingOverlay(drawingOverlay: DrawingOverlay) {
+    this.store.dispatch(new DownloadDrawingOverlay(drawingOverlay));
   }
 }

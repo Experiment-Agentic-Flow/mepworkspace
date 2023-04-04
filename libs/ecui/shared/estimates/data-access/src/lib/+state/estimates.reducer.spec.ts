@@ -142,6 +142,7 @@ describe('Estimates Reducer', () => {
       const updateResult: EstimatesState = estimatesReducer(selectErrorResult, updateAction);
 
       expect(updateResult.estimateList[0].name).toBe('code');
+      expect(updateResult.selectedEstimate.name).toBe(updateEstimate.name);
 
       //update error
       const updateErrorAction = new UpdateEstimateError({error: 'error'});
