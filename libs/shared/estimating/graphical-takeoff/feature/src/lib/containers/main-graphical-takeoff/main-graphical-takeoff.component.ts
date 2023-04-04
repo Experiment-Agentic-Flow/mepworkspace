@@ -209,6 +209,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
   public takeoffIdsToDelete: string[] = [];
+  public annotationGroupIdToDelete: string = null;
   public annotationGroups: AnnotationGroup[];
   public annotationUsers: AnnotationUser[] = [];
   public annotationLayers: LayerNode[] = [];
@@ -1285,6 +1286,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (this.stateService.canDeleteLinkedAnnotations()) {
       this.takeoffIdToDelete = args.takeoffId;
       this.takeoffIdsToDelete = takeoffIds;
+      this.annotationGroupIdToDelete = args.groupId;
       this.isDeleteTakeoffDialogVisible = true;
     } else {
       this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
@@ -1401,6 +1403,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     const deleteTakeoff = <any>{
       itemId: this.takeoffIdToDelete,
       itemDescription: null,
+      annotationGroupIdToDelete: this.annotationGroupIdToDelete
     };
 
     if (this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {

@@ -121,7 +121,7 @@ describe('EstimateTakeoffStateService', () => {
     },
     saveTakeoff() { },
     unlinkAnnotation() { },
-    deleteTakeoff() { }
+    startDeleteTakeoff() { }
   };
 
   const projectsFacadeStub = <any>{
@@ -735,18 +735,18 @@ describe('EstimateTakeoffStateService', () => {
     });
   });
 
-  it('should call deleteInformation on the TakeoffOrchestratorFacade', () => {
+  it('should call startDeleteTakeoff on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'deleteTakeoff');
+    spyOn(takeoffOrchestratorFacade, 'startDeleteTakeoff');
     const deleteInformation = {
-      estimateLineItemIdList: ['eliId1'],
+      estimateLineItemId: 'eliId1',
       estimateId: 'estId1',
       annotationGroupId: 'annotationGroupId1',
     };
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.deleteTakeoff(deleteInformation);
+    service.startDeleteTakeoff(deleteInformation);
 
-    expect(takeoffOrchestratorFacade.deleteTakeoff).toHaveBeenCalledWith(deleteInformation);
+    expect(takeoffOrchestratorFacade.startDeleteTakeoff).toHaveBeenCalledWith(deleteInformation);
   });
 });

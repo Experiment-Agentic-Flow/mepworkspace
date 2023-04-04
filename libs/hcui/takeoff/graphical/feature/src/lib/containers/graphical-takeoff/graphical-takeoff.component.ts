@@ -76,6 +76,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   featureDevRefactorAssemblyTakeoff = false;
   isNewTakeoffPanel = false;
   unsubscribe$ = new Subject();
+  isDeleteTakeoffSagaEnabled = false;
 
   constructor(
     private stateService: StateService,
@@ -214,6 +215,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.featureDevBreadcrumbs$
       .pipe(take(1))
       .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
+
+    this.stateService.isDeleteTakeoffSagaEnabled$
+      .pipe(take(1))
+      .subscribe((result) => (this.isDeleteTakeoffSagaEnabled = result));
   }
 
   isInvokingAnnotationCommand = false;
@@ -283,11 +288,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter((quantity: any) => !!quantity && (quantity.countedCount >= 0 || quantity.countedLength >= 0)),
         withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$),
         distinctUntilChanged((prev: any, curr: any) => {
-          if (curr[1].measureType === ItemMeasureType.Count){
+          if (curr[1].measureType === ItemMeasureType.Count) {
             return prev[0].countedCount === curr[0].countedCount;
-          }
-          else 
-           return prev[0].countedLength === curr[0].countedLength
+          } else return prev[0].countedLength === curr[0].countedLength;
         }),
         takeUntil(this.unsubscribe$)
       )
@@ -466,7 +469,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete: takeoffIdsToDelete }) {
+  onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
+    if (this.isDeleteTakeoffSagaEnabled) {
+      this.takeoffOrchestratorFacade.startDeleteTakeoff({
+        estimateLineItemId: itemId,
+        annotationGroupId: annotationGroupIdToDelete,
+        estimateId: this.selectedEstimateId,
+      });
+      return;
+    }
+
     if (this.isAutomaticFittings) {
       this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, itemId);
     } else {
