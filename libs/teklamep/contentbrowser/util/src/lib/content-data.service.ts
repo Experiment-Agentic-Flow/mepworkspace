@@ -492,7 +492,6 @@ export class ContentDataService {
    * @returns true if all main filterProperties contains the values from productProperties, false otherwise
    */
   private checkProductFilters(productProperties: any, filterProperties: FilterProperties): boolean {
-    //
     let result = true;
     if (filterProperties.manufacturers.length !== 0) {
       result = result && filterProperties.manufacturers.includes(productProperties.manufacturerName);
