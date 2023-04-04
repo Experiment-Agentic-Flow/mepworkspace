@@ -46,7 +46,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   @Output() synOrderButtonClicked = new EventEmitter<boolean>();
   @Output() editingChanged = new EventEmitter<boolean>();
-  @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
 
   private mepGrid: MEPGridComponent;
@@ -430,38 +429,49 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private deleteOrderItem(orderLineId: string) {
     this.ordersFacade.deleteOrderLine(orderLineId);
-    this.orderLineDeleted.emit(orderLineId);
 
-    this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`));
+    this.ordersFacade.isDeleteOrderLineSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.displaySuccessMessage();
+    });
+
+    this.ordersFacade.isDeleteOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.displayErrorMessage();
+    });
   }
 
   private deleteLastOrderItem(orderLineId: string) {
-    if(this.isOrderSaved === true) {
-      this.ordersFacade.deleteOrderLine(orderLineId);
-      this.ordersFacade.saveOrder();
+    this.ordersFacade.deleteOrderLine(orderLineId);
 
-      this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.ordersFacade.isDeleteOrderLineSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.displaySuccessMessage();
+      setTimeout(() => {
         this.deleteOrder(this.order.id);
-      });
+      }, 600);
+    });
 
-      this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
-      });
-    } else {
-      this.toastService.error(this.translocoService.translateObject('orders.orderNotSaved'));
-    }
+    this.ordersFacade.isDeleteOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.displayErrorMessage();
+    });
+  }
+
+  private displaySuccessMessage() {
+    this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`), null, 750);
+  }
+
+  private displayErrorMessage() {
+    this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.deleteFailure`));
   }
 
   private deleteOrder(selectedOrderId: string) {
     this.ordersFacade.deleteOrder(selectedOrderId);
 
     this.ordersFacade.isDeleteOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.success(this.translocoService.translateObject('orders.deleteOrderSuccess'));
+      this.toastService.success(this.translocoService.translateObject('orders.deleteOrderSuccess'), null, 800);
       this.navigateToPreviousPage();
     });
 
     this.ordersFacade.isDeleteOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'));
+      this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'), null, 800);
     });
   }
 
@@ -504,7 +514,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.isSendToERPEnabled$ = combineLatest([
       this.stateService.isSendToERPEnabled$,
       this.ordersFacade.order$.pipe(map((order) => {
-        return order.erpSync.syncDateTime && order.erpSync.syncDateTime.toString() !== this.defaultDate ? true : false;
+        return order?.erpSync.syncDateTime && order?.erpSync.syncDateTime.toString() !== this.defaultDate ? true : false;
       })),
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
   }
