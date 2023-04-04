@@ -82,15 +82,6 @@ export class ApplicationSettingsEffects {
     )
   );
 
-  updateIndustrySettings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ApplicationActions.setDefaultIndustrySettings),
-      map((action) => {
-        return ApplicationActions.saveApplicationSettings({ applicationSettings: action.applicationSettings });
-      })
-    )
-  );
-
   protected handleError(operation, error) {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
   }
