@@ -1,5 +1,9 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+.row {
+  margin-right: 0px !important;
+}
+
 .job-transformation {
   .job-transform-header {
     padding: 10px;
@@ -168,7 +172,7 @@
 ::ng-deep #jobTransformDerivedHeader,
 ::ng-deep #jobTransformDerivedValue,
 ::ng-deep #jobTransformDerivedUom {
-  max-height: calc(100vh - 238px) !important;
+  max-height: calc(100vh - 229px) !important;
   width: 100% !important;
   .dx-datagrid-table .dx-sort-down::before {
     content: '\f053';

@@ -1,11 +1,12 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+.row {
+  margin-left: 0px !important;
+  margin-right: 0px !important;
+}
+
 .attribute-value {
   background-color: $col_white;
-
-  &-container {
-    padding: 10px;
-  }
 
   &-header {
     .filter-btn {
