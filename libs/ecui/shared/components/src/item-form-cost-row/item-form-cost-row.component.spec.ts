@@ -40,6 +40,19 @@ describe(ItemFormCostRowComponent.name, () => {
 
   beforeEach(async () => {
     const createComponentStub = <any>{};
+    let store = {};
+    const mockLocalStorage = {
+      getItem: (key: string): string => {
+        return key in store ? store[key] : null;
+      },
+      setItem: (key: string, value: string) => {
+        store[key] = `${value}`;
+      }
+    };
+    spyOn(localStorage, 'getItem')
+      .and.callFake(mockLocalStorage.getItem);
+    spyOn(localStorage, 'setItem')
+      .and.callFake(mockLocalStorage.setItem);
 
     await TestBed.configureTestingModule({
       declarations: [ItemFormCostRowComponent, ChooseCrewComponent],
@@ -575,13 +588,23 @@ describe(ItemFormCostRowComponent.name, () => {
 
     component.dataEntryLogics.push(new DataEntryLogic('1','new', crewData, ()=>{}));
     component.dataEntryLogics.push(new DataEntryLogic('1','3', rateData, ()=>{}));
+    localStorage.setItem("selectedCostItemId", "item:1:cost:labor_Central:selectCrew");
 
-    let crewDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldDisplayName === "Crew");
-    let rateDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldName === "rate");
+    const crewElement = document.createElement('input');
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(crewElement as any);
+
+    let costItem = new CostItem();
+    const costCenter = new CostCenter();
+
+    costCenter.id = '1';
+    costCenter.name = costCenterName;
+
+    costItem.costCenter = costCenter;
+    component.itemRow.costItems.push(costItem);
+    component.costItem = costItem;
 
     component.assignChosenCrew(chooseCrewResult);
-    expect(crewDataEntryLogic.textInputLogic.value).toEqual('crew');
-    expect(rateDataEntryLogic.textInputLogic.value).toEqual('5.00');
+    expect(crewElement.value).toEqual('5');
     expect(crewSpy).toHaveBeenCalled();
 
     chooseCrewResult = {
@@ -593,8 +616,7 @@ describe(ItemFormCostRowComponent.name, () => {
     }
     
     component.assignChosenCrew(chooseCrewResult);
-    expect(crewDataEntryLogic.textInputLogic.value).toEqual('');
-    expect(rateDataEntryLogic.textInputLogic.value).toEqual('');
+    expect(crewElement.value).toEqual('0');
     expect(crewSpy).toHaveBeenCalledTimes(2);
 
   })
