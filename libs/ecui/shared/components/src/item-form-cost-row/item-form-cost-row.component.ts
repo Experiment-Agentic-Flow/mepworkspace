@@ -553,25 +553,45 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy, AfterView
 
     showCrewSelectionModal(id: string, fieldName: string, dataType: DataType, value: any){
         this.chooseCrewDialog.show();
+        localStorage.setItem("selectedCostItemId", id);
     }
 
     assignChosenCrew(event: ChooseCrewResult){
+        //for Costitems with cost centers, only the first item is getting updated everytime. So stored the selected Item Id to differentitate
+        let selectedCostItemId = localStorage.getItem("selectedCostItemId");
+        if(selectedCostItemId){
+            let idParts = selectedCostItemId.split(":");
+            let costCenterName = '';
+            if(idParts.length > 0 && idParts[3].includes("_") ){
+                let costTypeWithCC = idParts[3].split("_");
+                costCenterName = costTypeWithCC[1];
+            }
+            if(costCenterName.length > 0){
+                let costItems = [...this.itemRow.costItems] as any;
+                this.costItem = costItems.find(ci => ci.costCenter?.name === costCenterName);
+            }
+        }
         let crewDataEntryLogic = this.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldDisplayName === "Crew");
         let rateDataEntryLogic = this.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldName === "rate");
 
         const crewElementId = this.generateElementId(crewDataEntryLogic.dataEntryInfo.fieldName);
         const rateElementId = this.generateElementId(rateDataEntryLogic.dataEntryInfo.fieldName);
+        
+        //directly updating the dataEntryLogics, updates only the first Cost center item. So get the appropriate html item and update
+        let crewElement = <HTMLInputElement>document.getElementById(crewElementId);
+        let rateElement = <HTMLInputElement>document.getElementById(rateElementId);
 
         if (event.crewCode) {
-            crewDataEntryLogic.textInputLogic.setValueDirect(event.crewCode);
-            rateDataEntryLogic.textInputLogic.setValueDirect(event.rate);
+            crewElement.value = event.crewCode;
+            rateElement.value = event.rate.toString();
 
             this.valueChanged(crewElementId, crewDataEntryLogic.dataEntryInfo.fieldName, crewDataEntryLogic.dataEntryInfo.dataType, event.crewCode);
             this.valueChanged(rateElementId, rateDataEntryLogic.dataEntryInfo.fieldName, rateDataEntryLogic.dataEntryInfo.dataType, event.rate);
         }
         else {
-            crewDataEntryLogic.textInputLogic.setValueDirect("");
-            rateDataEntryLogic.textInputLogic.setValueDirect(event.rate);
+            crewElement.value = "";
+            rateElement.value = event.rate.toString();
+
             this.valueChanged(crewElementId, crewDataEntryLogic.dataEntryInfo.fieldName, crewDataEntryLogic.dataEntryInfo.dataType, '');
             this.valueChanged(rateElementId, rateDataEntryLogic.dataEntryInfo.fieldName, rateDataEntryLogic.dataEntryInfo.dataType, event.rate);
         }
