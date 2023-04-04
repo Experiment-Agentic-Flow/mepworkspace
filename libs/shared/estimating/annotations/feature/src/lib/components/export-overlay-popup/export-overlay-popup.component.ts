@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-export-overlay-popup',
@@ -7,14 +8,14 @@ import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
   styleUrls: ['./export-overlay-popup.component.scss'],
 })
 export class ExportOverlayPopupComponent implements OnInit {
-  @Input() overlays: DrawingOverlay;
+  @Input() overlays: DrawingOverlay[];
   @Input() isOpen: boolean;
 
   @Output() closeClicked = new EventEmitter();
 
   selectedOverlays: Set<string> = new Set([]);
 
-  constructor() {}
+  constructor(private stateService: StateService) {}
 
   ngOnInit(): void {}
 
@@ -24,6 +25,11 @@ export class ExportOverlayPopupComponent implements OnInit {
     } else {
       this.selectedOverlays.add(overlay.id);
     }
+  }
+
+  exportOverlay() {
+    const selectedOverlay = this.overlays.find(o => o.id === [...this.selectedOverlays][0]);
+    this.stateService.downloadDrawingOverlay(selectedOverlay);
   }
 
   cancel() {

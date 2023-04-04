@@ -23,9 +23,10 @@
     "userSettings": "User Settings"
   },
   "leftNavigation": {
-    "projects": "Projects",
-    "myOrders": "My Orders",
-    "mySuppliers": "My Suppliers"
+    "companyHVAC": "Company HVAC",
+    "materials": "Materials",
+    "standards": "Standards",
+    "projects": "Projects"
   },
   "yesDelete": "Yes, Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",

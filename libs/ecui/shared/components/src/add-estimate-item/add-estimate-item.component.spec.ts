@@ -540,6 +540,11 @@ describe('AddEstimateItemComponent', () => {
     component.selectedCostLibraryChanged();
     expect(component.selectedWbsHierarchyId).toBeDefined();
     expect(component.loading).toBeFalsy();
+
+    component.selectedCostLibraryId = '2';
+    component.selectedCostLibraryChanged();
+    expect(component.selectedWbsHierarchyId).toBe('~I-am-the-none-id~');   
+    expect(component.loading).toBeFalsy();
   });
 
   it('should check ngOnInit - AllCostLibraries and AllSystemWbses', () => {
