@@ -48,7 +48,17 @@ Scenario: Estimator Creates a Length and Count Assembly by adding a Custom Lengt
 		| regionIndustry |
 		| USElec         |
 
+Scenario: Estimator Creates a Length and Count Assembly by adding a Custom Count Based Item into a a LnC Assembly
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has created a project, estimate and take off without drawing
+	When the estimator creates and commits a count custom item
+  And the estimator choose to Take off a LnC Assembly
+  Then the LnC Assembly is displayed in the audit trail
+  And the custom item is displayed in audit trail grid
 
+  	Examples:
+		| regionIndustry |
+		| USElec         |
 
 
 
