@@ -13,9 +13,10 @@ import {
   createReconnectEffect,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { map, switchMap, catchError } from 'rxjs/operators';
+import { map, switchMap, catchError, withLatestFrom } from 'rxjs/operators';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -30,8 +31,9 @@ export class TakeoffOrchestratorEffects {
     private actionsHub$: Actions<HubAction>,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private takeoffOrchestratorService: TakeoffOrchestratorService
-  ) { }
+    private takeoffOrchestratorService: TakeoffOrchestratorService,
+    private annotationsFacade: AnnotationsFacade
+  ) {}
 
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
@@ -63,7 +65,9 @@ export class TakeoffOrchestratorEffects {
                 );
               } else {
                 this.toastService.success(
-                  this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', { itemDescription })
+                  this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', {
+                    itemDescription,
+                  })
                 );
               }
               return TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffResultInformation });
@@ -144,12 +148,38 @@ export class TakeoffOrchestratorEffects {
             return EMPTY;
           }),
           catchError(() => {
-            return of(
-              TakeoffOrchestratorActions.unlinkAnnotationFailed()
-            );
+            return of(TakeoffOrchestratorActions.unlinkAnnotationFailed());
           })
         )
       )
+    )
+  );
+
+  startDeleteTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.startDeleteTakeoff),
+      withLatestFrom(this.annotationsFacade.annotationGroups$),
+      map(([action, annotationGroups]) => {
+        let estimateLineItemIdsToDelete = [action.deleteItem.estimateLineItemId];
+        const annotationGroupId = action.deleteItem.annotationGroupId;
+        if (annotationGroupId != null) {
+          const annotationGroup = annotationGroups?.find((annotationGroup) => {
+            return annotationGroup.id === annotationGroupId;
+          });
+
+          //get all the takeoff ids from an annotation, including fittings and line item ids
+          estimateLineItemIdsToDelete = [
+            ...new Set(annotationGroup?.annotations?.map((annotation) => annotation.takeoffId)),
+          ] as string[];
+        }
+        return TakeoffOrchestratorActions.deleteTakeoff({
+          deleteItem: {
+            estimateLineItemIdList: estimateLineItemIdsToDelete,
+            annotationGroupId: annotationGroupId,
+            estimateId: action.deleteItem.estimateId,
+          },
+        });
+      })
     )
   );
 
@@ -162,9 +192,7 @@ export class TakeoffOrchestratorEffects {
             return EMPTY;
           }),
           catchError(() => {
-            return of(
-              TakeoffOrchestratorActions.deleteTakeoffFailed()
-            );
+            return of(TakeoffOrchestratorActions.deleteTakeoffFailed());
           })
         )
       )

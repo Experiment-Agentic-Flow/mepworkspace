@@ -204,8 +204,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.graphicalTakeoffFacade.initializeStateForSagaTakeoff();
   }
 
-  deleteTakeoff(deleteItem: { estimateLineItemIdList: string[], annotationGroupId: string, estimateId: string }) {
-    this.takeoffOrchestratorFacade.deleteTakeoff(deleteItem);
+  startDeleteTakeoff(deleteItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string }) {
+    this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
   }
 
   ngOnDestroy() {

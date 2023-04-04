@@ -382,8 +382,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     if (this.isDeleteTakeoffSagaEnabled) {
       const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
-      this.stateService.deleteTakeoff({
-        estimateLineItemIdList: [estimateLineItem.id],
+      this.stateService.startDeleteTakeoff({
+        estimateLineItemId: estimateLineItem.id,
         annotationGroupId: estimateLineItem.annotationGroupId,
         estimateId: estimateLineItem.estimateId,
       });
