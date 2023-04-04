@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "sourceRoot": "apps/fmsconnect/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
@@ -33,10 +33,45 @@
               "maximumError": "8kb"
             }
           ],
+          "index": {
+            "input": "apps/fmsconnect/src/index/prod/index.html",
+            "output": "index.html"
+          },
           "fileReplacements": [
             {
               "replace": "apps/fmsconnect/src/environments/environment.ts",
               "with": "apps/fmsconnect/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "999kb",
+              "maximumError": "2mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "index": {
+            "input": "apps/fmsconnect/src/index/prod-eu/index.html",
+            "output": "index.html"
+          },
+          "fileReplacements": [
+            {
+              "replace": "apps/fmsconnect/src/environments/environment.ts",
+              "with": "apps/fmsconnect/src/environments/environment.prod-eu.ts"
             }
           ],
           "optimization": true,
@@ -55,6 +90,10 @@
               "maximumError": "8kb"
             }
           ],
+          "index": {
+            "input": "apps/fmsconnect/src/index/stg/index.html",
+            "output": "index.html"
+          },
           "fileReplacements": [
             {
               "replace": "apps/fmsconnect/src/environments/environment.ts",
@@ -76,6 +115,10 @@
               "with": "apps/fmsconnect/src/environments/environment.dev.ts"
             }
           ],
+          "index": {
+            "input": "apps/fmsconnect/src/index/dev/index.html",
+            "output": "index.html"
+          },
           "buildOptimizer": false,
           "optimization": false,
           "vendorChunk": true,
@@ -89,6 +132,9 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "configurations": {
+        "prod-eu": {
+          "browserTarget": "fmsconnect:build:prod-eu"
+        },
         "prod": {
           "browserTarget": "fmsconnect:build:prod"
         },
@@ -108,6 +154,7 @@
       }
     },
     "test": {
+      "outputs": ["{workspaceRoot}/testreports/fmsconnect"],
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "apps/fmsconnect/src/test.ts",

@@ -1,8 +1,8 @@
 
-import { IEnvironment } from "./ienvironment";
+import { IEnvironment } from './ienvironment';
 
 export const environment : IEnvironment = {
   production: false,
-  type: "dev",
-  fmsEnvironment: "stage"
+  type: 'dev',
+  fmsEnvironment: 'stage'
 };

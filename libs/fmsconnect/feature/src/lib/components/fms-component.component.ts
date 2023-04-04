@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import * as WorkspaceAPI from "trimble-connect-workspace-api";
 
@@ -18,19 +18,21 @@ export class FmsComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParams
     .subscribe((params) => {
-      let tokenConfig: TokenConfig = {
-        accessToken: "",
-        refreshToken: `<refreshToken>`, //(optional)
+      const tokenConfig: TokenConfig = {
+        accessToken: '',
+        refreshToken: '', //(optional)
         expiresIn: 30000, //(optional)
       };
     
-      let explorerConfig : ExplorerConfig = {
-        projectId: "",
-        folderId:""
+      const explorerConfig : ExplorerConfig = {
+        projectId: '',
+        folderId:''
       };
-     tokenConfig.accessToken = params["accesstoken"] as string;
-      explorerConfig.projectId =  params["projectid"] as string;
-      var currentIframe = document.getElementById('explorerIframe') as HTMLIFrameElement;
+      
+      tokenConfig.accessToken = params['accesstoken'] as string;
+      explorerConfig.projectId =  params['projectid'] as string;
+
+      const currentIframe = document.getElementById('explorerIframe') as HTMLIFrameElement;
 
       currentIframe.src = WorkspaceAPI.getConnectEmbedUrl(this.fmsEnvironmentConfig);
       currentIframe.hidden = false;
