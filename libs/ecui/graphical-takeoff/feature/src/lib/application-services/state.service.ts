@@ -13,6 +13,5 @@ export abstract class StateService {
   abstract saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup);
   abstract clearSelectedAnnotationGroup();
   abstract toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean);
-  abstract clearSelectedAnnotationIds();
   abstract deleteAnnotationGroupById(id: string);
 }
