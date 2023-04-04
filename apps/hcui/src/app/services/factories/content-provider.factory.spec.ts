@@ -72,7 +72,7 @@ describe('ContentProviderFactory ', () => {
     const assemblyFavoritesContentProvider = {};
 
     const assembliesHelperMock = {
-      checkRegionWithIndustries() {
+      checkIfSelectedRegionAndIndustriesAreSupported() {
         return false;
       },
     };
@@ -161,7 +161,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(true);
       licenseFacade.license$ = of(trimbleLicense);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(true);
+      spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -191,7 +191,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.license$ = of(trimbleLicense);
       licenseFacade.featureFlagData$ = of({ TruEst_AssembliesDrilldowns: true } as FeatureToggleData);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(true);
+      spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -220,7 +220,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(true);
       licenseFacade.license$ = of(trimbleLicense);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
-      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(false);
+      spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(false);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -249,7 +249,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(false);
       licenseFacade.license$ = of(trimbleLicense);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(true);
+      spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -282,7 +282,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.featureCraftTableAssembly$ = of(true);
         licenseFacade.license$ = of(trimbleLicense);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
-        spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(true);
+        spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
         const subject = TestBed.inject(ContentProviderFactory);
 
@@ -316,7 +316,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.featureCraftTableAssembly$ = of(false);
         licenseFacade.license$ = of(trimbleLicense);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
-        spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(true);
+        spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
         const subject = TestBed.inject(ContentProviderFactory);
 
@@ -474,9 +474,9 @@ describe('ContentProviderFactory ', () => {
     });
 
     [true, false].forEach((isTopazDiscoveryUKEnabled) => {
-      it(`should return the AssemblyLibraryContentProvider when 
+      it(`should return the AssemblyLibraryContentProvider when
         have UK license,
-        access to craft table feature is enabled and 
+        access to craft table feature is enabled and
         feature Topaz Discovery is ${isTopazDiscoveryUKEnabled}`, (done) => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.isUkLicenseFlag$ = of(true);
@@ -572,40 +572,40 @@ describe('ContentProviderFactory ', () => {
     Item Library Provider
     assemblies provider with drilldown
   when the when the license is non-eu and the estimate industry is Electrical`, () => {
-const licenseFacade = TestBed.inject(LicenseFacade);
-licenseFacade.isUkLicenseFlag$ = of(false);
-licenseFacade.isCHLicenseFlag$ = of(false);
-licenseFacade.featureCraftTableAssembly$ = of(false);
-licenseFacade.featureFlagData$ = of({TruEst_AssembliesDrilldowns: true} as FeatureToggleData)
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureCraftTableAssembly$ = of(false);
+      licenseFacade.featureFlagData$ = of({ TruEst_AssembliesDrilldowns: true } as FeatureToggleData);
 
-const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
-const estimateFacade = TestBed.inject(EstimatesFacade);
-estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
-const discoveryNAElectricalProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
-discoveryNAElectricalProvider.providerKey = Catalog.TopazNaElectrical;
+      const discoveryNAElectricalProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
+      discoveryNAElectricalProvider.providerKey = Catalog.TopazNaElectrical;
 
-const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
+      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
 
-const assembliesContentProviderWithDrillDown = TestBed.inject(AssembliesContentProviderWithDrillDown);
-assembliesContentProviderWithDrillDown.providerKey = Catalog.Assemblies;
+      const assembliesContentProviderWithDrillDown = TestBed.inject(AssembliesContentProviderWithDrillDown);
+      assembliesContentProviderWithDrillDown.providerKey = Catalog.Assemblies;
 
-const subject = TestBed.inject(ContentProviderFactory);
+      const subject = TestBed.inject(ContentProviderFactory);
 
-// Act
-let provider;
-subject.contentProviders$.subscribe((p) => (provider = p));
+      // Act
+      let provider;
+      subject.contentProviders$.subscribe((p) => (provider = p));
 
-// Assert
-expect(provider).toEqual([
-  discoveryNAElectricalProvider,
-  assembliesContentProviderWithDrillDown,
-  mockItemLibraryContentProvider,
-]);
-});
+      // Assert
+      expect(provider).toEqual([
+        discoveryNAElectricalProvider,
+        assembliesContentProviderWithDrillDown,
+        mockItemLibraryContentProvider,
+      ]);
+    });
 
     it(`should return the
           Discovery NA Electrical provider

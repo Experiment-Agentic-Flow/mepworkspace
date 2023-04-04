@@ -1,8 +1,5 @@
 import { ApprovalStatusEnum, JobConfigurationModel } from '@hcworkspace/construction-content-portal/job-management/model';
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 @Component({
   selector: 'mep-job-configuration-grid',
   templateUrl: './job-configuration-grid.component.html',
@@ -13,22 +10,16 @@ export class JobConfigurationGridComponent implements OnInit {
 
   @Output() emitApprovalStatusValue: EventEmitter<any> = new EventEmitter();
   @Output() emitMappedToValue: EventEmitter<any> = new EventEmitter();
-
+  @Input() jobConfigData: JobConfigurationModel[];
   readonly translationBaseSelector = 'jobManagement';
-  public jobConfigData: JobConfigurationModel[];
   public importedHeadersCount: any;
-  private unsubscribe = new Subject<void>();
-
-  constructor(private jobManagamentFacade: JobManagementFacade) {}
+  
+  constructor() {}
 
   ngOnInit(): void {
     this.loadJobsData();
     this.receiveMappedToValue();
     this.receiveApprovalStatusValue();
-  }
-
-  public ngOnDestroy(): void {
-    this.unsubscribe.next();
   }
 
   public receiveMappedToValue(){
@@ -54,10 +45,6 @@ export class JobConfigurationGridComponent implements OnInit {
   }
 
   private loadJobsData() {
-    this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-      this.jobConfigData = res.jobConfigData;
-      this.importedHeadersCount = res.jobConfigData.length;
-    });
+    this.importedHeadersCount = this.jobConfigData?.length;
   }
-
 }
