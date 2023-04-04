@@ -56,6 +56,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   syncDateTime: Date;
   isOrderSync = false;
   isDigitalAndChangesPending: boolean;
+  erpStatusDisplay = 'erpSyncedSubmitted';
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -381,6 +382,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   syncOrderEvent = (event: boolean) => {
+    this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
     this.synOrderButtonClicked.emit(event);
   };
 
@@ -415,10 +417,12 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
           this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
             this.syncDateTime = this.order.erpSync.syncDateTime;
+            this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedCompleted`);
           });
 
           this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
             const orderNumber = this.order.number;
+            this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
 
             this.toastService.error(
               this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })

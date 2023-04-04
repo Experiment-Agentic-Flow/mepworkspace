@@ -23,7 +23,7 @@
 
     <div *ngIf="!(isSendToERPEnabled$ | async) && isOrderSync" class="sync-order-container">
       <mep-chip
-        text="{{ t('syncCompleted') }}"
+        text="{{ erpStatusDisplay }}"
         [backgroundColor]="'#FFFFFF'"
         [color]="'#006638'"
         [borderColor]="'#1E8A44'"
