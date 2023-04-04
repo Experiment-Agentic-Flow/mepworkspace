@@ -1,9 +1,11 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+#jobs{
+  max-height: calc(100vh - 130px) !important;
+}
+
 .job-management-grid {
-  height: 100%;
   background-color: $col_gray_12;
-  overflow-y: auto;
 
   .job-management-header {
     display: flex;
@@ -139,11 +141,6 @@
 }
 
 ::ng-deep .job-management-grid {
-  .dx-popup-content {
-    background-color: $col_gray_12;
-    padding: 0px;
-  }
-
   .dx-datagrid-text-content {
     background: $col_white !important;
   }
@@ -163,18 +160,6 @@
   .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
     border: none !important;
   }
-
-  .grid-column-header {
-    font-family: 'Open Sans';
-    font-style: normal;
-    font-weight: 700;
-    font-size: 12px;
-    line-height: 18px;
-    display: flex;
-    align-items: center;
-    letter-spacing: 0.15px;
-    color: $col_black;
-  }
 }
 
 ::ng-deep .dx-header-filter-menu {
@@ -189,10 +174,4 @@
   .dx-popup-bottom {
     padding-top: 0px !important;
   }
-}
-
-
-::ng-deep .dx-overlay-shader {
-  pointer-events: auto;
-  background-color: #00000054;
 }
