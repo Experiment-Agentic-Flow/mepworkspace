@@ -483,14 +483,33 @@ export class AppComponent implements OnInit {
     return false;
   }
 
-  onLoadingEstimates(){
+  onLoadingEstimates() {
     let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
     let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
     if (childWindow.length <= 0 && drawingsMenu) {
       drawingsMenu.selected = false;
     } else if (drawingsMenu) {
       drawingsMenu.selected = true;
-    } else if (childWindow.length > 0) {
+    }
+
+    // For Estimate grid page
+    if (this.location.path().split(this.estimateOpenedURL)[1]?.isGuid()) {
+      let estimateId = this.getEstimateIdByWindowId();
+
+      // Handled multiple estimates opened scenarios
+      // For example, Estimates A and B are opened with 2d takeoff pages
+
+      // Switch Estimate B to A
+      if (this.estimateId && this.estimateId !== this.location.path().split(this.estimateOpenedURL)[1]) {
+        this.resetParentTabId(this.location.path().split(this.estimateOpenedURL)[1]);
+      }
+      // Switch Estimate A to B
+      else if (estimateId && this.estimateId !== estimateId) {
+        this.resetParentTabId(estimateId);
+      }
+    }
+    // For Estimates list page
+    else if (childWindow.length > 0) {
       this.resetParentTabId(this.getEstimateIdByWindowId());
     }
   }
