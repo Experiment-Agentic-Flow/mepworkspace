@@ -34,7 +34,7 @@
             }
           ],
           "index": {
-            "input": "apps/fmsconnect/src/index/prod/index.html",
+            "input": "apps/fmsconnect/src/index/prod/index.prod.html",
             "output": "index.html"
           },
           "fileReplacements": [
@@ -65,7 +65,7 @@
             }
           ],
           "index": {
-            "input": "apps/fmsconnect/src/index/prod-eu/index.html",
+            "input": "apps/fmsconnect/src/index/prod-eu/index.prod-eu.html",
             "output": "index.html"
           },
           "fileReplacements": [
@@ -91,7 +91,7 @@
             }
           ],
           "index": {
-            "input": "apps/fmsconnect/src/index/stg/index.html",
+            "input": "apps/fmsconnect/src/index/stg/index.stg.html",
             "output": "index.html"
           },
           "fileReplacements": [
@@ -116,7 +116,7 @@
             }
           ],
           "index": {
-            "input": "apps/fmsconnect/src/index/dev/index.html",
+            "input": "apps/fmsconnect/src/index/dev/index.dev.html",
             "output": "index.html"
           },
           "buildOptimizer": false,
