@@ -73,6 +73,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureTopazDiscoveryUK$: Observable<boolean>;
   isUnlinkedSuccessfully$: Observable<boolean>;
   isDeleteTakeoffSagaEnabled$: Observable<boolean>;
+  isDeleteTakeoffSuccessfully$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -177,7 +178,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
     this.featureTopazDiscoveryUK$ = this.licenseFacade.featureTopazDiscoveryUK$;
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
-    this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$
+    this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
+    this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteSuccessfully$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
