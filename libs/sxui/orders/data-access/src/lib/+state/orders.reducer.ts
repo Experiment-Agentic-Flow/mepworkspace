@@ -52,15 +52,10 @@ const ordersReducer = createReducer(
     order: undefined,
     orderLines: undefined,
   })),
-  on(OrdersActions.deleteOrderLine, (state, { id }) => {
-    const orderLines = cloneDeep(state.orderLines);
-    const orderLine = orderLines.items.find((orderLine) => orderLine.id === id);
-    orderLine.isDeleted = true;
-    return {
-      ...state,
-      orderLines: orderLines,
-    };
-  }),
+  on(OrdersActions.deleteOrderLine, (state, action) => ({
+    ...state,
+    orderLines: { items: state.orderLines.items.filter((orderLine) => orderLine.id !== action.orderLineId) } as Paginated<OrderLineResponse>
+  })),
   on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLines: undefined })),
   on(OrdersActions.loadOrderSuccess, (state, { orderResponse, orderLineResponse }) => ({
     ...state,

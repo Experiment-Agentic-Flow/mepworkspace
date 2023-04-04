@@ -94,6 +94,23 @@ export class OrdersEffects {
     )
   );
 
+  deleteOrderLine$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.deleteOrderLine),
+      switchMap((action) => {
+        return this.orderService.deleteOrderLine(action.orderLineId).pipe(
+          map((response) => {
+            if(response.status !== 204) {
+              return OrdersActions.deleteOrderLineFailure({ errorMessage: response.body });
+            }
+
+            return OrdersActions.deleteOrderLineSuccess({ orderLineId: action.orderLineId });
+          })
+        )
+      })
+    )
+  );
+
   loadOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.loadOrder),
