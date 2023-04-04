@@ -8,6 +8,12 @@ export const getUnlinkSuccessResult = createSelector(
   (state: TakeoffOrchestratorState) => state.unlinkInformation?.success
 );
 
+export const getDeleteSuccessResult = createSelector(
+  getTakeoffOrchestratorState,
+  (state: TakeoffOrchestratorState) => state.deleteInformation?.success
+);
+
 export const takeoffOrchestratorQuery = {
-  getUnlinkSuccessResult
+  getUnlinkSuccessResult,
+  getDeleteSuccessResult
 };

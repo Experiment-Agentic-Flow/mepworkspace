@@ -375,6 +375,11 @@ export const updateCurrentAdderOrElevationValue = createAction(
 
 export const getMeasurementReportDataError = createAction('[Annotations] Measurement Report Data Error');
 
+export const deleteTakeoffSuccess = createAction(
+  '[Annotations] Delete Takeoff Success',
+  (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -463,7 +468,8 @@ const allAnnotationActions = union({
   getMeasurementReportData,
   getMeasurementReportDataSuccess,
   getMeasurementReportDataError,
-  updateCurrentAdderOrElevationValue: updateCurrentAdderOrElevationValue
+  updateCurrentAdderOrElevationValue,
+  deleteTakeoffSuccess
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

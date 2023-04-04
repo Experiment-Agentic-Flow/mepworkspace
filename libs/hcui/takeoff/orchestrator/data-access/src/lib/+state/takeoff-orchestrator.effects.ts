@@ -94,13 +94,13 @@ export class TakeoffOrchestratorEffects {
           })
         );
 
-        const onDeleteTakeoffSuccess$ = hub.on<boolean>('DeleteTakeoffCompleted').pipe(
+        const onDeleteTakeoffSuccess$ = hub.on<{ success: boolean, annotationGroupId: string }>('DeleteTakeoffCompleted').pipe(
           map((deleteResultInformation) => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.deleteItem.successDeleteGeneric')
             );
             return TakeoffOrchestratorActions.deleteTakeoffSuccess({
-              deleteInformation: { success: deleteResultInformation },
+              deleteInformation: deleteResultInformation,
             });
           })
         );

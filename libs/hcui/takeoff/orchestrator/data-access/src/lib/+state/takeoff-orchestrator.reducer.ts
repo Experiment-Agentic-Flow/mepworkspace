@@ -9,7 +9,7 @@ export interface TakeoffOrchestratorState {
   takeoffResultInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup };
   takeoffErrorInformation: { descriptionNotUniqueError?: boolean; errorMessage?: string };
   unlinkInformation: { success: boolean };
-  deleteInformation: { success: boolean };
+  deleteInformation: { success: boolean; annotationGroupId?: string };
 }
 
 export interface TakeoffOrchestratorPartialState {

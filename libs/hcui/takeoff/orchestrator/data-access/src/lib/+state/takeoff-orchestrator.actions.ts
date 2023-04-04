@@ -60,7 +60,7 @@ export const deleteTakeoff = createAction(
 
 export const deleteTakeoffSuccess = createAction(
   '[TakeoffOrchestrator] Delete Takeoff Success',
-  props<{ deleteInformation: { success: boolean }; }>()
+  props<{ deleteInformation: { success: boolean, annotationGroupId: string }; }>()
 );
 
 export const deleteTakeoffFailed = createAction('[TakeoffOrchestrator] Delete Takeoff Failed');

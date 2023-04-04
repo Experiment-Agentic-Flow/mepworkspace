@@ -53,6 +53,7 @@ export abstract class StateService {
   abstract featureTopazDiscoveryUK$: Observable<boolean>;
   abstract isUnlinkedSuccessfully$: Observable<boolean>;
   abstract isDeleteTakeoffSagaEnabled$: Observable<boolean>;
+  abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
