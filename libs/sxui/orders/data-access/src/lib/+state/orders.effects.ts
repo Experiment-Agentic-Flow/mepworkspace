@@ -107,6 +107,9 @@ export class OrdersEffects {
             return OrdersActions.deleteOrderLineSuccess({ orderLineId: action.orderLineId });
           })
         )
+      }),
+      catchError((error) => {
+        return of(OrdersActions.deleteOrderLineFailure({ errorMessage: error }));
       })
     )
   );
