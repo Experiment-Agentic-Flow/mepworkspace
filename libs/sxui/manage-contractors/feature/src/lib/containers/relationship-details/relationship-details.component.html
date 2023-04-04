@@ -1,19 +1,20 @@
 <dx-scroll-view direction="vertical" class="scroll-view-wrapper">
-  <div id="relationship-details-wrapper" *transloco="let t; read: translationBaseSelector">
+  <div id="relationshipDetailsWrapper" *transloco="let t; read: translationBaseSelector">
     <div>
       <div class="company-details fx-layout-column">
         <div class="fx-layout-row">
           <div class="details-wrapper">
-            <label class="relationship-detail-label">{{ t('requestedDate') }}</label>
-            <div class="relationship-detail-value">{{ rowData?.requestedDate | translocoDate }}</div>
+            <label class="relationship-detail-label" id="relationShipRequestedDateTitle">{{ t('requestedDate') }}</label>
+            <div class="relationship-detail-value"  id="relationShipRequestedDateValue">{{ rowData?.requestedDate | translocoDate }}</div>
           </div>
         </div>
         <div class="fx-layout-row">
           <div class="fx-flex-50 fx-layout-align-start margin-right-10">
             <div class="details-wrapper">
-              <label class="relationship-detail-label">{{ t('status') }}</label>
+              <label class="relationship-detail-label" id="relationShipStatusTitle">{{ t('status') }}</label>
               <div class="relationship-detail-value">
                 <mep-chip
+                  id="relationShipStatusValue"
                   text="{{ t(getTranslation(rowData?.status)) }}"
                   [ngClass]="getStatusColorClass(rowData.status)"
                   [showClearButton]="false"
@@ -23,28 +24,28 @@
           </div>
           <div class="fx-flex-50 fx-layout-align-start">
             <div class="details-wrapper">
-              <label class="relationship-detail-label">{{ t('statusDate') }}</label>
-              <div class="relationship-detail-value">{{ rowData?.statusDate | translocoDate }}</div>
+              <label class="relationship-detail-label" id="relationShipStatusDateTitle">{{ t('statusDate') }}</label>
+              <div class="relationship-detail-value" id="relationShipStatusDateTitle">{{ rowData?.statusDate | translocoDate }}</div>
             </div>
           </div>
         </div>
         <div class="fx-layout-row">
           <div class="details-wrapper">
-            <label class="relationship-detail-label">{{ t('priceColumn') }}</label>
-            <div class="relationship-detail-value">{{ rowData?.priceColumn }}</div>
+            <label class="relationship-detail-label" id="relationShipPriceColumnTitle">{{ t('priceColumn') }}</label>
+            <div class="relationship-detail-value" id="relationShipPriceColumnValue">{{ rowData?.priceColumn }}</div>
           </div>
         </div>
         <div class="fx-layout-row">
           <div class="fx-flex-50 fx-layout-align-start margin-right-10">
             <div class="details-wrapper">
-              <label class="relationship-detail-label">{{ t('companyCode') }}</label>
-              <div class="relationship-detail-value">{{ rowData?.companyCode }}</div>
+              <label class="relationship-detail-label" id="relationShipCompanyTitle">{{ t('companyCode') }}</label>
+              <div class="relationship-detail-value" id="relationShipCompanyValue">{{ rowData?.companyCode }}</div>
             </div>
           </div>
           <div class="fx-flex-50 fx-layout-align-start">
             <div class="details-wrapper">
-              <label class="relationship-detail-label">{{ t('accountNumber') }}</label>
-              <div class="relationship-detail-value">{{ rowData?.accountNumber }}</div>
+              <label class="relationship-detail-label" id="relationShipAccountNumberTitle">{{ t('accountNumber') }}</label>
+              <div class="relationship-detail-value" id="relationShipAccountNumberValue">{{ rowData?.accountNumber }}</div>
             </div>
           </div>
         </div>
@@ -75,24 +76,24 @@
               <div class="fx-flex-15 fx-layout-align-center margin-right-10"></div>
               <div class="fx-flex-85">
                 <div class="details-wrapper">
-                  <label class="relationship-detail-label">{{ t('company') }}</label>
-                  <div class="relationship-detail-value">{{ rowData?.companyName }}</div>
+                  <label class="relationship-detail-label" id="contractorDetailsCompanyTitle">{{ t('company') }}</label>
+                  <div class="relationship-detail-value" id="contractorDetailsCompanyValue">{{ rowData?.companyName }}</div>
                 </div>
                 <div class="details-wrapper">
-                  <label class="relationship-detail-label">{{ t('contactPerson') }}</label>
-                  <div class="relationship-detail-value">{{ rowData?.contactPerson }}</div>
+                  <label class="relationship-detail-label" id="contractorDetailsContactTitle">{{ t('contactPerson') }}</label>
+                  <div class="relationship-detail-value" id="contractorDetailsContactValue">{{ rowData?.contactPerson }}</div>
                 </div>
                 <div class="details-wrapper">
-                  <label class="relationship-detail-label">{{ t('email') }}</label>
-                  <div class="relationship-detail-value">{{ rowData?.contractorEmail }}</div>
+                  <label class="relationship-detail-label" id="contractorDetailsEmailTitle">{{ t('email') }}</label>
+                  <div class="relationship-detail-value" id="contractorDetailsEmailValue">{{ rowData?.contractorEmail }}</div>
                 </div>
                 <div class="details-wrapper">
-                  <label class="relationship-detail-label">{{ t('phone') }}</label>
-                  <div class="relationship-detail-value">{{ rowData?.contractorPhone }}</div>
+                  <label class="relationship-detail-label" id="contractorDetailsPhoneTitle">{{ t('phone') }}</label>
+                  <div class="relationship-detail-value" id="contractorDetailsPhoneValue">{{ rowData?.contractorPhone }}</div>
                 </div>
                 <div class="details-wrapper">
-                  <label class="relationship-detail-label">{{ t('address') }}</label>
-                  <div class="relationship-detail-value">{{ rowData?.companyAddress }}</div>
+                  <label class="relationship-detail-label" id="contractorDetailsAddressTitle">{{ t('address') }}</label>
+                  <div class="relationship-detail-value" id="contractorDetailsAddressValue">{{ rowData?.companyAddress }}</div>
                 </div>
               </div>
             </div>
@@ -102,20 +103,20 @@
               <div class="fx-flex-15 fx-layout-align-center margin-right-10"></div>
               <div class="fx-flex-85">
                 <div class="details-wrapper">
-                  <label class="relationship-detail-label">{{ t('company') }}</label>
-                  <div class="relationship-detail-value">{{ rowData?.supplierCompanyName }}</div>
+                  <label class="relationship-detail-label" id="branchCompanyTitle">{{ t('company') }}</label>
+                  <div class="relationship-detail-value" id="branchCompanyValue">{{ rowData?.supplierCompanyName }}</div>
                 </div>
                 <div class="details-wrapper">
-                  <label class="relationship-detail-label">{{ t('branch') }}</label>
-                  <div class="relationship-detail-value">{{ rowData?.branch }}</div>
+                  <label class="relationship-detail-label" id="branchNameTitle">{{ t('branch') }}</label>
+                  <div class="relationship-detail-value" id="branchNameValue">{{ rowData?.branch }}</div>
                 </div>
                 <div class="details-wrapper">
-                  <label class="relationship-detail-label">{{ t('phone') }}</label>
-                  <div class="relationship-detail-value">{{ rowData?.phone }}</div>
+                  <label class="relationship-detail-label" id="branchPhoneTitle">{{ t('phone') }}</label>
+                  <div class="relationship-detail-value" id="branchPhoneValue">{{ rowData?.phone }}</div>
                 </div>
                 <div class="details-wrapper">
-                  <label class="relationship-detail-label">{{ t('address') }}</label>
-                  <div class="relationship-detail-value">{{ rowData?.address }}</div>
+                  <label class="relationship-detail-label" id="branchAddressTitle">{{ t('address') }}</label>
+                  <div class="relationship-detail-value" id="branchAddressValue">{{ rowData?.address }}</div>
                 </div>
               </div>
             </div>
