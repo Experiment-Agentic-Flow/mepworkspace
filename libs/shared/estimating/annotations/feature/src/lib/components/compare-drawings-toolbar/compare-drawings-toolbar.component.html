@@ -24,7 +24,7 @@
       id="nextButton"
       *ngIf="isInManualAlignMode"
       [disabled]="isNextBtnDisabled"
-      class="t-button primary-button"
+      class="theme-button-primary"
       (click)="onManualAlignNext()"
     >
       {{ t('next') }}
@@ -33,7 +33,7 @@
     <button
       id="manualAlignButton"
       *ngIf="!isInManualAlignMode"
-      class="t-button "
+      class="theme-button-primary "
       (click)="beginManualAlignment()"
       [ngClass]="saveOverlaysEnabled ? 'tertiary-color' : 'secondary-color'"
       [disabled]="!isAutoAlignComplete$ | async"
@@ -55,7 +55,7 @@
     <button
       *ngIf="!isInManualAlignMode"
       id="copyAllAnnotationsButton"
-      class="t-button primary-button"
+      class="theme-button-primary"
       (click)="onCopyAllAnnotations()"
     >
       {{ t('copyAllAnnotationsButton') }}
