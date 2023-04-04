@@ -129,7 +129,7 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-  it('startDeleteTakeoff() should dispatch an startDeleteTakeoff() action with the line item id list, estimate id and annotationGroup id', () => {
+  it('startDeleteTakeoff() should dispatch a startDeleteTakeoff() action with the line item id, estimate id and annotationGroup id', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
@@ -141,5 +141,4 @@ describe('Service: TakeoffOrchestrator', () => {
       TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: item })
     );
   });
-
 });

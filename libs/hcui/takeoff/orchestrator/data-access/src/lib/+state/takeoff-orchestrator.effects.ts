@@ -94,16 +94,18 @@ export class TakeoffOrchestratorEffects {
           })
         );
 
-        const onDeleteTakeoffSuccess$ = hub.on<{ success: boolean, annotationGroupId: string }>('DeleteTakeoffCompleted').pipe(
-          map((deleteResultInformation) => {
-            this.toastService.success(
-              this.translocoService.translate('estimateTakeoffFeature.deleteItem.successDeleteGeneric')
-            );
-            return TakeoffOrchestratorActions.deleteTakeoffSuccess({
-              deleteInformation: deleteResultInformation,
-            });
-          })
-        );
+        const onDeleteTakeoffSuccess$ = hub
+          .on<{ success: boolean; annotationGroupId: string }>('DeleteTakeoffCompleted')
+          .pipe(
+            map((deleteResultInformation) => {
+              this.toastService.success(
+                this.translocoService.translate('estimateTakeoffFeature.deleteItem.successDeleteGeneric')
+              );
+              return TakeoffOrchestratorActions.deleteTakeoffSuccess({
+                deleteInformation: deleteResultInformation,
+              });
+            })
+          );
 
         return merge(
           onTakeoffCreated$,
@@ -167,10 +169,10 @@ export class TakeoffOrchestratorEffects {
             return annotationGroup.id === annotationGroupId;
           });
 
-          //get all the takeoff ids from an annotation, including fittings and line item ids
-          estimateLineItemIdsToDelete = [
-            ...new Set(annotationGroup?.annotations?.map((annotation) => annotation.takeoffId)),
-          ] as string[];
+          //get all the takeoff ids from an annotation (that represents the fittings or the line item id)
+          const takeoffIds = new Set(annotationGroup?.annotations?.map((annotation) => annotation.takeoffId));
+          //get the line item id from the action and the fittings ids from the annotation group
+          estimateLineItemIdsToDelete = [...new Set([action.deleteItem.estimateLineItemId, ...takeoffIds])];
         }
         return TakeoffOrchestratorActions.deleteTakeoff({
           deleteItem: {
