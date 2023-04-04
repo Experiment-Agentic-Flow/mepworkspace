@@ -34,9 +34,7 @@ export class RegionalSettingsService {
     //else follow the flow of creating new settings.
     switch (region) {
       case 'UK': {
-        if (this.applicationId === ApplicationType.LiveCount) {
-          return of(new UKSettings());
-        } else {
+        if (this.applicationId === ApplicationType.Mep ) {
           const commonSettings$ = this.buildEUCommonSettings();
           return commonSettings$.pipe(
             map((identifier) => {
@@ -46,13 +44,13 @@ export class RegionalSettingsService {
               };
               return settings;
             })
-          );
+          );          
+        } else {
+          return of(new UKSettings());
         }
       }
       case 'CH': {
-        if (this.applicationId === ApplicationType.LiveCount) {
-          return of(new LCCHSettings());
-        } else {
+        if (this.applicationId === ApplicationType.Mep) {
           const commonSettings$ = this.buildCHCommonSettings();
           return commonSettings$.pipe(
             map(([identifierDE, identifierFR]) => {
@@ -67,7 +65,9 @@ export class RegionalSettingsService {
               };
               return settings;
             })
-          );
+          );          
+        } else {
+          return of(new LCCHSettings());
         }
       }
       case 'US': {

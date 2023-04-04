@@ -27,7 +27,6 @@ export class ApplicationSettingsService {
   }
 
   saveApplicationSettings(settings: ApplicationSettings): Observable<ApplicationSettings> {
-    console.log('saveApplicationSettings');
     return this.httpClient
       .post<ApplicationSettings>(this.serviceURI, settings)
       .pipe(catchError((error) => this.handleError('save Application Settings', error, !settings.isEditMode)));
