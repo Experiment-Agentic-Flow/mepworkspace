@@ -64,6 +64,18 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
+  it('should return startDeleteTakeoff action', () => {
+    expect(
+      TakeoffOrchestratorActions.startDeleteTakeoff({
+        deleteItem: {
+          estimateLineItemId: 'estimateLineItemId',
+          annotationGroupId: 'annotationGroupId',
+          estimateId: 'estimateId',
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Start Delete Takeoff');
+  });
+
   it('should return deleteTakeoff action', () => {
     expect(
       TakeoffOrchestratorActions.deleteTakeoff({
@@ -77,9 +89,11 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return deleteTakeoffSuccess action', () => {
-    expect(TakeoffOrchestratorActions.deleteTakeoffSuccess({ deleteInformation: { success: true } }).type).toBe(
-      '[TakeoffOrchestrator] Delete Takeoff Success'
-    );
+    expect(
+      TakeoffOrchestratorActions.deleteTakeoffSuccess({
+        deleteInformation: { success: true, annotationGroupId: 'test_id1' },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Delete Takeoff Success');
   });
 
   it('should return deleteTakeoffFailed action', () => {

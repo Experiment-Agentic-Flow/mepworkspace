@@ -8,4 +8,12 @@ describe('TakeoffOrchestrator Selectors', () => {
 
     expect(result).toEqual(expected);
   });
+
+  it("getDeleteSuccessResult() should return the value of 'deleteInformation.success'", () => {
+    const expected = true;
+    const storeState = { takeoffOrchestrator: { deleteInformation: { success: expected } } };
+    const result = takeoffOrchestratorQuery.getDeleteSuccessResult(storeState);
+
+    expect(result).toEqual(expected);
+  });
 });

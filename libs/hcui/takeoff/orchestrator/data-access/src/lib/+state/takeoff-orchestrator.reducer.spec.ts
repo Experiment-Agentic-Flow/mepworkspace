@@ -49,7 +49,7 @@ describe('TakeoffOrchestrator Reducer', () => {
   });
 
   it('should set deleteInformation when deleteTakeoffSuccess()', () => {
-    const deleteInformation = { success: true };
+    const deleteInformation = { success: true, annotationGroupId: 'test_id1' };
     const action = TakeoffOrchestratorActions.deleteTakeoffSuccess({ deleteInformation: deleteInformation });
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);

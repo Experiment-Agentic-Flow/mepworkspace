@@ -13,6 +13,7 @@ import { cold, hot } from 'jasmine-marbles';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
@@ -21,7 +22,13 @@ describe('TakeoffOrchestratorEffects', () => {
     const takeoffOrchestratorServiceStub = MockService(TakeoffOrchestratorService, {
       createLineItemsAnotations() {
         return EMPTY;
-      }
+      },
+    });
+
+    const annotationsFacadeStub = MockService(AnnotationsFacade, {
+      get annotationGroups$() {
+        return EMPTY;
+      },
     });
 
     TestBed.configureTestingModule({
@@ -33,6 +40,7 @@ describe('TakeoffOrchestratorEffects', () => {
         provideMockStore({}),
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
       ],
     });
   });
@@ -286,7 +294,7 @@ describe('TakeoffOrchestratorEffects', () => {
         .withArgs('estimateTakeoffFeature.deleteItem.successDeleteGeneric')
         .and.returnValue(message);
 
-      const deleteResult = true;
+      const deleteResult = { success: true, annotationGroupId: 'annotation_group_id1' };
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
           if (eventName === 'CreateLineItemsAnnotationCompleted') {
@@ -323,7 +331,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
           a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
-            deleteInformation: { success: deleteResult },
+            deleteInformation: deleteResult,
           }),
           b: { type: 'fake-startSignalRHub', hub },
         })
@@ -455,8 +463,8 @@ describe('TakeoffOrchestratorEffects', () => {
     });
   });
 
-  describe('deleteTakeoff$', () => {
-    it('should trigger the saga orchestration workflow by performing a request using deleteTakeoff() method', () => {
+  describe('delete takeoff', () => {
+    it('should trigger the saga orchestration workflow by performing a request using deleteTakeoff() method on deleteTakeoff action', () => {
       const item = {
         estimateLineItemIdList: ['estimateLineItemId1'],
         annotationGroupId: 'annotationGroupId1',
@@ -475,7 +483,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch deleteTakeoffFailed when there is an error thrown by takeoffOrchestratorService.deleteTakeoff()', () => {
+    it('should dispatch deleteTakeoffFailed when there is an error thrown by takeoffOrchestratorService.deleteTakeoff() on deleteTakeoff action', () => {
       const item = {
         estimateLineItemIdList: ['estimateLineItemId1'],
         annotationGroupId: 'annotationGroupId1',
@@ -498,6 +506,72 @@ describe('TakeoffOrchestratorEffects', () => {
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    [
+      {
+        expectedLineItemIds: ['lineItem_id1', 'fitting_id1', 'fitting_id2'],
+        expectedAnnotationGroupId: 'annotationGroup_id1',
+        expectedEstimateId: 'est_id1',
+        annotationGroups: [
+          {
+            id: 'annotationGroup_id1',
+            annotations: [
+              {
+                takeoffId: 'lineItem_id1',
+              },
+              {
+                takeoffId: 'fitting_id1',
+              },
+              {
+                takeoffId: 'fitting_id2',
+              },
+              {
+                takeoffId: 'lineItem_id1',
+              },
+            ],
+          },
+          {
+            id: 'annotationGroup_id2',
+          },
+        ],
+      },
+      {
+        expectedLineItemIds: ['lineItem_id1'],
+        expectedAnnotationGroupId: null,
+        expectedEstimateId: 'est_id1',
+        annotationGroups: [],
+      },
+    ].forEach((item) => {
+      it('should dispatch deleteTakeoff action after the estimatelineItemIdList is set on startDeleteTakeoff action', () => {
+        const itemToDelete = {
+          estimateLineItemId: item.expectedLineItemIds[0],
+          annotationGroupId: item.expectedAnnotationGroupId,
+          estimateId: item.expectedEstimateId,
+        };
+
+        actions$ = hot('a', {
+          a: TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: itemToDelete }),
+        });
+
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        spyOnProperty(annotationsFacade, 'annotationGroups$').and.returnValue(
+          of(item.annotationGroups as AnnotationGroup[])
+        );
+
+        const effect = TestBed.inject(TakeoffOrchestratorEffects);
+        const expectedItemToDelete = {
+          estimateLineItemIdList: item.expectedLineItemIds,
+          annotationGroupId: item.expectedAnnotationGroupId,
+          estimateId: item.expectedEstimateId,
+        };
+
+        expect(effect.startDeleteTakeoff$).toBeObservable(
+          hot('a', {
+            a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItem: expectedItemToDelete }),
+          })
+        );
+      });
     });
   });
 });
