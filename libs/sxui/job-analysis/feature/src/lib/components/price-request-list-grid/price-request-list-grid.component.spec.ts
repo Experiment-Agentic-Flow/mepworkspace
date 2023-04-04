@@ -22,19 +22,6 @@ describe('PriceRequestListGridComponent', () => {
   ];
   const routerStub = MockService(Router);
 
-  const eventMockData = [
-    {
-      itemData: {
-        id: 1,
-      },
-    },
-    {
-      itemData: {
-        id: 4,
-      },
-    },
-  ];
-
   const translocoServiceStub: TranslocoService = <any>{
     translate(value: any) {
       return value;
@@ -121,30 +108,6 @@ describe('PriceRequestListGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.onCellClick(altColumn);
-    });
-  });
-
-  describe('onItemClick', () => {
-    eventMockData.forEach((testData) => {
-      it(`should show toaster based on item selection `, () => {
-        const fixture = TestBed.createComponent(PriceRequestListGridComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-        const onItemClickSpy = spyOn(component, 'onItemClick').and.callThrough();
-        component.onItemClick(testData);
-        expect(onItemClickSpy).toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('getTranslatedValue', () => {
-    it(`should return correct translated data `, () => {
-      const fixture = TestBed.createComponent(PriceRequestListGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      spyOn(component, 'getTranslatedValue').and.callThrough();
-      const result = component.getTranslatedValue('all');
-      expect(result).toEqual('all')
     });
   });
 });

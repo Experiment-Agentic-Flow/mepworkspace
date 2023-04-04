@@ -65,7 +65,12 @@
     "price": "Preis",
     "costCode": "Cost Code",
     "requiredWarning": "Required to sync to ERP",
-    "maxLenghtWarning": "Erp Job Code must have less than 50 characters",
+    "erpJobCodeLenghtWarning": "Erp Job Code must have less than 50 characters",
+    "address1LenghtWarning": "Address Line 1 must have less than 55 characters",
+    "address2LenghtWarning": "Address Line 2 must have less than 55 characters",
+    "cityLenghtWarning": "City must have between 2 and 30 characters",
+    "countryLenghtWarning": "Country must have less than 128 characters",
+    "postalCodeLenghtWarning": "Postal Code must have between 5 and 15 characters",
     "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
     "submittedPrice": "Angegebener Preis",
     "supplierPrice": "Lieferantenpreis",
@@ -105,7 +110,8 @@
     "dateTimeFormat": "dd.MM.yyyy @ h:mma z",
     "syncedOn": "Synced on",
     "priceOfItemWarning": "The price of item is 0. Please remove this item.",
-    "priceOfItemsWarning": "The price of items is 0. Please remove these items."
+    "priceOfItemsWarning": "The price of items is 0. Please remove these items.",
+    "enterErpJobCodeOnProjectPage": "Enter ERP Job Code on the Projects page"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} von {{ordersCount}} Bestellungen"

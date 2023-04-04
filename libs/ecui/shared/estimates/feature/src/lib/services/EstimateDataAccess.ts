@@ -227,7 +227,7 @@ export class EstimateDataAccess {
           this.writeToHistory([trackableChangeUpdate]);
         }
         this.updateEstimateModifiedDate();
-        this.notifyWbsItemEntityChanged(wbsItem.wbsTypeId, ChangeType.Update);
+        this.notifyWbsItemEntityChanged(wbsItem.wbsTypeId, dto.id, ChangeType.Update);
       },
       error => console.log("UpdateWbsEstmateIntersect error", error))
     }
@@ -370,7 +370,7 @@ export class EstimateDataAccess {
           this.wbsService.updateWbsEstimateIntersects(dtos).subscribe(result => {
             this.updateEstimateModifiedDate();
             this.writeToHistory(tcus);
-            wbsTypesRepository.forEach(wt => this.notifyWbsItemEntityChanged(wt.id, ChangeType.Update));
+            wbsTypesRepository.forEach(wt => this.notifyWbsItemEntityChanged(wt.id, "", ChangeType.Update));
             this.doneBatch(ChangeType.Update, pendingUpdateWbsItems.map(elem => elem.entity), completed, typeId);
           },
           error => {
@@ -483,7 +483,7 @@ export class EstimateDataAccess {
             const trackableChangeAdd = this.trackableChangeAddRecord(dto, addMethod, typeId);
             trackableChanges.push(trackableChangeAdd);
             this.writeToHistory(trackableChanges);
-            this.notifyWbsItemEntityChanged(wbsItem.wbsTypeId, ChangeType.Add);
+            this.notifyWbsItemEntityChanged(wbsItem.wbsTypeId, dto.id, ChangeType.Add);
           }
         },
         error => console.log("AddWbsEstmateIntersect error", error))
@@ -647,7 +647,7 @@ export class EstimateDataAccess {
             this.updateEstimateModifiedDate();
             // TODO: we don't write any history records on add (yet).  
             // Add is complicated for WBS items, and it would only make sense to write history for added Estimate Wbs Items
-            wbsTypesRepository.forEach(wt => this.notifyWbsItemEntityChanged(wt.id, ChangeType.Add));
+            wbsTypesRepository.forEach(wt => this.notifyWbsItemEntityChanged(wt.id, "", ChangeType.Add));
             this.doneBatch(ChangeType.Add, pendingAddWbsItems.map(elem => elem.entity), completed, typeId);
           },
           error => {
@@ -728,7 +728,7 @@ export class EstimateDataAccess {
       this.wbsService.deleteWbsEstimateIntersects([dto]).subscribe(
         result => {
           this.updateEstimateModifiedDate();
-          this.notifyWbsItemEntityChanged(wbsItem.wbsTypeId, ChangeType.Delete);
+          this.notifyWbsItemEntityChanged(wbsItem.wbsTypeId, dto.id, ChangeType.Update);
           // TODO: we don't write any history records on delete (yet).  
           // Add is complicated for WBS items, and it would only make sense to write history for deleted Estimate Wbs Items
         },
@@ -864,7 +864,7 @@ export class EstimateDataAccess {
           if (result) {
             this.writeToHistory(trackableChanges);
             this.updateEstimateModifiedDate();
-            wbsTypesRepository.forEach(wt => this.notifyWbsItemEntityChanged(wt.id, ChangeType.Delete));
+            wbsTypesRepository.forEach(wt => this.notifyWbsItemEntityChanged(wt.id, "", ChangeType.Update));
             this.doneBatch(ChangeType.Delete, dtos, completed, typeId);
           }
         },
@@ -886,9 +886,9 @@ export class EstimateDataAccess {
     }
   }
 
-  public notifyWbsItemEntityChanged(wbsTypeId: string, changeType: ChangeType) {
+  public notifyWbsItemEntityChanged(wbsTypeId: string, wbsItemId: string, changeType: ChangeType) {
     if (this.wbsItemNotifier) {
-      this.wbsItemNotifier.itemsUpdated.emit({wbsTypeId: wbsTypeId, changeType: changeType});
+      this.wbsItemNotifier.itemsUpdated.emit({wbsTypeId: wbsTypeId, wbsItemId: wbsItemId, changeType: changeType});
     }
   }
 

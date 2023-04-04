@@ -34,7 +34,7 @@
     [isReadOnly]="column.readOnly"
     [header]="column.label"
     [allowSorting]="false"
-    [allowDragging]="true"
+    [allowDragging]="isEstimateGrid? true : false"
     [width]="column.width"
     [wordWrap]="false"
   >

@@ -25,8 +25,8 @@ namespace MEP.automation.drawingCompare.Helper
     }
     private void WaitForDrawingCompareSpinner()
     {
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeVisible();
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     private void ManualAlignDrawings()

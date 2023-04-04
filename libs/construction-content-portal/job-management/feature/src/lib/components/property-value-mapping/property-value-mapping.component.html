@@ -1,0 +1,77 @@
+<div *transloco="let t; read: translationBaseSelector">
+  <dx-accordion
+      id="propertyValueMappingAccordion"
+      [dataSource]="newPropertyMappingArray"
+      [collapsible]="true"
+      [multiple]="false"
+      [animationDuration]="300"
+    >
+    <div *dxTemplate="let propertyMappingValue of 'title'">
+      <div class="row">
+        <div class="col-xl-6">
+          <h1 class="d-flex">{{ propertyMappingValue.attributeName }}</h1>
+        </div>
+        <div class="col-xl-6">
+          <div class="d-flex status-count">
+            <div class="status-count-user d-flex">
+              <div><i class="modus-icons">check</i></div>
+              <div class="status-count-user-label">
+                <span class="status-count-user-label-text">{{t('userInput')}}: </span>{{ propertyMappingValue.userInputValue }}
+              </div>
+            </div>
+            <div class="status-count-suggested d-flex">
+              <div><i class="modus-icons">check</i></div>
+              <div class="status-count-suggested-label">
+                <span class="status-count-suggested-label-text">{{t('suggested')}}: </span>{{ propertyMappingValue.suggestedMapValue }}
+              </div>
+            </div>
+            <div class="status-count-icon">
+              <div *ngIf="propertyMappingValue.mappedStatus"><i class="modus-icons mapped-icon">check</i></div>
+              <div *ngIf="!propertyMappingValue.mappedStatus"><i class="modus-icons not-mapped-icon">close</i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *dxTemplate="let propertyMappingValue of 'item'">
+      <dx-data-grid
+        id="propertyValueMappingGrid"
+        [dataSource]="propertyMappingValue.propertyValueGridData"
+        [remoteOperations]="false"
+        [allowColumnReordering]="false"
+        [rowAlternationEnabled]="false"
+        [showBorders]="false"
+        [showRowLines]="false"
+        [showColumnLines]="false"
+        [hoverStateEnabled]="true"
+      >
+        <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
+        <dxo-scrolling mode="infinite"></dxo-scrolling>
+
+        <dxi-column
+          caption="{{ t('providedValue') }}"
+          dataField="providedName"
+          cellTemplate="providedNameTemplate"
+        ></dxi-column>
+        <dxi-column
+          [minWidth]="230"
+          caption="{{ t('mapped') }}"
+          dataField="mappedTo"
+          cellTemplate="mappedToPropertyTemplate"
+        ></dxi-column>
+        <dxi-column
+          caption="{{ t('mapStatus') }}"
+          dataField="mapStatus"
+          cellTemplate="mapStatusTemplate"
+        ></dxi-column>
+
+        <div *dxTemplate="let cell of 'providedNameTemplate'">
+          <div class="provided-name-column">{{cell.data.providedName}}</div>
+        </div>
+
+        <mep-mapped-to-property-template></mep-mapped-to-property-template>
+        <mep-map-status-cell-template></mep-map-status-cell-template>
+      </dx-data-grid>
+    </div>
+  </dx-accordion>
+</div>

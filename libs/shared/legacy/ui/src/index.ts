@@ -1,5 +1,4 @@
 export * from './lib/shared-legacy-ui.module';
-export * from './lib/services/confirmation-dialog';
 export * from './lib/components/notifications/spinner.directive';
 export * from './lib/components/country-select/country-select.component';
 export * from './lib/components/directives/clear-button.directive';

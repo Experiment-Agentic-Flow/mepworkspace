@@ -55,7 +55,8 @@ describe('NewStyleComponent', () => {
 
   const stylesFacadeStub = {
     createStyle: () => {},
-    createStyleForNewLayer: () => {},
+    createCompanyStyleForNewLayer: () => {},
+    createJobStyleForNewLayer: () => {},
     toggleCreateStyleDialog() {},
     editStyle: () => {},
     companyStyles$: of(),
@@ -357,6 +358,30 @@ describe('NewStyleComponent', () => {
         expect(component.jobId).toEqual(testData.result);
       })
     );
+
+    [
+      { level: StyleLevel.Company, isIndustrySelectionEnabled: true, isDuplicateStyle: false, result: true },
+      { level: StyleLevel.Company, isIndustrySelectionEnabled: true, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Company, isIndustrySelectionEnabled: false, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Company, isIndustrySelectionEnabled: false, isDuplicateStyle: false, result: false },
+      { level: StyleLevel.Job, isIndustrySelectionEnabled: false, isDuplicateStyle: false, result: false },
+      { level: StyleLevel.Job, isIndustrySelectionEnabled: true, isDuplicateStyle: false, result: false },
+      { level: StyleLevel.Job, isIndustrySelectionEnabled: true, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Job, isIndustrySelectionEnabled: false, isDuplicateStyle: true, result: false },
+    ].forEach((testData) =>
+      it('shouldShowWarning() should decide if the warning is shown when editing a style', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isIndustrySelectionEnabled$ = of(testData.isIndustrySelectionEnabled);
+
+        initComponent();
+
+        component.style = NEW_JOB_STYLE_MOCK;
+        component.styleLevel = testData.level;
+        component.isDuplicateStyle = testData.isDuplicateStyle;
+
+        expect(component.shouldShowWarning).toEqual(testData.result);
+      })
+    );
   });
 
   describe('onCreateStyle', () => {
@@ -402,7 +427,7 @@ describe('NewStyleComponent', () => {
       expect(stylesFacade.createStyle).toHaveBeenCalledWith(NEW_JOB_STYLE_MOCK);
     });
 
-    it('should create style for new layer when layer id is provided', () => {
+    it('should create company style for new layer when layer id is provided', () => {
       stylesFacadeStub.layerIdForNewStyle$ = of('layer-id');
       stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
 
@@ -412,15 +437,35 @@ describe('NewStyleComponent', () => {
       component.style = null;
       spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createStyleForNewLayer');
+      spyOn(stylesFacade, 'createCompanyStyleForNewLayer');
 
       component.onCreateStyle();
       expect(component.styleForm.invalid).toEqual(false);
-      expect(stylesFacade.createStyleForNewLayer).toHaveBeenCalledWith(
+      expect(stylesFacade.createCompanyStyleForNewLayer).toHaveBeenCalledWith(
         NEW_COMPANY_STYLE_MOCK,
         'layer-id',
         'layer-name'
       );
+    });
+
+    it('should create job style for new layer when layer id is provided', () => {
+      stylesFacadeStub.layerIdForNewStyle$ = of('layer-id');
+      stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
+      stateServiceStub.estimateId$ = of('job-id');
+
+      initComponent();
+
+      component.styleForm.patchValue(NEW_JOB_STYLE_FORM_DATA_MOCK);
+      component.style = null;
+      component.styleLevel = StyleLevel.Job;
+
+      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      spyOn(stylesFacade, 'createJobStyleForNewLayer');
+
+      component.onCreateStyle();
+      expect(component.styleForm.invalid).toEqual(false);
+      expect(stylesFacade.createJobStyleForNewLayer).toHaveBeenCalledWith(NEW_JOB_STYLE_MOCK, 'layer-id', 'layer-name');
     });
 
     it('should create a duplicate style if the corresponding input is set', () => {
@@ -472,6 +517,26 @@ describe('NewStyleComponent', () => {
       component.onEditStyle();
 
       expect(expectedSpy).toHaveBeenCalledWith(EXISTING_COMPANY_STYLE_MOCK);
+    });
+
+    it('should appear a warning when a company style is edited with the warning flag on', () => {
+      initComponent();
+
+      spyOnProperty(component, 'shouldShowWarning').and.returnValue(true);
+
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('.warning-text-container'))).toBeTruthy();
+    });
+
+    it('should not appear a warning when a company style is edited with the warning flag off', () => {
+      initComponent();
+
+      spyOnProperty(component, 'shouldShowWarning').and.returnValue(false);
+
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('.warning-text-container'))).toBeFalsy();
     });
   });
 

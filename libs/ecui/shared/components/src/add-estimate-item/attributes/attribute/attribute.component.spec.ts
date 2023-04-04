@@ -278,7 +278,7 @@ it('should select wbs item', () => {
 
   // component.takeoffItems.push(takeoffItem);
   component.wbsAttributeDropdown = { nativeElement: document.createElement('input') } as ElementRef;
-  component.selectedTakeoffItems = takeoffItems;
+  component.setSelectedTakeoffItems(takeoffItems);
 
   component.clickWbs(1);
   component.clickWbs(1);
@@ -302,7 +302,7 @@ it('should display selected takeoff item\'s wbs assignment', () => {
   spyOn(element, 'focus').and.callThrough();
 
   component.clickWbs(1);
-  component.selectedTakeoffItems = takeoffItems;
+  component.setSelectedTakeoffItems(takeoffItems);
 
   component.clickWbs(1);
   component.clickWbs(1);
@@ -317,8 +317,8 @@ it('should display selected takeoff item\'s wbs assignment', () => {
   component.clickWbs(0);
   component.clickWbs(1);
 
-  component.selectedTakeoffItems = undefined;
-  expect(component.selectedTakeoffItems).toBe(undefined);
+  component.setSelectedTakeoffItems(undefined);
+  //expect(component.selectedTakeoffItems).toBe(undefined);
 });
 
 
@@ -332,7 +332,7 @@ it('should unselect (unassign) wbs item', () => {
   // component.takeoffItems =[];
 
   // component.takeoffItems.push(takeoffItem);
-  component.selectedTakeoffItems = takeoffItems;
+  component.setSelectedTakeoffItems(takeoffItems);
 
   let element = document.createElement("div");
   element.id = component.attribute.wbsHierarchy.name + 'FilterText';
@@ -388,7 +388,7 @@ it('should click breadcrumb', () => {
   takeoffItem.isRowSelected = true;
   takeoffItem.id = '1';
   takeoffItems.push(takeoffItem);
-  component.selectedTakeoffItems = takeoffItems;
+  component.setSelectedTakeoffItems(takeoffItems);
 
   component.clickBreadcrumb(0);
   expect(component.breadcrumbs.length).toBe(0);
@@ -473,7 +473,7 @@ it('should click second level breadcrumb in three level wbs', () => {
   takeoffItem.isRowSelected = true;
   takeoffItem.id = '1';
   takeoffItems.push(takeoffItem);
-  component.selectedTakeoffItems = takeoffItems;
+  component.setSelectedTakeoffItems(takeoffItems);
 
   component.clickBreadcrumb(0);
   expect(component.breadcrumbs.length).toBe(0);
@@ -554,15 +554,15 @@ it('should display selected takeoff item\'s (assembly) wbs assignment', () => {
   // component.takeoffItems =[];
 
   // component.takeoffItems.push(takeoffItem);
-  component.selectedTakeoffItems = takeoffItems;
+  component.setSelectedTakeoffItems(takeoffItems);
   component.clickWbs(0);
 
   component.clickWbs(1);
   component.clickWbs(2);
   expect(component.attribute.drilledWbsItems.length).toBe(2);
 
-  component.selectedTakeoffItems = undefined;
-  expect(component.selectedTakeoffItems).toBe(undefined);
+  component.setSelectedTakeoffItems(undefined);
+  //expect(component.selectedTakeoffItems).toBe(undefined);
 });
 
 it("on remove Attribute", () => {

@@ -52,6 +52,18 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       }),
     } as any;
 
+    let takeoffLabor = <any>{
+      labor: 0,
+      laborQuantity: 0,
+      laborTotal: 0,
+    };
+
+    let takeoffPricing = <any>{
+      priceTotal: 0,
+      priceQuantity: 0,
+      price: 0,
+    };
+
     let sharedTakeoffFacadeStub = {
       activeTakeoff$: of({
         catalog: '',
@@ -62,6 +74,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         manufacturer: '',
         measureType: ItemMeasureType.Count,
         count: 0,
+        labor: takeoffLabor,
+        pricing: takeoffPricing,
       }),
     } as any;
 
@@ -128,7 +142,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   describe('createLineItemWithoutAnnotations$', () => {
     it('should dispatch the createLineItem action', () => {
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
-      autoFittings.isFittingGenerationEnabled$ = of(true);
+      autoFittings.isFittingGenerationEnabled$ = of(false);
 
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
       const emits = [];
@@ -163,6 +177,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
   describe('createLineItemsWithAutoFittings$', () => {
     it('should dispatch the saveTakeoff action', () => {
+      const autoFittings = TestBed.inject(AutomaticFittingsFacade);
+      autoFittings.isFittingGenerationEnabled$ = of(true);
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
       const emits = [];
       effect.createLineItemsWithAutoFittings$.subscribe((action) => emits.push(action));

@@ -1,12 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { BomBreadcrumbsService } from './bom-breadcrumbs.service';
 
 describe('BomBreadcrumbsService', () => {
@@ -17,10 +15,6 @@ describe('BomBreadcrumbsService', () => {
       bom$: EMPTY
     });
 
-    const stateServiceStub = MockService(StateService, {
-      projectInfo$: EMPTY
-    });
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -28,10 +22,6 @@ describe('BomBreadcrumbsService', () => {
         {
           provide: SxuiProjectsFacade,
           useFactory: () => projectsFacadeStub,
-        },
-        {
-          provide: StateService,
-          useFactory: () => stateServiceStub
         }
       ],
     });
@@ -122,17 +112,16 @@ describe('BomBreadcrumbsService', () => {
         return '' as any;
       });
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      const stateService = TestBed.inject(StateService);
 
       projectsFacade.bom$ = new BehaviorSubject({
         id: 'bom-id-1',
         name: 'bom-name-1',
       } as BomModel).asObservable();
 
-      stateService.projectInfo$ = new BehaviorSubject({
+      projectsFacade.selectedProject$ = new BehaviorSubject({
         id: 'project-id-1',
         name: 'project-name-1'
-      } as ProjectInfo).asObservable();
+      } as ProjectResponse).asObservable();
 
       const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
       bomBreadcrumbsService.orderListBreadCrumbs$.subscribe((breadcrumbs) => (emits = breadcrumbs));

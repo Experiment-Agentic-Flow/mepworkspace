@@ -52,6 +52,7 @@ import { ChangeMethod, ColumnInfo, DataType, TrackableChange, TrackableChangeUpd
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import {
+  TradePieceListCheckBox,
   TradePieceListCheckBoxChange, TradePieceListSidePanelComponent,
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { WjContextMenu, WjMenu } from '@grapecity/wijmo.angular2.input';
@@ -387,15 +388,29 @@ describe(LabEqRateTableComponent.name, () => {
 
 
   it("should onTradeChecked", () => {
-    const check = new TradePieceListCheckBoxChange("2", true);
-    
-    component.onTradeChecked(check);
-    
-    check.id = "-1";
-    component.onTradeChecked(check);
+    const dbs = MockLabEqDbDto.getMockDbs();
+    const trades = MockLabEqTradeDto.getMockTrades();
+    const tbls = MockLabEqRateTableDto.getMockRateTables();
+    const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
+    component.loadRateTableData(tbls[0], dbs[0], tbls, mem, trades);
+    expect(component.labEqRateTable).toBeDefined();
+    expect(component.labEqRateTable.memberRows[1].hidden).toBe(true);
 
-    check.id = TradePieceListCheckBoxChange.allCheckBoxId;
-    component.onTradeChecked(check);
+    component.includeSelectAllOption = {id: 'alltrades', code: undefined, isChecked: true, name: 'alltrades'};
+    component.tradeCheckboxes = trades.map(trade => new TradePieceListCheckBox(trade));
+    component.tradeCheckboxes[0].isChecked = true;
+    component.tradeCheckboxes.push(component.includeSelectAllOption);
+    component.onTradeChecked(component.tradeCheckboxes);
+    expect(component.labEqRateTable.memberRows[0].hidden).toBe(false);
+    expect(component.labEqRateTable.memberRows[1].hidden).toBe(true);
+    expect(component.labEqRateTable.memberRows[2].hidden).toBe(true);
+
+    let index = component.tradeCheckboxes.indexOf(component.includeSelectAllOption);
+    component.tradeCheckboxes[index].isChecked = false;
+    component.onTradeChecked(component.tradeCheckboxes);
+    expect(component.labEqRateTable.memberRows[1].hidden).toBe(true);
+    expect(component.labEqRateTable.memberRows[2].hidden).toBe(true);
+    expect(component.labEqRateTable.memberRows[3].hidden).toBe(true);
   });  
 
   xit("should deleteBaseRateColumnRow", () => {
@@ -433,8 +448,8 @@ describe(LabEqRateTableComponent.name, () => {
     component.baseRateColumnRows.push(new BaseRateColumnRow(br));
     component.baseRateColumnRows[0].nameLogic = new TextInputLogic();
     component.baseRateColumnRows[0].nameLogic.value = "hello";
-    component.updateBaseRateColumnRow({row: component.baseRateColumnRows[0], fieldName: 'name'});
-    component.changeBaseRateColumnName(component.baseRateColumnRows[0]);
+    component.updateBaseRateColumnRow({row: component.baseRateColumnRows[0], fieldName: 'name', oldValue: 'name1'});
+    component.changeBaseRateColumnName(component.baseRateColumnRows[0], 'name1' );
     expect(component.baseRateColumnRows[0].name).toBe("hello");
 
     let ur = new UserRateColumn();
@@ -445,7 +460,7 @@ describe(LabEqRateTableComponent.name, () => {
     ur.sumTo = ['']
     component.userRateColumnRows.push(new UserRateColumnRow(ur));
     component.baseRateColumnRows[0].nameLogic.value = "URC";
-    component.changeBaseRateColumnName(component.baseRateColumnRows[0]);
+    component.changeBaseRateColumnName(component.baseRateColumnRows[0], 'name1');
     expect(component.baseRateColumnRows[0].nameLogic.hasError).toBe(true);
   });
 
@@ -465,7 +480,7 @@ describe(LabEqRateTableComponent.name, () => {
     component.userRateColumnRows[0].userRateColumn = ur;
     component.userRateColumnRows[0].nameLogic = new TextInputLogic();
     component.userRateColumnRows[0].nameLogic.value = "name";
-    component.changeUserRateColumnName(component.userRateColumnRows[0]);
+    component.changeUserRateColumnName(component.userRateColumnRows[0], 'name1');
     expect(component.userRateColumnRows[0].nameLogic.hasError).toBe(true);
   });    
 
@@ -474,10 +489,12 @@ describe(LabEqRateTableComponent.name, () => {
     component.userRateColumnRows.push(new UserRateColumnRow(br));
     component.userRateColumnRows[0].nameLogic = new TextInputLogic();
     component.userRateColumnRows[0].nameLogic.value = "hello";
+    component.userRateColumnRows[0].nameLogic.errorCode = "nameAlreadyExists2";
     component.updateUserRateColumnRow({row: component.userRateColumnRows[0], fieldName: 'name'});
-    component.changeUserRateColumnName(component.userRateColumnRows[0]);
+    component.changeUserRateColumnName(component.userRateColumnRows[0], 'name');
     expect(component.userRateColumnRows[0].name).toBe("hello");
-    expect(component.userRateColumnRows[0].isExpanded).toBe(true);
+    expect(component.userRateColumnRows[0].isExpanded).toBe(false);
+    expect(component.userRateColumnRows[0].nameLogic.errorCode).toBe('');
 
     // let ur = new UserRateColumn();
     // ur.id = '123';
@@ -728,4 +745,39 @@ describe(LabEqRateTableComponent.name, () => {
     expect(acquireAllDataSpy).toHaveBeenCalled();
     expect(closeSidePanelSpy).toHaveBeenCalled();
   }));
+
+  it("should reload grid on switching rate table",()=>{
+    const titleBarService = TestBed.inject(TitleBarService);
+    titleBarService.selectTitleBarItem("1");
+    expect(component.rateTableIsLoading).toBeTruthy();
+  })
+  it("should clear errorcode when there is no duplicate", () => {
+    component.addBaseRateColumn();
+    component.baseRateColumnRows[0].name = 'name';
+    component.baseRateColumnRows[0].nameLogic.errorCode = 'nameAlreadyExists2';
+    component.changeBaseRateColumnName(component.baseRateColumnRows[0],'name');
+    expect(component.baseRateColumnRows[0].nameLogic.errorCode).toBe('');
+
+  });
+  it("should check for case sensitive in baserate", () => {
+    component.addBaseRateColumn();
+    component.baseRateColumnRows[0].name = 'name';
+    let br = new BaseRateColumn();
+    br.name = 'NAME'
+    component.baseRateColumnRows.push(new BaseRateColumnRow(br));
+    component.changeBaseRateColumnName(component.baseRateColumnRows[1],'name');
+    expect(component.baseRateColumnRows[1].nameLogic.errorCode).toBe('nameAlreadyExists2');
+
+  });
+  it("should check for case sensitive in userrate", () => {
+    let ur = new UserRateColumn();
+    ur.name = 'NAME'
+    component.userRateColumnRows.push(new UserRateColumnRow(ur));
+    let ur1 = new UserRateColumn();
+    ur1.name = 'name'
+    component.userRateColumnRows.push(new UserRateColumnRow(ur1));
+    component.changeUserRateColumnName(component.userRateColumnRows[1],'name');
+    expect(component.userRateColumnRows[1].nameLogic.errorCode).toBe('nameAlreadyExists2');
+
+  });
 });

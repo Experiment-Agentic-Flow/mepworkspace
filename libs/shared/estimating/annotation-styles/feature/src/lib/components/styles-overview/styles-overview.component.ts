@@ -37,7 +37,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   isDuplicateStyle = false;
   activeTab: StyleLevel;
   tabs: any[];
-  estimateId: string;
 
   private isIndustrySelectionEnabled: boolean;
 
@@ -50,6 +49,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private stateService: StateService
   ) {
     this.stylesFacade.clearSelectedStyle();
+    this.stylesFacade.toggleCreateStyleDialog(false);
     this.configureGridOptions();
     this.fabricExtensionsService.initialize();
   }
@@ -60,10 +60,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
     this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
-
-    this.stateService.estimateId$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((estimateId) => (this.estimateId = estimateId));
 
     this.isIndustrySelectionEnabled$
       .pipe(take(1))
@@ -193,7 +189,9 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   }
 
   deleteStyle() {
-    const deleteCompanyStyleDescription = `${scopeName}.style.deleteCompanyStyleDescription`;
+    const deleteCompanyStyleDescription = this.isIndustrySelectionEnabled
+      ? `${scopeName}.style.deleteCompanyStyleDescription`
+      : `${scopeName}.style.deleteGeneralStyleDescription`;
     const deleteJobStyleDescription = `${scopeName}.style.deleteJobStyleDescription`;
     const deleteStyleDescription = this.activeTab === StyleLevel.Job ? deleteJobStyleDescription : deleteCompanyStyleDescription;
 
@@ -228,7 +226,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.activeTab = styleLevel;
     switch (styleLevel) {
       case StyleLevel.Job:
-        this.stylesFacade.loadJobStyles(this.estimateId);
         this.tabs = [
           {
             id: StyleLevel.Job,

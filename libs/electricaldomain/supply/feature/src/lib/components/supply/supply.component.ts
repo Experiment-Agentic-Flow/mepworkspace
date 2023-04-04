@@ -1,0 +1,77 @@
+import { Component, Input, OnInit } from '@angular/core';
+import { SupplyEntity, SupplyFacade, addSupply, selectSupply, deleteSupply, initializeSupply, updateSupply, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import { Observable, of, Subject } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { Phase, SelectionOption, SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ActivatedRoute } from '@angular/router';
+
+@Component({
+  selector: 'mep-supply',
+  templateUrl: './supply.component.html',
+  styleUrls: ['./supply.component.scss'],
+})
+export class SupplyComponent implements OnInit {
+  
+  
+  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, route: ActivatedRoute) {
+    this.supplies = [];
+    this.supply = {};
+    this.supplyEntity = {};
+    this.phaseOptions = {} as SelectionOptions<Phase>;
+    this.frequencyOptions = {} as SelectionOptions<number>;
+    this.isLoaded$ = of(false);
+    this.selectedSupplySystem = 'TN';
+    this.systemEarthingOptions = {} as SelectionOptions<SystemEarthing>;
+    this.supplyId = route.snapshot.paramMap.get('supplyId') ?? '';
+    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
+    }
+
+  supplies: SupplyEntity[];
+  selectedSupply: SupplyEntity | undefined;
+  acquiredSupply: SupplyEntity | undefined;
+  private ngUnSubscribe = new Subject();
+  public readonly supplyId: string;
+  public readonly projectId: string;
+
+  supply: ViewSupply;
+  supplyEntity: SupplyEntity;
+  phaseOptions: SelectionOptions<Phase> | undefined;
+  frequencyOptions: SelectionOptions<number> | undefined;
+  isLoaded$ : Observable<boolean>;
+  systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
+  selectedSupplySystem: string;
+
+  ngOnInit(): void {
+    this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
+    this.isLoaded$ = this.supplyFacade.isLoaded$;
+    this.supplyFacade.selectedSupply$.pipe().subscribe(supply => {this.selectedSupply = supply;});
+    console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
+    this.initializeSupply( this.projectId, this.supplyId);
+  }
+
+  selectSupply(id: string | number): void {
+    this.store.dispatch(selectSupply({supplyId: id}));
+  }
+
+  initializeSupply(prjId: string, supId: string): void {
+    this.store.dispatch(initializeSupply({projectId: prjId, supplyId: supId}));
+    this.supplyFacade.fetchedSupply$.pipe().subscribe((supply => { 
+      if(supply !== null && supply !== undefined)
+      this.supply = supply;
+    }));
+    this.supplyFacade.fetchedPhaseOptions$.pipe().subscribe(phaseOptions => {this.phaseOptions = phaseOptions});
+    this.supplyFacade.fetchedFrequencyOptions$.pipe().subscribe(frqOpts => {this.frequencyOptions = frqOpts});
+    this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarth => {this.systemEarthingOptions = sysEarth});
+  }
+
+  saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {
+    
+    //TODO: Remove VoltageDropSettings and NoInParallel. These are only added since these dont have corresponding UI at the moment.
+    supply.voltageDropSettings = { };
+    supply.numberInParallel = 1;
+
+    this.store.dispatch(updateSupply({projectId: projectId, supplyId: supplyId, viewSupply: supply}));
+    console.log(supply);
+  }
+
+}
