@@ -61,6 +61,7 @@ libs/data-models/                                                   @@Estimation
 libs/ecui/                                                          @@Twine
 
 libs/construction-content-portal/                                   @@Clams
+libs/electricaldomain/                                              @@Rocket
 
 libs/hcui/	                                                        @@EstimationGroup
 libs/hcui/takeoff/automatic-fittings                                @@Quantum

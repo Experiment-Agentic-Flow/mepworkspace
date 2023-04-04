@@ -3,9 +3,10 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/fmsconnect/model/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "test": {
+      "outputs": ["{workspaceRoot}/testreports/fmsconnect-model"],
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/fmsconnect/model/src/test.ts",

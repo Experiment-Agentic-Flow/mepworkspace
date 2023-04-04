@@ -1,14 +1,14 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { FmsconnectModelsModule } from './fmsconnect-model.module';
+import { FmsConnectModelModule } from './fmsconnect-model.module';
 
-describe('FmsconnectModelsModule', () => {
+describe('FmsConnectModelModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [FmsconnectModelsModule],
+      imports: [FmsConnectModelModule],
     }).compileComponents();
   }));
 
   it('should create', () => {
-    expect(FmsconnectModelsModule).toBeDefined();
+    expect(FmsConnectModelModule).toBeDefined();
   });
 });

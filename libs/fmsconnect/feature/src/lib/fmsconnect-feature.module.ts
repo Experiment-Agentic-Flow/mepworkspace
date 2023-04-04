@@ -10,10 +10,10 @@ import { FmsEnvironmentsConfig } from './config/fms-environments.config';
   declarations: [FmsComponent],
   exports: [FmsComponent]
 })
-export class FmsconnectFeatureModule {
-  static forRoot(config: FmsEnvironmentsConfig): ModuleWithProviders<FmsconnectFeatureModule> {
+export class FmsConnectFeatureModule {
+  static forRoot(config: FmsEnvironmentsConfig): ModuleWithProviders<FmsConnectFeatureModule> {
     return ({
-      ngModule: FmsconnectFeatureModule,
+      ngModule: FmsConnectFeatureModule,
       providers: [{ provide: FmsEnvironmentsConfig, useValue: config }],
     });
   }
