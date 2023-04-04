@@ -1,7 +1,12 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 #jobs{
-  max-height: calc(100vh - 130px) !important;
+  max-height: calc(100vh - 115px) !important;
+}
+
+.row {
+  margin-left: 0px !important;
+  margin-right: 0px !important;
 }
 
 .job-management-grid {

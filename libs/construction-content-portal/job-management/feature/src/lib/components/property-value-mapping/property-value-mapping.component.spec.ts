@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { PropertyValueMappingComponent } from './property-value-mapping.component';
+import { MockService } from 'ng-mocks';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 
 describe('PropertyValueMappingComponent', () => {
   let component: PropertyValueMappingComponent;
@@ -10,10 +12,14 @@ describe('PropertyValueMappingComponent', () => {
 
   beforeEach(waitForAsync(() => {
 
+    const jobManagementFacadeStub = MockService(JobManagementFacade, {
+      handleAddNewPropertyValueDialog: () => {},
+    });
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
       declarations: [ PropertyValueMappingComponent ],
-      providers: [],
+      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
     })
     .compileComponents();
 
@@ -121,6 +127,12 @@ describe('PropertyValueMappingComponent', () => {
     const updateDataSourceSpy = spyOn(component, 'filterPropertyMappingData');
     component.ngOnChanges();
     expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('close add new property value dialog', () => {
+    spyOn(component, 'onAddNewPropertyValueDialogClose').and.callThrough();
+    component.onAddNewPropertyValueDialogClose();
+    expect(component.onAddNewPropertyValueDialogClose).toHaveBeenCalled();
   });
 
 });

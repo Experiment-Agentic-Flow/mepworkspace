@@ -1,7 +1,12 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 #jobConfigReview {
-  max-height: calc(100vh - 291px) !important;
+  max-height: calc(100vh - 282px) !important;
+}
+
+.row {
+  margin-left: 0px !important;
+  margin-right: 0px !important;
 }
 
 .job-configuration-review-default {
