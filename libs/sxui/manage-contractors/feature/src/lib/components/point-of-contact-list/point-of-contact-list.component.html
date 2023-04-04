@@ -4,14 +4,14 @@
       <div class="fx-flex-width-40 fx-layout-align-start">
         <img [src]="user.imageSrc" width="22" />
       </div>
-      <div class="fx-flex-username fx-layout-align-start" id="pointOfContactUsernameValue">{{ user.userName }}</div>
+      <div id="pointOfContactUsernameValue" class="fx-flex-username fx-layout-align-start">{{ user.userName }}</div>
       <div class="fx-flex-width-40 fx-layout-align-space-between-center">
-        <a class="margin-right-10" id="pointOfContactNotificationIcon" (click)="onClickNotification(user)">
+        <a id="pointOfContactNotificationIcon" class="margin-right-10" (click)="onClickNotification(user)">
           <img [src]="getNotificationImageUrl(user)" width="12" />
         </a>
         <a
-          class="margin-right-10"
           id="pointOfContactAttachmentIcon"
+          class="margin-right-10"
           [attr.disabled]="!user.notificationFlag"
           [ngClass]="{ 'attachment-disable': !user.notificationFlag }"
           (click)="onClickAttachment(user)"
