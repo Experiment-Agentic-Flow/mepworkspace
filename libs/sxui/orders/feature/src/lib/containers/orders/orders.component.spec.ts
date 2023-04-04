@@ -1209,8 +1209,9 @@ describe('OrdersComponent', () => {
 
               let emit: boolean;
               const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancelOrderButton');
+              cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-              expect(cancelButton).not.toBeTruthy();
+              expect(emit).toBeTruthy();
             });
           });
         });
