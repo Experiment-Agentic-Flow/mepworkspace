@@ -1,5 +1,6 @@
 import { Observable } from 'rxjs';
 import { CompanySettings, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 export abstract class StateService {
   abstract userId$: Observable<string>;
@@ -11,4 +12,5 @@ export abstract class StateService {
   abstract assembliesContentProviders$: Observable<ContentProvider[]>;
   abstract customerId$: Observable<string>;
   abstract accessCraftTableEnabled$: Observable<boolean>;
+  abstract contentViewType$: Observable<ContentViewType>;
 }
