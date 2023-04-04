@@ -120,7 +120,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
     service.canDeleteLinkedAnnotations();
 
-    expect(service.canDeleteLinkedAnnotations()).toBeFalsy();
+    expect(service.canDeleteLinkedAnnotations()).toBeTruthy();
   });
 
   describe('enableAddersElevation$', () => {

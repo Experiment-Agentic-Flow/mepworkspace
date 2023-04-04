@@ -125,7 +125,11 @@ export const setSelectedAnnotation = createAction(
 
 export const clearSelectedAnnotation = createAction('[Annotations] Clear Selected Annotation');
 
-export const annotationStyleChanged = createAction('[Annotations] Style Changed', (selectedStyleId: string) => ({
+export const annotationCompanyStyleChanged = createAction('[Annotations] Company Style Changed', (selectedStyleId: string) => ({
+  selectedStyleId,
+}));
+
+export const annotationJobStyleChanged = createAction('[Annotations] Job Style Changed', (selectedStyleId: string) => ({
   selectedStyleId,
 }));
 
@@ -405,7 +409,8 @@ const allAnnotationActions = union({
   updateAnnotationScaleFailure,
   setSelectedAnnotation,
   clearSelectedAnnotation,
-  annotationStyleChanged,
+  annotationCompanyStyleChanged,
+  annotationJobStyleChanged,
   setSelectedAnnotationIds,
   clearSelectedAnnotationIds,
   includeInCount,

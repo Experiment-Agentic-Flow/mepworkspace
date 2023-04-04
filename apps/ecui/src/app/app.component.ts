@@ -26,7 +26,7 @@ import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
-import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
+import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { LabEqRateTable } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
@@ -456,6 +456,20 @@ export class AppComponent implements OnInit {
         this.resetParentTabId(this.getEstimateIdByWindowId());
       }
     });
+
+    // Listen estimate grid info name changes and update 2d takeoff page state and title bar
+    this.multiWindowService
+      .onMessage()
+      .pipe()
+      .subscribe((value: Message) => {
+        if (value.event === 'updateEstimate') {
+          let estimate: MEPEstimateDto = value.data.estimate;
+          if (this.activeEstimate.id === estimate.id) {
+            this.estimatesFacade.updateEstimate(estimate);
+            this.titleBarItem = { id: '', name: estimate.name };
+          }
+        }
+      });
   }
   
   isTakeoffPage(): boolean {
