@@ -5,7 +5,7 @@
     [dragEnabled]="false"
     [hideOnOutsideClick]="true"
     [showCloseButton]="true"
-    id="edit-popup"
+    id="editRelationShipPopUp"
     title="{{ t('editRelationship') }}"
     [visible]="isEditPopupVisible$ | async"
     contentTemplate="popup-content"
@@ -19,21 +19,21 @@
             <div class="fx-layout-row">
               <div class="fx-flex fx-layout-align-start">
                 <div class="edit-relationship-details-wrapper">
-                  <label class="edit-relationship-label">{{ t('contractor') }}</label>
-                  <div class="edit-relationship-value">{{ relationShipData.contractorName }}</div>
+                  <label class="edit-relationship-label" id="editRelationContractorNameTitle">{{ t('contractor') }}</label>
+                  <div class="edit-relationship-value"  id="editRelationContractorNameValue">{{ relationShipData.contractorName }}</div>
                 </div>
               </div>
               <div class="fx-flex fx-layout-align-start">
                 <div class="edit-relationship-details-wrapper margin-right-10">
-                  <label class="edit-relationship-label">{{ t('requestedDate') }}</label>
-                  <div class="edit-relationship-value">{{ relationShipData.requestedDate | translocoDate }}</div>
+                  <label class="edit-relationship-label" id="editRelationRequestedDateTitle">{{ t('requestedDate') }}</label>
+                  <div class="edit-relationship-value" id="editRelationRequestedDateValue">{{ relationShipData.requestedDate | translocoDate }}</div>
                 </div>
               </div>
             </div>
             <div class="fx-layout-row">
               <div class="fx-flex">
                 <div class="edit-relationship-details-wrapper margin-right-10">
-                  <label class="edit-relationship-label">{{ t('status') }}</label>
+                  <label class="edit-relationship-label"  id="editRelationStatusTitle">{{ t('status') }}</label>
                   <div class="edit-relationship-value status-wrapper">
                     <ng-select
                       [searchable]="false"
@@ -41,8 +41,9 @@
                       [ngModelOptions]="{ standalone: true }"
                       [(ngModel)]="relationShipData.status"
                       [ngClass]="getStatusColor(relationShipData.status)"
+                      id="editRelationStatusValue"
                     >
-                      <ng-option *ngFor="let status of statusList | keyvalue" [value]="status.value">{{
+                      <ng-option id="selectedEditRelationStatusValue" *ngFor="let status of statusList | keyvalue" [value]="status.value">{{
                         status.value
                       }}</ng-option>
                     </ng-select>
@@ -51,20 +52,20 @@
               </div>
               <div class="fx-flex fx-layout-align-start">
                 <div class="edit-relationship-details-wrapper">
-                  <label class="edit-relationship-label">{{ t('statusDate') }}</label>
-                  <div class="edit-relationship-value">{{ relationShipData.statusDate | translocoDate }}</div>
+                  <label class="edit-relationship-label" id="editRelationStatusDateTitle">{{ t('statusDate') }}</label>
+                  <div class="edit-relationship-value" id="editRelationStatusDateValue">{{ relationShipData.statusDate | translocoDate }}</div>
                 </div>
               </div>
             </div>
             <div class="fx-layout-row">
               <div class="fx-flex">
                 <div class="edit-relationship-details-wrapper margin-right-10">
-                  <label class="edit-relationship-label"
+                  <label class="edit-relationship-label" id="editRelationBranchTitle"
                     >{{ t('companyBranch') }}<span class="dx-field-item-required-mark">&nbsp;*</span></label
                   >
                   <div class="edit-relationship-value">
                     <dx-select-box
-                      id="custom-templates"
+                      id="editRelationBranchValue"
                       [dataSource]="branchesList"
                       displayExpr="name"
                       valueExpr="id"
@@ -82,11 +83,13 @@
                   <div class="edit-relationship-value checkbox-group">
                     <dx-check-box
                       class="direct-pricing-checkbox"
+                      id="directPricingCheckBox"
                       (onValueChanged)="onDirectPricingCheck($event.value)"
                       formControlName="directPricing"
                       text="{{ t('directConnectPricing') }}"
                     ></dx-check-box>
                     <dx-check-box
+                      id="orderingCheckBox"
                       text="{{ t('ordering') }}"
                       (onValueChanged)="onOrderingCheck()"
                       formControlName="ordering"
@@ -98,9 +101,10 @@
             <div class="fx-layout-row">
               <div class="fx-flex fx-flex-50">
                 <div class="edit-relationship-details-wrapper margin-right-10">
-                  <label class="edit-relationship-label">{{ t('priceColumn') }}</label>
+                  <label class="edit-relationship-label" id="editRelationPriceColumnTitle">{{ t('priceColumn') }}</label>
                   <div class="edit-relationship-value">
                     <dx-select-box
+                      id="editRelationPriceColumnValue"
                       [dataSource]="priceColumnsList"
                       displayExpr="name"
                       valueExpr="id"
@@ -112,10 +116,11 @@
               </div>
               <div class="fx-flex-50">
                 <div class="edit-relationship-details-wrapper margin-right-10">
-                  <label class="edit-relationship-label">{{ t('accountNumber') }}</label>
+                  <label class="edit-relationship-label" id="editRelationAccountNumberTitle">{{ t('accountNumber') }}</label>
                   <div class="edit-relationship-value">
                     <div>
                       <input
+                        id="editRelationAccountNumberValue"
                         class="theme-input"
                         maxLength="50"
                         placeholder="{{ t('enterAccountNumber') }}"
@@ -131,11 +136,11 @@
       </div>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-outline" id="btnCancelProject" (click)="onEditPopUpClose()">{{ t('cancel') }}</button>
+      <button class="theme-button-outline" id="editRelationCancleBtn" (click)="onEditPopUpClose()">{{ t('cancel') }}</button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnCreateProject" type="submit" [disabled]="submitDisabled">
+      <button class="theme-button-primary" id="editRelationSubmitBtn" type="submit" [disabled]="submitDisabled">
         {{ t('submit') }}
       </button>
     </dxi-toolbar-item>
