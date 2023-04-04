@@ -5,7 +5,11 @@
         <mat-icon class="tab-icon" svgIcon="order-details"></mat-icon>
         {{t('orderDetailsTab')}}
       </ng-template>
-      <div class="order-details margin-top-20">
+      <div class="orders-toolbar">
+        <mep-toolbar id="ordersToolBar" class="mep-toolbar" [toolbarItems]="ordersToolbarItems" [toolbarHeight]="32">
+        </mep-toolbar>
+      </div>
+      <div class="order-details margin-top-10">
         <div class="order-details-header-container fx-layout-row fx-layout-align-space-between-center">
           <h3 id="orderDetailsHeader">{{ t('orderDetails') }}</h3>
           <ng-select
