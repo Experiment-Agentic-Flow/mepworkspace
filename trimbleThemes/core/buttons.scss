@@ -351,19 +351,6 @@ $tb_button_delete_active_background_color: $col_red_pale;
     }
   }
 
-  &.delete-button {
-    background-color: $col_red_light_legacy;
-    color: white;
-
-    &:hover {
-      background-color: $col_red_dark;
-    }
-
-    &:focus {
-      background-color: $col_red_dark;
-    }
-  }
-
   &.--small {
     font-size: 12px;
     height: 32px;
