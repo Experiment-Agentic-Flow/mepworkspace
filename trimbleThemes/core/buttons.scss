@@ -370,38 +370,6 @@ $tb_button_delete_active_background_color: $col_red_pale;
     line-height: 32px;
   }
 
-  &.ghost-button {
-    color: $col_blue;
-    background-color: $col_white;
-    display: flex;
-    align-items: center;
-
-    & > i {
-      font-size: 22px;
-      padding-right: 2px;
-    }
-
-    &:active {
-      color: $col_trimble_blue;
-      border: 2px solid $col_trimble_blue;
-      box-shadow: none;
-    }
-
-    &:hover {
-      color: $col_blue_dark;
-      background-color: $col-gray-light;
-    }
-
-    &:disabled {
-      color: #83b1d1;
-    }
-
-    &.selected {
-      color: $col_blue;
-      background-color: $col-blue-pale;
-    }
-  }
-
   &.x-small {
     font-size: 10px;
     padding: 0 5px;
