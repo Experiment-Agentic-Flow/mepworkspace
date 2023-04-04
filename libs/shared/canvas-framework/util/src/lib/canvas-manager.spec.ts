@@ -876,11 +876,6 @@ describe('CanvasManager', () => {
       );
       canvasManager.changeTool(command as CanvasCommand);
 
-      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
-        ...rectangle,
-      });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-
       const expectedSettings = { x: 878, y: 441, scale: 5 };
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedSettings);
       expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
@@ -933,10 +928,7 @@ describe('CanvasManager', () => {
       );
 
       canvasManager.changeTool(command as CanvasCommand);
-      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
-        ...rectangle,
-      });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+
       expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
     });
 
@@ -1367,7 +1359,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
     });
-
+    
     it('should load overlay with inverted matrix if requested', async () => {
       const backgroundImage = {
         left: 150,

@@ -18,6 +18,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
@@ -100,6 +101,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   drawingToDelete = null;
   scales$: Observable<Scale[]>;
   layers: LayerNode[];
+  styleLevel: StyleLevel;
 
   drawingChanged = false;
   isActiveTakeoff: boolean;
@@ -155,11 +157,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   quantityEventData;
   canRotate = true;
   showRenameCurrentDrawingForm = false;
-
   filterAndViewsPanelTitleText: string;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
-
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
   showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(
@@ -675,6 +675,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
     });
+
+    this.stateService.isStylesIndustrySelectionEnabled$
+      .pipe(take(1))
+      .subscribe(
+        (isStylesIndustrySelectionEnabled) =>
+          (this.styleLevel = isStylesIndustrySelectionEnabled ? StyleLevel.Job : StyleLevel.Company)
+      );
 
     combineLatest([
       this.stateService.selectedEstimateId$,

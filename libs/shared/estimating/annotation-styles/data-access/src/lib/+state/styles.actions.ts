@@ -13,9 +13,13 @@ export enum StylesActionTypes {
   toggleCreateStyleDialog = '[Styles] Toggle Create Style Dialog',
   toggleCreateStyleForLayerDialog = '[Styles] Toggle Create Style Dialog For Layer',
 
-  createStyleForNewLayer = '[Styles] Create Style For New Layer',
-  createStyleForNewLayerSuccess = '[Styles] Create Style For New Layer Success',
-  createStyleForNewLayerError = '[Styles] Create Style For New Layer Failure',
+  createCompanyStyleForNewLayer = '[Styles] Create Company Style For New Layer',
+  createCompanyStyleForNewLayerSuccess = '[Styles] Create Company Style For New Layer Success',
+  createCompanyStyleForNewLayerError = '[Styles] Create Company Style For New Layer Failure',
+
+  createJobStyleForNewLayer = '[Styles] Create Job Style For New Layer',
+  createJobStyleForNewLayerSuccess = '[Styles] Create Job Style For New Layer Success',
+  createJobStyleForNewLayerError = '[Styles] Create Job Style For New Layer Failure',
 
   createStyle = '[Styles] Create Style',
   createStyleSuccess = '[Styles] Create Style Success',
@@ -69,17 +73,29 @@ export const createStyleSuccess = createAction(StylesActionTypes.createStyleSucc
 
 export const createStyleError = createAction(StylesActionTypes.createStyleError);
 
-export const createStyleForNewLayer = createAction(
-  StylesActionTypes.createStyleForNewLayer,
+export const createCompanyStyleForNewLayer = createAction(
+  StylesActionTypes.createCompanyStyleForNewLayer,
   props<{ style: Style; layerId: string; layerName: string }>()
 );
 
-export const createStyleForNewLayerSuccess = createAction(
-  StylesActionTypes.createStyleForNewLayerSuccess,
+export const createCompanyStyleForNewLayerSuccess = createAction(
+  StylesActionTypes.createCompanyStyleForNewLayerSuccess,
   props<{ style: Style; layerId: string; layerName: string }>()
 );
 
-export const createStyleForNewLayerError = createAction(StylesActionTypes.createStyleForNewLayerError);
+export const createCompanyStyleForNewLayerError = createAction(StylesActionTypes.createCompanyStyleForNewLayerError);
+
+export const createJobStyleForNewLayer = createAction(
+  StylesActionTypes.createJobStyleForNewLayer,
+  props<{ style: Style; layerId: string; layerName: string }>()
+);
+
+export const createJobStyleForNewLayerSuccess = createAction(
+  StylesActionTypes.createJobStyleForNewLayerSuccess,
+  props<{ style: Style; layerId: string; layerName: string }>()
+);
+
+export const createJobStyleForNewLayerError = createAction(StylesActionTypes.createJobStyleForNewLayerError);
 
 export const setActiveStyle = createAction(StylesActionTypes.setActiveStyle, props<{ styleId: string }>());
 
