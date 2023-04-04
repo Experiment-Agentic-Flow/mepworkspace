@@ -25,7 +25,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allDrawings$ = this.drawingsFacade.allDrawings$;
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
-  canDeleteLinkedAnnotations = () => false;
+  canDeleteLinkedAnnotations = () => true;
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
@@ -39,6 +39,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableDetachedWindowSelect$ = of(false);
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
+  isStylesIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);

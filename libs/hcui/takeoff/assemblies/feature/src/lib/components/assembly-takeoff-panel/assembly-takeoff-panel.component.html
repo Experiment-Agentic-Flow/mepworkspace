@@ -1,8 +1,6 @@
 <mep-takeoff-panel
   id="assemblyTakeoffPanel"
   [title]="'assembliesTakeoffFeature.takeoffPanel.takeoffAssembly' | transloco"
-  [panelHeight]="panelHeight"
-  [panelTopPosition]="panelTopPosition"
   [showBusy]="!(isTakeoffLoaded$ | async)"
 >
   <div *mepFormTemplate="let form of 'details'">

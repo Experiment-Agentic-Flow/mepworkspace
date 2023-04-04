@@ -20,6 +20,7 @@
     "duplicateName": "Veuillez entrer un nom de calque unique",
     "defaultStyle": "Style par défaut",
     "selectStyle": "Sélectionner le style",
+    "removeDefaultStyle": "Supprimer le style par défaut",
     "create": "Créer",
     "cancel": "Annuler",
     "save": "Enregistrer"

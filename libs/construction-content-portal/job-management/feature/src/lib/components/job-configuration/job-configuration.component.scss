@@ -1,44 +1,10 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-.nav {
-  background-color: $col_white;
-  height: 42px;
-  position: fixed;
-  top: 49px;
-  z-index: 10000;
-  width: 100%;
-  @media screen and (min-width: 900px) {
-    .nav-item:nth-child(1) {
-      margin-left: 25px;
-    }
-  }
-  .nav-item {
-    a{
-      font-family: 'Open Sans';
-      font-style: normal;
-      font-weight: 600;
-      font-size: 14px;
-      line-height: 21px;
-      text-transform: capitalize !important;
-    }
-    .nav-link {
-      color: $col_gray_8;
-    }
-    .nav-link.active{
-      color: $col_blue;
-    }
-  }
-}
-
-.tab-content {
-  margin: 25px;
-  background-color: $col_white;
-  .tab-pane {
-    padding: 10px;
-    margin-top: 60px;
-  }
+.job-configuration-default{
 
   .job-config-header{
+    padding: 10px;
+    margin-bottom: 10px;
     label{
       font-family: 'Open Sans';
       font-style: normal;
@@ -50,14 +16,7 @@
     }
 
     .add-new-header {
-      margin-top: 24px;
-      button {
-        border: 1px solid $col_blue_light_1;
-        margin-top: 24px;
-        height: 35px;
-        line-height: 18px;
-        width: 160px;
-      }
+      margin-top: 22px;
       .download-btn {
         height: 35px;
         width: 160px;
@@ -73,15 +32,6 @@
         width: 160px;
       }
     }
-    .source-file-preview {
-      margin: 10px 0px !important;
-      display: flex;
-      flex-direction: row-reverse;
-      .source-btn {
-        height: 35px;
-        width: 160px;
-      }
-    }
     @media screen and (min-width: 1200px) {
       .add-new-map{
         margin-left: -30px;
@@ -90,15 +40,13 @@
   }
 
   .job-config-footer {
-    width: 100%;
-    height: 56px;
-    position: fixed;
-    bottom: 0;
     background-color: $col_white;
-    margin-left: -40px;
-    padding: 10px;
-    justify-content: flex-end;
+    text-align: end;
     box-shadow: 0px -1px 4px rgba(206, 206, 223, 0.3);
+    .btns {
+      box-shadow: 0px -1px 4px rgba(206, 206, 223, 0.3);
+      padding: 10px 30px;
+    }
     .save-btn {
       margin-left: 10px;
       height: 35px;
@@ -109,15 +57,6 @@
       height: 35px;
       width: 87px;
     }
-    .cancel-btn {
-      height: 35px;
-      width: 87px;
-    }
-  }
-
-  .job-config-grid{
-    margin-top: 10px;
-    margin-bottom: 13px;
   }
 
   .status-count {
@@ -137,13 +76,13 @@
           font-family: 'Open Sans';
           font-style: normal;
           font-weight: 600;
-          font-size: 12px;
+          font-size: 13px;
           line-height: 18px;
         }
       }
       .modus-icons {
         margin-right: 2px;
-        color: #FBAD26;
+        color: $col_yellow;
       }
     }
     &-suggested {
@@ -154,13 +93,13 @@
           font-family: 'Open Sans';
           font-style: normal;
           font-weight: 600;
-          font-size: 12px;
+          font-size: 13px;
           line-height: 18px;
         }
       }
       .modus-icons {
         margin-right: 2px;
-        color: #349C44;
+        color: $col_trimble_brand_neutral_green;
       }
     }
   }
@@ -175,7 +114,34 @@
   .dx-button {
     font-weight: 600;
   }
+}
 
+.job-configuration-preview{
+  .dx-button {
+    font-weight: 600;
+  }
+  .source-file-preview {
+    margin: 10px 0px !important;
+    display: flex;
+    flex-direction: row-reverse;
+    .source-btn {
+      height: 35px;
+      width: 160px;
+      margin-right: 20px;
+    }
+  }
+}
+
+::ng-deep .job-configuration-breadcrumbs {
+  height: 49px;
+  border-bottom: 1px solid $col_gray_2;
+  padding: 12px 24px;
+  font-size: 16px;
+  background-color: $col-white;
+  .breadcrumb .breadcrumb-inactive {
+    color: $col_blue_light_1;
+    cursor: pointer;
+  }
 }
 
 ::ng-deep .primary-key.ng-dropdown-panel:not(.ignore-overrides) {

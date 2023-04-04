@@ -44,7 +44,7 @@ import { Router } from '@angular/router';
 import { CostLibrary } from "libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer";
 import { UserAppSettingManager } from "../user-appsettings/user-appsettings-manager";
 import { UserDataModelValue } from "../models/user-app-data-model";
-import { WbsHierarchyNotifier, WbsItemNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
+import { WbsHierarchyNotifier, WbsTypeNotifier, WbsItemNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 
 @Component({
   selector: 'twineworkspace-add-estimate-item',
@@ -124,9 +124,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   readonly numberConfig = new NumberConfig();
   private duplicateItem: AddEstimateTakeoffItem;
   private wbsHierarchyChangedSubscription: Subscription;
+  private wbsTypeChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
-
-
+  
   //---------for Drag and Drop---------
   //draggedData: BrowserListItem;
 
@@ -161,6 +161,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
+    private wbsTypeNotifier: WbsTypeNotifier,
     private wbsItemNotifier: WbsItemNotifier,
     private userAppSettingManager: UserAppSettingManager,
     private translation: TranslocoService,
@@ -182,6 +183,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     if (this.wbsHierarchyNotifier)
       this.wbsHierarchyChangedSubscription = this.wbsHierarchyNotifier.itemsUpdated.subscribe(data => { this.wbsHierarchyChangeNotified(data.wbsHierarchyId, data.changeType)});
 
+    if (this.wbsTypeNotifier)
+      this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe(data => { this.wbsTypeChangeNotified(data.wbsTypeId, data.changeType)});
+
     if (this.wbsItemNotifier)
       this.wbsItemChangedSubscription = this.wbsItemNotifier.itemsUpdated.subscribe(data => { this.wbsItemChangeNotified(data.wbsTypeId, data.changeType)});
 
@@ -191,7 +195,19 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     // we assume that this will be an estimate-level wbs
     if (changeType == ChangeType.Delete) {
         this.deleteAttribute(wbsHierarchyId);
-    } else if (changeType == ChangeType.Add) {
+    } else if (changeType == ChangeType.Add || changeType == ChangeType.Update) {
+        this.wbsTypeService.getWbsTypes().subscribe(wbsTypeDtos => {
+            this.setupWbsHierarchiesFromWbsTypeDtos(wbsTypeDtos);
+            this.refreshAttributesList();
+            this.updateSelectedAttributes();
+            this.updateSelectedAttributesCount();
+        });
+    }
+  }
+
+  wbsTypeChangeNotified(wbsHierarchyId: string, changeType: ChangeType) {
+    // we assume that this will be an estimate-level wbs
+    if (changeType == ChangeType.Update) {
         this.wbsTypeService.getWbsTypes().subscribe(wbsTypeDtos => {
             this.setupWbsHierarchiesFromWbsTypeDtos(wbsTypeDtos);
             this.refreshAttributesList();
@@ -540,6 +556,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.wbsHierarchyChangedSubscription = undefined;
     }
 
+    if (this.wbsTypeChangedSubscription) {
+      this.wbsTypeChangedSubscription.unsubscribe();
+      this.wbsTypeChangedSubscription = undefined;
+    }
+
     if (this.wbsItemChangedSubscription) {
       this.wbsItemChangedSubscription.unsubscribe();
       this.wbsItemChangedSubscription = undefined;
@@ -629,7 +650,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         }
 
         if ( ! wbsHierarchy)
-          wbsHierarchy = this.wbsHierarchiesAndNone[0]; // if user's pref setting is invalid, pick the first entry
+          wbsHierarchy = this.wbsHierarchiesAndNone.last(); // if user's pref setting is invalid, pick the last entry as none
 
         this.organizeByWbsChanged(wbsHierarchy.id, true);
       }

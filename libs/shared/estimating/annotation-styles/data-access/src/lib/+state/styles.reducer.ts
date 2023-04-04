@@ -145,7 +145,7 @@ const stylesReducer = createReducer(
     };
   }),
 
-  on(stylesActions.createStyleForNewLayerSuccess, (state, action) => {
+  on(stylesActions.createCompanyStyleForNewLayerSuccess, (state, action) => {
     action.style.opacity = transparencyToOpacity(action.style.transparency);
     return {
       ...state,
@@ -157,7 +157,19 @@ const stylesReducer = createReducer(
     };
   }),
 
-  on(stylesActions.createStyleForNewLayerError, (state) => {
+  on(stylesActions.createJobStyleForNewLayerSuccess, (state, action) => {
+    action.style.opacity = transparencyToOpacity(action.style.transparency);
+    return {
+      ...state,
+      jobStyles: [...state.jobStyles, action.style],
+      popupVisible: false,
+      isStyleSaving: false,
+      layerIdForNewStyle: null,
+      layerNameForNewStyle: null,
+    };
+  }),
+
+  on(stylesActions.createCompanyStyleForNewLayerError, stylesActions.createJobStyleForNewLayerError, (state) => {
     return {
       ...state,
       isStyleSaving: false,
@@ -173,7 +185,8 @@ const stylesReducer = createReducer(
 
   on(stylesActions.resetActiveStyle, (state) => {
     //resetting active style will check for default style in the list of styles
-    const existingDefaultStyle = getExistingDefaultStyle(state.companyStyles);
+    const styles = state.jobStyles.length > 0 ? state.jobStyles : state.companyStyles;
+    const existingDefaultStyle = getExistingDefaultStyle(styles);
 
     return {
       ...state,
@@ -202,7 +215,9 @@ const stylesReducer = createReducer(
 
     return {
       ...state,
-      companyStyles: isDeletedCompanyStyle ? state.companyStyles.filter((style) => style.id !== deletedStyleId) : state.companyStyles,
+      companyStyles: isDeletedCompanyStyle
+        ? state.companyStyles.filter((style) => style.id !== deletedStyleId)
+        : state.companyStyles,
       jobStyles: isDeletedJobStyle ? state.jobStyles.filter((style) => style.id !== deletedStyleId) : state.jobStyles,
       selectedStyleId: null,
     };

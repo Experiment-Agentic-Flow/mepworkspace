@@ -1,21 +1,21 @@
+import { AssemblyTakeoffPartialState, AssemblyTakeoffState, ASSEMBLY_TAKEOFF_FEATURE_KEY, initialState } from './assembly-takeoff.reducer';
 import * as AssemblyTakeoffSelectors from './assembly-takeoff.selectors';
+import cloneDeep from 'lodash/cloneDeep';
 
 describe('Assembly Takeoff Selectors', () => {
-  let state = {};
-
+  let storeState: AssemblyTakeoffPartialState;
+  let featureState: AssemblyTakeoffState;
+  
   beforeEach(() => {
-    state = {
-      assemblyTakeoff: {},
-    };
+    featureState = cloneDeep(initialState);
+    storeState = { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: featureState };
   });
 
   describe('getAssemblyTakeoffState', () => {
     it('should return the feature state', () => {
-      const result = AssemblyTakeoffSelectors.getAssemblyTakeoffState(state);
+      const result = AssemblyTakeoffSelectors.getAssemblyTakeoffState(storeState);
 
-      const expected = {};
-
-      expect(result).toEqual(expected);
+      expect(result).toEqual(featureState);
     });
   });
 });

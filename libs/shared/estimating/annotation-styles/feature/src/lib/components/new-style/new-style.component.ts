@@ -248,14 +248,22 @@ export class NewStyleComponent implements OnInit {
 
     const createdStyle: Style = this.parseFormData(null, this.jobId, this.styleForm);
 
-    if (this.isCreateStyleMode) {
-      if (this.layerIdForNewStyle) {
-        this.stylesFacade.createStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
-      } else {
-        this.stylesFacade.createStyle(createdStyle);
-      }
+    const isCreateCompanyStyle = this.isCreateStyleMode && !this.layerIdForNewStyle && !this.jobId;
+    const isCreateCompanyStyleForNewLayer = this.isCreateStyleMode && this.layerIdForNewStyle && !this.jobId;
+
+    const isCreateJobStyle = this.isCreateStyleMode && !this.layerIdForNewStyle && this.jobId;
+    const isCreateJobStyleForNewLayer = this.isCreateStyleMode && this.layerIdForNewStyle && this.jobId;
+
+    if (isCreateCompanyStyle) {
+      this.stylesFacade.createStyle(createdStyle); // To be replaced with create company style specific action
+    } else if (isCreateJobStyle) {
+      this.stylesFacade.createStyle(createdStyle); // To be replaced with create job style specific action
+    } else if (isCreateCompanyStyleForNewLayer) {
+      this.stylesFacade.createCompanyStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
+    } else if (isCreateJobStyleForNewLayer) {
+      this.stylesFacade.createJobStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
     } else if (this.isDuplicateStyleMode) {
-      const duplicatedStyle: Style = this.parseFormData(this.style.id, this.jobId, this.styleForm);
+      const duplicatedStyle: Style = this.parseFormData(this.style.id, this.style.jobId, this.styleForm);
       this.stylesFacade.createStyle(duplicatedStyle);
     } else {
       return;
@@ -286,6 +294,10 @@ export class NewStyleComponent implements OnInit {
 
   onTransparencyChange(e) {
     this.transparencyValue = e.target.value;
+  }
+
+  get shouldShowWarning() {
+    return this.isEditStyleMode && this.isIndustrySelectionEnabled && this.styleLevel === StyleLevel.Company;
   }
 
   get isCreateStyleMode() {

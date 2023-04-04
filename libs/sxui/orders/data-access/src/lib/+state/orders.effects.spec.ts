@@ -332,7 +332,6 @@ describe('OrdersEffects', () => {
       actions$.next(OrdersActions.syncOrderSuccess({ order: mockOrder }));
 
       expect(emits[0]).toEqual(OrdersActions.saveOrder());
-      expect(emits[1]).toEqual(OrdersActions.loadOrder({ orderId: mockOrder.id }));
     });
   });
 

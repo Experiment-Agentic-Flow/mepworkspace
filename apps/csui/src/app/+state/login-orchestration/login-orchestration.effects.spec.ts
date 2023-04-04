@@ -19,6 +19,7 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { TestObservable } from 'jasmine-marbles/src/test-observables';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -170,7 +171,7 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: new SessionAcquired() });
 
-    expect(subject.loadFeatureFlags$).toBeObservable(hot('a', { a: LicenseActions.loadInitialFeatureFlags() }));
+    expect(subject.loadFeatureFlags$).toBeObservable(hot('(ab)', { a: LicenseActions.loadInitialFeatureFlags(), b: new RequestLoadUserSettings() }));
   });
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {

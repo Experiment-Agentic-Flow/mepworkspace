@@ -1862,8 +1862,8 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  describe('annotationStyleChanged$', () => {
-    it('should dispatch updateAnnotationProperties', () => {
+  describe('annotationStyleChanged', () => {
+    it('annotationCompanyStyleChanged$ should dispatch updateAnnotationProperties', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       const stylesFacade = TestBed.inject(StylesFacade);
       const mockStyle = {
@@ -1883,7 +1883,7 @@ describe('AnnotationEffects', () => {
       stylesFacade.companyStyles$ = of([mockStyle]);
       annotationFacade.selectedAnnotationGroup$ = of({ id: 'test-group-id' } as AnnotationGroup);
 
-      actions$ = hot('a', { a: AnnotationsActions.annotationStyleChanged('style1') });
+      actions$ = hot('a', { a: AnnotationsActions.annotationCompanyStyleChanged('style1') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       const expectedPropertiesToUpdate: AnnotationPropertiesToUpdate = {
@@ -1900,7 +1900,49 @@ describe('AnnotationEffects', () => {
         styleId: 'style1',
         symbolPointId: 'test-symbol-point-id',
       };
-      expect(annotationsEffects.annotationStyleChanged$).toBeObservable(
+      expect(annotationsEffects.annotationCompanyStyleChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.updateAnnotationProperties(expectedPropertiesToUpdate) })
+      );
+    });
+
+    it('annotationJobStyleChanged$ should dispatch updateAnnotationProperties', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const mockStyle = {
+        id: 'style1',
+        fillColor: 'test-fill-color',
+        lineColor: 'test-line-color',
+        linePattern: 0,
+        opacity: 0.5,
+        pointColor: 'test-point-color',
+        pointSize: 7,
+        pointStyle: 'test-point-style',
+        pointText: 'this is point text',
+        strokeWidth: 3,
+        symbolPointId: 'test-symbol-point-id',
+        transparency: 50,
+      } as Style;
+      stylesFacade.jobStyles$ = of([mockStyle]);
+      annotationFacade.selectedAnnotationGroup$ = of({ id: 'test-group-id' } as AnnotationGroup);
+
+      actions$ = hot('a', { a: AnnotationsActions.annotationJobStyleChanged('style1') });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      const expectedPropertiesToUpdate: AnnotationPropertiesToUpdate = {
+        baseFill: 'test-fill-color',
+        baseStroke: 'test-line-color',
+        baseStrokeDashArray: null,
+        baseVertexStroke: 'test-point-color',
+        circleStyle: 'test-point-style',
+        groupId: 'test-group-id',
+        opacity: 0.5,
+        pointText: 'this is point text',
+        radius: 7,
+        strokeWidth: 3,
+        styleId: 'style1',
+        symbolPointId: 'test-symbol-point-id',
+      };
+      expect(annotationsEffects.annotationJobStyleChanged$).toBeObservable(
         hot('a', { a: AnnotationsActions.updateAnnotationProperties(expectedPropertiesToUpdate) })
       );
     });

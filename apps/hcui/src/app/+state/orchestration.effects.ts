@@ -254,7 +254,7 @@ export class OrchestrationEffects {
       mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-        ItemManagerActions.clearSelectedFavorite()
+        ItemManagerActions.clearSelectedFavorite(),
       ])
     )
   );
@@ -317,9 +317,13 @@ export class OrchestrationEffects {
       withLatestFrom(
         this.licenseFacade.featureAutomaticFittings$,
         this.licenseFacade.featureDevAddTakeoffSaga$,
-        this.annotationsFacade.currentAnnotation$
+        this.annotationsFacade.currentAnnotation$,
+        this.licenseFacade.featureDevRefactorTakeoff$
       ),
-      filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
+      filter(
+        ([_, featureAutomaticFittings,,, isDevTakeoffRefactor]) =>
+          featureAutomaticFittings === true && !isDevTakeoffRefactor
+      ),
       map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
         if (isAddTakeoffSagaEnabled) {
@@ -471,6 +475,29 @@ export class OrchestrationEffects {
           EstimateTakeoffActions.saveTakeoffBySagaError(),
           GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
         ];
+      })
+    )
+  );
+
+  unlinkAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.unlinkAnnotationSuccess),
+      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
+      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
+      //call unlinkTakeoffsSuccess with empty list because the functionality is still in development
+      map(() => {
+        return AnnotationsActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds: [] });
+      })
+    )
+  );
+
+  unlinkAnnotationCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.unlinkTakeoffsSuccess),
+      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
+      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
+      map(() => {
+        return TakeoffOrchestratorActions.unlinkAnnotationCompleted();
       })
     )
   );

@@ -6,8 +6,7 @@ import { filter, map, take } from 'rxjs/operators';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { StateService } from '@hcworkspace/hcui/summary/feature';
-import { StateService as SummaryStateServiceDataAccess } from '@hcworkspace/hcui/summary/data-access';
+import { StateService } from '@hcworkspace/hcui/summary/data-access';
 import { LuckinsFacade } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
@@ -27,7 +26,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
-export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess {
+export class SummaryFeatureStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
   alterActionContactStatus$: Observable<boolean>;
   contacts$: Observable<Contact[]>;

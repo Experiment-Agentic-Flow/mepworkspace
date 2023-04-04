@@ -6,6 +6,7 @@ export abstract class StateService {
   abstract selectedEstimateItem$: Observable<EstimateItem>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
   abstract annotationGroupType$: Observable<string>;
+  abstract selectedEstimate$: Observable<{id: string, name: string}>;
 
   abstract cancelCurrentTakeoff();
   abstract selectEstimateItem(selectEstimateItem: EstimateItem);
