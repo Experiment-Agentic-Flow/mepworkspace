@@ -204,11 +204,12 @@ describe('Styles Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it('getActiveStyleId() should return the selected style id', () => {
+    it('getActiveStyleId() should return the selected company style id when called from company context', () => {
       storeState = {
         styles: {
           ...initialState,
           companyStyles: COMPANY_STYLES_MOCK,
+          jobStyles: [],
           activeStyleId: '1',
         },
       };
@@ -216,7 +217,20 @@ describe('Styles Selectors', () => {
       expect(result).toEqual('1');
     });
 
-    it('getActiveStyle() should return the default style object', () => {
+    it('getActiveStyleId() should return the selected job style id when called from job context', () => {
+      storeState = {
+        styles: {
+          ...initialState,
+          companyStyles: COMPANY_STYLES_MOCK,
+          jobStyles: JOB_STYLES_MOCK,
+          activeStyleId: '1',
+        },
+      };
+      const result = stylesQuery.getActiveStyleId(storeState);
+      expect(result).toEqual('1');
+    });
+
+    it('getActiveStyle() should return the default company style object when called from company context', () => {
       storeState = {
         styles: {
           ...initialState,
@@ -228,16 +242,43 @@ describe('Styles Selectors', () => {
       expect(result).toEqual(DEFAULT_COMPANY_STYLE);
     });
 
-    it('getActiveStyle() should return the selected style object', () => {
+    it('getActiveStyle() should return the default job style object when called from job context', () => {
       storeState = {
         styles: {
           ...initialState,
           companyStyles: COMPANY_STYLES_MOCK,
+          jobStyles: JOB_STYLES_MOCK,
+          activeStyleId: '3',
+        },
+      };
+      const result = stylesQuery.getActiveStyle(storeState);
+      expect(result).toEqual(DEFAULT_JOB_STYLE_MOCK);
+    });
+
+    it('getActiveStyle() should return the selected company style object when called from company context', () => {
+      storeState = {
+        styles: {
+          ...initialState,
+          companyStyles: COMPANY_STYLES_MOCK,
+          jobStyles: [],
           activeStyleId: '1',
         },
       };
       const result = stylesQuery.getActiveStyle(storeState);
       expect(result).toEqual(COMPANY_STYLES_MOCK[1]);
+    });
+
+    it('getActiveStyle() should return the selected job style object when called from job context', () => {
+      storeState = {
+        styles: {
+          ...initialState,
+          companyStyles: COMPANY_STYLES_MOCK,
+          jobStyles: JOB_STYLES_MOCK,
+          activeStyleId: '1',
+        },
+      };
+      const result = stylesQuery.getActiveStyle(storeState);
+      expect(result).toEqual(JOB_STYLES_MOCK[1]);
     });
 
     it('getActiveStyle() should return null when no styles are present', () => {

@@ -1,9 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
-  Count, RepeatSearchOptions,
+  Count,
+  RepeatSearchOptions,
   RepeatSearchSource,
-  RepeatSearchTarget, SearchResult,
+  RepeatSearchTarget,
+  SearchResult,
   SearchTemplate
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { throwError } from 'rxjs';
@@ -25,7 +27,7 @@ export class AutocountService {
       confidence: template.confidence,
       imageurl: template.url,
       rotations: template.rotations,
-      delta: 50,
+      delta: template.delta,
       points: template.points,
       name: template.name,
       styleId: template.styleId,
