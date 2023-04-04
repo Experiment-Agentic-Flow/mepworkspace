@@ -27,7 +27,7 @@
               [(ngModel)]="assignPopupData.status"
               [ngClass]="getStatusClass(assignPopupData.status)"
             >
-              <ng-option *ngFor="let status of statusList | keyvalue" [value]="status.value">{{
+              <ng-option id="selectedPointOfContactStatus" *ngFor="let status of statusList | keyvalue" [value]="status.value">{{
                 status.value
               }}</ng-option>
             </ng-select>
@@ -66,7 +66,7 @@
                 <div *dxTemplate="let user of 'userItem'">
                   <div class="user-item fx-layout-row">
                     <img [src]="user.imageSrc" />
-                    <div class="user-name">
+                    <div class="user-name" id="selectedPointOfContactUsers">
                       {{ user.userName }}
                     </div>
                   </div>
