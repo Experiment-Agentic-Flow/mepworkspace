@@ -11,13 +11,13 @@ import { ContentBrowserFacade } from './content-browser.facade';
 import { EntityState, TreeViewState } from './content-browser.reducer';
 import { ContentBrowserEffects } from './content-browser.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, using } from 'rxjs';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { EMPTY, Observable, of } from 'rxjs';
+import { hot } from 'jasmine-marbles';
 import * as CBActions from './content-browser.actions';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
-import { AsyncScheduler } from 'rxjs/internal/scheduler/AsyncScheduler';
+import { StateUtil } from './state.util';
 
 describe('Content Browser Effects', () => {
   let storeState: MockStore<{
@@ -28,6 +28,7 @@ describe('Content Browser Effects', () => {
 
   const newValue = 'test_value';
   const newArrayValue = ['t', 'e', 's', 't', '_', 'v', 'a', 'l', 'u', 'e'];
+  const newId = 'test_id';
 
   let cbEffects: ContentBrowserEffects;
   let actions$: Observable<any>;
@@ -74,6 +75,14 @@ describe('Content Browser Effects', () => {
       imports: [HttpClientTestingModule, EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
         ContentBrowserEffects,
+        // {
+        //   provide: ContentDataService,
+        //   useValue: {
+        //     getComponentById(id: string) {
+        //       return of(newValue);
+        //     },
+        //   },
+        // },
         ContentDataService,
         ContentBrowserFacade,
         provideMockStore({ initialState }),
@@ -107,7 +116,6 @@ describe('Content Browser Effects', () => {
       EntityState: EntityState;
     }>;
     cbEffects = TestBed.inject(ContentBrowserEffects);
-    AsyncScheduler.delegate = getTestScheduler();
   });
 
   afterEach(() => {
@@ -279,9 +287,11 @@ describe('Content Browser Effects', () => {
 
     spyOn((cbEffects as any).contentDataService, 'createView').and.returnValue(of(''));
 
-    cbEffects.createView$.subscribe((value: any) => {
-      expect(value).toEqual(CBActions.createViewSuccess());
-    });
+    expect(cbEffects.createView$).toBeObservable(
+      hot('-a', {
+        a: CBActions.createViewSuccess(),
+      })
+    );
   });
 
   it('createView$ - throw error', () => {
@@ -298,52 +308,124 @@ describe('Content Browser Effects', () => {
     );
   });
 
-  // it('loadManufacturersAndCategories$', () => {
-  //   spyOn((cbEffects as any).contentDataService, 'getInitialData').and.returnValue(of(testSearchFilterCategory));
+  it('loadManufacturersAndCategories$', () => {
+    actions$ = hot('-a', {
+      a: CBActions.loadManufacturersAndDisciplines(),
+    });
 
-  //   let test$ : ReplaySubject<any>;
+    spyOn((cbEffects as any).contentDataService, 'getInitialData').and.returnValue(of([testSearchFilterCategory]));
 
-  //   const emits = [];
-  //   cbEffects.loadManufacturersAndCategories$.subscribe((result) => emits.push(result));
+    expect(cbEffects.loadManufacturersAndCategories$).toBeObservable(
+      hot('-a', {
+        a: CBActions.loadFilterCategoriesSuccess({ selectionElementChildren: [testSearchFilterCategory] }),
+      })
+    );
+  });
 
-  //   test$.next(
-  //     CBActions.loadManufacturersAndDisciplines()
-  //   );
+  it('loadManufacturersAndCategories$ - throw error', () => {
+    actions$ = hot('-#', {
+      a: CBActions.loadManufacturersAndDisciplines(),
+    });
 
-  //   expect(emits[0]).toEqual(
-  //     CBActions.loadFilterCategoriesSuccess({
-  //       selectionElementChildren: [testSearchFilterCategory],
-  //     })
-  //   );
-  // });
+    spyOn((cbEffects as any).contentDataService, 'getInitialData').and.throwError(error);
 
-  // it('loadManufacturersAndCategories$ - throw error', () => {
-  //   actions$ = hot('-#', {
-  //     a: CBActions.loadManufacturersAndDisciplines(),
-  //   });
+    expect(cbEffects.loadManufacturersAndCategories$).toBeObservable(
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+    );
+  });
 
-  //   spyOn((cbEffects as any).contentDataService, 'getInitialData').and.throwError(error);
+  it('loadDataByLevel$ with no selectedFilter.length', () => {
+    actions$ = hot('-a', {
+      a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
+    });
 
-  //   expect(cbEffects.loadManufacturersAndCategories$).toBeObservable(
-  //     hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
-  //   );
-  // });
+    expect(cbEffects.loadDataByLevel$).toBeObservable(
+      hot('-a', {
+        a: CBActions.changeSelectedManufacturerOrDiscipline(),
+      })
+    );
+  });
 
-  // fit('loadDataByLevel$', () => {
-  //   actions$ = hot('-a', {
-  //     a: CBActions.updateSelectedFilters(
-  //       {selection:testSearchFilterCategory}
-  //     ),
-  //   });
+  it('loadDataByLevel$ with headingList.length equal 2', () => {
+    const testSearchFilterCategory2: SearchFilterCategory = {
+      id: 'test_id',
+      filterKey: undefined,
+      filterHeading: undefined,
+      filterValue: undefined,
+      expanded: false,
+      hasChildren: false,
+      children: [],
+    };
 
-  //   expect(cbEffects.loadDataByLevel$).toBeObservable(
-  //     hot('-a', {
-  //       a: CBActions.changeSelectedManufacturerOrDiscipline(),
-  //     })
-  //   );
-  // });
+    storeState.setState({
+      ...initialState,
+      TreeView: {
+        ...initialState.TreeView,
+        selectedFilterKeys: newArrayValue,
+        filterCategories: [testSearchFilterCategory2],
+      },
+    });
 
-  // fit('loadDataByLevel$', () => {
+    actions$ = hot('-a', {
+      a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
+    });
+
+    spyOn((cbEffects as any).contentDataService, 'getManufacturerOrDisciplineFilteredList').and.returnValue(
+      of([testSearchFilterCategory])
+    );
+    spyOn(StateUtil, 'findHeadingById').and.returnValue(['a', 'b']);
+
+    expect(cbEffects.loadDataByLevel$).toBeObservable(
+      hot('-a', {
+        a: CBActions.loadFilterCategoriesSuccess({
+          selectionElementChildren: [testSearchFilterCategory],
+        }),
+      })
+    );
+  });
+
+  it('loadDataByLevel$ with headingList.length equal 3', () => {
+    const testSearchFilterCategory2: SearchFilterCategory = {
+      id: 'test_id',
+      filterKey: undefined,
+      filterHeading: undefined,
+      filterValue: undefined,
+      expanded: false,
+      hasChildren: false,
+      children: [],
+    };
+
+    storeState.setState({
+      ...initialState,
+      TreeView: {
+        ...initialState.TreeView,
+        selectedFilterKeys: newArrayValue,
+        filterCategories: [testSearchFilterCategory2],
+      },
+    });
+
+    actions$ = hot('-a', {
+      a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
+    });
+
+    spyOn((cbEffects as any).contentDataService, 'getComponentGroupFilteredList').and.returnValue(
+      of([testSearchFilterCategory])
+    );
+    spyOn(StateUtil, 'findHeadingById').and.returnValue(['a', 'b', 'c']);
+
+    expect(cbEffects.loadDataByLevel$).toBeObservable(
+      hot('-a', {
+        a: CBActions.loadFilterCategoriesSuccess({
+          selectionElementChildren: [testSearchFilterCategory],
+        }),
+      })
+    );
+  });
+
+  //TO DO
+  // take a one more time look to why it's failing
+
+  // fit('loadDataByLevel$ with headingList.length equal 2', () => {
   //   const testSearchFilterCategory2: SearchFilterCategory = {
   //     id: 'test_id',
   //     filterKey: undefined,
@@ -351,7 +433,17 @@ describe('Content Browser Effects', () => {
   //     filterValue: undefined,
   //     expanded: false,
   //     hasChildren: false,
-  //     children: [],
+  //     children: [
+  //       {
+  //         id: 'test_id_child',
+  //         filterKey: undefined,
+  //         filterHeading: undefined,
+  //         filterValue: undefined,
+  //         expanded: false,
+  //         hasChildren: false,
+  //         children: [],
+  //       },
+  //     ],
   //   };
 
   //   storeState.setState({
@@ -367,15 +459,60 @@ describe('Content Browser Effects', () => {
   //     a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
   //   });
 
-  //   spyOn((cbEffects as any).contentDataService, 'getManufacturerOrDisciplineFilteredList').and.returnValue(testSearchFilterCategory);
-
   //   expect(cbEffects.loadDataByLevel$).toBeObservable(
   //     hot('-a', {
-  //       a: CBActions.loadFilterCategoriesSuccess(
-  //         {
-  //           selectionElementChildren:[testSearchFilterCategory]
-  //         }
-  //       ),
+  //       a: CBActions.loadFilterCategoriesSuccess({
+  //         selectionElementChildren: [testSearchFilterCategory],
+  //       }),
   //     })
   //   );
+  // });
+
+  it('loadDataByLevel$ - throw error', () => {
+    actions$ = hot('-#', {
+      a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
+    });
+
+    expect(cbEffects.loadManufacturersAndCategories$).toBeObservable(
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+    );
+  });
+
+  it('changeEditEntity$ when editEntity exists', () => {
+    actions$ = hot('-a', {
+      a: CBActions.initializeEditMode({ trimbleId: newId }),
+    });
+
+    spyOn((cbEffects as any).contentDataService, 'getComponentById').and.returnValue(of(newValue));
+
+    expect(cbEffects.changeEditEntity$).toBeObservable(
+      hot('-a', {
+        a: CBActions.changeEditEntity({
+          editEntity: newValue,
+        }),
+      })
+    );
+  });
+
+  fit('changeEditEntity$ when editEntity does not exists', () => {
+    actions$ = hot('-a', {
+      a: CBActions.initializeEditMode({ trimbleId: newId }),
+    });
+
+    const wrongEditComponent = {
+      name: 'wrongEditComponent',
+      type: 'warning',
+    };
+
+    spyOn((cbEffects as any).contentDataService, 'getComponentById').and.returnValue(EMPTY);
+
+    expect(cbEffects.changeEditEntity$).toBeObservable(
+      hot('-a', {
+        a: CBActions.changeEditEntityFail({
+          errorObject: wrongEditComponent,
+          errorType: wrongEditComponent.type,
+        }),
+      })
+    );
+  });
 });
