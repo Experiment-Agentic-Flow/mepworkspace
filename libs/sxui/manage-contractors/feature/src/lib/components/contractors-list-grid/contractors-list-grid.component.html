@@ -1,22 +1,23 @@
-<div class="fx-layout-row" id="manageContractorsHeaderPanel" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
+<div id="manageContractorsHeaderPanel" class="fx-layout-row" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
   <div class="fx-flex-80 fx-layout-align-start">
     <div class="header">{{ t('manageContractors') }}</div>
   </div>
   <div class="fx-flex-20 fx-layout-align-end">
     <dx-button
+      id="downloadBtn"
       class="download-btn"
       stylingMode="outlined"
       type="default"
       text="{{ t('download') }}"
       icon="/assets/images/download.svg"
       height="32px"
-      id="downloadBtn"
     >
     </dx-button>
   </div>
 </div>
 <div *transloco="let t; read: 'manageContractors.contractorsListGrid'">
   <dx-drawer
+    id="relationshipSideDrawer"
     openedStateMode="overlap"
     position="right"
     revealMode="slide"
@@ -24,7 +25,6 @@
     [(opened)]="isDrawerOpen"
     [closeOnOutsideClick]="true"
     [shading]="true"
-    id="relationshipSideDrawer"
   >
     <div *dxTemplate="let data of 'template'" class="side-drawer-template">
       <div *ngIf="isDrawerOpen">
@@ -138,6 +138,7 @@
 </div>
 
 <dx-popup
+  id="assignPointOfContactPopUp"
   [width]="575"
   [height]="400"
   [wrapperAttr]="{ class: 'assign-contact-wrapper' }"
@@ -145,7 +146,6 @@
   [hideOnOutsideClick]="true"
   [showCloseButton]="true"
   title="Assign Points of Contact"
-  id="assignPointOfContactPopUp"
   [visible]="isAssignPopupVisible$ | async"
   contentTemplate="popup-content"
   (onHiding)="onAssignPopUpClose()"
@@ -156,11 +156,11 @@
     </dx-scroll-view>
   </div>
   <dxi-toolbar-item toolbar="bottom" location="after">
-    <button class="theme-button-outline" id="pointOfContactCancelBtn" (click)="onAssignPopUpClose()">Cancel</button>
+    <button id="pointOfContactCancelBtn" class="theme-button-outline" (click)="onAssignPopUpClose()">Cancel</button>
   </dxi-toolbar-item>
 
   <dxi-toolbar-item toolbar="bottom" location="after">
-    <button class="theme-button-primary" id="pointOfContactSubmitBtn">Submit</button>
+    <button id="pointOfContactSubmitBtn" class="theme-button-primary">Submit</button>
   </dxi-toolbar-item>
 </dx-popup>
 
