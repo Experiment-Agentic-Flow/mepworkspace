@@ -364,23 +364,6 @@ $tb_button_delete_active_background_color: $col_red_pale;
     }
   }
 
-  &.danger-button {
-    background-color: $col_red;
-    color: $col_white;
-
-    &:hover {
-      background-color: $col_red_light;
-    }
-
-    &:focus {
-      background-color: $col_red_dark;
-    }
-
-    &:disabled {
-      background-color: rgba($col_red, 0.3);
-    }
-  }
-
   &.--small {
     font-size: 12px;
     height: 32px;
