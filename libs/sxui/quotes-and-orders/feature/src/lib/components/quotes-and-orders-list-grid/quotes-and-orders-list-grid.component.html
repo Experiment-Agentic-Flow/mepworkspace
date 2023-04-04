@@ -1,1 +1,134 @@
-<p>Quotes & Orders</p>
+<div *transloco="let t; read: 'quotesAndOrders.quotesAndOrdersListGrid'" class="orders-quotes-outer-wrapper">
+  <div class="fx-layout-row header-row">
+    <div class="fx-flex-50 fx-layout-align-start">
+      <div class="header" id="quotesAndOrdersHeaderTitle">{{ t('quotes&Orders') }}</div>
+    </div>
+  </div>
+  <div id="quotesAndOrdersListGrid">
+    <dx-data-grid
+      [dataSource]="quotesAndOrdersListDataSource"
+      [remoteOperations]="false"
+      [allowColumnReordering]="false"
+      [allowColumnResizing]="true"
+      [rowAlternationEnabled]="false"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [showColumnLines]="true"
+      [enabled]="false"
+      (onCellClick)="onCellClick($event)"
+      [elementAttr]="{ id: 'quotesAndOrdersListGrid' }"
+    >
+      <dxo-sorting mode="multiple"></dxo-sorting>
+      <dxo-scrolling mode="Standard"></dxo-scrolling>
+      <dxo-paging [enabled]="false"> </dxo-paging>
+      <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
+      <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
+      <dxo-toolbar>
+        <dxi-item
+          cssClass="custom-column-chooser-btn"
+          location="before"
+          name="columnChooserButton"
+          [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
+        ></dxi-item>
+        <dxi-item location="before" cssClass="list-count" name="listCount" id="quotesAndOrdersListCount">
+          {{ quotesAndOrdersListDataSource.totalCount() }} {{ t('orders') }}
+        </dxi-item>
+      </dxo-toolbar>
+      <dxi-column
+        dataField="requestId"
+        caption="{{ t('requestId') }}"
+        sortOrder="asc"
+        [allowHeaderFiltering]="true"
+        filterType="exclude"
+        [minWidth]="150"
+      ></dxi-column>
+      <dxi-column
+        dataField="requestType"
+        caption="{{ t('requestType') }}"
+        filterType="exclude"
+        [allowHeaderFiltering]="true"
+        [minWidth]="160"
+      ></dxi-column>
+      <dxi-column
+        dataField="distributorBranch"
+        caption="{{ t('distributorBranch') }}"
+        filterType="exclude"
+        [minWidth]="190"
+        [allowHeaderFiltering]="true"
+      ></dxi-column>
+      <dxi-column
+        dataField="contractor"
+        caption="{{ t('contractor') }}"
+        filterType="exclude"
+        [minWidth]="150"
+        [allowHeaderFiltering]="true"
+      >
+      </dxi-column>
+      <dxi-column
+        dataField="needByDate"
+        caption="{{ t('needByDate') }}"
+        filterType="exclude"
+        [minWidth]="160"
+        [allowHeaderFiltering]="true"
+        cellTemplate="needByDateTemplate"
+        dataType="date"
+      ></dxi-column>
+      <dxi-column
+        dataField="shipTo"
+        caption="{{ t('shipTo') }}"
+        filterType="exclude"
+        [minWidth]="150"
+        [allowHeaderFiltering]="false"
+      ></dxi-column>
+      <dxi-column
+        dataField="lineCount"
+        caption="{{ t('lineCount') }}"
+        filterType="exclude"
+        [minWidth]="150"
+        [allowHeaderFiltering]="false"
+      ></dxi-column>
+      <dxi-column
+        dataField="totalCost"
+        caption="{{ t('totalCost') }}"
+        filterType="exclude"
+        [minWidth]="120"
+        [allowHeaderFiltering]="false"
+      ></dxi-column>
+      <dxi-column
+        dataField="submittedOn"
+        caption="{{ t('submittedOn') }}"
+        filterType="exclude"
+        [minWidth]="150"
+        [allowHeaderFiltering]="false"
+        cellTemplate="submittedOnTemplate"
+      ></dxi-column>
+      <dxi-column
+        dataField="submittedBy"
+        caption="{{ t('submittedBy') }}"
+        filterType="exclude"
+        [minWidth]="150"
+        [allowHeaderFiltering]="true"
+      ></dxi-column>
+      <dxi-column
+        dataField="status"
+        caption="{{ t('status') }}"
+        filterType="exclude"
+        [minWidth]="150"
+        [allowHeaderFiltering]="true"
+        cellTemplate="statusCellTemplate"
+      ></dxi-column>
+      <dxi-column
+        caption="{{ t('action') }}"
+        filterType="exclude"
+        [minWidth]="100"
+        [allowHeaderFiltering]="false"
+        cellTemplate="actionsTemplate"
+      ></dxi-column>
+      <div *dxTemplate="let cell of 'needByDateTemplate'">{{ cell.data.needByDate | translocoDate }}</div>
+      <div *dxTemplate="let cell of 'submittedOnTemplate'">{{ cell.data.submittedOn | translocoDate }}</div>
+      <mep-quotes-and-orders-actions-cell-template></mep-quotes-and-orders-actions-cell-template>
+      <mep-quotes-and-orders-status-cell-template></mep-quotes-and-orders-status-cell-template>
+      <dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
+    </dx-data-grid>
+  </div>
+</div>
