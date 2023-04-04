@@ -16,9 +16,8 @@ import { TranslocoService } from '@ngneat/transloco';
         icon="/assets/images/download-btn.svg"
         [items]="actionItems"
         itemTemplate="dataItems"
-        (onItemClick)="onItemClick()"
         [showArrowIcon]="false"
-        useItemTextAsTitle="false"
+        [useItemTextAsTitle]="false"
       >
         <dxo-drop-down-options [wrapperAttr]="{ id: 'quotesAndOrdersActionOptionsWrapper' }"></dxo-drop-down-options>
         <div *dxTemplate="let item of 'dataItems'" class="quotes-and-orders-action-btn-options">
