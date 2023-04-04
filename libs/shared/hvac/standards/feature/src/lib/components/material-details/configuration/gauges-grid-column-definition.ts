@@ -33,6 +33,7 @@ export class GaugesGridColumnDefinition {
       caption: this.getWeightsCaption(),
       dataField: 'weight',
       name: 'weight',
+      editorOptions: this.getEditorOptions(),
       customCellTemplate: {
         templateName: 'weightTemplate',
         component: WeightCellTemplateComponent
@@ -49,6 +50,7 @@ export class GaugesGridColumnDefinition {
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
+      editorOptions: this.getEditorOptions(),
       customCellTemplate: {
         templateName: 'flatSheetPriceTemplate',
         component: FlatSheetPriceCellTemplateComponent
@@ -74,5 +76,16 @@ export class GaugesGridColumnDefinition {
     const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.flatSheetPrice`)
       + ' ' + `(${currencySymbol}/${weightUnitSymbol})`;
     return caption;
+  }
+
+  private getEditorOptions() {
+    return {
+      format: '#,##0.####',
+      mode: 'number',
+      precision: 4,
+      max: 999999.9999,
+      min: 0,
+      pattern:'[^-]+'
+    };
   }
 }
