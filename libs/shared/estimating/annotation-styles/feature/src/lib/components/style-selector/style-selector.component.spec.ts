@@ -9,7 +9,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { StyleSelectorComponent } from './style-selector.component';
 
@@ -17,7 +17,6 @@ describe('StyleSelectorComponent', () => {
   let component: StyleSelectorComponent;
   let fixture: ComponentFixture<StyleSelectorComponent>;
   let stylesFacade: StylesFacade;
-  let stateService: StateService;
   let router: Router;
 
   beforeEach(async () => {
@@ -26,8 +25,8 @@ describe('StyleSelectorComponent', () => {
       jobStyles$: of(),
     });
 
-    stateService = MockService(StateService, {
-      isIndustrySelectionEnabled$: of(false),
+    const stateService = MockService(StateService, {
+      isIndustrySelectionEnabled$: EMPTY,
     });
 
     router = {
@@ -66,6 +65,7 @@ describe('StyleSelectorComponent', () => {
   describe('ngOnChanges()', () => {
     it('should set _selectedStyle for the input selectedStyle', () => {
       const COMPANY_STYLES_MOCK = <any>[{ id: '1', name: 'company-style-1' }];
+      const stateService = TestBed.inject(StateService);
       stateService.isIndustrySelectionEnabled$ = of(false);
       stylesFacade.companyStyles$ = of(COMPANY_STYLES_MOCK);
 
@@ -88,6 +88,7 @@ describe('StyleSelectorComponent', () => {
 
   it('setupStyles() should set company styles if industry selection feature is not enabled', () => {
     const COMPANY_STYLES_MOCK = <any>[{ id: '1', name: 'company-style-1' }];
+    const stateService = TestBed.inject(StateService);
     stateService.isIndustrySelectionEnabled$ = of(false);
     stylesFacade.companyStyles$ = of(COMPANY_STYLES_MOCK);
 
@@ -100,6 +101,7 @@ describe('StyleSelectorComponent', () => {
 
   it('setupStyles() should set job styles if industry selection feature is enabled', () => {
     const JOB_STYLES_MOCK = <any>[{ id: '1', jobId: 'job-id-1', name: 'job-style-1' }];
+    const stateService = TestBed.inject(StateService);
     stateService.isIndustrySelectionEnabled$ = of(true);
     stylesFacade.jobStyles$ = of(JOB_STYLES_MOCK);
 
@@ -131,6 +133,7 @@ describe('StyleSelectorComponent', () => {
 
   it('openStyleSelector() should open styleComponent', () => {
     const COMPANY_STYLES_MOCK = <any>[{ id: '1', name: 'company-style-1' }];
+    const stateService = TestBed.inject(StateService);
     stateService.isIndustrySelectionEnabled$ = of(false);
     stylesFacade.companyStyles$ = of(COMPANY_STYLES_MOCK);
 
@@ -153,6 +156,9 @@ describe('StyleSelectorComponent', () => {
 
   describe('style filtering', () => {
     it('should filter styles based on filter text and return filtered list', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(false);
+
       stylesFacade.companyStyles$ = of([
         { id: 'styleId1', name: 'style1' },
         { id: 'styleId2', name: 'style2' },
@@ -171,6 +177,9 @@ describe('StyleSelectorComponent', () => {
 
     [null, undefined, ''].forEach((value) => {
       it(`should not filter styles if filter text is ${value === '' ? 'empty string' : value}`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isIndustrySelectionEnabled$ = of(false);
+
         const stylesArray = [
           { id: 'styleId1', name: 'style1' },
           { id: 'styleId2', name: 'style2' },
@@ -190,6 +199,9 @@ describe('StyleSelectorComponent', () => {
     });
 
     it('should reset filter when clear is called', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(false);
+
       stylesFacade.companyStyles$ = of([
         { id: 'styleId1', name: 'style1' },
         { id: 'styleId2', name: 'style2' },
