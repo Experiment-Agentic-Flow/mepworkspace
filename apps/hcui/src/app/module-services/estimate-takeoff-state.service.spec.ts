@@ -37,7 +37,7 @@ describe('EstimateTakeoffStateService', () => {
     },
     get libraryContentProviders$() {
       return EMPTY;
-    }
+    },
   };
   const drawingFacadeStub = <any>{
     get selectedDrawing$() {
@@ -78,7 +78,7 @@ describe('EstimateTakeoffStateService', () => {
     get selectedEstimate$() {
       return EMPTY;
     },
-    toggleAttachmentsSlider() { },
+    toggleAttachmentsSlider() {},
   };
   const mepAuthenticateFacadeStub = <any>{
     get userId$() {
@@ -107,17 +107,17 @@ describe('EstimateTakeoffStateService', () => {
     get allWbsReferenceData$() {
       return EMPTY;
     },
-    getWbsReferenceData() { },
-    loadNodes() { },
-    getTreeIdColors() { },
+    getWbsReferenceData() {},
+    loadNodes() {},
+    getTreeIdColors() {},
   };
 
   const takeoffOrchestratorFacadeStub = <any>{
     get isUnlinkedSuccessfully$() {
       return EMPTY;
     },
-    saveTakeoff() { },
-    unlinkAnnotation() { }
+    saveTakeoff() {},
+    unlinkAnnotation() {},
   };
 
   const projectsFacadeStub = <any>{
@@ -127,15 +127,15 @@ describe('EstimateTakeoffStateService', () => {
   };
 
   const graphicalTakeoffFacadeStub = <any>{
-    initializeStateForSagaTakeoff() { }
+    initializeStateForSagaTakeoff() {},
   };
 
   const applicationSettingsStub = <any>{
-    applicationSettings$: of()
+    applicationSettings$: of(),
   };
 
   const assembliesHelperMock = {
-    checkRegionWithIndustries() {
+    checkIfSelectedRegionAndIndustriesAreSupported() {
       return false;
     },
   };
@@ -194,7 +194,7 @@ describe('EstimateTakeoffStateService', () => {
         },
         {
           provide: AssembliesHelper,
-          useFactory: () => MockService(AssembliesHelper, assembliesHelperMock)
+          useFactory: () => MockService(AssembliesHelper, assembliesHelperMock),
         },
       ],
     })
@@ -512,34 +512,225 @@ describe('EstimateTakeoffStateService', () => {
     expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
   });
 
-
   describe('isAssembliesTakeoffEnabled$', () => {
     [
-      { featureFlag: true, feature: 'FEA-MEP-CORE', region: Discriminator.US, estimateIndustry: DiscriminatorIndustry.Electrical, isNaLicenseFlag: true, assemblyHelperResult: true, expected: true },
-      { featureFlag: false, feature: 'FEA-MEP-CORE', region: Discriminator.US, estimateIndustry: DiscriminatorIndustry.Electrical, isNaLicenseFlag: true, assemblyHelperResult: true, expected: true },
-      { featureFlag: true, feature: 'FEA-MEP-CORE', region: Discriminator.US, estimateIndustry: DiscriminatorIndustry.Mechanical, isNaLicenseFlag: true, assemblyHelperResult: false, expected: false },
-      { featureFlag: false, feature: 'FEA-MEP-CORE', region: Discriminator.US, estimateIndustry: DiscriminatorIndustry.Mechanical, isNaLicenseFlag: true, assemblyHelperResult: false, expected: false },
-      { featureFlag: true, feature: 'FEA-MEP-CORE', region: Discriminator.CA, estimateIndustry: DiscriminatorIndustry.Electrical, isNaLicenseFlag: true, assemblyHelperResult: true, expected: true },
-      { featureFlag: false, feature: 'FEA-MEP-CORE', region: Discriminator.CA, estimateIndustry: DiscriminatorIndustry.Electrical, isNaLicenseFlag: true, assemblyHelperResult: true, expected: true },
-      { featureFlag: true, feature: 'FEA-MEP-CORE', region: Discriminator.CA, estimateIndustry: DiscriminatorIndustry.Mechanical, isNaLicenseFlag: true, assemblyHelperResult: false, expected: false },
-      { featureFlag: false, feature: 'FEA-MEP-CORE', region: Discriminator.CA, estimateIndustry: DiscriminatorIndustry.Mechanical, isNaLicenseFlag: true, assemblyHelperResult: false, expected: false },
-      { featureFlag: true, feature: 'FEA-MEP-CORE', region: Discriminator.UK, estimateIndustry: DiscriminatorIndustry.Electrical, isNaLicenseFlag: false, assemblyHelperResult: true, expected: false },
-      { featureFlag: false, feature: 'FEA-MEP-CORE', region: Discriminator.UK, estimateIndustry: DiscriminatorIndustry.Electrical, isNaLicenseFlag: false, assemblyHelperResult: true, expected: false },
-      { featureFlag: true, feature: 'FEA-MEP-CORE', region: Discriminator.UK, estimateIndustry: DiscriminatorIndustry.Mechanical, isNaLicenseFlag: false, assemblyHelperResult: true, expected: false },
-      { featureFlag: false, feature: 'FEA-MEP-CORE', region: Discriminator.UK, estimateIndustry: DiscriminatorIndustry.Mechanical, isNaLicenseFlag: false, assemblyHelperResult: true, expected: false },
-      { featureFlag: true, feature: 'FEA-MEP-CRAFTTABLE', region: Discriminator.US, estimateIndustry: DiscriminatorIndustry.Electrical, isNaLicenseFlag: true, assemblyHelperResult: true, expected: true },
-      { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', region: Discriminator.US, estimateIndustry: DiscriminatorIndustry.Electrical, isNaLicenseFlag: true, assemblyHelperResult: true, expected: true },
-      { featureFlag: true, feature: 'FEA-MEP-CRAFTTABLE', region: Discriminator.US, estimateIndustry: DiscriminatorIndustry.Mechanical, isNaLicenseFlag: true, assemblyHelperResult: false, expected: false },
-      { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', region: Discriminator.US, estimateIndustry: DiscriminatorIndustry.Mechanical, isNaLicenseFlag: true, assemblyHelperResult: false, expected: false },
-      { featureFlag: true, feature: 'FEA-MEP-CRAFTTABLE', region: Discriminator.CA, estimateIndustry: DiscriminatorIndustry.Electrical, isNaLicenseFlag: true, assemblyHelperResult: true, expected: true },
-      { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', region: Discriminator.CA, estimateIndustry: DiscriminatorIndustry.Electrical, isNaLicenseFlag: true, assemblyHelperResult: true, expected: true },
-      { featureFlag: true, feature: 'FEA-MEP-CRAFTTABLE', region: Discriminator.CA, estimateIndustry: DiscriminatorIndustry.Mechanical, isNaLicenseFlag: true, assemblyHelperResult: false, expected: false },
-      { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', region: Discriminator.CA, estimateIndustry: DiscriminatorIndustry.Mechanical, isNaLicenseFlag: true, assemblyHelperResult: false, expected: false },
-      { featureFlag: true, feature: 'FEA-MEP-CRAFTTABLE', region: Discriminator.UK, estimateIndustry: DiscriminatorIndustry.Electrical, isNaLicenseFlag: false, assemblyHelperResult: true, expected: true },
-      { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', region: Discriminator.UK, estimateIndustry: DiscriminatorIndustry.Electrical, isNaLicenseFlag: false, assemblyHelperResult: true, expected: false },
-      { featureFlag: true, feature: 'FEA-MEP-CRAFTTABLE', region: Discriminator.UK, estimateIndustry: DiscriminatorIndustry.Mechanical, isNaLicenseFlag: false, assemblyHelperResult: true, expected: true },
-      { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', region: Discriminator.UK, estimateIndustry: DiscriminatorIndustry.Mechanical, isNaLicenseFlag: false, assemblyHelperResult: true, expected: false },
-    ].forEach(testCase => {
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CORE',
+        region: Discriminator.US,
+        estimateIndustry: DiscriminatorIndustry.Electrical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: true,
+        expected: true,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CORE',
+        region: Discriminator.US,
+        estimateIndustry: DiscriminatorIndustry.Electrical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: true,
+        expected: true,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CORE',
+        region: Discriminator.US,
+        estimateIndustry: DiscriminatorIndustry.Mechanical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: false,
+        expected: false,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CORE',
+        region: Discriminator.US,
+        estimateIndustry: DiscriminatorIndustry.Mechanical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: false,
+        expected: false,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CORE',
+        region: Discriminator.CA,
+        estimateIndustry: DiscriminatorIndustry.Electrical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: true,
+        expected: true,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CORE',
+        region: Discriminator.CA,
+        estimateIndustry: DiscriminatorIndustry.Electrical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: true,
+        expected: true,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CORE',
+        region: Discriminator.CA,
+        estimateIndustry: DiscriminatorIndustry.Mechanical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: false,
+        expected: false,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CORE',
+        region: Discriminator.CA,
+        estimateIndustry: DiscriminatorIndustry.Mechanical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: false,
+        expected: false,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CORE',
+        region: Discriminator.UK,
+        estimateIndustry: DiscriminatorIndustry.Electrical,
+        isNaLicenseFlag: false,
+        assemblyHelperResult: true,
+        expected: false,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CORE',
+        region: Discriminator.UK,
+        estimateIndustry: DiscriminatorIndustry.Electrical,
+        isNaLicenseFlag: false,
+        assemblyHelperResult: true,
+        expected: false,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CORE',
+        region: Discriminator.UK,
+        estimateIndustry: DiscriminatorIndustry.Mechanical,
+        isNaLicenseFlag: false,
+        assemblyHelperResult: true,
+        expected: false,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CORE',
+        region: Discriminator.UK,
+        estimateIndustry: DiscriminatorIndustry.Mechanical,
+        isNaLicenseFlag: false,
+        assemblyHelperResult: true,
+        expected: false,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        region: Discriminator.US,
+        estimateIndustry: DiscriminatorIndustry.Electrical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: true,
+        expected: true,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        region: Discriminator.US,
+        estimateIndustry: DiscriminatorIndustry.Electrical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: true,
+        expected: true,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        region: Discriminator.US,
+        estimateIndustry: DiscriminatorIndustry.Mechanical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: false,
+        expected: false,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        region: Discriminator.US,
+        estimateIndustry: DiscriminatorIndustry.Mechanical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: false,
+        expected: false,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        region: Discriminator.CA,
+        estimateIndustry: DiscriminatorIndustry.Electrical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: true,
+        expected: true,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        region: Discriminator.CA,
+        estimateIndustry: DiscriminatorIndustry.Electrical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: true,
+        expected: true,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        region: Discriminator.CA,
+        estimateIndustry: DiscriminatorIndustry.Mechanical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: false,
+        expected: false,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        region: Discriminator.CA,
+        estimateIndustry: DiscriminatorIndustry.Mechanical,
+        isNaLicenseFlag: true,
+        assemblyHelperResult: false,
+        expected: false,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        region: Discriminator.UK,
+        estimateIndustry: DiscriminatorIndustry.Electrical,
+        isNaLicenseFlag: false,
+        assemblyHelperResult: true,
+        expected: true,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        region: Discriminator.UK,
+        estimateIndustry: DiscriminatorIndustry.Electrical,
+        isNaLicenseFlag: false,
+        assemblyHelperResult: true,
+        expected: false,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        region: Discriminator.UK,
+        estimateIndustry: DiscriminatorIndustry.Mechanical,
+        isNaLicenseFlag: false,
+        assemblyHelperResult: true,
+        expected: true,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        region: Discriminator.UK,
+        estimateIndustry: DiscriminatorIndustry.Mechanical,
+        isNaLicenseFlag: false,
+        assemblyHelperResult: true,
+        expected: false,
+      },
+    ].forEach((testCase) => {
       it('should emit to true if is a North America License and an Electrical estimate', () => {
         const trimbleLicense = {
           features: [testCase.feature],
@@ -553,9 +744,11 @@ describe('EstimateTakeoffStateService', () => {
         licenseFacade.license$ = of(trimbleLicense);
         spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(testCase.estimateIndustry));
         licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
-        applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings)
+        applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
         spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(testCase.isNaLicenseFlag));
-        spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(testCase.assemblyHelperResult);
+        spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
+          testCase.assemblyHelperResult
+        );
 
         const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
         const result = [];
