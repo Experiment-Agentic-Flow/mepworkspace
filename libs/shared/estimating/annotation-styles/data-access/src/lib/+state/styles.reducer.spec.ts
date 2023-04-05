@@ -716,12 +716,12 @@ describe('styles Reducer', () => {
     });
   });
 
-  describe('createStyleForNewLayerSuccess', () => {
+  describe('createCompanyStyleForNewLayerSuccess', () => {
     it('should set company styles payload and isStyleSaving to true, reset layerId and layerName', () => {
       const mockPayload: Style = <any>{ id: 132557, name: '1/39 = 1' };
       const expectedPayload: Style = <any>{ id: 132557, name: '1/39 = 1', opacity: 1 };
 
-      const action = stylesActions.createStyleForNewLayerSuccess({
+      const action = stylesActions.createCompanyStyleForNewLayerSuccess({
         style: mockPayload,
         layerId: 'layer-id',
         layerName: 'layer-name',
@@ -739,7 +739,7 @@ describe('styles Reducer', () => {
     it('should set opacity for new company style', () => {
       const mockPayload: Style = <any>{ id: 132557, name: 'test', transparency: 20 };
       const expectedResult: Style = <any>{ id: 132557, name: 'test', transparency: 20, opacity: 0.8 };
-      const action = stylesActions.createStyleForNewLayerSuccess({
+      const action = stylesActions.createCompanyStyleForNewLayerSuccess({
         style: mockPayload,
         layerId: 'layer-id',
         layerName: 'layer-name',
@@ -751,13 +751,59 @@ describe('styles Reducer', () => {
     });
   });
 
-  describe('createStyleForNewLayerError', () => {
+  describe('createJobStyleForNewLayerSuccess', () => {
+    it('should set job styles payload and isStyleSaving to true, reset layerId and layerName', () => {
+      const mockPayload: Style = <any>{ id: 132557, name: '1/39 = 1', jobId: 'job-id' };
+      const expectedPayload: Style = <any>{ id: 132557, name: '1/39 = 1', opacity: 1, jobId: 'job-id' };
+
+      const action = stylesActions.createJobStyleForNewLayerSuccess({
+        style: mockPayload,
+        layerId: 'layer-id',
+        layerName: 'layer-name',
+      });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.jobStyles).toEqual([expectedPayload]);
+      expect(result.popupVisible).toBeFalsy();
+      expect(result.isStyleSaving).toBeFalsy();
+      expect(result.layerIdForNewStyle).toBe(null);
+      expect(result.layerNameForNewStyle).toBe(null);
+    });
+
+    it('should set opacity for new job style', () => {
+      const mockPayload: Style = <any>{ id: 132557, name: 'test', transparency: 20, jobId: 'job-id' };
+      const expectedResult: Style = <any>{ id: 132557, name: 'test', transparency: 20, opacity: 0.8, jobId: 'job-id' };
+      const action = stylesActions.createJobStyleForNewLayerSuccess({
+        style: mockPayload,
+        layerId: 'layer-id',
+        layerName: 'layer-name',
+      });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.jobStyles).toEqual([expectedResult]);
+    });
+  });
+
+  describe('createCompanyStyleForNewLayerError', () => {
     it('should set isStyleSaving to false', () => {
-      const action = stylesActions.createStyleForNewLayerError();
+      const action = stylesActions.createCompanyStyleForNewLayerError();
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
       expect(result.companyStyles).toEqual([]);
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+  });
+
+  describe('createJobStyleForNewLayerError', () => {
+    it('should set isStyleSaving to false', () => {
+      const action = stylesActions.createJobStyleForNewLayerError();
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.jobStyles).toEqual([]);
       expect(result.isStyleSaving).toBeFalsy();
     });
   });
@@ -875,9 +921,25 @@ describe('styles Reducer', () => {
     expect(result.activeStyleId).toEqual('1');
   });
 
-  it('resetActiveStyle should set the activeStyleId', () => {
+  it('resetActiveStyle should set the activeStyleId when called from company context', () => {
     const initialState: StylesState = <any>{
       companyStyles: [
+        { name: 'Default', id: 'default-style-id' },
+        { name: 'Style2', id: '2222' },
+      ],
+      jobStyles: [],
+    };
+    const action = stylesActions.resetActiveStyle();
+    const result: StylesState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.activeStyleId).toEqual('default-style-id');
+  });
+
+  it('resetActiveStyle should set the activeStyleId when called from job context', () => {
+    const initialState: StylesState = <any>{
+      companyStyles: [],
+      jobStyles: [
         { name: 'Default', id: 'default-style-id' },
         { name: 'Style2', id: '2222' },
       ],
@@ -889,11 +951,27 @@ describe('styles Reducer', () => {
     expect(result.activeStyleId).toEqual('default-style-id');
   });
 
-  it('resetActiveStyle should set the default style as activeStyle', () => {
+  it('resetActiveStyle should set the default company style as activeStyle when called from company context', () => {
     const initialState: StylesState = <any>{
       companyStyles: [
         { name: 'Style 1', id: '1111' },
         { name: 'Style 2', id: '2222' },
+      ],
+      jobStyles: [],
+    };
+    const action = stylesActions.resetActiveStyle();
+    const result: StylesState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.activeStyleId).toEqual('default');
+  });
+
+  it('resetActiveStyle should set the default job style as activeStyle when called from job context', () => {
+    const initialState: StylesState = <any>{
+      companyStyles: [],
+      jobStyles: [
+        { name: 'Style 1', id: '1111', jobId: 'job-id' },
+        { name: 'Style 2', id: '2222', jobId: 'job-id' },
       ],
     };
     const action = stylesActions.resetActiveStyle();
@@ -903,9 +981,10 @@ describe('styles Reducer', () => {
     expect(result.activeStyleId).toEqual('default');
   });
 
-  it('resetActiveStyle should set activeStyleId = "default" if styles are empty', () => {
+  it('resetActiveStyle should set activeStyleId = "default" if company/job styles are empty', () => {
     const initialState: StylesState = <any>{
       companyStyles: [],
+      jobStyles: [],
     };
     const action = stylesActions.resetActiveStyle();
     const result: StylesState = reducer(initialState, action);

@@ -74,4 +74,20 @@
       </dx-data-grid>
     </div>
   </dx-accordion>
+
+  <!-- Add New Property Value Map Dialog -->
+  <dx-popup *ngIf="isAddNewPropertyValueDialogVisible$ | async as newPropertyMap"
+    [position]="'top'"
+    [width]="360"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('addNewPropertyValue')"
+    [visible]="newPropertyMap.flag"
+    (onHiding)="onAddNewPropertyValueDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-add-new-property-value (isToastVisible)="isToastVisible($event)" *ngIf="newPropertyMap.flag"></mep-add-new-property-value>
+  </dx-scroll-view>
+  </dx-popup>
 </div>
