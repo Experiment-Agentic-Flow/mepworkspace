@@ -32,28 +32,23 @@ export abstract class StateService {
   abstract activeDrawingSearches$: Observable<SearchResult[]>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
-  abstract isDrawingsLoaded$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
   abstract currentAdderOrElevationValue$: Observable<number>;
   abstract drawingsListFilterText$: Observable<string>;
   abstract drawingOverlays$: Observable<DrawingOverlay[]>;
   abstract isIndustrySelectionEnabled$: Observable<boolean>;
-
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;
   abstract loadAllScales();
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
-  abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean);
-  abstract replaceDrawingOverlay(overlay: DrawingOverlay);
   abstract getDrawingOverlays(estimateId: string);
   abstract setActiveStyle(styleId: string);
   abstract setActiveLayer(layerId: string);
   abstract setSelectedSearchId(searchId: string);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
   abstract updateCounts(drawingUrl: string, counts: Count[]);
-  abstract swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
   abstract canDeleteLinkedAnnotations();
   abstract createLinkedView(openingLink: View, closingLink: View);
   abstract loadViewsForEstimate(estimateId);
