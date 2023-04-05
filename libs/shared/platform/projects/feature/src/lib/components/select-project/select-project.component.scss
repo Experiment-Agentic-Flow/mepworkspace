@@ -59,6 +59,8 @@
   font-weight: $font-weight-regular;
   height: 40px;
   color: $col_trimble_gray;
+  display: flex;
+  align-items: center;
 
   &:hover {
     font-weight: $font-weight-semi-bold;

@@ -22,7 +22,7 @@
       },
       "codeCoverageExclude": [],
       "stylePreprocessorOptions": {
-        "includePaths": ["trimbleThemes/hcui"]
+        "includePaths": ["trimbleThemes"]
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-authenticate-feature"]
     }

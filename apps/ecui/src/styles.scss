@@ -7,11 +7,11 @@
 @import './styles/ngselect-overrides';
 
 @import '../../../assets/shared/icons/trimble-icons.scss';
-@import 'trimbleThemes/hcui/libraries/ng-bootstrap-overrides/tooltips.scss';
-@import 'trimbleThemes/hcui/core/colors.scss';
-@import 'trimbleThemes/hcui/core/font.scss';
-@import 'trimbleThemes/hcui/core/buttons.scss';
-@import 'trimbleThemes/hcui/core/inputs.scss';
+@import 'trimbleThemes/libraries/ng-bootstrap-overrides/tooltips.scss';
+@import 'trimbleThemes/core/colors.scss';
+@import 'trimbleThemes/core/font.scss';
+@import 'trimbleThemes/core/buttons.scss';
+@import 'trimbleThemes/core/inputs.scss';
 
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
