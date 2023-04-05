@@ -1,6 +1,5 @@
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomAssembly;
-using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Pages.AuditTrail;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -14,7 +13,7 @@ using Xunit;
 namespace hcui_e2e.Steps.ContentSearch
 {
   [Binding]
-  public sealed class ContenteSearchStep
+  public sealed class ContentSearchStep
   {
     private AuditTrailPage _auditTrailPage;
     private ContentSearchHelper _contentSearchHelper;
@@ -38,7 +37,7 @@ namespace hcui_e2e.Steps.ContentSearch
     Content naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[11];
     Content Cus_naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[12];
     Content Cus_naElecLengthAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[13];
-    public ContenteSearchStep(AuditTrailPage auditTrailPage, CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+    public ContentSearchStep(AuditTrailPage auditTrailPage, CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
