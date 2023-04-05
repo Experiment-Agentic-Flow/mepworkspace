@@ -34,11 +34,6 @@
     color: $col_gray_5;
   }
 }
-
-//This can be replaced with "form.submitted .theme-input.ng-invalid"
-form.submitted .t-input.ng-invalid {
-  border-bottom: 2px solid $col_red;
-}
 // !! THESE SHOULD BE REMOVED
 
 .theme-input {
