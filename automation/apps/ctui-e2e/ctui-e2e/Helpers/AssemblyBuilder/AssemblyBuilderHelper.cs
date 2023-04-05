@@ -42,6 +42,13 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
     {
       _assemblybuilderpage.ClickCloseAssembly();
     }
+
+    public void ChangeQuantity(string newQuantity)
+    {
+      _assemblybuilderpage.ClickQuantityInput();
+      _assemblybuilderpage.ClickClearQuantityButton();
+      _assemblybuilderpage.InsertNewQty(newQuantity);
+    }
     
   }
 }

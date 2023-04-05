@@ -1,7 +1,7 @@
 Feature: EditAssembly
 	Editing an assembly
 
-@Ignore
+
 Scenario: Edit an assembly by changing the qty of the item
   Given the estimator for <regionIndustry> has logged in
   And the assemblies page has loaded
@@ -28,7 +28,7 @@ Scenario: Edit an assembly by changing the qty of the item
 		| USElec         |
 #		| USMech         |
 
-  @Ignore
+ 
 Scenario: Edit an assembly by changing the name of the assembly
   Given the estimator for <regionIndustry> has logged in
   And the assemblies page has loaded
@@ -55,7 +55,7 @@ Scenario: Edit an assembly by changing the name of the assembly
 		| USElec         |
 #		| USMech         |
 
- @Ignore
+
 Scenario: Edit an assembly by adding a new item
   Given the estimator for <regionIndustry> has logged in
   And the assemblies page has loaded
@@ -83,7 +83,7 @@ Scenario: Edit an assembly by adding a new item
 #		| USMech         |
 
 
-  @Ignore
+
 Scenario: Edit an assembly by deleting an item
   Given the estimator for <regionIndustry> has logged in
   And the assemblies page has loaded

@@ -47,6 +47,7 @@ namespace ctui_e2e.Pages.Assemblies
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
     public void ClickDeleteFolder() => ActionsHelper.Click(_byDeleteFolderButton);
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
+    public void DoubleClickAssemblyDescription() => ActionsHelper.DoubleClick(_byAssemblyDescription);
    
     public void InsertNameFolder(string folderName)
     {
