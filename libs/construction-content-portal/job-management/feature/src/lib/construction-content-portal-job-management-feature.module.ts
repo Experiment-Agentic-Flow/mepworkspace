@@ -20,7 +20,8 @@ import {
   DxDateBoxModule,
   DxTextAreaModule,
   DxDataGridModule,
-  DxAccordionModule
+  DxAccordionModule,
+  DxDropDownButtonModule,
 } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
@@ -33,6 +34,7 @@ import { JobConfigurationComponent } from './components/job-configuration/job-co
 import { JobConfigurationReviewComponent } from './components/job-configuration-review/job-configuration-review.component';
 import { JobConfigurationGridComponent } from './components/job-configuration-grid/job-configuration-grid.component';
 import { MappedToCellTemplateComponent } from './components/job-configuration-grid/templates/mapped-to-cell-template.component';
+import { MappedToPropertyTemplateComponent } from './components/property-value-mapping/templates/mapped-to-property-template.component';
 import { ImportedHeaderCellTemplateComponent } from './components/job-configuration-grid/templates/imported-header-cell-template.component';
 import { NotesCellTemplateComponent } from './components/job-configuration-grid/templates/notes-cell-template.component';
 import { ApprovalStatusCellTemplateComponent } from './components/job-configuration-grid/templates/approval-status-cell-template.component';
@@ -49,12 +51,33 @@ import { AttributeValueMappingComponent } from './components/attribute-value-map
 import { PropertyValueMappingComponent } from './components/property-value-mapping/property-value-mapping.component';
 import { AddNewHeaderMapComponent } from './components/add-new-header-map/add-new-header-map.component';
 import { AddNewPropertyValueComponent } from './components/add-new-property-value/add-new-property-value.component';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
     path: '',
     component: JobManagementSummaryGridComponent,
   },
+  {
+    path: 'jobConfiguration',
+    component: JobConfigurationComponent
+  },
+  {
+    path: 'jobConfigurationRework',
+    component: JobConfigurationReworkComponent
+  },
+  {
+    path: 'jobConfigurationReview',
+    component: JobConfigurationReviewComponent
+  },
+  {
+    path: 'jobTransformation',
+    component: JobTransformationComponent
+  },
+  {
+    path: 'attributeValueMapping',
+    component: AttributeValueMappingComponent
+  }
 ];
 
 @NgModule({
@@ -80,7 +103,9 @@ export const jobManagementFeatureRoutes: Route[] = [
     DxTextAreaModule,
     DxToastModule,
     DxDataGridModule,
-    DxAccordionModule
+    DxAccordionModule,
+    DxDropDownButtonModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
   ],
   declarations: [
     JobManagementSummaryGridComponent,
@@ -93,6 +118,7 @@ export const jobManagementFeatureRoutes: Route[] = [
     JobTransformationComponent,
     JobConfigurationGridComponent,
     MappedToCellTemplateComponent,
+    MappedToPropertyTemplateComponent,
     ImportedHeaderCellTemplateComponent,
     NotesCellTemplateComponent,
     PropertyGroupTemplateComponent,

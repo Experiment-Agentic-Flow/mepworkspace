@@ -35,37 +35,8 @@
           {{ priceRequestListDataSource.totalCount() }} {{ t(getTranslation(priceRequestListDataSource.totalCount())) }}
         </dxi-item>
         <dxi-item location="after">
-          <dx-drop-down-button
-            [elementAttr]="{ id: 'jobAnalysisExportBtn' }"
-            class="export-btn"
-            text="{{ t('export') }}"
-            icon="/assets/images/export.svg"
-            [items]="exportItems"
-            (onItemClick)="onItemClick($event)"
-            itemTemplate="dataItems"
-            [showArrowIcon]="false"
-          >
-            <dxo-drop-down-options
-              [wrapperAttr]="{ id: 'jobAnalysisExportOptionsWrapper' }"
-            ></dxo-drop-down-options>
-            <div *dxTemplate="let item of 'dataItems'" class="job-analysis-export-btn-options">
-              <div class="fx-layout-row">
-                <div class="fx-flex-20 item-icon">
-                  <img id="exportItemIcon" [src]="item.icon" />
-                </div>
-                <div id="exportItemName" class="fx-flex-80 item-name">{{ item.name }}</div>
-              </div>
-            </div>
-          </dx-drop-down-button>
-
-          <dx-button
-            class="import-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{ t('import') }}"
-            icon="/assets/images/import.svg"
-          >
-          </dx-button>
+          <mep-job-analysis-export-button></mep-job-analysis-export-button>
+          <mep-job-analysis-import-button></mep-job-analysis-import-button>
         </dxi-item>
       </dxo-toolbar>
       <dxi-column caption="{{ t('job') }}">

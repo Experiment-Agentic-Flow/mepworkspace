@@ -68,7 +68,6 @@ interface IEnvironmentFeatures {
   symbolPoints: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
-  drawingExport: boolean;
   autoCountTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
@@ -81,7 +80,6 @@ interface IEnvironmentFeatures {
   debugTools: boolean;
   subJobs: boolean;
   selectionOutline: boolean;
-  linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;
   measurementSummary: boolean;

@@ -4,35 +4,38 @@ import { EcuiGraphicalTakeoffStateService } from './ecui-graphical-takeoff-state
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
-import { EstimateItemsFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimateItemsFacade, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { MockService } from 'ng-mocks';
 
 describe('GraphicalTakeoffStateService', () => {
+  let annotationsFacadeStub: AnnotationsFacade;
+
   beforeEach(() => {
-    const annotationsFacade = {
-      cancelTakeoff() {},
-      saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]) {},
-      saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {},
-      clearSelectedAnnotationGroup() {},
-      toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean) {},
-      clearSelectedAnnotationIds() {},
-      deleteAnnotationGroupById(id: string) {}, 
-    };
+    annotationsFacadeStub = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacadeStub);
 
     const estimateItemFacade = {
       get selectedEstimateItem$() {
         return EMPTY;
       },
       selectEstimateItem(estimateItem: EstimateItem) {},
-    }
+    };
+
+    const estimatesFacade = {
+      get seletedEstimate$() {
+        return EMPTY;
+      },
+    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         EcuiGraphicalTakeoffStateService,
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
+        { provide: AnnotationsFacade, useValue: annotationsFacadeStub },
         { provide: EstimateItemsFacade, useFactory: () => estimateItemFacade },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
       ],
     });
   });
@@ -43,13 +46,11 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   it('should cancel current takeoff', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    spyOn(annotationsFacade, 'cancelTakeoff');
-    const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
+    const service = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
     service.cancelCurrentTakeoff();
 
-    expect(annotationsFacade.cancelTakeoff).toHaveBeenCalled();
+    expect(annotationsFacadeStub.cancelTakeoff).toHaveBeenCalled();
   });
 
   it('selectedEstimateItem$ should return selected estimate item from estimate items store', () => {
@@ -77,63 +78,59 @@ describe('GraphicalTakeoffStateService', () => {
 
   describe('AnnotationsFacade', () => {
     it('should call the saveAnnotationGroupsByAction on the AnnotationsFacade when saveAnnotationGroupsByAction is called', () => {
-      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-      const facadeSpy = spyOn(annotationsFacadeStub, 'saveAnnotationGroupsByAction');
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
-      subject.saveAnnotationGroupsByAction(<AnnotationGroupSaveObject[]>[ { annotationGroup: { id: '1'} as AnnotationGroup } ]);
+      subject.saveAnnotationGroupsByAction(<AnnotationGroupSaveObject[]>[
+        { annotationGroup: { id: '1' } as AnnotationGroup },
+      ]);
 
-      expect(facadeSpy).toHaveBeenCalledWith([Object({ annotationGroup: Object({ id: '1' }) })]);
+      expect(annotationsFacadeStub.saveAnnotationGroupsByAction).toHaveBeenCalledWith([
+        Object({ annotationGroup: Object({ id: '1' }) }),
+      ]);
     });
 
     it('should call the saveNonTakeoffAnnotations on the AnnotationsFacade when saveNonTakeoffAnnotations is called', () => {
-      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-      const facadeSpy = spyOn(annotationsFacadeStub, 'saveNonTakeoffAnnotations');
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
-      subject.saveNonTakeoffAnnotations(<AnnotationGroup>{ id: '1'} );
+      subject.saveNonTakeoffAnnotations(<AnnotationGroup>{ id: '1' });
 
-      expect(facadeSpy).toHaveBeenCalledWith(<AnnotationGroup>{ id: '1' });
+      expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith(<AnnotationGroup>{ id: '1' });
     });
-    
+
     it('should call the clearSelectedAnnotationGroup on the AnnotationsFacade when clearSelectedAnnotationGroup is called', () => {
-      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-      const facadeSpy = spyOn(annotationsFacadeStub, 'clearSelectedAnnotationGroup');
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
       subject.clearSelectedAnnotationGroup();
 
-      expect(facadeSpy).toHaveBeenCalled();
+      expect(annotationsFacadeStub.clearSelectedAnnotations).toHaveBeenCalled();
     });
 
     it('should call the toggleAnnotationDetailsPanel on the AnnotationsFacade when toggleAnnotationDetailsPanel is called', () => {
-      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-      const facadeSpy = spyOn(annotationsFacadeStub, 'toggleAnnotationDetailsPanel');
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
       subject.toggleAnnotationDetailsPanel(true);
 
-      expect(facadeSpy).toHaveBeenCalledWith(true);
-    });
-
-    it('should call the clearSelectedAnnotationIds on the AnnotationsFacade when clearSelectedAnnotationIds is called', () => {
-      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-      const facadeSpy = spyOn(annotationsFacadeStub, 'clearSelectedAnnotationIds');
-      const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
-
-      subject.clearSelectedAnnotationIds();
-
-      expect(facadeSpy).toHaveBeenCalled();
+      expect(annotationsFacadeStub.toggleAnnotationDetailsPanel).toHaveBeenCalledWith(true);
     });
 
     it('should call the deleteAnnotationGroupById on the AnnotationsFacade when deleteAnnotationGroupById is called', () => {
-      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-      const facadeSpy = spyOn(annotationsFacadeStub, 'deleteAnnotationGroupById');
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
       subject.deleteAnnotationGroupById('1');
 
-      expect(facadeSpy).toHaveBeenCalledWith('1');
+      expect(annotationsFacadeStub.deleteAnnotationGroupById).toHaveBeenCalledWith('1');
     });
+  });
+
+  it('selectedEstimate$ should return selected estimate id and name from store', () => {
+    const estimate = { id: '1', name: 'Estimate 1' };
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'seletedEstimate$').and.returnValue(of(<any>estimate));
+    const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
+
+    const result = [];
+    service.selectedEstimate$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(estimate);
   });
 });

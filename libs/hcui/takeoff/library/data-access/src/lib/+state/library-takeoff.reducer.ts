@@ -1,15 +1,17 @@
 import { createReducer, on } from '@ngrx/store';
-import { availableSizesLoaded, sizeSelected } from './library-takeoff.actions';
+import * as LibraryTakeoffAction from './library-takeoff.actions';
 
 export const LIBRARY_TAKEOFF_FEATURE_KEY = 'libraryTakeoff';
 
 export interface LibraryTakeoffState {
+  contentCatalog: string | undefined;
   material: string | undefined;
   itemSize: string | undefined;
   availableSizes: any[];
 }
 
 export const initialState: LibraryTakeoffState = {
+  contentCatalog: undefined,
   material: undefined,
   itemSize: undefined,
   availableSizes: [],
@@ -21,11 +23,15 @@ export interface LibraryTakeoffPartialState {
 
 export const libraryTakeoffReducer = createReducer(
   initialState,
-  on(sizeSelected, (state, action) => ({
+  on(LibraryTakeoffAction.contentSelected, (state, action) => ({
+    ...state,
+    contentCatalog: action.catalog,
+  })),
+  on(LibraryTakeoffAction.sizeSelected, (state, action) => ({
     ...state,
     itemSize: action.size,
   })),
-  on(availableSizesLoaded, (state, action) => ({
+  on(LibraryTakeoffAction.availableSizesLoaded, (state, action) => ({
     ...state,
     availableSizes: [...action.sizes],
     itemSize: action.sizes.length === 1 ? action.sizes[0] : undefined,

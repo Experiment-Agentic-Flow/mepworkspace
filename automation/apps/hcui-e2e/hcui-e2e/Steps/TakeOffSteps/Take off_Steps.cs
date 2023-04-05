@@ -110,7 +110,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.TakeoffContent(quantity,true);
     }
 
-   
+    [Given(@"the estimator has created a project, estimate and take off without drawing")]
+    public void GivenTheEstimatorHasCreatedAProjectEstimateAndTakeOffWithoutDrawing()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+    }
+
+
+
     #region private method #1
     private void Assertions(ItemLibrary item)
     {

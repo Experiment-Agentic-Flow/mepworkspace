@@ -233,18 +233,16 @@
       </div>
     </div>
   </div>
-  <bs-confirm-modal
+  <bs-confirm-modal 
     #assemblyMemberDeleteConfirmModal
-    id="assemblyMemberDeleteConfirmModal"
+    [id]="'bs-confirm-delete-member'"
     (okClicked)="assemblyMemberDeleteConfirmOk()"
     [isBubbleErrorToolTip]="true"
-  >
-  </bs-confirm-modal>
+  ></bs-confirm-modal>
   <bs-confirm-modal
     #assemblyVariableDeleteConfirmModal
-    id="assemblyVariableDeleteConfirmModal"
+    [id]="'bs-confirm-delete-variable'"
     (okClicked)="assemblyVariableDeleteConfirmOk()"
     [isBubbleErrorToolTip]="true"
-  >
-  </bs-confirm-modal>
+  ></bs-confirm-modal>
 </div>

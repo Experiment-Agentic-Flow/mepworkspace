@@ -13,9 +13,6 @@ describe('AddNewPropertyMapComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleAddNewPropertyDialog: () => {},
       isAddNewPropertyDialogVisible$: of({
@@ -94,6 +91,16 @@ describe('AddNewPropertyMapComponent', () => {
     spyOn(component, 'onSubmitNewProperty').and.callThrough();
     component.onSubmitNewProperty();
     expect(component.onSubmitNewProperty).toHaveBeenCalled();
+  });
+
+  it('should populate property group dropdown with correct values', () => {
+    const expectedValues =  component.propertyGroupList;
+    const actualValues = [];
+    const options =  ["Manufacturer", "Reference IDs", "Core Properties", "Pricing", "Attribution", "Specifications"];
+    for (let i = 0; i < options.length; i++) {
+      actualValues.push(options[i]);
+    }
+    expect(actualValues).toEqual(expectedValues);
   });
 
 });

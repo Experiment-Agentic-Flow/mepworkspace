@@ -6,6 +6,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementSummaryGridComponent } from './job-management-summary-grid.component';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('JobManagementSummaryGridComponent', () => {
   let component: JobManagementSummaryGridComponent;
@@ -15,24 +17,21 @@ describe('JobManagementSummaryGridComponent', () => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
-      handleJobTransformDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleAddNewPropertyDialog: () => {},
+      handleAddNewPropertyValueDialog: () => {},
       handleConfirmationDialog: () => {},
-      handleAttributeValueMappingDialog: () => {},
       isConfirmationDialogVisible$: of({
         flag: true,
         parentName: 'Job Import',
       }),
-      handleJobConfigReviewDialog: () => {},
-      handleJobConfigReworkDialog: () => {},
     });
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [JobManagementSummaryGridComponent],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
+      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(JobManagementSummaryGridComponent);
@@ -126,10 +125,10 @@ describe('JobManagementSummaryGridComponent', () => {
       },
     ];
     cases.forEach((data) => {
-      it('should open dialog', () => {
-        spyOn(component, 'onDialogOpen').and.callThrough();
-        component.onDialogOpen(data);
-        expect(component.onDialogOpen).toHaveBeenCalled();
+      it('should on Job Name Click', () => {
+        spyOn(component, 'onJobNameClick').and.callThrough();
+        component.onJobNameClick(data);
+        expect(component.onJobNameClick).toHaveBeenCalled();
       });
     });
   });
@@ -164,25 +163,6 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.isConfigExistsFlag).toBeFalsy();
   });
 
-  it('close add new header dialog', () => {
-    spyOn(component, 'onAddNewHeaderDialogClose').and.callThrough();
-    component.onAddNewHeaderDialogClose();
-    expect(component.onAddNewHeaderDialogClose).toHaveBeenCalled();
-  });
-
-  it('close add new property dialog', () => {
-    spyOn(component, 'onAddNewPropertyDialogClose').and.callThrough();
-    component.onAddNewPropertyDialogClose();
-    expect(component.onAddNewPropertyDialogClose).toHaveBeenCalled();
-  });
-
-  it('should display toster message', () => {
-    let data = true;
-    spyOn(component, 'isToastVisible').and.callThrough();
-    component.isToastVisible(data);
-    expect(component.isToastVisible).toHaveBeenCalled();
-  });
-
   it('handle confirmation dialog on button click no', () => {
     spyOn(component, 'onConfirmDialogNo').and.callThrough();
     component.onConfirmDialogNo();
@@ -198,26 +178,6 @@ describe('JobManagementSummaryGridComponent', () => {
       {
         flag: true,
         parentName: 'Add New MFR',
-      },
-      {
-        flag: true,
-        parentName: 'Job Configuration',
-      },
-      {
-        flag: true,
-        parentName: 'Job Transformation',
-      },
-      {
-        flag: true,
-        parentName: 'Job Configuration Review',
-      },
-      {
-        flag: true,
-        parentName: 'Job Configuration Rework',
-      },
-      {
-        flag: true,
-        parentName: 'Attribute Value Mapping',
       }
     ];
 

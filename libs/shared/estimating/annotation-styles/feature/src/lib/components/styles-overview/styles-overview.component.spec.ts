@@ -68,7 +68,8 @@ describe('StylesOverviewComponent', () => {
     clearSelectedStyle: () => {},
     menuItemDisabled$: of(),
     setSelectedStyle: () => {},
-    deleteStyle: () => {},
+    deleteCompanyStyle: () => {},
+    deleteJobStyle: () => {},
   };
 
   const stylesGridConfigMock = {
@@ -493,19 +494,35 @@ describe('StylesOverviewComponent', () => {
       stylesFacadeStub.setSelectedStyle = jasmine.createSpy('setSelectedStyle');
     });
 
-    it('should present user with delete company style confirmation message when a company style is deleted', () => {
-      const DELETE_COMPANY_STYLE_DESCRIPTION_TRANSLATION = 'en.stylesFeature.style.deleteCompanyStyleDescription';
-      const deleteConfirmationSpy = spyOn(dialogServiceStub, 'customDialog').and.returnValue({
-        afterClosed$: of(true),
+    [
+      {
+        isIndustrySelectionEnabled: true,
+        deleteCompanyDescription: 'en.stylesFeature.style.deleteCompanyStyleDescription',
+      },
+      {
+        isIndustrySelectionEnabled: false,
+        deleteCompanyDescription: 'en.stylesFeature.style.deleteGeneralStyleDescription',
+      },
+    ].forEach((testCase) => {
+      it(`should present user with delete company style confirmation message when a company style is deleted
+      and industry selection feature is ${testCase.isIndustrySelectionEnabled ? 'enabled' : 'disabled'} `, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isIndustrySelectionEnabled$ = of(testCase.isIndustrySelectionEnabled);
+
+        const fixture = TestBed.createComponent(StylesOverviewComponent);
+        const component = fixture.componentInstance;
+        const deleteConfirmationSpy = spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+          afterClosed$: of(true),
+        });
+        component.activeTab = StyleLevel.Company;
+        fixture.detectChanges();
+
+        component.deleteStyle();
+
+        expect(deleteConfirmationSpy).toHaveBeenCalledWith(
+          jasmine.objectContaining({ message: testCase.deleteCompanyDescription })
+        );
       });
-      component.activeTab = StyleLevel.Company;
-      fixture.detectChanges();
-
-      component.deleteStyle();
-
-      expect(deleteConfirmationSpy).toHaveBeenCalledWith(
-        jasmine.objectContaining({ message: DELETE_COMPANY_STYLE_DESCRIPTION_TRANSLATION })
-      );
     });
 
     it('should present user with delete job style confirmation message when job style is deleted', () => {
@@ -525,7 +542,7 @@ describe('StylesOverviewComponent', () => {
 
     it('should call stylesFacade.deleteStyle if dialogResult is true', () => {
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteStyle');
+      const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteCompanyStyle');
 
       component.deleteStyle();
       fixture.detectChanges();
@@ -547,9 +564,9 @@ describe('StylesOverviewComponent', () => {
       expect(gridSpy).toHaveBeenCalled();
     });
 
-    it('should NOT call stylesFacade.deleteStyle with the selectedStyleId if dialogResult is false', () => {
+    it('should NOT call stylesFacade.deleteCompanyStyle with the selectedStyleId if dialogResult is false', () => {
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(false) });
-      const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteStyle');
+      const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteCompanyStyle');
 
       component.deleteStyle();
       fixture.detectChanges();

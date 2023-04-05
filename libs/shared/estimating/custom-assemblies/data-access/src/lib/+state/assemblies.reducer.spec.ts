@@ -1249,7 +1249,7 @@ describe('Assemblies Reducer', () => {
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(state, AssembliesActions.addExpandedFolderKey({ folderKey: '3' }));
-      expect(newState).toEqual({ ...state, expandedFoldersKeys: expectedExpandedFoldersKeys });
+      expect(newState).toEqual({ ...state, expandedFoldersKeys: expectedExpandedFoldersKeys, isSpinnerVisible: true });
     });
   });
 

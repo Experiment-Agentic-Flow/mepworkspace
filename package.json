@@ -141,7 +141,7 @@
     "signalr": "2.4.2",
     "svg2pdf.js": "2.2.0",
     "three": "0.134.0",
-    "trimble-connect-sdk": "2.0.1",
+    "trimble-connect-sdk": "^3.0.1",
     "trimble-connect-workspace-api": "0.1.4",
     "ts-key-enum": "2.0.0",
     "tslib": "2.0.0",
