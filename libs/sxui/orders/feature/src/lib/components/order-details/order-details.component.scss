@@ -36,6 +36,14 @@
   .ng-value {
     margin-bottom: 2px !important;
   }
+
+  .mat-tab-header .mat-tab-label:last-child {
+    margin-left: auto;
+    justify-content: end;
+    .mat-tab-label-content{
+      color: #252A2E;
+    }
+  }
 }
 
 .order-details-content-container, .delivery-details-header-container {
