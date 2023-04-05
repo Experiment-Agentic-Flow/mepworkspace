@@ -1,18 +1,18 @@
-import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DrawingListComponent } from './drawing-list.component';
-import { Input, Component, Directive, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingListModel } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   DevextremeTestDoublesModule,
   DxListTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { StateService } from '../../application-services/state.service';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { DrawingListModel } from '@hcworkspace/shared/estimating/drawings/model';
+import { StateService } from '../../application-services/state.service';
+import { DrawingListComponent } from './drawing-list.component';
 
 describe('DrawingListComponent', () => {
   @Component({
@@ -59,12 +59,13 @@ describe('DrawingListComponent', () => {
   class MepSpinnerDirectiveStub {
     @Input() mepSpinner;
     @Input() mepSpinnerSize;
+    @Input() mepSpinnerPosition;
   }
 
   let fixture: ComponentFixture<DrawingListComponent>;
   let subject: DrawingListComponent;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const drawingsFacadeStub = <any>{
       deleteDrawing(drawingId: string) {},
       editDrawingName: () => {},
@@ -80,7 +81,7 @@ describe('DrawingListComponent', () => {
       enableReordering$: of(true),
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
         DrawingListComponent,
@@ -96,7 +97,7 @@ describe('DrawingListComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DrawingListComponent);
@@ -328,7 +329,7 @@ describe('DrawingListComponent', () => {
           .queryAll(By.directive(MepSpinnerDirectiveStub))
           .map((e) => e.injector.get(MepSpinnerDirectiveStub))[0];
 
-        expect(busyStub.mepSpinner).toBeFalsy();
+        expect(busyStub?.mepSpinner).toBeFalsy();
       });
 
       fixture.detectChanges();

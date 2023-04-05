@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -52,7 +52,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
     private gridConfig: ContactsConfig,
     private contactsFacade: ContactsFacade,
     private translocoService: TranslocoService,
-    private confirmationDialog: ConfirmationDialog
+    private dialogService: MepDialogService
   ) {
     this.configureGridOptions();
     this.setToolbarItems();
@@ -141,7 +141,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
   }
 
   deleteSelectedContact(contact: Contact) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    const deleteDialog = this.dialogService.deleteConfirmation();
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
@@ -265,7 +265,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
 
   private quitDialog() {
     return this.isEdit
-      ? this.confirmationDialog.quitEditConfirmation()
-      : this.confirmationDialog.quitCreateConfirmation();
+      ? this.dialogService.quitEditingConfirmation()
+      : this.dialogService.quitCreatingConfirmation();
   }
 }

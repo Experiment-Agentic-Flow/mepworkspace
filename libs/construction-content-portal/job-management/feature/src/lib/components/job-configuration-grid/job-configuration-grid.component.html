@@ -5,7 +5,7 @@
     [remoteOperations]="false"
     [allowColumnReordering]="false"
     [rowAlternationEnabled]="false"
-    [showBorders]="false"
+    [showBorders]="true"
     [showRowLines]="false"
     [showColumnLines]="false"
     [hoverStateEnabled]="true"
@@ -20,7 +20,7 @@
       cellTemplate="importedHeaderTemplate"
     ></dxi-column>
     <dxi-column
-      [minWidth]="220"
+      [minWidth]="230"
       caption="{{ t('mapped') }}"
       dataField="mappedTo"
       cellTemplate="mappedToTemplate"
@@ -46,7 +46,7 @@
       cellTemplate="approvalStatusTemplate"
     ></dxi-column>
 
-    <mep-approval-status-cell-template></mep-approval-status-cell-template>
+    <mep-approval-status-cell-template (emitApprovalStatusValue)="receiveApprovalStatusValue()"></mep-approval-status-cell-template>
     <mep-business-rules-cell-template></mep-business-rules-cell-template>
     <mep-imported-header-cell-template></mep-imported-header-cell-template>
     <mep-map-status-cell-template></mep-map-status-cell-template>

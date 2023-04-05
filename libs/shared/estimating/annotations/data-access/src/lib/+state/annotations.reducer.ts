@@ -11,8 +11,7 @@ import {
   cancelRun,
   cancelTakeoff,
   clearActiveCanvasCommand,
-  clearSelectedAnnotation,
-  clearSelectedAnnotationIds,
+  clearSelectedAnnotations,
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsError,
   cloneAndUnlinkAnnotationsSuccess,
@@ -42,8 +41,7 @@ import {
   setActiveCanvasCommand,
   setAnnotationsVisibilityByGroupIdsSuccess,
   setAnnotationsVisibilityByTakeoffIdSuccess,
-  setSelectedAnnotation,
-  setSelectedAnnotationIds,
+  setSelectedAnnotations,
   splitSaveAnnotationGroupsSuccess,
   toggleAnnotationDetailsPanel,
   toggleEstimatingFilters,
@@ -502,30 +500,18 @@ export function annotationsReducer(
       };
       break;
     }
-    case setSelectedAnnotation.type: {
+    case setSelectedAnnotations.type: {
       state = {
         ...state,
         selectedAnnotationGroupId: action.annotationGroupId,
-      };
-      break;
-    }
-    case clearSelectedAnnotation.type: {
-      state = {
-        ...state,
-        selectedAnnotationGroupId: null,
-      };
-      break;
-    }
-    case setSelectedAnnotationIds.type: {
-      state = {
-        ...state,
         selectedAnnotationIds: [...action.annotationIds],
       };
       break;
     }
-    case clearSelectedAnnotationIds.type: {
+    case clearSelectedAnnotations.type: {
       state = {
         ...state,
+        selectedAnnotationGroupId: null,
         selectedAnnotationIds: [],
       };
       break;

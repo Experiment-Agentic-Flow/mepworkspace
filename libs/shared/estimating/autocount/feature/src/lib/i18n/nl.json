@@ -7,7 +7,7 @@
   },
   "toast": {
     "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
-    "toastContentDefineSecondarySearchArea": "Draw a rectangle around the graphical area you wish to use for your secondary search within the existing primary search area",
+    "toastContentDefineSecondarySearchArea": "Draw a rectangle around the graphical area you wish to use for your secondary search",
     "cancelButton": "Cancel",
     "contentReviewOnDrawing": "Review on drawing in progress",
     "cancelButtonReviewOnDrawing": "End Review",
@@ -50,7 +50,8 @@
     "secondarySearchLabel": "Secondary Search:",
     "confidenceLabel": "Confidence",
     "closeButton": "Close",
-    "drawResultsButton": "Draw Results",
+    "drawAndContinue":"Draw & Continue",
+    "drawAndCloseResults": "Draw & Close",
     "uncountedResults": "uncounted search results",
     "reviewOnDrawingButton": "Review on Drawing",
     "selectAllResults": "Select All Results",

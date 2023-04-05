@@ -13,9 +13,6 @@ describe('AddNewHeaderComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       isAddNewHeaderDialogVisible$: of({
         flag: true,

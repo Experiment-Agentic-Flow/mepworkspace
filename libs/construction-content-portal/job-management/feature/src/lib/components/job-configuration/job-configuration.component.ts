@@ -1,9 +1,12 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { AddNewHeaderDialog, JobConfigurationModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { AddNewHeaderDialog, JobConfigurationModel, NewPropertyDialog, JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { TranslocoService } from '@ngneat/transloco';
+import { Observable, Subject } from 'rxjs';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
+import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
 @Component({
   selector: 'mep-job-configuration',
   templateUrl: './job-configuration.component.html',
@@ -17,25 +20,49 @@ export class JobConfigurationComponent implements OnInit {
   public primaryKey: string;
   public priceEffectiveDate: Date;
   public mappedToValueCheck: boolean;
+  public approvalStatusValueCheck: boolean;
   public userInputCount: number = 0;
   public suggestedMapCount: number = 0;
   public tabDisabled: boolean = true;
   public jobConfigurationData: JobConfigurationModel[];
   private unsubscribe = new Subject<void>();
+  public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
+  public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
+  public tabs: any[];
+  public breadcrumbList: Breadcrumb[] = [];
+  public activeTab = JobManagamentTabs.JobConfiguration;
+  public isToastVisibleFlag = false;
+  public jobConfigData: JobConfigurationModel = {
+    id: null,
+    importedFileHeader: null,
+    sampleValue: null,
+    mappedTo: null,
+    businessRule: null,
+    notes: null,
+    mapStatus: null,
+    approvalStatus: null,
+  };
 
-  constructor(private jobManagamentFacade: JobManagementFacade) { }
+  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router, private translocoService: TranslocoService ) { }
 
   ngOnInit(): void {
+    this.assignDefaultData();
     this.onJobConfigPopulateData();
-    this.importedFileHeaders = importedFileHeaders;
+    this.loadTabs();
   }
 
-  public onJobConfigDialogClose(): void {
-    let confirmDialogObj = {
-      flag: true,
-      parentName: DialogNameEnum.JobConfig
+  public onTabChange(event) {
+    this.activeTab = event.detail;
+  }
+
+  public assignDefaultData():void {
+    this.importedFileHeaders = importedFileHeaders;
+    this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
+    this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
+    this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
+    if(!this.breadcrumbList) {
+      this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
     }
-    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
   }
 
   // Downloading some sample file until backend is ready
@@ -53,16 +80,7 @@ export class JobConfigurationComponent implements OnInit {
     let newHeader: AddNewHeaderDialog = {
       flag: true,
       jobConfigData: this.jobConfigurationData,
-      newHeaderData: {
-        id: null,
-        importedFileHeader: null,
-        sampleValue: null,
-        mappedTo: null,
-        businessRule: null,
-        notes: null,
-        mapStatus: null,
-        approvalStatus: "Not Approved"
-    }
+      newHeaderData: this.jobConfigData
   };
     this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
   }
@@ -72,17 +90,56 @@ export class JobConfigurationComponent implements OnInit {
   }
 
   public disabledSubmitButton() {
-   return this.priceEffectiveDate && this.primaryKey && this.mappedToValueCheck ? false : true;
+   return this.priceEffectiveDate && this.primaryKey && this.mappedToValueCheck && this.approvalStatusValueCheck ? false : true;
   }
 
-  public receiveSubmitButtonStatus(event: boolean){
+  public receiveMappedToValue(event: boolean){
     this.mappedToValueCheck = event;
   }
 
+  public receiveApprovalStatusValue(event: boolean){
+    this.approvalStatusValueCheck = event;
+  }
+
+  public onAddNewHeaderDialogClose() {
+    let newHeader: AddNewHeaderDialog = {
+      flag: false,
+      newHeaderData: this.jobConfigData,
+      jobConfigData: [],
+    };
+    this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
+  }
+
+  public onAddNewPropertyDialogClose() {
+    let newPropertyDialog: NewPropertyDialog = {
+      flag: false,
+      jobConfigData: this.jobConfigData,
+    };
+    this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
+  }
+
+  // Using static toaster until API's are ready
+  public isToastVisible(eve: boolean) {
+    this.isToastVisibleFlag = eve;
+  }
+
+  private loadTabs() {
+    this.tabs = [
+      {
+        id: JobManagamentTabs.JobConfiguration,
+        label: this.translocoService.translate(`jobManagement.jobConfiguration`),
+        active: true
+      },
+      {
+        id: JobManagamentTabs.JobConfigurationPreview,
+        label: this.translocoService.translate(`jobManagement.jobConfigurationPreview`),
+      }
+    ]
+  }
+
   private onJobConfigPopulateData() {
-    this.jobManagamentFacade.isJobConfigDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-      this.jobConfigurationData = res.jobConfigData;
-      res.jobConfigData.forEach(el=> {
+    this.jobConfigurationData = jobConfigMock1;
+    this.jobConfigurationData.forEach(el=> {
         switch(el.mapStatus) {
           case 'User Input':
             this.userInputCount++;
@@ -92,6 +149,5 @@ export class JobConfigurationComponent implements OnInit {
             break;
         }
       })
-    })
   }
 }

@@ -71,33 +71,6 @@
     background-color: #f1f1f6;
   }
 
-  .dx-button.import-btn {
-    margin: 0px 10px;
-    .dx-icon {
-      float: right;
-      margin-left: 10px;
-      margin-right: 0px;
-    }
-  }
-
-  .dx-dropdownbutton.export-btn {
-    margin: 0px 10px;
-    .dx-button-normal {
-      background-color: #fff;
-      color: #2d6da3;
-      border-color: #2d6da3;
-      border-radius: 0px;
-    }
-    .dx-button-content{
-      padding: 7px 18px 8px;
-    }
-    .dx-icon {
-      float: right;
-      margin-left: 10px;
-      margin-right: 0px;
-    }
-  }
-
   .margin-right-24 {
     margin-right: 24px;
   }
@@ -106,19 +79,7 @@
     margin-left: 10px;
   }
 }
-::ng-deep .job-analysis-export-btn-options {
-  .item-icon {
-    margin: 0px 5px;
-    text-align: center;
-  }
-  .item-name {
-    margin-left: 10px;
-    font-family: $sans-serif;
-    font-style: normal;
-    font-weight: 400;
-    font-size: $font-size-14;
-  }
-}
+
 :host ::ng-deep #jobAnalysisListGrid {
   .dx-datagrid .dx-datagrid-rowsview {
     .dx-column-lines > td {
@@ -292,7 +253,4 @@
 
 ::ng-deep .list-count {
   padding: 0px 16px !important;
-}
-::ng-deep #jobAnalysisExportOptionsWrapper .dx-overlay-content {
-  width: 260px !important;
 }

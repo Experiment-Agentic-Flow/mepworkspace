@@ -84,6 +84,12 @@ describe('Orchestration effects', () => {
       get featureDevAddTakeoffSaga$() {
         return EMPTY;
       },
+      get featureDevRefactorTakeoff$() {
+        return EMPTY;
+      },
+      get featureLinkUnlinkAnnotation$() {
+        return EMPTY;
+      }
     };
 
     const hcuiEstimatesFacadeStub: HcuiEstimatesFacade = <any>{
@@ -774,8 +780,8 @@ describe('Orchestration effects', () => {
       );
     });
 
-    it(`should dispatch ${LayersActions.initializeEstimateTree} 
-        and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
+    it(`should dispatch ${LayersActions.initializeEstimateTree}
+        and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
         and ${ItemManagerActions.clearSelectedFavorite}
     actions on ${EstimateActions.createEstimateSuccess}`, () => {
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
@@ -785,7 +791,7 @@ describe('Orchestration effects', () => {
         cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          c: ItemManagerActions.clearSelectedFavorite()
+          c: ItemManagerActions.clearSelectedFavorite(),
         })
       );
     });
@@ -887,6 +893,7 @@ describe('Orchestration effects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const currentAnnotationGroup = <AnnotationGroup>{
@@ -920,6 +927,7 @@ describe('Orchestration effects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const currentAnnotationGroup = <AnnotationGroup>{
@@ -1121,5 +1129,41 @@ describe('Orchestration effects', () => {
         );
       });
     });
+  });
+
+  it('should return unlinkTakeoffsSuccess with empty unlinkTakeoffIds list on unlinkAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+
+    actions$ = hot('a', {
+      a: TakeoffOrchestratorActions.unlinkAnnotationSuccess({
+        unlinkInformation: { success: true },
+      }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.unlinkAnnotation$).toBeObservable(
+      hot('a', {
+        a: AnnotationsActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds: [] }),
+      })
+    );
+  });
+
+  it('should return unlinkAnnotationCompleted on unlinkTakeoffsSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+
+    actions$ = hot('a', {
+      a: AnnotationsActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds: [] }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.unlinkAnnotationCompleted$).toBeObservable(
+      hot('a', {
+        a: TakeoffOrchestratorActions.unlinkAnnotationCompleted(),
+      })
+    );
   });
 });

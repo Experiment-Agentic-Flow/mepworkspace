@@ -42,7 +42,7 @@ export class LabEqUserRateColumnRowComponent {
   }
 
   // tslint:disable-next-line: no-output-on-prefix
-  @Output() rowUpdated = new EventEmitter<{ row: UserRateColumnRow, fieldName: string}>();
+  @Output() rowUpdated = new EventEmitter<{ row: UserRateColumnRow, fieldName: string, oldValue?: string}>();
   @Output() rowDeleted = new EventEmitter<{ row: UserRateColumnRow}>();
 
   userRateColumnRow: UserRateColumnRow = new UserRateColumnRow(new UserRateColumn());
@@ -137,10 +137,11 @@ export class LabEqUserRateColumnRowComponent {
 
   changedName() {
     const newName = this.userRateColumnRow.nameLogic.value.trim();
-    if (this.userRateColumnRow.name !== newName) {
-      this.userRateColumnRow.name = newName;
+      // this.userRateColumnRow.name = newName;
+    const oldValue = this.userRateColumnRow.name;
+    if(oldValue !== newName){
       if (this.rowUpdated)
-        this.rowUpdated.emit({row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumnRow>("name")});
+        this.rowUpdated.emit({row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumnRow>("name"), oldValue: oldValue});
 
       // if the name got trimmed, put the trimmed value back
       if (this.userRateColumnRow.nameLogic.value !== newName)

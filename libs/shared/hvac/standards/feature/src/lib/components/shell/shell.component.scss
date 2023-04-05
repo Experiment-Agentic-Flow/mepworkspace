@@ -1,0 +1,76 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.shell {
+  background-color: white;
+  height: 100%;
+  width: 100%;
+}
+
+.hvac-section {
+  padding: 24px 8px 0px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  & .text {
+    color: $col_trimble_gray;
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-size: 12px;
+    line-height: 18px;
+
+    padding: 0px 8px;
+  }
+
+  & .title {
+    font-weight: 700;
+    letter-spacing: 0.15px;
+  }
+
+  & .summary {
+    font-weight: 400;
+    letter-spacing: 0.0025em;
+  }
+
+  & .cardholder {
+    display: inline-flex;
+  }
+
+  & mep-card {
+    padding: 8px;
+  }
+
+  & .card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    
+    width: 223px;
+    height: 126px;
+  }
+
+  & .card-non-body {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  & .card-header-text {
+    line-height: 21px;
+    padding: 12px 16px;
+
+    align-items: center;
+    letter-spacing: 0.0015em;
+  }
+
+  & .card-footer-text {
+    justify-content: center;
+    line-height: 19px;
+    padding: 12px 16px;
+    gap: 16px;
+    color: $col_blue_light_1;
+  }
+}

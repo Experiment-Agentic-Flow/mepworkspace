@@ -1438,7 +1438,7 @@ describe('EstimateComponent', () => {
     // Coverage
     component.onEditWbsItems(data);
     const stub1 = TestBed.inject(WbsItemNotifier);
-    stub1.itemsUpdated.emit({ wbsTypeId: wt1.id, changeType: ChangeType.Update });
+    stub1.itemsUpdated.emit({ wbsTypeId: wt1.id, wbsItemId: "", changeType: ChangeType.Update });
     const stub2 = TestBed.inject(WbsHierarchyNotifier);
     stub2.itemsUpdated.emit({ wbsHierarchyId: wt1.id, changeType: ChangeType.Update });
     stub2.itemsUpdated.emit({ wbsHierarchyId: wt1.id, changeType: ChangeType.Delete });
@@ -1963,6 +1963,20 @@ describe('EstimateComponent', () => {
 
     expect(WbsType.defaultFieldDisplayName(wbsHierachyName, fieldName)).toBe(expectedFieldDisplayName);
   })
+
+  it('should send message to windows and update estimates store when Est info name changes', () => {
+    const mockData = { fieldName: 'name', oldValue: 'Est 1' };
+    const sendMessageSpy = spyOn(component, 'sendMessage');
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
+    const mockEstimate = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
+
+    component.mepEst = mockEstimate;
+    component.updateEstimate(mockData);
+
+    expect(sendMessageSpy).toHaveBeenCalledWith('updateEstimate', { estimate: component.mepEst });
+    expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
+  });
 
   afterEach(() => {
     TestBed.resetTestingModule();

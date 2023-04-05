@@ -1,9 +1,10 @@
-<div class="fx-layout-row" id="filter-wrapper" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
+<div id="manageContractorsHeaderPanel" class="fx-layout-row" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
   <div class="fx-flex-80 fx-layout-align-start">
     <div class="header">{{ t('manageContractors') }}</div>
   </div>
   <div class="fx-flex-20 fx-layout-align-end">
     <dx-button
+      id="downloadBtn"
       class="download-btn"
       stylingMode="outlined"
       type="default"
@@ -16,6 +17,7 @@
 </div>
 <div *transloco="let t; read: 'manageContractors.contractorsListGrid'">
   <dx-drawer
+    id="relationshipSideDrawer"
     openedStateMode="overlap"
     position="right"
     revealMode="slide"
@@ -23,7 +25,6 @@
     [(opened)]="isDrawerOpen"
     [closeOnOutsideClick]="true"
     [shading]="true"
-    id="relationship-side-drawer"
   >
     <div *dxTemplate="let data of 'template'" class="side-drawer-template">
       <div *ngIf="isDrawerOpen">
@@ -34,7 +35,7 @@
             </span>
           </div>
           <div class="fx-flex-15 fx-layout-align-end">
-            <a class="close-icon" (click)="isDrawerOpen = false"><img src="/assets/images/close.svg" /></a>
+            <a class="close-icon" id="relationshipDetailsCloseIcon" (click)="isDrawerOpen = false"><img src="/assets/images/close.svg" /></a>
           </div>
         </div>
         <mep-sxui-contractors-relationship-details
@@ -42,10 +43,10 @@
         ></mep-sxui-contractors-relationship-details>
       </div>
     </div>
-    <div id="contractors-list-container" class="mep-grid mep-grid-list" *transloco="'manageContractors'">
-      <div id="contractors-list-grid">
+    <div id="contractorsListContainer" class="mep-grid mep-grid-list" *transloco="'manageContractors'">
+      <div id="contractorsListGrid">
         <dx-data-grid
-          id="dataGrid"
+          id="contractorsDataGrid"
           [dataSource]="contractorsDataSource"
           [remoteOperations]="false"
           [allowColumnReordering]="false"
@@ -71,7 +72,7 @@
                 hint: t('showHideColumns')
               }"
             ></dxi-item>
-            <dxi-item location="before" cssClass="list-count" name="listCount">
+            <dxi-item location="before" id="ContractorRelationShipsCount" cssClass="list-count" name="listCount">
               {{ contractorsDataSource.totalCount() }} {{ t(getTranslation(contractorsDataSource.totalCount())) }}
             </dxi-item>
           </dxo-toolbar>
@@ -137,6 +138,7 @@
 </div>
 
 <dx-popup
+  id="assignPointOfContactPopUp"
   [width]="575"
   [height]="400"
   [wrapperAttr]="{ class: 'assign-contact-wrapper' }"
@@ -144,7 +146,6 @@
   [hideOnOutsideClick]="true"
   [showCloseButton]="true"
   title="Assign Points of Contact"
-  id="assign-popup"
   [visible]="isAssignPopupVisible$ | async"
   contentTemplate="popup-content"
   (onHiding)="onAssignPopUpClose()"
@@ -155,11 +156,11 @@
     </dx-scroll-view>
   </div>
   <dxi-toolbar-item toolbar="bottom" location="after">
-    <button class="theme-button-outline" id="btnCancelProject" (click)="onAssignPopUpClose()">Cancel</button>
+    <button id="pointOfContactCancelBtn" class="theme-button-outline" (click)="onAssignPopUpClose()">Cancel</button>
   </dxi-toolbar-item>
 
   <dxi-toolbar-item toolbar="bottom" location="after">
-    <button class="theme-button-primary" id="btnCreateProject">Submit</button>
+    <button id="pointOfContactSubmitBtn" class="theme-button-primary">Submit</button>
   </dxi-toolbar-item>
 </dx-popup>
 
