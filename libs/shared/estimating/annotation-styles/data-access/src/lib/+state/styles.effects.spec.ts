@@ -225,20 +225,24 @@ describe('StylesEffects', () => {
     });
   });
 
-  describe('createStyleForNewLayer$', () => {
-    it('should call createStyle() and dispatch the action createStyleForNewLayerSuccess', () => {
+  describe('createCompanyStyleForNewLayer$', () => {
+    it('should call createStyle() and dispatch the action createCompanyStyleForNewLayerSuccess', () => {
       const stylesService = TestBed.inject(StylesService);
       const mockStyle = <any>{ name: 'test' };
       const mockCreatedStyle = <any>{ name: 'test' };
       actions$ = hot('a', {
-        a: StylesActions.createStyleForNewLayer({ style: mockStyle, layerId: 'layer-id', layerName: 'layer-name' }),
+        a: StylesActions.createCompanyStyleForNewLayer({
+          style: mockStyle,
+          layerId: 'layer-id',
+          layerName: 'layer-name',
+        }),
       });
       const serviceSpy = spyOn(stylesService, 'createStyle').and.returnValue(<any>of(mockCreatedStyle));
       effects = TestBed.inject(StylesEffects);
 
-      expect(effects.createStyleForNewLayer$).toBeObservable(
+      expect(effects.createCompanyStyleForNewLayer$).toBeObservable(
         hot('a', {
-          a: StylesActions.createStyleForNewLayerSuccess({
+          a: StylesActions.createCompanyStyleForNewLayerSuccess({
             style: mockCreatedStyle,
             layerId: 'layer-id',
             layerName: 'layer-name',
@@ -248,17 +252,59 @@ describe('StylesEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch createStyleError when service returns a failure or invalid', () => {
+    it('should dispatch createCompanyStyleForNewLayerError when service returns a failure or invalid', () => {
       const stylesService = TestBed.inject(StylesService);
       const mockStyle = <any>{ name: 'test' };
       actions$ = hot('a', {
-        a: StylesActions.createStyleForNewLayer({ style: mockStyle, layerId: 'layer-id', layerName: 'layer-name' }),
+        a: StylesActions.createCompanyStyleForNewLayer({
+          style: mockStyle,
+          layerId: 'layer-id',
+          layerName: 'layer-name',
+        }),
       });
 
       spyOn(stylesService, 'createStyle').and.returnValue(<any>throwError(''));
       effects = TestBed.inject(StylesEffects);
-      expect(effects.createStyleForNewLayer$).toBeObservable(
-        hot('a', { a: StylesActions.createStyleForNewLayerError() })
+      expect(effects.createCompanyStyleForNewLayer$).toBeObservable(
+        hot('a', { a: StylesActions.createCompanyStyleForNewLayerError() })
+      );
+    });
+  });
+
+  describe('createJobStyleForNewLayer$', () => {
+    it('should call createStyle() and dispatch the action createJobStyleForNewLayerSuccess', () => {
+      const stylesService = TestBed.inject(StylesService);
+      const mockStyle = <any>{ name: 'test', jobId: 'job-id' };
+      const mockCreatedStyle = <any>{ name: 'test' };
+      actions$ = hot('a', {
+        a: StylesActions.createJobStyleForNewLayer({ style: mockStyle, layerId: 'layer-id', layerName: 'layer-name' }),
+      });
+      const serviceSpy = spyOn(stylesService, 'createStyle').and.returnValue(<any>of(mockCreatedStyle));
+      effects = TestBed.inject(StylesEffects);
+
+      expect(effects.createJobStyleForNewLayer$).toBeObservable(
+        hot('a', {
+          a: StylesActions.createJobStyleForNewLayerSuccess({
+            style: mockCreatedStyle,
+            layerId: 'layer-id',
+            layerName: 'layer-name',
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch createJobStyleForNewLayerError when service returns a failure or invalid', () => {
+      const stylesService = TestBed.inject(StylesService);
+      const mockStyle = <any>{ name: 'test', jobId: 'job-id' };
+      actions$ = hot('a', {
+        a: StylesActions.createJobStyleForNewLayer({ style: mockStyle, layerId: 'layer-id', layerName: 'layer-name' }),
+      });
+
+      spyOn(stylesService, 'createStyle').and.returnValue(<any>throwError(''));
+      effects = TestBed.inject(StylesEffects);
+      expect(effects.createJobStyleForNewLayer$).toBeObservable(
+        hot('a', { a: StylesActions.createJobStyleForNewLayerError() })
       );
     });
   });
