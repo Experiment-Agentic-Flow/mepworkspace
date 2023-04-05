@@ -153,7 +153,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.assembliesFacade.duplicateAssembly(this.selectedAssemblyId);
         },
         id: 'duplicateAssembly',
-        templateCssClass: 't-input-icon ticons ticons-content_copy action-icon',
+        templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
       },
       {
         ...defaultDeleteToolbarItem,

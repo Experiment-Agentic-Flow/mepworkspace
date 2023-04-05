@@ -175,7 +175,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimate',
         tooltipText: 'Copy Job',
-        templateCssClass: 't-input-icon t-input-icon-new ticons ticons-file_copy action-icon icon-small',
+        templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon icon-small',
         iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
           this.copyEstimate.emit(this.selectedRows?.value[0]);
