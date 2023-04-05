@@ -7,6 +7,8 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { ISignalRHub } from 'ngrx-signalr-core';
+import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
+import { EMPTY, of } from 'rxjs';
 
 describe('Service: TakeoffOrchestrator', () => {
   const configStub = {
@@ -73,9 +75,10 @@ describe('Service: TakeoffOrchestrator', () => {
       url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
-    expect(hub.off).toHaveBeenCalledTimes(2);
+    expect(hub.off).toHaveBeenCalledTimes(3);
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationCompleted');
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationError');
+    expect(hub.off).toHaveBeenCalledWith('UnlinkAnnotationCompleted');
   });
 
   it('saveTakeoff() should dispatch an saveTakeoff() action with the line items and annotation group', () => {
@@ -94,5 +97,35 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotation })
     );
+  });
+
+  it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item, estimate and annotationGroup ids', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const item = { estimateLineItemId: 'estimateLineItemId1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+
+    subject.unlinkAnnotation(item);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.unlinkAnnotation({ unlinkItem: item })
+    );
+  });
+
+  it('isUnlinkedSuccessfully$ should return true if the unlink is successfully', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === TakeoffOrchestratorSelectors.getUnlinkSuccessResult) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+
+    const emits = [];
+    subject.isUnlinkedSuccessfully$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toBeTruthy();
   });
 });

@@ -1,4 +1,6 @@
 using hcui_e2e.Helpers.Content;
+using hcui_e2e.Helpers.CustomAssembly;
+using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Pages.AuditTrail;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -18,9 +20,10 @@ namespace hcui_e2e.Steps.ContentSearch
     private ContentSearchHelper _contentSearchHelper;
     private ProjectHelper _projectHelper;
     private readonly ScenarioContext _scenarioContext;
-
+    private string _scenarioRegionIndustry;
     private int index = 0;
     private string quantity = "  10  ";
+    private CustomAssemblyHelper _customAssemblyHelper;
 
 
     Content naMechContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
@@ -30,13 +33,18 @@ namespace hcui_e2e.Steps.ContentSearch
     Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     Content naElecLengthBasedAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
     Content naElecLengthAndCountBasedAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
-
-    public ContenteSearchStep(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+    Content naElecTradeServiceItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
+    Content naElecCusAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[10];
+    Content naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[11];
+    Content Cus_naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[12];
+    public ContenteSearchStep(AuditTrailPage auditTrailPage, CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
+      _customAssemblyHelper = customAssemblyHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
+      _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
     [When(@"the estimator searches for content")]
@@ -73,6 +81,48 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.SearchForAssembly(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
     }
 
+
+    [When(@"the estimator choose to Take off a count based Custom Assembly")]
+    public void WhenTheEstimatorChooseToTakeOffACountBasedCustomAssembly()
+    {
+      _contentSearchHelper.SearchForAssemblyFromCustomItem(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddAssemblyItem();
+
+      _contentSearchHelper.TakeoffCustomAssembly(naElecAssembliesContent, quantity, true);
+    }
+
+    [When(@"the estimator choose to Take off a length and count based Custom Assembly")]
+    public void WhenTheEstimatorChooseToTakeOffALengthAndCountBasedCustomAssembly()
+    {
+      _contentSearchHelper.SearchForAssemblyFromCustomItem(naElecLnCAssembliesContent.Source, naElecLnCAssembliesContent.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddAssemblyItem();
+
+      _contentSearchHelper.TakeoffCustomAssembly(naElecLnCAssembliesContent, quantity, true);
+    }
+
+    [Then(@"the Custom Assembly is displayed in the audit trail")]
+    public void ThenTheCustomAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+
+      AssertHelper(naElecCusAssembliesContent);
+    }
+
+    [Then(@"the Length and Count Custom Assembly is displayed in the audit trail")]
+    public void ThenTheLengthAndCountCustomAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+
+      AssertHelper(Cus_naElecLnCAssembliesContent);
+    }
+
+
     [When(@"the estimator searches for length based assembly content")]
     public void WhenTheEstimatorSearchesForLengthBasedAssemblyContent()
     {
@@ -84,6 +134,13 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _contentSearchHelper.SearchForAssembly(naElecLengthAndCountBasedAssemblies.Source, naElecLengthAndCountBasedAssemblies.SearchString);
     }
+
+    [When(@"the estimator searches for length based Trade Service item")]
+    public void WhenTheEstimatorSearchesForLengthBasedTradeServiceItem()
+    {
+      _contentSearchHelper.SearchContent(naElecTradeServiceItem, _scenarioRegionIndustry);
+    }
+
 
     [When(@"the estimator take off the item")]
     [When(@"the estimator takes off the content")]
@@ -109,6 +166,13 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _contentSearchHelper.TakeoffContent(naElecLengthAndCountBasedAssemblies, quantity, true);
     }
+
+    [When(@"the estimator takes off the length based Trade Service item")]
+    public void WhenTheEstimatorTakesOffTheLengthBasedTradeServiceItem()
+    {
+      _contentSearchHelper.TakeoffContent(naElecTradeServiceItem, quantity, false);
+    }
+
 
     [Then(@"the content is displayed in the audit trail")]
     public void ThenTheContentIsDisplayedInTheAuditTrail()
@@ -171,6 +235,17 @@ namespace hcui_e2e.Steps.ContentSearch
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the length based Trade Service item is displayed in the audit trail")]
+    public void ThenTheLengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+
+      AssertHelper(naElecTradeServiceItem);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+
     [When(@"the estimator cancels take off")]
     public void WhenTheEstimatorCancelsTakeOff()
     {
@@ -194,6 +269,13 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _contentSearchHelper.CancelTakeoffContent(naElecLengthAndCountBasedAssemblies, quantity, true);
     }
+
+    [When(@"the estimator cancels the length based Trade Service item")]
+    public void WhenTheEstimatorCancelsTheLengthBasedTradeServiceItem()
+    {
+      _contentSearchHelper.CancelTakeoffContent(naElecTradeServiceItem, quantity);
+    }
+
 
     [Then(@"the content is not displayed in the audit trail")]
     public void ThenTheContentIsNotDisplayedInTheAuditTrail()
@@ -225,6 +307,15 @@ namespace hcui_e2e.Steps.ContentSearch
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the length based Trade Service item is not displayed in the audit trail")]
+    public void ThenTheLengthBasedTradeServiceItemIsNotDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForNotDataTextToBeVisible();
+
+      Assert.Equal(naElecTradeServiceItem.NoData, _auditTrailPage.ReturnTextForNoData());
+
+      _projectHelper.DeleteAllProjects();
+    }
 
     private void AssertHelper(Content contentIndustry)
     {

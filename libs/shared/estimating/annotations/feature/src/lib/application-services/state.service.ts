@@ -28,7 +28,6 @@ export abstract class StateService {
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract activeLayerId$: Observable<string>;
   abstract selectedSearchId$: Observable<string>;
-  abstract isometricScale$: Observable<boolean>;
   abstract isMetric$: Observable<boolean>;
   abstract activeDrawingSearches$: Observable<SearchResult[]>;
   abstract isCountedUpdated$: Observable<boolean>;
@@ -39,6 +38,7 @@ export abstract class StateService {
   abstract currentAdderOrElevationValue$: Observable<number>;
   abstract drawingsListFilterText$: Observable<string>;
   abstract drawingOverlays$: Observable<DrawingOverlay[]>;
+  abstract isIndustrySelectionEnabled$: Observable<boolean>;
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;
@@ -62,4 +62,5 @@ export abstract class StateService {
   abstract renameDrawing(drawingId: string, newName: string, oldName: string);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract deleteDrawingOverlay(drawingOverlayId: string);
+  abstract downloadDrawingOverlay(overlay: DrawingOverlay);
 }

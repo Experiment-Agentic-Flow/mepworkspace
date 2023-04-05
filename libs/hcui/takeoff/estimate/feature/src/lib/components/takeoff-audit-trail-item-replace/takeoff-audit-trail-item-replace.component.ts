@@ -15,6 +15,8 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { filter } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
@@ -44,6 +46,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private showMepBusyForSelection = new BehaviorSubject<boolean>(false);
   isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
   private readonly unsubscribe$ = new Subject<void>();
+  private featureTopazDiscoveryUK: boolean;
 
   isTooltipVisible = false;
   isReplaceAllEnabled = false;
@@ -55,6 +58,8 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     private changeDetectorRef: ChangeDetectorRef,
     private contentService: TakeoffContentService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private toastService: MepToastService,
+    private translocoService: TranslocoService
   ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
@@ -98,6 +103,10 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         map((numberOfLineItems) => numberOfLineItems - 1),
         filter((numberOfLineItems) => numberOfLineItems > 0)
       );
+
+    this.stateService.featureTopazDiscoveryUK$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((featureTopazDiscoveryUK) => (this.featureTopazDiscoveryUK = featureTopazDiscoveryUK));
   }
 
   get toolbarOptions() {
@@ -125,29 +134,35 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.selectedItem$
-    .subscribe((selectedItemEvent) => {
+      .subscribe((selectedItemEvent) => {
 
-      if (selectedItemEvent.data == null) {
+        if (selectedItemEvent.data == null) {
+          this.estimateTakeoffFacade.setSelectedLineItem(null);
+          this.enableReplaceItemButton.next(false);
+          return;
+        }
+
+        let itemId: string;
+        let catalog: Catalog;
+        if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
+          const { source, sourceId } = selectedItemEvent.data as any;
+          itemId = sourceId;
+          catalog = source as Catalog;
+        } else {
+          itemId = selectedItemEvent.data.id;
+          catalog = selectedItemEvent.providerKey as Catalog;
+        }
+
+        if (this.featureTopazDiscoveryUK && catalog == Catalog.Luckins) {
+          this.toastService.error(
+            this.translocoService.translate('estimateTakeoffFeature.replaceItem.replaceFavoritesLuckinsError')
+          );
+          return;
+        }
         this.estimateTakeoffFacade.setSelectedLineItem(null);
-        this.enableReplaceItemButton.next(false);
-        return;
-      }
-
-      let itemId: string;
-      let catalog: Catalog;
-      if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
-        const { source, sourceId } = selectedItemEvent.data as any;
-        itemId = sourceId;
-        catalog = source as Catalog;
-      } else {
-        itemId = selectedItemEvent.data.id;
-        catalog = selectedItemEvent.providerKey as Catalog;
-      }
-
-      this.estimateTakeoffFacade.setSelectedLineItem(null);
-      this.showMepBusyForSelection.next(true);
-      this.contentService.prepareContentForTakeoff(itemId, catalog);
-    });
+        this.showMepBusyForSelection.next(true);
+        this.contentService.prepareContentForTakeoff(itemId, catalog);
+      });
   }
 
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {

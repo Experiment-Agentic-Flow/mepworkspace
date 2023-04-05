@@ -1,4 +1,5 @@
 import { OrderDeliveryDetailsComponent } from './../order-delivery-details/order-delivery-details.component';
+import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
@@ -42,6 +43,8 @@ export class OrderDetailsComponent implements OnInit {
   enableERPValidation = false;
   selectedTab: number;
   sameAddressIsCheck: boolean;
+  selectedProject: ProcurementProjectResponse;
+
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -127,6 +130,13 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
+        this.checkOrderRequiredByDate(this.order);
+
+        this.stateService.getProject(this.order.projectId);
+
+        this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+          this.selectedProject = selectedProject as ProcurementProjectResponse;
+        })
 
         this.isOrderReadonly =
           this.order.isDigital &&
@@ -145,7 +155,7 @@ export class OrderDetailsComponent implements OnInit {
             internalNotes: this.order.internalNotes,
             glCode: this.order.erpSync.glCode,
             vendorCode: this.order.erpSync.vendorCode,
-            erpJobCode: this.order.erpSync.erpJobCode,
+            erpJobCode:  this.selectedProject?.procurement?.erpJobCode,
           },
           { emitEvent: false }
         );
@@ -164,6 +174,7 @@ export class OrderDetailsComponent implements OnInit {
         this.isSubmitted = false;
         this.orderForm.markAsPristine();
       });
+
   }
 
   submitSyncRequest() {
@@ -314,7 +325,6 @@ export class OrderDetailsComponent implements OnInit {
         this.order.erpSync.glCode = this.glCodeControl.value;
         this.order.erpSync.vendorCode = this.vendorCodeControl.value;
         this.order.status.value = this.statusControl.value;
-
         this.detailsChanged.emit(this.order);
       });
 
@@ -359,5 +369,18 @@ export class OrderDetailsComponent implements OnInit {
 
   private changeTab(isOrderDeliveryFormValid: boolean, isOrderDetailFormValid: boolean) {
     this.selectedTab = !isOrderDeliveryFormValid && isOrderDetailFormValid ? 1 : 0;
+  }
+
+  // the requiredByDate comes with a min value from the server
+  // we don't wnat to display that so we change the value to null
+  private checkOrderRequiredByDate(order: OrderResponse) {
+    if(order.requiredByDate != null) {
+      var orderDate = new Date(this.order.requiredByDate).toISOString();
+      var minDate = new Date('0001-01-01T00:00:00Z').toISOString();
+
+      if(orderDate === minDate){
+        order.requiredByDate = null;
+      }
+    }
   }
 }

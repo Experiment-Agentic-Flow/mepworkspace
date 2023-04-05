@@ -1,34 +1,73 @@
-import { Component, OnInit } from '@angular/core';
-import { PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Component, Input, OnInit, OnChanges } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { FilterStatusEnum, NewPropertyValueDialog, PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-property-value-mapping',
   templateUrl: './property-value-mapping.component.html',
   styleUrls: ['./property-value-mapping.component.scss'],
 })
-export class PropertyValueMappingComponent implements OnInit {
+export class PropertyValueMappingComponent implements OnInit, OnChanges {
   readonly translationBaseSelector = 'jobManagement';
-  public propertyMappingValues: PropertyValueMappingAccordion[];
-  private unsubscribe = new Subject<void>();
+  @Input() propertyMappingValues: PropertyValueMappingAccordion[];
+  @Input() filteredValue: string;
+  public newPropertyMappingArray: PropertyValueMappingAccordion[];
+  public isAddNewPropertyValueDialogVisible$: Observable<NewPropertyValueDialog>
 
-  constructor(private jobManagamentFacade: JobManagementFacade) {}
+  constructor(private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
-    this.loadJobsData();
+    this.newPropertyMappingArray = JSON.parse(JSON.stringify(this.propertyMappingValues));
+    this.isAddNewPropertyValueDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyValueDialogVisible$;
   }
 
-  public ngOnDestroy(): void {
-    this.unsubscribe.next();
+  ngOnChanges(): void {
+    this.filterPropertyMappingData(this.filteredValue);
   }
 
-  private loadJobsData() {
-    this.jobManagamentFacade.isAttributeValueMappingDialogVisible$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((res) => {
-        this.propertyMappingValues = res.attributeValueData;
-      });
+  public filterPropertyMappingData(newValue: string): void {
+    let gridDataValues = [];
+
+    switch (newValue) {
+      case FilterStatusEnum.ShowAll:
+        this.newPropertyMappingArray = JSON.parse(JSON.stringify(this.propertyMappingValues));
+        break;
+      case FilterStatusEnum.Mapped:
+        this.propertyMappingValues.map((mappingValues, i) => {
+          gridDataValues = mappingValues.propertyValueGridData.map((mappedValue, i) => {
+            if (mappedValue && mappedValue.mappedTo) {
+              return mappedValue
+            }
+          });
+          gridDataValues = gridDataValues.filter(item => item);
+          this.newPropertyMappingArray[i].propertyValueGridData = JSON.parse(JSON.stringify(gridDataValues));
+        });
+        break;
+      case FilterStatusEnum.NotMapped:
+        this.propertyMappingValues.map((mappingValues, i) => {
+          gridDataValues = mappingValues.propertyValueGridData.map((mappedValue, i) => {
+            if (mappedValue && !mappedValue.mappedTo) {
+              return mappedValue
+            }
+          });
+          gridDataValues = gridDataValues.filter(item => item);
+          this.newPropertyMappingArray[i].propertyValueGridData = JSON.parse(JSON.stringify(gridDataValues));
+        });
+        break;
+    }
+  }
+
+  public onAddNewPropertyValueDialogClose() {
+    let newPropertyValueDialog: NewPropertyValueDialog = {
+      flag: false,
+      propertyValueData:{
+        id: null,
+        providedName: null,
+        mappedTo: null,
+        mapStatus: null
+      }
+    };
+    this.jobManagamentFacade.handleAddNewPropertyValueDialog(newPropertyValueDialog);
   }
 }

@@ -37,7 +37,6 @@ describe('Drawings Selectors', () => {
   beforeEach(() => {
     const stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.isometricScale$ = of(false);
 
     TestBed.configureTestingModule({
       providers: [{ provide: StateService, useFactory: () => stateService }],

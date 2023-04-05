@@ -367,7 +367,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // Views
   // TODO: Factor out as much as possible to minimize component dependency
-  private viewToChange: string;
+  private viewToChangeToId: string;
 
   // For EstimateCanDeactivateGuard
   promptSaveSubject = new EventEmitter<boolean>();
@@ -563,9 +563,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           const newWbsName = data.newValue;
           if (oldWbsName != newWbsName) {
             let wbsHierarchy = this.estimate.wbsHierarchies.getById(data.wbsTypeId);
-            if (!wbsHierarchy) {
+            if (wbsHierarchy) {
+              wbsHierarchy.name = newWbsName;
+            } else {
               let wbsType = this.estimate.wbsTypes.getById(data.wbsTypeId);
-              wbsHierarchy = wbsType.wbsHierarchy;
+              if (wbsType) {
+                wbsType.name = newWbsName;
+                wbsHierarchy = wbsType.wbsHierarchy;
+              }
             }
 
             this.wbsHierarchiesChanged();
@@ -2263,17 +2268,17 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
 
   changeView(viewId: string, synchronous = false) {
     //this.isClipboardDeleteDisabled = false;
-    this.viewToChange = viewId;
+    this.viewToChangeToId = viewId;
     this.doChangeView(synchronous);
-    this.viewToChange = undefined;
+    this.viewToChangeToId = undefined;
 
     const row = this.viewState.getActiveRow();
     this.gridSelectedItemChanged(row);
     this.changeHistorySelectionChanged();
   }
 
-  onPromptSaveView(value: string) {
-    this.viewToChange = value;
+  onPromptSaveView(viewId: string) {
+    this.viewToChangeToId = viewId;
 
     const data = new ConfirmModalData();
     data.width = "460px";
@@ -2353,15 +2358,20 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
   }
 
   private doChangeView(synchronousRefresh = false) {
-    if (this.selectedEstimateViewId !== this.viewToChange) {
+    const viewToChangeToId = this.viewToChangeToId; // get red of this class-level variable at some point
+    const oldViewInfo = this.viewState.getViewInfo();
+    const oldViewInfoViewRecTypeId = oldViewInfo.viewRecTypeId;
+    let viewRecTypeIdChanged = false
+
+    if (this.selectedEstimateViewId !== viewToChangeToId) {
       //const flexGrid = this.spreadsheet.flexGrid;
       //flexGrid.select(0, 0);
       this.viewState.setSelectionToCell(0, 0);
     }
     //On selecting the active view option, the chips are getting removed so added the below condition
     if (
-      this.viewToChange === this.viewInfoLoader.getDefaultViewId() ||
-      this.selectedEstimateViewId !== this.viewToChange
+      viewToChangeToId === this.viewInfoLoader.getDefaultViewId() ||
+      this.selectedEstimateViewId !== viewToChangeToId
     ) {
       /* TODO
       let selection = this.viewState.getSelection();
@@ -2375,11 +2385,13 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
       }
       */
 
-      this.selectedEstimateViewId = this.viewToChange;
+      this.selectedEstimateViewId = viewToChangeToId;
 
-      if (this.viewToChange) {
-        const view = this.views.firstOrDefault((ev) => ev.id === this.viewToChange);
+      if (viewToChangeToId) {
+        const view = this.views.firstOrDefault((ev) => ev.id === viewToChangeToId);
         if (view) {
+          viewRecTypeIdChanged = view.viewRecTypeId != oldViewInfoViewRecTypeId;
+
           this.viewState.nonViewInfoConditions = [];
           this.viewState.itemsHaveLevels = false;
 
@@ -2402,7 +2414,8 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
             this.updateWbsItemGridByWbsType(view, this.selectedWbsTypeIdForWbsItemGrid);
           }
 
-          this.transition.setUpViewManagerForEstimate(this.estimate, view.viewRecTypeId as TypeId);
+          if (viewRecTypeIdChanged)
+            this.transition.setUpViewManagerForEstimate(this.estimate, view.viewRecTypeId as TypeId);
 
           if (view.viewRecTypeId == TypeId.TotalsPageItem || view.viewRecTypeId == TypeId.TotalsPageRowItem) {
             this.commandRouter.addCommandExecuter(this.tpiSpreadCmdExecuter);
@@ -2452,7 +2465,7 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
       }
     }
 
-    this.setEstimateItemFieldInfoDisplayCategories();
+    //this.setEstimateItemFieldInfoDisplayCategories();
     this.validateSidePanelData();
     this.spreadSheetSelectionChanged();
   }
@@ -2492,7 +2505,7 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
   private changeViewOrDeactivate() {
     if (!this.deactivating) {
       this.doChangeView();
-      this.viewToChange = undefined;
+      this.viewToChangeToId = undefined;
     } else {
       this.doneDeactivating();
     }
@@ -2625,15 +2638,15 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
         if (view.changedByUser) {
           // MEPTW-3034, Clicking on the cancel button in the save current view as prompt should not save/restore the changes
           // MEPTW-4429
-          if (this.viewToChange && this.selectedEstimateViewId !== this.viewToChange) {
+          if (this.viewToChangeToId && this.selectedEstimateViewId !== this.viewToChangeToId) {
               this.restoreView(view);
           }
           // Edited view is restored, so reset its conditions
           this.chipHelper.resetConditions();
         }
-        if (this.viewToChange) {
+        if (this.viewToChangeToId) {
           this.doChangeView();
-          this.viewToChange = undefined;
+          this.viewToChangeToId = undefined;
         }
       }
 
@@ -2691,7 +2704,7 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
         this.showSnackbar(this.translation.translate("view.snackbar.viewUpdateSuccess"));
 
         if (!this.deactivating) {
-          if (!this.viewToChange) {
+          if (!this.viewToChangeToId) {
             this.changeView(data.clone.id);
           } else {
             this.doChangeView();
@@ -3034,6 +3047,10 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
         this.titleBarService.updateTitleBarItemName(this.estimate.id, this.estimate.name);    
 
       this.mepEst.name = this.estimate.name;
+
+      // For 2D takeoff pages
+      this.sendMessage('updateEstimate', {estimate: this.mepEst});
+      
       this.sharedEstimateService.updateEstimateName(this.mepEst.id, this.mepEst.name);
       this.transition.updateEstimate();
     } else if (data.fieldName === this.fieldNameForAlternateIds) {
@@ -3056,6 +3073,9 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
       this.viewState.viewTableRowsChanged(ViewTableRowsChangedReason.estimate);
       this.transition.updateEstimate();
     }
+
+    this.estimatesFacade.updateEstimate(this.mepEst);
+
     // For CM UI RAD only
     // TODO: Delete when Est CM is ready
     const tcu = new TrackableChangeUpdate(
@@ -3532,7 +3552,7 @@ public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: s
 
   setEstimateItemFieldInfoDisplayCategories() {
     if (this.transition) {
-      this.estimateItemFieldInfoDisplayCategories = this.transition.getFieldDisplayCategories(TypeId.EstimateItem);
+      this.estimateItemFieldInfoDisplayCategories = [...this.transition.loadFieldDisplayCategories(TypeId.EstimateItem)];
     }
   }
 

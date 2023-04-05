@@ -51,12 +51,12 @@
               >
                 {{ t('erpJobCode') }}
               </label>
+              <div id="erpJobCode" class="order-field-value">{{selectedProject?.procurement?.erpJobCode}}&nbsp;</div>
 
-              <input id="erpJobCode" class="theme-input" name="erpJobCode" formControlName="erpJobCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
 
-              <dx-tooltip *ngIf="syncOrderEnabled" [target]="erpJobCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+              <dx-tooltip [target]="erpJobCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
                 <p>
-                  {{ t('orderItems.requiredWarning') }}
+                  {{ t('orderItems.enterErpJobCodeOnProjectPage') }}
                 </p>
               </dx-tooltip>
 

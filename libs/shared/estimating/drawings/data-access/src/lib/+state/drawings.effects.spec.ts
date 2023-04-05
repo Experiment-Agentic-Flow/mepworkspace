@@ -101,6 +101,9 @@ import {
   UpdateCustomerForDrawingsOfEstimateSuccess,
   UploadDrawing,
   UploadDrawingSuccess,
+  DownloadDrawingOverlay,
+  DownloadDrawingOverlaySuccess,
+  DownloadDrawingOverlayError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
@@ -133,7 +136,6 @@ describe('DrawingsEffects', () => {
 
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.isometricScale$ = of(false);
     stateService.isNoDrawingRequired$ = of(true);
 
     drawingsService = MockService(DrawingsService);
@@ -1019,7 +1021,7 @@ describe('DrawingsEffects', () => {
       expect(scalesService.getScalesForTenant).toHaveBeenCalledWith(false, 'drawing-id');
     });
 
-    it('should not add the iso scale into scales list if the isometricScale$ flag is not set', (done) => {
+    it('should add the iso scale into scales list if selectedEstimate.measurementSystem = UsScale', (done) => {
       const store = TestBed.inject(MockStore);
 
       const initialState = {
@@ -1039,43 +1041,6 @@ describe('DrawingsEffects', () => {
       const scalesService: ScalesService = TestBed.inject(ScalesService);
       scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(of([...scalesList]));
       actions$ = of(new LoadDrawingScales());
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.loadDrawingScales$.subscribe(
-        (data: any) => {
-          expect(data.payload).toEqual(scalesList);
-
-          expect(isometricScaleServiceStub.getIsoScale).not.toHaveBeenCalled();
-          expect(isometricScaleServiceStub.getIsoMetricScale).not.toHaveBeenCalled();
-
-          done();
-        },
-        () => {}
-      );
-    });
-
-    it('should add the iso scale into scales list if the isometricScale$ flag is set and selectedEstimate.measurementSystem = UsScale', (done) => {
-      const store = TestBed.inject(MockStore);
-
-      const initialState = {
-        estimates: {
-          estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'US' }],
-          selectedId: 'estimate-id',
-        },
-        drawings: {
-          selectedId: 'drawing-id',
-        },
-      };
-
-      store.setState(initialState);
-
-      const scalesList = [{ id: 'scaleId' }];
-
-      const scalesService: ScalesService = TestBed.inject(ScalesService);
-      scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(of([...scalesList]));
-      actions$ = of(new LoadDrawingScales());
-
-      stateService.isometricScale$ = of(true);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.loadDrawingScales$.subscribe(
@@ -1093,7 +1058,7 @@ describe('DrawingsEffects', () => {
       );
     });
 
-    it('should add the isoMetric scale into scales list if the isometricScale$ flag is set and selectedEstimate.measurementSystem = Metric', (done) => {
+    it('should add the isoMetric scale into scales list if selectedEstimate.measurementSystem = Metric', (done) => {
       const store = TestBed.inject(MockStore);
 
       const initialState = {
@@ -1113,8 +1078,6 @@ describe('DrawingsEffects', () => {
       const scalesService: ScalesService = TestBed.inject(ScalesService);
       scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(of([...scalesList]));
       actions$ = of(new LoadDrawingScales());
-
-      stateService.isometricScale$ = of(true);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.loadDrawingScales$.subscribe(
@@ -1778,6 +1741,44 @@ describe('DrawingsEffects', () => {
 
       expect(toastServiceStub.error).toHaveBeenCalledWith('en.drawings.deleteDrawingOverlayError');
       expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
+    });
+  });
+
+  describe('downloadDrawingOverlay$', () => {
+    it('should call the service to download the drawing overlay and emit a DownloadDrawingOverlaySuccess action on success and show a success toast', () => {
+      const mockOverlay = <any>{
+        name: 'test-overlay',
+        id: 'test-id'
+      };
+
+      actions$ = hot('a', { a: new DownloadDrawingOverlay(mockOverlay) });
+
+      const exportServiceStub = TestBed.inject(ExportService);
+      spyOn(exportServiceStub, 'exportOverlay').and.returnValue(cold('a|', {}));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.downloadDrawingOverlay$).toBeObservable(
+        hot('a', { a: new DownloadDrawingOverlaySuccess() })
+      );
+
+      expect(exportServiceStub.exportOverlay).toHaveBeenCalledWith(mockOverlay);
+    });
+
+    it('should emit a DownloadDrawingOverlayError action on failure and show an error toast', () => {
+      const mockOverlay = <any>{
+        name: 'test-overlay',
+        id: 'test-id'
+      };
+
+      actions$ = hot('a', { a: new DownloadDrawingOverlay(mockOverlay) });
+
+      const exportServiceStub = TestBed.inject(ExportService);
+      spyOn(exportServiceStub, 'exportOverlay').and.returnValue(throwError('error'));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.downloadDrawingOverlay$).toBeObservable(hot('a', { a: new DownloadDrawingOverlayError('error') }));
+
+      expect(exportServiceStub.exportOverlay).toHaveBeenCalledWith(mockOverlay);
     });
   });
 });

@@ -50,6 +50,8 @@
   "disabledReplaceAssemblyTooltip": "Baugruppen können nicht ersetzt werden",
   "unlinkButtonTooltip": "Verknüpfung zwischen Artikel und Anmerkung aufheben",
   "disabledUnlinkButtonTooltip": "Um die Verknüpfung zwischen Artikel und Anmerkung aufzuheben, wählen Sie einen verknüpften Artikel aus",
+  "linkButtonTooltip": "Artikel mit Anmerkung verknüpfen",
+  "disabledLinkButtonTooltip": "Um den Artikel mit der Anmerkung zu verknüpfen, wählen Sie einen unverknüpften Artikel aus",
   "automaticFittingsLabel": "Automatisch generierte Formteile",
   "grid": {
     "source": "Quelle",
@@ -163,7 +165,8 @@
     "successReplace": "Erfolgreich ersetzte(r) Artikel",
     "failedReplace": "Artikel konnte(n) nicht ersetzt werden",
     "replaceCheckboxText": "{{numberOfLineItems}} andere identische Artikel im Prüfprotokoll ersetzen",
-    "replaceCustomItemsText": "{{numberOfLineItems}} identische Artikel im Prüfprotokoll werden ersetzt."
+    "replaceCustomItemsText": "{{numberOfLineItems}} identische Artikel im Prüfprotokoll werden ersetzt.",
+    "replaceFavoritesLuckinsError":"Artikel konnte nicht durch den ausgewählten Favoriten ersetzt werden"
   },
   "footer": {
     "nextSummary": "Weiter: Zusammenfassung"
@@ -176,5 +179,8 @@
     "description": "Artikel Bezeichnung",
     "catalogNumber": "Katalognummer",
     "size": "Abmessung"
+  },
+  "unlinkAnnotation": {
+    "successUnlink": "[Successfully unlinked item from annotation]"
   }
 }

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { MapStatusEnum, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 @Component({
@@ -14,7 +14,7 @@ export class AddNewHeaderMapComponent implements OnInit {
   public propertyGroup: string;
   public headerName: string;
   public definition: string;
-  public propertyGroupList = ["Group 1", "Group 2", "Group 3"];
+  public propertyGroupList = ["Manufacturer", "Reference IDs", "Core Properties", "Pricing", "Attribution", "Specifications"];
   public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
   private unsubscribe = new Subject<void>();
 
@@ -56,6 +56,7 @@ export class AddNewHeaderMapComponent implements OnInit {
   public onSubmitNewProperty() {
     this.isAddNewPropertyDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=> {
         res.jobConfigData.mappedTo = this.headerName;
+        res.jobConfigData.mapStatus = MapStatusEnum.PendingApproval;
         res.flag = false;
     });
 

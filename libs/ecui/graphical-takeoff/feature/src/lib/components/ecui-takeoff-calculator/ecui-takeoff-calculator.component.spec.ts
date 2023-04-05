@@ -69,7 +69,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     stateService.selectedAnnotationGroup$ = EMPTY,
     stateService.toggleAnnotationDetailsPanel = jasmine.createSpy('toggleAnnotationDetailsPanel'),
     stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup'),
-    stateService.clearSelectedAnnotationIds = jasmine.createSpy('clearSelectedAnnotationIds'),
     stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
 
@@ -383,6 +382,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
   it('should respond to changes to linked annotations', () => {
     const changeValue = {takeoffId: "some id", annotationsBefore: [], annotationsAfter: []};
+    createComponent();
     fixture.detectChanges();
 
     //const spy = spyOn(component.stateService, "unlinkTakeoffs");    
