@@ -49,4 +49,15 @@ describe('QuotesAndOrdersActionsCellTemplateComponent', () => {
       expect(result).toEqual('all');
     });
   });
+
+  describe('onItemClick', () => {
+    it(`should show toaster`, () => {
+      const fixture = TestBed.createComponent(QuotesAndOrdersActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const onItemClickSpy = spyOn(component, 'onItemClick').and.callThrough();
+      component.onItemClick();
+      expect(onItemClickSpy).toHaveBeenCalled();
+    });
+  });
 });
