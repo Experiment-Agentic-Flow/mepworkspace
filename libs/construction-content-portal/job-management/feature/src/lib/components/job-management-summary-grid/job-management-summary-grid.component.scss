@@ -1,7 +1,7 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 #jobs{
-  max-height: calc(100vh - 115px) !important;
+  max-height: calc(100vh - 100px) !important;
 }
 
 .row {
@@ -14,7 +14,7 @@
 
   .job-management-header {
     display: flex;
-    padding: 10px 10px 25px 10px;
+    padding: 10px 0px;
     &-name {
       font-family: 'Open Sans';
       font-style: normal;
@@ -126,8 +126,8 @@
   }
 
   .dx-toolbar-after {
-    left: 200px;
-    top: -63px;
+    left: 220px;
+    top: -48px;
   }
   .dx-toolbar-items-container {
     height: 0;
