@@ -107,5 +107,6 @@
   "exampleofValues":"Example of Values",
   "complete": "Complete",
   "attributeValueMapping": "Attribute Value Mapping",
-  "providedValue": "Provided Value"
+  "providedValue": "Provided Value",
+  "coreValueMapping": "Core Value Mapping"
 }

@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "attributeName": "Material",
+    "propertyName": "Material",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
@@ -28,7 +28,7 @@
   },
   {
     "id": 2,
-    "attributeName": "Material 2",
+    "propertyName": "Material 2",
     "suggestedMapValue": "2",
     "userInputValue": "3",
     "mappedStatus": false,
@@ -67,7 +67,7 @@
   },
   {
     "id": 3,
-    "attributeName": "Material 3",
+    "propertyName": "Material 3",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
@@ -94,7 +94,7 @@
   },
   {
     "id": 4,
-    "attributeName": "Material 4",
+    "propertyName": "Material 4",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
@@ -121,7 +121,7 @@
   },
   {
     "id": 5,
-    "attributeName": "Material 5",
+    "propertyName": "Material 5",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": false,
@@ -148,7 +148,7 @@
   },
   {
     "id": 6,
-    "attributeName": "Material 6",
+    "propertyName": "Material 6",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
@@ -175,7 +175,7 @@
   },
   {
     "id": 7,
-    "attributeName": "Material 7",
+    "propertyName": "Material 7",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
@@ -202,7 +202,7 @@
   },
   {
     "id": 8,
-    "attributeName": "Material 8",
+    "propertyName": "Material 8",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": false,
@@ -229,7 +229,7 @@
   },
   {
     "id": 9,
-    "attributeName": "Material 9",
+    "propertyName": "Material 9",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
@@ -256,7 +256,7 @@
   },
   {
     "id": 10,
-    "attributeName": "Material 10",
+    "propertyName": "Material 10",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
