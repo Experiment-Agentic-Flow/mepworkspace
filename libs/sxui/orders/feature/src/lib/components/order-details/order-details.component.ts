@@ -352,7 +352,7 @@ export class OrderDetailsComponent implements OnInit {
   // we don't wnat to display that so we change the value to null
   private checkOrderRequiredByDate(order: OrderResponse) {
     if(order.requiredByDate != null) {
-      var orderDate = new Date(this.order?.requiredByDate).toISOString();
+      var orderDate = new Date(this.order.requiredByDate).toISOString();
       var minDate = new Date('0001-01-01T00:00:00Z').toISOString();
 
       if(orderDate === minDate){
