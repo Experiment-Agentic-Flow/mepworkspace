@@ -1,19 +1,19 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+.row {
+  margin-left: 0px !important;
+  margin-right: 0px !important;
+}
+
 .attribute-value {
   background-color: $col_white;
 
-  &-container {
-    padding: 10px;
-  }
-
   &-header {
+    margin: 10px;
     .filter-btn {
-      margin: 10px 0px;
       display: flex;
     }
     .source-file {
-      margin: 10px 0px;
       display: flex;
       flex-direction: row-reverse;
       .source-btn {
