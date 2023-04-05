@@ -37,7 +37,7 @@
         </dx-number-box>
         <div
           *ngIf="measureForm.controls.length.errors?.required && measureForm.controls.length.touched && isValidationEnabled"
-          class="t-input-error-message"
+          class="theme-input-error-message"
           data-test-error="length"
         >
           {{ t('lengthRequired') }}
@@ -64,7 +64,7 @@
         </dx-number-box>
         <div
           *ngIf="measureForm.controls.count.errors?.required && measureForm.controls.count.touched && isValidationEnabled"
-          class="t-input-error-message"
+          class="theme-input-error-message"
           data-test-error="count"
         >
           {{ t('countRequired') }}

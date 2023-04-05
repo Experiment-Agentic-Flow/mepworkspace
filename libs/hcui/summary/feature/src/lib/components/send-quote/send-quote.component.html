@@ -12,7 +12,7 @@
         [placeholder]="t('quoteName')"
         (focusin)="startEditSubject()" (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()"
         type="text" #sendQuoteTitleEdit="ngModel" [mepUniqueQuoteName]="sendQuoteTitleEdit" />
-      <div class="t-input-error-message" *ngIf="(sendQuoteTitleEdit.invalid)">
+      <div class="theme-input-error-message" *ngIf="(sendQuoteTitleEdit.invalid)">
         <div *ngIf="sendQuoteTitleEdit.errors.required && (!sendQuoteTitleEdit.pristine || submitQuoteForm.submitted)">
           {{t('quoteNameRequired')}}
         </div>
@@ -27,14 +27,14 @@
       <div class="field-label">{{t('estimatorName')}}</div>
       <input id="estimator-name" type="text" class="t-input" [(ngModel)]="sendQuoteModel.fromName"
         required maxlength="255" name="estimator-name" #estimatorname="ngModel" (blur)="nameChanged($event)"/>
-      <div class="t-input-error-message" *ngIf="estimatorname.invalid && submitQuoteForm.submitted">
+      <div class="theme-input-error-message" *ngIf="estimatorname.invalid && submitQuoteForm.submitted">
         {{t('estimatorNameRequired')}}
       </div>
 
       <div class="field-label">{{t('estimatorEmail')}}</div>
       <input id="estimator-email" type="text" class="t-input" [(ngModel)]="sendQuoteModel.fromAddress"
         required email maxlength="255" name="estimator-email" #estimatoremail="ngModel" (blur)="emailChanged($event)"/>
-      <div class="t-input-error-message" *ngIf="estimatoremail.invalid && submitQuoteForm.submitted">
+      <div class="theme-input-error-message" *ngIf="estimatoremail.invalid && submitQuoteForm.submitted">
         <div *ngIf="estimatoremail.errors.required">
           {{t('estimatorEmailRequired')}}
         </div>
@@ -77,7 +77,7 @@
       <div class="field-label">{{t('message')}}</div>
       <textarea id="send-quote-message" name="send-quote-message" [(ngModel)]="sendQuoteModel.htmlContent"
         (keyup)="textAreaKeyUp($event)" maxlength="5000"></textarea>
-      <div class="t-input-error-message" *ngIf="isQuoteMessageInvalid">
+      <div class="theme-input-error-message" *ngIf="isQuoteMessageInvalid">
         {{t('noMessageError')}}
       </div>
     </div>
@@ -93,16 +93,16 @@
           <span title="{{attachment.fileName}}">{{attachment.fileName}}</span>
           <i class="ticons ticons-trash_outline" (click)="deleteAttachment(i)"></i>
         </div>
-        <div class="t-input-error-message" *ngIf="attachedFiles[i] && checkFileSizeLimit(attachedFiles[i]) > 10">
+        <div class="theme-input-error-message" *ngIf="attachedFiles[i] && checkFileSizeLimit(attachedFiles[i]) > 10">
           {{t('singleFileTooLarge', { fileSizeMB: checkFileSizeLimit(attachedFiles[i]).toFixed(2) } )}}
           <!-- File too large: Max file size is 10MB. This file is {{checkFileSizeLimit(attachedFiles[i]).toFixed(2)}}MB -->
         </div>
       </div>
-      <div class="t-input-error-message" *ngIf="allFilesUnderLimit() && totalFileSizeMB > 25">
+      <div class="theme-input-error-message" *ngIf="allFilesUnderLimit() && totalFileSizeMB > 25">
         {{t('totalFilesTooLarge', { totalFileSizeMB: totalFileSizeMB.toFixed(2)}) }}
         <!-- Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB.toFixed(2)}}MB -->
       </div>
-      <div class="t-input-error-message" *ngIf="allFilesUnderLimit() && totalFileSizeMB <= 25 && sendQuoteModel.attachments.length > maxNumAttachments">
+      <div class="theme-input-error-message" *ngIf="allFilesUnderLimit() && totalFileSizeMB <= 25 && sendQuoteModel.attachments.length > maxNumAttachments">
         {{t('tooManyAttachments', { maximum: maxNumAttachments })}}
       </div>
     </div>
