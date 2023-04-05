@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/canvas-framework/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/canvas-framework/feature/karma.conf.js",
         "stylePreprocessorOptions": {
-          "includePaths": ["trimbleThemes/hcui"]
+          "includePaths": ["trimbleThemes"]
         }
       },
       "outputs": ["{workspaceRoot}/testreports/shared-canvas-framework-feature"]

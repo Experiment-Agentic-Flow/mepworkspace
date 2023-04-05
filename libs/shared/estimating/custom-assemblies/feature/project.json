@@ -22,7 +22,7 @@
         "karmaConfig": "libs/shared/estimating/custom-assemblies/feature/karma.conf.js",
         "codeCoverageExclude": ["**/debug-tools-panel/**"],
         "stylePreprocessorOptions": {
-          "includePaths": ["trimbleThemes/hcui"]
+          "includePaths": ["trimbleThemes"]
         }
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-custom-assemblies-feature"]
