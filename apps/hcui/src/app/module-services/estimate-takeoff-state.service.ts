@@ -88,7 +88,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private projectsFacade: ProjectsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private assembliesHelper: AssembliesHelper,
+    private assembliesHelper: AssembliesHelper
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -151,13 +151,17 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       this.estimatesFacade.selectedEstimateIndustry$,
       featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
-      this.licenseFacade.isNALicenseFlag$
+      this.licenseFacade.isNALicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
       map(([license, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
         const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
         if (featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
-          return this.assembliesHelper.checkRegionWithIndustries(regionsIndustriesConfig, applicationSettings.region, [estimateIndustry]);
+          return this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+            regionsIndustriesConfig,
+            applicationSettings.region,
+            [estimateIndustry]
+          );
         }
         return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       })
@@ -198,7 +202,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.saveTakeoff(lineItems, annotationGroup);
   }
 
-  unlinkAnnotation(unlinkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string }) {
+  unlinkAnnotation(unlinkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
     this.takeoffOrchestratorFacade.unlinkAnnotation(unlinkItem);
   }
 

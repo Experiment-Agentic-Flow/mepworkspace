@@ -39,7 +39,7 @@ export class AssembliesComponent implements OnInit, OnDestroy {
   ) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
       const regionsIndustriesConfig = this.assembliesFeatureConfig.regionsIndustriesConfig.regionsIndustries;
-      this.selectedIndustries = this.assembliesHelper.getOrderedRegionIndustries(
+      this.selectedIndustries = this.assembliesHelper.getOrderedSelectedSupportedIndustries(
         regionsIndustriesConfig,
         settings.region,
         settings.selectedIndustries

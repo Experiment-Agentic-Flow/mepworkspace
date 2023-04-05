@@ -1,4 +1,5 @@
 import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { AnnotationCanvas, IImageOptions } from 'fabric/fabric-impl';
 import { MockInstance } from 'ng-mocks';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -19,6 +20,10 @@ describe('Active Canvas', () => {
         y: 150,
         scale: 1 / 16,
       };
+      (ActiveCanvas.backgroundCanvas.setPosition as jasmine.Spy).and.callFake(function () {
+        this.viewportTransform = [1 / 16, 0, 0, 0, 100, 150, 0];
+        return this;
+      });
 
       ActiveCanvas.setPosition(settings);
 
@@ -573,6 +578,29 @@ describe('Active Canvas', () => {
         opacity: 0.4,
       });
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(mockImage, '#A12345');
+    });
+  });
+
+  describe('invertTransformMatrix', () => {
+    it('happy', () => {
+      const matrix: TransformMatrix = {
+        a: 1.0000760710389012,
+        b: 0.00015756041739458374,
+        c: -0.00015756041739460293,
+        d: 1.0000760710389012,
+        tx: 55.93318201574115,
+        ty: -0.4357795432520857,
+      };
+
+      const result = ActiveCanvas.invertTransformMatrix(matrix);
+
+      expect(result).toBeDefined();
+      expect(result.a).toBeCloseTo(0.99992, 5);
+      expect(result.b).toBeCloseTo(-0.00016, 5);
+      expect(result.c).toBeCloseTo(0.00016, 5);
+      expect(result.d).toBeCloseTo(0.99992, 5);
+      expect(result.tx).toBeCloseTo(-55.92886, 5);
+      expect(result.ty).toBeCloseTo(0.44456, 5);
     });
   });
 

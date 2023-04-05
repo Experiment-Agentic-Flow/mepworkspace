@@ -162,6 +162,24 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
+        id: 'link',
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => !(rows.length > 0 && rows[0].annotationGroupId == null))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0 && rows[0].annotationGroupId == null
+                ? this.translocoService.translate('estimateTakeoffFeature.linkButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledLinkButtonTooltip')
+            )
+          ),
+        visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
+        imageSrc: 'assets/estimation/images/link.svg',
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
         id: 'unlink',
         disableItem$: this.selectedRows
           .asObservable()

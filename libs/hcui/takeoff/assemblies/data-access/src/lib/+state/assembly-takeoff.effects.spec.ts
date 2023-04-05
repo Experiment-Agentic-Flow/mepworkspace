@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { of, ReplaySubject } from 'rxjs';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
+import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import { AssemblyTakeoffEffects } from './assembly-takeoff.effects';
 
 describe('AssemblyTakeoffEffects', () => {
@@ -38,91 +40,101 @@ describe('AssemblyTakeoffEffects', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('loadDetails$', () => {
-    describe('Content Provider Lookup', () => {
-      it('should load details from the content provider that matches the content that was selected', () => {
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
-
-        const expectedProvider = {
-          providerKey: 'test-catalog',
-          getContentDetails: (): any => {},
-        };
-
-        const getContentDetailsSpy = spyOn(expectedProvider, 'getContentDetails').and.returnValue(of({}));
-        const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-        mockStateService.contentProviders$ = of([
-          expectedProvider,
-          { providerKey: 'other-provider', getContentDetails: () => undefined },
-        ] as any);
-
-        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
-        const effect = TestBed.inject(AssemblyTakeoffEffects);
-        effect.loadDetails$.subscribe();
-
-        expect(getContentDetailsSpy).toHaveBeenCalledTimes(1);
-      });
-
-      it('should not call getContentDetails if no provider is found', () => {
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
-
-        const expectedProvider = {
-          providerKey: 'other-provider',
-          getContentDetails: (): any => {},
-        };
-
-        const getContentDetailsSpy = spyOn(expectedProvider, 'getContentDetails').and.returnValue(of({}));
-        const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-        mockStateService.contentProviders$ = of([expectedProvider] as any);
-
-        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
-        const effect = TestBed.inject(AssemblyTakeoffEffects);
-        effect.loadDetails$.subscribe();
-
-        expect(getContentDetailsSpy).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('Dispatched Actions', () => {
+  describe('contentLoading$', () => {
+    it('should dispatch a contentLoading action when content has been selected for takeoff', () => {
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
-      const provider = {
+      actions$.next(AssemblyTakeoffAction.contentSelected(selectedContent));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.contentLoading$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoading(selectedContent));
+    });
+  });
+
+  describe('loadContent$', () => {
+    it('should load additional content details from the correct provider when content has been selected for takeoff', () => {
+      const expectedProvider = {
         providerKey: 'test-catalog',
-        getContentDetails: (): any => {},
+        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of({})),
       };
 
-      it('should dispatch takeoffDetailsLoaded action with the item details', () => {
-        const itemDetails = {
-          catalog: 'test-catalog',
-          catalogNumber: 'cat-no',
-          itemDescription: 'desc',
-          itemId: 'item-id-1',
-          measureType: 'count',
-          manufacturerName: 'manu',
-        };
-        spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
-        const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-        mockStateService.contentProviders$ = of([provider] as any);
+      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      mockStateService.contentProviders$ = of([
+        expectedProvider,
+        { providerKey: 'other-provider', getContentDetails: () => undefined },
+      ] as any);
 
-        actions$.next(SharedTakeoffAction.contentSelected(selectedContent));
-        const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
+      actions$.next(AssemblyTakeoffAction.contentSelected(selectedContent));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
 
-        const emits: any[] = [];
-        effect.loadDetails$.subscribe((action) => emits.push(action));
+      // Act
+      effect.loadContent$.subscribe();
 
-        expect(emits).toEqual(
-          jasmine.arrayContaining([
-            SharedTakeoffAction.takeoffDetailsLoaded({
-              takeoff: <any>{
-                catalog: 'test-catalog',
-                catalogNumber: 'cat-no',
-                description: 'desc',
-                itemId: 'item-id-1',
-                measureType: 'count',
-                manufacturer: 'manu',
-              },
-            }),
-          ])
-        );
-      });
+      // Assert
+      expect(expectedProvider.getContentDetails).toHaveBeenCalled();
+    });
+
+    it('should dispatch a content details loaded action containing the loaded details', () => {
+      const contentDetails = {
+        catalog: 'test-catalog',
+        itemId: 'item-id',
+        catalogNumber: 'cat-no',
+        itemDescription: 'assembly',
+        measureType: ItemMeasureType.Count,
+        manufacturerName: 'Trimble',
+      };
+
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: () => of(contentDetails),
+      };
+
+      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      mockStateService.contentProviders$ = of([expectedProvider] as any);
+
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
+      actions$.next(AssemblyTakeoffAction.contentSelected(selectedContent));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      // Act
+      const emits = [];
+      effect.loadContent$.subscribe((action) => emits.push(action));
+
+      // Assert
+      expect(emits[0]).toEqual(AssemblyTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+    });
+  });
+
+  describe('takeoffDetails$', () => {
+    it('should map content details loaded action into takeoff details loaded action', () => {
+      const contentDetails = {
+        catalog: 'test-catalog',
+        itemId: 'item-id',
+        catalogNumber: 'cat-no',
+        itemDescription: 'assembly',
+        measureType: ItemMeasureType.Count,
+        manufacturerName: 'Trimble',
+      };
+      actions$.next(AssemblyTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.takeoffDetails$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        SharedTakeoffAction.takeoffDetailsLoaded({
+          takeoff: {
+            catalog: 'test-catalog',
+            itemId: 'item-id',
+            catalogNumber: 'cat-no',
+            description: 'assembly',
+            measureType: ItemMeasureType.Count,
+            manufacturer: 'Trimble',
+          } as any,
+        })
+      );
     });
   });
 });
