@@ -38,7 +38,7 @@
     <div *dxTemplate="let data of 'content'">
       <form [formGroup]="manageFolderForm" id="manageFolderForm" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
         <div class="form-group">
-          <label class="theme-input-label t-input-required-asterisk">{{
+          <label class="theme-input-label theme-input-required-asterisk">{{
             t('assemblies.manageFolder.folderNameLabel')
           }}</label>
           <input

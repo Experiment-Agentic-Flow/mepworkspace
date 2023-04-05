@@ -96,11 +96,6 @@ button.t-input-icon {
   font-weight: 600;
 }
 
-//This can be replaced with .theme-input-required-asterisk:after that have more margin-left: 4px;
-.t-input-required-asterisk:after {
-  color: $col_red;
-  content: ' *';
-}
 // !! THESE SHOULD BE REMOVED
 
 .theme-input {
