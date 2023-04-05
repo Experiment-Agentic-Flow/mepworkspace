@@ -48,22 +48,22 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result.unlinkInformation).toBe(undefined);
   });
 
-  it('should set deleteInformation when deleteTakeoffSuccess()', () => {
+  it('should set deleteTakeoffInformation when deleteTakeoffSuccess()', () => {
     const deleteInformation = { success: true, annotationGroupId: 'test_id1' };
     const action = TakeoffOrchestratorActions.deleteTakeoffSuccess({ deleteInformation: deleteInformation });
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
     expect(result).toBeDefined();
-    expect(result.deleteInformation).toBe(deleteInformation);
+    expect(result.deleteTakeoffInformation).toBe(deleteInformation);
   });
 
-  it('should set deleteInformation with undefined when deleteTakeoffWithSagaCompleted()', () => {
+  it('should set deleteTakeoffInformation with undefined when deleteTakeoffWithSagaCompleted()', () => {
     const action = TakeoffOrchestratorActions.deleteTakeoffWithSagaCompleted();
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
     expect(result).toBeDefined();
-    expect(result.deleteInformation).toBe(undefined);
+    expect(result.deleteTakeoffInformation).toBe(undefined);
   });
 });

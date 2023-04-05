@@ -471,7 +471,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
     if (this.isDeleteTakeoffSagaEnabled) {
-      this.takeoffOrchestratorFacade.startDeleteTakeoff({
+      this.stateService.startDeleteTakeoff({
         estimateLineItemId: itemId,
         annotationGroupId: annotationGroupIdToDelete,
         estimateId: this.selectedEstimateId,

@@ -179,7 +179,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureTopazDiscoveryUK$ = this.licenseFacade.featureTopazDiscoveryUK$;
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
     this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
-    this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteSuccessfully$;
+    this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

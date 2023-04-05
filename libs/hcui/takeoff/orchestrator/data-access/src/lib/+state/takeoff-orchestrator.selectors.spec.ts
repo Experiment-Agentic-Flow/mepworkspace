@@ -9,10 +9,10 @@ describe('TakeoffOrchestrator Selectors', () => {
     expect(result).toEqual(expected);
   });
 
-  it("getDeleteSuccessResult() should return the value of 'deleteInformation.success'", () => {
+  it("getDeleteTakeoffSuccessResult() should return the value of 'deleteTakeoffInformation.success'", () => {
     const expected = true;
-    const storeState = { takeoffOrchestrator: { deleteInformation: { success: expected } } };
-    const result = takeoffOrchestratorQuery.getDeleteSuccessResult(storeState);
+    const storeState = { takeoffOrchestrator: { deleteTakeoffInformation: { success: expected } } };
+    const result = takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult(storeState);
 
     expect(result).toEqual(expected);
   });

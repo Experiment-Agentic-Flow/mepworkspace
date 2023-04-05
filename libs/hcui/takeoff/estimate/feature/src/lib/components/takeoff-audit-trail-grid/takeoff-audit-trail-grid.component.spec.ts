@@ -83,7 +83,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isUnlinkedSuccessfully$() {
         return of(false);
       },
-      unlinkAnnotation() {}
+      unlinkAnnotation() {},
+      startDeleteTakeoff() {},
+      get isDeleteTakeoffSagaEnabled$() {
+        return EMPTY;
+      },
+      get isDeleteTakeoffSuccessfully$() {
+        return EMPTY;
+      }
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -1758,5 +1765,89 @@ describe('TakeoffAuditTrailGridComponent', () => {
         });
       });
     });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isDeleteTakeoffSagaEnabled with isDeleteTakeoffSagaEnabled$ value', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(testcase));
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isDeleteTakeoffSagaEnabled).toEqual(testcase);
+    });
+  });
+
+  it('should call refreshGrid when isDeleteTakeoffSagaEnabled$ and isDeleteTakeoffSuccessfully$ are true', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(true));
+    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+
+    const component = fixture.componentInstance;
+    component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+    fixture.detectChanges();
+
+    expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+  });
+
+  [
+    { isDeleteTakeoffSagaEnabled: false, isDeleteTakeoffSuccessfully: true },
+    { isDeleteTakeoffSagaEnabled: true, isDeleteTakeoffSuccessfully: false },
+    { isDeleteTakeoffSagaEnabled: false, isDeleteTakeoffSuccessfully: false },
+  ].forEach((item) => {
+    it('should not call refreshGrid when isDeleteTakeoffSagaEnabled$ or isDeleteTakeoffSuccessfully$ are false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(item.isDeleteTakeoffSagaEnabled));
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(item.isDeleteTakeoffSuccessfully));
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should call startDeleteTakeoff when isDeleteTakeoffSagaEnabled$ is true on deleteSelectedRow', () => {
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(true));
+    const startDeleteTakeoffSpy = spyOn(stateService, 'startDeleteTakeoff');
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const selectedRowData = { id: '123456', annotationGroupId: '789', estimateId: '112' };
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [<any>{ id: '31', quantity: 10 }, selectedRowData],
+      },
+    });
+    fixture.detectChanges();
+
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: <any>{
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedRowData]),
+        },
+      },
+    };
+    component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRowData] });
+    fixture.detectChanges();
+
+    component.deleteSelectedRow();
+
+    const expectedDeleteItem = {
+      estimateLineItemId: selectedRowData.id,
+      annotationGroupId: selectedRowData.annotationGroupId,
+      estimateId: selectedRowData.estimateId,
+    };
+    expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
   });
 });
