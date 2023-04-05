@@ -1,31 +1,32 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CanvasComponent, ToolbarComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import {
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
+  CanvasCommand,
   COMMAND,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import {
+  CompareDrawingsToolbarComponent,
+  DrawingViewToolbarComponent,
+} from '@hcworkspace/shared/estimating/annotations/feature';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
-import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
-import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
+import { CompareDrawingsComponent } from './compare-drawings.component';
 
-describe('CompareDrawingsBaseComponent', () => {
-  let component: CompareDrawingsBaseComponent;
-  let fixture: ComponentFixture<CompareDrawingsBaseComponent>;
+describe('CompareDrawingsComponent', () => {
+  let component: CompareDrawingsComponent;
+  let fixture: ComponentFixture<CompareDrawingsComponent>;
   let canvasManager: CanvasManager;
   let annotationsFacade: AnnotationsFacade;
   let annotationsConfig: AnnotationsConfig;
@@ -79,7 +80,7 @@ describe('CompareDrawingsBaseComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
       declarations: [
-        CompareDrawingsBaseComponent,
+        CompareDrawingsComponent,
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(CanvasComponent),
         MockComponent(DrawingViewToolbarComponent),
@@ -101,7 +102,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
   beforeEach(() => {
     annotationsFacade.drawingCompareMatrix$ = of();
-    fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+    fixture = TestBed.createComponent(CompareDrawingsComponent);
     component = fixture.componentInstance;
     component.drawingCompareConfig = <any>{ originalDrawing: { name: 'abc' }, revisedDrawing: { name: 'def' } };
     fixture.detectChanges();
@@ -595,7 +596,7 @@ describe('CompareDrawingsBaseComponent', () => {
       });
 
       it('should set the value saveOverlays to the value emitted', () => {
-        const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+        const fixture = TestBed.createComponent(CompareDrawingsComponent);
         const component = fixture.componentInstance;
         expect(component.saveOverlaysEnabled).toBe(true);
       });
@@ -791,20 +792,20 @@ describe('CompareDrawingsBaseComponent', () => {
         component.saveOverlaysEnabled = true;
         component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
         component.drawingCompareConfig = <any>{
-            originalDrawing: {
-              id: 'orig_1234',
-              name: 'Original_Drawing',
-              imagePath: 'http://test_original_imagePath',
-              pngPath: 'http://test_original_pngPath',
-              transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-            },
-            revisedDrawing: {
-              id: 'rev_5678',
-              name: 'Revised_drawing',
-              imagePath: 'http://test_revised_imagePath',
-              pngPath: 'http://test_revised_pngPath',
-            },
-          };
+          originalDrawing: {
+            id: 'orig_1234',
+            name: 'Original_Drawing',
+            imagePath: 'http://test_original_imagePath',
+            pngPath: 'http://test_original_pngPath',
+            transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          },
+          revisedDrawing: {
+            id: 'rev_5678',
+            name: 'Revised_drawing',
+            imagePath: 'http://test_revised_imagePath',
+            pngPath: 'http://test_revised_pngPath',
+          },
+        };
         const saveDrawingOverlaySpy = spyOn(stateService, 'saveDrawingOverlay');
 
         component.onCopyAllAnnotations();
@@ -852,20 +853,20 @@ describe('CompareDrawingsBaseComponent', () => {
             component.saveOverlaysEnabled = true;
             component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
             component.drawingCompareConfig = <any>{
-                originalDrawing: {
-                  id: 'orig_1234',
-                  name: 'Original_Drawing',
-                  imagePath: 'http://test_original_imagePath',
-                  pngPath: 'http://test_original_pngPath',
-                  transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-                },
-                revisedDrawing: {
-                  id: 'rev_5678',
-                  name: 'Revised_drawing',
-                  imagePath: 'http://test_revised_imagePath',
-                  pngPath: 'http://test_revised_pngPath',
-                },
-              };
+              originalDrawing: {
+                id: 'orig_1234',
+                name: 'Original_Drawing',
+                imagePath: 'http://test_original_imagePath',
+                pngPath: 'http://test_original_pngPath',
+                transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+              },
+              revisedDrawing: {
+                id: 'rev_5678',
+                name: 'Revised_drawing',
+                imagePath: 'http://test_revised_imagePath',
+                pngPath: 'http://test_revised_pngPath',
+              },
+            };
 
             component.onCopyAllAnnotations();
 
@@ -932,20 +933,20 @@ describe('CompareDrawingsBaseComponent', () => {
             component.saveOverlaysEnabled = true;
             component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
             component.drawingCompareConfig = <any>{
-                originalDrawing: {
-                  id: 'orig_1234',
-                  name: 'Original_Drawing',
-                  imagePath: 'http://test_original_imagePath',
-                  pngPath: 'http://test_original_pngPath',
-                  transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-                },
-                revisedDrawing: {
-                  id: 'rev_5678',
-                  name: 'Revised_drawing',
-                  imagePath: 'http://test_revised_imagePath',
-                  pngPath: 'http://test_revised_pngPath',
-                },
-              };
+              originalDrawing: {
+                id: 'orig_1234',
+                name: 'Original_Drawing',
+                imagePath: 'http://test_original_imagePath',
+                pngPath: 'http://test_original_pngPath',
+                transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+              },
+              revisedDrawing: {
+                id: 'rev_5678',
+                name: 'Revised_drawing',
+                imagePath: 'http://test_revised_imagePath',
+                pngPath: 'http://test_revised_pngPath',
+              },
+            };
 
             component.onCopyAllAnnotations();
 
@@ -1118,7 +1119,7 @@ describe('CompareDrawingsBaseComponent', () => {
         originalDrawing: { id: 'orig_1234', name: 'Original_Drawing' },
         revisedDrawing: { id: 'rev_5678', name: 'Revised' },
       };
-      component.currentMatrix =  { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      component.currentMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const deactivateSpy = spyOn(component, 'deactivateDrawingCompareMode');
       const selectSpy = spyOn(stateService, 'selectDrawing');
 
@@ -1159,21 +1160,21 @@ describe('CompareDrawingsBaseComponent', () => {
         annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
         component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
-            component.drawingCompareConfig = <any>{
-                originalDrawing: {
-                  id: 'orig_1234',
-                  name: 'Original_Drawing',
-                  imagePath: 'http://test_original_imagePath',
-                  pngPath: 'http://test_original_pngPath',
-                  transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-                },
-                revisedDrawing: {
-                  id: 'rev_5678',
-                  name: 'Revised_drawing',
-                  imagePath: 'http://test_revised_imagePath',
-                  pngPath: 'http://test_revised_pngPath',
-                },
-              };
+        component.drawingCompareConfig = <any>{
+          originalDrawing: {
+            id: 'orig_1234',
+            name: 'Original_Drawing',
+            imagePath: 'http://test_original_imagePath',
+            pngPath: 'http://test_original_pngPath',
+            transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          },
+          revisedDrawing: {
+            id: 'rev_5678',
+            name: 'Revised_drawing',
+            imagePath: 'http://test_revised_imagePath',
+            pngPath: 'http://test_revised_pngPath',
+          },
+        };
         component.currentMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
         const deactivateSpy = spyOn(component, 'deactivateDrawingCompare');
         const selectSpy = spyOn(stateService, 'selectDrawing');
@@ -1456,7 +1457,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
     describe('saveOverlaySubmitButtonIsEnabled', () => {
       it('should return false if input is null or only empty/whitespace', () => {
-        const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+        const fixture = TestBed.createComponent(CompareDrawingsComponent);
         const component = fixture.componentInstance;
         var test1 = component.saveOverlaySubmitButtonIsEnabled(null);
         var test2 = component.saveOverlaySubmitButtonIsEnabled('');
@@ -1468,7 +1469,7 @@ describe('CompareDrawingsBaseComponent', () => {
       });
 
       it('should return true if input is not null or not only empty/whitespace', () => {
-        const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+        const fixture = TestBed.createComponent(CompareDrawingsComponent);
         const component = fixture.componentInstance;
         var test1 = component.saveOverlaySubmitButtonIsEnabled('null');
         var test2 = component.saveOverlaySubmitButtonIsEnabled('____');

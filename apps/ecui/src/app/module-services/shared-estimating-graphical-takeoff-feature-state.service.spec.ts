@@ -6,7 +6,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
@@ -263,6 +263,57 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       subject.setDrawingsListFilterText(searchText);
 
       expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledOnceWith(searchText);
+    });
+  });
+
+  describe('Swap Drawings', () => {
+    it('should call drawingsFacade.swapDrawings', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.swapDrawings('orig_id_1234', 'rev_id_1234', 'new Original name', {
+        a: 1,
+        b: 2,
+        c: 3,
+        d: 4,
+        tx: 5,
+        ty: 6,
+      });
+
+      expect(drawingFacade.swapDrawings).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', 'new Original name', {
+        a: 1,
+        b: 2,
+        c: 3,
+        d: 4,
+        tx: 5,
+        ty: 6,
+      });
+    });
+  });
+
+  describe('saveDrawingOverlay', () => {
+    it('should call saveDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay' } as DrawingOverlay;
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.saveDrawingOverlay(overlayMock, true);
+
+      expect(drawingsFacade.saveDrawingOverlay).toHaveBeenCalledOnceWith(overlayMock, true);
+    });
+  });
+
+  describe('replaceDrawingOverlay', () => {
+    it('should call replaceDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.replaceDrawingOverlay(overlayMock);
+
+      expect(drawingsFacade.replaceDrawingOverlay).toHaveBeenCalled();
     });
   });
 });

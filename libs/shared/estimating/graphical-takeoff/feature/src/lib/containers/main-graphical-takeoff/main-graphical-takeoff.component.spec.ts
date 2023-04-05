@@ -2,17 +2,17 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { By } from '@angular/platform-browser';
 import {
   CanvasComponent,
-  HoverPanelComponent,
   StateService as CanvasStateService,
+  HoverPanelComponent,
   ToolsProvider,
   ToolsService,
 } from '@hcworkspace/shared/canvas-framework/feature';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   CANVAS_OBJECT_GROUP_TYPE,
+  CanvasCallback,
+  CanvasCommand,
   COMMAND,
   LinkType,
   MultiPageRunInfo,
@@ -94,7 +94,7 @@ import {
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
@@ -256,6 +256,11 @@ describe('MainGraphicalTakeoffComponent', () => {
       enableDetachedWindowSelect$: of(false),
       featureFlagData$: EMPTY,
       selectedSubJob$: EMPTY,
+      swapDrawings() {},
+      saveDrawingOverlay() {},
+      replaceDrawingOverlay() {},
+      drawingOverlays$: EMPTY,
+      isDrawingsLoaded$: EMPTY,
     } as StateService;
 
     canvasStateService = <any>{
@@ -324,18 +329,22 @@ describe('MainGraphicalTakeoffComponent', () => {
     ]);
     drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = EMPTY;
 
-    estimatesFacade = MockService(EstimatesFacade);
-    estimatesFacade.selectedSubJob$ = EMPTY;
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedSubJob$: EMPTY,
+    });
 
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
-    stylesFacade = MockService(StylesFacade);
-    stylesFacade.toggleCreateStyleDialog = () => {};
+    stylesFacade = MockService(StylesFacade, {
+      jobStyles$: EMPTY,
+      toggleCreateStyleDialog: () => {},
+    });
 
-    annotationFiltersService = MockService(AnnotationFiltersService);
+    annotationFiltersService = MockService(AnnotationFiltersService, {
+      baseFilters$: NEVER,
+    });
     spyOnAllFunctions(annotationFiltersService);
-    annotationFiltersService.baseFilters$ = NEVER;
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
