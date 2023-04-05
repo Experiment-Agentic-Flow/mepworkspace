@@ -7,5 +7,5 @@ export interface CopyJobResult {
   takeoffs: any;
   measurements: any;
   layers: any;
-  jobStyles: boolean;
+  jobStyles: any;
 }
