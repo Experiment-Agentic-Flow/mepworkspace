@@ -1,5 +1,4 @@
-
-namespace liveCount_e2e.TestData
+namespace liveCount_e2e.TestData.AutoCount
 {
   class ValuesSliderAutoCount
   {
