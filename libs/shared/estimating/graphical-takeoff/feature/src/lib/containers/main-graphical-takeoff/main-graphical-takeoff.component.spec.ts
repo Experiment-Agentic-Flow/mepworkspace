@@ -27,6 +27,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
@@ -304,7 +305,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-    canvasManager.loadedDrawingUrl$ = new BehaviorSubject<string>(null) as Observable<string>;
+    canvasManager.loadedDrawingId$ = new BehaviorSubject<string>(null) as Observable<string>;
 
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
@@ -575,7 +576,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('navigationToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
       (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
-      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('test-png-path');
+      (canvasManager.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
 
       component.navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -585,9 +586,10 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should emit true if selected drawing is not digital', (done) => {
       (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
-      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('test-png-path');
+      (canvasManager.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
 
       component.navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -595,86 +597,17 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    it('should emit true if selected drawing url is not loaded', (done) => {
+    it('should emit true if selected drawing is not loaded on canvas', (done) => {
       (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('something-else');
+      (canvasManager.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
 
       component.navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
-        done();
-      });
-    });
-
-    it('should emit true if no drawing url was loaded and all of the drawing paths are defined', (done) => {
-      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
-        isDigitalDrawing: true,
-        imagePath: 'test-svg-path',
-        pngPath: 'test-png-path',
-        pdfPath: 'test-pdf-path',
-      } as Drawing);
-      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next(null);
-
-      component.navigationToolsDisabled$.subscribe((disabled) => {
-        expect(disabled).toBe(true);
-        done();
-      });
-    });
-
-    it('should emit true if no drawing url was loaded and one of the drawing paths is null', (done) => {
-      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
-        isDigitalDrawing: true,
-        imagePath: 'test-svg-path',
-        pngPath: 'test-png-path',
-        pdfPath: null,
-      } as Drawing);
-      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next(null);
-
-      component.navigationToolsDisabled$.subscribe((disabled) => {
-        expect(disabled).toBe(true);
-        done();
-      });
-    });
-
-    it('should emit false if selected drawing svg url is loaded', (done) => {
-      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
-        isDigitalDrawing: true,
-        imagePath: 'test-svg-path',
-        pngPath: 'test-png-path',
-      } as Drawing);
-      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('test-svg-path');
-
-      component.navigationToolsDisabled$.subscribe((disabled) => {
-        expect(disabled).toBe(false);
-        done();
-      });
-    });
-
-    it('should emit false if selected drawing png url is loaded', (done) => {
-      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
-        isDigitalDrawing: true,
-        pngPath: 'test-png-path',
-      } as Drawing);
-      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('test-png-path');
-
-      component.navigationToolsDisabled$.subscribe((disabled) => {
-        expect(disabled).toBe(false);
-        done();
-      });
-    });
-
-    it('should emit false if selected drawing pdf url is loaded', (done) => {
-      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
-        isDigitalDrawing: true,
-        pdfPath: 'test-pdf-path',
-      } as Drawing);
-      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('test-pdf-path');
-
-      component.navigationToolsDisabled$.subscribe((disabled) => {
-        expect(disabled).toBe(false);
         done();
       });
     });
@@ -3280,6 +3213,26 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('styleLevel setup in ngOnInit', () => {
+    it('should set style level as company when style industry selection flag is disabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(false);
+
+      component.ngOnInit();
+
+      expect(component.styleLevel).toEqual(StyleLevel.Company);
+    });
+
+    it('should set style level as job when style industry selection flag is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(true);
+
+      component.ngOnInit();
+
+      expect(component.styleLevel).toEqual(StyleLevel.Job);
+    });
+  });
+
   describe('allLayers$ subscribe in ngOnInit', () => {
     it('should set value for layers', () => {
       const layers = new Object() as LayerNode[];
@@ -4225,9 +4178,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       },
     ] as AnnotationGroup[];
     beforeEach(() => {
+      component.activeDrawing.id = 'test-drawing-id';
       component.activeDrawing.pngPath = '_imagePath_';
       component.activeDrawing.rotation = 90;
-      canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+      canvasManager.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(false);
       annotationsFacade.annotationGroups$ = of(groups);
       stateService.activeDrawingSearches$ = of([searchResult]);
@@ -4832,8 +4786,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         isDone: true,
       } as SearchResult;
 
-      component.activeDrawing.imagePath = '_imagePath_';
-      canvasManager.loadedDrawingUrl$ = of('_imagePathTest_');
+      component.activeDrawing.id = 'test-drawing-id';
+      canvasManager.loadedDrawingId$ = of('not-test-drawing-id');
 
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
@@ -4868,8 +4822,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       annotationsFacade.annotationGroups$ = of(newGroups);
       component.allCountableAnnotations = oldAnnotations;
 
-      component.activeDrawing.imagePath = '_imagePath_';
-      canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+      component.activeDrawing.id = 'test-drawing-id';
+      canvasManager.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(true);
 
       (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(expected);
@@ -4887,9 +4841,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         url: '_url_',
       } as SearchResult;
 
+      component.activeDrawing.id = 'test-drawing-id';
       component.activeDrawing.pngPath = '_url';
-      component.activeDrawing.imagePath = '_imagePath_';
-      canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+      canvasManager.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
 
@@ -4906,8 +4860,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as SearchResult;
 
       component.activeDrawing.pngPath = '_url';
-      component.activeDrawing.imagePath = '_imagePath_';
-      canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+      component.activeDrawing.id = 'test-drawing-id';
+      canvasManager.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
 
@@ -4917,7 +4871,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
     });
 
-    it('should update counts if search result is done, svg drawing is loaded and counted is not updated', () => {
+    it('should update counts if search result is done, drawing is loaded on canvas and counted is not updated', () => {
       const searchResult = {
         isDone: true,
         url: '_pngPath_',
@@ -4929,38 +4883,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         width: 200,
       };
 
-      component.activeDrawing.imagePath = '_imagePath_';
+      component.activeDrawing.id = 'test-drawing-id';
       component.activeDrawing.pngPath = '_pngPath_';
 
       (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
-      canvasManager.loadedDrawingUrl$ = of('_imagePath_');
-
-      stateService.isCountedUpdated$ = of(false);
-      stateService.activeDrawingSearches$ = of([searchResult]);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_pngPath_', [count]);
-    });
-
-    it('should update counts if search result is done, png drawing is loaded and counted is not updated', () => {
-      const searchResult = {
-        isDone: true,
-        url: '_pngPath_',
-      } as SearchResult;
-      const count: Count = {
-        centerX: 20,
-        centerY: 40,
-        height: 100,
-        width: 200,
-      };
-
-      component.activeDrawing.imagePath = undefined;
-      component.activeDrawing.pngPath = '_pngPath_';
-
-      (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
-      canvasManager.loadedDrawingUrl$ = of('_pngPath_');
+      canvasManager.loadedDrawingId$ = of('test-drawing-id');
 
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
@@ -4992,8 +4919,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       annotationsFacade.annotationGroups$ = of(groups);
       component.allCountableAnnotations = oldAnnotations;
 
-      component.activeDrawing.imagePath = '_imagePath_';
-      canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+      component.activeDrawing.id = 'test-drawing-id';
+      canvasManager.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(true);
 
       (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(oldAnnotations);
@@ -5277,7 +5204,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('onNavigateToLinkedView', () => {
     it('should navigate to the linked view', () => {
-      const link = { drawingId: 'dummy-id', viewport: { a: 321 } };
+      const link = { drawingId: 'dummy-id', viewport: { a: 1, tx: 2, ty: 3 } };
       fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
 
