@@ -190,10 +190,6 @@ export class SharedAnnotationStateService extends StateService {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
   }
 
-  setDrawingsListFilterText(filteredText: string) {
-    this.drawingsFacade.setDrawingsListFilterText(filteredText);
-  }
-
   getDrawingOverlays(estimateId: string) {
     this.drawingsFacade.getDrawingOverlays(estimateId);
   }

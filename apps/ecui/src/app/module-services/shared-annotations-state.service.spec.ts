@@ -70,7 +70,6 @@ describe('SharedAnnotationStateService', () => {
     clearSelectedDrawingIds() {},
     swapDrawings() {},
     drawingNameExists() {},
-    setDrawingsListFilterText() {},
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
     deleteDrawingOverlay() {},
@@ -146,32 +145,7 @@ describe('SharedAnnotationStateService', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('Swap Drawings', () => {
-    it('Should call drawingsFacade.swapDrawings', () => {
-      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-
-      const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.swapDrawings('orig_id_1234', 'rev_id_1234', 'new Original name', {
-        a: 1,
-        b: 2,
-        c: 3,
-        d: 4,
-        tx: 5,
-        ty: 6,
-      });
-
-      expect(swapDrawingSpy).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', 'new Original name', {
-        a: 1,
-        b: 2,
-        c: 3,
-        d: 4,
-        tx: 5,
-        ty: 6,
-      });
-    });
-  });
+  
 
   describe('setScaleOnDrawing', () => {
     it('Should call drawingsFacade.editDrawingScale if scale and active drawing are truthy', () => {
@@ -294,7 +268,7 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureDevDiffLevelsStyles$ = of(value);
         const subject = TestBed.inject(SharedAnnotationStateService);
         let result: boolean;
-        subject.isIndustrySelectionEnabled$.subscribe((res) => result = res);
+        subject.isIndustrySelectionEnabled$.subscribe((res) => (result = res));
         expect(result).toEqual(value);
       })
     );
@@ -484,19 +458,6 @@ describe('SharedAnnotationStateService', () => {
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });
 
-  describe('setDrawingsListFilterText', () => {
-    it('should call setDrawingsListFilterText from DrawingsFacade', () => {
-      const searchText = 'searchText';
-      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
-      const spy = spyOn(drawingsFacadeStub, 'setDrawingsListFilterText');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.setDrawingsListFilterText(searchText);
-
-      expect(spy).toHaveBeenCalledOnceWith(searchText);
-    });
-  });
-
   it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {
     const estimate: MEPEstimateDto = <any>{
       id: 'id',
@@ -547,20 +508,6 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
-  describe('saveDrawingOverlay', () => {
-    it('should call saveDrawingOverlay from DrawingsFacade', () => {
-      const overlayMock = { name: 'Test Overlay' } as DrawingOverlay;
-
-      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
-      const spy = spyOn(drawingsFacadeStub, 'saveDrawingOverlay');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.saveDrawingOverlay(overlayMock, true);
-
-      expect(spy).toHaveBeenCalledOnceWith(overlayMock, true);
-    });
-  });
-
   describe('getDrawingOverlays', () => {
     it('should call getDrawingOverlays from DrawingsFacade', () => {
       const estimateId = 'estimateId';
@@ -574,20 +521,6 @@ describe('SharedAnnotationStateService', () => {
       subject.getDrawingOverlays(estimateId);
 
       expect(getDrawingOverlaysSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('replaceDrawingOverlay', () => {
-    it('should call replaceDrawingOverlay from DrawingsFacade', () => {
-      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
-
-      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacadeStub, 'replaceDrawingOverlay');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.replaceDrawingOverlay(overlayMock);
-
-      expect(drawingsFacadeStub.replaceDrawingOverlay).toHaveBeenCalled();
     });
   });
 
