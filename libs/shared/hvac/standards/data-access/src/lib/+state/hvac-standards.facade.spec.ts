@@ -1,0 +1,224 @@
+import { TestBed } from '@angular/core/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import { Store } from '@ngrx/store';
+import { HvacStandardsFacade } from '../..';
+import * as hvacStandardsActions from './hvac-standards.actions';
+import { hvacStandardsQuery } from './hvac-standards.selectors';
+import { of, EMPTY } from 'rxjs';
+import { Gauge, Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
+
+describe('HvacStandardsFacade', () => {
+  const gauges : Gauge[] = [
+    { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+    { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+  ];
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [HvacStandardsFacade, provideMockStore()],
+    });
+  });
+
+  it('should be created', () => {
+    const subject = TestBed.inject(HvacStandardsFacade);
+    expect(subject).toBeTruthy();
+  });
+
+  it('should dispatch an action to initialize the shops', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    subject.initializeShop('DummyShopName');
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.initializeShop({ shopName: 'DummyShopName' }));
+  });
+
+  it('should return the selected shop id', () => {
+    const mockStore = TestBed.inject(Store);
+    const selectedShopId = 'DummyShopId';
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === hvacStandardsQuery.getSelectedShopId) {
+        return of(selectedShopId);
+      }
+      return EMPTY;
+    });
+
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    const emits = [];
+    subject.selectedShopId$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(selectedShopId);
+  });
+
+  it('should return the selected material id', () => {
+    const mockStore = TestBed.inject(Store);
+    const selectedMaterialId = 'materialId';
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === hvacStandardsQuery.getSelectedMaterialId) {
+        return of(selectedMaterialId);
+      }
+      return EMPTY;
+    });
+
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    const emits = [];
+    subject.selectedMaterialId$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(selectedMaterialId);
+  });
+
+  it('should return the selected standard id', () => {
+    const mockStore = TestBed.inject(Store);
+    const selectedStandardId = 'standardId';
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === hvacStandardsQuery.getSelectedStandardId) {
+        return of(selectedStandardId);
+      }
+      return EMPTY;
+    });
+
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    const emits = [];
+    subject.selectedStandardId$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(selectedStandardId);
+  });
+
+  it('should dispatch an action to set the gauges', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    subject.setGauges(gauges);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setGauges({ gauges }));
+  });
+
+  it('should dispatch an action to set the selected material', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const materialId = 'materialId';
+
+    subject.setSelectedMaterial(materialId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedMaterial({ materialId }));
+  });
+
+  it('should dispatch an action to set the selected standard', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const standardId = 'standardId';
+
+    subject.setSelectedStandard(standardId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedStandard({ standardId }));
+  });
+
+  it('should dispatch an action to load the metals', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const shopId = 'shopId';
+
+    subject.loadMetals(shopId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadMetals({ shopId }));
+  });
+
+  it('should dispatch an action to load the standards', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const shopId = 'shopId';
+
+    subject.loadStandards(shopId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandards({ shopId }));
+  });
+
+  it('should dispatch an action to edit the metals', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const metalId = 'metalId';
+    const request = { name: 'Metal name'};
+
+    subject.editMetal(metalId, request);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editMetal({ payload: { metalId, request } }));
+  });
+
+  it('should dispatch an action to edit the standards', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const standardId = 'standardId';
+    const request = { name: 'Standard name'};
+
+    subject.editStandard(standardId, request);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editStandard({ payload: { standardId, request } }));
+  });
+
+  it('should return the metals', () => {
+    const mockStore = TestBed.inject(Store);
+    const metals: Metal[] = [
+      { metalId: 'metalId1', name: 'Metal 1' },
+      { metalId: 'metalId2', name: 'Metal 2' },
+    ];
+
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === hvacStandardsQuery.getMetals) {
+        return of(metals);
+      }
+      return EMPTY;
+    });
+
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    const emits = [];
+    subject.metals$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(metals);
+  });
+
+  it('should return the gauges', () => {
+    const mockStore = TestBed.inject(Store);
+
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === hvacStandardsQuery.getGauges) {
+        return of(gauges);
+      }
+      return EMPTY;
+    });
+
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    const emits = [];
+    subject.gauges$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(gauges);
+  });
+
+  it('should return the standards', () => {
+    const mockStore = TestBed.inject(Store);
+    const standards: Standard[] = [
+      { standardId: 'standardId1', name: 'Standard 1' },
+      { standardId: 'standardId2', name: 'Standard 2' },
+    ];
+
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === hvacStandardsQuery.getStandards) {
+        return of(standards);
+      }
+      return EMPTY;
+    });
+
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    const emits = [];
+    subject.standards$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(standards);
+  });
+});
