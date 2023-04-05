@@ -9,12 +9,11 @@
   background-color: $col_white;
 
   &-header {
+    margin: 10px;
     .filter-btn {
-      margin: 10px 0px;
       display: flex;
     }
     .source-file {
-      margin: 10px 0px;
       display: flex;
       flex-direction: row-reverse;
       .source-btn {
