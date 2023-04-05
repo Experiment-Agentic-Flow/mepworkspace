@@ -6,8 +6,8 @@ Scenario: Create New Assembly
   And the assemblies page has loaded
   And the estimator adds a folder
   And the estimator clicks on create assembly button
-  And the estimator adds an item
   And the estimator enters a name for the assembly
+  And the estimator adds an item
   When the estimator clicks on save button
   And the estimator clicks on close button
   Then the assembly is saved successfully
