@@ -1,6 +1,6 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData;
+using liveCount_e2e.TestData.Canvas;
 using liveCount_e2e.TestData.DrawingStatus;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Helper;
@@ -18,8 +18,8 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
   public class CanvasDrawingListFeatureSteps
   {
     // Common Test Data
-    DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[0];
-    DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[1];
+    DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
+    DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[1];
     DrawingStatus drawingStatus = JsonConvert.DeserializeObject<List<DrawingStatus>>(File.ReadAllText(@"TestData/DrawingStatus/DrawingStatus.json"))[0];
 
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
