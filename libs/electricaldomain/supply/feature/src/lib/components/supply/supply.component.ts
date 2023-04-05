@@ -45,6 +45,7 @@ export class SupplyComponent implements OnInit {
     this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
     this.isLoaded$ = this.supplyFacade.isLoaded$;
     this.supplyFacade.selectedSupply$.pipe().subscribe(supply => {this.selectedSupply = supply;});
+    console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
     this.initializeSupply( this.projectId, this.supplyId);
   }
 
