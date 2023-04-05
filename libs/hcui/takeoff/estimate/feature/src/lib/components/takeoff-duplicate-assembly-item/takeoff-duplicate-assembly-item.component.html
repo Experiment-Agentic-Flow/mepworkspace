@@ -3,9 +3,9 @@
     id="duplicateAssemblyItemPanel"
     class="duplicate-panel"
     [canTrapFocus]="true"
+    [panelHeight]="'calc(100% - 40px)'"
+    [panelTopPosition]="'40px'"
     [panelWidth]="382"
-    [panelHeight]="'100%'"
-    [panelTopPosition]="topPosition"
     direction="right"
     [isOpen]="isOpen"
     [showCloseBtn]="true"
@@ -63,6 +63,7 @@
           [(priceLaborQuantity)]="priceLabor"
           [showPriceLaborUnitColumn]="false"
         ></mep-pricing-labor>
+        <div class="panel-bottom-spacing"></div>
       </form>
     </ng-template>
     <ng-template #panelFooter>

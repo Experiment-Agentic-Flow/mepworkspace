@@ -86,12 +86,12 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
   });
 
   it("changedName", () => {
-    component.rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string}>();
+    component.rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string, oldValue: 'name1'}>();
     component.baseRateColumnRow.name = "hello";
     component.baseRateColumnRow.nameLogic.value = "hello!";
     //const emitSpy = spyOn(component, "rowUpdated");
     component.changedName();
-    expect(component.baseRateColumnRow.name).toBe("hello!");
+    expect(component.baseRateColumnRow.name).toBe("hello");
 
     component.baseRateColumnRow.name = "hello";
     component.baseRateColumnRow.nameLogic.value = " hello";

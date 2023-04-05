@@ -7,7 +7,7 @@
   },
   "toast": {
     "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
-    "toastContentDefineSecondarySearchArea": "Dessinez un rectangle autour de la zone graphique que vous souhaitez utiliser pour votre recherche secondaire dans la zone de recherche primaire existante",
+    "toastContentDefineSecondarySearchArea": "Dessinez un rectangle autour de la zone graphique que vous souhaitez utiliser pour votre recherche secondaire",
     "cancelButton": "Annuler",
     "contentReviewOnDrawing": "Révision du dessin en cours",
     "cancelButtonReviewOnDrawing": "Finir la révision",
@@ -50,7 +50,8 @@
     "secondarySearchLabel": "Recherche secondaire:",
     "confidenceLabel": "Confiance",
     "closeButton": "Fermer",
-    "drawResultsButton": "Dessiner les résultats",
+    "drawAndContinue":"Dessiner & Continuer",
+    "drawAndCloseResults": "Dessiner & Fermer",
     "uncountedResults": "résultats de recherche non comptés",
     "reviewOnDrawingButton": "Révision du dessin",
     "selectAllResults": "Sélectionner tous les résultats",

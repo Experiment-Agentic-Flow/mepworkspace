@@ -10,6 +10,7 @@
       [allowColumnReordering]="false"
       [allowColumnResizing]="true"
       [rowAlternationEnabled]="false"
+      [expandNodesOnFiltering]="false"
       itemsExpr="altItems"
       dataStructure="tree"
       [showRowLines]="true"
@@ -34,23 +35,8 @@
           {{ parentRowsCount }}
         </dxi-item>
         <dxi-item location="after">
-          <dx-button
-            class="export-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{ t('export') }}"
-            icon="/assets/images/export.svg"
-          >
-          </dx-button>
-
-          <dx-button
-            class="import-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{ t('import') }}"
-            icon="/assets/images/import.svg"
-          >
-          </dx-button>
+          <mep-job-analysis-export-button></mep-job-analysis-export-button>
+          <mep-job-analysis-import-button></mep-job-analysis-import-button>
         </dxi-item>
       </dxo-toolbar>
       <dxi-column caption="{{ t('request') }}">
@@ -74,12 +60,13 @@
           cssClass="req-upc-column"
         ></dxi-column>
         <dxi-column
-          dataField="reqManufacturer"
+          dataField="parentreqManufacturer"
           caption="{{ t('manufacturer') }}"
           [allowHeaderFiltering]="true"
           filterType="exclude"
           [minWidth]="200"
           cssClass="req-manufacturer-column"
+          cellTemplate="resManufacturerCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="reqManufacturerCatalogCode"
@@ -111,12 +98,13 @@
           [alignment]="'left'"
         ></dxi-column>
         <dxi-column
-          dataField="resManufacturer"
+          dataField="parentresManufacturer"
           caption="{{ t('manufacturer') }}"
           [allowHeaderFiltering]="true"
           filterType="exclude"
           [minWidth]="180"
           [alignment]="'left'"
+          cellTemplate="resManufacturerCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="resManufacturerCatalogCode"
@@ -151,23 +139,24 @@
           [alignment]="'left'"
         ></dxi-column>
         <dxi-column
-          dataField="matchStatus"
+          dataField="parentMatchStatus"
           caption="{{ t('matchStatus') }}"
           filterType="exclude"
           [allowHeaderFiltering]="true"
           [minWidth]="150"
           [alignment]="'left'"
-          cellTemplate="responseStatusCellTemplate"
+          cellTemplate="matchStatusCellTemplate"
           cssClass="match-status-column"
         ></dxi-column>
         <dxi-column
-          dataField="responseStatus"
+          dataField="parentResponseStatus"
           caption="{{ t('responseStatus') }}"
           filterType="exclude"
           [allowHeaderFiltering]="true"
           [minWidth]="180"
           [alignment]="'left'"
           cssClass="response-status-column"
+          cellTemplate="responseStatusCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="actions"
@@ -182,8 +171,10 @@
         ></dxi-column>
       </dxi-column>
       <mep-alt-cell-template [dataGrid]="dataGrid"></mep-alt-cell-template>
+      <mep-response-manufacturer-cell-template></mep-response-manufacturer-cell-template>
       <mep-response-actions-cell-template></mep-response-actions-cell-template>
       <mep-response-status-cell-template></mep-response-status-cell-template>
+      <mep-match-status-cell-template></mep-match-status-cell-template>
     </dx-tree-list>
   </div>
 </div>

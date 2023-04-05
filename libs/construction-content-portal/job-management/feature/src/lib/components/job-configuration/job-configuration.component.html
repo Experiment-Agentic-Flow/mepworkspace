@@ -1,36 +1,12 @@
 <div *transloco="let t; read: translationBaseSelector">
-  <ul class="nav nav-tabs" >
-    <li class="nav-item">
-      <a
-        class="nav-link active"
-        id="jobConfigDefaultTab"
-        href="#jobConfigDefault"
-        data-toggle="tab"
-        role="tab"
-        aria-controls="jobConfigDefault"
-        aria-selected="true"
-        >
-        {{ t('jobConfiguration') }}
-      </a>
-    </li>
-    <li class="nav-item">
-      <a
-        [ngClass]="tabDisabled ? 'nav-link' : 'nav-link disabled'"
-        id="jobConfigPreviewTab"
-        href="#jobConfigPreview"
-        data-toggle="tab"
-        role="tab"
-        aria-controls="jobConfigPreview"
-        aria-selected="false"
-      >
-        {{ t('jobConfigurationPreview') }}
-      </a>
-    </li>
-  </ul>
+  <div class="job-configuration-breadcrumbs" *ngIf="breadcrumbList?.length">
+    <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
+  </div>
 
-  <div class="tab-content" id="jobConfigTabContent">
-    <!-- First Tab -->
-    <div class="tab-pane fade show active" id="jobConfigDefault" role="tabpanel" aria-labelledby="jobConfigDefaultTab">
+  <modus-tabs [tabs]="tabs" (tabChange)="onTabChange($event)"></modus-tabs>
+
+  <div *ngIf="activeTab === t('jobConfiguration')">
+    <div class="job-configuration-default">
       <div class="row job-config-header">
         <div class="col-xl-2">
           <label for="Input1">{{ t('priceEffective') }}*</label>
@@ -59,6 +35,7 @@
         </div>
         <div class="col-xl-2 add-new-header">
           <dx-button
+            id="addNewHeaderBtn"
             class="download-btn"
             stylingMode="outlined"
             type="default"
@@ -69,6 +46,7 @@
         </div>
         <div class="col-xl-6 source-file">
           <dx-button
+            id="jobConfigSourceFileBtn"
             class="source-btn"
             stylingMode="outlined"
             type="default"
@@ -94,76 +72,100 @@
         </div>
       </div>
       <div class="job-config-grid">
-        <mep-job-configuration-grid (emitSubmitButtonStatus)="receiveSubmitButtonStatus($event)"></mep-job-configuration-grid>
+        <mep-job-configuration-grid
+          (emitMappedToValue)="receiveMappedToValue($event)"
+          (emitApprovalStatusValue)="receiveApprovalStatusValue($event)"
+          [jobConfigData]="jobConfigurationData"
+        ></mep-job-configuration-grid>
       </div>
-      <div class="job-config-footer d-flex">
-        <div>
-          <dx-button
-            class="cancel-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{t('cancel')}}"
-            (click)="onJobConfigDialogClose()"
-          >
-          </dx-button>
-        </div>
-        <div>
-          <dx-button
-            class="save-btn"
-            stylingMode="contained"
-            type="default"
-            text="{{t('save')}}"
-          >
-          </dx-button>
-        </div>
-        <div>
-          <dx-button
-            class="submit-btn"
-            stylingMode="contained"
-            type="default"
-            text="{{t('submit')}}"
-            [disabled]="disabledSubmitButton()"
-          >
-          </dx-button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Second Tab -->
-    <div class="tab-pane fade" id="jobConfigPreview" role="tabpanel" aria-labelledby="jobConfigPreviewTab">
-      <div class="job-config-grid">
-        <mep-job-configuration-grid></mep-job-configuration-grid>
-      </div>
-      <div class="job-config-footer d-flex">
-        <div>
-          <dx-button
-            class="cancel-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{t('cancel')}}"
-            (click)="onJobConfigDialogClose()"
-          >
-          </dx-button>
-        </div>
-        <div>
-          <dx-button
-            class="save-btn"
-            stylingMode="contained"
-            type="default"
-            text="{{t('save')}}"
-          >
-          </dx-button>
-        </div>
-        <div>
-          <dx-button
-            class="submit-btn"
-            stylingMode="contained"
-            type="default"
-            text="{{t('submit')}}"
-          >
-          </dx-button>
+      <div class="job-config-footer">
+        <div class="row">
+          <div class="btns col-xl-12">
+              <dx-button
+                id="jobConfigSaveBtn"
+                class="save-btn"
+                stylingMode="contained"
+                type="default"
+                text="{{t('save')}}"
+              >
+              </dx-button>
+              <dx-button
+                id="jobConfigSubmitBtn"
+                class="submit-btn"
+                stylingMode="contained"
+                type="default"
+                text="{{t('submit')}}"
+                [disabled]="disabledSubmitButton()"
+              >
+              </dx-button>
+          </div>
         </div>
       </div>
     </div>
   </div>
+
+  <div *ngIf="activeTab === t('jobConfigurationPreview')">
+    <div class="job-configuration-preview">
+      <div class="row job-config-header">
+        <div class="col-xl-6"></div>
+        <div class="col-xl-6 source-file-preview">
+          <dx-button
+            id="jobConfigPreviewSourceBtn"
+            class="source-btn"
+            stylingMode="outlined"
+            type="default"
+            text="{{ t('sourceFile') }}"
+            icon="/assets/images/download.svg"
+            (click)="downloadSourceFile()"
+          >
+          </dx-button>
+        </div>
+      </div>
+      <div class="job-config-grid">
+        <mep-jobs-preview-grid></mep-jobs-preview-grid>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Header Map Dialog -->
+  <dx-popup *ngIf="isAddNewPropertyDialogVisible$ | async as newHeaderMap"
+    id="addNewHeaderMapPopup"
+    [position]="'top'"
+    [width]="360"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('addNewHeaderMap')"
+    [visible]="newHeaderMap.flag"
+    (onHiding)="onAddNewPropertyDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-add-new-header-map (isToastVisible)="isToastVisible($event)" *ngIf="newHeaderMap.flag"></mep-add-new-header-map>
+  </dx-scroll-view>
+  </dx-popup>
+
+  <!-- Add New Header Dialog -->
+  <dx-popup *ngIf="isAddNewHeaderDialogVisible$ | async as newHeader"
+    id="addNewHeaderPopup"
+    [position]="'top'"
+    [width]="360"
+    [height]="'auto'"
+    [maxHeight]="600"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('addNewHeader')"
+    [visible]="newHeader.flag"
+    (onHiding)="onAddNewHeaderDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-add-new-header *ngIf="newHeader.flag"></mep-add-new-header>
+  </dx-scroll-view>
+  </dx-popup>
+
 </div>
+
+<!-- Using static toaster until API's are ready -->
+<dx-toast [(visible)]="isToastVisibleFlag" [type]="'success'" [message]="'Request Submitted'">
+</dx-toast>
+
+

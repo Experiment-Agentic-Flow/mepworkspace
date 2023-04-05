@@ -7,7 +7,8 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 @Injectable()
 export class StylesFacade {
-  styles$ = this.store.select(stylesQuery.getStyles);
+  companyStyles$ = this.store.select(stylesQuery.getCompanyStyles);
+  jobStyles$ = this.store.select(stylesQuery.getJobStyles);
   isStylesLoaded$ = this.store.select(stylesQuery.isStylesLoaded);
   isPopupVisible$ = this.store.select(stylesQuery.isPopupVisible);
   isStyleSaving$ = this.store.select(stylesQuery.isStyleSaving);
@@ -26,16 +27,28 @@ export class StylesFacade {
 
   constructor(private store: Store<StylesPartialState>) {}
 
-  loadStyles() {
-    this.store.dispatch(StylesActions.loadStyles());
+  loadCompanyStyles() {
+    this.store.dispatch(StylesActions.loadCompanyStyles());
   }
 
-  createStyle(style: Style) {
-    this.store.dispatch(StylesActions.createStyle({ style }));
+  loadJobStyles(jobId: string) {
+    this.store.dispatch(StylesActions.loadJobStyles({ jobId }));
   }
 
-  createStyleForNewLayer(style: Style, layerId: string, layerName: string) {
-    this.store.dispatch(StylesActions.createStyleForNewLayer({ style, layerId, layerName }));
+  createCompanyStyle(style: Style) {
+    this.store.dispatch(StylesActions.createCompanyStyle({ style }));
+  }
+
+  createJobStyle(style: Style) {
+    this.store.dispatch(StylesActions.createJobStyle({ style }));
+  }
+
+  createCompanyStyleForNewLayer(style: Style, layerId: string, layerName: string) {
+    this.store.dispatch(StylesActions.createCompanyStyleForNewLayer({ style, layerId, layerName }));
+  }
+
+  createJobStyleForNewLayer(style: Style, layerId: string, layerName: string) {
+    this.store.dispatch(StylesActions.createJobStyleForNewLayer({ style, layerId, layerName }));
   }
 
   setActiveStyle(styleId: string) {
@@ -54,11 +67,23 @@ export class StylesFacade {
     this.store.dispatch(StylesActions.clearSelectedStyle());
   }
 
-  editStyle(style: Style) {
-    this.store.dispatch(StylesActions.editStyle({ style }));
+  clearJobStyles() {
+    this.store.dispatch(StylesActions.clearJobStyles());
   }
 
-  deleteStyle() {
-    this.store.dispatch(StylesActions.deleteStyle());
+  editCompanyStyle(style: Style) {
+    this.store.dispatch(StylesActions.editCompanyStyle({ style }));
+  }
+
+  editJobStyle(style: Style) {
+    this.store.dispatch(StylesActions.editJobStyle({ style }));
+  }
+
+  deleteCompanyStyle() {
+    this.store.dispatch(StylesActions.deleteCompanyStyle());
+  }
+
+  deleteJobStyle() {
+    this.store.dispatch(StylesActions.deleteJobStyle());
   }
 }

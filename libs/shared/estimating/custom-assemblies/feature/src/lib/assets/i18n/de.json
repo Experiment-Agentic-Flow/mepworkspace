@@ -47,8 +47,7 @@
     "closeDialogTitle": "Verlassen?",
     "closeDialogMessage": "Ihre Arbeit wird nicht gespeichert",
     "closeDialogLeaveButton": "Ja, verlassen",
-    "closeDialogStayButton": "Bleiben",
-    "closeDialogTooltipText": "Schliessen"
+    "closeDialogStayButton": "Bleiben"
   },
   "assembliesContentSearch": {
     "library": "Bibliothek",
@@ -91,7 +90,8 @@
     "createNewFolderSuccess": "Neuer Ordner wurde erfolgreich erstellt",
     "createNewFolderFailure": "Neuer Ordner wurde nicht hinzugefügt",
     "invalidFolderName": "Sie haben einen ungültigen Namen eingegeben",
-    "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich"
+    "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich",
+    "closeButtonTooltip": "Schliessen"
   },
   "assembliesIndustryToolbar": {
     "electrical": "Elektro",

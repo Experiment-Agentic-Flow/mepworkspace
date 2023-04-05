@@ -1,12 +1,16 @@
 <form autocomplete="off" [formGroup]="takeoffForm">
   <div class="theme-form-group">
     <mep-item-description
-      id="itemDescription"
-      [form]="takeoffForm"
-      [(description)]="takeoffDetail.description"
+      formControlName="description"
       [isEditable]="true"
       [isMultiLine]="true"
       [isRequired]="true"
     ></mep-item-description>
+  </div>
+  <div class="theme-form-group">
+    <mep-takeoff-measure
+      [takeoffForm]="takeoffForm"
+      [isMeasureTypeVisible]="false"
+    ></mep-takeoff-measure>
   </div>
 </form>

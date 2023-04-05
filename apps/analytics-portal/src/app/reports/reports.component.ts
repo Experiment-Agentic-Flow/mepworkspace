@@ -320,6 +320,10 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
 	    tooltip: 'Click to go to Manufacturer Gap Analysis', dormant: null
       },
       {
+        title: 'Manufacturer Segmentation', name: 'manufacturerSegmentation', disabled: null, report: null, element: null,
+	      tooltip: 'Click to go to Manufacturer Segmentation', dormant: null
+      },
+      {
         title: 'QBR', name: 'qbr', disabled: null, report: null, element: null,
 	      tooltip: 'Click to go to QBR', dormant: null
       }

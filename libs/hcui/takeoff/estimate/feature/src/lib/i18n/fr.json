@@ -49,6 +49,8 @@
   "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
   "unlinkButtonTooltip": "Dissocier un article d'une annotation",
   "disabledUnlinkButtonTooltip": "Pour dissocier un article d'une annotation, sélectionnez un article associé",
+  "linkButtonTooltip": "Associer un article à une annotation",
+  "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
   "automaticFittingsLabel": "Raccords générés automatiquement",
   "grid": {
     "source": "Source",
@@ -110,7 +112,8 @@
     "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
     "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage",
     "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage",
-    "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées."
+    "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées.",
+    "takeoffFavoritesLuckinsError":"Impossible de décoller des favoris, veuillez rajouter/remplacer cet élément dans la liste des favoris"
   },
   "auditTrailAttachments": {
     "title": "Pièces jointes"
@@ -161,7 +164,8 @@
     "successReplace": "Remplacement réussi du ou des article(s)",
     "failedReplace": "Erreur lors du remplacement du ou des article(s)",
     "replaceCheckboxText": "Remplacer {{numberOfLineItems}} autre(s) article(s) identique(s) dans la liste d'articles",
-    "replaceCustomItemsText": "{{numberOfLineItems}} élément(s) identique(s) dans la liste d'articles seront remplacés."
+    "replaceCustomItemsText": "{{numberOfLineItems}} élément(s) identique(s) dans la liste d'articles seront remplacés.",
+    "replaceFavoritesLuckinsError":"Échec du remplacement de l'élément par le favori sélectionné"
   },
   "footer": {
     "nextSummary": "Suivant: Aperçu"
@@ -175,5 +179,8 @@
     "description": "Description de l'article",
     "catalogNumber": "Référence catalogue",
     "size": "Dimensions"
+  },
+  "unlinkAnnotation": {
+    "successUnlink": "[Successfully unlinked item from annotation]"
   }
 }
