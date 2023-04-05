@@ -3496,7 +3496,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(canvasAnnotationsDeletedSpy).toHaveBeenCalledWith({
         itemId: expectedTakeoffIdToDelete,
         itemDescription: null,
-        takeoffIdsToDelete: [],
         annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete
       });
     });
