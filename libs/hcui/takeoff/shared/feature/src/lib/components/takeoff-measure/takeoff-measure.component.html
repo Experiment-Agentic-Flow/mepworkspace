@@ -25,7 +25,7 @@
           #lengthInput
           id="lengthInput"
           class="length-input"
-          [placeholder]="isLengthDisabled ? '' : t('lengthPlaceholder')"
+          [placeholder]="measureForm.controls.length.disabled ? '' : t('lengthPlaceholder')"
           [alwaysShowClearButton]="true"
           (clearButtonClicked)="onLengthCleared()"
           valueChangeEvent="keyup"
@@ -33,7 +33,7 @@
           data-test-input="length"
           format="#,##0.##"
           mepClearButton
-          [readOnly]="isLengthDisabled || (isMeasureReadOnly$ | async)"
+          [readOnly]="measureForm.controls.length.disabled  || (isMeasureReadOnly$ | async)"
           [min]="minLengthValue"
         >
         </dx-number-box>
@@ -46,7 +46,7 @@
           #countInput
           id="countInput"
           class="count-input"
-          [placeholder]="isCountDisabled ? '' : t('countPlaceholder')"
+          [placeholder]="measureForm.controls.count.disabled ? '' : t('countPlaceholder')"
           [alwaysShowClearButton]="true"
           (clearButtonClicked)="onCountCleared()"
           valueChangeEvent="keyup"
@@ -54,7 +54,7 @@
           data-test-input="count"
           format="#,##0.##"
           mepClearButton
-          [readOnly]="isCountDisabled || (isMeasureReadOnly$ | async)"
+          [readOnly]="measureForm.controls.count.disabled || (isMeasureReadOnly$ | async)"
           [min]="minCountValue"
         >
         </dx-number-box>
