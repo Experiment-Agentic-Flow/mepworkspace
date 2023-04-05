@@ -1,17 +1,10 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-.tab-content {
-  margin: 25px;
-  background-color: $col_white;
-  .tab-pane {
+.job-transformation {
+  .job-transform-header {
     padding: 10px;
-    margin-top: 35px;
-  }
-
-  
-
-  .job-transform-header{
-    label{
+    margin-bottom: 10px;
+    label {
       font-family: 'Open Sans';
       font-style: normal;
       font-weight: 600;
@@ -21,47 +14,31 @@
       color: $col_gray_8;
     }
 
-    .add-new-header {
-      margin-top: 24px;
-      button {
-        border: 1px solid $col_blue_light_1;
-        margin-top: 24px;
-        height: 35px;
-        line-height: 18px;
-        width: 160px;
-      }
-      .download-btn {
-        height: 35px;
-        width: 160px;
-      }
-    }
-
     .source-file {
-      margin-top: 24px;
+      margin: 10px;
       display: flex;
       flex-direction: row-reverse;
       .source-btn {
+        margin-right: 64px;
         height: 35px;
         width: 160px;
       }
     }
     @media screen and (min-width: 1200px) {
-      .add-new-map{
+      .add-new-map {
         margin-left: -30px;
       }
     }
   }
 
   .job-transform-footer {
-    width: 100%;
-    height: 56px;
-    position: fixed;
-    bottom: 0;
     background-color: $col_white;
-    margin-left: -40px;
-    padding: 10px;
-    justify-content: flex-end;
+    text-align: end;
     box-shadow: 0px -1px 4px rgba(206, 206, 223, 0.3);
+    .btns {
+      box-shadow: 0px -1px 4px rgba(206, 206, 223, 0.3);
+      padding: 10px 30px;
+    }
     .save-btn {
       margin-left: 10px;
       height: 35px;
@@ -72,32 +49,24 @@
       height: 35px;
       width: 140px;
     }
-    .cancel-btn {
-      height: 35px;
-      width: 140px;
-    }
   }
 
-  .job-transform-grid{
-    margin-bottom: 3%;
-    margin-left: 3%;
-  }
   .mlNegetive {
-    margin-left: -7%;;
+    margin-left: -31px;
   }
 
   .status-count {
     padding: 5px;
-    font-family: "Open Sans";
+    font-family: 'Open Sans';
     font-style: normal;
     font-weight: 400;
     font-size: 12px;
     align-items: center;
     letter-spacing: 0.15px;
     color: $col_gray_14;
-    &-user{
+    &-user {
       margin-right: 10px;
-      &-label{
+      &-label {
         margin: auto;
         &-text {
           font-family: 'Open Sans';
@@ -109,12 +78,12 @@
       }
       .modus-icons {
         margin-right: 2px;
-        color: #FBAD26;
+        color: #fbad26;
       }
     }
     &-suggested {
       margin-right: 10px;
-      &-label{
+      &-label {
         margin: auto;
         &-text {
           font-family: 'Open Sans';
@@ -126,7 +95,7 @@
       }
       .modus-icons {
         margin-right: 2px;
-        color: #349C44;
+        color: #349c44;
       }
     }
   }
@@ -141,11 +110,9 @@
   .dx-button {
     font-weight: 600;
   }
-  
-
 }
 
-::ng-deep .imported-header{
+::ng-deep .imported-header {
   font-family: 'Open Sans';
   font-style: normal;
   font-weight: 600;
@@ -197,7 +164,12 @@
   min-height: 36px !important;
   border-radius: 0px !important;
 }
-::ng-deep #jobTransformDerivedHeader, ::ng-deep #jobTransformDerivedValue,::ng-deep #jobTransformDerivedUom  {
+
+::ng-deep #jobTransformDerivedHeader,
+::ng-deep #jobTransformDerivedValue,
+::ng-deep #jobTransformDerivedUom {
+  max-height: calc(100vh - 238px) !important;
+  width: 100% !important;
   .dx-datagrid-table .dx-sort-down::before {
     content: '\f053';
     margin-right: 10px;
@@ -230,23 +202,49 @@
   .dx-datagrid-text-content {
     float: left;
   }
-  
+
   .dx-datagrid-text-content {
-    font-family: "Open Sans" !important;
+    font-family: 'Open Sans' !important;
     font-style: normal !important;
     font-weight: 600 !important;
     font-size: 14px !important;
     line-height: 20px !important;
     color: $col_gray_14 !important;
+    background-color: $col_gray_12 !important;
+  }
+
+  .dx-datagrid-rowsview .dx-row {
+    border-top: none !important;
   }
 
   .dx-header-row {
     td {
-      background-color: $col_white !important;
+      background-color: $col_gray_12 !important;
     }
   }
 
-  .dx-last-data-cell {
-    text-align: left !important;
+  .dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    border-bottom: none !important;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    border-top: none !important;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    border-top: none !important;
+  }
+
+}
+
+::ng-deep .job-configuration-breadcrumbs {
+  height: 49px;
+  border-bottom: 1px solid $col_gray_2;
+  padding: 12px 24px;
+  font-size: 16px;
+  background-color: $col-white;
+  .breadcrumb .breadcrumb-inactive {
+    color: $col_blue_light_1;
+    cursor: pointer;
   }
 }

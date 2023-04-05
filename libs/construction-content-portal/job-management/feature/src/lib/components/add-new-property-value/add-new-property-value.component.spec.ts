@@ -13,10 +13,6 @@ describe('AddNewPropertyValueComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
-      handleAddNewHeaderDialog: () => {},
       handleAddNewPropertyDialog: () => {},
       handleAddNewPropertyValueDialog: () => {},
       isAddNewPropertyValueDialogVisible$: of({
