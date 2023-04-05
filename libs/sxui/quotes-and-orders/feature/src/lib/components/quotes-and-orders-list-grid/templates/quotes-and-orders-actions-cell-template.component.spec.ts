@@ -51,7 +51,7 @@ describe('QuotesAndOrdersActionsCellTemplateComponent', () => {
   });
 
   describe('onItemClick', () => {
-    it(`should show toaster`, () => {
+    it(`should call onItemClick method`, () => {
       const fixture = TestBed.createComponent(QuotesAndOrdersActionsCellTemplateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
