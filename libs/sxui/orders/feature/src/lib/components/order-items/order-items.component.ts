@@ -56,7 +56,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   syncDateTime: Date;
   isOrderSync = false;
   isDigitalAndChangesPending: boolean;
-  erpStatusDisplay = 'erpSyncedSubmitted';
+  erpStatusDisplay = '';
+  erpStatusColor = '';
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -110,6 +111,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.setGridColumnVisibility(order);
         this.setGridColumnCaption(order);
         this.mepGrid.dxGrid.instance.endUpdate();
+        this.initializeERPStatus(order);
       });
   }
 
@@ -349,6 +351,23 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     ];
   }
 
+  private initializeERPStatus(order: OrderResponse){    
+    this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedCompleted`);
+    this.erpStatusColor = '#006638';
+    if (order.erpSync.status.value === ProgressStatusEnum.Completed) {
+      this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedCompleted`);
+      this.erpStatusColor = '#006638';
+    }
+    if(order.erpSync.status.value === ProgressStatusEnum.Failed){
+      this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
+      this.erpStatusColor = '#da212c';
+    }
+    if(order.erpSync.status.value === ProgressStatusEnum.Pending){
+      this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
+      this.erpStatusColor = '#217cbb';
+    }
+  }
+
   private deleteOrderLine(orderLineId: string) {
     const confirmationDialogTitle = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.title`);
     const confirmationDialogMessage =
@@ -383,6 +402,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   syncOrderEvent = (event: boolean) => {
     this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
+    this.erpStatusColor = '#217cbb';
     this.synOrderButtonClicked.emit(event);
   };
 
@@ -418,11 +438,13 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
             this.syncDateTime = this.order.erpSync.syncDateTime;
             this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedCompleted`);
+            this.erpStatusColor = '#006638';
           });
 
           this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
             const orderNumber = this.order.number;
             this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
+            this.erpStatusColor = '#217cbb';
 
             this.toastService.error(
               this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
