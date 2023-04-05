@@ -70,6 +70,6 @@ export class QuotesAndOrdersActionsCellTemplateComponent {
 
   onItemClick() {
     const message: string = this.getTranslatedValue(this.translationBaseSelector + '.fileDownloadedSuccessfully');
-    this.toastService.success(message, 'quotesAndOrdersDownloadToastSuccess');
+    this.toastService.success(message, 'quotesAndOrdersFileDownloadToastSuccess');
   }
 }
