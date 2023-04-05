@@ -46,48 +46,6 @@ form.submitted .t-input.ng-invalid {
   color: $col_red;
   font-weight: 600;
 }
-
-//This can be replaced with .theme-input-icon
-.t-input-icon {
-  position: absolute;
-  left: 5px;
-  font-size: 24px;
-  color: $col_gray_8;
-  text-align: center;
-}
-
-//This can be replaced with button.theme-input-icon
-button.t-input-icon {
-  border: none;
-  border-radius: 2px;
-  padding: 0;
-  background: transparent;
-  outline: none;
-
-  &:hover {
-    color: $col_neutral_gray_7;
-    background-color: $col_neutral_gray_0;
-  }
-
-  &:focus {
-    color: $col_neutral_gray_7;
-    background-color: $col_neutral_gray_1;
-  }
-
-  &:disabled {
-    color: $col_neutral_gray_0;
-  }
-
-  &.clear {
-    left: unset;
-    right: 5px;
-  }
-
-  &.selected {
-    color: $col_neutral_gray_7;
-    background-color: $col_neutral_gray_0;
-  }
-}
 // !! THESE SHOULD BE REMOVED
 
 .theme-input {

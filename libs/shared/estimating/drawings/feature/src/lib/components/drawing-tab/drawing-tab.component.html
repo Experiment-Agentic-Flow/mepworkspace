@@ -16,7 +16,7 @@
   >
     <ng-template ng-header-tmp>
       <div class="drawing-select-filter" *transloco="let tc">
-        <div class="t-input-icon ticons ticons-filter"></div>
+        <div class="theme-input-icon ticons ticons-filter"></div>
         <input
           type="text"
           class="t-input input-with-icon"
@@ -28,7 +28,7 @@
         <button
           id="btnClear"
           *ngIf="drawingSearchText$ | async"
-          class="t-input-icon clear ticons ticons-clear"
+          class="theme-input-icon clear ticons ticons-clear"
           (click)="clearDrawingSearch()"
           ngbTooltip="{{ tc('clear') }}"
         ></button>

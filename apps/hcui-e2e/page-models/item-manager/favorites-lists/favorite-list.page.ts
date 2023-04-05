@@ -29,7 +29,7 @@ export class FavoritesListPage {
   MechanicalIndustry = element.all(by.css('[class="ng-option-label"]')).get(0);
   SearchIcon = element(by.id('btnSearch'));
   SizeDisplayed = element.all(by.css('[data-test-field="size"]')).get(0);
-  TrashCanIcon = element(by.css('[class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon icon-small"]'));
+  TrashCanIcon = element(by.css('[class="theme-input-icon ticons ticons-trash_outline action-icon icon-small"]'));
   TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
   XButton = element(by.id('closePanel'));
 
@@ -53,7 +53,7 @@ export class FavoritesListPage {
     await this.EventHandler.Click(this.CreateListButton);
   }
 
-  public async ClickDataTestFieldName(index) {    
+  public async ClickDataTestFieldName(index) {
     await this.EventHandler.Click(this.DataTestFieldName, index);
     await this.EventHandler.sendKeys(protractor.Key.ARROW_DOWN);
   }
