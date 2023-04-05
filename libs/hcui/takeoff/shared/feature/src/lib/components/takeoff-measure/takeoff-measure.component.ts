@@ -1,7 +1,7 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
 
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
@@ -53,7 +53,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
 
     this.takeoffMeasureFacade.updateTakeoffCount$
       .pipe(
-        filter(() => (this.measureForm.controls.count.enabled && !this.isCountDisabled)),
+        filter(() => this.measureForm.controls.count.enabled),
         map((count) => (count.quantity >= this.minCountValue ? count.quantity : undefined)),
         takeUntil(this.unsubscribe$)
       )
@@ -63,7 +63,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
 
     this.takeoffMeasureFacade.updateTakeoffLength$
       .pipe(
-        filter(() => (this.measureForm.controls.length.enabled && !this.isLengthDisabled)),
+        filter(() => this.measureForm.controls.length.enabled),
         map((length) => (length.quantity >= this.minLengthValue ? length.quantity : undefined)),
         takeUntil(this.unsubscribe$)
       )
@@ -75,6 +75,20 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
       distinctUntilChanged(),
       takeUntil(this.unsubscribe$)
     );
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.isCountDisabled && changes.isCountDisabled.currentValue) {
+      this.measureForm.controls.count.disable(this.withoutEmit);
+    } else {
+      this.measureForm.controls.count.enable(this.withoutEmit);
+    }
+
+    if (changes.isLengthDisabled && changes.isLengthDisabled.currentValue) {
+      this.measureForm.controls.length.disable(this.withoutEmit);
+    } else {
+      this.measureForm.controls.length.enable(this.withoutEmit);
+    }
   }
 
   ngOnDestroy(): void {
@@ -123,8 +137,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   private countLengthValidator(form: FormGroup) {
     if (
       !this.isMeasureTypeVisible &&
-      this.countValidator(form.controls.count) ||
-      this.lengthValidator(form.controls.length)
+      (this.countValidator(form.controls.count) || this.lengthValidator(form.controls.length))
     ) {
       return { invalid: true };
     }
@@ -132,15 +145,13 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   private countValidator(control: AbstractControl) {
-    return !this.isCountDisabled && this.isQuantityInvalid(control.value, this.minCountValue)
-      ? { required: true }
-      : null;
+    const result = control.enabled && this.isQuantityInvalid(control.value, this.minCountValue) ? { required: true } : null;
+    return result;
   }
 
   private lengthValidator(control: AbstractControl) {
-    return !this.isLengthDisabled && this.isQuantityInvalid(control.value, this.minLengthValue)
-      ? { required: true }
-      : null;
+    const result = control.enabled && this.isQuantityInvalid(control.value, this.minLengthValue) ? { required: true } : null;
+    return result;
   }
 
   private updateFormValuesOnStateChange() {
@@ -181,7 +192,8 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     this.takeoffMeasureFacade.activeTakeoff$
       .pipe(
         filter((takeoff) => !!takeoff && !!this.isMeasureTypeVisible),
-        map((takeoff) => takeoff.measureType), 
+        map((takeoff) => takeoff.measureType),
+        distinctUntilChanged(),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((measureType) => {
