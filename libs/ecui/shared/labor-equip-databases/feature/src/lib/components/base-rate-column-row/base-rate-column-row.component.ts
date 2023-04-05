@@ -23,7 +23,7 @@ export class LabEqBaseRateColumnRowComponent {
   }
 
   // tslint:disable-next-line: no-output-on-prefix
-  @Output() rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string}>();
+  @Output() rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string, oldValue: string}>();
   @Output() rowDeleted = new EventEmitter<{ row: BaseRateColumnRow}>();
 
   baseRateColumnRow: BaseRateColumnRow = new BaseRateColumnRow(new BaseRateColumn());
@@ -55,11 +55,15 @@ export class LabEqBaseRateColumnRowComponent {
 
   changedName() {
     const newName = this.baseRateColumnRow.nameLogic.value.trim();
+    const oldValue = this.baseRateColumnRow.name;
+    if (oldValue !== newName) {
     if (this.rowUpdated)
-      this.rowUpdated.emit({ row: this.baseRateColumnRow, fieldName: FieldPath.nameof<BaseRateColumnRow>("name") });
+      this.rowUpdated.emit({ row: this.baseRateColumnRow, fieldName: FieldPath.nameof<BaseRateColumnRow>("name"), oldValue: oldValue });
 
     if (this.baseRateColumnRow.nameLogic.value !== newName)
       this.baseRateColumnRow.nameLogic.value = newName;
+    }
+    
   }
 /*
   expandOrCollapseRow() {

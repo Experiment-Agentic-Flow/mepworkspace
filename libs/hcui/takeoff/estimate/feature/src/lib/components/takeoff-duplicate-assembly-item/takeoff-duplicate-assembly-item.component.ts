@@ -183,7 +183,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
               'estimateTakeoffFeature.duplicateAssembly.assemblyPriceLaborCalculationError'
             )
           );
-          this.closePanel();
+        
           return of(assembly);
         })
       );

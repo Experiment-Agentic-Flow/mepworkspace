@@ -47,11 +47,13 @@ export class SharedDrawingsStateService extends StateService {
     this.accessToken$ = this.mepAuthenticateFacade.token$;
 
     let estimateId = this.router.getCurrentNavigation()?.extractedUrl?.queryParams?.estimateId;
-    this.selectedEstimateId$ = of(estimateId);
+    this.selectedEstimateId$ = estimateId ? of(estimateId) : this.estimatesFacade.selectedEstimateId$;
 
-    this.selectedEstimate$ = this.estimatesFacade.allEstimates$.pipe(
-      map((estimates) => estimates.find((estimate) => estimate.id === estimateId))
-    );
+    this.selectedEstimate$ = estimateId
+      ? this.estimatesFacade.allEstimates$.pipe(
+          map((estimates) => estimates.find((estimate) => estimate.id === estimateId))
+        )
+      : this.estimatesFacade.seletedEstimate$;
 
     // this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;

@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { DevExtremeModule, DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { MockService } from 'ng-mocks';
 import { BusinessRulesCellTemplateComponent } from './business-rules-cell-template.component';
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -20,16 +18,11 @@ class WrapperComponent {
 
 describe('BusinessRulesCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
-    const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
-    });
 
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule, DevExtremeModule],
       declarations: [BusinessRulesCellTemplateComponent, WrapperComponent],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+      providers: [],
     }).compileComponents();
   }));
 

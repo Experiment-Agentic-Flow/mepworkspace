@@ -39,15 +39,11 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
   }
 
   clearSelectedAnnotationGroup() {
-    this.annotationsFacade.clearSelectedAnnotationGroup();
+    this.annotationsFacade.clearSelectedAnnotations();
   }
 
   toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean) {
     this.annotationsFacade.toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen);
-  }
-
-  clearSelectedAnnotationIds() {
-    this.annotationsFacade.clearSelectedAnnotationIds();
   }
 
   deleteAnnotationGroupById(id: string) {

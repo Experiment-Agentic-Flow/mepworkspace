@@ -11,6 +11,7 @@ import { ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model
       class="status-wrapper"
     >
       <ng-select
+        id="relationShipStatus"
         [appendTo]="'body'"
         [searchable]="false"
         [clearable]="false"
@@ -23,7 +24,7 @@ import { ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model
           pricefile: cell.data.status === 'Need Price File'
         }"
       >
-        <ng-option *ngFor="let enum of statusList | keyvalue" [value]="enum.value">{{ enum.value }}</ng-option>
+        <ng-option id="selectedRelationShipStatus" *ngFor="let enum of statusList | keyvalue" [value]="enum.value">{{ enum.value }}</ng-option>
       </ng-select>
     </div>
   `,
