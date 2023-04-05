@@ -125,6 +125,8 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
+        this.checkOrderRequiredByDate(this.order);
+
         this.stateService.getProject(this.order.projectId);
 
         this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
@@ -344,5 +346,18 @@ export class OrderDetailsComponent implements OnInit {
 
   private changeTab(isOrderDeliveryFormValid: boolean, isOrderDetailFormValid: boolean) {
     this.selectedTab = !isOrderDeliveryFormValid && isOrderDetailFormValid ? 1 : 0;
+  }
+
+  // the requiredByDate comes with a min value from the server
+  // we don't wnat to display that so we change the value to null
+  private checkOrderRequiredByDate(order: OrderResponse) {
+    if(order.requiredByDate != null) {
+      var orderDate = new Date(this.order?.requiredByDate).toISOString();
+      var minDate = new Date('0001-01-01T00:00:00Z').toISOString();
+
+      if(orderDate === minDate){
+        order.requiredByDate = null;
+      }
+    }
   }
 }
