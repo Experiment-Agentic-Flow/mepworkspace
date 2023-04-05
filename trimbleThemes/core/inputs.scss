@@ -39,13 +39,6 @@
 form.submitted .t-input.ng-invalid {
   border-bottom: 2px solid $col_red;
 }
-
-//This can be replaced with .theme-input-error-message that have more margin-top: $spacing-02;
-.t-input-error-message {
-  font-size: 10px;
-  color: $col_red;
-  font-weight: 600;
-}
 // !! THESE SHOULD BE REMOVED
 
 .theme-input {
