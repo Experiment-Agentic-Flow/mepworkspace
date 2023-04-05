@@ -51,12 +51,33 @@ import { AttributeValueMappingComponent } from './components/attribute-value-map
 import { PropertyValueMappingComponent } from './components/property-value-mapping/property-value-mapping.component';
 import { AddNewHeaderMapComponent } from './components/add-new-header-map/add-new-header-map.component';
 import { AddNewPropertyValueComponent } from './components/add-new-property-value/add-new-property-value.component';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
     path: '',
     component: JobManagementSummaryGridComponent,
   },
+  {
+    path: 'jobConfiguration',
+    component: JobConfigurationComponent
+  },
+  {
+    path: 'jobConfigurationRework',
+    component: JobConfigurationReworkComponent
+  },
+  {
+    path: 'jobConfigurationReview',
+    component: JobConfigurationReviewComponent
+  },
+  {
+    path: 'jobTransformation',
+    component: JobTransformationComponent
+  },
+  {
+    path: 'attributeValueMapping',
+    component: AttributeValueMappingComponent
+  }
 ];
 
 @NgModule({
@@ -83,7 +104,8 @@ export const jobManagementFeatureRoutes: Route[] = [
     DxToastModule,
     DxDataGridModule,
     DxAccordionModule,
-    DxDropDownButtonModule
+    DxDropDownButtonModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
   ],
   declarations: [
     JobManagementSummaryGridComponent,
