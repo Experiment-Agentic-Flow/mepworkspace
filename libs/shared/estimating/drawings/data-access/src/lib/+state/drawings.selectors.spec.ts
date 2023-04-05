@@ -5,7 +5,6 @@ import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { drawingsQuery } from './drawings.selectors';
-import { truncate } from 'fs/promises';
 
 describe('Drawings Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -164,10 +163,10 @@ describe('Drawings Selectors', () => {
   it("getIsDownloadDrawingOverlayInProgress() should return the current 'loaded' status", () => {
     storeState = {
       drawings: {
-        isDownloadDrawingOverlayInProgress: truncate
+        isDownloadDrawingOverlayInProgress: true
       },
     };
-    const result = drawingsQuery.getDrawingsLoaded(storeState);
+    const result = drawingsQuery.getIsDownloadDrawingOverlayInProgress(storeState);
 
     expect(result).toBe(true);
   });
