@@ -22,6 +22,7 @@ import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assembli
 import { MockService } from 'ng-mocks';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -81,6 +82,9 @@ describe('GraphicalTakeoffStateService', () => {
       featureAutomaticFittings$: of(),
       featureDevAddTakeoffSaga$: of(),
       license$: of(),
+      get featureDeleteTakeoffSaga$() {
+        return EMPTY;
+      }
     };
 
     const wbsFacadeStub = <any>{
@@ -101,6 +105,10 @@ describe('GraphicalTakeoffStateService', () => {
       },
     };
 
+    const takeoffOrchestratorFacadeStub = <any>{
+      startDeleteTakeoff() { }
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -119,6 +127,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsStub },
         { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
+        { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub }
       ],
     });
   });
@@ -343,5 +352,33 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(emit[0]).toEqual(testcase);
     });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isDeleteTakeoffSagaEnabled$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(testcase));
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.isDeleteTakeoffSagaEnabled$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should call startDeleteTakeoff on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'startDeleteTakeoff');
+    const deleteInformation = {
+      estimateLineItemId: 'eliId1',
+      estimateId: 'estId1',
+      annotationGroupId: 'annotationGroupId1',
+    };
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.startDeleteTakeoff(deleteInformation);
+
+    expect(takeoffOrchestratorFacade.startDeleteTakeoff).toHaveBeenCalledWith(deleteInformation);
   });
 });

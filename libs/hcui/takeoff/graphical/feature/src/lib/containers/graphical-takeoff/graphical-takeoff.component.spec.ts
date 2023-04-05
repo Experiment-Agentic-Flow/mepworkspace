@@ -71,12 +71,14 @@ describe('GraphicalTakeoffComponent', () => {
       featureDevBreadcrumbs$: of(false),
       featureDevRefactorTakeoff$: of(false),
       featureDevRefactorAssemblyTakeoff$: of(false),
+      isDeleteTakeoffSagaEnabled$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
       resetCurrentTakeoff: () => {},
       updateSelectedLineItemQuantity: () => {},
       updateSelectedAssemblyQuantities: () => {},
+      startDeleteTakeoff: () => {}
     });
 
     const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
@@ -250,7 +252,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
     }));
 
-    it(`for non digital drawing - should close the bottom panel, 
+    it(`for non digital drawing - should close the bottom panel,
         reset takeoff, set a flag to tell the that it is using the new takeoff panel but not create a new annotation group`, fakeAsync(() => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -2108,6 +2110,46 @@ describe('GraphicalTakeoffComponent', () => {
       component.ngOnDestroy();
 
       expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  [true, false].forEach((flagValue) => {
+    it('should set isDeleteTakeoffSagaEnabled with the value of isDeleteTakeoffSagaEnabled$ from state', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isDeleteTakeoffSagaEnabled$ = of(flagValue);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isDeleteTakeoffSagaEnabled).toEqual(flagValue);
+    });
+  });
+
+  it('should call startDeleteTakeoff when isDeleteTakeoffSagaEnabled is true on onCanvasAnnotationsDeleted', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isDeleteTakeoffSagaEnabled$ = of(true);
+    const expectedEstimateId = 'est_id1';
+    stateService.selectedEstimateId$ = of(expectedEstimateId);
+    const startDeleteTakeoffSpy = spyOn(stateService, 'startDeleteTakeoff');
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const expectedItemId = 'eli_id1';
+    const expectedAnnotationGroupIdToDelete = 'aG_id1';
+    component.onCanvasAnnotationsDeleted({
+      itemId: expectedItemId,
+      itemDescription: null,
+      takeoffIdsToDelete: [expectedItemId],
+      annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete,
+    });
+
+    expect(startDeleteTakeoffSpy).toHaveBeenCalledOnceWith({
+      estimateLineItemId: expectedItemId,
+      estimateId: expectedEstimateId,
+      annotationGroupId: expectedAnnotationGroupIdToDelete,
     });
   });
 });
