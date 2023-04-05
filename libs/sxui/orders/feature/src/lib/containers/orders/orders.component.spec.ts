@@ -234,17 +234,6 @@ describe('OrdersComponent', () => {
   describe('Delete Order Button', () => {
     const getDeleteOrderToolbarItem = () => component.ordersToolbarItems.find((x) => x.id === 'deleteOrder');
 
-    it('should provide id to identify delete order toolbar item', () => {
-      expect(getDeleteOrderToolbarItem().id).toEqual('deleteOrder');
-    });
-
-    it('should show tooltip when hover on the delete order toolbar item', () => {
-      mockTranslateObject('en.orders.deleteOrderConfirmation', 'Delete Order');
-      initComponent();
-
-      expect(getDeleteOrderToolbarItem().tooltipText).toEqual('Delete Order');
-    });
-
     describe('Delete Order Button Click', () => {
       it('should show the delete confirmation dialog', () => {
         const dialogService = TestBed.inject(MepDialogService);
@@ -252,7 +241,7 @@ describe('OrdersComponent', () => {
         initComponent();
 
         // Act
-        getDeleteOrderToolbarItem().itemClicked({});
+        component.deleteFromOrderDetailsPage();
 
         // Assert
         expect(dialogService.customDialog).toHaveBeenCalledWith({
@@ -283,7 +272,7 @@ describe('OrdersComponent', () => {
           fixture.detectChanges();
 
           // Act
-          getDeleteOrderToolbarItem().itemClicked({});
+          component.deleteFromOrderDetailsPage();
           fixture.detectChanges();
 
           // Assert
@@ -297,7 +286,7 @@ describe('OrdersComponent', () => {
           initComponent();
 
           // Act
-          getDeleteOrderToolbarItem().itemClicked({});
+          component.deleteFromOrderDetailsPage();
           fixture.detectChanges();
 
           expect(ordersFacade.deleteOrder).toHaveBeenCalledWith('1');
@@ -316,7 +305,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             // Act
-            getDeleteOrderToolbarItem().itemClicked({});
+            component.deleteFromOrderDetailsPage();
             isDeleteOrderSuccessSubject.next();
             fixture.detectChanges();
 
@@ -334,7 +323,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             // Act
-            getDeleteOrderToolbarItem().itemClicked({});
+            component.deleteFromOrderDetailsPage();
             isDeleteOrderSuccessSubject.next();
 
             // Assert
@@ -357,7 +346,7 @@ describe('OrdersComponent', () => {
             fixture.detectChanges();
 
             // Act
-            getDeleteOrderToolbarItem().itemClicked({});
+            component.deleteFromOrderDetailsPage();
             isDeleteOrderFailureSubject.next();
             fixture.detectChanges();
 
@@ -375,7 +364,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             // Act
-            getDeleteOrderToolbarItem().itemClicked({});
+            component.deleteFromOrderDetailsPage();
             isDeleteOrderFailureSubject.next();
 
             // Assert
@@ -416,7 +405,7 @@ describe('OrdersComponent', () => {
             orderSubject.next(<OrderResponse>{ id: orderId, status: { value: OrderStatusEnum.Draft } });
 
             // Act
-            getDeleteOrderToolbarItem().itemClicked({});
+            component.deleteFromOrderDetailsPage();
             deleteSuccessSubject.next();
 
             expect(ordersFacade.orderSelected).toHaveBeenCalledWith(nextSelectionOrderId);
@@ -432,7 +421,7 @@ describe('OrdersComponent', () => {
           orderIdsSubject.next(['1']);
           orderSubject.next(<OrderResponse>{ id: '1', status: { value: OrderStatusEnum.Draft } });
 
-          getDeleteOrderToolbarItem().itemClicked({});
+          component.deleteFromOrderDetailsPage();
           deleteSuccessSubject.next();
 
           expect(location.back).toHaveBeenCalled();
@@ -452,7 +441,7 @@ describe('OrdersComponent', () => {
           initComponent();
 
           // Act
-          getDeleteOrderToolbarItem().itemClicked({});
+          component.deleteFromOrderDetailsPage();
 
           expect(ordersFacade.deleteOrder).not.toHaveBeenCalled();
         });

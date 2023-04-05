@@ -15,6 +15,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
+import { emit } from 'process';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -1832,6 +1833,15 @@ describe('OrderDetailsComponent', () => {
       component.onSameAddressCheckChange({ value: true });
 
       expect(component.sameAddressIsCheck).toEqual(true);
+    });
+  });
+
+  describe('onDelete', () => {
+    it('should emit a delete event on click', () => {
+      var deleteSpy = spyOn(component.deleteOrder, 'emit');
+      component.onDelete();
+
+      expect(deleteSpy).toHaveBeenCalled();
     });
   });
 });
