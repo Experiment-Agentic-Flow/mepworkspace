@@ -25,14 +25,14 @@
   <div class="send-quote-scrollable" *transloco="let t; read:'summary.sendQuote'">
     <div class="estimator-info">
       <div class="field-label">{{t('estimatorName')}}</div>
-      <input id="estimator-name" type="text" class="t-input" [(ngModel)]="sendQuoteModel.fromName"
+      <input id="estimator-name" type="text" class="theme-input" [(ngModel)]="sendQuoteModel.fromName"
         required maxlength="255" name="estimator-name" #estimatorname="ngModel" (blur)="nameChanged($event)"/>
       <div class="theme-input-error-message" *ngIf="estimatorname.invalid && submitQuoteForm.submitted">
         {{t('estimatorNameRequired')}}
       </div>
 
       <div class="field-label">{{t('estimatorEmail')}}</div>
-      <input id="estimator-email" type="text" class="t-input" [(ngModel)]="sendQuoteModel.fromAddress"
+      <input id="estimator-email" type="text" class="theme-input" [(ngModel)]="sendQuoteModel.fromAddress"
         required email maxlength="255" name="estimator-email" #estimatoremail="ngModel" (blur)="emailChanged($event)"/>
       <div class="theme-input-error-message" *ngIf="estimatoremail.invalid && submitQuoteForm.submitted">
         <div *ngIf="estimatoremail.errors.required">
