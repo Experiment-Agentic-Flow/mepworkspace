@@ -108,5 +108,11 @@ namespace ctui_e2e.Helpers.Assemblies
     {
       Assert.Equal(noData, _assembliesPage.ReturnTextForNoDataMessage());
     }
+
+    public void OpenAssembly()
+    {
+      _assembliesPage.DoubleClickAssemblyDescription();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
   }
 }
