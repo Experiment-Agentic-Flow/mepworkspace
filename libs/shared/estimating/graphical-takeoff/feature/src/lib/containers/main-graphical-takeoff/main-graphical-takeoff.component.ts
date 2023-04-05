@@ -1122,21 +1122,17 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.objectsSelectedCallBack:
         let groupId = '';
-        let groupType = '';
-
         if (event.data?.targetObject?.groupId) {
           groupId = event.data.targetObject.groupId;
-          groupType = event.data.targetObject.groupType;
         } else if (event.data?.group?.length > 0) {
           groupId = event.data.group[0].groupId;
-          groupType = event.data.group[0].groupType;
         }
+
         const selectedGroupObjects = event.data?.targetObject?.group?._objects;
         const selectedAnnotationIds = (
           selectedGroupObjects ? selectedGroupObjects.map((x) => x.id) : [event.data?.targetObject?.id]
         ).filter((x) => x !== undefined);
-        this.annotationsFacade.setSelectedAnnotationGroup(groupId);
-        this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
+        this.annotationsFacade.setSelectedAnnotations(groupId, selectedAnnotationIds);
         break;
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
@@ -1145,8 +1141,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.toggleDebugToolsPanel();
         break;
       case CANVAS_CALLBACK_NAME.selectionClearedCallBack:
-        this.annotationsFacade.clearSelectedAnnotationGroup();
-        this.annotationsFacade.clearSelectedAnnotationIds();
+        this.annotationsFacade.clearSelectedAnnotations();
         break;
       case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
         const url = this.activeDrawing?.pngPath;

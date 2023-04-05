@@ -794,8 +794,9 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
 
-      facade.setSelectedAnnotationGroup('123');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotation('123'));
+      facade.setSelectedAnnotations('123', ['456']);
+
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotations('123', ['456']));
     });
   });
 
@@ -804,8 +805,10 @@ describe('AnnotationsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
-      facade.clearSelectedAnnotationGroup();
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotation());
+
+      facade.clearSelectedAnnotations();
+
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotations());
     });
   });
 
@@ -817,27 +820,6 @@ describe('AnnotationsFacade', () => {
 
       facade.selectedAnnotationStyleChanged('id-1');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationStyleChanged('id-1'));
-    });
-  });
-
-  describe('setSelectedAnnotationIds', () => {
-    it('should dispatch a setSelectedAnnotationIds action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const facade = TestBed.inject(AnnotationsFacade);
-
-      facade.setSelectedAnnotationIds(['123']);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotationIds(['123']));
-    });
-  });
-
-  describe('clearSelectedAnnotationIds', () => {
-    it('clearSelectedAnnotationIds should dispatch a clearSelectedAnnotationIds action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const facade = TestBed.inject(AnnotationsFacade);
-      facade.clearSelectedAnnotationIds();
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotationIds());
     });
   });
 
@@ -1249,8 +1231,11 @@ describe('AnnotationsFacade', () => {
 
       const measurementReportRequestObject: MeasurementReportRequest = {
         estimateId: '1234',
-        drawings: { ["drawingId1"]: { name: "Drawing1", unitOfMeasure: "Feet" }, ["drawingId2"]: { name: "Drawing2", unitOfMeasure: "Metric" } },
-        layers: { ["layerId1"]: "Layer1", ["layerId2"]: "Layer2" },
+        drawings: {
+          ['drawingId1']: { name: 'Drawing1', unitOfMeasure: 'Feet' },
+          ['drawingId2']: { name: 'Drawing2', unitOfMeasure: 'Metric' },
+        },
+        layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
       };
       const estimateName = 'estimateName';
 
