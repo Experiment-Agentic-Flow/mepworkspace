@@ -55,6 +55,7 @@ export class SharedAnnotationStateService extends StateService {
   isIndustrySelectionEnabled$: Observable<boolean>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
+  isDownloadDrawingOverlayInProgress$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -145,6 +146,7 @@ export class SharedAnnotationStateService extends StateService {
       map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
     this.isIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
+    this.isDownloadDrawingOverlayInProgress$ = this.drawingsFacade.isDownloadDrawingOverlayInProgress$;
 
     //end of constructor
   }
