@@ -17,7 +17,7 @@ import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-i
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import {
   DxDataGridModule,
@@ -50,15 +50,14 @@ import { CompareDrawingsToolbarComponent } from './components/compare-drawings-t
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { ExportOverlayPopupComponent } from './components/export-overlay-popup/export-overlay-popup.component';
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-overlay-modal.component';
 import { SavedOverlaysComponent } from './components/saved-overlays/saved-overlays.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
-import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { ExportOverlayPopupComponent } from './components/export-overlay-popup/export-overlay-popup.component';
 
 @NgModule({
   imports: [
@@ -111,7 +110,6 @@ import { ExportOverlayPopupComponent } from './components/export-overlay-popup/e
     QuantityPopupComponent,
     CompareDrawingsToolbarComponent,
     AnnotationAdderElevationComponent,
-    CompareDrawingsBaseComponent,
     DebugToolsPanelComponent,
     ScaleChangeNotificationPopUpComponent,
     AnnotationColorComponent,
@@ -124,7 +122,6 @@ import { ExportOverlayPopupComponent } from './components/export-overlay-popup/e
     ExportOverlayPopupComponent,
   ],
   exports: [
-    CompareDrawingsBaseComponent,
     CanvasAlertComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
@@ -145,6 +142,7 @@ import { ExportOverlayPopupComponent } from './components/export-overlay-popup/e
     AnnotationFiltersPanelComponent,
     CompareDrawingsListComponent,
     RenameDrawingComponent,
+    CompareDrawingsToolbarComponent,
   ],
   providers: [
     {
