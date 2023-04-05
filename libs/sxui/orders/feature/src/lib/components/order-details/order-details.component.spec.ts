@@ -1917,28 +1917,8 @@ describe('OrderDetailsComponent', () => {
 
         fixture.detectChanges();
 
-        orderBehaviorSubject$.next({
-          accountNumber: 'account-no-1',
-          billing: mockBillingAddress,
-          bomName: 'bom-name-1',
-          contactEmails: ['contact-email-1'],
-          erpSync: mockErp,
-          id: 'id-1',
-          internalNotes: 'internal-notes-1',
-          isDigital: false,
-          isEmailToSupplier: false,
-          projectName: 'project-name-1',
-          projectId: 'project-id-1',
-          number: 'purchase-order-no-1',
-          requiredByDate: data.requiredDate,
-          delivery: mockDeliveryAddress,
-          status: { value: OrderStatusEnum.Ordered },
-          supplierId: 'supplier-id',
-          supplierName: 'supplier-name-1',
-          totalCost: 1000,
-          totalQuantity: 10,
-          lastModified: new Date()
-        });
+        mockOrder.requiredByDate = data.requiredDate;
+        orderBehaviorSubject$.next(mockOrder);
 
         expect(component.order.requiredByDate).toEqual(data.result);
       })
