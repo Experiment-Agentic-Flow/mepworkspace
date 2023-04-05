@@ -348,9 +348,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private deleteOrderLine(orderLineId: string) {
+    let numberOfItems = this.orderLines.length;
+
     const confirmationDialogTitle = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.title`);
-    const confirmationDialogMessage =
-      this.orderLines.length > 1
+    const confirmationDialogMessage = numberOfItems > 1
         ? this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.message`)
         : this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.lastItemWarning`);
     const confirmationDialogContinue = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.continue`);
@@ -371,11 +372,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         take(1)
       )
       .subscribe(() => {
-        if (this.orderLines.length > 1) {
-          this.deleteOrderItem(orderLineId);
-        } else {
-          this.deleteLastOrderItem(orderLineId);
-        }
+        this.deleteOrderItem(orderLineId, numberOfItems);
       });
   }
 
@@ -427,26 +424,17 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  private deleteOrderItem(orderLineId: string) {
+  private deleteOrderItem(orderLineId: string, numberOfItems: number) {
     this.ordersFacade.deleteOrderLine(orderLineId);
 
     this.ordersFacade.isDeleteOrderLineSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.displaySuccessMessage();
-    });
 
-    this.ordersFacade.isDeleteOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.displayErrorMessage();
-    });
-  }
-
-  private deleteLastOrderItem(orderLineId: string) {
-    this.ordersFacade.deleteOrderLine(orderLineId);
-
-    this.ordersFacade.isDeleteOrderLineSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.displaySuccessMessage();
-      setTimeout(() => {
-        this.deleteOrder(this.order.id);
-      }, 600);
+      if(numberOfItems === 1) {
+        setTimeout(() => {
+          this.deleteOrder(this.order.id);
+        }, 600);
+      }
     });
 
     this.ordersFacade.isDeleteOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
