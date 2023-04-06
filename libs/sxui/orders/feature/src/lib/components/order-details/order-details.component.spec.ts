@@ -1904,4 +1904,25 @@ describe('OrderDetailsComponent', () => {
       expect(component.sameAddressIsCheck).toEqual(true);
     });
   });
+
+  describe('Order RequiredByDate', () => {
+
+    [
+      {requiredDate: new Date('0001-01-01T00:00:00Z'), result: null},
+      {requiredDate: new Date(), result: new Date()}
+    ].forEach((data) => {
+      it(`should display ${data.result} for order requiredByDate field if it has the value ${data.requiredDate}`, () => {
+        const fixture = TestBed.createComponent(OrderDetailsComponent);
+        const component = fixture.componentInstance;
+
+        fixture.detectChanges();
+
+        mockOrder.requiredByDate = data.requiredDate;
+        orderBehaviorSubject$.next(mockOrder);
+
+        expect(component.order.requiredByDate).toEqual(data.result);
+      })
+
+    });
+  })
 });
