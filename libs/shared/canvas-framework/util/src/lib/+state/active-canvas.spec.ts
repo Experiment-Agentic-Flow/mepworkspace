@@ -1,7 +1,6 @@
 import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { AnnotationCanvas, IImageOptions } from 'fabric/fabric-impl';
-import { MockInstance } from 'ng-mocks';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 import ActiveCanvas from './active-canvas';
@@ -690,14 +689,14 @@ describe('Active Canvas', () => {
 
   describe('setBackgroundImageAsync', () => {
     it('should set background image on active canvas', async () => {
-      const mockImage = <any>{
+      const imageToLoad = {
         opacity: 1,
         name: ImageName.original,
         top: 200,
         left: 500,
         originX: 'center',
         originY: 'center',
-      };
+      } as fabric.Image;
 
       const options = { absolutePositioned: true } as IImageOptions;
 
@@ -707,10 +706,51 @@ describe('Active Canvas', () => {
         }) as any,
       } as AnnotationCanvas;
 
-      await ActiveCanvas.setBackgroundImageAsync(mockImage, options);
+      await ActiveCanvas.setBackgroundImageAsync(imageToLoad, options);
 
       expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).toHaveBeenCalledWith(
-        mockImage,
+        imageToLoad,
+        jasmine.anything(),
+        options
+      );
+    });
+
+    it('should remove textures of a previously loaded background image', async () => {
+      const previousImage = {
+        opacity: 1,
+        top: 200,
+        left: 500,
+        originX: 'center',
+        originY: 'center',
+        cacheKey: 'previousImage-cache-key',
+        removeTexture: jasmine.createSpy('previousImage.removeTexture') as any,
+      } as fabric.Image;
+      const imageToLoad = {
+        opacity: 1,
+        name: ImageName.original,
+        top: 200,
+        left: 500,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const options = { absolutePositioned: true } as IImageOptions;
+
+      ActiveCanvas.backgroundCanvas = {
+        backgroundImage: previousImage,
+        setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+          callback();
+        }) as any,
+      } as AnnotationCanvas;
+
+      await ActiveCanvas.setBackgroundImageAsync(imageToLoad, options);
+
+      expect(previousImage.removeTexture).toHaveBeenCalledTimes(2);
+      expect(previousImage.removeTexture).toHaveBeenCalledWith('previousImage-cache-key');
+      expect(previousImage.removeTexture).toHaveBeenCalledWith('previousImage-cache-key_filtered');
+
+      expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).toHaveBeenCalledWith(
+        imageToLoad,
         jasmine.anything(),
         options
       );

@@ -191,15 +191,40 @@ export default class ActiveCanvas {
   }
 
   static setBackgroundImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
-    return new Promise<void>((resolve) => {
+    const oldImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+    return new Promise<void>((resolve, reject) => {
       ActiveCanvas.backgroundCanvas.setBackgroundImage(
         imageOrImageUrl,
-        () => {
-          resolve();
+        (_newImage, isError) => {
+          if (oldImage) {
+            this.removeImageTextures(oldImage);
+          }
+
+          if (isError) {
+            reject();
+          } else {
+            resolve();
+          }
         },
         options
       );
     });
+  }
+
+  /**
+   * Performs partial disposing of a fabric image to just remove textures created by applying filters.
+   *
+   * It is required to manually dispose of a fabric image even if it is no longer referenced in javascript
+   * because GPU memory would not be freed otherwise. (see notes on GPU memory here http://fabricjs.com/fabric-filters)
+   *
+   * Use this method when you still want to reuse the image, but the filters applied are no longer required.
+   *
+   * @notes See full dispose implementation here: https://github.com/fabricjs/fabric.js/blob/v5.3.0/src/shapes/image.class.ts#L194
+   */
+  private static removeImageTextures(image: fabric.Image) {
+    image.removeTexture(image.cacheKey);
+    image.removeTexture(image.cacheKey + '_filtered');
   }
 
   static applyOverlayImageOptions(

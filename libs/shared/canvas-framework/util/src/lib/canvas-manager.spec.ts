@@ -1,10 +1,10 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import {
-  CanvasCommand,
-  CanvasTool,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
+  CanvasCommand,
+  CanvasTool,
   COMMAND,
   ISO_METRIC_SCALE_ID,
   MultiPageRunInfo,
@@ -32,8 +32,8 @@ import {
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -93,8 +93,6 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { PdfLoader } from './utils/pdf-loader';
-import { PdfManager } from './utils/pdf-manager';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -1329,6 +1327,7 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
+        dispose: jasmine.createSpy('overlayImage.dispose') as any,
       } as fabric.Image;
 
       canvasManager.init(initOptions);
@@ -1359,7 +1358,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
     });
-    
+
     it('should load overlay with inverted matrix if requested', async () => {
       const backgroundImage = {
         left: 150,
@@ -1377,6 +1376,7 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
+        dispose: jasmine.createSpy('overlayImage.dispose') as any,
       } as fabric.Image;
 
       (ActiveCanvas.invertTransformMatrix as jasmine.Spy).and.callFake((m: TransformMatrix) => ({
@@ -1400,6 +1400,7 @@ describe('CanvasManager', () => {
         overlayColor: '#rd1234',
       });
 
+      expect(overlayImage.dispose).toHaveBeenCalledBefore(ActiveCanvas.setOverlayImageAsync);
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous' });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
       expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
@@ -1434,6 +1435,7 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
+        dispose: jasmine.createSpy('overlayImage.dispose') as any,
       } as fabric.Image;
 
       canvasManager.init(initOptions);
@@ -1463,20 +1465,15 @@ describe('CanvasManager', () => {
 
   describe('removeOverlayImage', () => {
     it('should remove the overlay image from the background canvas and reset background manager observables', async () => {
-      const backgroundImage = {
+      const overlayImage = {
         left: 150,
         top: 75,
         width: 4032,
         height: 2880,
         originX: 'center',
         originY: 'center',
+        dispose: jasmine.createSpy('overlayImage.dispose') as any,
       } as fabric.Image;
-
-      const activeDrawing = <any>{
-        id: 'original_1234',
-        transformMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
-        rotation: 25,
-      };
 
       spyOn(canvasManager, 'loadDrawing').and.callFake(() => {
         return new Promise((resolve) => {
@@ -1484,13 +1481,14 @@ describe('CanvasManager', () => {
         });
       });
       spyOn(canvasManager, 'fitToViewport');
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       ActiveCanvas.zoom$ = of(5); // zoom > 1, should prefer pdf if overlay is off
-
       canvasManager.init(initOptions);
+
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
       await canvasManager.removeOverlayImage();
 
+      expect(overlayImage.dispose).toHaveBeenCalled();
       expect(ActiveCanvas.backgroundCanvas.overlayImage).toBeNull();
 
       const preferredRenderingMode = await canvasBackgroundManager.preferredRenderingMode$.pipe(take(1)).toPromise();
