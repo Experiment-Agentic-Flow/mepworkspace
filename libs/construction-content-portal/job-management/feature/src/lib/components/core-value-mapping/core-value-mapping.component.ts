@@ -25,6 +25,7 @@ export class CoreValueMappingComponent implements OnInit {
     if (!this.breadcrumbList) {
       this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
     }
+    this.receiveMappedToColumn();
   }
 
   // Downloading some sample file until backend is ready
