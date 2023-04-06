@@ -19,7 +19,6 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { StateService } from '@hcworkspace/takeoff/graphical/feature';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { CompareDrawingsBaseComponent } from 'libs/shared/estimating/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
@@ -93,10 +92,6 @@ describe('GraphicalTakeoffComponent', () => {
       deleteLineItemsByAnnotations: () => {},
     });
 
-    const takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
-      createTakeoffHubConnection: () => {},
-    });
-
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -115,7 +110,6 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacadeStub },
         { provide: NavigationFacade, useValue: navigationFacadeStub },
         { provide: ToastService, useValue: toastServiceStub },
-        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: LocalStorageService, useValue: localStorageServiceStub },
       ],
@@ -2060,43 +2054,6 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.annotationGroups).toEqual(expectedAnnotationGroups);
   });
 
-  it('should call createTakeoffHubConnection with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
-    const selectedEstimateId = 'estimate112';
-    stateService.selectedEstimateId$ = of(selectedEstimateId);
-    const userId = 'userId1';
-    stateService.userId$ = of(userId);
-
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    const createTakeoffHubConnectionSpy = spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledTimes(1);
-    expect(component.isDevAddTakeoffSagaEnabled).toEqual(true);
-  });
-
-  it('should not call createTakeoffHubConnection when isDevAddTakeoffSagaEnabled is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isDevAddTakeoffSagaEnabled$ = of(false);
-    stateService.selectedEstimateId$ = of('estimate112');
-    stateService.userId$ = of('userId1');
-
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    const createTakeoffHubConnectionSpy = spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(createTakeoffHubConnectionSpy).not.toHaveBeenCalled();
-    expect(component.isDevAddTakeoffSagaEnabled).toEqual(false);
-  });
-
   [true, false].forEach((testcase) => {
     it('should set featureDevBreadcrumbs$ with stateService.featureDevBreadcrumbs$', () => {
       const stateService = TestBed.inject(StateService);
@@ -2107,53 +2064,6 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(subject.featureDevBreadcrumbs).toEqual(testcase);
-    });
-  });
-
-  describe('onDestroy', () => {
-    it('should call disconnectTakeoffHub with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isDevAddTakeoffSagaEnabled$ = of(true);
-      const selectedEstimateId = 'estimate112';
-      stateService.selectedEstimateId$ = of(selectedEstimateId);
-      const userId = 'userId1';
-      stateService.userId$ = of(userId);
-
-      const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
-      spyOn(stateService, 'clearSelectedLineItem');
-      spyOn(stateService, 'cancelCurrentTakeoff');
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      spyOn(component.unsubscribe$, 'next');
-      fixture.detectChanges();
-
-      component.ngOnDestroy();
-
-      expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
-      expect(disconnectTakeoffHubSpy).toHaveBeenCalledTimes(1);
-      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
-      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
-      expect(component.unsubscribe$.next).toHaveBeenCalled();
-    });
-
-    it('should not call disconnectTakeoffHub when isDevAddTakeoffSagaEnabled is false', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isDevAddTakeoffSagaEnabled$ = of(false);
-      stateService.selectedEstimateId$ = of('estimate112');
-      stateService.userId$ = of('userId1');
-
-      const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.ngOnDestroy();
-
-      expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
     });
   });
 

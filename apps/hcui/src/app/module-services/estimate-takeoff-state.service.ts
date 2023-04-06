@@ -214,6 +214,14 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
   }
 
+  createTakeoffHubConnection(estimateId: string, userId: string) {
+    this.takeoffOrchestratorFacade.createTakeoffHubConnection(estimateId, userId);
+  }
+
+  disconnectTakeoffHub(estimateId: string, userId: string) {
+    this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }

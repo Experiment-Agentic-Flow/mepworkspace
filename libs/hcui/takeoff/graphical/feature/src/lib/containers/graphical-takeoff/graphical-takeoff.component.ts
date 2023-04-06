@@ -27,7 +27,6 @@ import {
   TakeoffCommittedEventArgs
 } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
@@ -74,10 +73,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
-  isDevAddTakeoffSagaEnabled: boolean = false;
   isAutoFittingsToggled: boolean;
   estimateLineItem: EstimateLineItem;
-  userId: string;
   featureDevBreadcrumbs: boolean;
   isNewTakeoffInProgress = false;
   unsubscribe$ = new Subject();
@@ -88,7 +85,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private navigationFacade: NavigationFacade,
     private toastService: ToastService,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private localStorageService: LocalStorageService
   ) {
@@ -194,21 +190,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe((lineItem) => {
         this.estimateLineItem = cloneDeep(lineItem);
-      });
-
-    combineLatest([
-      this.stateService.isDevAddTakeoffSagaEnabled$,
-      this.stateService.selectedEstimateId$,
-      this.stateService.userId$,
-    ])
-      .pipe(
-        take(1),
-        filter(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => isDevAddTakeoffSagaEnabled)
-      )
-      .subscribe(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => {
-        this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSagaEnabled;
-        this.userId = userId;
-        this.takeoffOrchestratorFacade.createTakeoffHubConnection(selectedEstimateId, userId);
       });
 
     this.stateService.featureDevBreadcrumbs$
@@ -691,10 +672,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.isDevAddTakeoffSagaEnabled) {
-      this.takeoffOrchestratorFacade.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
-    }
-
     this.unsubscribe$.next();
 
     /*

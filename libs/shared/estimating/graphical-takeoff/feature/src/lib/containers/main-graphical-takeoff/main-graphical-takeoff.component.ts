@@ -1408,6 +1408,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.canvasAnnotationsDeleted.emit(deleteTakeoff);
     this.takeoffIdToDelete = null;
     this.takeoffIdsToDelete = [];
+    this.annotationGroupIdToDelete = null;
 
     this.hideDeleteTakeoffDialog();
   }
