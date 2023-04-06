@@ -5,7 +5,7 @@
         <mat-icon class="tab-icon" svgIcon="order-details"></mat-icon>
         {{t('orderDetailsTab')}}
       </ng-template>
-      <div class="order-details margin-top-20">
+      <div class="order-details margin-top-10">
         <div class="order-details-header-container fx-layout-row fx-layout-align-space-between-center">
           <h3 id="orderDetailsHeader">{{ t('orderDetails') }}</h3>
           <ng-select
@@ -33,17 +33,17 @@
 
         <div class="order-details-content-container  fx-layout-column">
           <div class="fx-layout-row  fx-layout-align-space-between-center margin-bottom-10">
-            <div  class="fx-flex-15">
+            <div  class="fx-flex-15 order-details-column">
               <label class="theme-input-label">{{ t('projectName') }}</label>
               <div id="projectName" class="order-field-value">{{ order.projectName }}</div>
             </div>
 
-            <div class="fx-flex-18">
+            <div class="fx-flex-18 order-details-column">
               <label class="theme-input-label">{{ t('bomName') }}</label>
               <div id="bomName" class="order-field-value">{{ order.bomName }}</div>
             </div>
 
-            <div class="fx-flex-19" #erpJobCode>
+            <div class="fx-flex-19 order-details-column" #erpJobCode>
               <label
                 class="theme-input-label"
                 [class.theme-input-required-asterisk]="!orderForm.get('erpJobCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
@@ -77,7 +77,7 @@
               </label>
             </div>
 
-            <div class="fx-flex-19" #glCode>
+            <div class="fx-flex-19 order-details-column" #glCode>
               <label
                 class="theme-input-label"
                 [class.theme-input-required-asterisk]="!orderForm.get('glCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
@@ -105,17 +105,17 @@
           </div>
 
           <div class="fx-layout-row fx-layout-align-space-between-center margin-bottom-8">
-            <div class="fx-flex-15">
+            <div class="fx-flex-15 order-details-column">
               <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
               <div id="purchaseOrderNumber" class="order-field-value">{{ order.number }}</div>
             </div>
 
-            <div class="fx-flex-18">
+            <div class="fx-flex-18 order-details-column">
               <label class="theme-input-label">{{ t('account') }}</label>
               <div id="accountNo" class="order-field-value">{{ order.accountNumber }}&nbsp;</div>
             </div>
 
-            <div class="fx-flex-19" #vendorCode>
+            <div class="fx-flex-19 order-details-column" #vendorCode>
               <label
                 class="theme-input-label"
                 [class.theme-input-required-asterisk]="!orderForm.get('vendorCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
@@ -337,5 +337,11 @@
         </div>
       </div>
     </mat-tab>
+    <mat-tab disabled>
+      <ng-template mat-tab-label>
+          <mep-toolbar id="ordersToolBar" class="mep-toolbar" [toolbarItems]="ordersToolbarItems" [toolbarHeight]="32">
+          </mep-toolbar>
+      </ng-template>
+  </mat-tab>
   </mat-tab-group>
 </div>
