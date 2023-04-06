@@ -1,0 +1,41 @@
+<div id="standardProperties"  *transloco="let t; read: 'hvacStandards.standards.properties'"
+  [mepSpinner]="isSpinnerVisible"
+  mepSpinnerSize="medium"
+>
+
+  <div id="propertiesViewContainer" *ngIf="isPropertiesViewVisible$ | async; else noPropertiesAvailable">
+
+    <as-split direction="vertical" unit="pixel" gutterSize="0">
+      <as-split-area size="40" id="standardsToolbarArea">
+
+        <dx-toolbar class="standards-dx-toolbar">
+          <dxi-item
+            [template]="'generalPropertiesTemplate'"
+            location="before"
+          ></dxi-item>
+
+          <div *dxTemplate="let data of 'generalPropertiesTemplate'">
+            <a
+              id="generalPropertiesButton"
+              class="btn btn-light trimble-icon-anchor toolbar-button"
+              [class.active]="activeToolbarItem === toolbarOptions.GeneralProperties"
+            >
+              <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/icon-library.svg"></svg-icon>
+              <span class="custom-item-icon-text toolbar-tab-text"> {{ t('generalProperties') }}</span>
+            </a>
+          </div>
+        </dx-toolbar>
+
+      </as-split-area>
+      <as-split-area size="*" id="propertiesChildContainer">
+        <hvac-standards-general-properties></hvac-standards-general-properties>
+      </as-split-area>
+    </as-split>
+  </div>
+
+  <ng-template #noPropertiesAvailable>
+    <div id="noPropertiesAvailableContainer">
+      <!--Just empty-->
+    </div>
+  </ng-template>
+</div>

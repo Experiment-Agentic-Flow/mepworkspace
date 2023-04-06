@@ -19,6 +19,12 @@
       "editStandard": "Edit Standard",
       "standardName": "Standard Name",
       "duplicateNameMessage": "Standard name must be unique"
+    },
+    "properties": {
+      "generalProperties": "General Properties",
+      "general": {
+        "standardMaterialLabel": "Standard Material"
+      }
     }
   },
   "underConstruction" : {
