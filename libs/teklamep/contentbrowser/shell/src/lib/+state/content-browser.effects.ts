@@ -307,21 +307,17 @@ export class ContentBrowserEffects {
         const componentGroupHeadingsList = [manufacturerOrDisciplineHeading, manufacturerOrDiscipline];
 
         const existingComponentGroups = filterCategories
-          .find((item) => {
-            return item.filterHeading === manufacturerOrDisciplineHeading;
-          })
-          ?.children.find((item) => {
-            return item.filterHeading === manufacturerOrDiscipline;
-          }).children;
+          .find((item) => item.filterHeading === manufacturerOrDisciplineHeading)
+          ?.children.find((item) => item.filterHeading === manufacturerOrDiscipline).children;
 
         const componentGroupsRequest: Observable<SearchFilterCategory[]> = existingComponentGroups?.length
           ? of(existingComponentGroups)
           : this.contentDataService.getManufacturerOrDisciplineFilteredList(componentGroupHeadingsList);
 
         if (action.filters.componentGroup) {
-          const existingProductTypes = existingComponentGroups?.find((item) => {
-            return item.filterHeading === action.filters.componentGroup;
-          }).children;
+          const existingProductTypes = existingComponentGroups?.find(
+            (item) => item.filterHeading === action.filters.componentGroup
+          ).children;
 
           const productTypesHeadingsList = [...componentGroupHeadingsList, action.filters.componentGroup];
 
@@ -333,16 +329,11 @@ export class ContentBrowserEffects {
             map(([disciplinesAndManufacturers, componentGroups, productTypes]) => {
               const breadcrumbsData = disciplinesAndManufacturers;
               disciplinesAndManufacturers
-                .find((item) => {
-                  return item.filterHeading === manufacturerOrDisciplineHeading;
-                })
-                .children.find((item) => {
-                  return item.filterHeading === manufacturerOrDiscipline;
-                }).children = componentGroups;
+                .find((item) => item.filterHeading === manufacturerOrDisciplineHeading)
+                .children.find((item) => item.filterHeading === manufacturerOrDiscipline).children = componentGroups;
               if (productTypes) {
-                componentGroups.find((item) => {
-                  return item.filterHeading === action.filters.componentGroup;
-                }).children = productTypes;
+                componentGroups.find((item) => item.filterHeading === action.filters.componentGroup).children =
+                  productTypes;
               }
               return contentBrowserActions.loadFilterCategoriesForDirectRoutingSuccess({
                 selectionElementChildren: breadcrumbsData,
@@ -369,26 +360,22 @@ export class ContentBrowserEffects {
           : filterProperties.manufacturers[0];
 
         const disciplineSearchFilterCategory = action.selectionElementChildren
-          .find((item) => {
-            return item.id === manufacturerOrDisciplineId;
-          })
-          .children.find((item) => {
-            return item.filterHeading === manufacturerOrDisciplineFilterProperty;
-          });
+          .find((item) => item.id === manufacturerOrDisciplineId)
+          .children.find((item) => item.filterHeading === manufacturerOrDisciplineFilterProperty);
 
         let selectedFilters = [manufacturerOrDisciplineId, disciplineSearchFilterCategory.id];
 
         if (filterProperties.componentGroup) {
-          const componentGroupSearchFilterCategory = disciplineSearchFilterCategory.children.find((item) => {
-            return item.filterHeading === filterProperties.componentGroup;
-          });
+          const componentGroupSearchFilterCategory = disciplineSearchFilterCategory.children.find(
+            (item) => item.filterHeading === filterProperties.componentGroup
+          );
 
           selectedFilters = [...selectedFilters, componentGroupSearchFilterCategory.id];
 
           if (filterProperties.productType) {
-            const productTypeSearchFilterCategory = componentGroupSearchFilterCategory.children.find((item) => {
-              return item.filterHeading === filterProperties.productType;
-            });
+            const productTypeSearchFilterCategory = componentGroupSearchFilterCategory.children.find(
+              (item) => item.filterHeading === filterProperties.productType
+            );
 
             selectedFilters = [...selectedFilters, productTypeSearchFilterCategory.id];
           }

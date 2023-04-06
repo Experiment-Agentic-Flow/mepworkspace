@@ -23,13 +23,12 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import { StateUtil } from './state.util';
-import { manufacturer } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('Content Browser Effects', () => {
   let storeState: MockStore<{
     error: ErrorState;
     TreeView: TreeViewState;
-    EntityState: EntityState;
+    Entity: EntityState;
   }>;
 
   const newValue = 'test_value';
@@ -60,6 +59,100 @@ describe('Content Browser Effects', () => {
     children: [],
   };
 
+  const testSearchFilterCategoryBreadCrumbsDiscipline: SearchFilterCategory = {
+    ...testSearchFilterCategory,
+    id: 'discipline_id',
+    filterHeading: 'Discipline',
+    hasChildren: true,
+    children: [
+      {
+        ...testSearchFilterCategory,
+        id: 'test_id_children_1',
+        filterHeading: 'discipline',
+        hasChildren: true,
+        children: [
+          {
+            ...testSearchFilterCategory,
+            id: 'test_id_children_1.1',
+            filterHeading: 'discipline',
+            hasChildren: true,
+            children: [
+              {
+                ...testSearchFilterCategory,
+                id: 'test_id_children_1.1.1',
+                filterHeading: 'discipline',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+
+  const testSearchFilterCategoryBreadCrumbsSelectedFiltersDiscipline = {
+    ...testSearchFilterCategoryBreadCrumbsDiscipline,
+    children: [
+      {
+        ...testSearchFilterCategoryBreadCrumbsDiscipline.children[0],
+        filterHeading: 'Discipline',
+      },
+    ],
+  };
+
+  const testSearchFilterCategoryBreadCrumbsManufacturer: SearchFilterCategory = {
+    ...testSearchFilterCategory,
+    id: 'manufacturer_id',
+    filterHeading: 'Manufacturer',
+    hasChildren: true,
+    children: [
+      {
+        ...testSearchFilterCategory,
+        id: 'test_id_children_1',
+        filterHeading: 'manufacturer',
+        hasChildren: true,
+        children: [
+          {
+            ...testSearchFilterCategory,
+            id: 'test_id_children_1.1',
+            filterHeading: 'manufacturer',
+            hasChildren: true,
+            children: [
+              {
+                ...testSearchFilterCategory,
+                id: 'test_id_children_1.1.1',
+                filterHeading: 'manufacturer',
+                hasChildren: true,
+                children: [],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+
+  const testSearchFilterCategoryBreadCrumbsSelectedFiltersManufacturer = {
+    ...testSearchFilterCategoryBreadCrumbsManufacturer,
+    children: [
+      {
+        ...testSearchFilterCategoryBreadCrumbsManufacturer.children[0],
+        filterHeading: 'Manufacturers',
+        children: [
+          {
+            ...testSearchFilterCategoryBreadCrumbsManufacturer.children[0].children[0],
+            filterHeading: 'manufacturers',
+            children: [
+              {
+                ...testSearchFilterCategoryBreadCrumbsManufacturer.children[0].children[0].children[0],
+                filterHeading: 'manufacturers',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+
   const testFilterProperties: FilterProperties = {
     manufacturers: [],
     discipline: undefined,
@@ -78,7 +171,7 @@ describe('Content Browser Effects', () => {
       filterCategories: [testSearchFilterCategory],
       selectedFilterKeys: [],
     },
-    EntityState: {
+    Entity: {
       editEntity: undefined,
       selectedEntity: undefined,
       isViewCreated: false,
@@ -91,14 +184,6 @@ describe('Content Browser Effects', () => {
       imports: [HttpClientTestingModule, EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
         ContentBrowserEffects,
-        // {
-        //   provide: ContentDataService,
-        //   useValue: {
-        //     getComponentById(id: string) {
-        //       return of(newValue);
-        //     },
-        //   },
-        // },
         ContentDataService,
         ContentBrowserFacade,
         provideMockStore({ initialState }),
@@ -124,12 +209,12 @@ describe('Content Browser Effects', () => {
       Store<{
         error: ErrorState;
         TreeView: TreeViewState;
-        EntityState: EntityState;
+        Entity: EntityState;
       }>
     >(Store) as MockStore<{
       error: ErrorState;
       TreeView: TreeViewState;
-      EntityState: EntityState;
+      Entity: EntityState;
     }>;
     cbEffects = TestBed.inject(ContentBrowserEffects);
   });
@@ -183,32 +268,22 @@ describe('Content Browser Effects', () => {
   });
 
   it('loadFilterCategories$', () => {
-    const testSearchFilterCategory2: SearchFilterCategory = {
-      id: 'test_id',
-      filterKey: undefined,
-      filterHeading: undefined,
-      filterValue: undefined,
-      expanded: false,
-      hasChildren: false,
+    const newTestSearchFilterCategory: SearchFilterCategory = {
+      ...testSearchFilterCategory,
       children: [
         {
+          ...testSearchFilterCategory,
           id: 'e',
-          filterKey: undefined,
-          filterHeading: undefined,
-          filterValue: undefined,
-          expanded: false,
-          hasChildren: false,
           children: [],
         },
       ],
     };
-
     storeState.setState({
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
         selectedFilterKeys: newArrayValue,
-        filterCategories: [testSearchFilterCategory2],
+        filterCategories: [newTestSearchFilterCategory],
       },
     });
 
@@ -238,32 +313,23 @@ describe('Content Browser Effects', () => {
   });
 
   it('loadFilterCategories$ when the child has also have a child', () => {
-    const testSearchFilterCategory2: SearchFilterCategory = {
-      id: 'test_id',
-      filterKey: undefined,
-      filterHeading: undefined,
-      filterValue: undefined,
-      expanded: false,
-      hasChildren: false,
+    const newTestSearchFilterCategory: SearchFilterCategory = {
+      ...testSearchFilterCategory,
       children: [
         {
+          ...testSearchFilterCategory,
           id: 'e',
-          filterKey: undefined,
-          filterHeading: undefined,
-          filterValue: undefined,
-          expanded: false,
           hasChildren: true,
           children: [testSearchFilterCategory],
         },
       ],
     };
-
     storeState.setState({
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
         selectedFilterKeys: newArrayValue,
-        filterCategories: [testSearchFilterCategory2],
+        filterCategories: [newTestSearchFilterCategory],
       },
     });
 
@@ -363,14 +429,8 @@ describe('Content Browser Effects', () => {
   });
 
   it('loadDataByLevel$ with headingList.length equal 2', () => {
-    const testSearchFilterCategory2: SearchFilterCategory = {
-      id: 'test_id',
-      filterKey: undefined,
-      filterHeading: undefined,
-      filterValue: undefined,
-      expanded: false,
-      hasChildren: false,
-      children: [],
+    const newTestSearchFilterCategory: SearchFilterCategory = {
+      ...testSearchFilterCategory,
     };
 
     storeState.setState({
@@ -378,7 +438,7 @@ describe('Content Browser Effects', () => {
       TreeView: {
         ...initialState.TreeView,
         selectedFilterKeys: newArrayValue,
-        filterCategories: [testSearchFilterCategory2],
+        filterCategories: [newTestSearchFilterCategory],
       },
     });
 
@@ -401,22 +461,15 @@ describe('Content Browser Effects', () => {
   });
 
   it('loadDataByLevel$ with headingList.length equal 3', () => {
-    const testSearchFilterCategory2: SearchFilterCategory = {
-      id: 'test_id',
-      filterKey: undefined,
-      filterHeading: undefined,
-      filterValue: undefined,
-      expanded: false,
-      hasChildren: false,
-      children: [],
+    const newTestSearchFilterCategory: SearchFilterCategory = {
+      ...testSearchFilterCategory,
     };
-
     storeState.setState({
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
         selectedFilterKeys: newArrayValue,
-        filterCategories: [testSearchFilterCategory2],
+        filterCategories: [newTestSearchFilterCategory],
       },
     });
 
@@ -745,53 +798,13 @@ describe('Content Browser Effects', () => {
     );
   });
 
-  it('loadBreadcrumbsDataForDirectRouting$ - when does not call the methods from contentDataService', () => {
-    const testSearchFilterCategory2: SearchFilterCategory = {
-      id: 'test_id',
-      filterKey: undefined,
-      filterHeading: 'Discipline',
-      filterValue: undefined,
-      expanded: false,
-      hasChildren: true,
-      children: [
-        {
-          id: 'test_id_children_1',
-          filterKey: undefined,
-          filterHeading: 'discipline',
-          filterValue: undefined,
-          expanded: false,
-          hasChildren: true,
-          children: [
-            {
-              id: 'test_id_children_1.1',
-              filterKey: undefined,
-              filterHeading: 'discipline',
-              filterValue: undefined,
-              expanded: false,
-              hasChildren: true,
-              children: [
-                {
-                  id: 'test_id_children_1.1.1',
-                  filterKey: undefined,
-                  filterHeading: 'discipline',
-                  filterValue: undefined,
-                  expanded: false,
-                  hasChildren: false,
-                  children: [],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    };
-
+  it('loadBreadcrumbsDataForDirectRouting$ Discipline', () => {
     storeState.setState({
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
         selectedFilterKeys: newArrayValue,
-        filterCategories: [testSearchFilterCategory2],
+        filterCategories: [testSearchFilterCategoryBreadCrumbsDiscipline],
       },
     });
 
@@ -810,59 +823,19 @@ describe('Content Browser Effects', () => {
     expect(cbEffects.loadBreadcrumbsDataForDirectRouting$).toBeObservable(
       hot('-a', {
         a: CBActions.loadFilterCategoriesForDirectRoutingSuccess({
-          selectionElementChildren: [testSearchFilterCategory2],
+          selectionElementChildren: [testSearchFilterCategoryBreadCrumbsDiscipline],
         }),
       })
     );
   });
 
-  fit('loadBreadcrumbsDataForDirectRouting$ - when does not call the methods from contentDataService', () => {
-    const testSearchFilterCategory2: SearchFilterCategory = {
-      id: 'test_id',
-      filterKey: undefined,
-      filterHeading: 'Manufacterur',
-      filterValue: undefined,
-      expanded: false,
-      hasChildren: true,
-      children: [
-        {
-          id: 'test_id_children_1',
-          filterKey: undefined,
-          filterHeading: 'manufacterur',
-          filterValue: undefined,
-          expanded: false,
-          hasChildren: true,
-          children: [
-            {
-              id: 'test_id_children_1.1',
-              filterKey: undefined,
-              filterHeading: 'manufacterur',
-              filterValue: undefined,
-              expanded: false,
-              hasChildren: true,
-              children: [
-                {
-                  id: 'test_id_children_1.1.1',
-                  filterKey: undefined,
-                  filterHeading: 'manufacterur',
-                  filterValue: undefined,
-                  expanded: false,
-                  hasChildren: true,
-                  children: [],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    };
-
+  it('loadBreadcrumbsDataForDirectRouting$ Manufacturer', () => {
     storeState.setState({
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
         selectedFilterKeys: newArrayValue,
-        filterCategories: [],
+        filterCategories: [testSearchFilterCategoryBreadCrumbsManufacturer],
       },
     });
 
@@ -878,18 +851,152 @@ describe('Content Browser Effects', () => {
       }),
     });
 
-    spyOn((cbEffects as any).contentDataService, 'getInitialData').and.returnValue(of([testSearchFilterCategory2]));
+    spyOn((cbEffects as any).contentDataService, 'getInitialData').and.returnValue(
+      of([testSearchFilterCategoryBreadCrumbsManufacturer])
+    );
     spyOn((cbEffects as any).contentDataService, 'getManufacturerOrDisciplineFilteredList').and.returnValue(
-      of([testSearchFilterCategory2.children[0].children[0]])
+      of([testSearchFilterCategoryBreadCrumbsManufacturer.children[0].children[0]])
     );
     spyOn((cbEffects as any).contentDataService, 'getComponentGroupFilteredList').and.returnValue(
-      of([testSearchFilterCategory2.children[0].children[0].children[0]])
+      of([testSearchFilterCategoryBreadCrumbsManufacturer.children[0].children[0].children[0]])
     );
 
     expect(cbEffects.loadBreadcrumbsDataForDirectRouting$).toBeObservable(
       hot('-a', {
         a: CBActions.loadFilterCategoriesForDirectRoutingSuccess({
-          selectionElementChildren: [testSearchFilterCategory2],
+          selectionElementChildren: [testSearchFilterCategoryBreadCrumbsManufacturer],
+        }),
+      })
+    );
+  });
+
+  it('loadBreadcrumbsDataForDirectRouting$ - throw error', () => {
+    actions$ = hot('-#', {
+      a: CBActions.changeFilterPropertiesForDirectRouting({
+        filters: {
+          manufacturers: [],
+          discipline: undefined,
+          componentGroup: undefined,
+          productType: undefined,
+          additionalFilters: [],
+        },
+      }),
+    });
+
+    expect(cbEffects.loadBreadcrumbsDataForDirectRouting$).toBeObservable(
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+    );
+  });
+
+  it('loadBreadcrumbsSelectedFiltersForDirectRouting$ disciplines', () => {
+    storeState.setState({
+      ...initialState,
+      Entity: {
+        ...initialState.Entity,
+        filters: {
+          manufacturers: [],
+          discipline: 'Discipline',
+          componentGroup: 'discipline',
+          productType: 'discipline',
+          additionalFilters: [],
+        },
+      },
+    });
+    const selectedFilters = ['discipline_id', 'test_id_children_1', 'test_id_children_1.1', 'test_id_children_1.1.1'];
+
+    actions$ = hot('-a', {
+      a: CBActions.loadFilterCategoriesForDirectRoutingSuccess({
+        selectionElementChildren: [testSearchFilterCategoryBreadCrumbsSelectedFiltersDiscipline],
+      }),
+    });
+
+    expect(cbEffects.loadBreadcrumbsSelectedFiltersForDirectRouting$).toBeObservable(
+      hot('-a', { a: CBActions.updateSelectedFilters({ selection: selectedFilters }) })
+    );
+  });
+
+  it('loadBreadcrumbsSelectedFiltersForDirectRouting$ manufacturers', () => {
+    storeState.setState({
+      ...initialState,
+      Entity: {
+        ...initialState.Entity,
+        filters: {
+          manufacturers: ['Manufacturers'],
+          discipline: undefined,
+          componentGroup: 'manufacturers',
+          productType: 'manufacturers',
+          additionalFilters: [],
+        },
+      },
+    });
+    const selectedFilters = ['manufacturer_id', 'test_id_children_1', 'test_id_children_1.1', 'test_id_children_1.1.1'];
+
+    actions$ = hot('-a', {
+      a: CBActions.loadFilterCategoriesForDirectRoutingSuccess({
+        selectionElementChildren: [testSearchFilterCategoryBreadCrumbsSelectedFiltersManufacturer],
+      }),
+    });
+
+    expect(cbEffects.loadBreadcrumbsSelectedFiltersForDirectRouting$).toBeObservable(
+      hot('-a', { a: CBActions.updateSelectedFilters({ selection: selectedFilters }) })
+    );
+  });
+
+  it('changeSelectedLevel$ - return SelectedDiscipline', () => {
+    const newTestSearchFilterCategory: SearchFilterCategory = {
+      ...testSearchFilterCategory,
+    };
+    const headings = ['Discipline', 'Discipline_2'];
+
+    storeState.setState({
+      ...initialState,
+      TreeView: {
+        ...initialState.TreeView,
+        selectedFilterKeys: newArrayValue,
+        filterCategories: [newTestSearchFilterCategory],
+      },
+    });
+
+    actions$ = hot('-a', {
+      a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
+    });
+
+    spyOn(StateUtil, 'findHeadingById').and.returnValue(headings);
+
+    expect(cbEffects.changeSelectedLevel$).toBeObservable(
+      hot('-a', {
+        a: CBActions.changeSelectedDiscipline({
+          selected: headings[1],
+        }),
+      })
+    );
+  });
+
+  it('changeSelectedLevel$ - return SelectedDiscipline', () => {
+    const newTestSearchFilterCategory: SearchFilterCategory = {
+      ...testSearchFilterCategory,
+    };
+    const headings = ['Discipline', 'Discipline_2'];
+
+    storeState.setState({
+      ...initialState,
+      TreeView: {
+        ...initialState.TreeView,
+        selectedFilterKeys: newArrayValue,
+        filterCategories: [newTestSearchFilterCategory],
+      },
+    });
+
+    actions$ = hot('-a', {
+      a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
+    });
+
+    spyOn(StateUtil, 'findHeadingById').and.returnValue(headings);
+
+    expect(cbEffects.changeSelectedLevel$).toBeObservable(
+      hot('-a', {
+        a: CBActions.changeSelectedManufacturer({
+          selected: [headings[1]],
         }),
       })
     );
