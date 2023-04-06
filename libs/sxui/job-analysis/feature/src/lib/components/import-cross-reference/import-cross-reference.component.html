@@ -1,5 +1,6 @@
 <div id="importCrossReferenceDiv" *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'">
   <dx-popup
+    [wrapperAttr]="{ class: 'import-popup-wrapper', id: 'importPopupWrapper' }"
     [width]="625"
     [height]="'auto'"
     [dragEnabled]="false"
@@ -10,7 +11,6 @@
     contentTemplate="popup-content"
     id="importPopup"
     (onHiding)="onUploadPopUpClose()"
-    [wrapperAttr]="{ class: 'import-popup-wrapper', id: 'importPopupWrapper' }"
   >
     <div *dxTemplate="let data of 'popup-content'">
       <div class="fx-layout-column">
@@ -18,6 +18,7 @@
           <div id="distributorCompanyName">{{ t('for') }}: {{ distributorCompanyName }}</div>
           <div class="fx-layout-row">
             <div
+              id="importFileDragDrop"
               class="container dropContainer"
               (emitFiles)="fileDropOrUpload($event, true)"
               mepDragDrop
@@ -37,8 +38,9 @@
               </div>
 
               <div class="dropzone" *ngIf="isProgressBar">
-                <div class="file-name" id="importCrossReferenceFileName">{{ fileName }}</div>
+                <div id="importCrossReferenceFileName" class="file-name">{{ fileName }}</div>
                 <dx-progress-bar
+                  id="importProgressBar"
                   [min]="intialValue"
                   [max]="maxValue"
                   [class.complete]="progressValue === maxValue"
@@ -54,9 +56,9 @@
               <div class="file-info" *ngFor="let file of importedFile; let i = index">
                 <div class="d-flex">
                   <div class="d-flex file-info-name">
-                    <div class="file-info-name1" id="importCrossReferenceSelectedFileName">{{ file.name }}</div>
+                    <div id="importCrossReferenceSelectedFileName" class="file-info-name1">{{ file.name }}</div>
                   </div>
-                  <div class="file-info-icon" (click)="onRemoveFile()" id="importCrossReferenceFileRemove">
+                  <div id="importCrossReferenceFileRemove" class="file-info-icon" (click)="onRemoveFile()">
                     <i class="fa fa-times" aria-hidden="true"></i>
                   </div>
                 </div>

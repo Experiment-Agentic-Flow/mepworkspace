@@ -55,7 +55,7 @@ describe('AssembliesComponent', () => {
     };
 
     const assembliesHelperMock = {
-      getOrderedRegionIndustries() {
+      getOrderedSelectedSupportedIndustries() {
         return [];
       },
     };
@@ -102,7 +102,7 @@ describe('AssembliesComponent', () => {
       DiscriminatorIndustry.Mechanical,
     ] as DiscriminatorIndustry[];
     const assembliesHelper = TestBed.inject(AssembliesHelper);
-    const spyAssembliesHelper = spyOn(assembliesHelper, 'getOrderedRegionIndustries').and.returnValue(
+    const spyAssembliesHelper = spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
       expectedIndustries
     );
     const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
@@ -125,7 +125,7 @@ describe('AssembliesComponent', () => {
         DiscriminatorIndustry.Mechanical,
       ] as DiscriminatorIndustry[];
       const assembliesHelper = TestBed.inject(AssembliesHelper);
-      spyOn(assembliesHelper, 'getOrderedRegionIndustries').and.returnValue(selectedIndustries);
+      spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(selectedIndustries);
       const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
       assembliesFeatureConfig.regionsIndustriesConfig = {
         regionsIndustries: [] as RegionIndustries[],
@@ -153,7 +153,7 @@ describe('AssembliesComponent', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const selectedIndustries = [DiscriminatorIndustry.Electrical] as DiscriminatorIndustry[];
       const assembliesHelper = TestBed.inject(AssembliesHelper);
-      spyOn(assembliesHelper, 'getOrderedRegionIndustries').and.returnValue(selectedIndustries);
+      spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(selectedIndustries);
       const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
       assembliesFeatureConfig.regionsIndustriesConfig = {
         regionsIndustries: [] as RegionIndustries[],
@@ -177,7 +177,7 @@ describe('AssembliesComponent', () => {
       expect(assembliesFacade.setRootFolderId).toHaveBeenCalledWith('1');
     });
   });
-  
+
   describe('onDragEnd', () => {
     it('should call save splitter configuration from assemblies facade', () => {
       const e = {
