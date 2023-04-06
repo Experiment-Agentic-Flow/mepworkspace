@@ -7,17 +7,17 @@
     <div class="core-value-container">
       <div class="row core-value-header">
         <div class="col-xl-6 filter-btn">
-          <dx-drop-down-button 
+          <dx-drop-down-button
           id="filterDropdown"
-          text="Filter" 
-          [dropDownOptions]="{ width: 120 }" 
-          icon="filter" 
+          text="{{filteredValue === '' ? 'Filter' : filteredValue}}"
+          [dropDownOptions]="{ width: 120 }"
+          icon="filter"
           [items]="filterOptions"
           (onItemClick)="onItemClick($event)"
           >
           </dx-drop-down-button>
-          
-      </div> 
+
+      </div>
       <div class="col-xl-6 source-file">
           <dx-button
             id="coreSourceDownloadButton"
@@ -32,7 +32,11 @@
         </div>
       </div>
       <div class="core-value-grid">
-        <mep-property-value-mapping [propertyMappingValues]="propertyMappingValues" [filteredValue]="filteredValue"></mep-property-value-mapping>
+        <mep-property-value-mapping
+          [propertyMappingValues]="propertyMappingValues"
+          [filteredValue]="filteredValue"
+          (emitMappedToValue)="receiveMappedToColumn()">
+        </mep-property-value-mapping>
       </div>
        <div class="core-value-footer">
         <div class="row">
@@ -51,6 +55,7 @@
               stylingMode="contained"
               type="default"
               text="{{t('complete')}}"
+              [disabled]="disabledCompleteFlag"
             >
             </dx-button>
           </div>

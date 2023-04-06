@@ -9,7 +9,7 @@ describe('CoreValueMappingComponent', () => {
   let fixture: ComponentFixture<CoreValueMappingComponent>;
 
   beforeEach(waitForAsync(() => {
-  
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
       declarations: [CoreValueMappingComponent],
@@ -43,11 +43,90 @@ describe('CoreValueMappingComponent', () => {
     }
     expect(actualValues).toEqual(expectedValues);
   });
-  
+
   it('should assign the selected filtered value', () => {
     let event = {itemData: "Mapped"}
     spyOn(component, 'onItemClick').and.callThrough();
     component.onItemClick(event);
     expect(component.onItemClick).toHaveBeenCalled();
   });
+
+  describe('should change mapped status and enable/disable complete button', () => {
+    const cases = [
+      {
+        buttonFlag: false,
+        propertyValueData: [
+          {
+            id: 1,
+            propertyName: 'Material 1',
+            suggestedMapValue: '2',
+            userInputValue: '1',
+            mappedStatus: true,
+            propertyValueGridData: [
+              {
+                id: 1,
+                providedName: 'Stainless Steel',
+                mappedTo: 'Steel',
+                mapStatus: 'User Input',
+              },
+              {
+                id: 2,
+                providedName: 'Brass Steel',
+                mappedTo: 'Brass',
+                mapStatus: 'Suggested Map',
+              },
+              {
+                id: 3,
+                providedName: 'Stainless Steel 2',
+                mappedTo: 'Steel 2',
+                mapStatus: 'Suggested Map',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        buttonFlag: true,
+        propertyValueData: [
+          {
+            id: 1,
+            propertyName: 'Material 1',
+            suggestedMapValue: '2',
+            userInputValue: '1',
+            mappedStatus: false,
+            propertyValueGridData: [
+              {
+                id: 1,
+                providedName: 'Stainless Steel',
+                mappedTo: null,
+                mapStatus: 'User Input',
+              },
+              {
+                id: 2,
+                providedName: 'Brass Steel',
+                mappedTo: 'Brass',
+                mapStatus: 'Suggested Map',
+              },
+              {
+                id: 3,
+                providedName: 'Stainless Steel 2',
+                mappedTo: null,
+                mapStatus: 'Suggested Map',
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    cases.forEach(data=>{
+      it('should enable/disable complete button', () => {
+        component.propertyMappingValues = data.propertyValueData;
+        spyOn(component, 'receiveMappedToColumn').and.callThrough();
+        component.receiveMappedToColumn();
+        expect(component.disabledCompleteFlag).toEqual(data.buttonFlag);
+        expect(component.receiveMappedToColumn).toHaveBeenCalled();
+      });
+    });
+  });
+
 });

@@ -28,7 +28,7 @@ export class AttributeValueMappingComponent implements OnInit {
   }
 
   // Downloading some sample file until backend is ready
-  public downloadSourceFile() {
+  public downloadSourceFile(): void {
     const link = document.createElement('a');
     link.setAttribute('target', '_blank');
     link.setAttribute('href', '');
@@ -38,28 +38,29 @@ export class AttributeValueMappingComponent implements OnInit {
     link.remove();
   }
 
-  public onItemClick(event) {
+  public onItemClick(event): void {
     this.filteredValue = event.itemData;
   }
 
-  public receiveMappedToColumn(){
-    this.disabledCompleteFlag = false
-    this.propertyMappingValues.filter(res=>{
-      res.mappedStatus = true;
-      res.propertyValueGridData.filter(r=>{
-        if(!r.mappedTo){
-          res.mappedStatus = false
+  public receiveMappedToColumn(): void {
+    this.disabledCompleteFlag = false;
+    this.propertyMappingValues.filter(val=>{
+      val.mappedStatus = true;
+      val.propertyValueGridData.filter(row=>{
+        if(!row.mappedTo){
+          val.mappedStatus = false;
           return
         }
       })
-      if(!res.mappedStatus) {
+      if(!val.mappedStatus) {
         this.disabledCompleteFlag = true;
         return
       }
     })
   }
 
-  private loadJobsData() {
+  private loadJobsData(): void {
     this.propertyMappingValues = attributeValueMappingMock;
   }
+
 }

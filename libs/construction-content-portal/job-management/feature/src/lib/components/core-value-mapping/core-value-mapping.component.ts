@@ -1,8 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
-import { DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import coreValueMappingMock from '../../assets/json/coreValueMappingMock.json';
 @Component({
@@ -17,6 +15,7 @@ export class CoreValueMappingComponent implements OnInit {
   public propertyMappingValues :PropertyValueMappingAccordion[];
   public filteredValue: string = "";
   public breadcrumbList: Breadcrumb[] = [];
+  public disabledCompleteFlag: boolean = true;
 
   constructor(private router: Router) { }
 
@@ -29,7 +28,7 @@ export class CoreValueMappingComponent implements OnInit {
   }
 
   // Downloading some sample file until backend is ready
-  public downloadSourceFile() {
+  public downloadSourceFile(): void {
     const link = document.createElement('a');
     link.setAttribute('target', '_blank');
     link.setAttribute('href', '');
@@ -39,11 +38,29 @@ export class CoreValueMappingComponent implements OnInit {
     link.remove();
   }
 
-  public onItemClick(event) {
+  public onItemClick(event): void {
     this.filteredValue = event.itemData;
   }
 
-  private loadJobsData() {
+  public receiveMappedToColumn(): void {
+    this.disabledCompleteFlag = false;
+    this.propertyMappingValues.filter(val=>{
+      val.mappedStatus = true;
+      val.propertyValueGridData.filter(row=>{
+        if(!row.mappedTo){
+          val.mappedStatus = false;
+          return
+        }
+      })
+      if(!val.mappedStatus) {
+        this.disabledCompleteFlag = true;
+        return
+      }
+    })
+  }
+
+  private loadJobsData(): void {
     this.propertyMappingValues = coreValueMappingMock;
   }
+
 }
