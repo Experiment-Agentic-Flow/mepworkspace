@@ -96,7 +96,7 @@ describe('CBShell Reducer', () => {
       const action = CBActions.loadFilterCategoriesSuccess({
         selectionElementChildren: [testSearchFilterCategory],
       });
-      const testSearchFilterCategory2: SearchFilterCategory = {
+      const newTestSearchFilterCategory: SearchFilterCategory = {
         ...testSearchFilterCategory,
         id: 'test_id2',
         children: [
@@ -110,9 +110,8 @@ describe('CBShell Reducer', () => {
       storeState.treeView = {
         ...initialTreeViewState,
         selectedFilterKeys: newArrayValue,
-        filterCategories: [testSearchFilterCategory2],
+        filterCategories: [newTestSearchFilterCategory],
       };
-      //testSearchFilterCategory.id = 'e';
 
       const result = reducerTreeView(storeState.treeView, action);
 
