@@ -248,15 +248,25 @@ export class NewStyleComponent implements OnInit {
 
     const createdStyle: Style = this.parseFormData(null, this.jobId, this.styleForm);
 
-    if (this.isCreateStyleMode) {
-      if (this.layerIdForNewStyle) {
-        this.stylesFacade.createStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
-      } else {
-        this.stylesFacade.createStyle(createdStyle);
-      }
+    const isCreateCompanyStyle = this.isCreateStyleMode && !this.layerIdForNewStyle && !this.jobId;
+    const isCreateCompanyStyleForNewLayer = this.isCreateStyleMode && this.layerIdForNewStyle && !this.jobId;
+
+    const isCreateJobStyle = this.isCreateStyleMode && !this.layerIdForNewStyle && this.jobId;
+    const isCreateJobStyleForNewLayer = this.isCreateStyleMode && this.layerIdForNewStyle && this.jobId;
+
+    if (isCreateCompanyStyle) {
+      this.stylesFacade.createCompanyStyle(createdStyle);
+    } else if (isCreateJobStyle) {
+      this.stylesFacade.createJobStyle(createdStyle);
+    } else if (isCreateCompanyStyleForNewLayer) {
+      this.stylesFacade.createCompanyStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
+    } else if (isCreateJobStyleForNewLayer) {
+      this.stylesFacade.createJobStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
     } else if (this.isDuplicateStyleMode) {
-      const duplicatedStyle: Style = this.parseFormData(this.style.id, this.jobId, this.styleForm);
-      this.stylesFacade.createStyle(duplicatedStyle);
+      const duplicatedStyle: Style = this.parseFormData(this.style.id, this.style.jobId, this.styleForm);
+      this.isJobStyleLevel
+        ? this.stylesFacade.createJobStyle(duplicatedStyle)
+        : this.stylesFacade.createCompanyStyle(duplicatedStyle);
     } else {
       return;
     }
@@ -269,7 +279,9 @@ export class NewStyleComponent implements OnInit {
     }
 
     const editedStyle: Style = this.parseFormData(this.style.id, this.style.jobId, this.styleForm);
-    this.stylesFacade.editStyle(editedStyle);
+    this.isJobStyleLevel
+      ? this.stylesFacade.editJobStyle(editedStyle)
+      : this.stylesFacade.editCompanyStyle(editedStyle);
   }
 
   parseFormData(id: string, jobId: string, { value: form }) {
@@ -288,7 +300,7 @@ export class NewStyleComponent implements OnInit {
     this.transparencyValue = e.target.value;
   }
 
-  get shouldShowWarning(){
+  get shouldShowWarning() {
     return this.isEditStyleMode && this.isIndustrySelectionEnabled && this.styleLevel === StyleLevel.Company;
   }
 
