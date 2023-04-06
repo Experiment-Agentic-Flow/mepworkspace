@@ -43,6 +43,7 @@ export class TakeoffOrchestratorFacade {
     signalRHub.off('CreateLineItemsAnnotationCompleted');
     signalRHub.off('CreateLineItemsAnnotationError');
     signalRHub.off('UnlinkAnnotationCompleted');
+    signalRHub.off('DeleteTakeoffCompleted');
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 

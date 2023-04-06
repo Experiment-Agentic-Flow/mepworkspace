@@ -75,10 +75,11 @@ describe('Service: TakeoffOrchestrator', () => {
       url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
-    expect(hub.off).toHaveBeenCalledTimes(3);
+    expect(hub.off).toHaveBeenCalledTimes(4);
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationCompleted');
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationError');
     expect(hub.off).toHaveBeenCalledWith('UnlinkAnnotationCompleted');
+    expect(hub.off).toHaveBeenCalledWith('DeleteTakeoffCompleted');
   });
 
   it('saveTakeoff() should dispatch an saveTakeoff() action with the line items and annotation group', () => {
