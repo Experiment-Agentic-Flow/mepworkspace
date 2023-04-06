@@ -31,6 +31,12 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+  deleteDrawingOverlay = (drawingOverlayId: string) => {
+    this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
+  };
+  downloadDrawingOverlay = (overlay: DrawingOverlay) => {
+    this.drawingsFacade.downloadDrawingOverlay(overlay);
+  };
   drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
@@ -39,6 +45,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableDetachedWindows$ = of(false);
   enableDetachedWindowSelect$ = of(false);
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
+  getDrawingOverlays = (estimateId: string) => {
+    this.drawingsFacade.getDrawingOverlays(estimateId);
+  };
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   isStylesIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
   isDrawingsLoaded$ = this.drawingsFacade.loaded$;

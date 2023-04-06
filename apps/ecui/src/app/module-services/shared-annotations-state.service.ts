@@ -12,7 +12,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -52,7 +52,6 @@ export class SharedAnnotationStateService extends StateService {
   currentAdderOrElevationValue$: Observable<any>;
   isIndustrySelectionEnabled$: Observable<boolean>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -177,17 +176,5 @@ export class SharedAnnotationStateService extends StateService {
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
-  }
-
-  getDrawingOverlays(estimateId: string) {
-    this.drawingsFacade.getDrawingOverlays(estimateId);
-  }
-
-  deleteDrawingOverlay(drawingOverlayId: string) {
-    this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
-  }
-
-  downloadDrawingOverlay(overlay: DrawingOverlay) {
-    this.drawingsFacade.downloadDrawingOverlay(overlay);
   }
 }

@@ -16,12 +16,15 @@ export abstract class StateService {
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract currentAdderOrElevationValue$: Observable<number>;
   abstract currentDrawingScale$: Observable<any>;
+  abstract deleteDrawingOverlay(drawingOverlayId: string);
+  abstract downloadDrawingOverlay(overlay: DrawingOverlay);
   abstract drawingsListFilterText$: Observable<string>;
   abstract drawingOverlays$: Observable<DrawingOverlay[]>;
   abstract enableAddersElevation$: Observable<boolean>;
   abstract enableDetachedWindows$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
+  abstract getDrawingOverlays(estimateId: string);
   abstract isStylesIndustrySelectionEnabled$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;

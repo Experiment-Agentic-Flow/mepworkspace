@@ -10,7 +10,6 @@ import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
@@ -44,18 +43,12 @@ import { AnnotationStyleComponent } from './components/annotation-style/annotati
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
-import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
-import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
-import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { ExportOverlayPopupComponent } from './components/export-overlay-popup/export-overlay-popup.component';
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
-import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-overlay-modal.component';
-import { SavedOverlaysComponent } from './components/saved-overlays/saved-overlays.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
@@ -76,7 +69,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepSnackbarModule,
-    SharedUserInterfaceMepGridModule,
     SharedViewsFeatureModule,
     SharedLayersFeatureModule,
     SharedAutocountFeatureModule,
@@ -106,9 +98,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     LinkTakeoffComponent,
     AnnotationDetailsComponent,
     AnnotationPointTextComponent,
-    CompareDrawingsListComponent,
     QuantityPopupComponent,
-    CompareDrawingsToolbarComponent,
     AnnotationAdderElevationComponent,
     DebugToolsPanelComponent,
     ScaleChangeNotificationPopUpComponent,
@@ -116,10 +106,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     AnnotationStyleInputsComponent,
     RenameDrawingComponent,
     AnnotationFlyoutComponent,
-    DrawingCompareSidePanelComponent,
-    SavedOverlaysComponent,
-    SaveOverlayModalComponent,
-    ExportOverlayPopupComponent,
   ],
   exports: [
     CanvasAlertComponent,
@@ -130,7 +116,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     AnnotationStyleComponent,
     AnnotationColorComponent,
     AnnotationStyleInputsComponent,
-    DrawingCompareSidePanelComponent,
     CreateWorkspacePopupComponent,
     LinkTakeoffComponent,
     DebugToolsPanelComponent,
@@ -140,9 +125,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     ScaleChangeNotificationPopUpComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
-    CompareDrawingsListComponent,
     RenameDrawingComponent,
-    CompareDrawingsToolbarComponent,
   ],
   providers: [
     {
