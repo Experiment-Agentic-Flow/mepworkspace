@@ -255,16 +255,18 @@ export class NewStyleComponent implements OnInit {
     const isCreateJobStyleForNewLayer = this.isCreateStyleMode && this.layerIdForNewStyle && this.jobId;
 
     if (isCreateCompanyStyle) {
-      this.stylesFacade.createStyle(createdStyle); // To be replaced with create company style specific action
+      this.stylesFacade.createCompanyStyle(createdStyle);
     } else if (isCreateJobStyle) {
-      this.stylesFacade.createStyle(createdStyle); // To be replaced with create job style specific action
+      this.stylesFacade.createJobStyle(createdStyle);
     } else if (isCreateCompanyStyleForNewLayer) {
       this.stylesFacade.createCompanyStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
     } else if (isCreateJobStyleForNewLayer) {
       this.stylesFacade.createJobStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
     } else if (this.isDuplicateStyleMode) {
       const duplicatedStyle: Style = this.parseFormData(this.style.id, this.style.jobId, this.styleForm);
-      this.stylesFacade.createStyle(duplicatedStyle);
+      this.isJobStyleLevel
+        ? this.stylesFacade.createJobStyle(duplicatedStyle)
+        : this.stylesFacade.createCompanyStyle(duplicatedStyle);
     } else {
       return;
     }
@@ -277,7 +279,9 @@ export class NewStyleComponent implements OnInit {
     }
 
     const editedStyle: Style = this.parseFormData(this.style.id, this.style.jobId, this.styleForm);
-    this.stylesFacade.editStyle(editedStyle);
+    this.isJobStyleLevel
+      ? this.stylesFacade.editJobStyle(editedStyle)
+      : this.stylesFacade.editCompanyStyle(editedStyle);
   }
 
   parseFormData(id: string, jobId: string, { value: form }) {
