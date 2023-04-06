@@ -38,6 +38,11 @@ describe('Annotations Reducer', () => {
         estimateId: '333',
         estimateLineItemId: '999',
         measureType: 'count',
+        description: "test group",
+        user: {
+          id: "user123",
+          name: "test user"
+        }
       };
 
       const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
@@ -54,6 +59,11 @@ describe('Annotations Reducer', () => {
         estimateId: '333',
         estimateLineItemId: '999',
         measureType: 'count',
+        description: "test group",
+        user: {
+          id: "user123",
+          name: "test user"
+        }
       };
       const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
       const result: AnnotationsState = annotationsReducer(initialState, action);
