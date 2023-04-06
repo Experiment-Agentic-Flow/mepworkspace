@@ -9,6 +9,9 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { QuotesAndOrdersStatusCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-status-cell-template.component';
 import { QuotesAndOrdersActionsCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-actions-cell-template.component';
+import { QuotesAndOrdersCustomCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-custom-cell-template.component';
+import { QuotesAndOrdersHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-header-custom-cell-template';
+import { QuotesAndOrdersDateCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-date-cell-template.component';
 
 export const QuoteAndOrdersFeatureRoute: Route[] = [
   {
@@ -30,7 +33,10 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
   declarations: [
     QuotesAndOrdersListGridComponent,
     QuotesAndOrdersStatusCellTemplateComponent,
-    QuotesAndOrdersActionsCellTemplateComponent
+    QuotesAndOrdersActionsCellTemplateComponent,
+    QuotesAndOrdersCustomCellTemplateComponent,
+    QuotesAndOrdersHeaderCustomCellTemplateComponent,
+    QuotesAndOrdersDateCellTemplateComponent
   ],
   providers: [
     {
