@@ -14,6 +14,7 @@ export class AttributeValueMappingComponent implements OnInit {
   public propertyMappingValues: PropertyValueMappingAccordion[];
   public filteredValue: string = "";
   public breadcrumbList: Breadcrumb[] = [];
+  public disabledCompleteFlag: boolean = true;
 
   constructor(private router: Router) { }
 
@@ -23,6 +24,7 @@ export class AttributeValueMappingComponent implements OnInit {
     if (!this.breadcrumbList) {
       this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
     }
+    this.receiveMappedToColumn();
   }
 
   // Downloading some sample file until backend is ready
@@ -38,7 +40,23 @@ export class AttributeValueMappingComponent implements OnInit {
 
   public onItemClick(event) {
     this.filteredValue = event.itemData;
+  }
 
+  public receiveMappedToColumn(){
+    this.disabledCompleteFlag = false
+    this.propertyMappingValues.filter(res=>{
+      res.mappedStatus = true;
+      res.propertyValueGridData.filter(r=>{
+        if(!r.mappedTo){
+          res.mappedStatus = false
+          return
+        }
+      })
+      if(!res.mappedStatus) {
+        this.disabledCompleteFlag = true;
+        return
+      }
+    })
   }
 
   private loadJobsData() {

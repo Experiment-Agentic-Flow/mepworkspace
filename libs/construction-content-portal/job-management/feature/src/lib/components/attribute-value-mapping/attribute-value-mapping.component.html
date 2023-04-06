@@ -9,7 +9,7 @@
         <div class="col-xl-6 filter-btn">
           <dx-drop-down-button
             id="filterDropdown"
-            text="Filter"
+            text="{{filteredValue === '' ? 'Filter' : filteredValue}}"
             [dropDownOptions]="{ width: 120 }"
             icon="filter"
             [items]="filterOptions"
@@ -31,7 +31,11 @@
         </div>
       </div>
       <div class="attribute-value-grid">
-        <mep-property-value-mapping [propertyMappingValues]="propertyMappingValues" [filteredValue]="filteredValue"></mep-property-value-mapping>
+        <mep-property-value-mapping
+          [propertyMappingValues]="propertyMappingValues"
+          [filteredValue]="filteredValue"
+          (emitMappedToValue)="receiveMappedToColumn()">
+        </mep-property-value-mapping>
       </div>
       <div class="attribute-value-footer">
         <div class="row">
@@ -50,6 +54,7 @@
               stylingMode="contained"
               type="default"
               text="{{t('complete')}}"
+              [disabled]="disabledCompleteFlag"
             >
             </dx-button>
           </div>
