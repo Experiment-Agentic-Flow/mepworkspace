@@ -1950,14 +1950,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  it('should call startDeleteTakeoff when isDeleteTakeoffSagaEnabled$ is true on deleteSelectedRow', () => {
+  it('should call startDeleteTakeoff when isDeleteTakeoffSagaEnabled$ is true and estimateLineItem.isAutomaticFitting is false on deleteSelectedRow', () => {
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(true));
     const startDeleteTakeoffSpy = spyOn(stateService, 'startDeleteTakeoff');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
-    const selectedRowData = { id: '123456', annotationGroupId: '789', estimateId: '112' };
+    const selectedRowData = { id: '123456', annotationGroupId: '789', estimateId: '112', isAutomaticFitting: false };
     component.dataSource = new DataSource({
       store: {
         type: 'array',
@@ -1985,5 +1985,49 @@ describe('TakeoffAuditTrailGridComponent', () => {
       estimateId: selectedRowData.estimateId,
     };
     expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
+  });
+
+  [
+    { isDeleteTakeoffSagaEnabled: false, isAutomaticFitting: false },
+    { isDeleteTakeoffSagaEnabled: true, isAutomaticFitting: true },
+    { isDeleteTakeoffSagaEnabled: false, isAutomaticFitting: true },
+  ].forEach((item) => {
+    it(`should not call startDeleteTakeoff when isDeleteTakeoffSagaEnabled$ is ${item.isDeleteTakeoffSagaEnabled} and estimateLineItem.isAutomaticFitting is ${item.isAutomaticFitting} on deleteSelectedRow`, () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(item.isDeleteTakeoffSagaEnabled));
+      const startDeleteTakeoffSpy = spyOn(stateService, 'startDeleteTakeoff');
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const selectedRowData = {
+        id: '123456',
+        annotationGroupId: '789',
+        estimateId: '112',
+        isAutomaticFitting: item.isAutomaticFitting,
+      };
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '31', quantity: 10 }, selectedRowData],
+        },
+      });
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedRowData]),
+            deselectAll() {}
+          },
+        },
+      };
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRowData] });
+      fixture.detectChanges();
+
+      component.deleteSelectedRow();
+
+      expect(startDeleteTakeoffSpy).not.toHaveBeenCalled();
+    });
   });
 });

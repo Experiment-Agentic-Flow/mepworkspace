@@ -408,8 +408,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
-    if (this.isDeleteTakeoffSagaEnabled) {
-      const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
+    const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
+    if (this.isDeleteTakeoffSagaEnabled && !estimateLineItem.isAutomaticFitting) {
       this.stateService.startDeleteTakeoff({
         estimateLineItemId: estimateLineItem.id,
         annotationGroupId: estimateLineItem.annotationGroupId,
