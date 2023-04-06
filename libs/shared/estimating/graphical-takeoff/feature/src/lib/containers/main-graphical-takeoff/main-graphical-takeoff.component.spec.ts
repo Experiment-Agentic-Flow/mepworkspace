@@ -2265,8 +2265,22 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('getCurrentRunCallBack', () => {
-      it('should update the count and call updateCurrentAnnotationGroup with all raw shape data', () => {
-        const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
+      it('should update the count and call updateCurrentAnnotationGroup with all raw shape data but remove any properties that are undefined', () => {
+        component.selectedItemId = "123456"
+
+        const dummyRawShapes: Annotation[] = [<Annotation>{ id: "123", type: 'circle' }, <Annotation>{ id: "456", type: 'circle' }];
+        const partialGroup = {
+          annotations: [...dummyRawShapes],
+          customDescription: undefined,
+          description: undefined,
+          detailScaleMultiplier: undefined,
+          multiPageId: null,
+          subJobId: undefined,
+          totalIsoLength: 0,
+          workspaceId: undefined
+        };
+
+        (annotationSerializer.groupObjects as jasmine.Spy).and.returnValue(partialGroup);
 
         const dummyEvent = {
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
@@ -2280,8 +2294,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onNotifyUser(dummyEvent);
         fixture.detectChanges();
 
-        expect(annotationSerializer.groupObjects).toHaveBeenCalled();
-        expect(annotationsFacade.updateCurrentAnnotationGroup).toHaveBeenCalled();
+        expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(<any>dummyRawShapes,"123456");
+        expect(annotationsFacade.updateCurrentAnnotationGroup).toHaveBeenCalledWith({
+          annotations: dummyRawShapes,
+          multiPageId: null,
+          totalIsoLength: 0
+        });
       });
 
       it('should NOT update the count or call updateCurrentAnnotationGroup when the activeCommand is null', () => {
