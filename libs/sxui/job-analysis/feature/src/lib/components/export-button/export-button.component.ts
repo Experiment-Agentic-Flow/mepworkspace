@@ -57,6 +57,6 @@ export class ExportButtonComponent implements OnInit {
     } else {
       message = this.getTranslatedValue(this.translationBaseSelector + '.itemsDownloaded');
     }
-    this.toastService.success(message);
+    this.toastService.success(message,'jobAnalysisExportToastSuccess');
   }
 }
