@@ -1,11 +1,11 @@
-using System;
-using TechTalk.SpecFlow;
 using ctui_e2e.Helpers.Assemblies;
 using ctui_e2e.Helpers.AssemblyBuilder;
 using ctui_e2e.TestData.AssemblyBuilder;
 using MEP.automation.core;
 using Newtonsoft.Json;
+using System;
 using System.IO;
+using TechTalk.SpecFlow;
 
 
 namespace ctui_e2e.Steps.AssemblyBuilderSteps
@@ -18,7 +18,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     private AssembliesHelper _assembliesHelper;
     AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
     public string assemblyName = "AssemblyNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-    string newQuantity = "2";
+    public string assemblyNameEdited = "AssemblyNameBDDEdited" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
     public EditAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper)
     {
@@ -26,6 +26,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
       _assemblyBuilderHelper = assemblyBuilderHelper;
       _assembliesHelper = assembliesHelper;
     }
+
     [Given(@"the estimator clicks on save button")]
     public void GivenTheEstimatorClicksOnSaveButton()
     {
@@ -47,25 +48,32 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [When(@"the estimator changes the quantity of the existing item")]
     public void WhenTheEstimatorChangesTheQuantityOfTheExistingItem()
     {
-      _assemblyBuilderHelper.ChangeQuantity(newQuantity);
+      _assemblyBuilderHelper.ChangeQuantity(_assemblyBuilderData.newQuantity);
     }
 
     [When(@"the estimator changes the name of the assembly")]
     public void WhenTheEstimatorChangesTheNameOfTheAssembly()
     {
-      throw new PendingStepException();
+      _assemblyBuilderHelper.EditAssemblyName(assemblyNameEdited);
     }
 
     [When(@"the estimator adds an item")]
     public void WhenTheEstimatorAddsAnItem()
     {
-      throw new PendingStepException();
+      _assemblyBuilderHelper.AddItem(_assemblyBuilderData.itemName);
     }
 
     [When(@"the estimator deletes the item")]
     public void WhenTheEstimatorDeletesTheItem()
     {
-      throw new PendingStepException();
+      _assemblyBuilderHelper.DeleteItem();
+    }
+
+    [Then(@"the assembly is saved successfully with the new name")]
+    public void ThenTheAssemblyIsSavedSuccessfullyWithTheNewName()
+    {
+      _assembliesHelper.AssemblyIsPresent(assemblyNameEdited);
+      _assembliesHelper.DeleteFolder();
     }
   }
 }
