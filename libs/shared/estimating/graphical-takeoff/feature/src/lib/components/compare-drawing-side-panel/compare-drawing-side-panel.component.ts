@@ -21,24 +21,29 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
   private readonly unsubscribe = new Subject();
 
   currentOverlay: DrawingOverlay = null;
-  savedOverlays$: Observable<DrawingOverlay[]>;
-  savedOverlays: DrawingOverlay[];
+  overlaysForDrawing$: Observable<DrawingOverlay[]>;
+  allOverlaysForEstimate$: Observable<DrawingOverlay[]>;
+  overlaysForDrawing: DrawingOverlay[];
   activeDrawing: Drawing;
+
+  isExportOverlayPopupOpen = false;
 
   constructor(private stateService: StateService, private canvasManager: CanvasManager) {
     stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.stateService.getDrawingOverlays(estimateId);
     });
 
-    this.savedOverlays$ = combineLatest([stateService.drawingOverlays$, stateService.selectedDrawing$]).pipe(
+    this.allOverlaysForEstimate$ = stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe));
+
+    this.overlaysForDrawing$ = combineLatest([stateService.drawingOverlays$, stateService.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
         this.activeDrawing = selectedDrawing;
-        this.savedOverlays = savedOverlays.filter(
+        this.overlaysForDrawing = savedOverlays.filter(
           (overlay) =>
-            overlay.initialDrawingId === selectedDrawing.id || overlay.revisedDrawingId === selectedDrawing.id
+            overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id
         );
-        return this.savedOverlays;
+        return this.overlaysForDrawing;
       })
     );
   }
@@ -60,7 +65,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
   }
 
   onShowOverlayClicked(e) {
-    const overlay = e.show === true ? this.savedOverlays.find((x) => x.id === e.overlayId) : null;
+    const overlay = e.show === true ? this.overlaysForDrawing.find((x) => x.id === e.overlayId) : null;
     this.setCurrentOverlay(overlay ? overlay : null);
   }
 
@@ -73,6 +78,15 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
     this.currentOverlay = drawingOverlay;
     this.currentOverlayChange.emit(drawingOverlay);
   }
+
+  onExportOverlayClicked() {
+    this.isExportOverlayPopupOpen = true;
+  }
+
+  onCloseExportOverlayClicked() {
+    this.isExportOverlayPopupOpen = false;
+  }
+
 
   ngOnDestroy(): void {
     this.unsubscribe.next();

@@ -5,6 +5,7 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs/internal/observable/of';
 import { StateService } from '../../application-services/state.service';
 import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
 
@@ -15,6 +16,7 @@ describe('ExportOverlayDialogComponent', () => {
   beforeEach(async () => {
     const stateService = MockService(StateService, {
       downloadDrawingOverlay: () => {},
+      isDownloadDrawingOverlayInProgress$: of(false),
     });
     spyOnAllFunctions(stateService);
 
@@ -34,6 +36,17 @@ describe('ExportOverlayDialogComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should subscribe to isDownloadDrawingOverlayInProgress$ and set the exportInProgress property to its value', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isDownloadDrawingOverlayInProgress$ = of(true);
+
+      component.ngOnInit();
+
+      expect(component.exportInProgress).toBe(true);
+    });
   });
 
   describe('onClickOverlay', () => {
@@ -57,5 +70,30 @@ describe('ExportOverlayDialogComponent', () => {
     component.cancel();
 
     expect(component.closeClicked.emit).toHaveBeenCalled();
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe from all observables', () => {
+      spyOn(component.unsubscribe$, 'next');
+      const stateService = TestBed.inject(StateService);
+      stateService.isDownloadDrawingOverlayInProgress$ = of(true);
+
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe$.next).toHaveBeenCalled();
+    });
+  });
+
+  describe('exportOverlay', () => {
+    it('should download the current selected overlay', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'downloadDrawingOverlay');
+      component.selectedOverlays = new Set(['5678']);
+      component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
+
+      component.exportOverlay();
+
+      expect(stateService.downloadDrawingOverlay).toHaveBeenCalledWith(<any>{ id: '5678' });
+    });
   });
 });

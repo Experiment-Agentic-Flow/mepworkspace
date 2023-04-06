@@ -359,4 +359,15 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       expect(drawingsFacade.downloadDrawingOverlay).toHaveBeenCalledWith(overlayMock);
     });
   });
+
+  describe('isDownloadDrawingOverlayInProgress$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on the drawing state value`, () => {
+        const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+        drawingFacadeStub.isDownloadDrawingOverlayInProgress$ = hot('a', { a: value });
+        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+        expect(subject.isDownloadDrawingOverlayInProgress$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });
