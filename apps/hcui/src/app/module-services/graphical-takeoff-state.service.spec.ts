@@ -89,6 +89,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const mepAuthenticateFacade = <any>{
       userId$: of(),
+      username$: of()
     };
 
     const applicationSettingsStub = <any>{
@@ -513,6 +514,20 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(result[0]).toEqual(userId);
   });
+
+  it('should set username$ with the username$ from MepAuthenticateFacade', () => {
+    const username = 'test user';
+
+    const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.userName$ = of(username);
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.username$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual('test user');
+  });
+
 
   it('should return featureHvacIndustry$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
