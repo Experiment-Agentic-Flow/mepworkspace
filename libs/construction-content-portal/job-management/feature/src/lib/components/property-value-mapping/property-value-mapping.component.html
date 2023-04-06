@@ -92,3 +92,7 @@
   </dx-scroll-view>
   </dx-popup>
 </div>
+
+<!-- Using static toaster until API's are ready -->
+<dx-toast [(visible)]="isToastVisibleFlag" [type]="'success'" [message]="'Request Submitted'">
+</dx-toast>
