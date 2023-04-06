@@ -45,7 +45,8 @@
         [showRowLines]="false"
         [showColumnLines]="false"
         [hoverStateEnabled]="true"
-      >
+        (onInitialized)="saveGridInstance($event)"
+        >
         <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
         <dxo-scrolling mode="infinite"></dxo-scrolling>
 
@@ -70,7 +71,7 @@
           <div class="provided-name-column">{{cell.data.providedName}}</div>
         </div>
 
-        <mep-mapped-to-property-template></mep-mapped-to-property-template>
+        <mep-mapped-to-property-template (emitMappedToValue)="receiveMappedToColumn()"></mep-mapped-to-property-template>
         <mep-map-status-cell-template></mep-map-status-cell-template>
       </dx-data-grid>
     </div>
