@@ -511,7 +511,7 @@ export class OrchestrationEffects {
         if (action.deleteInformation.annotationGroupId != null) {
           return AnnotationsActions.deleteTakeoffSuccess(action.deleteInformation.annotationGroupId);
         }
-        return TakeoffOrchestratorActions.deleteTakeoffWithSagaCompleted();
+        return TakeoffOrchestratorActions.deleteTakeoffCompleted();
       })
     )
   );
@@ -522,7 +522,7 @@ export class OrchestrationEffects {
       withLatestFrom(this.licenseFacade.featureDeleteTakeoffSaga$),
       filter(([_, isDeleteTakeoffEnabled]) => isDeleteTakeoffEnabled),
       map(() => {
-        return TakeoffOrchestratorActions.deleteTakeoffWithSagaCompleted();
+        return TakeoffOrchestratorActions.deleteTakeoffCompleted();
       })
     )
   );

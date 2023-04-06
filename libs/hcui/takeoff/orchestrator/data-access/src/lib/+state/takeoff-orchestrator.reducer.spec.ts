@@ -58,8 +58,8 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result.deleteTakeoffInformation).toBe(deleteInformation);
   });
 
-  it('should set deleteTakeoffInformation with undefined when deleteTakeoffWithSagaCompleted()', () => {
-    const action = TakeoffOrchestratorActions.deleteTakeoffWithSagaCompleted();
+  it('should set deleteTakeoffInformation with undefined when deleteTakeoffCompleted()', () => {
+    const action = TakeoffOrchestratorActions.deleteTakeoffCompleted();
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
