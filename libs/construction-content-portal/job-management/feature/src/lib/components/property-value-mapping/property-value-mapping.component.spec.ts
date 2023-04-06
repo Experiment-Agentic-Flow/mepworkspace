@@ -28,7 +28,7 @@ describe('PropertyValueMappingComponent', () => {
     component.propertyMappingValues = [
       {
         id: 1,
-        attributeName: "Material",
+        propertyName: "Material",
         suggestedMapValue: "2",
         userInputValue: "1",
         mappedStatus: true,
@@ -56,7 +56,7 @@ describe('PropertyValueMappingComponent', () => {
         propertyData : [
           {
             id: 1,
-            attributeName: "Material",
+            propertyName: "Material",
             suggestedMapValue: "2",
             userInputValue: "1",
             mappedStatus: true,
@@ -76,7 +76,7 @@ describe('PropertyValueMappingComponent', () => {
         propertyData : [
           {
             id: 1,
-            attributeName: "Material",
+            propertyName: "Material",
             suggestedMapValue: "2",
             userInputValue: "1",
             mappedStatus: true,
@@ -96,7 +96,7 @@ describe('PropertyValueMappingComponent', () => {
         propertyData : [
           {
             id: 1,
-            attributeName: "Material",
+            propertyName: "Material",
             suggestedMapValue: "2",
             userInputValue: "1",
             mappedStatus: true,
