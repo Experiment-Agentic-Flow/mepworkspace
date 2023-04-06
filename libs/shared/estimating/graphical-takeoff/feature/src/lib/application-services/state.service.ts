@@ -28,6 +28,7 @@ export abstract class StateService {
   abstract isStylesIndustrySelectionEnabled$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
+  abstract isDownloadDrawingOverlayInProgress$: Observable<boolean>;
   abstract loadAllScales();
   abstract replaceDrawingOverlay(overlay: DrawingOverlay);
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);

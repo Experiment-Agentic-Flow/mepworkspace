@@ -28,7 +28,7 @@ describe('PropertyValueMappingComponent', () => {
     component.propertyMappingValues = [
       {
         id: 1,
-        attributeName: "Material",
+        propertyName: "Material",
         suggestedMapValue: "2",
         userInputValue: "1",
         mappedStatus: true,
@@ -56,7 +56,7 @@ describe('PropertyValueMappingComponent', () => {
         propertyData : [
           {
             id: 1,
-            attributeName: "Material",
+            propertyName: "Material",
             suggestedMapValue: "2",
             userInputValue: "1",
             mappedStatus: true,
@@ -76,7 +76,7 @@ describe('PropertyValueMappingComponent', () => {
         propertyData : [
           {
             id: 1,
-            attributeName: "Material",
+            propertyName: "Material",
             suggestedMapValue: "2",
             userInputValue: "1",
             mappedStatus: true,
@@ -96,7 +96,7 @@ describe('PropertyValueMappingComponent', () => {
         propertyData : [
           {
             id: 1,
-            attributeName: "Material",
+            propertyName: "Material",
             suggestedMapValue: "2",
             userInputValue: "1",
             mappedStatus: true,
@@ -133,6 +133,13 @@ describe('PropertyValueMappingComponent', () => {
     spyOn(component, 'onAddNewPropertyValueDialogClose').and.callThrough();
     component.onAddNewPropertyValueDialogClose();
     expect(component.onAddNewPropertyValueDialogClose).toHaveBeenCalled();
+  });
+
+  it('should display toaster message', () => {
+    let data = true;
+    spyOn(component, 'isToastVisible').and.callThrough();
+    component.isToastVisible(data);
+    expect(component.isToastVisible).toHaveBeenCalled();
   });
 
 });
