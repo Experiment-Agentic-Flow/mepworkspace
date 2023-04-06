@@ -10,8 +10,8 @@ namespace ctui_e2e
     {
       private WebDriverManager _webDriverManager;
       private AssembliesHelper _assembliesHelper;
-      public string folderName = "FolderNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-      public string folderNameEdited = "FolderNameBDDEdited" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+      public string folderName = "FolderNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHH");
+      public string folderNameEdited = "FolderNameBDDEdited" + "_" + DateTime.Now.ToString("yyyyMMddHH");
       public EditFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper)
       {
         _webDriverManager = webDriverManager;

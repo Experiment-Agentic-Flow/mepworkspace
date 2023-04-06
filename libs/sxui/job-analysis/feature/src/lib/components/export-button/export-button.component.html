@@ -1,6 +1,6 @@
 <dx-drop-down-button
-  *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'"
   [elementAttr]="{ id: 'jobAnalysisExportBtn' }"
+  *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'"
   class="export-btn"
   text="{{ t('export') }}"
   icon="/assets/images/export.svg"
@@ -13,9 +13,9 @@
   <div *dxTemplate="let item of 'dataItems'" class="job-analysis-export-btn-options">
     <div class="fx-layout-row">
       <div class="fx-flex-20 item-icon">
-        <img id="exportItemIcon" [src]="item.icon" />
+        <img id="exportItemIcon{{item.id}}" [src]="item.icon" />
       </div>
-      <div id="exportItemName" class="fx-flex-80 item-name">{{ item.name }}</div>
+      <div id="exportItemName{{item.id}}" class="fx-flex-80 item-name">{{ item.name }}</div>
     </div>
   </div>
 </dx-drop-down-button>
