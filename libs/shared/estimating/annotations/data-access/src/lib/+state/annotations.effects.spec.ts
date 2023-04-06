@@ -3,10 +3,9 @@ import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,
   COMMAND,
-  linePatternMap,
-  ToolStyle,
   TOOL_CATEGORY,
   TOOL_TYPE,
+  ToolStyle,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -25,7 +24,7 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
