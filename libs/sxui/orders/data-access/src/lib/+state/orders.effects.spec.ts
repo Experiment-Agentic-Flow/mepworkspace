@@ -21,6 +21,7 @@ import { OrdersFacade } from './orders.facade';
 import { OrderService } from '../services/order.service';
 import { StateService } from '../application-services/state.service';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { HttpEventType } from '@angular/common/http';
 
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -382,6 +383,79 @@ describe('OrdersEffects', () => {
       );
 
       expect(emits[0]).toEqual(OrdersActions.deleteOrderFailure());
+    });
+  });
+
+  describe('deleteOrderLine$', () => {
+    it('should return an action when delete order line got success', () => {
+      const orderService = TestBed.inject(OrderService);
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      };
+
+      orderService.deleteOrderLine = jasmine.createSpy('deleteOrderLine').and.returnValue(of(response));
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.deleteOrderLine$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.deleteOrderLine({
+          orderLineId: '1',
+        })
+      );
+
+      expect(orderService.deleteOrderLine).toHaveBeenCalledTimes(1);
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderLineSuccess({ orderLineId: '1' }));
+    });
+
+    it('should return an action when delete order line got failed', () => {
+      const orderService = TestBed.inject(OrderService);
+      const response = {
+        status: 401,
+        statusText: 'Unauthorized',
+        ok: false,
+        type: HttpEventType.Response,
+        body: 'error'
+      };
+
+      orderService.deleteOrderLine = jasmine.createSpy('deleteOrderLine').and.returnValue(of(response));
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.deleteOrderLine$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.deleteOrderLine({
+          orderLineId: '1',
+        })
+      );
+
+      expect(orderService.deleteOrderLine).toHaveBeenCalledTimes(1);
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderLineFailure({errorMessage: "error" }));
+    });
+
+    it('should return an action when delete order line throws error', () => {
+      const orderService = TestBed.inject(OrderService);
+      const errorMessage = 'Your customerId was not found';
+
+      orderService.deleteOrderLine = jasmine.createSpy('deleteOrderLine').and.returnValue(throwError(errorMessage));
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.deleteOrderLine$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.deleteOrderLine({
+          orderLineId: '1',
+        })
+      );
+
+      expect(orderService.deleteOrderLine).toHaveBeenCalledTimes(1);
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderLineFailure({ errorMessage: errorMessage }));
     });
   });
 
