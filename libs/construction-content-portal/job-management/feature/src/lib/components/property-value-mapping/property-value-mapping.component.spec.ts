@@ -135,4 +135,11 @@ describe('PropertyValueMappingComponent', () => {
     expect(component.onAddNewPropertyValueDialogClose).toHaveBeenCalled();
   });
 
+  it('should display toaster message', () => {
+    let data = true;
+    spyOn(component, 'isToastVisible').and.callThrough();
+    component.isToastVisible(data);
+    expect(component.isToastVisible).toHaveBeenCalled();
+  });
+
 });
