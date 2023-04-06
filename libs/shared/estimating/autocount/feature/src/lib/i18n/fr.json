@@ -7,7 +7,7 @@
   },
   "toast": {
     "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
-    "toastContentDefineSecondarySearchArea": "Dessinez un rectangle autour de la zone graphique que vous souhaitez utiliser pour votre recherche secondaire dans la zone de recherche primaire existante",
+    "toastContentDefineSecondarySearchArea": "Dessinez un rectangle autour de la zone graphique que vous souhaitez utiliser pour votre recherche secondaire",
     "cancelButton": "Annuler",
     "contentReviewOnDrawing": "Révision du dessin en cours",
     "cancelButtonReviewOnDrawing": "Finir la révision",

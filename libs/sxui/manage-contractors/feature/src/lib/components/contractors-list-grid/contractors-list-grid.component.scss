@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-#contractors-list-container {
+#contractorsListContainer {
   box-sizing: border-box;
   background-color: $col-white;
 
@@ -9,7 +9,7 @@
   }
 }
 
-:host ::ng-deep #contractors-list-grid {
+:host ::ng-deep #contractorsListGrid {
   .dx-datagrid .dx-datagrid-rowsview {
     .dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
@@ -74,12 +74,12 @@
   }
 }
 
-:host ::ng-deep #contractors-list-grid .dx-header-row .dx-datagrid-text-content {
+:host ::ng-deep #contractorsListGrid .dx-header-row .dx-datagrid-text-content {
   background-color: $col_gray_12;
   color: #464b52;
 }
 
-:host ::ng-deep #contractors-list-grid .action-icons-wrapper {
+:host ::ng-deep #contractorsListGrid .action-icons-wrapper {
   a {
     padding-right: 16px;
     cursor: pointer;
@@ -91,7 +91,7 @@
   }
 }
 
-:host ::ng-deep #contractors-list-grid .status-wrapper {
+:host ::ng-deep #contractorsListGrid .status-wrapper {
   display: flex;
   align-items: center;
 
@@ -198,7 +198,7 @@
   }
 }
 
-:host ::ng-deep #relationship-side-drawer {
+:host ::ng-deep #relationshipSideDrawer {
   height: calc(100vh - 124px);
   .side-drawer-template.dx-template-wrapper {
     width: 360px;
@@ -222,7 +222,7 @@
   }
 }
 
-:host ::ng-deep #filter-wrapper {
+:host ::ng-deep #manageContractorsHeaderPannel {
   padding: 24px 32px;
   background-color: #f1f1f6;
 
