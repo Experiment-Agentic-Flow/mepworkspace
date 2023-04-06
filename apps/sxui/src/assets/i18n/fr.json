@@ -43,11 +43,6 @@
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Erreur lors du recalcul des valeurs des articles modifiés"
   },
-  "region": {
-    "mechanical": "CVS",
-    "electrical": "Électricité",
-    "hvac": "CVC"
-  },
   "countries": {
     "AF": "Afghanistan",
     "ZA": "Afrique du Sud",

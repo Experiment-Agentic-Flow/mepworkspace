@@ -44,6 +44,7 @@ export class RegionSelectionComponent implements OnInit {
   allowedRegions: string[] = null;
   regions: { region: string; localisedRegion: string }[];
   unsubscribe$ = new Subject();
+  private isHvacEnabled: boolean;
 
   constructor(
     private appSettingsStateService: StateService,
@@ -59,7 +60,7 @@ export class RegionSelectionComponent implements OnInit {
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
         take(1)
       )
-      .subscribe((_) => this.initRegions());
+      .subscribe((_) => this.initRegionsAndIndustries());
   }
 
   ngOnInit() {
@@ -70,12 +71,7 @@ export class RegionSelectionComponent implements OnInit {
     });
 
     this.appSettingsStateService.hvacIndustryEnabled$.pipe(take(1)).subscribe((isHvacEnabled) => {
-      for (const industry in DiscriminatorIndustry) {
-        if (industry !== DiscriminatorIndustry.HVAC || isHvacEnabled) {
-          const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-          this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
-        }
-      }
+      this.isHvacEnabled = isHvacEnabled;
     });
 
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
@@ -101,7 +97,7 @@ export class RegionSelectionComponent implements OnInit {
 
     const isTranslationsLoaded = this.verifyTranslationsLoaded();
     if (this.regions === undefined && isTranslationsLoaded) {
-      this.initRegions();
+      this.initRegionsAndIndustries();
     }
   }
 
@@ -118,7 +114,7 @@ export class RegionSelectionComponent implements OnInit {
     return translationFound;
   }
 
-  initRegions() {
+  initRegionsAndIndustries() {
     const regionsRecord: RegionRecord = {
       UK: this.translocoService.translate(`${scopeName}.UK`),
       US: this.translocoService.translate(`${scopeName}.US`),
@@ -129,6 +125,12 @@ export class RegionSelectionComponent implements OnInit {
     this.regions = Object.entries(regionsRecord).map(([regionKey, regionValue]) => {
       return { region: regionKey, localisedRegion: regionValue };
     });
+    for (const industry in DiscriminatorIndustry) {
+      if (industry !== DiscriminatorIndustry.HVAC || this.isHvacEnabled) {
+        const localised = this.translocoService.translate(`${scopeName}.${industry.toLowerCase()}`);
+        this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
+      }
+    }
   }
 
   // Added to simplify testing by providing a means of opening the select elements
