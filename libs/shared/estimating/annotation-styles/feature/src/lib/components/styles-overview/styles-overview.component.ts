@@ -193,20 +193,21 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
       ? `${scopeName}.style.deleteCompanyStyleDescription`
       : `${scopeName}.style.deleteGeneralStyleDescription`;
     const deleteJobStyleDescription = `${scopeName}.style.deleteJobStyleDescription`;
-    const deleteStyleDescription = this.activeTab === StyleLevel.Job ? deleteJobStyleDescription : deleteCompanyStyleDescription;
+    const deleteStyleDescription =
+      this.activeTab === StyleLevel.Job ? deleteJobStyleDescription : deleteCompanyStyleDescription;
 
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate('permanentlyDeleteItem'),
       message: this.translocoService.translate(deleteStyleDescription),
       primaryButtonText: this.translocoService.translate('yesDelete'),
       secondaryButtonText: this.translocoService.translate('cancelButton'),
-      dialogWidth: '307px'
+      dialogWidth: '307px',
     });
 
     const result = this.dialogService.customDialog(dialogOptions);
     result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.stylesFacade.deleteStyle();
+        this.activeTab === StyleLevel.Job ? this.stylesFacade.deleteJobStyle() : this.stylesFacade.deleteCompanyStyle();
         this.mepGrid.dxGrid?.instance?.deselectAll();
       }
     });
