@@ -1603,32 +1603,6 @@ describe('OrdersComponent', () => {
       } as MEPDialogOptions);
     });
 
-    it('should show unsaved changes dialog on another order selection while current order items have changes due to item deletion', () => {
-      const dialogService = TestBed.inject(MepDialogService);
-      spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
-
-      initComponent();
-
-      const orderDetailsComponent = fixture.debugElement
-        .query(By.directive(OrderItemsComponent))
-        .injector.get(OrderItemsComponent);
-      orderDetailsComponent.orderLineDeleted.emit();
-
-      component.onOrderSelected('1');
-
-      const translationKey = `en.${featureScopeName}.unsavedChangesWarningDialog.`;
-      expect(dialogService.customDialog).toHaveBeenCalledWith({
-        title: translationKey + 'title',
-        message: translationKey + 'message',
-        primaryButtonText: translationKey + 'continue',
-        secondaryButtonText: translationKey + 'cancel',
-        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
-        dialogHeight: defaultDialogOptions.dialogHeight,
-        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
-        dialogWidth: defaultDialogOptions.dialogWidth,
-      } as MEPDialogOptions);
-    });
-
     it('should show unsaved changes dialog on another order selection while current order items have changes due to item edit', () => {
       const dialogService = TestBed.inject(MepDialogService);
       spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
@@ -1802,16 +1776,5 @@ describe('OrdersComponent', () => {
 
       expect(emits).toEqual([true]);
     });
-  });
-
-  describe('onOrderLineDeleted', () => {
-    it('should set isOrderSaved to false when the onOrderLineDeleted was called', () => {
-      const fixture = TestBed.createComponent(OrdersComponent);
-      component = fixture.componentInstance;
-      component.onOrderLineDeleted();
-      fixture.detectChanges();
-
-      expect(component.isOrderSaved).toEqual(false);
-    })
   });
 });

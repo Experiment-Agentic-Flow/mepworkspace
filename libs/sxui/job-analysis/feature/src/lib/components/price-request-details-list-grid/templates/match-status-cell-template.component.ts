@@ -9,6 +9,7 @@ import { Component } from '@angular/core';
       [attr.data-test-field]="cell.column.dataField"
     >
       <mep-chip
+        id="matchStatus"
         *ngIf="cell.data.matchStatus"
         [text]="cell.data.matchStatus"
         [ngClass]="getStatusColorClass(cell.data.matchStatus)"

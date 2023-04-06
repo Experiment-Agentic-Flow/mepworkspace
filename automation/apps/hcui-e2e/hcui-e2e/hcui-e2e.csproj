@@ -123,6 +123,10 @@
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
+    <SpecFlowFeatureFiles Update="Features\MyContent\ItemLibraryStageTesting.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
   </ItemGroup>
 
   <ItemGroup>
@@ -131,6 +135,12 @@
     </Compile>
     <Compile Update="Features\GraphicalTakeoff\LinkedViews.feature.cs">
       <DependentUpon>LinkedViews.feature</DependentUpon>
+    </Compile>
+    <Compile Update="Features\MyContent\ItemLibraryCRUD - Copy.feature.cs">
+      <Visible>true</Visible>
+      <DependentUpon>ItemLibraryStageTesting.feature</DependentUpon>
+      <DesignTime>true</DesignTime>
+      <AutoGen>true</AutoGen>
     </Compile>
   </ItemGroup>
 
