@@ -7,6 +7,9 @@
   font-weight: 600 !important;
   line-height: 1 !important;
   height: 30px !important;
+  border: none;
+  display: flex;
+  align-items: center;
   & > i {
     font-size: 16px;
     padding-right: 5px;
