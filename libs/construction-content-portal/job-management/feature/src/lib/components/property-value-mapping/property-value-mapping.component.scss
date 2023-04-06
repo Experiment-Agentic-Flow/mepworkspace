@@ -1,17 +1,22 @@
 @import 'trimbleThemes/theme.scss';
 
+#propertyValueMappingAccordion {
+  overflow-y: scroll;
+  max-height: calc(100vh - 199px) !important;
+}
+
 .status-count {
   justify-content: flex-end;
-  font-family: "Open Sans";
+  font-family: 'Open Sans';
   font-style: normal;
   font-weight: 600;
   font-size: 14px;
   align-items: center;
   letter-spacing: 0.15px;
   color: $col_gray_14;
-  &-user{
+  &-user {
     margin-right: 20px;
-    &-label{
+    &-label {
       margin: auto;
       margin-bottom: 7px;
       &-text {
@@ -30,7 +35,7 @@
   }
   &-suggested {
     margin-right: 20px;
-    &-label{
+    &-label {
       margin: auto;
       margin-bottom: 7px;
       &-text {
@@ -50,7 +55,7 @@
   &-icon {
     margin-bottom: 4px;
   }
-  .mapped-icon{
+  .mapped-icon {
     background: $col_trimble_brand_neutral_green;
     color: $col_white;
     border-radius: 50%;
@@ -115,6 +120,11 @@
     font-size: 14px !important;
     line-height: 20px !important;
     color: $col_gray_14 !important;
+    background-color: $col_gray_12 !important;
+  }
+
+  .dx-datagrid-rowsview .dx-row {
+    border-top: none !important;
   }
 }
 
@@ -196,17 +206,26 @@
 
   .dx-header-row {
     td {
-      background-color: $col_white !important;
+      background-color: $col_gray_12 !important;
     }
   }
 
-  .dx-last-data-cell {
-    text-align: left !important;
+  .dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    border-bottom: none !important;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    border-top: none !important;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    border-top: none !important;
   }
 }
 
-::ng-deep #propertyValueMappingAccordion{
-  .dx-accordion-item-closed, .dx-accordion-item-opened{
+::ng-deep #propertyValueMappingAccordion {
+  .dx-accordion-item-closed,
+  .dx-accordion-item-opened {
     margin-bottom: 5px;
   }
 
@@ -215,4 +234,3 @@
     height: 45px;
   }
 }
-

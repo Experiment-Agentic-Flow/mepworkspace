@@ -1,5 +1,6 @@
 <div id="uploadPriceDiv" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
   <dx-popup
+    id="uploadPriceFilePopUp"
     [width]="625"
     [height]="'auto'"
     [dragEnabled]="false"
@@ -8,7 +9,6 @@
     [visible]="isUploadPopupVisible$ | async"
     title="{{ t('uploadPriceFile') }}"
     contentTemplate="popup-content"
-    id="uploadPopup"
     (onHiding)="onUploadPopUpClose()"
     [wrapperAttr]="{ class: 'upload-popup-wrapper' }"
   >
@@ -17,15 +17,16 @@
         <div class="fx-layout-row">
           <div class="fx-flex-50 fx-layout-align-start margin-right-10">
             <div class="details-wrapper">
-              <label class="data-detail-label">{{ t('myCompanyBranch') }}</label>
-              <div class="data-detail-value">{{ uploadPriceData.branch }}</div>
+              <label id="uploadPriceCompanyBranchTitle" class="data-detail-label">{{ t('myCompanyBranch') }}</label>
+              <div id="uploadPriceCompanyBranchValue" class="data-detail-value">{{ uploadPriceData.branch }}</div>
             </div>
           </div>
           <div class="fx-flex-50 fx-layout-align-start">
             <div class="details-wrapper">
-              <label class="data-detail-label">{{ t('priceColumn') }}</label>
+              <label id="uploadPriceColumnTitle" class="data-detail-label">{{ t('priceColumn') }}</label>
               <div class="data-detail-value">
                 <ng-select
+                  id="uploadPriceColumnValue"
                   bindLabel="name"
                   bindValue="id"
                   [items]="priceColumnsList"
@@ -39,7 +40,7 @@
                   class="price-column-dropdown"
                 >
                   <ng-template ng-footer-tmp>
-                    <button class="theme-button-ghost" (click)="onAddNewPriceColumn()">
+                    <button id="addNewPriceColumn" class="theme-button-ghost" (click)="onAddNewPriceColumn()">
                       <i class="ticons ticons-add small-icon"></i>
                       <span>{{ t('addNewPriceColumn') }}</span>
                     </button>
@@ -60,13 +61,14 @@
               <div class="dropzone" [ngClass]="disableUploadDiv()" *ngIf="!isProgressBar">
                 <div><i class="modus-icons">cloud_upload</i></div>
                 {{ t('drag') }}
-                <input type="file" (change)="fileDrapOrUpload($event, false)" (click)="clearEvent($event)" />
+                <input id="fileDragDrop" type="file" (change)="fileDrapOrUpload($event, false)" (click)="clearEvent($event)" />
                 <label>{{ t('browse') }}</label>
                 {{ t('toUpload') }}
               </div>
               <div class="dropzone" *ngIf="isProgressBar">
                 <div class="file-name">{{ fileName }}</div>
                 <dx-progress-bar
+                  id="uploadProgressBar"
                   [min]="intialValue"
                   [max]="maxValue"
                   [class.complete]="progressValue === maxValue"
@@ -82,9 +84,9 @@
               <div class="file-info" *ngFor="let file of uploadedFile; let i = index">
                 <div class="d-flex">
                   <div class="d-flex file-info-name">
-                    <div class="file-info-name1">{{ file.name }}</div>
+                    <div id="fileNameValue" class="file-info-name1">{{ file.name }}</div>
                   </div>
-                  <div class="file-info-icon" (click)="onRemoveFile()">
+                  <div id="removeUploadFileBtn" class="file-info-icon" (click)="onRemoveFile()">
                     <i class="fa fa-times" aria-hidden="true"></i>
                   </div>
                 </div>
@@ -99,15 +101,16 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button type="button" class="btn btn-outline-dark" (click)="onUploadPopUpClose()">{{ t('cancel') }}</button>
+      <button id="uploadPriceCancelBtn" type="button" class="btn btn-outline-dark" (click)="onUploadPopUpClose()">{{ t('cancel') }}</button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button type="button" class="btn btn-primary" [disabled]="disabledUploadButton()">{{ t('upload') }}</button>
+      <button id="uploadPriceBtn" type="button" class="btn btn-primary" [disabled]="disabledUploadButton()">{{ t('upload') }}</button>
     </dxi-toolbar-item>
   </dx-popup>
 
   <dx-popup
+    id="newPriceColumnPopup"
     [width]="450"
     [height]="'auto'"
     [dragEnabled]="false"
@@ -116,7 +119,6 @@
     [visible]="showNewPriceColumnPopUp"
     title="{{ t('addNewPriceColumn') }}"
     contentTemplate="new-price-popup-content"
-    id="newPricePopup"
     (onHiding)="onNewPricePopupClose()"
     [wrapperAttr]="{ class: 'new-price-popup-wrapper' }"
   >
@@ -125,11 +127,12 @@
         <div class="fx-layout-row">
           <div class="fx-flex-80 margin-right-10">
             <div class="details-wrapper">
-              <label class="data-detail-label"
+              <label id="newPriceColumnTitle" class="data-detail-label"
                 >{{ t('priceColumnName') }}<span class="dx-field-item-required-mark">&nbsp;*</span></label
               >
               <div class="data-detail-value">
                 <input
+                  id="newPriceColumnValue"
                   class="theme-input"
                   name="newPriceName"
                   placeholder="{{ t('addNewPriceColumn') }}"
@@ -145,11 +148,11 @@
       </div>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button type="button" class="btn btn-outline-dark" (click)="onNewPricePopupClose()">{{ t('cancel') }}</button>
+      <button id="newPriceColumnCancelBtn" type="button" class="btn btn-outline-dark" (click)="onNewPricePopupClose()">{{ t('cancel') }}</button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button type="button" class="btn btn-primary" [disabled]="newPriceName === ''" (click)="onSubmitNewPriceColumn()">
+      <button id="newPriceColumnSubmitBtn" type="button" class="btn btn-primary" [disabled]="newPriceName === ''" (click)="onSubmitNewPriceColumn()">
         {{ t('submit') }}
       </button>
     </dxi-toolbar-item>

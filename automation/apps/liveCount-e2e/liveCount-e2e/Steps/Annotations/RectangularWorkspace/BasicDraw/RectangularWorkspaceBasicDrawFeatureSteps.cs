@@ -239,15 +239,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
         xy300CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
       };
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings");
-      _settingsStyleHelper.CreateNewStyleWithParameters();
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings");
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords);
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
