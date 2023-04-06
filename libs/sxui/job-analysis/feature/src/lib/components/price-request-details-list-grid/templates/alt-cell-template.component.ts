@@ -6,13 +6,14 @@ import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
   template: `
     <div *dxTemplate="let cell of 'altTemplate'">
       <dx-button
+        id="expandChildAlternate"
         [icon]="getIconName(cell.row.key)"
         (click)="toggleMasterRow(cell.row.key)"
         class="expand-collapse-btn"
         *ngIf="cell.data.alt"
       >
       </dx-button>
-      <span class="label">
+      <span class="label" id="altCount">
         {{ cell.data.alt }}
       </span>
     </div>

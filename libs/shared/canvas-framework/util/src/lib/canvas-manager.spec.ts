@@ -3320,6 +3320,13 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
+      it('should call temporaryDisableAll', () => {
+        spyOn(canvasManager, 'temporaryDisableAll');
+
+        canvasManager.drawReviewResults(resultsToDraw);
+        expect(canvasManager.temporaryDisableAll).toHaveBeenCalled();
+      });
+
       it('should hide annotations on canvas except workspaces and review results', () => {
         canvasManager.drawReviewResults(resultsToDraw);
         expect(utilities.hideAnnotations).toHaveBeenCalledWith([
@@ -4543,7 +4550,7 @@ describe('CanvasManager', () => {
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
-    it('should not call disableAllTakeoff and disableByGroupType if takeoff editing is enabled and detached mode is not active', () => {
+    it('should not call disableAllTakeoff and temporaryLockByGroupType if takeoff editing is enabled and detached mode is not active', () => {
       const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
         takeoffId: 'tid1',
       });
@@ -4563,7 +4570,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
       spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'disableByGroupType');
+      spyOn(canvasManager, 'temporaryLockByGroupType');
 
       canvasManager.loadAnnotations(annotationObject);
 
@@ -4574,7 +4581,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
 
       expect(canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
-      expect(canvasManager.disableByGroupType).not.toHaveBeenCalled();
+      expect(canvasManager.temporaryLockByGroupType).not.toHaveBeenCalled();
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
@@ -4611,7 +4618,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'toggleShadows');
       spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'disableByGroupType');
+      spyOn(canvasManager, 'temporaryLockByGroupType');
 
       canvasManager.loadAnnotations(annotations);
 
@@ -4662,7 +4669,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
       spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'disableByGroupType');
+      spyOn(canvasManager, 'temporaryLockByGroupType');
       const enterEditingSpy = spyOn(enlivenedObjects[0], 'enterEditing');
       const selectAllSpy = spyOn(enlivenedObjects[0], 'selectAll');
 
@@ -4714,7 +4721,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
       spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'disableByGroupType');
+      spyOn(canvasManager, 'temporaryLockByGroupType');
       const enterEditingSpy = spyOn(enlivenedObjects[0], 'enterEditing');
       const selectAllSpy = spyOn(enlivenedObjects[0], 'selectAll');
 
@@ -4756,7 +4763,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
       spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'disableByGroupType');
+      spyOn(canvasManager, 'temporaryLockByGroupType');
 
       canvasManager.loadAnnotations(annotationsObj);
 
