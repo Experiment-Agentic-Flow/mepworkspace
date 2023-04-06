@@ -316,4 +316,47 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       expect(drawingsFacade.replaceDrawingOverlay).toHaveBeenCalled();
     });
   });
+
+  describe('getDrawingOverlays', () => {
+    it('should call getDrawingOverlays from DrawingsFacade', () => {
+      const estimateId = 'estimateId';
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.drawingOverlays$ = of([overlayMock]);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.getDrawingOverlays(estimateId);
+
+      expect(drawingsFacade.getDrawingOverlays).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteDrawingOverlay', () => {
+    it('should call deleteDrawingOverlay from DrawingsFacade', () => {
+      const estimateId = 'estimateId';
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.drawingOverlays$ = of([overlayMock]);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.deleteDrawingOverlay(estimateId);
+
+      expect(drawingsFacade.deleteDrawingOverlay).toHaveBeenCalled();
+    });
+  });
+
+  describe('downloadDrawingOverlay', () => {
+    it('should call downloadDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.downloadDrawingOverlay(overlayMock);
+
+      expect(drawingsFacade.downloadDrawingOverlay).toHaveBeenCalledWith(overlayMock);
+    });
+  });
 });
