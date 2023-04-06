@@ -36,7 +36,11 @@ export const deleteOrderSuccess = createAction('[Orders] Delete Order Success', 
 
 export const deleteOrderFailure = createAction('[Orders] Delete Order Failure');
 
-export const deleteOrderLine = createAction('[Orders] Delete Order Line', props<{ id: string }>());
+export const deleteOrderLine = createAction('[Orders] Delete Order Line', props<{ orderLineId: string }>());
+
+export const deleteOrderLineSuccess = createAction('[Orders] Delete Order Line Success', props<{ orderLineId: string }>());
+
+export const deleteOrderLineFailure = createAction('[Orders] Delete Order Line Failure', props<{ errorMessage: any }>());
 
 export const loadOrder = createAction('[Orders] Load Order', props<{ orderId: string, pageNumber?: number; pageSize?: number }>());
 
