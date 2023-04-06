@@ -583,8 +583,8 @@ describe('OrderItemsComponent', () => {
       let translocoService: TranslocoService;
       let isDeleteOrderSuccess: Subject<any>;
       let isDeleteOrderFailure: Subject<any>;
-      let isSaveOrderSuccess: Subject<any>;
-      let isSaveOrderFailure: Subject<any>;
+      let isDeleteOrderLineSuccess: Subject<any>;
+      let isDeleteOrderLineFailure: Subject<any>;
 
       beforeEach(() => {
         translocoService = TestBed.inject(TranslocoService);
@@ -594,8 +594,8 @@ describe('OrderItemsComponent', () => {
 
         isDeleteOrderSuccess = new Subject();
         isDeleteOrderFailure = new Subject();
-        isSaveOrderSuccess = new Subject();
-        isSaveOrderFailure = new Subject();
+        isDeleteOrderLineSuccess = new Subject();
+        isDeleteOrderLineFailure = new Subject();
 
         toastService = TestBed.inject(MepToastService);
         spyOn(toastService, 'success');
@@ -603,13 +603,12 @@ describe('OrderItemsComponent', () => {
 
         ordersFacade = TestBed.inject(OrdersFacade);
         spyOn(ordersFacade, 'deleteOrderLine');
-        spyOn(ordersFacade, 'saveOrder');
         spyOn(ordersFacade, 'deleteOrder');
 
         ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccess.asObservable();
         ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailure.asObservable();
-        ordersFacade.isSaveOrderSuccess$ = isSaveOrderSuccess.asObservable();
-        ordersFacade.isSaveOrderFailure$ = isSaveOrderFailure.asObservable();
+        ordersFacade.isDeleteOrderLineSuccess$ = isDeleteOrderLineSuccess.asObservable();
+        ordersFacade.isDeleteOrderLineFailure$ = isDeleteOrderLineFailure.asObservable();
 
         dialogConfirmation = new Subject<boolean>();
         dialogService = TestBed.inject(MepDialogService);
@@ -617,11 +616,8 @@ describe('OrderItemsComponent', () => {
           afterClosed$: dialogConfirmation.asObservable(),
         });
 
-        spyOn(component.orderLineDeleted, 'emit');
-
         component.order = mockOrder;
         component.orderLines = mockOrderLines.items;
-        component.isOrderSaved = true;
 
         component.selectedRows$.next([<OrderLineResponse>{ id: '1' }]);
         deleteButton.itemClicked({});
@@ -661,72 +657,34 @@ describe('OrderItemsComponent', () => {
           dialogConfirmation.next(true);
         });
 
-        it('should delete the line', () => {
+        it('should delete the order line', () => {
           expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
         });
 
-        it('should display a success toast message', () => {
-          expect(toastService.success).toHaveBeenCalledWith('Successfully removed the item from the order');
+        it('should display a success toast message when order line was successfully deleted', () => {
+          isDeleteOrderLineSuccess.next(true);
+          expect(toastService.success).toHaveBeenCalledWith('Successfully removed the item from the order', null, 750);
         });
 
-        it('should notify a line has been deleted', () => {
-          expect(component.orderLineDeleted.emit).toHaveBeenCalledWith('1');
+        it('should display a error toast message when order line wasn`t successfully deleted', () => {
+          translocoService.translateObject = jasmine
+            .createSpy('translateObject')
+            .and.returnValue(<any>'The order line wasn`t successfully deleted');
+
+          isDeleteOrderLineFailure.next(true);
+
+          expect(toastService.error).toHaveBeenCalledWith('The order line wasn`t successfully deleted');
         });
       });
 
-      describe('Delete confirmation when order has one item remaining', () => {
-        beforeEach(() => {
-          component.orderLines = mockOrderLine.items;
-          dialogConfirmation.next(true);
-        });
+      it('should delete the last item of order and order', () => {
+        component.orderLines = mockOrderLine.items;
+        deleteButton.itemClicked({});
+        dialogConfirmation.next(true);
 
-        it('should delete the last item of order and save the change', () => {
-          expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
-          expect(ordersFacade.saveOrder).toHaveBeenCalled();
-        });
+        isDeleteOrderLineSuccess.next(true);
 
-        it('should display an error toast message when order wasn`t successfully saved', () => {
-          translocoService.translateObject = jasmine
-            .createSpy('translateObject')
-            .and.returnValue(<any>'Failed to save the order');
-
-          isSaveOrderFailure.next(true);
-
-          expect(toastService.error).toHaveBeenCalledWith('Failed to save the order');
-        });
-
-        it('should display a success toast message when order was successfully saved and deleted', () => {
-          translocoService.translateObject = jasmine
-            .createSpy('translateObject')
-            .and.returnValue(<any>'The order was successfully deleted');
-
-          isSaveOrderSuccess.next(true);
-          isDeleteOrderSuccess.next(true);
-
-          expect(toastService.success).toHaveBeenCalledWith('The order was successfully deleted');
-        });
-
-        it('should display an error toast message when order was successfully saved but wasn`t successfully deleted', () => {
-          translocoService.translateObject = jasmine
-            .createSpy('translateObject')
-            .and.returnValue('Failed to delete the order');
-
-          isSaveOrderSuccess.next(true);
-          isDeleteOrderFailure.next(true);
-
-          expect(toastService.error).toHaveBeenCalledWith('Failed to delete the order');
-        });
-
-        it('should display an error toast message when changes of order weren`t saved and user wants to delete the last item', () => {
-          translocoService.translateObject = jasmine
-            .createSpy('translateObject')
-            .and.returnValue('There are unsaved changes to the purchase order.');
-
-          component.isOrderSaved = false
-          component['deleteLastOrderItem']('1');
-
-          expect(toastService.error).toHaveBeenCalledWith('There are unsaved changes to the purchase order.');
-        });
+        expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
       });
 
       describe('delete cancelled', () => {
@@ -741,10 +699,56 @@ describe('OrderItemsComponent', () => {
         it('should not display toast message', () => {
           expect(toastService.success).not.toHaveBeenCalled();
         });
+      });
+    });
 
-        it('should not notify a line has been deleted', () => {
-          expect(component.orderLineDeleted.emit).not.toHaveBeenCalled();
-        });
+    describe('delete order', () => {
+      let ordersFacade: OrdersFacade;
+      let toastService: MepToastService;
+      let translocoService: TranslocoService;
+      let isDeleteOrderSuccess: Subject<any>;
+      let isDeleteOrderFailure: Subject<any>;
+
+      beforeEach(() => {
+        translocoService = TestBed.inject(TranslocoService);
+
+        isDeleteOrderSuccess = new Subject();
+        isDeleteOrderFailure = new Subject();
+
+        toastService = TestBed.inject(MepToastService);
+        spyOn(toastService, 'success');
+        spyOn(toastService, 'error');
+
+        ordersFacade = TestBed.inject(OrdersFacade);
+        spyOn(ordersFacade, 'deleteOrder');
+
+        ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccess.asObservable();
+        ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailure.asObservable();
+
+        component.order = mockOrder;
+        component.orderLines = mockOrderLine.items;
+
+        component['deleteOrder']('1');
+      });
+
+      it('should display a success toast message when order was successfully deleted', () => {
+        translocoService.translateObject = jasmine
+          .createSpy('translateObject')
+          .and.returnValue(<any>'The order was successfully deleted');
+
+        isDeleteOrderSuccess.next(true);
+
+        expect(toastService.success).toHaveBeenCalledWith('The order was successfully deleted', null, 800);
+      });
+
+      it('should display an error toast message when order wasn`t successfully deleted', () => {
+        translocoService.translateObject = jasmine
+          .createSpy('translateObject')
+          .and.returnValue('Failed to delete the order');
+
+          isDeleteOrderFailure.next(true);
+
+        expect(toastService.error).toHaveBeenCalledWith('Failed to delete the order', null, 800);
       });
     });
   });
