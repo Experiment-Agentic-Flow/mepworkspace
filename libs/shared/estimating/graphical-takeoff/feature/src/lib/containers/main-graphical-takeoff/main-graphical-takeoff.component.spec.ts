@@ -3500,13 +3500,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    it('should reset the takeoff id to delete and takeoff ids to delete', () => {
+    it('should reset the takeoff id to delete, takeoff ids to delete and annotationGroupIdToDelete', () => {
       component.takeoffIdToDelete = '123';
       component.takeoffIdsToDelete = ['123', '456'];
 
       component.deleteTakeoff();
       expect(component.takeoffIdToDelete).toBeFalsy();
       expect(component.takeoffIdsToDelete).toEqual([]);
+      expect(component.annotationGroupIdToDelete).toBeNull();
     });
 
     it('should emit canvasAnnotationsDeleted with itemId and takeoffIdsToDelete to delete', () => {
