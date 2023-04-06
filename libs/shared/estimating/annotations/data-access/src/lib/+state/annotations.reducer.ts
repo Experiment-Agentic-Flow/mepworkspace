@@ -151,6 +151,8 @@ export function annotationsReducer(
         estimateId: action.payload.estimateId,
         estimateLineItemId: action.payload.estimateLineItemId,
         measureType: action.payload.measureType,
+        description: action.payload.description,
+        user: {...action.payload.user}
       };
       state = { ...state, currentAnnotation: newAnnotationGroup };
       break;
