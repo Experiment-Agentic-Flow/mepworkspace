@@ -135,7 +135,7 @@ describe('PropertyValueMappingComponent', () => {
     expect(component.onAddNewPropertyValueDialogClose).toHaveBeenCalled();
   });
 
-  it('should display toster message', () => {
+  it('should display toaster message', () => {
     let data = true;
     spyOn(component, 'isToastVisible').and.callThrough();
     component.isToastVisible(data);
