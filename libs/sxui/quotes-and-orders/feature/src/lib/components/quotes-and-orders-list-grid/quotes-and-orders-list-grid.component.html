@@ -1,10 +1,10 @@
 <div *transloco="let t; read: 'quotesAndOrders.quotesAndOrdersListGrid'" class="orders-quotes-outer-wrapper">
   <div class="fx-layout-row header-row">
     <div class="fx-flex-50 fx-layout-align-start">
-      <div class="header" id="quotesAndOrdersHeaderTitle">{{ t('quotes&Orders') }}</div>
+      <div id="quotesAndOrdersHeaderTitle" class="header">{{ t('quotes&Orders') }}</div>
     </div>
   </div>
-  <div id="quotesAndOrdersListGrid">
+  <div>
     <dx-data-grid
       [dataSource]="quotesAndOrdersListDataSource"
       [remoteOperations]="false"
@@ -15,7 +15,6 @@
       [columnAutoWidth]="true"
       [showColumnLines]="true"
       [enabled]="false"
-      (onCellClick)="onCellClick($event)"
       [elementAttr]="{ id: 'quotesAndOrdersListGrid' }"
     >
       <dxo-sorting mode="multiple"></dxo-sorting>
@@ -30,7 +29,7 @@
           name="columnChooserButton"
           [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
         ></dxi-item>
-        <dxi-item location="before" cssClass="list-count" name="listCount" id="quotesAndOrdersListCount">
+        <dxi-item id="quotesAndOrdersListCount" location="before" cssClass="list-count" name="listCount">
           {{ quotesAndOrdersListDataSource.totalCount() }} {{ t('orders') }}
         </dxi-item>
       </dxo-toolbar>
@@ -41,6 +40,8 @@
         [allowHeaderFiltering]="true"
         filterType="exclude"
         [minWidth]="150"
+        cellTemplate="customCellTemplate"
+        headerCellTemplate="headerCustomCellTemplate"
       ></dxi-column>
       <dxi-column
         dataField="requestType"
@@ -48,6 +49,8 @@
         filterType="exclude"
         [allowHeaderFiltering]="true"
         [minWidth]="160"
+        cellTemplate="customCellTemplate"
+        headerCellTemplate="headerCustomCellTemplate"
       ></dxi-column>
       <dxi-column
         dataField="distributorBranch"
@@ -55,6 +58,8 @@
         filterType="exclude"
         [minWidth]="190"
         [allowHeaderFiltering]="true"
+        cellTemplate="customCellTemplate"
+        headerCellTemplate="headerCustomCellTemplate"
       ></dxi-column>
       <dxi-column
         dataField="contractor"
@@ -62,16 +67,19 @@
         filterType="exclude"
         [minWidth]="150"
         [allowHeaderFiltering]="true"
+        cellTemplate="customCellTemplate"
+        headerCellTemplate="headerCustomCellTemplate"
       >
       </dxi-column>
       <dxi-column
         dataField="needByDate"
+        dataType="date"
         caption="{{ t('needByDate') }}"
         filterType="exclude"
         [minWidth]="160"
         [allowHeaderFiltering]="true"
-        cellTemplate="needByDateTemplate"
-        dataType="date"
+        cellTemplate="dateTemplate"
+        headerCellTemplate="headerCustomCellTemplate"
       ></dxi-column>
       <dxi-column
         dataField="shipTo"
@@ -79,6 +87,8 @@
         filterType="exclude"
         [minWidth]="150"
         [allowHeaderFiltering]="false"
+        cellTemplate="customCellTemplate"
+        headerCellTemplate="headerCustomCellTemplate"
       ></dxi-column>
       <dxi-column
         dataField="lineCount"
@@ -86,6 +96,8 @@
         filterType="exclude"
         [minWidth]="150"
         [allowHeaderFiltering]="false"
+        cellTemplate="customCellTemplate"
+        headerCellTemplate="headerCustomCellTemplate"
       ></dxi-column>
       <dxi-column
         dataField="totalCost"
@@ -93,6 +105,8 @@
         filterType="exclude"
         [minWidth]="120"
         [allowHeaderFiltering]="false"
+        cellTemplate="customCellTemplate"
+        headerCellTemplate="headerCustomCellTemplate"
       ></dxi-column>
       <dxi-column
         dataField="submittedOn"
@@ -100,7 +114,8 @@
         filterType="exclude"
         [minWidth]="150"
         [allowHeaderFiltering]="false"
-        cellTemplate="submittedOnTemplate"
+        cellTemplate="dateTemplate"
+        headerCellTemplate="headerCustomCellTemplate"
       ></dxi-column>
       <dxi-column
         dataField="submittedBy"
@@ -108,6 +123,8 @@
         filterType="exclude"
         [minWidth]="150"
         [allowHeaderFiltering]="true"
+        cellTemplate="customCellTemplate"
+        headerCellTemplate="headerCustomCellTemplate"
       ></dxi-column>
       <dxi-column
         dataField="status"
@@ -116,16 +133,20 @@
         [minWidth]="150"
         [allowHeaderFiltering]="true"
         cellTemplate="statusCellTemplate"
+        headerCellTemplate="headerCustomCellTemplate"
       ></dxi-column>
       <dxi-column
+        dataField="action"
         caption="{{ t('action') }}"
         filterType="exclude"
         [minWidth]="100"
         [allowHeaderFiltering]="false"
         cellTemplate="actionsTemplate"
+        headerCellTemplate="headerCustomCellTemplate"
       ></dxi-column>
-      <div *dxTemplate="let cell of 'needByDateTemplate'">{{ cell.data.needByDate | translocoDate }}</div>
-      <div *dxTemplate="let cell of 'submittedOnTemplate'">{{ cell.data.submittedOn | translocoDate }}</div>
+      <mep-quotes-and-orders-date-cell-template></mep-quotes-and-orders-date-cell-template>
+      <mep-quotes-and-orders-header-custom-cell-template></mep-quotes-and-orders-header-custom-cell-template>
+      <mep-quotes-and-orders-custom-cell-template></mep-quotes-and-orders-custom-cell-template>
       <mep-quotes-and-orders-actions-cell-template></mep-quotes-and-orders-actions-cell-template>
       <mep-quotes-and-orders-status-cell-template></mep-quotes-and-orders-status-cell-template>
       <dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
