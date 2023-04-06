@@ -4422,6 +4422,16 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.isAutoCountPanelOpen).toEqual(false);
     });
+
+    it('should disable toolbar when review on drawing is in progress', () => {
+      component.isReviewOnDrawing = false;
+      activeCanvasService.reviewOnDrawingInProgress$ = of(true);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.isReviewOnDrawing).toEqual(true);
+    });
   });
 
   describe('isAutoCountSearchPatternVisible$', () => {
