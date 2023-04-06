@@ -8,7 +8,7 @@
   "hvac": "HLK",
   "regionSelectBoxTitle": "Region auswählen",
   "regionSelectBoxText": "Ihr Land wählen",
-  "industrySelectBoxTitle": "Branche wählen",  
+  "industrySelectBoxTitle": "Branche wählen",
   "industrySelectBoxText": "Ihre Branche wählen",
   "selectBoxTextReadOnly": "Region bereits ausgewählt als ",
   "title": "Unternehmenseinstellungen",
@@ -16,6 +16,7 @@
   "validationMessage": "Sie müssen vor dem Start eine Region auswählen!",
   "cancel": "Abbrechen",
   "save": "Speichern",
-  "industryResetSuccessfully": "Branche erfolgreich zurückgesetzt",  
+  "industryResetSuccessfully": "Branche erfolgreich zurückgesetzt",
+  "industriesResetSuccessfully": "Ausgewählte Branchen erfolgreich aktualisiert",
   "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
 }
