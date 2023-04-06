@@ -7,7 +7,6 @@
 
 .attribute-value {
   background-color: $col_white;
-
   &-header {
     margin: 10px;
     .filter-btn {
@@ -20,6 +19,9 @@
         height: 35px;
         width: 160px;
       }
+    }
+    .dx-button {
+      font-weight: 600;
     }
   }
 

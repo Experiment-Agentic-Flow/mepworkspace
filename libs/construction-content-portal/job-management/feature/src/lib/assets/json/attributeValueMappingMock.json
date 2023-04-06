@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "propertyName": "Material",
+    "propertyName": "Material 1",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
@@ -15,13 +15,13 @@
       {
         "id": 2,
         "providedName": "Brass Steel",
-        "mappedTo": null,
+        "mappedTo": "Brass",
         "mapStatus": "Suggested Map"
       },
       {
         "id": 3,
         "providedName": "Stainless Steel 2",
-        "mappedTo": null,
+        "mappedTo": "Steel 2",
         "mapStatus": "Suggested Map"
       }
     ]
@@ -29,8 +29,8 @@
   {
     "id": 2,
     "propertyName": "Material 2",
-    "suggestedMapValue": "2",
-    "userInputValue": "3",
+    "suggestedMapValue": "4",
+    "userInputValue": "6",
     "mappedStatus": false,
     "propertyValueGridData": [
       {
@@ -62,32 +62,56 @@
         "providedName": "Brass Steel 2",
         "mappedTo": null,
         "mapStatus": "Suggested Map"
+      },
+      {
+        "id": 6,
+        "providedName": "Stainless Steel",
+        "mappedTo": "Steel",
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 7,
+        "providedName": "Brass Steel",
+        "mappedTo": "Brass",
+        "mapStatus": "Suggested Map"
+      },
+      {
+        "id": 8,
+        "providedName": "Stainless Steel 2",
+        "mappedTo": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 9,
+        "providedName": "Stainless Steel 3",
+        "mappedTo": null,
+        "mapStatus": "User Input"
       }
     ]
   },
   {
     "id": 3,
     "propertyName": "Material 3",
-    "suggestedMapValue": "2",
-    "userInputValue": "1",
+    "suggestedMapValue": "3",
+    "userInputValue": "0",
     "mappedStatus": true,
     "propertyValueGridData": [
       {
         "id": 1,
         "providedName": "Stainless Steel",
-        "mappedTo": null,
-        "mapStatus": "User Input"
+        "mappedTo": "Steel",
+        "mapStatus": "Suggested Map"
       },
       {
         "id": 2,
         "providedName": "Brass Steel",
-        "mappedTo": null,
+        "mappedTo": "Brass",
         "mapStatus": "Suggested Map"
       },
       {
         "id": 3,
         "providedName": "Stainless Steel",
-        "mappedTo": null,
+        "mappedTo": "Steel",
         "mapStatus": "Suggested Map"
       }
     ]
@@ -95,33 +119,6 @@
   {
     "id": 4,
     "propertyName": "Material 4",
-    "suggestedMapValue": "2",
-    "userInputValue": "1",
-    "mappedStatus": true,
-    "propertyValueGridData": [
-      {
-        "id": 1,
-        "providedName": "Stainless Steel",
-        "mappedTo": null,
-        "mapStatus": "User Input"
-      },
-      {
-        "id": 2,
-        "providedName": "Brass Steel",
-        "mappedTo": null,
-        "mapStatus": "Suggested Map"
-      },
-      {
-        "id": 3,
-        "providedName": "Stainless Steel",
-        "mappedTo": null,
-        "mapStatus": "Suggested Map"
-      }
-    ]
-  },
-  {
-    "id": 5,
-    "propertyName": "Material 5",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": false,
@@ -147,11 +144,38 @@
     ]
   },
   {
+    "id": 5,
+    "propertyName": "Material 5",
+    "suggestedMapValue": "1",
+    "userInputValue": "2",
+    "mappedStatus": false,
+    "propertyValueGridData": [
+      {
+        "id": 1,
+        "providedName": "Stainless Steel",
+        "mappedTo": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "providedName": "Brass Steel",
+        "mappedTo": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 3,
+        "providedName": "Stainless Steel",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      }
+    ]
+  },
+  {
     "id": 6,
     "propertyName": "Material 6",
     "suggestedMapValue": "2",
     "userInputValue": "1",
-    "mappedStatus": true,
+    "mappedStatus": false,
     "propertyValueGridData": [
       {
         "id": 1,
@@ -176,26 +200,26 @@
   {
     "id": 7,
     "propertyName": "Material 7",
-    "suggestedMapValue": "2",
-    "userInputValue": "1",
+    "suggestedMapValue": "3",
+    "userInputValue": "0",
     "mappedStatus": true,
     "propertyValueGridData": [
       {
         "id": 1,
         "providedName": "Stainless Steel",
-        "mappedTo": null,
-        "mapStatus": "User Input"
+        "mappedTo": "Steel",
+        "mapStatus": "Suggested Map"
       },
       {
         "id": 2,
         "providedName": "Brass Steel",
-        "mappedTo": null,
+        "mappedTo": "Brass",
         "mapStatus": "Suggested Map"
       },
       {
         "id": 3,
         "providedName": "Stainless Steel",
-        "mappedTo": null,
+        "mappedTo": "Steel",
         "mapStatus": "Suggested Map"
       }
     ]
@@ -232,7 +256,7 @@
     "propertyName": "Material 9",
     "suggestedMapValue": "2",
     "userInputValue": "1",
-    "mappedStatus": true,
+    "mappedStatus": false,
     "propertyValueGridData": [
       {
         "id": 1,
@@ -259,7 +283,7 @@
     "propertyName": "Material 10",
     "suggestedMapValue": "2",
     "userInputValue": "1",
-    "mappedStatus": true,
+    "mappedStatus": false,
     "propertyValueGridData": [
       {
         "id": 1,

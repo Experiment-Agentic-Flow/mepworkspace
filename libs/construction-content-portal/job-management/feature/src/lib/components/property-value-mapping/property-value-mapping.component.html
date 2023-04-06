@@ -5,6 +5,7 @@
       [collapsible]="true"
       [multiple]="false"
       [animationDuration]="300"
+      [selectedItems]="[]"
     >
     <div *dxTemplate="let propertyMappingValue of 'title'">
       <div class="row">
@@ -40,7 +41,7 @@
         [remoteOperations]="false"
         [allowColumnReordering]="false"
         [rowAlternationEnabled]="false"
-        [showBorders]="false"
+        [showBorders]="true"
         [showRowLines]="false"
         [showColumnLines]="false"
         [hoverStateEnabled]="true"
