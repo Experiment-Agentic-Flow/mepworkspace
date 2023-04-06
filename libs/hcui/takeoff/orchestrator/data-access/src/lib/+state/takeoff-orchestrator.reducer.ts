@@ -45,7 +45,7 @@ export const takeoffOrchestratorReducer = createReducer(
     ...state,
     deleteTakeoffInformation: action.deleteInformation,
   })),
-  on(TakeoffOrchestratorActions.deleteTakeoffWithSagaCompleted, (state, _) => ({
+  on(TakeoffOrchestratorActions.deleteTakeoffCompleted, (state, _) => ({
     ...state,
     deleteTakeoffInformation: undefined,
   }))

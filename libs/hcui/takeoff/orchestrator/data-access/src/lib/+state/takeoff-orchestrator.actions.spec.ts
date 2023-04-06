@@ -100,9 +100,9 @@ describe('TakeoffOrchestrator Actions', () => {
     expect(TakeoffOrchestratorActions.deleteTakeoffFailed().type).toBe('[TakeoffOrchestrator] Delete Takeoff Failed');
   });
 
-  it('should return deleteTakeoffWithSagaCompleted action', () => {
-    expect(TakeoffOrchestratorActions.deleteTakeoffWithSagaCompleted().type).toBe(
-      '[TakeoffOrchestrator] Delete Takeoff With Saga Completed'
+  it('should return deleteTakeoffCompleted action', () => {
+    expect(TakeoffOrchestratorActions.deleteTakeoffCompleted().type).toBe(
+      '[TakeoffOrchestrator] Delete Takeoff Completed'
     );
   });
 });

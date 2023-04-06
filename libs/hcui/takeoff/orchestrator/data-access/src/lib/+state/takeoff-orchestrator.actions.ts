@@ -64,7 +64,7 @@ export const deleteTakeoffSuccess = createAction(
 );
 
 export const deleteTakeoffFailed = createAction('[TakeoffOrchestrator] Delete Takeoff Failed');
-export const deleteTakeoffWithSagaCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff With Saga Completed');
+export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
 
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
@@ -80,7 +80,7 @@ const takeoffOrchestratorActions = union({
   deleteTakeoff,
   deleteTakeoffSuccess,
   deleteTakeoffFailed,
-  deleteTakeoffWithSagaCompleted
+  deleteTakeoffCompleted
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;
