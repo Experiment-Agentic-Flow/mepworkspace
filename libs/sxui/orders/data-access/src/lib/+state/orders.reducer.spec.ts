@@ -214,7 +214,7 @@ describe('Orders Reducer', () => {
 
   describe('Delete order line', () => {
     it('should delete order line by order line id', () => {
-      const action = OrdersActions.deleteOrderLine({ id: '1' });
+      const action = OrdersActions.deleteOrderLine({ orderLineId: '1' });
 
       const result = reducer(
         {
@@ -222,9 +222,11 @@ describe('Orders Reducer', () => {
             items: [
               {
                 id: '1',
+                componentName: 'orderLine1'
               },
               {
-                id: '2'
+                id: '2',
+                componentName: 'orderLine2'
               },
             ]
           } as Paginated<OrderLineResponse>
@@ -233,11 +235,7 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.orderLines.items).toEqual([
-        {
-          id: '1',
-          isDeleted: true,
-        },
-        { id: '2' },
+        { id: '2', componentName: 'orderLine2' },
       ] as OrderLineResponse[]);
     });
   });

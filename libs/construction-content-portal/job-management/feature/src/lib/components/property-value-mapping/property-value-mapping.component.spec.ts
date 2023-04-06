@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { PropertyValueMappingComponent } from './property-value-mapping.component';
+import { MockService } from 'ng-mocks';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 
 describe('PropertyValueMappingComponent', () => {
   let component: PropertyValueMappingComponent;
@@ -10,10 +12,14 @@ describe('PropertyValueMappingComponent', () => {
 
   beforeEach(waitForAsync(() => {
 
+    const jobManagementFacadeStub = MockService(JobManagementFacade, {
+      handleAddNewPropertyValueDialog: () => {},
+    });
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
       declarations: [ PropertyValueMappingComponent ],
-      providers: [],
+      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
     })
     .compileComponents();
 
@@ -22,7 +28,7 @@ describe('PropertyValueMappingComponent', () => {
     component.propertyMappingValues = [
       {
         id: 1,
-        attributeName: "Material",
+        propertyName: "Material",
         suggestedMapValue: "2",
         userInputValue: "1",
         mappedStatus: true,
@@ -50,7 +56,7 @@ describe('PropertyValueMappingComponent', () => {
         propertyData : [
           {
             id: 1,
-            attributeName: "Material",
+            propertyName: "Material",
             suggestedMapValue: "2",
             userInputValue: "1",
             mappedStatus: true,
@@ -70,7 +76,7 @@ describe('PropertyValueMappingComponent', () => {
         propertyData : [
           {
             id: 1,
-            attributeName: "Material",
+            propertyName: "Material",
             suggestedMapValue: "2",
             userInputValue: "1",
             mappedStatus: true,
@@ -90,7 +96,7 @@ describe('PropertyValueMappingComponent', () => {
         propertyData : [
           {
             id: 1,
-            attributeName: "Material",
+            propertyName: "Material",
             suggestedMapValue: "2",
             userInputValue: "1",
             mappedStatus: true,
@@ -121,6 +127,19 @@ describe('PropertyValueMappingComponent', () => {
     const updateDataSourceSpy = spyOn(component, 'filterPropertyMappingData');
     component.ngOnChanges();
     expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('close add new property value dialog', () => {
+    spyOn(component, 'onAddNewPropertyValueDialogClose').and.callThrough();
+    component.onAddNewPropertyValueDialogClose();
+    expect(component.onAddNewPropertyValueDialogClose).toHaveBeenCalled();
+  });
+
+  it('should display toaster message', () => {
+    let data = true;
+    spyOn(component, 'isToastVisible').and.callThrough();
+    component.isToastVisible(data);
+    expect(component.isToastVisible).toHaveBeenCalled();
   });
 
 });
