@@ -40,7 +40,7 @@ Scenario: Estimator Creates a Length and Count Assembly by adding a Custom Lengt
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator has created a project, estimate and take off without drawing
 	When the estimator creates and commits a count custom item
-  And the estimator choose to Take off a length and count Custom Assembly
+  And the estimator choose to Take off a length based Assembly
   Then the Length and Count based Custom Assembly is displayed in the audit trail
   And the custom item is displayed in audit trail grid
 
