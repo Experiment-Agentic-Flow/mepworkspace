@@ -58,6 +58,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   isDigitalAndChangesPending: boolean;
   erpStatusDisplay = '';
   erpStatusColor = '';
+  erpStatusTooltip = '';
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -445,6 +446,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
             const orderNumber = this.order.number;
             this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
             this.erpStatusColor = '#217cbb';
+            this.erpStatusTooltip = this.order.erpSync.status.reason;
 
             this.toastService.error(
               this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
