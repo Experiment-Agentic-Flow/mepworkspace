@@ -1,7 +1,6 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.AutoCount;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
@@ -25,16 +24,16 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     CanvasCoordinates xy462CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[20];
     CanvasCoordinates xy555CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[21];
     CanvasCoordinates xy543CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[22];
-    AutoCountProperties autoCountOriginalRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[0];
-    AutoCountProperties autoCountOriginalRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[1];
-    AutoCountProperties autoCountNinetyRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[2];
-    AutoCountProperties autoCountNinetyRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[3];
-    AutoCountProperties autoCountCustomRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[4];
-    AutoCountProperties autoCountCustomRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[5];
-    ValuesSliderAutoCount sliderConfidence = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[0];
-    ValuesSliderAutoCount startSliderHandle = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[1];
-    ValuesSliderAutoCount endSliderHandle = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[2];
-    ValuesSliderAutoCount sliderInterval = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[3];
+    AutoCountProperties autoCountOriginalRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"))[0];
+    AutoCountProperties autoCountOriginalRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"))[1];
+    AutoCountProperties autoCountNinetyRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"))[2];
+    AutoCountProperties autoCountNinetyRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"))[3];
+    AutoCountProperties autoCountCustomRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"))[4];
+    AutoCountProperties autoCountCustomRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"))[5];
+    ValuesSliderAutoCount sliderConfidence = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/AutoCount/ValuesSliderAutoCount.json"))[0];
+    ValuesSliderAutoCount startSliderHandle = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/AutoCount/ValuesSliderAutoCount.json"))[1];
+    ValuesSliderAutoCount endSliderHandle = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/AutoCount/ValuesSliderAutoCount.json"))[2];
+    ValuesSliderAutoCount sliderInterval = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/AutoCount/ValuesSliderAutoCount.json"))[3];
     ToasterSnackBarMessaging snackBarMessaging = JsonConvert.DeserializeObject<List<ToasterSnackBarMessaging>>(File.ReadAllText(@"TestData/AutoCount/ToasterSnackBarMessaging.json"))[0];
     ToasterSnackBarMessaging toasterMessaging = JsonConvert.DeserializeObject<List<ToasterSnackBarMessaging>>(File.ReadAllText(@"TestData/AutoCount/ToasterSnackBarMessaging.json"))[1];
     #endregion
@@ -174,15 +173,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [When(@"the estimator creates a new Primary AutoCount search with custom layer, style and using original rotation with fifty percent confidence")]
     public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithCustomLayerStyleAndUsingOriginalRotationWithFiftyPercentConfidence()
     {
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-      _settingsStyleHelper.CreateNewStyleWithParameters();
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       CreatePrimaryAutoCountSearchOriginalRotation50PercentConfidence();
     }
@@ -190,15 +181,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [When(@"the estimator creates a new Primary AutoCount search with custom layer, style and using nine degrees rotation with seventy percent confidence")]
     public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithCustomLayerStyleAndUsingNineDegreesRotationWithSeventyPercentConfidence()
     {
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-      _settingsStyleHelper.CreateNewStyleWithParameters();
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       CreatePrimaryAutoCountSearch90Rotation70PercentConfidence();
     }
@@ -206,15 +189,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [When(@"the estimator creates a new Primary AutoCount search with custom layer, style and using custom rotation with eighty percent confidence, start slider ninety, end slider one hundred twenty and slider interval thirty one degrees")]
     public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithCustomLayerStyleAndUsingCustomRotationWithEightyPercentConfidenceStartSliderNinetyEndSliderOneHundredTwentyAndSliderIntervalThirtyOneDegrees()
     {
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-      _settingsStyleHelper.CreateNewStyleWithParameters();
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       CreatePrimaryAutoCountSearchCustomRotation80PercentConfidence();
     }

@@ -5,11 +5,12 @@
       [collapsible]="true"
       [multiple]="false"
       [animationDuration]="300"
+      [selectedItems]="[]"
     >
     <div *dxTemplate="let propertyMappingValue of 'title'">
       <div class="row">
         <div class="col-xl-6">
-          <h1 class="d-flex">{{ propertyMappingValue.attributeName }}</h1>
+          <h1 class="d-flex">{{ propertyMappingValue.propertyName }}</h1>
         </div>
         <div class="col-xl-6">
           <div class="d-flex status-count">
@@ -40,7 +41,7 @@
         [remoteOperations]="false"
         [allowColumnReordering]="false"
         [rowAlternationEnabled]="false"
-        [showBorders]="false"
+        [showBorders]="true"
         [showRowLines]="false"
         [showColumnLines]="false"
         [hoverStateEnabled]="true"
@@ -74,4 +75,20 @@
       </dx-data-grid>
     </div>
   </dx-accordion>
+
+  <!-- Add New Property Value Map Dialog -->
+  <dx-popup *ngIf="isAddNewPropertyValueDialogVisible$ | async as newPropertyMap"
+    [position]="'top'"
+    [width]="360"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('addNewPropertyValue')"
+    [visible]="newPropertyMap.flag"
+    (onHiding)="onAddNewPropertyValueDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <mep-add-new-property-value (isToastVisible)="isToastVisible($event)" *ngIf="newPropertyMap.flag"></mep-add-new-property-value>
+  </dx-scroll-view>
+  </dx-popup>
 </div>

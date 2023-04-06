@@ -6,14 +6,12 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import { EcuiSharedEstimatesStateService } from './ecui-shared-estimates-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { MockService } from 'ng-mocks';
 
 describe('EcuiSharedEstimatesStateService', () => {
   let service: EcuiSharedEstimatesStateService;
 
-  const annotationsFacadeStub = <any>{
-    clearSelectedAnnotationGroup() {},
-    unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {},
-  };
+  let annotationsFacade: AnnotationsFacade;
 
   const sharedUserSettingsFacadeStub = <any>{
     saveUserSettings(settings) {},
@@ -24,10 +22,13 @@ describe('EcuiSharedEstimatesStateService', () => {
   };
 
   beforeEach(() => {
+    annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade);
+
     TestBed.configureTestingModule({
       providers: [
         provideMockStore({}),
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SharedUserSettingsFacade, userFactory: () => sharedUserSettingsFacadeStub },
         {
           provide: SharedGraphicalTakeoffSettingsStateService,
@@ -44,23 +45,15 @@ describe('EcuiSharedEstimatesStateService', () => {
 
   describe('AnnotationsFacade', () => {
     it('should call the clearSelectedAnnotationGroup on the AnnotationsFacade when clearSelectedAnnotationGroup is called', () => {
-        const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-        const facadeSpy = spyOn(annotationsFacadeStub, 'clearSelectedAnnotationGroup');
-        const subject = TestBed.inject(EcuiSharedEstimatesStateService);
-  
-        subject.clearSelectedAnnotationGroup();
-  
-        expect(facadeSpy).toHaveBeenCalled();
-      });
+      service.clearSelectedAnnotationGroup();
+
+      expect(annotationsFacade.clearSelectedAnnotations).toHaveBeenCalled();
+    });
 
     it('should call the unlinkTakeoffs on the AnnotationsFacade when unlinkTakeoffs is called', () => {
-      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-      const facadeSpy = spyOn(annotationsFacadeStub, 'unlinkTakeoffs');
-      const subject = TestBed.inject(EcuiSharedEstimatesStateService);
+      service.unlinkTakeoffs([{ takeoffId: '1' }]);
 
-      subject.unlinkTakeoffs([{ takeoffId: '1' }]);
-
-      expect(facadeSpy).toHaveBeenCalledWith(<UnlinkTakeoffId[]>[{ takeoffId: '1' }]);
+      expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledWith(<UnlinkTakeoffId[]>[{ takeoffId: '1' }]);
     });
   });
 });
