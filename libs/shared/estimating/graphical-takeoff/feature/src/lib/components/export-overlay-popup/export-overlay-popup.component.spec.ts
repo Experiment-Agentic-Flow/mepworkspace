@@ -87,7 +87,6 @@ describe('ExportOverlayDialogComponent', () => {
   describe('exportOverlay', () => {
     it('should download the current selected overlay', () => {
       const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'downloadDrawingOverlay');
       component.selectedOverlays = new Set(['5678']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
 
