@@ -1,81 +1,59 @@
 .t-button {
-    font-size: 14px;
-    font-weight: 600;
-    height: 40px;
-    line-height: 40px;
-    padding: 0 16px;
-    border: none;
-    border-radius: 2px;
-  
-    background-color: $col_blue;
-    color: $col_white;
-  
+  font-size: 14px;
+  font-weight: 600;
+  height: 40px;
+  line-height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 2px;
+
+  background-color: $col_blue;
+  color: $col_white;
+
+  &:hover {
+    background-color: $col_blue_light;
+  }
+
+  &:focus {
+    outline: none;
+    background-color: $col_trimble_brand_blue_dark;
+  }
+
+  &:disabled {
+    background-color: rgba($col_trimble_brand_blue_dark, 0.3);
+  }
+
+  &.specialty-color {
+    background-color: $col_trimble_yellow;
+    color: $col_trimble_gray;
+
     &:hover {
-      background-color: $col_blue_light;
+      background-color: $col_yellow_dark;
     }
-  
+
     &:focus {
       outline: none;
-      background-color: $col_trimble_brand_blue_dark;
-    }
-  
-    &:disabled {
-      background-color: rgba($col_trimble_brand_blue_dark, 0.3);
-    }
-  
-    &.specialty-color {
-      background-color: $col_trimble_yellow;
-      color: $col_trimble_gray;
-  
-      &:hover {
-        background-color: $col_yellow_dark;
-      }
-  
-      &:focus {
-        outline: none;
-        background-color: $col_yellow_dark_2;
-      }
-    }
-  
-    &.outlined {
-      background-color: $col_blue_pale_2;
-      color: $col_blue_dark;
-      border: 1px solid $col_blue_dark;
-  
-      &:hover {
-        background-color: #cfe1ee;
-      }
-  
-      &:focus {
-        background-color: #cfe1ee;
-      }
-    }
-  
-    &.--small {
-      font-size: 12px;
-      height: 32px;
-      line-height: 32px;
-    }
-  
-    &.x-small {
-      font-size: 10px;
-      padding: 0 5px;
-      height: 20px;
-      color: $col_gray_8;
-  
-      & > i {
-        font-size: 10px;
-      }
-  
-      &:active {
-        color: $col_gray_8;
-        border: none;
-        box-shadow: none;
-      }
-  
-      &:hover {
-        color: $col_gray_8;
-        background-color: $col_white;
-      }
+      background-color: $col_yellow_dark_2;
     }
   }
+
+  &.outlined {
+    background-color: $col_blue_pale_2;
+    color: $col_blue_dark;
+    border: 1px solid $col_blue_dark;
+
+    &:hover {
+      background-color: #cfe1ee;
+    }
+
+    &:focus {
+      background-color: #cfe1ee;
+    }
+  }
+
+  &.--small {
+    font-size: 12px;
+    height: 32px;
+    line-height: 32px;
+  }
+}
