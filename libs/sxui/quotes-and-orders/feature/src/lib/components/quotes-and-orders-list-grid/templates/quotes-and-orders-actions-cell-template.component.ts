@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { ActionItem } from '@hcworkspace/sxui/quotes-and-orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -16,17 +17,17 @@ import { TranslocoService } from '@ngneat/transloco';
         icon="/assets/images/download-btn.svg"
         [items]="actionItems"
         itemTemplate="dataItems"
-        (onItemClick)="onItemClick()"
         [showArrowIcon]="false"
-        useItemTextAsTitle="false"
+        [useItemTextAsTitle]="false"
+        (onItemClick)="onItemClick()"
       >
         <dxo-drop-down-options [wrapperAttr]="{ id: 'quotesAndOrdersActionOptionsWrapper' }"></dxo-drop-down-options>
         <div *dxTemplate="let item of 'dataItems'" class="quotes-and-orders-action-btn-options">
           <div class="fx-layout-row">
             <div class="item-icon">
-              <img id="actionItemIcon" [src]="item.icon" />
+              <img id="quotesAndOrdersActionItemIcon" [src]="item.icon" />
             </div>
-            <div id="actionItemName" class="item-name">{{ item.name }}</div>
+            <div id="quotesAndOrdersActionItemName" class="item-name">{{ item.name }}</div>
           </div>
         </div>
       </dx-drop-down-button>
@@ -37,7 +38,7 @@ export class QuotesAndOrdersActionsCellTemplateComponent {
   private readonly translationBaseSelector = 'quotesAndOrders.quotesAndOrdersListGrid';
   actionItems: ActionItem[] = [];
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService, private toastService: MepToastService) {}
 
   ngOnInit() {
     this.assignActionItems();
@@ -65,5 +66,10 @@ export class QuotesAndOrdersActionsCellTemplateComponent {
 
   getTranslatedValue(key: string) {
     return this.translocoService.translate(key);
+  }
+
+  onItemClick() {
+    const message: string = this.getTranslatedValue(this.translationBaseSelector + '.fileDownloadedSuccessfully');
+    this.toastService.success(message, 'quotesAndOrdersFileDownloadToastSuccess');
   }
 }

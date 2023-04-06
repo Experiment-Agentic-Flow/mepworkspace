@@ -14,7 +14,6 @@ describe('JobImportComponent', () => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       handleConfirmationDialog: () => {}
     });

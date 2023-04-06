@@ -7,6 +7,7 @@
         formControlName="measureType"
         data-test-select="measureType"
         [clearable]="false"
+        [readonly]="isMeasureReadOnly$ | async"
         [searchable]="false"
         (change)="onMeasureTypeChange()"
       >
@@ -32,16 +33,9 @@
           data-test-input="length"
           format="#,##0.##"
           mepClearButton
-          [disabled]="isTakeoffMeasureTypeReadOnly"
+          [readOnly]="isMeasureReadOnly$ | async"
         >
         </dx-number-box>
-        <div
-          *ngIf="measureForm.controls.length.errors?.required && measureForm.controls.length.touched && isValidationEnabled"
-          class="theme-input-error-message"
-          data-test-error="length"
-        >
-          {{ t('lengthRequired') }}
-        </div>
       </div>
 
       <div *ngIf="!isMeasureTypeVisible || measureForm.controls.measureType.value === 'count'"
@@ -59,16 +53,9 @@
           data-test-input="count"
           format="#,##0.##"
           mepClearButton
-          [disabled]="isTakeoffMeasureTypeReadOnly"
+          [readOnly]="isMeasureReadOnly$ | async"
         >
         </dx-number-box>
-        <div
-          *ngIf="measureForm.controls.count.errors?.required && measureForm.controls.count.touched && isValidationEnabled"
-          class="theme-input-error-message"
-          data-test-error="count"
-        >
-          {{ t('countRequired') }}
-        </div>
       </div>
     </div>
   </div>

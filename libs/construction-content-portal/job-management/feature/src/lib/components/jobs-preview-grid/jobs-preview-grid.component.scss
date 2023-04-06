@@ -1,5 +1,9 @@
 @import 'trimbleThemes/theme.scss';
 
+#jobsPreviewGrid{
+  max-height: calc(100vh - 194px) !important;
+}
+
 .imported-header-column, .mapped-to-column {
   font-family: 'Open Sans';
   font-style: normal;
@@ -8,7 +12,6 @@
 }
 
 :host ::ng-deep #jobsPreviewGrid {
-  margin-bottom: 40px;
   .dx-datagrid-text-content {
     font-family: "Open Sans" !important;
     font-style: normal !important;
