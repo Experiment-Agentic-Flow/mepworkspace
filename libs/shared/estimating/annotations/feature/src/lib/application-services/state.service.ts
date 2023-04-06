@@ -2,7 +2,7 @@ import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data
 import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -36,14 +36,12 @@ export abstract class StateService {
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
   abstract currentAdderOrElevationValue$: Observable<number>;
   abstract drawingsListFilterText$: Observable<string>;
-  abstract drawingOverlays$: Observable<DrawingOverlay[]>;
   abstract isIndustrySelectionEnabled$: Observable<boolean>;
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;
   abstract loadAllScales();
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
-  abstract getDrawingOverlays(estimateId: string);
   abstract setActiveStyle(styleId: string);
   abstract setActiveLayer(layerId: string);
   abstract setSelectedSearchId(searchId: string);
@@ -56,6 +54,4 @@ export abstract class StateService {
   abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
   abstract renameDrawing(drawingId: string, newName: string, oldName: string);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
-  abstract deleteDrawingOverlay(drawingOverlayId: string);
-  abstract downloadDrawingOverlay(overlay: DrawingOverlay);
 }
