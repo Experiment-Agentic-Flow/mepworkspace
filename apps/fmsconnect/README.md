@@ -6,6 +6,8 @@ Link to Trimble Connect's File Management System: https://docs.google.com/docume
 
 The access token and Trimble Connect Project Id will be provided in the query params: `accesstoken` and `projectid`.
 
+In order to run the app on your local machine. Run `ng serve fmsconnect` then enter the url: `http://localhost:4200/?accesstoken=<YOUR_ACCESS_TOKEN>&projectid=-C1nOo9J5KM` 
+
 ## Running unit tests
 
 Run `ng test fmsconnect` to execute the unit tests.
