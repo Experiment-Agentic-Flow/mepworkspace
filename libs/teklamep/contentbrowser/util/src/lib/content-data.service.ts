@@ -47,6 +47,8 @@ export class ContentDataService {
    * @param fileIds
    */
   createView(filters: FilterProperties): Observable<any> {
+    ContentDataService.components.items = [];
+    ContentDataService.components.haveloaded = false;
     return this.contentService.getView(this.createViewFilters(filters));
   }
 
@@ -421,7 +423,7 @@ export class ContentDataService {
     return filters;
   }
 
-  private areFilterPropertiesEqual(firstFilter: FilterProperties, secondFilter: FilterProperties): boolean {
+  public areFilterPropertiesEqual(firstFilter: FilterProperties, secondFilter: FilterProperties): boolean {
     const areMainFilterPropertiesEqual =
       !!firstFilter &&
       !!secondFilter &&
