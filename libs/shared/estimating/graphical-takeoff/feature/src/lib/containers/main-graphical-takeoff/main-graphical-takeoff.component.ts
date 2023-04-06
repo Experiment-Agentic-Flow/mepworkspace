@@ -1144,6 +1144,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.activeRun = event.data.currentRun;
           const partialGroup = this.annotationSerializer.groupObjects(this.activeRun, this.selectedItemId);
           //Dispatch an action to update the current 'Annotation' object
+          //Remove undefined properties
+          Object.keys(partialGroup).forEach(key => partialGroup[key] === undefined ? delete partialGroup[key] : {});
           this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
         }
         break;

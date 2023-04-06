@@ -52,11 +52,13 @@ export class GenerateLineItemOrchestratorEffects {
         ).pipe(
           map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended]) => {
             const estimateLineItem: EstimateLineItem = {
+              id: activeTakeoff.id,
               ...action.estimateLineItem,
               ...estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff),
               ...this.mapWbs(action.estimateLineItem, selectedNodesExtended),
               annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
               drawingId: drawing?.id,
+              drawingName: drawing?.name,
               estimateId: estimateId,
             } as EstimateLineItem;
             return lineItemGenerated({ estimateLineItem: estimateLineItem });
