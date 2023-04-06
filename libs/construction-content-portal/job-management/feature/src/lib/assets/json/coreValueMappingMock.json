@@ -43,7 +43,7 @@
   },
   {
     "id": 3,
-    "propertyName": "Core Name 3",
+    "propertyName": "Core Property 3",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
@@ -70,7 +70,7 @@
   },
   {
     "id": 4,
-    "propertyName": "Core Name 4",
+    "propertyName": "Core Property 4",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
@@ -97,7 +97,7 @@
   },
   {
     "id": 5,
-    "propertyName": "Core Name 5",
+    "propertyName": "Core Property 5",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": false,
@@ -124,7 +124,7 @@
   },
   {
     "id": 6,
-    "propertyName": "Core Name 6",
+    "propertyName": "Core Property 6",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
@@ -151,7 +151,7 @@
   },
   {
     "id": 7,
-    "propertyName": "Core Name 7",
+    "propertyName": "Core Property 7",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
@@ -178,7 +178,7 @@
   },
   {
     "id": 8,
-    "propertyName": "Core Name 8",
+    "propertyName": "Core Property 8",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": false,
@@ -205,7 +205,7 @@
   },
   {
     "id": 9,
-    "propertyName": "Core Name 9",
+    "propertyName": "Core Property 9",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
@@ -232,7 +232,7 @@
   },
   {
     "id": 10,
-    "propertyName": "Core Name 10",
+    "propertyName": "Core Property 10",
     "suggestedMapValue": "2",
     "userInputValue": "1",
     "mappedStatus": true,
