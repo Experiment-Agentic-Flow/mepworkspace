@@ -11,7 +11,6 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -515,52 +514,6 @@ describe('SharedAnnotationStateService', () => {
     subject.drawingsListFilterText$.subscribe((text) => {
       expect(text).toEqual(searchText);
       done();
-    });
-  });
-
-  describe('getDrawingOverlays', () => {
-    it('should call getDrawingOverlays from DrawingsFacade', () => {
-      const estimateId = 'estimateId';
-      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
-
-      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
-      drawingsFacadeStub.drawingOverlays$ = of([overlayMock]);
-      const getDrawingOverlaysSpy = spyOn(drawingsFacadeStub, 'getDrawingOverlays');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.getDrawingOverlays(estimateId);
-
-      expect(getDrawingOverlaysSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('deleteDrawingOverlay', () => {
-    it('should call deleteDrawingOverlay from DrawingsFacade', () => {
-      const estimateId = 'estimateId';
-      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
-
-      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
-      drawingsFacadeStub.drawingOverlays$ = of([overlayMock]);
-      spyOn(drawingsFacadeStub, 'deleteDrawingOverlay');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.deleteDrawingOverlay(estimateId);
-
-      expect(drawingsFacadeStub.deleteDrawingOverlay).toHaveBeenCalled();
-    });
-  });
-
-  describe('downloadDrawingOverlay', () => {
-    it('should call downloadDrawingOverlay from DrawingsFacade', () => {
-      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
-
-      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacadeStub, 'downloadDrawingOverlay');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.downloadDrawingOverlay(overlayMock);
-
-      expect(drawingsFacadeStub.downloadDrawingOverlay).toHaveBeenCalledWith(overlayMock);
     });
   });
 });
