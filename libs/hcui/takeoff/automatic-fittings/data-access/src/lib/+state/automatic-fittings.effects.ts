@@ -150,10 +150,16 @@ export class AutomaticFittingsEffects {
   updateAnnotationGroupAndCreateFittings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutomaticFittingsActions.generateLineItemFittings),
-      withLatestFrom(this.annotationsFacade.currentAnnotation$),
-      map(([action, currentAnnotation]) => {
+      withLatestFrom(this.annotationsFacade.currentAnnotation$, this.stateService.userId$, this.stateService.userName$),
+      map(([action, currentAnnotation, userId, userName]) => {
         const currentAnnotationCopy: AnnotationGroup = cloneDeep(currentAnnotation);
         currentAnnotationCopy.description = action.estimateLineItem.itemDescription;
+        if (!currentAnnotationCopy.user) {
+          currentAnnotationCopy.user = {
+            id: userId,
+            name: userName,
+          };
+        }
         action.automaticFittings.forEach((eli) => {
           const annotationToBeMapped = currentAnnotationCopy.annotations.find(
             (annotation) => annotation.id === eli.annotationId

@@ -37,6 +37,8 @@ describe('AutomaticFittingsEffects', () => {
 
     const stateServiceStub = <any>{
       featureDevNodeSolver$: of(),
+      userId$: of(''),
+      userName$: of('')
     };
 
     const automaticFittingsSolverServiceStub = MockService(AutomaticFittingsSolverService);
@@ -415,10 +417,15 @@ describe('AutomaticFittingsEffects', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const annotation1 = <Annotation>{ id: '123', type: 'circle' };
     const annotation2 = <Annotation>{ id: '124', type: 'circle' };
+    const userName='John Doe'
+    const userId='133'
     const currentAnnotation = <AnnotationGroup>{
       id: '1',
       annotations: [annotation1, annotation2],
     };
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.userId$ = of(userId);
+    stateServiceStub.userName$ = of(userName);
 
     annotationsFacade.currentAnnotation$ = of(currentAnnotation);
     const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
@@ -449,9 +456,14 @@ describe('AutomaticFittingsEffects', () => {
 
     annotation1.takeoffId = automaticFittings[0].id;
     annotation2.takeoffId = automaticFittings[1].id;
+
     const expectedAnnotation = <AnnotationGroup>{
       ...currentAnnotation,
       description: estimateLineItem.itemDescription,
+      user: {
+        id: userId,
+        name: userName,
+      }
     };
     expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(expectedAnnotation);
     expect(annotation1).toEqual(<Annotation>{ id: '123', type: 'circle', takeoffId: automaticFittings[0].id });
@@ -462,10 +474,15 @@ describe('AutomaticFittingsEffects', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const annotation1 = <Annotation>{ id: '123', type: 'circle' };
     const annotation2 = <Annotation>{ id: '124', type: 'circle' };
+    const userName='John Doe'
+    const userId='133'
     const currentAnnotation = <AnnotationGroup>{
       id: '1',
       annotations: [annotation1, annotation2],
     };
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.userId$ = of(userId);
+    stateServiceStub.userName$ = of(userName);
 
     annotationsFacade.currentAnnotation$ = of(currentAnnotation);
     const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
@@ -487,6 +504,10 @@ describe('AutomaticFittingsEffects', () => {
     const expectedAnnotation = <AnnotationGroup>{
       ...currentAnnotation,
       description: estimateLineItem.itemDescription,
+      user: {
+        id: userId,
+        name: userName,
+      }
     };
 
     expect(effects.updateAnnotationGroupAndCreateFittings$).toBeObservable(
@@ -497,7 +518,7 @@ describe('AutomaticFittingsEffects', () => {
         }),
       })
     );
-
+    
     expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(expectedAnnotation);
   });
 });
