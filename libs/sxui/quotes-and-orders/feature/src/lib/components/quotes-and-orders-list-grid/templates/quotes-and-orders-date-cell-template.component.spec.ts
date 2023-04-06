@@ -83,7 +83,7 @@ describe('DateTemplateComponent', () => {
   });
 
   columnMockData.forEach((testData) => {
-    it(`should display ${testData.caption} value`, fakeAsync(() => {
+    it(`should display text, data-test-row and data-test-field value for ${testData.caption}`, fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
       component.dataField = testData.dataField;
