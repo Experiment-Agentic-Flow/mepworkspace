@@ -43,11 +43,6 @@
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Neuberechnung der bearbeiteten Artikelwerte fehlgeschlagen"
   },
-  "region": {
-    "mechanical": "Gebäudetechnik",
-    "electrical": "Elektro",
-    "hvac": "HLK"
-  },
   "countries": {
     "AF": "Afghanistan",
     "EG": "Ägypten",

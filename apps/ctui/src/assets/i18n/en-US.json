@@ -21,10 +21,5 @@
     },
     "companySettings": "Company Settings"
   },
-  "region": {
-    "mechanical": "Mechanical",
-    "electrical": "Electrical",
-    "hvac": "HVAC"
-  },
   "permanentlyDeleteItem": " "
 }
