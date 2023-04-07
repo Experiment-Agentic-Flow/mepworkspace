@@ -1,6 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
@@ -18,17 +19,14 @@ describe('LibraryTakeoffComponent', () => {
       searchProviderConfigs$: EMPTY,
     });
 
-    const sharedTakeoffFacade = {
-      takeoffContentSelected() {},
-      cancelTakeoff$: new Subject(),
-    };
+    const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [LibraryTakeoffComponent, MockComponent(ContentSearchComponent), MockComponent(LibraryTakeoffPanelComponent)],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub },
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: TRANSLOCO_SCOPE,
@@ -72,16 +70,15 @@ describe('LibraryTakeoffComponent', () => {
 
   describe('onContentSearchReady', () => {
     it('should call takeoffContentSelected when a search item is added', () => {
-      const sharedTakeoffFacade: SharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      spyOn(sharedTakeoffFacade, 'takeoffContentSelected');
+      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+      spyOn(libraryTakeoffFacade, 'takeoffContentSelected');
       const options = {
         api: {
           events: {
             searchItemAdded$: of({
+              providerKey: Catalog.Topaz,
               data: {
-                catalog: Catalog.Topaz,
-                itemDescription: '',
-                itemId: '',
+                id: 'item-id',
               },
             }),
           },
@@ -91,7 +88,7 @@ describe('LibraryTakeoffComponent', () => {
       const fixture = TestBed.createComponent(LibraryTakeoffComponent);
       fixture.componentInstance.onContentSearchReady(<any>options);
 
-      expect(sharedTakeoffFacade.takeoffContentSelected).toHaveBeenCalled();
+      expect(libraryTakeoffFacade.takeoffContentSelected).toHaveBeenCalledWith(Catalog.Topaz, 'item-id');
     });
   });
 
