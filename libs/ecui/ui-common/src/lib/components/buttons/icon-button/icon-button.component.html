@@ -2,7 +2,7 @@
     (focus)="onFocus()" (focusout)="onFocusOut()" (mouseover)="onMouseOver()" (mouseleave)="onMouseLeave()" (click)="buttonClicked()" (keyup)="onKeyUp($event)">
     <div *ngIf="state.showHighlight" [ngClass]="state.highlightClass" [style.background-color]="state.highlightColor" [style.opacity]="state.highlightOpacity"></div>
     <div class="icon-div" [style.color]="state.iconColor" id="{{id}}IconDiv">
-        <img *ngIf="state.isSvgIcon" src="{{'../assets/images/' + state.iconName}}" style="position:relative; height: 26px; width: 26px" [ngStyle]="{'opacity': state.disabled && state.iconName === 'takeoff-calculator.svg' ? '0.35':''}"/>
+        <img *ngIf="state.isSvgIcon" src="{{'../assets/images/' + state.iconName}}" [ngClass]="invertSvg ? 'invertFilter' : ''" style="position:relative; height: 26px; width: 26px" [ngStyle]="{'opacity': state.disabled && state.iconName === 'takeoff-calculator.svg' ? '0.35':''}"/>
         <img *ngIf="state.iconName === 'reprice.svg'" src="assets/images/reprice.svg" [ngStyle]="{'opacity': state.disabled ? '0.35':''}" style="font-size: 24px; margin: 4px 0 0 2px; height: 23px;"/>
         <div *ngIf="!state.isSvgIcon" style="font-size: 24px; margin-left: 2px; margin-top: 3px;">
             <i [ngClass]="'ticons ticons-' + state.iconName"></i>

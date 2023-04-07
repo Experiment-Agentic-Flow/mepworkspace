@@ -15,7 +15,7 @@
         },
         {
             "requestId": "SX 762",
-            "requestType": "Quotes",
+            "requestType": "Quote",
             "distributorBranch": "Distributor Branch 2",
             "contractor": "Trade Service Distributor-2",
             "needByDate": "2021-04-30T02:15:12.356Z",
@@ -41,7 +41,7 @@
         },
         {
             "requestId": "SX 764",
-            "requestType": "Quotes",
+            "requestType": "Quote",
             "distributorBranch": "Distributor Branch 4",
             "contractor": "Trade Service Distributor-4",
             "needByDate": "2023-06-30T02:15:12.356Z",
@@ -54,7 +54,7 @@
         },
         {
             "requestId": "SX 765",
-            "requestType": "Quotes",
+            "requestType": "Quote",
             "distributorBranch": "Distributor Branch 5",
             "contractor": "Trade Service Distributor-5",
             "needByDate": "2019-04-20T02:15:12.356Z",
@@ -93,7 +93,7 @@
         },
         {
             "requestId": "SX 768",
-            "requestType": "Quotes",
+            "requestType": "Quote",
             "distributorBranch": "Distributor Branch 8",
             "contractor": "Trade Service Distributor-8",
             "needByDate": "2012-03-01T02:15:12.356Z",
@@ -119,7 +119,7 @@
         },
         {
             "requestId": "SX 770",
-            "requestType": "Quotes",
+            "requestType": "Quote",
             "distributorBranch": "Distributor Branch 10",
             "contractor": "Trade Service Distributor-10",
             "needByDate": "2023-04-03T02:15:12.356Z",

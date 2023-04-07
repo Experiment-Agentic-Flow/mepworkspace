@@ -1,21 +1,21 @@
 <div *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'" class="alternate-list-container">
   <div class="row alternate-list-top-container">
     <div class="col-2">
-      <label class="data-detail-label">{{ t('upc') }}</label>
-      <div class="data-detail-value">{{ crossReferencePopUpData?.resUpc }}</div>
+      <label id="crossReferenceUpcTitle" class="data-detail-label">{{ t('upc') }}</label>
+      <div id="crossReferenceUpcValue" class="data-detail-value">{{ crossReferencePopUpData?.resUpc }}</div>
     </div>
     <div class="col-2">
-      <label class="data-detail-label">{{ t('manufacturer') }}</label>
-      <div class="data-detail-value">{{ crossReferencePopUpData?.resManufacturer }}</div>
+      <label id="crossReferenceManufacturerTitle" class="data-detail-label">{{ t('manufacturer') }}</label>
+      <div id="crossReferenceManufacturerValue" class="data-detail-value">{{ crossReferencePopUpData?.resManufacturer }}</div>
     </div>
     <div class="col-2">
-      <label class="data-detail-label">{{ t('manufacturerCatalogCode') }}</label>
-      <div class="data-detail-value">{{ crossReferencePopUpData?.resManufacturerCatalogCode }}</div>
+      <label id="crossReferenceCatalogCodeTitle" class="data-detail-label">{{ t('manufacturerCatalogCode') }}</label>
+      <div id="crossReferenceCatalogCodeValue" class="data-detail-value">{{ crossReferencePopUpData?.resManufacturerCatalogCode }}</div>
     </div>
   </div>
   <div class="row distributor-div">
     <div class="col-12">
-      <h3 class="disctributor-title">
+      <h3 id="distributorCrossReferenceTitle" class="disctributor-title">
         {{ t('distributorCrossReference') }}
       </h3>
     </div>
@@ -23,15 +23,15 @@
   <div *ngIf="crossReferencePopUpData?.altItems.length === 0">
     <div class="Items-count-container row">
       <div class="item-count-div">
-        <div class="Items-count col-6">{{ getAlternateItemsCountText() }}</div>
+        <div id="alternateItemsCount" class="Items-count col-6">{{ getAlternateItemsCountText() }}</div>
       </div>
     </div>
     <div class="row alternate-list-add-items">
       <div>
         <img src="/assets/images/sad.svg" alt="{{ t('noItems') }}" />
-        <h3>{{ t('noItemsFound') }}</h3>
+        <h3 id="noAlternateItemsFoundTitle">{{ t('noItemsFound') }}</h3>
         <dx-button
-          id="addItemButton"
+          id="addAlternateItemBtn"
           (onClick)="onAddItemClick()"
           icon="/assets/icons/add.svg"
           stylingMode="contained"
@@ -63,16 +63,16 @@
             name="columnChooserButton"
             [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
           ></dxi-item>
-          <dxi-item location="before" cssClass="list-count" name="listCount">
+          <dxi-item  id="alternateItemsCount" location="before" cssClass="list-count" name="listCount">
             {{ getAlternateItemsCountText() }}
           </dxi-item>
           <dxi-item location="after">
             <div class="actions-container">
               <span [ngClass]="disableDeleteIcon ? 'btn-disabled' : ''" (click)="onDeleteIconClick()">
-                <img class="delte-icon" src="/assets/images/delete.svg" alt="{{ t('deleteIcon') }}" />
+                <img id="deleteAlternateItemBtn" class="delte-icon" src="/assets/images/delete.svg" alt="{{ t('deleteIcon') }}" />
               </span>
               <dx-button
-                id="addItemButton"
+                id="addAlternateItemBtn"
                 (onClick)="onAddItemClick()"
                 icon="/assets/icons/add.svg"
                 stylingMode="contained"
@@ -90,6 +90,7 @@
           caption="{{ t('upc') }}"
           [allowHeaderFiltering]="false"
           [allowSorting]="false"
+          cellTemplate="customCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="resManufacturer"
@@ -97,24 +98,28 @@
           [allowHeaderFiltering]="true"
           [allowSorting]="true"
           filterType="exclude"
+          cellTemplate="customCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="resManufacturerCatalogCode"
           caption="{{ t('manufacturerCatalogCode') }}"
           [allowHeaderFiltering]="false"
           [allowSorting]="false"
+          cellTemplate="customCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="description"
           [allowSorting]="false"
           caption="{{ t('description') }}"
           [allowHeaderFiltering]="false"
+          cellTemplate="customCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="price"
           [allowSorting]="false"
           caption="{{ t('price') }}"
           [allowHeaderFiltering]="false"
+          cellTemplate="customCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="alternateSource"
@@ -122,12 +127,17 @@
           caption="{{ t('alternateSource') }}"
           [allowHeaderFiltering]="true"
           filterType="exclude"
+          cellTemplate="customCellTemplate"
         ></dxi-column>
+      <div *dxTemplate="let cell of 'customCellTemplate'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
+        {{ cell.data[cell.column.dataField] }}
+       </div>
       </dx-data-grid>
     </div>
   </div>
 
   <dx-popup
+    id="confirmDeletePopUp"
     [width]="400"
     [height]="208"
     [wrapperAttr]="{ class: 'confirmation-wrapper' }"
@@ -136,7 +146,6 @@
     [showCloseButton]="true"
     [position]="'top'"
     title="{{ t('deleteAlternatesTitle') }}"
-    id="confirmationPopUp"
     [visible]="showConfirmationPopUp"
     contentTemplate="popup-content"
     (onHiding)="onConfirmationPopUpClose()"
@@ -144,19 +153,19 @@
     <div *dxTemplate="let data of 'popup-content'">
       <div class="content-text row">
         <div class="col-2">
-          <img class="" src="/assets/images/alt-delete.svg" alt="{{ t('deleteIcon') }}" />
+          <img id="alternateDeleteIcon" class="" src="/assets/images/alt-delete.svg" alt="{{ t('deleteIcon') }}" />
         </div>
-        <div class="col-10">{{ t('deleteAlternateConfirmationText') }}</div>
+        <div id="alternateConfirmText" class="col-10">{{ t('deleteAlternateConfirmationText') }}</div>
       </div>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-outline" id="cancelAlternateBtn" (click)="onConfirmationPopUpClose()">
+      <button id="alternateCancelBtn" class="theme-button-outline" (click)="onConfirmationPopUpClose()">
         {{ t('cancel') }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="deleteAlternateBtn" (click)="onConfirmDelete()">
+      <button id="alternateConfirmDeleteBtn" class="theme-button-primary" (click)="onConfirmDelete()">
         {{ t('yesDelete') }}
       </button>
     </dxi-toolbar-item>
