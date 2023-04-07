@@ -222,7 +222,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
 
   onNonRowClick() {
     this.selectedKeyQuantityType = undefined;
-}
+  }
 
   createKeyQuantityType() {
       let newKeyQuantityType = new KeyQuantityTypeRow(new KeyQuantityType(), true);
