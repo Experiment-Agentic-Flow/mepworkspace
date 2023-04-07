@@ -11,8 +11,9 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { MaterialsComponent, ShellComponent, UnderConstructionComponent } from '@hcworkspace/shared/hvac/specifications/feature';
+import { MaterialsComponent, ShellComponent, UnderConstructionComponent, StandardsComponent } from '@hcworkspace/shared/hvac/standards/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
+import { menuType } from './menu/menu-type';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -29,8 +30,9 @@ const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      isSidebarShown: false,
       featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      menuType: menuType.home,
+      //menuItemIds: ['menuCompanyHVAC'], The menu item ids is disabled since the user cannot navigate from the menu to the home page (since parent items cannot be navigated to)
     },
   },
   {
@@ -44,8 +46,25 @@ const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      isSidebarShown: false,
       featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuMaterials'],
+    },
+  },
+  {
+    path: 'standards',
+    component: StandardsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuStandards'],
     },
   },
   {

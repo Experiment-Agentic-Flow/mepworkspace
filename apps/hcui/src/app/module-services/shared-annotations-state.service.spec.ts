@@ -26,6 +26,7 @@ describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
+    featureDevDiffLevelsStyles$: of(),
   };
 
   const estimatesFacadeStub = {
@@ -54,6 +55,7 @@ describe('SharedAnnotationStateService', () => {
     pendingConversions$: of(),
     conversionResults$: of(),
     drawingsListFilterText$: of(),
+    isDownloadDrawingOverlayInProgress$: of(false),
     loadAll() {},
     loadAllScales() {},
     selectDrawing() {},
@@ -75,6 +77,7 @@ describe('SharedAnnotationStateService', () => {
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
     deleteDrawingOverlay() {},
+    downloadDrawingOverlay() {},
     replaceDrawingOverlay() {},
   };
 
@@ -372,6 +375,30 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
+  describe('isDownloadDrawingOverlayInProgress$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on the drawing state value`, () => {
+        const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+        drawingFacadeStub.isDownloadDrawingOverlayInProgress$ = hot('a', { a: value });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.isDownloadDrawingOverlayInProgress$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  
+  describe('isIndustrySelectionEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureDevDiffLevelsStyles$ = of(value);
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        let result: boolean;
+        subject.isIndustrySelectionEnabled$.subscribe((res) => (result = res));
+        expect(result).toEqual(value);
+      })
+    );
+  });
+
   it('should call the setActiveLayer on the layersFacade when setActiveStyle is called', () => {
     const layersFacadeStub = TestBed.inject(LayersFacade);
     const facadeSpy = spyOn(layersFacadeStub, 'setActiveLayer');
@@ -499,7 +526,7 @@ describe('SharedAnnotationStateService', () => {
       expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
     });
   });
-  
+
   describe('createLinkedView', () => {
     it('Should call viewsFacade.createLinkedView', () => {
       const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
@@ -663,6 +690,20 @@ describe('SharedAnnotationStateService', () => {
       subject.deleteDrawingOverlay(estimateId);
 
       expect(drawingsFacadeStub.deleteDrawingOverlay).toHaveBeenCalled();
+    });
+  });
+
+  describe('downloadDrawingOverlay', () => {
+    it('should call downloadDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacadeStub, 'downloadDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.downloadDrawingOverlay(overlayMock);
+
+      expect(drawingsFacadeStub.downloadDrawingOverlay).toHaveBeenCalledWith(overlayMock);
     });
   });
 });

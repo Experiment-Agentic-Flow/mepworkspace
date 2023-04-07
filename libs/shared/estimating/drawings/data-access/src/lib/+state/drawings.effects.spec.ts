@@ -101,6 +101,9 @@ import {
   UpdateCustomerForDrawingsOfEstimateSuccess,
   UploadDrawing,
   UploadDrawingSuccess,
+  DownloadDrawingOverlay,
+  DownloadDrawingOverlaySuccess,
+  DownloadDrawingOverlayError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
@@ -1738,6 +1741,44 @@ describe('DrawingsEffects', () => {
 
       expect(toastServiceStub.error).toHaveBeenCalledWith('en.drawings.deleteDrawingOverlayError');
       expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
+    });
+  });
+
+  describe('downloadDrawingOverlay$', () => {
+    it('should call the service to download the drawing overlay and emit a DownloadDrawingOverlaySuccess action on success and show a success toast', () => {
+      const mockOverlay = <any>{
+        name: 'test-overlay',
+        id: 'test-id'
+      };
+
+      actions$ = hot('a', { a: new DownloadDrawingOverlay(mockOverlay) });
+
+      const exportServiceStub = TestBed.inject(ExportService);
+      spyOn(exportServiceStub, 'exportOverlay').and.returnValue(cold('a|', {}));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.downloadDrawingOverlay$).toBeObservable(
+        hot('a', { a: new DownloadDrawingOverlaySuccess() })
+      );
+
+      expect(exportServiceStub.exportOverlay).toHaveBeenCalledWith(mockOverlay);
+    });
+
+    it('should emit a DownloadDrawingOverlayError action on failure and show an error toast', () => {
+      const mockOverlay = <any>{
+        name: 'test-overlay',
+        id: 'test-id'
+      };
+
+      actions$ = hot('a', { a: new DownloadDrawingOverlay(mockOverlay) });
+
+      const exportServiceStub = TestBed.inject(ExportService);
+      spyOn(exportServiceStub, 'exportOverlay').and.returnValue(throwError('error'));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.downloadDrawingOverlay$).toBeObservable(hot('a', { a: new DownloadDrawingOverlayError('error') }));
+
+      expect(exportServiceStub.exportOverlay).toHaveBeenCalledWith(mockOverlay);
     });
   });
 });

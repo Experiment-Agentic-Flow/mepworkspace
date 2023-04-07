@@ -118,6 +118,15 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 
+    public void ClickStatusDropdownSelectStatus(int index, string drawingStatus)
+    {
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickNonActivatedStatusComboBox();
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _drawingsPage.ClickSpecificStatusInDropdown(drawingStatus);
+    }
+
     public void SetSingleScaleMultipleDrawings(int index)
     {
       _drawingsPage.ClickSelectAllDrawingsCheckBox();

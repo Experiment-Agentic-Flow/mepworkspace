@@ -98,7 +98,8 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
       state = {
         ...state,
         estimateList: [...estimates],
-        updated: action.payload
+        updated: action.payload,
+        selectedEstimate: action.payload
       };
       break;
     }

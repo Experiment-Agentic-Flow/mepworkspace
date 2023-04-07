@@ -26,7 +26,7 @@ import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
-import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
+import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { LabEqRateTable } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
@@ -104,6 +104,7 @@ export class AppComponent implements OnInit {
   allEstimates: MEPEstimateDto[];
   activeEstimate: MEPEstimateDto;
   disableApplication = false;
+  isTranslationLoaded = false;
 
   dropPanelLabelNavigateBack = "";
   dropPanelLabelNumberOfItems = "";
@@ -135,7 +136,7 @@ export class AppComponent implements OnInit {
   private saveAndClearTabMultiWindowService() {
     let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
     if (this.location.path().match(this.estimateURL) && this.multiWindowService.id === parentTabId) {
-      localStorage.setItem(this.estimateId + "-parentTabId", undefined);
+      this.resetParentTabId(this.estimateId );
     }
     this.multiWindowService.saveWindow();
     this.multiWindowService.clear();
@@ -310,6 +311,10 @@ export class AppComponent implements OnInit {
       .pipe(filter((e) => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
+        this.isTranslationLoaded = true;
+        if (this.disableApplication) {
+          this.showAlert('app.alertMessage');
+        }
         FormatParse.translationLoaded(this.translation);
         this.loadMenuItems();
         document.title = this.translation.translate('appName');
@@ -439,32 +444,107 @@ export class AppComponent implements OnInit {
 
     this.knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== this.multiWindowService.id);
 
-    this.knownWindowsList = this.multiWindowService
-      .getKnownWindows()
-      .filter((window) => window.id !== this.multiWindowService.id);
-
     this.multiWindowService.onWindows().subscribe((knownWindows) => {
       this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
-      if (this.location.path().match(this.drawingsURL) || this.location.path().match(this.graphicalTakeoffURL)) {
-        if (this.activeEstimate) {
-          let parentTabId = localStorage.getItem(this.activeEstimate.id + "-parentTabId");
-          if (parentTabId === "undefined" && !this.disableApplication) {
-            this.disableApplication = true;
-            let message = this.translation.translate('app.alertMessage');
-            alert(message);
+      if (this.isTakeoffPage()) {
+        if (!this.activeEstimate) {
+          if (this.location.path().includes(this.drawingsURL)) {
+            this.estimateId = this.location.path().split('=')[1];
+          }
+          this.activeEstimate = this.allEstimates.find((estimate) => estimate.id === this.estimateId);
+        }
+
+        let parentTabId = localStorage.getItem(this.activeEstimate.id + "-parentTabId");
+        if (parentTabId === "undefined" && !this.disableApplication) {
+          this.disableApplication = true;
+          if (this.isTranslationLoaded) {
+            this.showAlert('app.alertMessage');
           }
         }
       } else if (this.location.path().match(this.estimateURL)) {
-        let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
-        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
-        if (childWindow.length <= 0 && drawingsMenu) {
-            drawingsMenu.selected = false;
-        }
-        else if(drawingsMenu) {
-          drawingsMenu.selected = true;
-        }
+          this.onLoadingEstimates();
+      } else if (this.location.path()){
+        this.resetParentTabId(this.getEstimateIdByWindowId());
       }
     });
+
+    // Listen estimate grid info name changes and update 2d takeoff page state and title bar
+    this.multiWindowService
+      .onMessage()
+      .pipe()
+      .subscribe((value: Message) => {
+        if (value.event === 'updateEstimate') {
+          let estimate: MEPEstimateDto = value.data.estimate;
+          if (this.activeEstimate.id === estimate.id) {
+            this.estimatesFacade.updateEstimate(estimate);
+            this.titleBarItem = { id: '', name: estimate.name };
+          }
+        }
+      });
+  }
+
+  private showAlert(key: string) {
+    let message = this.translation.translate(key);
+    alert(message);
+  }
+  
+  isTakeoffPage(): boolean {
+    if (
+      this.location.path().match(this.drawingsURL) ||
+      this.location.path().match(this.graphicalTakeoffURL) ||
+      this.location.path().match(this.settingsURL)
+    ){
+      return true;
+    }
+    return false;
+  }
+
+  onLoadingEstimates() {
+    let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
+    let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
+    if (childWindow.length <= 0 && drawingsMenu) {
+      drawingsMenu.selected = false;
+    } else if (drawingsMenu) {
+      drawingsMenu.selected = true;
+    }
+
+    // For Estimate grid page
+    if (this.location.path().split(this.estimateOpenedURL)[1]?.isGuid()) {
+      let estimateId = this.getEstimateIdByWindowId();
+
+      // Handled multiple estimates opened scenarios
+      // For example, Estimates A and B are opened with 2d takeoff pages
+
+      // Switch Estimate B to A
+      if (this.estimateId && this.estimateId !== this.location.path().split(this.estimateOpenedURL)[1]) {
+        this.resetParentTabId(this.location.path().split(this.estimateOpenedURL)[1]);
+      }
+      // Switch Estimate A to B
+      else if (estimateId && this.estimateId !== estimateId) {
+        this.resetParentTabId(estimateId);
+      }
+    }
+    // For Estimates list page
+    else if (childWindow.length > 0) {
+      this.resetParentTabId(this.getEstimateIdByWindowId());
+    }
+  }
+  
+  getEstimateIdByWindowId(): string {
+    let estimateId: string;
+    Object.values(localStorage).forEach((value, index) => {
+      if (value === this.multiWindowService.id) {
+        let key = localStorage.key(index);
+        estimateId = key?.split('-parentTabId')[0];
+      }
+    });
+    return estimateId;
+  }
+
+  resetParentTabId(estimateId: string) {
+    if (estimateId) {
+      localStorage.setItem(estimateId + '-parentTabId', undefined);
+    }
   }
 
   setEstimateId(id: string) {

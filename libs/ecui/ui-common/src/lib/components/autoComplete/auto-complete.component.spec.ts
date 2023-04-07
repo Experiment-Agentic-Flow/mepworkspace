@@ -212,14 +212,14 @@ describe(AutoCompleteComponent.name, () => {
   });
 
   it('should get focus', () => {
-    component.FocusEventAutoComplete = undefined;
+    component.focusEventAutoComplete = undefined;
     component.textInput.value = 'a';
     component.searchProvider.suggestions.push('a');
     component.onFocus()
     expect(component.textInput.focused).toBe(true);
 
-    component.FocusEventAutoComplete = new EventEmitter();
-    const spy = spyOn(component.FocusEventAutoComplete, 'emit')
+    component.focusEventAutoComplete = new EventEmitter();
+    const spy = spyOn(component.focusEventAutoComplete, 'emit')
     // const suggestionEnteredSpy = spyOn(component.suggestionEntered, 'emit')
     component.onFocus()
     expect(spy).toHaveBeenCalled();

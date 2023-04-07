@@ -83,7 +83,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isUnlinkedSuccessfully$() {
         return of(false);
       },
-      unlinkAnnotation() {}
+      unlinkAnnotation() {},
+      startDeleteTakeoff() {},
+      get isDeleteTakeoffSagaEnabled$() {
+        return EMPTY;
+      },
+      get isDeleteTakeoffSuccessfully$() {
+        return EMPTY;
+      }
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -1757,6 +1764,270 @@ describe('TakeoffAuditTrailGridComponent', () => {
           estimateId: selectedRow.estimateId,
         });
       });
+    });
+  });
+
+  describe('Link audit trail item button', () => {
+    [
+      {
+        tooltip: 'estimateTakeoffFeature.linkButtonTooltip',
+        state: 'disabled',
+        selectedRowsData: [{ id: '1', annotationGroupId: null }],
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledLinkButtonTooltip',
+        state: 'enabled',
+        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId' }],
+      },
+      { tooltip: 'estimateTakeoffFeature.disabledLinkButtonTooltip', state: 'disabled', selectedRowsData: [] },
+    ].forEach((testcase) => {
+      it(`should provide a translated tooltip of link button if button is ${testcase.state} `, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate').and.callThrough();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+        let buttonTooltipText = '';
+        item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
+        mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
+        fixture.detectChanges();
+
+        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+      });
+    });
+
+    it('should be disabled if no row has been selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+      let buttonIsDisabled = false;
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toEqual(true);
+    });
+
+    it('should be enabled if selected row does not have an annotation', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+      let buttonIsDisabled = false;
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: '1', annotationGroupId: null }],
+      });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toEqual(false);
+    });
+
+    it('should be disabled if selected row has an annotation', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+      let buttonIsDisabled = false;
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId' }] });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toEqual(true);
+    });
+
+    [
+      {
+        featureLinkUnlinkAnnotation: true,
+        hasGraphicalTakeoff: true,
+        state: 'visible',
+        visible: true,
+      },
+      {
+        featureLinkUnlinkAnnotation: true,
+        hasGraphicalTakeoff: false,
+        state: 'invisible',
+        visible: false,
+      },
+      {
+        featureLinkUnlinkAnnotation: false,
+        hasGraphicalTakeoff: true,
+        state: 'invisible',
+        visible: false,
+      },
+      {
+        featureLinkUnlinkAnnotation: false,
+        hasGraphicalTakeoff: false,
+        state: 'invisible',
+        visible: false,
+      },
+    ].forEach((testcase) => {
+      it(`should be ${testcase.state}`, () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(
+          of(testcase.featureLinkUnlinkAnnotation)
+        );
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        component.hasGraphicalTakeoff = testcase.hasGraphicalTakeoff;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+
+        expect(item.visible).toEqual(testcase.visible);
+      });
+    });
+
+    it(`should have the link.svg image`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+
+      expect(item.imageSrc).toEqual('assets/estimation/images/link.svg');
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isDeleteTakeoffSagaEnabled with isDeleteTakeoffSagaEnabled$ value', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(testcase));
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isDeleteTakeoffSagaEnabled).toEqual(testcase);
+    });
+  });
+
+  it('should call refreshGrid when isDeleteTakeoffSagaEnabled$ and isDeleteTakeoffSuccessfully$ are true', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(true));
+    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+
+    const component = fixture.componentInstance;
+    component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+    fixture.detectChanges();
+
+    expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+  });
+
+  [
+    { isDeleteTakeoffSagaEnabled: false, isDeleteTakeoffSuccessfully: true },
+    { isDeleteTakeoffSagaEnabled: true, isDeleteTakeoffSuccessfully: false },
+    { isDeleteTakeoffSagaEnabled: false, isDeleteTakeoffSuccessfully: false },
+  ].forEach((item) => {
+    it('should not call refreshGrid when isDeleteTakeoffSagaEnabled$ or isDeleteTakeoffSuccessfully$ are false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(item.isDeleteTakeoffSagaEnabled));
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(item.isDeleteTakeoffSuccessfully));
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should call startDeleteTakeoff when isDeleteTakeoffSagaEnabled$ is true and estimateLineItem.isAutomaticFitting is false on deleteSelectedRow', () => {
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(true));
+    const startDeleteTakeoffSpy = spyOn(stateService, 'startDeleteTakeoff');
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const selectedRowData = { id: '123456', annotationGroupId: '789', estimateId: '112', isAutomaticFitting: false };
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [<any>{ id: '31', quantity: 10 }, selectedRowData],
+      },
+    });
+    fixture.detectChanges();
+
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: <any>{
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedRowData]),
+        },
+      },
+    };
+    component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRowData] });
+    fixture.detectChanges();
+
+    component.deleteSelectedRow();
+
+    const expectedDeleteItem = {
+      estimateLineItemId: selectedRowData.id,
+      annotationGroupId: selectedRowData.annotationGroupId,
+      estimateId: selectedRowData.estimateId,
+    };
+    expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
+  });
+
+  [
+    { isDeleteTakeoffSagaEnabled: false, isAutomaticFitting: false },
+    { isDeleteTakeoffSagaEnabled: true, isAutomaticFitting: true },
+    { isDeleteTakeoffSagaEnabled: false, isAutomaticFitting: true },
+  ].forEach((item) => {
+    it(`should not call startDeleteTakeoff when isDeleteTakeoffSagaEnabled$ is ${item.isDeleteTakeoffSagaEnabled} and estimateLineItem.isAutomaticFitting is ${item.isAutomaticFitting} on deleteSelectedRow`, () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(item.isDeleteTakeoffSagaEnabled));
+      const startDeleteTakeoffSpy = spyOn(stateService, 'startDeleteTakeoff');
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const selectedRowData = {
+        id: '123456',
+        annotationGroupId: '789',
+        estimateId: '112',
+        isAutomaticFitting: item.isAutomaticFitting,
+      };
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '31', quantity: 10 }, selectedRowData],
+        },
+      });
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedRowData]),
+            deselectAll() {}
+          },
+        },
+      };
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRowData] });
+      fixture.detectChanges();
+
+      component.deleteSelectedRow();
+
+      expect(startDeleteTakeoffSpy).not.toHaveBeenCalled();
     });
   });
 });
