@@ -12,25 +12,24 @@ import { ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
 export class StandardPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   isPropertiesViewVisible$ = new BehaviorSubject(false);
-  isSpinnerVisible = false;
   activeToolbarItem: ToolbarOptions = ToolbarOptions.GeneralProperties;
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.hvacStandardsFacade.selectedStandardId$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedStandardId) => {
-        if (selectedStandardId) {
-          // Show the spinner only if a standard is selected and the properties have to be loaded
-          // this.isSpinnerVisible = true;
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedShopId$))
+      .subscribe(([selectedStandardId, shopId]) => {
+        if (selectedStandardId && shopId) {
+          this.hvacStandardsFacade.loadStandards(shopId);
           this.isPropertiesViewVisible$.next(true);
         }
-    });
+      });
   }
 
+  // used for setting toolbar active state
   get toolbarOptions() {
     return ToolbarOptions;
   }
