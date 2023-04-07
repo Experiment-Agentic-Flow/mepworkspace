@@ -92,6 +92,7 @@ Scenario: Edit an assembly by deleting an item
   And the estimator enters a name for the assembly
   And the estimator adds an item
   And the estimator adds an item
+  And the estimator adds an item
   And the estimator clicks on save button
   And the estimator clicks on close button
   And the estimator opens the assembly
