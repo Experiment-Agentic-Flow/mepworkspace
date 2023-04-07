@@ -12,11 +12,16 @@ import { QuotesAndOrdersActionsCellTemplateComponent } from './components/quotes
 import { QuotesAndOrdersCustomCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-custom-cell-template.component';
 import { QuotesAndOrdersHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-header-custom-cell-template';
 import { QuotesAndOrdersDateCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-date-cell-template.component';
+import { QuotesAndOrdersDetailsComponent } from './components/quotes-and-orders-details/quotes-and-orders-details.component';
 
 export const QuoteAndOrdersFeatureRoute: Route[] = [
   {
     path: '',
     component: QuotesAndOrdersListGridComponent,
+  },
+  {
+    path: 'details',
+    component: QuotesAndOrdersDetailsComponent,
   },
 ];
 
