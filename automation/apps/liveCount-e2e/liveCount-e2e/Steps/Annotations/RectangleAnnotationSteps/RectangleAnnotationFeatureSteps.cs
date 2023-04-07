@@ -8,6 +8,7 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Helper;
+using MEP.automation.drawingUpload.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -15,7 +16,6 @@ using TechTalk.SpecFlow;
 using Xunit;
 using System.Threading;
 using liveCount_e2e.Helper;
-
 
 namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 {
@@ -58,6 +58,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasStyleHelper _canvasStyleHelper;
     private CanvasSetupHelper _canvasSetupHelper;
+    private DrawingsPage _drawingsPage;
 
     public RectangleAnnotationFeatureSteps
       (
@@ -74,7 +75,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       CanvasToasterPage canvasToasterPage,
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasStyleHelper canvasStyleHelper,
-      CanvasSetupHelper canvasSetupHelper
+      CanvasSetupHelper canvasSetupHelper,
+      DrawingsPage drawingsPage
       )
     {
       _drawingsHelper = drawingsHelper;
@@ -90,13 +92,13 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasToasterPage = canvasToasterPage;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasStyleHelper = canvasStyleHelper;
-      _canvasSetupHelper = canvasSetupHelper;
+      _drawingsPage = drawingsPage;
     }
 
     [Given(@"the estimator uploads the drawing and set (.*) scale")]
     public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
     {
-      _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.singlePageDrawing);
+      _drawingsHelper.UploadAllDrawing(canvasDrawings.singlePageDrawing, FileExtension.Png);
       _drawingsHelper.WaitForAllDrawingsToBeUploaded("SinglePage");
 
       switch (unitOfMeasure)
