@@ -53,6 +53,7 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
 
     public void DeleteItem()
     {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assemblybuilderpage.ClickAssemblyItem();
       _assemblybuilderpage.ClickDeleteItemButton();
     }
