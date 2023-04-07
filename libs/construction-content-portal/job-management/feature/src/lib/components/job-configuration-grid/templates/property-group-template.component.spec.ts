@@ -24,12 +24,6 @@ describe('PropertyGroupTemplateComponent', () => {
 
   beforeEach(waitForAsync(() => {
 
-    const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {}
-    });
-
     TestBed.configureTestingModule({
       imports: [ 
         DxDataGridModule,
@@ -37,7 +31,7 @@ describe('PropertyGroupTemplateComponent', () => {
         DevExtremeModule
       ],
       declarations: [PropertyGroupTemplateComponent, WrapperComponent],
-      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
+      providers: []
     }).compileComponents();
   }));
 

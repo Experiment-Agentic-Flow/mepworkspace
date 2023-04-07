@@ -76,7 +76,8 @@
     "fontSize": "Schriftgrösse",
     "fontWeight": "Schriftstärke",
     "fontWeightRegular": "Normal",
-    "fontWeightBold": "Fett"
+    "fontWeightBold": "Fett",
+    "editCompanyStyleWarning": "Achtung, Sie nehmen Änderungen an einem Unternehmensstil vor, und die Aktualisierungen wirken sich auf alle Benutzer aus!"
   },
   "styleSelector": {
     "manageStyles": "Verwalten von Stile",

@@ -12,6 +12,9 @@ import {
   DeleteDrawingOverlaySuccess,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
+  DownloadDrawingOverlay,
+  DownloadDrawingOverlayError,
+  DownloadDrawingOverlaySuccess,
   DownloadDrawings,
   DownloadDrawingsError,
   DownloadDrawingsSuccess,
@@ -1509,6 +1512,42 @@ describe('Drawings Reducer', () => {
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingOverlayList).toEqual([<any>{ id: '123', name: 'fake' }]);
+    });
+  });
+
+  describe('DownloadDrawingOverlay', () => {
+    it('should set isDownloadDrawingOverlayInProgress to true ', () => {
+      const action = new DownloadDrawingOverlay(null);
+      const state: DrawingsState = <DrawingsState>{
+        isDownloadDrawingOverlayInProgress: false
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDownloadDrawingOverlayInProgress).toBe(true);
+    });
+  });
+
+  describe('DownloadDrawingOverlaySuccess', () => {
+    it('should set isDownloadDrawingOverlayInProgress to false ', () => {
+      const action = new DownloadDrawingOverlaySuccess();
+      const state: DrawingsState = <DrawingsState>{
+        isDownloadDrawingOverlayInProgress: true
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDownloadDrawingOverlayInProgress).toBe(false);
+    });
+  });
+
+  describe('DownloadDrawingOverlayError', () => {
+    it('should set isDownloadDrawingOverlayInProgress to false ', () => {
+      const action = new DownloadDrawingOverlayError(null);
+      const state: DrawingsState = <DrawingsState>{
+        isDownloadDrawingOverlayInProgress: true
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDownloadDrawingOverlayInProgress).toBe(false);
     });
   });
 });

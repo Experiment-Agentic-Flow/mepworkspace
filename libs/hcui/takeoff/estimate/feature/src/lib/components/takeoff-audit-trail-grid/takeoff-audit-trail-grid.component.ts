@@ -67,6 +67,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
   isLinkUnlinkAnnotationEnabled: boolean;
+  isDeleteTakeoffSagaEnabled: boolean;
   unsubscribe$ = new Subject();
 
   @Input() dataSource: DataSource;
@@ -337,6 +338,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         )
       )
       .subscribe(() => this.refreshGrid());
+
+    combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(
+          ([isDeleteTakeoffSagaEnabled, isDeleteTakeoffSuccessfully]) =>
+            isDeleteTakeoffSagaEnabled && isDeleteTakeoffSuccessfully
+        )
+      )
+      .subscribe(() => this.refreshGrid());
+
+    this.stateService.isDeleteTakeoffSagaEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.isDeleteTakeoffSagaEnabled = enabled;
+    });
   }
 
   private addNoDataText(event: any) {
@@ -392,6 +407,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   deleteSelectedRow() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
+
+    const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
+    if (this.isDeleteTakeoffSagaEnabled && !estimateLineItem.isAutomaticFitting) {
+      this.stateService.startDeleteTakeoff({
+        estimateLineItemId: estimateLineItem.id,
+        annotationGroupId: estimateLineItem.annotationGroupId,
+        estimateId: estimateLineItem.estimateId,
+      });
+      return;
+    }
 
     //Let Graphical takeoff handle deleting the row
     if (selectedRowsData[0].annotationGroupId) {

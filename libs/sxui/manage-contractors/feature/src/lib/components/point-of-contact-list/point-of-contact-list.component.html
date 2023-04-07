@@ -4,12 +4,13 @@
       <div class="fx-flex-width-40 fx-layout-align-start">
         <img [src]="user.imageSrc" width="22" />
       </div>
-      <div class="fx-flex-username fx-layout-align-start">{{ user.userName }}</div>
+      <div id="pointOfContactUsernameValue" class="fx-flex-username fx-layout-align-start">{{ user.userName }}</div>
       <div class="fx-flex-width-40 fx-layout-align-space-between-center">
-        <a class="margin-right-10" (click)="onClickNotification(user)">
+        <a id="pointOfContactNotificationIcon" class="margin-right-10" (click)="onClickNotification(user)">
           <img [src]="getNotificationImageUrl(user)" width="12" />
         </a>
         <a
+          id="pointOfContactAttachmentIcon"
           class="margin-right-10"
           [attr.disabled]="!user.notificationFlag"
           [ngClass]="{ 'attachment-disable': !user.notificationFlag }"
@@ -17,7 +18,7 @@
         >
           <img [src]="getAttachmentImageUrl(user)" width="14" />
         </a>
-        <a (click)="deleteUser(user.id)" *ngIf="showDeleteIcon">
+        <a id="removeAssignedUser" (click)="deleteUser(user.id)" *ngIf="showDeleteIcon">
           <img src="/assets/images/close.svg" width="9" />
         </a>
       </div>

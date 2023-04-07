@@ -53,6 +53,7 @@ describe('SharedAnnotationStateService', () => {
     pendingConversions$: of(),
     conversionResults$: of(),
     drawingsListFilterText$: of(),
+    isDownloadDrawingOverlayInProgress$: of(false),
     loadAll() {},
     loadAllScales() {},
     selectDrawing() {},
@@ -287,6 +288,16 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
+  describe('isDownloadDrawingOverlayInProgress$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on the drawing state value`, () => {
+        const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+        drawingFacadeStub.isDownloadDrawingOverlayInProgress$ = hot('a', { a: value });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.isDownloadDrawingOverlayInProgress$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
   describe('isIndustrySelectionEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -294,7 +305,7 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureDevDiffLevelsStyles$ = of(value);
         const subject = TestBed.inject(SharedAnnotationStateService);
         let result: boolean;
-        subject.isIndustrySelectionEnabled$.subscribe((res) => result = res);
+        subject.isIndustrySelectionEnabled$.subscribe((res) => (result = res));
         expect(result).toEqual(value);
       })
     );

@@ -71,12 +71,13 @@
     "pointPreviewText": "Aperçu de la puce",
     "deleteJobStyleDescription": "Cette action supprimera ce style de ce job. Voulez-vous confirmer la suppression?",
     "deleteGeneralStyleDescription": "Les styles sont à l'échelle globale. Cette action supprimera ce style dans tous les projets de toute votre organisation. Voulez-vous confirmer la suppression?",
-    "deleteCompanyStyleDescription": "Company styles are global, this action will delete this style for all users. Are you sure you wish to delete?",
+    "deleteCompanyStyleDescription": "Les styles d'entreprise sont une configuration globale. Cette action supprimera ce style pour tous les utilisateurs. Voulez-vous confirmer la suppression?",
     "fontStyle": "Police de caractère",
     "fontSize": "Taille de police",
     "fontWeight": "Poids de la police",
     "fontWeightRegular": "Normal",
-    "fontWeightBold": "Gras"
+    "fontWeightBold": "Gras",
+    "editCompanyStyleWarning": "Attention, vous procédez à des changements dans un style d'entreprise. Les mises à jour affecteront tous les utilisateurs!"
   },
   "styleSelector": {
     "manageStyles": "Gérer les styles",
