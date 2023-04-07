@@ -23,6 +23,7 @@ export abstract class StateService {
   abstract featureDevBreadcrumbs$: Observable<boolean>;
   abstract featureDevRefactorTakeoff$: Observable<boolean>;
   abstract featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
+  abstract isDeleteTakeoffSagaEnabled$: Observable<boolean>;
 
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);
@@ -30,4 +31,5 @@ export abstract class StateService {
   abstract resetCurrentTakeoff();
   abstract updateSelectedLineItemQuantity(quantity: number);
   abstract updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number);
+  abstract startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string });
 }

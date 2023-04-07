@@ -25,6 +25,7 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
       _assemblybuilderpage.WaitUntilContentSearchSpinnerIsNotVisible();
       _assemblybuilderpage.SelectItemByDescription(itemName);
       _assemblybuilderpage.ClickAddItem();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void AddAssemblyName(string assemblyName)

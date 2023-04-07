@@ -114,10 +114,10 @@ describe('AssembliesStateService', () => {
     { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
   ].forEach((testCase) => {
     describe('accessCraftTableEnabled', () => {
-      it(`should provide value ${testCase.accessCraftTableEnabled} for accessCraftTable when 
+      it(`should provide value ${testCase.accessCraftTableEnabled} for accessCraftTable when
           feature flag is ${testCase.featureFlag},
-          feature is ${testCase.feature} and 
-          checkRegionWithIndustries is ${testCase.checkRegionWithIndustries}`, (done) => {
+          feature is ${testCase.feature} and
+          checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, (done) => {
         licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
 
         const trimbleLicense = {
@@ -125,7 +125,7 @@ describe('AssembliesStateService', () => {
         } as TrimbleLicense;
 
         licenseFacade.license$ = of(trimbleLicense);
-        (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(
+        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
           testCase.checkRegionWithIndustries
         );
 

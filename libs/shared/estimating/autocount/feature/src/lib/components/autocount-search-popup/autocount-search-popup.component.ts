@@ -144,6 +144,9 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
 
   private createPatternSearch() {
     const confidence = this.selectedConfidence / 100;
+    // we keep a default delta for the cases when the element we primary searched is small, and the text near it is bigger
+    const delta =
+      2 * Math.max(this.area.secondarySearchArea?.height ?? 0, this.area.secondarySearchArea?.width ?? 0, 50);
     this.autocountFacade.createPatternSearch({
       searchId: this.area.secondarySearchArea?.searchId,
       x: this.area.patternX,
@@ -155,6 +158,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       url: this.url,
       name: this.searchName,
       points: this.searchInWorkspace && this.showSearchInWorkspace ? this.area.points : undefined,
+      delta,
     });
   }
 

@@ -2,10 +2,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-
 import { AttributeValueMappingComponent } from './attribute-value-mapping.component';
 
 describe('AttributeValueMappingComponent', () => {
@@ -13,36 +9,11 @@ describe('AttributeValueMappingComponent', () => {
   let fixture: ComponentFixture<AttributeValueMappingComponent>;
 
   beforeEach(waitForAsync(() => {
-    const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleConfirmationDialog: () => {},
-      isAttributeValueMappingDialogVisible$: of({
-        flag: true,
-        name: "Signify",
-        attributeValueData: [
-          {
-            id: 1,
-            attributeName: "Material",
-            suggestedMapValue: "2",
-            userInputValue: "1",
-            mappedStatus: true,
-            propertyValueGridData: [
-              {
-                id: 1,
-                providedName: "Steel",
-                mappedTo: "SS",
-                mapStatus: "User Input",
-              }
-            ],
-          }
-        ]
-      })
-    });
-
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
       declarations: [ AttributeValueMappingComponent ],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+      providers: [],
     })
     .compileComponents();
 
@@ -53,12 +24,6 @@ describe('AttributeValueMappingComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should close attraibute value mapping dialog', () => {
-    spyOn(component, 'onAttributeValueMappingDialogClose').and.callThrough();
-    component.onAttributeValueMappingDialogClose();
-    expect(component.onAttributeValueMappingDialogClose).toHaveBeenCalled();
   });
 
   it('should download the sample file', () => {
@@ -84,6 +49,96 @@ describe('AttributeValueMappingComponent', () => {
     spyOn(component, 'onItemClick').and.callThrough();
     component.onItemClick(event);
     expect(component.onItemClick).toHaveBeenCalled();
+  });
+
+  describe('should change mapped status and enable/disable complete button', () => {
+    const cases = [
+      {
+        buttonFlag: false,
+        propertyValueData: [
+          {
+            id: 1,
+            propertyName: 'Material 1',
+            suggestedMapValue: '2',
+            userInputValue: '1',
+            mappedStatus: true,
+            propertyValueGridData: [
+              {
+                id: 1,
+                providedName: 'Stainless Steel',
+                mappedTo: 'Steel',
+                mapStatus: 'User Input',
+              },
+              {
+                id: 2,
+                providedName: 'Brass Steel',
+                mappedTo: 'Brass',
+                mapStatus: 'Suggested Map',
+              },
+              {
+                id: 3,
+                providedName: 'Stainless Steel 2',
+                mappedTo: 'Steel 2',
+                mapStatus: 'Suggested Map',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        buttonFlag: true,
+        propertyValueData: [
+          {
+            id: 1,
+            propertyName: 'Material 1',
+            suggestedMapValue: '2',
+            userInputValue: '1',
+            mappedStatus: false,
+            propertyValueGridData: [
+              {
+                id: 1,
+                providedName: 'Stainless Steel',
+                mappedTo: null,
+                mapStatus: 'User Input',
+              },
+              {
+                id: 2,
+                providedName: 'Brass Steel',
+                mappedTo: 'Brass',
+                mapStatus: 'Suggested Map',
+              },
+              {
+                id: 3,
+                providedName: 'Stainless Steel 2',
+                mappedTo: null,
+                mapStatus: 'Suggested Map',
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    cases.forEach(data=>{
+      it('should enable/disable complete button', () => {
+        component.propertyMappingValues = data.propertyValueData;
+        spyOn(component, 'receiveMappedToColumn').and.callThrough();
+        component.receiveMappedToColumn();
+        expect(component.disabledCompleteFlag).toEqual(data.buttonFlag);
+        expect(component.receiveMappedToColumn).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('should change filtered text', () => {
+    const cases = [{itemData: "Mapped"},{itemData: "Not Mapped"}, {itemData: "Show All"}]
+    cases.forEach(data=>{
+      it('should assign the selected text to filter', () => {
+        fixture.detectChanges();
+        spyOn(component, 'onItemClick').and.callThrough();
+        component.onItemClick(data);
+        expect(component.filteredValue).toEqual(data.itemData);
+      });
+    });
   });
 
 });

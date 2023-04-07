@@ -4,7 +4,7 @@
       <h3 id="order-items-title">{{ t('title') }}</h3>
       <h4 *ngIf="isDigitalAndChangesPending" id="order-items-subtitle">{{ t('subtitle') }}</h4>
     </div>
-    <div class="action-item margin-bottom-17" #sendToERPButton>
+    <div class="action-item erp-button-container" #sendToERPButton>
       <button
         *ngIf="isSendToERPEnabled$ | async"
         (click)="syncOrderEvent()"
