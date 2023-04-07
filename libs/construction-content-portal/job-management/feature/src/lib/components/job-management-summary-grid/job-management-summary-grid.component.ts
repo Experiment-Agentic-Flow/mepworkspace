@@ -123,6 +123,15 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
           },
         })
         break;
+      case JobManagementStatus.CoreValueMapping:
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.coreValueMapping`) + ' (' + this.manufacturerName + ')', path: '' });
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/coreValueMapping'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
+        break;
     }
   }
 
@@ -139,6 +148,8 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       case JobManagementStatus.ConfigurationReworkRequired:
         return true;
       case JobManagementStatus.AttributeValueMapping:
+        return true;
+      case JobManagementStatus.CoreValueMapping:
         return true;
     }
   }
