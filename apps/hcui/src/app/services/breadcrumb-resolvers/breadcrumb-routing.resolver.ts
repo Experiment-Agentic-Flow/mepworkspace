@@ -1,8 +1,8 @@
 import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { ProjectNameBreadcrumbResolver } from './project-name-breadcrumb.resolver';
-import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resolver';
+import { EstimateNameBreadcrumbResolver } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { ProjectNameBreadcrumbResolver } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Injectable({
   providedIn: 'root',

@@ -73,7 +73,7 @@ import {
   MepCustomerComponent,
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
-import { ProjectNameBreadcrumbResolver } from './services/breadcrumb-resolvers/project-name-breadcrumb.resolver';
+import { ProjectNameBreadcrumbResolver } from '@hcworkspace/shared/platform/projects/data-access';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },

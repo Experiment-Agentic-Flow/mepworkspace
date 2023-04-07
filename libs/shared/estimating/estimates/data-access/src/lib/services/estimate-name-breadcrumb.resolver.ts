@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
 import { take } from 'rxjs/operators';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimatesFacade } from '../+state/estimates.facade';
 
 @Injectable({
   providedIn: 'root',

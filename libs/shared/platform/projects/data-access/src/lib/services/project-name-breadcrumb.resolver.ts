@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { take } from 'rxjs/operators';
+import { ProjectsFacade } from '../+state/projects.facade';
 
 @Injectable({
   providedIn: 'root',
