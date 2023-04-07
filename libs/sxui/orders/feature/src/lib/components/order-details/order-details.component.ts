@@ -55,9 +55,6 @@ export class OrderDetailsComponent implements OnInit {
   get requiredByDateControl() {
     return this.orderForm?.get('requiredByDate');
   }
-  get shippingAddressControl() {
-    return this.orderForm?.get('shippingAddress');
-  }
   get glCodeControl() {
     return this.orderForm?.get('glCode');
   }
@@ -69,9 +66,6 @@ export class OrderDetailsComponent implements OnInit {
   }
   get internalNotesControl() {
     return this.orderForm?.get('internalNotes');
-  }
-  get billingAddressControl() {
-    return this.orderForm?.get('billingAddress');
   }
   get statusControl() {
     return this.orderForm?.get('status');
@@ -145,8 +139,6 @@ export class OrderDetailsComponent implements OnInit {
             isEmailToSupplier: this.order.isEmailToSupplier,
             contactEmails: this.order.contactEmails,
             requiredByDate: this.order.requiredByDate,
-            shippingAddress: this.order.delivery?.address1, //this field will be deleted soon in this task: https://jira.trimble.tools/browse/CONHI-27554
-            billingAddress: this.order.billing?.address1, //this field will be deleted soon in this task: https://jira.trimble.tools/browse/CONHI-27554
             internalNotes: this.order.internalNotes,
             glCode: this.order.erpSync.glCode,
             vendorCode: this.order.erpSync.vendorCode,
@@ -291,8 +283,6 @@ export class OrderDetailsComponent implements OnInit {
       isEmailToSupplier: false,
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
       requiredByDate: [null, [this.requiredValidator.bind(this)]],
-      shippingAddress: [null, [this.requiredValidator.bind(this)]],
-      billingAddress: [null, [this.requiredValidator.bind(this)]],
       glCode: [null, [ERPFieldRequiredValidator]],
       vendorCode: [null, [ERPFieldRequiredValidator]],
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
@@ -308,9 +298,7 @@ export class OrderDetailsComponent implements OnInit {
         this.order.isEmailToSupplier = this.isEmailToSupplierControl.value;
         this.order.contactEmails = this.contactEmailsControl.value;
         this.order.requiredByDate = this.requiredByDateControl.value;
-        this.order.delivery.address1 = this.shippingAddressControl.value;
         this.order.internalNotes = this.internalNotesControl.value;
-        this.order.billing.address1 = this.billingAddressControl.value;
         this.order.erpSync.erpJobCode = this.erpJobCodeControl.value;
         this.order.erpSync.glCode = this.glCodeControl.value;
         this.order.erpSync.vendorCode = this.vendorCodeControl.value;
@@ -332,8 +320,6 @@ export class OrderDetailsComponent implements OnInit {
   private validate() {
     this.contactEmailsControl.updateValueAndValidity();
     this.requiredByDateControl.updateValueAndValidity();
-    this.shippingAddressControl.updateValueAndValidity();
-    this.billingAddressControl.updateValueAndValidity();
   }
 
   private isFormValidationEnabled() {
