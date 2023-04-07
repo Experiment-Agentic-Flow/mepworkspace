@@ -147,13 +147,14 @@ export class DetailsComponent implements OnInit {
 
   private setFilterProperties() {
     this.contentBrowserFacade.filterProperties$.subscribe((filters) => {
+      //we must reset the filters at every filters change so the infinite scroll callback function will be called
       this.filterProperties = filters;
       this.resetEntityList();
     });
     this.contentBrowserFacade.filterProperties$
       .pipe(
         distinctUntilChanged((firstProperties, secondProperties) =>
-          this.dataService.areFilterPropertiesEqual(firstProperties, secondProperties)
+          this.dataService.areMainFilterPropertiesEqual(firstProperties, secondProperties)
         )
       )
       .subscribe(() => {

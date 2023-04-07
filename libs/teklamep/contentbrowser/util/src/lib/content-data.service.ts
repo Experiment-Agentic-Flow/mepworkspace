@@ -423,8 +423,14 @@ export class ContentDataService {
     return filters;
   }
 
-  public areFilterPropertiesEqual(firstFilter: FilterProperties, secondFilter: FilterProperties): boolean {
-    const areMainFilterPropertiesEqual =
+  /**
+   * Check if the main filter properties are equal (doesn't look into additionalProperties)
+   * @param firstFilter
+   * @param secondFilter
+   * @returns
+   */
+  public areMainFilterPropertiesEqual(firstFilter: FilterProperties, secondFilter: FilterProperties): boolean {
+    return (
       !!firstFilter &&
       !!secondFilter &&
       firstFilter.componentGroup.toLowerCase() === secondFilter.componentGroup.toLowerCase() &&
@@ -434,7 +440,12 @@ export class ContentDataService {
       firstFilter.manufacturers.every((firstFilterManufacturer) =>
         secondFilter.manufacturers.includes(firstFilterManufacturer)
       ) &&
-      firstFilter.additionalFilters.length === secondFilter.additionalFilters.length;
+      firstFilter.additionalFilters.length === secondFilter.additionalFilters.length
+    );
+  }
+
+  public areFilterPropertiesEqual(firstFilter: FilterProperties, secondFilter: FilterProperties): boolean {
+    const areMainFilterPropertiesEqual = this.areMainFilterPropertiesEqual(firstFilter, secondFilter);
     let areAdditionalFiltersEqual = true;
     if (areMainFilterPropertiesEqual) {
       const sortedAdditionaFilters1 = firstFilter.additionalFilters.sort((item1, item2) =>
