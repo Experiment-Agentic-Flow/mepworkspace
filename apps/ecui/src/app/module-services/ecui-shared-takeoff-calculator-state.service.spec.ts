@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { of } from 'rxjs';
 
 import { EcuiSharedTakeoffCalculatorStateService } from './ecui-shared-takeoff-calculator-state.service';
@@ -50,4 +50,26 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
       expect(facadeSpy).toHaveBeenCalledWith(<UnlinkTakeoffId[]>[{ takeoffId: '1' }]);
     });
   });
+
+  it('coverage', () => {
+    const service: EcuiSharedTakeoffCalculatorStateService  = TestBed.inject(EcuiSharedTakeoffCalculatorStateService );
+    const a = { id: "1", area: 3, length: 2} as Annotation;
+    const ag = { id: "1", annotations: [a]} as AnnotationGroup;
+
+    service.unlinkTakeoffs([]);
+    service.linkAnnotationGroup("1", "2");    
+    let count = service.getAnnotationGroupCount(undefined);
+    let length = service.getAnnotationGroupLength(undefined);
+    let area = service.getAnnotationGroupArea(undefined);
+    expect(count).toBeUndefined();
+    expect(length).toBeUndefined();
+    expect(area).toBeUndefined();
+
+    count = service.getAnnotationGroupCount(ag);
+    length = service.getAnnotationGroupLength(ag);
+    area = service.getAnnotationGroupArea(ag);
+    expect(count).toBeUndefined();
+    expect(length).toBe(2);
+    expect(area).toBe(3);
+  });    
 });
