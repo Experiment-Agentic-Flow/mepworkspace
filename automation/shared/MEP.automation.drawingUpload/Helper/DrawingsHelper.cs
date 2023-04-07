@@ -24,7 +24,7 @@ namespace MEP.automation.drawingUpload.Helper
       _waitHelper = new WaitHelper(webDriverManager); 
     }
 
-    public void UploadAllDrawing(string drawingFileName, FileExtension fileExtension)
+    public void UploadAnyDrawing(string drawingFileName, FileExtension fileExtension)
     {
       _drawingsPage.UploadDrawing(drawingFileName, fileExtension);
     }

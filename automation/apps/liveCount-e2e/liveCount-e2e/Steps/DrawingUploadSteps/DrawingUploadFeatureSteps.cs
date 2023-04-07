@@ -50,7 +50,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     [When(@"the estimator uploads a (.*)")]
     public void WhenTheEstimatorUploadsA(string drawingFileName, FileExtension extensionFile)
     {
-      _drawingsHelper.UploadAllDrawing(drawingFileName, extensionFile);
+      _drawingsHelper.UploadAnyDrawing(drawingFileName, extensionFile);
       _drawingsHelper.WaitForAllDrawingsToBeUploaded(drawingFileName);
     }
 

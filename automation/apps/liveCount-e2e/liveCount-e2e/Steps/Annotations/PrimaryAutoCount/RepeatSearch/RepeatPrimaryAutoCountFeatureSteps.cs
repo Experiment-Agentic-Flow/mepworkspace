@@ -40,7 +40,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
     [Given(@"the estimator uploads a multi page auto count drawing and sets ""([^""]*)"" scale")]
     public void GivenTheEstimatorUploadsAMultiPageAutoCountDrawingAndSetsScale(string unitOfMeasure)
     {
-      _drawingsHelper.UploadAllDrawing(canvasDrawings.autoCountDrawings, FileExtension.Pdf);
+      _drawingsHelper.UploadAnyDrawing(canvasDrawings.autoCountDrawings, FileExtension.Pdf);
       _drawingsHelper.WaitForAllDrawingsToBeUploaded("AutoCountDrawings");
 
       switch (unitOfMeasure)

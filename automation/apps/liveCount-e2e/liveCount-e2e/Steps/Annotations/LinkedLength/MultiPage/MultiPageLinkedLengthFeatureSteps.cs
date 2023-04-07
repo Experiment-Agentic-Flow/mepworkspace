@@ -90,7 +90,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
     [Given(@"the estimator uploads a multi page drawing and sets (.*) scale")]
     public void GivenTheEstimatorUploadsAMultiPageDrawingAndSetsScale(string unitOfMeasure)
     {
-      _drawingsHelper.UploadAllDrawing(canvasDrawings.fourPageDrawing, FileExtension.Pdf);
+      _drawingsHelper.UploadAnyDrawing(canvasDrawings.fourPageDrawing, FileExtension.Pdf);
       _drawingsHelper.WaitForAllDrawingsToBeUploaded("4Page");
 
       switch (unitOfMeasure)
