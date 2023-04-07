@@ -47,7 +47,7 @@ export class DetailsComponent implements OnInit {
   filterData = new FilterData();
   filterManager: FilterManager;
   filterProperties: FilterProperties;
-  noContentAvailable = 'noContentAvailable'
+  noContentAvailable = 'noContentAvailable';
   disabledFilters = false;
   currentIndex = 1;
   pageSize = 30;
@@ -146,17 +146,15 @@ export class DetailsComponent implements OnInit {
   }
 
   private setFilterProperties() {
-    this.contentBrowserFacade.filterProperties$
-      .pipe(
-        distinctUntilChanged((firstProperties, secondProperties) =>
-          this.dataService.areFilterPropertiesEqual(firstProperties, secondProperties)
-        )
-      )
-      .subscribe((filters) => {
-        this.filterProperties = filters;
-        this.resetEntityList();
+    this.contentBrowserFacade.filterProperties$.subscribe((filters) => {
+      const previousFilters = this.filterProperties;
+      //we must reset the filters at every filters change so the infinite scroll callback function will be called
+      this.filterProperties = filters;
+      this.resetEntityList();
+      if (!this.dataService.areMainFilterPropertiesEqual(previousFilters, filters)) {
         this.initializeFilters();
-      });
+      }
+    });
   }
 
   private createCategoryMapper(): ICategoryMapper {
