@@ -204,15 +204,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
         xy200CanvasCoordinates.xCoord,
         xy200CanvasCoordinates.yCoord
       };
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-      _settingsStyleHelper.CreateNewStyleWithParameters();
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
@@ -274,15 +266,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
         xy250CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
       };
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-      _settingsStyleHelper.CreateNewStyleWithParameters();
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();

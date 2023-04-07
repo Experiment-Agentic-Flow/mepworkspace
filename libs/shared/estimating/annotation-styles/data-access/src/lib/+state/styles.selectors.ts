@@ -11,9 +11,11 @@ const isStyleSaving = createSelector(getStylesState, (state: StylesState) => sta
 const stateActiveStyleId = createSelector(getStylesState, (state: StylesState) => state.activeStyleId);
 const getActiveStyle = createSelector(
   getCompanyStyles,
+  getJobStyles,
   stateActiveStyleId,
-  (styles: Style[], activeStyleId: string) => {
-    return styles.find((x) => x.id === activeStyleId) || styles.find((x) => x.id === 'default') || null;
+  (companyStyles: Style[], jobStyles: Style[], activeStyleId: string) => {
+    const styles = jobStyles.length > 0 ? jobStyles : companyStyles;
+    return styles.find((style) => style.id === activeStyleId) || styles.find((style) => style.id === 'default') || null;
   }
 );
 const getActiveStyleId = createSelector(getActiveStyle, (style: Style) => style?.id);

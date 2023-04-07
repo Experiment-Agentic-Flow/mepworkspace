@@ -40,7 +40,9 @@ export interface DrawingsState {
   activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' };
   drawingsListFilterText: string;
 
+  //Overlays
   drawingOverlayList: DrawingOverlay[];
+  isDownloadDrawingOverlayInProgress: boolean;
 }
 
 export const initialState: DrawingsState = {
@@ -69,6 +71,7 @@ export const initialState: DrawingsState = {
   drawingsListFilterText: '',
 
   drawingOverlayList: [],
+  isDownloadDrawingOverlayInProgress: false
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -752,6 +755,21 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         drawingOverlayList: [],
       };
+      break;
+    }
+    case DrawingsActionTypes.DownloadDrawingOverlay: {
+      state = {
+        ...state,
+        isDownloadDrawingOverlayInProgress: true
+      }
+      break;
+    }
+    case DrawingsActionTypes.DownloadDrawingOverlayError:
+    case DrawingsActionTypes.DownloadDrawingOverlaySuccess: {
+      state = {
+        ...state,
+        isDownloadDrawingOverlayInProgress: false
+      }
       break;
     }
   }

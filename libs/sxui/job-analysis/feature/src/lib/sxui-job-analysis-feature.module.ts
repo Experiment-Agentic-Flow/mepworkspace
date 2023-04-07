@@ -25,6 +25,7 @@ import { ResponseManufacturerCellTemplateComponent } from './components/price-re
 import { ImportCrossReferenceComponent } from './components/import-cross-reference/import-cross-reference.component';
 import { ImportButtonComponent } from './components/import-button/import-button.component';
 import { ExportButtonComponent } from './components/export-button/export-button.component';
+import { SxuiUtilsCommonModule } from 'libs/sxui/utils-common/src';
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
@@ -53,7 +54,8 @@ export const JobAnalysisFeatureRoute: Route[] = [
     DxTreeListModule,
     DxDropDownButtonModule,
     DxSelectBoxModule,
-    DxProgressBarModule
+    DxProgressBarModule,
+    SxuiUtilsCommonModule
   ],
   declarations: [
     PriceRequestListGridComponent,

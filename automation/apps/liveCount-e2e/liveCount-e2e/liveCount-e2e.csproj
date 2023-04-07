@@ -73,6 +73,9 @@
     <Compile Update="TestData\DrawingRename\Common\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\DrawingStatus\DrawingStatus.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\LinkedLength\AddToRun\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -247,7 +250,7 @@
     <Compile Update="TestData\UnlinkedManualCount\Undo\ImperialMetric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
-    <Compile Update="TestData\ValuesSliderAutoCount.cs">
+    <Compile Update="TestData\AutoCount\ValuesSliderAutoCount.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
   </ItemGroup>
@@ -274,7 +277,7 @@
     <None Update="TestData\Arrow\BasicDraw\Metric.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\AutoCountProperties.json">
+    <None Update="TestData\AutoCount\AutoCountProperties.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\AutoCount\ToasterSnackBarMessaging.json">
@@ -298,7 +301,10 @@
     <None Update="TestData\DrawingRename\Common\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\DrawingScale.json">
+    <None Update="TestData\Canvas\DrawingScale.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\DrawingStatus\DrawingStatus.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\LinkedLength\AddToRun\Imperial.json">
@@ -487,7 +493,7 @@
     <None Update="TestData\UnlinkedManualCount\Undo\ImperialMetric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\ValuesSliderAutoCount.json">
+    <None Update="TestData\AutoCount\ValuesSliderAutoCount.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
@@ -498,6 +504,7 @@
     <Folder Include="Features\Annotations\LinkedArea\CopyPaste\" />
     <Folder Include="Features\DrawingRename\Canvas\" />
     <Folder Include="Features\DrawingRename\DrawingsPageList\" />
+    <Folder Include="Features\CanvasDrawingsList\" />
   </ItemGroup>
 
 </Project>

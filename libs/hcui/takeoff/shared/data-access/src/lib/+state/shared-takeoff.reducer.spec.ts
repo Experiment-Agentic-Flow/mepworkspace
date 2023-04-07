@@ -33,20 +33,16 @@ describe('SharedTakeoffReducer', () => {
   });
 
   describe('contentSelected', () => {
-    it('should set the panel to open and set the activeTakeoff details', () => {
-      const action = <any>{
-        catalog: Catalog.Topaz,
-        itemId: 'ID_5678',
-      };
-      const result = sharedTakeoffReducer(state, SharedTakeoffAction.contentSelected(action));
+    it('should set the panel to open and initalize the activeTakeoff details', () => {
+      const result = sharedTakeoffReducer(state, SharedTakeoffAction.takeoffContentLoading({ catalog: 'catalog', itemId: 'item-id' }));
 
       expect(result.isTakeoffPanelOpen).toEqual(true);
       expect(result.activeTakeoff).toEqual(
         jasmine.objectContaining({
           count: null,
           length: null,
-          catalog: Catalog.Topaz,
-          itemId: 'ID_5678',
+          catalog: 'catalog',
+          itemId: 'item-id',
           pricing: {
             price: 0,
             priceQuantity: 1,
@@ -355,7 +351,7 @@ describe('SharedTakeoffReducer', () => {
   });
 
   describe('Metareducer clearFeatureState', () => {
-    [SharedTakeoffAction.takeoffPanelDestroyed].forEach((clearAction) => {
+    [SharedTakeoffAction.takeoffPanelDestroyed, SharedTakeoffAction.takeoffPanelCancelled].forEach((clearAction) => {
       it('should clear the state when a clear state action type is received', () => {
         const populatedState = cloneDeep(state) as SharedTakeoffState;
         populatedState.activeTakeoff = { id: 'id' } as any;

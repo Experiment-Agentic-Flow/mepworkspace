@@ -168,7 +168,15 @@ describe('CBShell Reducer', () => {
       expect(result.selectedEntity).toEqual(newValue);
     });
 
-    it('create view  with success', () => {
+    it('start creating view', () => {
+      const action = CBActions.createView({filters: null});
+
+      const result = reducerEntity(initialEntityState, action);
+
+      expect(result.isViewCreated).toEqual(false);
+    });
+
+    it('create view with success', () => {
       const action = CBActions.createViewSuccess();
 
       const result = reducerEntity(initialEntityState, action);

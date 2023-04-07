@@ -124,7 +124,7 @@ import {
   TakeoffCalculatorResult,
   TakeoffCalculatorService,
   TakeoffCalculatorState,
-  TakeoffQuantityResultKey,
+  TakeoffCalculatorMessageKey,
   TakeoffVariable,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
@@ -138,6 +138,7 @@ import { LabEqTradeServiceStub } from "libs/ecui/shared/labor-equip-databases/da
 import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
 import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
 import { WbsHierarchyNotifier, WbsItemNotifier, WbsTypeNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
+import { Pass } from "../../data/pass";
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 let messageSpy;
@@ -188,6 +189,12 @@ export async function estCompBeforeEachAsync() {
     getUnits: () => {
       return of([]);
     },
+    getBaseLengthUnit: () => { 
+      return "ft";
+    },
+    getBaseAreaUnit: () => { 
+      return "sqft";
+    },    
     doUnitConversion: (num: number, unit1: string, unit2: string, ) => {
       return num*2;
     }
@@ -664,7 +671,7 @@ describe('EstimateComponent', () => {
 
     let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(resultValue.results[0].value);
 
-    component.onAddOrSubtractOrReplace(resultValue, ChangeMethod.AddQuantity);
+    component.applyTakeoffCalculatorResult(resultValue, ChangeMethod.AddQuantity);
 
     expect(doUnitConversionSpy).toHaveBeenCalledWith(resultValue.results[0].value, component.takeoffCalculator.takeoffCalculatorState.result.unit, item.takeoffUnit);
     expect(component.takeoffCalculator.takeoffCalculatorState.result.value).toBe(11);
@@ -693,7 +700,7 @@ describe('EstimateComponent', () => {
     resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
     resultValue.values = [];
 
-    component.onAddOrSubtractOrReplace(resultValue, ChangeMethod.SubtractQuantity);
+    component.applyTakeoffCalculatorResult(resultValue, ChangeMethod.SubtractQuantity);
     expect(component.takeoffCalculatorEstimateItem.isAssemblyHeader).toBe(true);
   });
 
@@ -720,7 +727,7 @@ describe('EstimateComponent', () => {
     resultValue.values = [];
 
     const updateItemTakeoffQtySpy = spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
-    component.onAddOrSubtractOrReplace(resultValue, ChangeMethod.AddQuantity);
+    component.applyTakeoffCalculatorResult(resultValue, ChangeMethod.AddQuantity);
     expect(updateItemTakeoffQtySpy).toHaveBeenCalled();
   });
 
@@ -731,7 +738,7 @@ describe('EstimateComponent', () => {
     resultValue.values = [];
 
     const updateItemTakeoffQtySpy = spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
-    component.onAddOrSubtractOrReplace(resultValue, ChangeMethod.AddQuantity);
+    component.applyTakeoffCalculatorResult(resultValue, ChangeMethod.AddQuantity);
     expect(updateItemTakeoffQtySpy).not.toHaveBeenCalled();
   });
 
@@ -1561,10 +1568,10 @@ describe('EstimateComponent', () => {
     it('changes should be detected whenever takeoff quantity result is changed with add button click', () => {
       const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
       createComponent();
-      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtractOrReplace');
+      const onAddOrSubtractSpy = spyOn(component, 'applyTakeoffCalculatorResult');
       const result = new TakeoffCalculatorResult();
       result.results = [ new FormulaResult("1", "", 3, "ft")];
-      var change = { key: TakeoffQuantityResultKey.Add, value: result };
+      var change = { key: TakeoffCalculatorMessageKey.Add, value: result };
       takeoffCalculatorService.changes$ = of(change);
 
       component.ngOnInit();
@@ -1575,10 +1582,10 @@ describe('EstimateComponent', () => {
     it('changes should be detected whenever takeoff quantity result is changed with subtract button click', () => {
       const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
       createComponent();
-      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtractOrReplace');
+      const onAddOrSubtractSpy = spyOn(component, 'applyTakeoffCalculatorResult');
       const result = new TakeoffCalculatorResult();
       result.results = [ new FormulaResult("1", "", 3, "ft")];      
-      var change = { key: TakeoffQuantityResultKey.Subtract, value: result };
+      var change = { key: TakeoffCalculatorMessageKey.Subtract, value: result };
       takeoffCalculatorService.changes$ = of(change);
 
       component.ngOnInit();
@@ -1586,11 +1593,11 @@ describe('EstimateComponent', () => {
       expect(onAddOrSubtractSpy).toHaveBeenCalledWith(result, ChangeMethod.SubtractQuantity);
     });
 
-    it('should not call onAddOrSubtractOrReplace function if change value is null after change detection', () => {
+    it('should not call applyTakeoffCalculatorResult function if change value is null after change detection', () => {
       const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
       createComponent();
-      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtractOrReplace');
-      var change = { key: TakeoffQuantityResultKey.Add, value: null };
+      const onAddOrSubtractSpy = spyOn(component, 'applyTakeoffCalculatorResult');
+      var change = { key: TakeoffCalculatorMessageKey.Add, value: null };
       takeoffCalculatorService.changes$ = of(change);
 
       component.ngOnInit();
@@ -1951,6 +1958,12 @@ describe('EstimateComponent', () => {
 
     component.onAdd(resultValue);
     component.onSubtract(resultValue);
+    component.onUpdatePass(resultValue);
+    component.onReplacePass(resultValue);
+    component.onRemovePass(resultValue);
+
+    component.onReviewPass(undefined);
+    component.onReviewPass(new Pass());    
 
   });
 
@@ -1963,6 +1976,20 @@ describe('EstimateComponent', () => {
 
     expect(WbsType.defaultFieldDisplayName(wbsHierachyName, fieldName)).toBe(expectedFieldDisplayName);
   })
+
+  it('should send message to windows and update estimates store when Est info name changes', () => {
+    const mockData = { fieldName: 'name', oldValue: 'Est 1' };
+    const sendMessageSpy = spyOn(component, 'sendMessage');
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
+    const mockEstimate = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
+
+    component.mepEst = mockEstimate;
+    component.updateEstimate(mockData);
+
+    expect(sendMessageSpy).toHaveBeenCalledWith('updateEstimate', { estimate: component.mepEst });
+    expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
+  });
 
   afterEach(() => {
     TestBed.resetTestingModule();

@@ -17,17 +17,17 @@
     </ng-template>
 
     <ng-template #panelContent>
-      <h3 class="subtitle" id="drawingComparePanelHeaderSubtitle">{{ t('savedOverlays') }}</h3>
-
-      <mep-saved-overlays *ngIf="(savedOverlays$ | async)?.length > 0"
+      <mep-saved-overlays
+        *ngIf="(overlaysForDrawing$ | async)?.length > 0"
         id="savedOverlaysList"
-        [savedOverlays]="savedOverlays$ | async"
+        [overlaysForDrawing]="overlaysForDrawing$ | async"
         (compareDrawingClicked)="onCompareDrawingsButtonClicked()"
         (deleteClicked)="onDeleteClicked($event)"
         (showOverlayClicked)="onShowOverlayClicked($event)"
+        (exportOverlayClicked)="onExportOverlayClicked()"
       ></mep-saved-overlays>
 
-      <div id="noSavedOverlays" *ngIf="(savedOverlays$ | async)?.length < 1">
+      <div id="noSavedOverlays" *ngIf="(overlaysForDrawing$ | async)?.length < 1">
         <mep-infographic
           id="noSavedOverlaysInfographic"
           [title]="t('noSavedOverlays')"
@@ -47,9 +47,29 @@
             </div>
           </ng-template>
         </mep-infographic>
+      
+        <div class="center-contents">
+          <button
+            id="exportOverlayButtonNoOverlays"
+            class="t-button secondary-color overlay-buttons centre-button"
+            mepEllipsify
+            (click)="onExportOverlayClicked()"
+            [hidden]="(allOverlaysForEstimate$ | async)?.length < 1"
+          >
+            <span>{{ t('exportOverlay') }}</span>
+          </button>
+        </div>
       </div>
     </ng-template>
 
     <ng-template #panelFooter> </ng-template>
   </mep-slider-panel>
+</div>
+
+<div id="exportOverlaysDialogContainer" *transloco="let d; read: 'sharedAnnotations.exportOverlays'">
+  <mep-export-overlay-popup
+    [overlays]="allOverlaysForEstimate$ | async"
+    [isOpen]="isExportOverlayPopupOpen"
+    (closeClicked)="onCloseExportOverlayClicked()"
+  ></mep-export-overlay-popup>
 </div>

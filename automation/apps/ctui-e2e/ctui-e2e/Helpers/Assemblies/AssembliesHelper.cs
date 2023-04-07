@@ -14,7 +14,7 @@ namespace ctui_e2e.Helpers.Assemblies
     public AssembliesHelper(WebDriverManager webDriverManager, Spinners spinner)
     {
       _webDriverManager = webDriverManager;
-      _assembliesPage = new AssembliesPage (webDriverManager);
+      _assembliesPage = new AssembliesPage(webDriverManager);
       _spinner = spinner;
     }
 
@@ -25,6 +25,7 @@ namespace ctui_e2e.Helpers.Assemblies
 
     public void AddFolder(string folderName)
     {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assembliesPage.ClickAddButton();
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCreateFolder();
@@ -34,13 +35,14 @@ namespace ctui_e2e.Helpers.Assemblies
 
     public void CancelAddFolder(string folderName)
     {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assembliesPage.ClickAddButton();
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCancelCreateFolder();
       _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
     }
 
-    public void FolderIsPresent (string folderName, int index)
+    public void FolderIsPresent(string folderName, int index)
     {
       _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
       Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(index));
@@ -61,6 +63,7 @@ namespace ctui_e2e.Helpers.Assemblies
 
     public void EditFolder(string folderNameEdited)
     {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assembliesPage.ClickEditButton();
       _assembliesPage.ClearInput();
       _assembliesPage.InsertNameFolder(folderNameEdited);
@@ -70,6 +73,7 @@ namespace ctui_e2e.Helpers.Assemblies
 
     public void CancelEditingFolder(string folderNameEdited)
     {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assembliesPage.ClickEditButton();
       _assembliesPage.ClearInput();
       _assembliesPage.InsertNameFolder(folderNameEdited);
@@ -80,6 +84,7 @@ namespace ctui_e2e.Helpers.Assemblies
     {
       _assembliesPage.ClickDeleteButton();
       _assembliesPage.ClickDeleteFolder();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assembliesPage.WaitUntilNoDataMessageIsVisible();
     }
 
