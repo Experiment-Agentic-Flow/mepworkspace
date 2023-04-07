@@ -129,4 +129,16 @@ describe('AttributeValueMappingComponent', () => {
     });
   });
 
+  describe('should change filtered text', () => {
+    const cases = [{itemData: "Mapped"},{itemData: "Not Mapped"}, {itemData: "Show All"}]
+    cases.forEach(data=>{
+      it('should assign the selected text to filter', () => {
+        fixture.detectChanges();
+        spyOn(component, 'onItemClick').and.callThrough();
+        component.onItemClick(data);
+        expect(component.filteredValue).toEqual(data.itemData);
+      });
+    });
+  });
+
 });

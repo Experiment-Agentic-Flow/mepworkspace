@@ -13,7 +13,7 @@ export class CoreValueMappingComponent implements OnInit {
   readonly translationBaseSelector = 'jobManagement';
   public filterOptions = ['Show All', 'Mapped', 'Not Mapped'];
   public propertyMappingValues :PropertyValueMappingAccordion[];
-  public filteredValue: string = "";
+  public filteredValue: string = "Filter";
   public breadcrumbList: Breadcrumb[] = [];
   public disabledCompleteFlag: boolean = true;
 
