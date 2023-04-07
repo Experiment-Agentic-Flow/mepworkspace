@@ -158,6 +158,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   canRotate = true;
   showRenameCurrentDrawingForm = false;
   filterAndViewsPanelTitleText: string;
+  isReviewOnDrawing = false;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -579,6 +580,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         if (isReviewOnDrawingInProgress) {
           this.isAutoCountPanelOpen = false;
         }
+        this.isReviewOnDrawing = isReviewOnDrawingInProgress;
         const isAutoCountTool = this.activeTool === TOOLS.autoCount;
         this.configAutoCountSnackbar(
           isAutoCountTool,

@@ -54,6 +54,12 @@ export class OrderService {
     return this.httpClient.delete<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/${id}`);
   }
 
+  deleteOrderLine(orderLine: string) {
+    const url = `${this.config.procurementOrderURI}/${secondVersion}/orderLines/${orderLine}`;
+
+    return this.httpClient.delete(url, { observe: 'response' });
+  }
+
   saveOrder(orderResponse: OrderResponse, orderLineResponse: Paginated<OrderLineResponse>): Observable<boolean> {
     let order = this.mapOrderToOldDto(orderResponse);
     let orderLines = this.mapOrderLinesToOldDto(orderLineResponse);

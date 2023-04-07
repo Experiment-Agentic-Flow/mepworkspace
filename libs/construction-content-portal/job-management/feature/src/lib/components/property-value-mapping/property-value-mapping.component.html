@@ -5,11 +5,12 @@
       [collapsible]="true"
       [multiple]="false"
       [animationDuration]="300"
+      [selectedItems]="[]"
     >
     <div *dxTemplate="let propertyMappingValue of 'title'">
       <div class="row">
         <div class="col-xl-6">
-          <h1 class="d-flex">{{ propertyMappingValue.attributeName }}</h1>
+          <h1 class="d-flex">{{ propertyMappingValue.propertyName }}</h1>
         </div>
         <div class="col-xl-6">
           <div class="d-flex status-count">
@@ -40,7 +41,7 @@
         [remoteOperations]="false"
         [allowColumnReordering]="false"
         [rowAlternationEnabled]="false"
-        [showBorders]="false"
+        [showBorders]="true"
         [showRowLines]="false"
         [showColumnLines]="false"
         [hoverStateEnabled]="true"
@@ -91,3 +92,7 @@
   </dx-scroll-view>
   </dx-popup>
 </div>
+
+<!-- Using static toaster until API's are ready -->
+<dx-toast [(visible)]="isToastVisibleFlag" [type]="'success'" [message]="'Request Submitted'">
+</dx-toast>
