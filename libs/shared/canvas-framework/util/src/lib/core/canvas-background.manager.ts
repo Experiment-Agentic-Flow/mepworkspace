@@ -1,7 +1,7 @@
 import { Injectable, NgZone } from '@angular/core';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
-import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { Observable, Subject, combineLatest, of } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
@@ -56,6 +56,7 @@ export class CanvasBackgroundManager {
     this.loadedBackgroundSource = source;
 
     this.cancelPreviousRender$.next();
+    (ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image)?.dispose();
     ActiveCanvas.backgroundCanvas.clear();
 
     if (source.pdfPath && this.pdfManager.canLoadPdfFileOnCanvas()) {
