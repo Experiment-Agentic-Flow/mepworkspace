@@ -78,7 +78,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup'),
     stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
-    stateService.setSelectedAnnotationGroupById = () => {};
+    stateService.setSelectedAnnotations = () => {};
 
     sharedTakeoffCalulatorFeatureStateService = MockService(SharedTakeoffCalulatorFeatureStateService);
     //sharedTakeoffCalulatorFeatureStateService.annotationLength$ = EMPTY;

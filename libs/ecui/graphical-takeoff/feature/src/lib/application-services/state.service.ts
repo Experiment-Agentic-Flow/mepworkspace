@@ -18,6 +18,6 @@ export abstract class StateService {
 
   abstract linkAnnotationGroup(groupId: string, takeoffId: string);
   abstract unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]);
-  abstract setSelectedAnnotationGroupById(groupId: string);
+  abstract setSelectedAnnotations(groupId: string, annotationIds: string[]);
 
 }

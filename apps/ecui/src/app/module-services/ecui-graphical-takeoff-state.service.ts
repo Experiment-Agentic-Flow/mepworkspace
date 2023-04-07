@@ -63,8 +63,8 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
     this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
   }  
 
-  public setSelectedAnnotationGroupById(annotationGroupId: string) {
-    this.annotationsFacade.setSelectedAnnotationGroup(annotationGroupId);
+  public setSelectedAnnotations(annotationGroupId: string, annotationIds: string[]) {
+    this.annotationsFacade.setSelectedAnnotations(annotationGroupId, annotationIds);
   }  
 
   public getAnnotationGroupLength(annotationGroup: AnnotationGroup): number {

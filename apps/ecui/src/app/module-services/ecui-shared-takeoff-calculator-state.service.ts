@@ -25,8 +25,8 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
     this.annotationsSaved$ = annotationsFacade.annotationsSaved$;
   }
   
-  // setSelectedAnnotationGroupById(annotationGroupId: string) {
-  //   this.annotationsFacade.setSelectedAnnotationGroup(annotationGroupId);
+  // setSelectedAnnotations(annotationGroupId: string, annotationIds: string[]) {
+  //   this.annotationsFacade.setSelectedAnnotations(annotationGroupId, annotationIds);
   // }
 
   linkAnnotationGroup(groupId: string, takeoffId: string) {
