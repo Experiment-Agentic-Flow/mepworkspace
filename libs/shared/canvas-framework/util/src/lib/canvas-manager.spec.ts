@@ -229,6 +229,7 @@ describe('CanvasManager', () => {
     spyOn(ActiveCanvas, 'applyOverlayImageOptions').and.returnValue(undefined);
     spyOn(ActiveCanvas, 'resetTransform');
     spyOn(ActiveCanvas, 'invertTransformMatrix');
+    spyOn(ActiveCanvas, 'disposeFilterBackend');
 
     spyOn(ActiveTool, 'changeProperties');
     spyOn(ActiveTool, 'setDefaultTool');
@@ -1598,6 +1599,12 @@ describe('CanvasManager', () => {
   });
 
   describe('tearDown()', () => {
+    it('should dispose of fabric filter backend', () => {
+      canvasManager.teardown();
+
+      expect(ActiveCanvas.disposeFilterBackend).toHaveBeenCalled();
+    });
+
     it('should unbind from document events', () => {
       canvasManager.teardown();
 

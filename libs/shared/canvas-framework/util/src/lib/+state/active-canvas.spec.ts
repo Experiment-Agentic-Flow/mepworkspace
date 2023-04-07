@@ -757,6 +757,45 @@ describe('Active Canvas', () => {
     });
   });
 
+  describe('disposeFilterBackend', () => {
+    it('happy', () => {
+      // testing with real fabric implementation to ensure that future updates
+      // to the fabric package don't break how we make use of its internals
+
+      const canvas = document.createElement('canvas');
+
+      // #1 create an image with filters, then check that dispose was successful
+      {
+        const image = new fabric.Image(canvas);
+        ActiveCanvas.applyColorToImage(image, 'pink');
+
+        const dispose = spyOn(fabric.filterBackend, 'dispose').and.callThrough();
+
+        ActiveCanvas.disposeFilterBackend();
+
+        expect(fabric.filterBackend).toBeFalsy();
+        expect(dispose).toHaveBeenCalled();
+      }
+
+      // #2 no filters backend, check that disposing nothing does not throw
+      ActiveCanvas.disposeFilterBackend();
+      expect(fabric.filterBackend).toBeFalsy();
+
+      // #3 create an image with filters again, to check that new filters can be created after disposing
+      {
+        const image = new fabric.Image(canvas);
+        ActiveCanvas.applyColorToImage(image, 'pink');
+
+        const dispose = spyOn(fabric.filterBackend, 'dispose').and.callThrough();
+
+        ActiveCanvas.disposeFilterBackend();
+
+        expect(fabric.filterBackend).toBeFalsy();
+        expect(dispose).toHaveBeenCalled();
+      }
+    });
+  });
+
   describe('setOverlayImageAsync', () => {
     it('should set the overlay image on active canvas', async () => {
       const mockImage = <any>{
