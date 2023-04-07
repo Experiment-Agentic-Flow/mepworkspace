@@ -54,22 +54,20 @@ export default class Utilities implements OnDestroy {
   }
 
   /**
-   * Helper function to set a group of objects selection behavior
-   * @param {objects} the objects to define selection behavior of.
+   * Sets the behavior of the given objects when they are selected, controls selection border style,
+   * selectable state and how much of the objects can be modified.
    */
-  static setObjectsSelectionBehavior(objects: FabricObject[]) {
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        this.setObjectSelectionBehavior(objects[obj]);
-      }
-    }
+  setObjectsSelectionBehavior(objects: FabricObject[]) {
+    objects.forEach((obj) => {
+      this.setObjectSelectionBehavior(obj);
+    });
   }
 
   /**
-   * Sets the behavior of an object when it's selected, controls selection border style, selectable state and how much of the object can be modified.
-   * @param {objects} the object to configure.
+   * Sets the behavior of the given object when it s selected, controls selection border style,
+   * selectable state and how much of the object can be modified.
    */
-  static setObjectSelectionBehavior(object: any) {
+  setObjectSelectionBehavior(object) {
     object.perPixelTargetFind = true;
     object.hasControls = object.hasBorders = true;
     object.selectable = !Boolean(object.locked);
@@ -78,34 +76,7 @@ export default class Utilities implements OnDestroy {
       object.selectable = false;
     }
 
-    var selectStyle = StyleConstants.SELECT_STYLE.unlinked;
-
-    if (object.takeoffId) {
-      selectStyle = StyleConstants.SELECT_STYLE.linked;
-    }
-    if (object.apprentice) {
-      selectStyle = StyleConstants.SELECT_STYLE.apprentice;
-    }
-
-    if (
-      !(
-        object.type === AnnotationsConstants.TYPE.circle &&
-        object.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine
-      )
-    ) {
-      selectStyle.border = Utilities.borderOverride?.color || selectStyle.border;
-      selectStyle.borderScaleFactor = Utilities.borderOverride?.scaleFactor || selectStyle.borderScaleFactor;
-    }
-
-    object.set({
-      borderColor: selectStyle.border,
-      cornerColor: selectStyle.corner,
-      cornerSize: selectStyle.cornerSize,
-      borderScaleFactor: selectStyle.borderScaleFactor,
-      transparentCorners: false,
-      padding: selectStyle.padding,
-      borderDashArray: selectStyle.borderDashArray,
-    });
+    this.setObjectSelectionStyle(object);
 
     switch (object.type) {
       case 'circle':
@@ -213,7 +184,38 @@ export default class Utilities implements OnDestroy {
     }
   }
 
-  static resetActiveTool() {
+  private setObjectSelectionStyle(object) {
+    let selectStyle = StyleConstants.SELECT_STYLE.unlinked;
+
+    if (object.takeoffId) {
+      selectStyle = StyleConstants.SELECT_STYLE.linked;
+    }
+    if (object.apprentice) {
+      selectStyle = StyleConstants.SELECT_STYLE.apprentice;
+    }
+
+    if (
+      !(
+        object.type === AnnotationsConstants.TYPE.circle &&
+        object.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine
+      )
+    ) {
+      selectStyle.border = Utilities.borderOverride?.color || selectStyle.border;
+      selectStyle.borderScaleFactor = Utilities.borderOverride?.scaleFactor || selectStyle.borderScaleFactor;
+    }
+
+    object.set({
+      borderColor: selectStyle.border,
+      cornerColor: selectStyle.corner,
+      cornerSize: selectStyle.cornerSize,
+      borderScaleFactor: selectStyle.borderScaleFactor,
+      transparentCorners: false,
+      padding: selectStyle.padding,
+      borderDashArray: selectStyle.borderDashArray,
+    });
+  }
+
+  resetActiveTool() {
     const secondarySearchArea = ActiveTool.tool.secondarySearchArea as SecondarySearchArea;
 
     if (secondarySearchArea) {
@@ -222,7 +224,7 @@ export default class Utilities implements OnDestroy {
     }
 
     if (ActiveTool.tool.name === TOOLS.autoCount) {
-      this.showAnnotations();
+      Utilities.showAnnotations();
     }
 
     ActiveTool.setDefaultTool();
@@ -244,14 +246,12 @@ export default class Utilities implements OnDestroy {
     });
   }
 
-  static enableAll() {
+  enableAll() {
     ActiveCanvas.readOnly = false;
-    var objects = ActiveCanvas.canvas.getObjects();
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        this.setObjectSelectionBehavior(objects[obj]);
-      }
-    }
+
+    const objects = ActiveCanvas.canvas.getObjects();
+    this.setObjectsSelectionBehavior(objects);
+
     ActiveCanvas.canvas.requestRenderAll();
   }
 

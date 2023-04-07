@@ -26,7 +26,6 @@ describe('RectangleTool', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
     spyOn(Utilities, 'displayAreaAndPerimeter');
-    spyOn(Utilities, 'resetActiveTool');
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
@@ -56,7 +55,7 @@ describe('RectangleTool', () => {
       },
     };
 
-    rectangleTool = new RectangleTool(utilities, workspaceUtil);
+    rectangleTool = new RectangleTool(workspaceUtil, utilities);
     rectangleTool.initialize(canvas);
 
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangle;
@@ -117,7 +116,7 @@ describe('RectangleTool', () => {
       const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
       expect(canvas.remove).toHaveBeenCalledWith(rectangle);
 
-      expect(Utilities.resetActiveTool).not.toHaveBeenCalled();
+      expect(utilities.resetActiveTool).not.toHaveBeenCalled();
       (canvas.add as jasmine.Spy).calls.reset();
       rectangleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
       expect(canvas.add).toHaveBeenCalled(); // mouse down adding to canvas again proves we reset the run correctly

@@ -22,7 +22,6 @@ import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection, { ConnectedObject } from './connection';
 import Decoration from './decoration';
-import { ObjectFactory } from './object-factory';
 import Selector from './selector';
 import Utilities from './utilities';
 
@@ -311,7 +310,7 @@ describe('Utilities', () => {
 
   describe('resetActiveTool()', () => {
     it('should disable foreground canvas when tool is reset', () => {
-      Utilities.resetActiveTool();
+      utilities.resetActiveTool();
 
       expect(CallbackInvoker.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
@@ -326,7 +325,7 @@ describe('Utilities', () => {
 
       spyOn(Selector, 'getObjectGroup').and.returnValue([rectangle]);
 
-      Utilities.resetActiveTool();
+      utilities.resetActiveTool();
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(rectangle);
     });
@@ -335,7 +334,7 @@ describe('Utilities', () => {
       ActiveTool.tool.name = TOOLS.autoCount;
       const spyOnShowAnnotations = spyOn(Utilities, 'showAnnotations');
 
-      Utilities.resetActiveTool();
+      utilities.resetActiveTool();
 
       expect(spyOnShowAnnotations).toHaveBeenCalled();
     });
@@ -345,7 +344,7 @@ describe('Utilities', () => {
     it(`should set behavior for circle`, () => {
       const object = { type: 'circle', set: jasmine.createSpy('object.set') } as any;
 
-      Utilities.setObjectSelectionBehavior(object);
+      utilities.setObjectSelectionBehavior(object);
 
       expect(object.hasControls).toBe(true);
       expect(object.hasBorders).toBe(true);
@@ -362,7 +361,7 @@ describe('Utilities', () => {
       it(`should set behavior for circle from ${groupType}`, () => {
         const object = { type: 'circle', groupType: groupType, set: jasmine.createSpy('object.set') } as any;
 
-        Utilities.setObjectSelectionBehavior(object);
+        utilities.setObjectSelectionBehavior(object);
 
         expect(object.hasControls).toBe(false);
         expect(object.lockRotation).toBe(true);
@@ -379,7 +378,7 @@ describe('Utilities', () => {
         set: jasmine.createSpy('object.set'),
       } as any;
 
-      Utilities.setObjectSelectionBehavior(object);
+      utilities.setObjectSelectionBehavior(object);
 
       expect(object.hasControls).toBe(false);
       expect(object.lockRotation).toBe(true);
@@ -394,7 +393,7 @@ describe('Utilities', () => {
       it(`should set behavior for circle if groupType is arrow and calibration line`, () => {
         const object = { type: 'circle', groupType: groupType, set: jasmine.createSpy('object.set') } as any;
 
-        Utilities.setObjectSelectionBehavior(object);
+        utilities.setObjectSelectionBehavior(object);
 
         expect(object.hasControls).toBe(false);
         expect(object.lockRotation).toBe(true);
@@ -415,7 +414,7 @@ describe('Utilities', () => {
       stateService.canvasSettings$ = of({ showOutline: true, outlineColor: 'red', strokeWidth: 3 } as CanvasSettings);
       utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
 
-      Utilities.setObjectSelectionBehavior(object);
+      utilities.setObjectSelectionBehavior(object);
 
       expect(object.borderColor).toBe('red');
       expect(object.borderScaleFactor).toBe(3);
@@ -432,7 +431,7 @@ describe('Utilities', () => {
       stateService.canvasSettings$ = of(null);
       utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
 
-      Utilities.setObjectSelectionBehavior(object);
+      utilities.setObjectSelectionBehavior(object);
 
       expect(object.borderColor).toBe('rgba(255, 190, 0, 0.8)');
       expect(object.borderScaleFactor).toBe(3);
@@ -454,7 +453,7 @@ describe('Utilities', () => {
       const yellowCode = 'rgba(255, 190, 0, 0.8)';
       utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
 
-      Utilities.setObjectSelectionBehavior(object);
+      utilities.setObjectSelectionBehavior(object);
 
       expect(object.borderColor).toBe(yellowCode);
       expect(object.borderScaleFactor).toBe(3);
@@ -733,7 +732,7 @@ describe('Utilities', () => {
     });
 
     it("should set the id of the result to 'test'", () => {
-      const obj = ObjectFactory.buildCircle(null, 0, 0);
+      const obj = new fabric.Circle({ id: 'not-test' } as any);
       const utilSpy = spyOn(ObjectUtils, 'generateGuid').and.returnValue('test');
 
       const result = utilities.cloneDistinct(obj);

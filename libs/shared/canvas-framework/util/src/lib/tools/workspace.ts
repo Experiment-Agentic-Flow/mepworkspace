@@ -7,8 +7,8 @@ import { AnnotationTool } from './tool.annotation';
 type WorkspaceObject = fabric.RectangleWorkspace | fabric.PolygonWorkspace;
 
 export default abstract class WorkspaceTool extends AnnotationTool {
-  constructor(protected utilities: Utilities) {
-    super();
+  constructor(utilities: Utilities) {
+    super(utilities);
   }
 
   protected endWorkspaceRun(workspace: WorkspaceObject) {

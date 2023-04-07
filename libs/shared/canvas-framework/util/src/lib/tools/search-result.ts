@@ -23,8 +23,13 @@ export default class SearchResultsTool extends AnnotationTool {
   private additionStarts = 0;
   private additionStarted = false;
 
-  constructor(private dataSerializer: DataSerializer, private utilities: Utilities, private decoration: Decoration) {
-    super();
+  constructor(
+    private dataSerializer: DataSerializer,
+    private decoration: Decoration,
+    private objectFactory: ObjectFactory,
+    utilities: Utilities
+  ) {
+    super(utilities);
   }
 
   isActive(): boolean {
@@ -63,7 +68,7 @@ export default class SearchResultsTool extends AnnotationTool {
 
     this.options.ordinal = this.options.ordinal + 1;
 
-    const point = ObjectFactory.buildCircle(this.options, pointer.x, pointer.y) as any;
+    const point = this.objectFactory.buildCircle(this.options, pointer.x, pointer.y) as any;
 
     this.utilities.setObjectSpecialStyle(point);
     this.canvas.add(point);

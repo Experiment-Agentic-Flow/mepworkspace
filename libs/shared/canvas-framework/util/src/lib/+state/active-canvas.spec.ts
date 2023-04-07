@@ -1,7 +1,6 @@
 import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { AnnotationCanvas, IImageOptions } from 'fabric/fabric-impl';
-import { MockInstance } from 'ng-mocks';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 import ActiveCanvas from './active-canvas';
@@ -37,7 +36,7 @@ describe('Active Canvas', () => {
   });
 
   describe('absolutePan', () => {
-    it('should absolte pan the background and other canvases', () => {
+    it('should absolute pan the background and other canvases', () => {
       spyOn(ActiveCanvas, 'requestRenderAll');
       (ActiveCanvas.backgroundCanvas.absolutePan as jasmine.Spy).and.callFake(function () {
         this.viewportTransform = [10, 0, 0, 0, 40, 50, 0];

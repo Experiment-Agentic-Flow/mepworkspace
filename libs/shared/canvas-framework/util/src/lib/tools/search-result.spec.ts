@@ -19,15 +19,15 @@ import SearchResultsTool from './search-result';
 describe('SearchResultsTool', () => {
   let searchResultTool: SearchResultsTool;
   let spyResults: any;
-  let utilities: Utilities;
+
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
+  let objectFactory: ObjectFactory;
+  let utilities: Utilities;
+
   let event: any;
 
   beforeEach(() => {
-    utilities = MockService(Utilities);
-    spyOnAllFunctions(utilities);
-
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
     (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake((objects) => {
@@ -41,7 +41,13 @@ describe('SearchResultsTool', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
-    searchResultTool = new SearchResultsTool(dataSerializer, utilities, decoration);
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
+    searchResultTool = new SearchResultsTool(dataSerializer, decoration, objectFactory, utilities);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     searchResultTool.initialize(ActiveCanvas.canvas);
@@ -85,7 +91,7 @@ describe('SearchResultsTool', () => {
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
-    spyOn(ObjectFactory, 'buildCircle').and.callFake((options) =>
+    (objectFactory.buildCircle as jasmine.Spy).and.callFake((options) =>
       Object.assign({}, spyResults.ObjectFactory.buildCircle, options)
     );
 
@@ -97,8 +103,6 @@ describe('SearchResultsTool', () => {
 
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('testId');
     spyOn(ObjectUtils, 'destroy');
-
-    spyOn(Utilities, 'resetActiveTool');
   });
 
   afterEach(() => {
@@ -107,7 +111,7 @@ describe('SearchResultsTool', () => {
   });
 
   function getBuildCircleOptions() {
-    return (ObjectFactory.buildCircle as jasmine.Spy).calls.mostRecent().args[0];
+    return (objectFactory.buildCircle as jasmine.Spy).calls.mostRecent().args[0];
   }
 
   describe('isActive', () => {
@@ -214,7 +218,7 @@ describe('SearchResultsTool', () => {
       expect(points[0]).toBe(spyResults.Selector.getObjectGroup[0]);
 
       expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(event);
-      expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 5, 10);
+      expect(objectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 5, 10);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();

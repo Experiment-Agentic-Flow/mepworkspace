@@ -41,6 +41,7 @@ describe('ConnectedLineTool', () => {
   let cursorEventsProcessor: CursorEventsProcessor;
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
+  let objectFactory: ObjectFactory;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
@@ -63,6 +64,9 @@ describe('ConnectedLineTool', () => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -75,8 +79,9 @@ describe('ConnectedLineTool', () => {
       cursorEventsProcessor,
       dataSerializer,
       decoration,
-      utilities,
-      workspaceUtil
+      objectFactory,
+      workspaceUtil,
+      utilities
     );
 
     spyResults = {
@@ -171,7 +176,7 @@ describe('ConnectedLineTool', () => {
 
     spyOn(DisconnectUtils, 'isDisconnectActive').and.callFake(() => spyResults.DisconnectUtils.isDisconnectActive);
 
-    spyOn(ObjectFactory, 'buildCircle').and.callFake((options) =>
+    (objectFactory.buildCircle as jasmine.Spy).and.callFake((options) =>
       Object.assign({}, spyResults.ObjectFactory.buildCircle, options)
     );
     spyOn(ObjectFactory, 'buildLine').and.callFake((options) =>
@@ -190,8 +195,6 @@ describe('ConnectedLineTool', () => {
     spyOn(UncountUtils, 'isUncountActive').and.callFake(() => spyResults.UncountUtils.isUncountActive);
 
     (workspaceUtil.getDetailScale as jasmine.Spy).and.returnValue({ workspaceId: '' });
-    spyOn(Utilities, 'resetActiveTool');
-    spyOn(Utilities, 'setObjectsSelectionBehavior');
     Config.showPointText = true;
   });
 
@@ -211,7 +214,7 @@ describe('ConnectedLineTool', () => {
    * Returns options argument (0) of ObjectFactory.buildCircle's most recent call.
    */
   function getBuildCircleOptions() {
-    return (ObjectFactory.buildCircle as jasmine.Spy).calls.mostRecent().args[0];
+    return (objectFactory.buildCircle as jasmine.Spy).calls.mostRecent().args[0];
   }
 
   function getBuildLineOptions() {
@@ -308,7 +311,7 @@ describe('ConnectedLineTool', () => {
         connectedLineTool.onMouseUp({ e: event });
 
         expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
-        expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
+        expect(objectFactory.buildCircle).not.toHaveBeenCalled();
         expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
         expect(canvas.add).not.toHaveBeenCalled();
         expect(canvas.requestRenderAll).not.toHaveBeenCalled();
@@ -491,7 +494,7 @@ describe('ConnectedLineTool', () => {
         });
         expect(decoration.attach).toHaveBeenCalled();
         expect(UncountUtils.isUncountActive).toHaveBeenCalled();
-        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
+        expect(objectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
         expect(canvas.add).toHaveBeenCalled();
         expect(workspaceUtil.getDetailScale).toHaveBeenCalled();
@@ -573,7 +576,7 @@ describe('ConnectedLineTool', () => {
           },
           [10, 20, 2, 3]
         );
-        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(
+        expect(objectFactory.buildCircle).toHaveBeenCalledWith(
           {
             groupId: 'newTestGuid',
             groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
@@ -613,7 +616,7 @@ describe('ConnectedLineTool', () => {
           },
           [2, 3, 2, 3]
         );
-        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(
+        expect(objectFactory.buildCircle).toHaveBeenCalledWith(
           {
             groupId: 'newTestGuid',
             groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
@@ -1530,7 +1533,7 @@ describe('ConnectedLineTool', () => {
           groupId: 'newTestGuid',
         });
 
-        expect(Utilities.resetActiveTool).toHaveBeenCalled();
+        expect(utilities.resetActiveTool).toHaveBeenCalled();
       });
     });
 
@@ -1733,7 +1736,7 @@ describe('ConnectedLineTool', () => {
       spyResults.Selector.getObjectGroup = [{ ordinal: 1 }, lastLine, lastPoint];
       ActiveTool.tool.isAddition = true;
 
-      (ObjectFactory.buildCircle as jasmine.Spy).and.callFake((options, left, top) => {
+      (objectFactory.buildCircle as jasmine.Spy).and.callFake((options, left, top) => {
         expect(options).toEqual(
           jasmine.objectContaining({
             circleStyle: 'lastCircle.circleStyle',

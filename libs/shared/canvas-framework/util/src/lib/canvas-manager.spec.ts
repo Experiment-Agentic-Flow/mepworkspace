@@ -1,10 +1,10 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import {
-  CanvasCommand,
-  CanvasTool,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
+  CanvasCommand,
+  CanvasTool,
   COMMAND,
   ISO_METRIC_SCALE_ID,
   MultiPageRunInfo,
@@ -33,7 +33,6 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -93,8 +92,6 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { PdfLoader } from './utils/pdf-loader';
-import { PdfManager } from './utils/pdf-manager';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -108,19 +105,19 @@ describe('CanvasManager', () => {
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
   let canvasStyleMapper: CanvasStyleMapper;
-  let dialogService: MepDialogService;
   let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
+  let dialogService: MepDialogService;
   let drawingCompareProcessor: DrawingCompareProcessor;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
+  let objectFactory: ObjectFactory;
   let panZoomEventsHandler: PanZoomEventsHandler;
   let patternUtils: PatternUtils;
-  let toastService: ToastService;
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -184,6 +181,9 @@ describe('CanvasManager', () => {
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
 
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
     panZoomEventsHandler = MockService(PanZoomEventsHandler);
     spyOnAllFunctions(panZoomEventsHandler);
 
@@ -194,9 +194,6 @@ describe('CanvasManager', () => {
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
-
-    toastService = MockService(ToastService);
-    spyOnAllFunctions(toastService);
 
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
@@ -245,12 +242,10 @@ describe('CanvasManager', () => {
     spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackInvoker, 'invokeNotify');
 
-    spyOn(Utilities, 'enableAll');
     spyOn(Utilities, 'disableAll');
     spyOn(Utilities, 'resetCursorForActiveMode');
     spyOn(Utilities, 'setCursors');
     spyOn(Utilities, 'showAnnotations');
-    spyOn(Utilities, 'setObjectSelectionBehavior');
 
     spyResults = {
       Selector: {
@@ -300,7 +295,6 @@ describe('CanvasManager', () => {
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
-        { provide: MepDialogService, useValue: dialogService },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
@@ -309,10 +303,11 @@ describe('CanvasManager', () => {
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: MepDialogService, useValue: dialogService },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
         { provide: PatternUtils, useValue: patternUtils },
-        { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -364,18 +359,18 @@ describe('CanvasManager', () => {
         annotationToolsHandler,
         canvasBackgroundManager,
         canvasStyleMapper,
-        dialogService,
         connection,
         cursorEventsHandler,
         cursorEventsProcessor,
         dataSerializer,
         decoration,
+        dialogService,
         drawingCompareProcessor,
         keyboardEventsHandler,
         objectEventsHandler,
+        objectFactory,
         panZoomEventsHandler,
         patternUtils,
-        toastService,
         translocoService,
         utilities,
         workspaceUtil
@@ -1359,7 +1354,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
     });
-    
+
     it('should load overlay with inverted matrix if requested', async () => {
       const backgroundImage = {
         left: 150,
@@ -1658,7 +1653,7 @@ describe('CanvasManager', () => {
       canvasManager.cleanupCalibration();
 
       expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cleanupCalibration);
-      expect(Utilities.enableAll).toHaveBeenCalled();
+      expect(utilities.enableAll).toHaveBeenCalled();
     });
   });
 
@@ -3094,7 +3089,7 @@ describe('CanvasManager', () => {
     describe('drawSearchResults', () => {
       beforeEach(() => {
         fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
-        spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);
+        (objectFactory.buildCircle as jasmine.Spy).and.returnValue(fabricCircle);
 
         spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
           baseFill: 'red',
@@ -3147,7 +3142,7 @@ describe('CanvasManager', () => {
             top: coords.y,
           };
 
-          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
+          expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
@@ -3188,7 +3183,7 @@ describe('CanvasManager', () => {
             top: coords.y,
           };
 
-          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
+          expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
@@ -3198,7 +3193,7 @@ describe('CanvasManager', () => {
     describe('drawReviewResults', () => {
       beforeEach(() => {
         fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
-        spyOn(ObjectFactory, 'buildCircleForReview').and.returnValue(fabricCircle);
+        (objectFactory.buildCircleForReview as jasmine.Spy).and.returnValue(fabricCircle);
       });
 
       [
@@ -3234,7 +3229,7 @@ describe('CanvasManager', () => {
               counted: result.counted,
             };
 
-            expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
+            expect(objectFactory.buildCircleForReview).toHaveBeenCalledWith(
               options,
               coords.x,
               coords.y,
@@ -3272,7 +3267,7 @@ describe('CanvasManager', () => {
             counted: result.counted,
           };
 
-          expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(options, coords.x, coords.y, options.radius);
+          expect(objectFactory.buildCircleForReview).toHaveBeenCalledWith(options, coords.x, coords.y, options.radius);
         });
       });
 
@@ -4788,7 +4783,7 @@ describe('CanvasManager', () => {
       canvasManager.enableAllTakeoff();
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(Utilities.setObjectSelectionBehavior).toHaveBeenCalled();
+      expect(utilities.setObjectSelectionBehavior).toHaveBeenCalled();
       expect(objects[0].locked).toEqual(false);
     });
 
@@ -4808,7 +4803,7 @@ describe('CanvasManager', () => {
       canvasManager.enableAllTakeoff();
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(Utilities.setObjectSelectionBehavior).not.toHaveBeenCalled();
+      expect(utilities.setObjectSelectionBehavior).not.toHaveBeenCalled();
       expect(objects[0].locked).toEqual(true);
     });
   });

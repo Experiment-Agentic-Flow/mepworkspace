@@ -35,7 +35,7 @@ describe('PolygonWorkspaceTool', () => {
     spyOnAllFunctions(utilities);
 
     workspaceUtil = MockService(WorkspaceUtil);
-    polygonWorkspaceTool = new PolygonWorkspaceTool(utilities, workspaceUtil);
+    polygonWorkspaceTool = new PolygonWorkspaceTool(workspaceUtil, utilities);
     const proto = Object.getPrototypeOf(polygonWorkspaceTool);
     spyOn(proto, 'endWorkspaceRun');
 
@@ -99,7 +99,6 @@ describe('PolygonWorkspaceTool', () => {
     spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => spyResults.PolarUtils.getPointerOrPolarCoords);
     spyOn(PolarUtils, 'isPolarActive').and.callFake(() => spyResults.PolarUtils.isPolarActive);
 
-    spyOn(Utilities, 'resetActiveTool');
     spyOn(workspaceUtil, 'getDetailScale').and.callFake(() => spyResults.workspaceUtil.getDetailScale);
   });
 
