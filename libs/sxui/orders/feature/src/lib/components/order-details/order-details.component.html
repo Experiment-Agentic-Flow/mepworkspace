@@ -166,7 +166,7 @@
               <div id="emailOrderToSupplierText">{{ t('emailOrderToSupplier') }}</div>
             </div>
 
-            <div class="contacts-selector">
+            <div class="contacts-selector margin-bottom-5">
               <label
                 class="theme-input-label"
                 data-test-label="contact-email"
@@ -190,108 +190,21 @@
         </div>
 
         <div class="delivery-details fx-layout-column">
-          <h3 class="margin-bottom-13" id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</h3>
-
-          <div class="margin-bottom-10">
-            <label
-              class="theme-input-label"
-              data-test-label="required-date"
-              [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value"
+          <div class="fx-layout-align-space-between-center">
+            <label class="theme-input-label">{{ t('internalNotes') }}</label>
+            <label class="theme-input-label">
+              {{ orderForm.get('internalNotes').value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
             >
-              {{ t('requiredDate') }}
-            </label>
-
-            <dx-date-box
-              id="requiredByDate"
-              [inputAttr]="{id: 'inputRequiredByDate'}"
-              type="date"
-              name="requiredByDate"
-              formControlName="requiredByDate"
-              placeholder="{{ t('datePlaceholder') }}"
-              [useMaskBehavior]="true"
-              displayFormat="{{ t('dateDisplayFormat') }}"
-              pickerType="calendar"
-              applyValueMode="useButtons"
-              cancelButtonText="{{ t('cancel') }}"
-              [showClearButton]="true"
-              [disabled]="isOrderReadonly"
-            >
-            </dx-date-box>
-
-            <label
-              *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted"
-              class="t-input-error-message"
-              data-test-error="required-date"
-            >
-              {{ t('requiredByDateWarning') }}
-            </label>
           </div>
 
-          <div class="margin-bottom-10">
-            <label
-              class="theme-input-label"
-              [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft  || orderForm.get('isEmailToSupplier').value"
-              data-test-label="shipping-address"
-            >
-              {{ t('shippingAddress') }}
-            </label>
-            <input
-              id="shippingAddress"
-              class="theme-input"
-              name="shippingAddress"
-              formControlName="shippingAddress"
-              [attr.disabled]="isOrderReadonly ? true : undefined"
-            />
-            <label
-              *ngIf="orderForm.get('shippingAddress').errors?.required && isSubmitted"
-              class="t-input-error-message"
-              data-test-error="shipping-address"
-            >
-              {{ t('shippingAddressWarning') }}
-            </label>
-          </div>
-
-          <div class="margin-bottom-10">
-            <label
-              class="theme-input-label"
-              [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft  || orderForm.get('isEmailToSupplier').value"
-              data-test-label="billing-address"
-            >
-              {{ t('billingAddress') }}
-            </label>
-            <input
-              id="billingAddress"
-              class="theme-input"
-              name="billingAddress"
-              formControlName="billingAddress"
-              [attr.disabled]="isOrderReadonly ? true : undefined"
-            />
-            <label
-            *ngIf="orderForm.get('billingAddress').errors?.required && isSubmitted"
-            class="t-input-error-message"
-            data-test-error="billing-address"
-          >
-            {{ t('billingAddressWarning') }}
-          </label>
-          </div>
-
-          <div>
-            <div  class="fx-layout-align-space-between-center">
-              <label class="theme-input-label">{{ t('internalNotes') }}</label>
-              <label class="theme-input-label">
-                {{ orderForm.get('internalNotes').value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
-              >
-            </div>
-
-            <textarea
-              id="{{order.isDigital ? 'customInternalNotes': 'internalNotes'}}"
-              class="theme-input"
-              name="internalNotes"
-              formControlName="internalNotes"
-              maxlength="500"
-              [attr.disabled]="isOrderReadonly ? true : undefined"
-            ></textarea>
-          </div>
+          <textarea
+            id="{{order.isDigital ? 'customInternalNotes': 'internalNotes'}}"
+            class="theme-input"
+            name="internalNotes"
+            formControlName="internalNotes"
+            maxlength="500"
+            [attr.disabled]="isOrderReadonly ? true : undefined"
+          ></textarea>
         </div>
       </div>
     </mat-tab>
@@ -306,17 +219,58 @@
         <div class="order-details margin-top-22">
           <div class="delivery-details-header-container">
             <h3 id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</h3>
-              <div class="margin-top-15">
-                <p class="order-field-value margin-bottom-10">{{t("billingAddress")}}</p>
+
+              <div class="margin-bottom-10">
+                <label
+                  class="theme-input-label"
+                  data-test-label="required-date"
+                  [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value"
+                >
+                  {{ t('requiredDate') }}
+                </label>
+
+                <dx-date-box
+                  id="requiredByDate"
+                  [inputAttr]="{id: 'inputRequiredByDate'}"
+                  type="date"
+                  name="requiredByDate"
+                  formControlName="requiredByDate"
+                  placeholder="{{ t('datePlaceholder') }}"
+                  [useMaskBehavior]="true"
+                  displayFormat="{{ t('dateDisplayFormat') }}"
+                  pickerType="calendar"
+                  applyValueMode="useButtons"
+                  cancelButtonText="{{ t('cancel') }}"
+                  [showClearButton]="true"
+                  [disabled]="isOrderReadonly"
+                >
+                </dx-date-box>
+
+                <label
+                  *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted"
+                  class="t-input-error-message"
+                  data-test-error="required-date"
+                >
+                  {{ t('requiredByDateWarning') }}
+                </label>
+              </div>
+
+              <div class="margin-top-10">
+                <mat-expansion-panel [expanded]="true">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      {{t("billingAddress")}}
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
+
                   <mep-sxui-order-delivery-details
                     [syncOrderEnabled]="syncOrderEnabled"
                     (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
                   </mep-sxui-order-delivery-details>
+                </mat-expansion-panel>
               </div>
 
-              <p class="order-field-value margin-bottom-13">{{t("shippingAddress")}}</p>
-
-              <div class="fx-layout-row margin-bottom-10">
+              <div class="fx-layout-row margin-top-10">
                 <dx-check-box class="margin-right-10"
                   [attr.data-test-checkbox]="'same-address'"
                   id="sameAddressCheckbox"
@@ -328,11 +282,22 @@
                 <div class="theme-input-label">{{ t('sameAddress') }}</div>
               </div>
 
-              <mep-sxui-order-delivery-details
-                [isShippingForm] = "true"
-                [sameAddressEvent]="sameAddressEvent"
-                (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
-              </mep-sxui-order-delivery-details>
+              <div class="margin-top-10">
+                <mat-expansion-panel [expanded]="true">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      {{t("shippingAddress")}}
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
+
+                  <mep-sxui-order-delivery-details
+                    [isShippingForm] = "true"
+                    [sameAddressEvent]="sameAddressEvent"
+                    (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
+                  </mep-sxui-order-delivery-details>
+
+                </mat-expansion-panel>
+              </div>
           </div>
         </div>
       </div>

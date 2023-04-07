@@ -69,7 +69,11 @@
 }
 
 #internalNotes {
-  height: 85px;
+  height: 219px;
+}
+
+.margin-bottom-5 {
+  margin-bottom: 5px;
 }
 
 .margin-bottom-8 {
@@ -88,8 +92,8 @@
   margin-bottom: 15px;
 }
 
-.margin-top-15 {
-  margin-top: 15px;
+.margin-top-10 {
+  margin-top: 10px;
 }
 
 .margin-top-20 {
@@ -144,7 +148,7 @@
 
 .smooth-scroll {
   overflow-y: scroll;
-  height: 677px;
+  height: 588px;
   padding-right: 10px;
 }
 
@@ -195,4 +199,25 @@
 
 #customInternalNotes {
   height: 160px;
+}
+
+.mat-expansion-panel-header.mat-expanded {
+  height: 32px !important;
+}
+
+.mat-expansion-panel-header {
+  padding: 0px 6px 0px 0px !important;
+  height: 30px !important;
+}
+
+.mat-expansion-panel{
+  box-shadow: none !important;
+}
+
+::ng-deep .mat-expansion-indicator::after {
+  margin-bottom: 5px !important;
+}
+
+::ng-deep .mat-expansion-panel-body{
+  padding: 0px !important;
 }
