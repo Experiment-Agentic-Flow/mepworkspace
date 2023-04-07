@@ -10,7 +10,6 @@ export default class Config {
   static CANVAS_DIMENSIONS = { width: 0, height: 0, scale: 1, x: 0, y: 0 };
 
   static SCREEN_DPI = 96;
-  static DRAWING_DPI = 96;
   static DPCM = 37.795276;
   static CMMULTIPLIER = 2.54;
   static DECIMALS = 2;

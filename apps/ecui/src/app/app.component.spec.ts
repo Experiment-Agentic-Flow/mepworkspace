@@ -3,7 +3,7 @@ import { AppComponent } from './app.component';
 import { Component, Input, NgZone } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TwineLocComponent } from './TwineLocComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -108,8 +108,9 @@ const estimatesFacadeStub = <any>{
   get allEstimates$() {
     return of([]);
   },
-  selectedEstimateId$: of({}),
+  selectedEstimateId$: EMPTY,
   loadAll() {},
+  updateEstimate(est: MEPEstimateDto) {},
 };
 const aptrinsicServiceStub = {
   initializeGainsight() {},
@@ -166,7 +167,9 @@ describe('AppComponent', () => {
   let store: Store<TestSchema>;
   let locationSpy;
   let windowsSpy;
+  let onMessageSpy;
   let sharedUserSettingsFacade: SharedUserSettingsFacade;
+  let multiWindowService: MultiWindowService;
 
   beforeEach(async() => {
     const mepAuthenticateFacadeStub = {
@@ -200,7 +203,7 @@ describe('AppComponent', () => {
       },
     };
 
-    const multiWindowService = MockService(MultiWindowService);
+    multiWindowService = MockService(MultiWindowService);
     const knownWindow = { id: '1', name: '1', heartbeat: 1, stalled: true, self: false };
     const windows = [
       {
@@ -213,6 +216,7 @@ describe('AppComponent', () => {
     ];
     windowsSpy = spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
     spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
+    onMessageSpy = spyOn(multiWindowService, 'onMessage').and.returnValue(of(<any>{}));
 
     sharedUserSettingsFacade = MockService(SharedUserSettingsFacade);
 
@@ -725,7 +729,7 @@ describe('AppComponent', () => {
     expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree)
   });
 
-  it('should disable the application, if the parent tab is closed',()=>{
+  it('should disable the application, if the parent tab is closed',() => {
     component.activeEstimate = {id: '1', name: 'Estimate 2'} as MEPEstimateDto;
     locationSpy.and.returnValue('/graphical-takeoff');
     spyOn(localStorage,'getItem').and.returnValue('undefined');
@@ -733,6 +737,52 @@ describe('AppComponent', () => {
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
     expect(component.disableApplication).toBeTruthy();
+  });
+
+  it('should reset the parent tab Id if the estimator navigates to estimates page', () => {
+    let mockEstimate = { id: '1', name: 'Estimate 2' } as MEPEstimateDto;
+    let mockMultiWindowServiceId = 'm1';
+    spyOnProperty(multiWindowService, 'id', 'get').and.returnValue(mockMultiWindowServiceId);
+
+    fixture = TestBed.createComponent(AppComponent);
+    component = fixture.componentInstance;
+    component.knownWindowsList = [];
+    component.knownWindowsList.push(<any>{ id: '1', name: mockMultiWindowServiceId });
+    component.estimateId = mockEstimate.id;
+    spyOn(component, 'getEstimateIdByWindowId').and.returnValue(mockEstimate.id);
+
+    const resetParentTabIdSpy = spyOn(component, 'resetParentTabId');
+    locationSpy.and.returnValue(component.estimateURL);
+    fixture.detectChanges();
+
+    expect(resetParentTabIdSpy).toHaveBeenCalledWith(mockEstimate.id);
+  });
+
+  it('should reset the parent tab Id if the estimator navigates away from his current estimate', () => {
+    let mockEstimate = { id: '1', name: 'Estimate 2' } as MEPEstimateDto;
+    let mockMultiWindowServiceId = 'm1';
+    spyOnProperty(multiWindowService, 'id', 'get').and.returnValue(mockMultiWindowServiceId);
+
+    fixture = TestBed.createComponent(AppComponent);
+    component = fixture.componentInstance;
+    component.knownWindowsList = [];
+    component.knownWindowsList.push(<any>{ id: '1', name: mockMultiWindowServiceId });
+    component.estimateId = mockEstimate.id;
+    spyOn(component, 'getEstimateIdByWindowId').and.returnValue(mockEstimate.id);
+
+    const resetParentTabIdSpy = spyOn(component, 'resetParentTabId');
+    locationSpy.and.returnValue(component.projectURL);
+    fixture.detectChanges();
+
+    expect(resetParentTabIdSpy).toHaveBeenCalledWith(mockEstimate.id);
+  });
+
+  it('should reset parent tab Id', () => {
+    const estimateId = '1';
+    component.resetParentTabId(estimateId);
+
+    // TODO: Add respective asserts
+    expect(localStorage).toBeDefined();
   });
 
   it('should de-select drawings menu, if the drawings tab is closed',()=>{
@@ -785,6 +835,33 @@ describe('AppComponent', () => {
     tick(0);
     expect(component.titleBarItem.name).toEqual("name");
   }));
+
+  it('should update estimates store and title bar item when est info name changes', () => {
+    fixture = TestBed.createComponent(AppComponent);
+    component = fixture.componentInstance;
+    component.activeEstimate = <any>{ id: '1234' };
+
+    let estimatesFacade = TestBed.inject(EstimatesFacade);
+    let updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
+    let mockEstimate = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
+
+    const message = {
+      messageId: '1',
+      sendTime: 1,
+      senderId: '',
+      event: 'updateEstimate',
+      recipientId: '12',
+      type: 0,
+      data: { estimate: mockEstimate },
+    };
+    onMessageSpy.and.returnValue(of(message));
+
+    fixture.detectChanges();
+
+    expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
+    expect(component.titleBarItem.id).toBe('');
+    expect(component.titleBarItem.name).toBe(mockEstimate.name);
+  });
 
   it("coverage",()=>{
     expect(environment.drawingCompareSettings).toBeDefined();

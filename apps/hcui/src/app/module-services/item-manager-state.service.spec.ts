@@ -55,7 +55,7 @@ describe('ItemManagerStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacade },
         { provide: AssembliesHelper, useValue: assembliesHelper },
-        { provide: ContentViewTypeService, useFactory: () => contentViewTypeService}
+        { provide: ContentViewTypeService, useFactory: () => contentViewTypeService },
       ],
     });
   });
@@ -138,10 +138,10 @@ describe('ItemManagerStateService', () => {
         accessCraftTableEnabled: false,
       },
     ].forEach((testCase) =>
-      it(`should provide value ${testCase.accessCraftTableEnabled} for accessCraftTable when 
+      it(`should provide value ${testCase.accessCraftTableEnabled} for accessCraftTable when
         feature flag is ${testCase.featureFlag},
-        feature is ${testCase.feature} and 
-        checkRegionWithIndustries is ${testCase.checkRegionWithIndustries}`, (done) => {
+        feature is ${testCase.feature} and
+        checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, (done) => {
         const trimbleLicense = {
           features: [testCase.feature],
         } as TrimbleLicense;
@@ -149,7 +149,9 @@ describe('ItemManagerStateService', () => {
         licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
         licenseFacade.license$ = of(trimbleLicense);
 
-        (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(testCase.checkRegionWithIndustries);
+        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
+          testCase.checkRegionWithIndustries
+        );
 
         const subject = TestBed.inject(ItemManagerStateService);
         subject.accessCraftTableEnabled$.subscribe((result) => {

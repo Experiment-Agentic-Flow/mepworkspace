@@ -7,14 +7,14 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  SimpleChange,
+  SimpleChanges,
 } from '@angular/core';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   COMMAND,
+  CanvasCallback,
+  CanvasCommand,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/canvas-framework/util';
@@ -27,7 +27,7 @@ import {
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -89,7 +89,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
   @Output() canvasResized = new EventEmitter<any>();
 
-  changeLog: string[] = [];
   currentRotation = 0;
   resizeId = null;
   options = null;
@@ -228,60 +227,46 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   // simple little change tracker, copied verbatim from angular.io tutorials
   // tracks initial and changed states of any @Input() variable
   // if Input() canvasCommand has a 'type' property we can process it change state or execute commands against the canvas
-  ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
-    const log: string[] = [];
-
-    for (const propName in changes) {
-      if (changes.hasOwnProperty(propName)) {
-        const changedProp = changes[propName];
-        const to = JSON.stringify(changedProp.currentValue);
-        if (changedProp.isFirstChange()) {
-          log.push(`Initial value of ${propName} set to ${to}`);
-        } else {
-          const from = JSON.stringify(changedProp.previousValue);
-          log.push(`${propName} changed from ${from} to ${to}`);
-        }
-        if (propName === 'canvasCommand') {
-          if (changedProp.currentValue !== null && changedProp.currentValue.type !== null) {
-            this.processCommand(changedProp.currentValue);
-          }
-        }
-
-        if (propName === 'appSettings') {
-          this.processStateChange(changedProp.currentValue);
-        }
-
-        if (propName === 'activeDrawing') {
-          this.activeCanvasService.whenViewportIsSet(() => {
-            this.canvasManager.loadDrawing({ ...this.activeDrawing }, this.renderPdfOnCanvas);
-          });
-        }
-
-        if (propName === 'activeAnnotations') {
-          this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
-            this.canvasManager.loadAnnotations(changedProp.currentValue);
-            this.refreshLegend();
-
-            if (this.activeCanvasService.hideAnnotations) {
-              this.canvasManager.hideAnnotations();
-            }
-          });
-        }
-
-        if (propName === 'runValid') {
-          this.canvasManager.setRunValid(changedProp.currentValue);
-        }
-
-        if (propName === 'isInAdderMode') {
-          this.canvasManager.setAdderModeOnCanvas(changedProp.currentValue);
-        }
-
-        if (propName === 'adderValue') {
-          this.canvasManager.setAdderValue(changedProp.currentValue);
-        }
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.canvasCommand) {
+      const canvasCommand: CanvasCommand = changes.canvasCommand.currentValue;
+      if (canvasCommand !== null && canvasCommand.type !== null) {
+        this.processCommand(canvasCommand);
       }
     }
-    this.changeLog.push(log.join(', '));
+
+    if (changes.appSettings) {
+      this.processStateChange(changes.appSettings.currentValue);
+    }
+
+    if (changes.activeDrawing) {
+      this.activeCanvasService.whenViewportIsSet(() => {
+        this.canvasManager.loadDrawing({ ...this.activeDrawing }, this.renderPdfOnCanvas);
+      });
+    }
+
+    if (changes.activeAnnotations) {
+      this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+        this.canvasManager.loadAnnotations(changes.activeAnnotations.currentValue);
+        this.refreshLegend();
+
+        if (this.activeCanvasService.hideAnnotations) {
+          this.canvasManager.hideAnnotations();
+        }
+      });
+    }
+
+    if (changes.runValid) {
+      this.canvasManager.setRunValid(changes.runValid.currentValue);
+    }
+
+    if (changes.isInAdderMode) {
+      this.canvasManager.setAdderModeOnCanvas(changes.isInAdderMode.currentValue);
+    }
+
+    if (changes.adderValue) {
+      this.canvasManager.setAdderValue(changes.adderValue.currentValue);
+    }
   }
 
   // switch tool commands to activate the correct canvas behavior

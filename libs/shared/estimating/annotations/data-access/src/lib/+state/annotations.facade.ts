@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   AnnotationGroup,
@@ -234,24 +235,20 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio));
   }
 
-  setSelectedAnnotationGroup(annotationGroupId: string) {
-    this.store.dispatch(AnnotationActions.setSelectedAnnotation(annotationGroupId));
+  setSelectedAnnotations(annotationGroupId: string, annotationIds: string[]) {
+    this.store.dispatch(AnnotationActions.setSelectedAnnotations(annotationGroupId, annotationIds));
   }
 
-  clearSelectedAnnotationGroup() {
-    this.store.dispatch(AnnotationActions.clearSelectedAnnotation());
+  clearSelectedAnnotations() {
+    this.store.dispatch(AnnotationActions.clearSelectedAnnotations());
   }
 
-  selectedAnnotationStyleChanged(styleId: string) {
-    this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
+  selectedAnnotationCompanyStyleChanged(styleId: string) {
+    this.store.dispatch(AnnotationActions.annotationCompanyStyleChanged(styleId));
   }
 
-  setSelectedAnnotationIds(annotationIds: string[]) {
-    this.store.dispatch(AnnotationActions.setSelectedAnnotationIds(annotationIds));
-  }
-
-  clearSelectedAnnotationIds() {
-    this.store.dispatch(AnnotationActions.clearSelectedAnnotationIds());
+  selectedAnnotationJobStyleChanged(styleId: string) {
+    this.store.dispatch(AnnotationActions.annotationJobStyleChanged(styleId));
   }
 
   includeInCount(counted: boolean) {
