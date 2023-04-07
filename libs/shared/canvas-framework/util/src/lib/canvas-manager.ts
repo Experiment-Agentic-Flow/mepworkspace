@@ -448,6 +448,8 @@ export class CanvasManager {
   }
 
   teardown() {
+    ActiveCanvas.disposeFilterBackend();
+
     this.activeCanvasService.toggleIsCanvasViewportSet(false);
     this.activeCanvasService.resetInitializedCanvasManager();
     this.loadedDrawingIdBehaviorSubject.next(null);

@@ -227,6 +227,24 @@ export default class ActiveCanvas {
     image.removeTexture(image.cacheKey + '_filtered');
   }
 
+  /**
+   * Disposes of `fabric.filterBackend` if it exists.
+   * Removes the WebGL canvas context created when applying filters and so all cached filters.
+   *
+   * Use this method when all images with filters can be disposed.
+   */
+  static disposeFilterBackend() {
+    if (!fabric.filterBackend) {
+      return;
+    }
+
+    fabric.filterBackend.dispose();
+
+    // need to reset fabric.filterBackend, otherwise code that uses filters in the future
+    // will not generate another backend, and just throw because the backend is disposed
+    delete fabric.filterBackend;
+  }
+
   static applyOverlayImageOptions(
     transformMatrix: TransformMatrix,
     angle: number,
