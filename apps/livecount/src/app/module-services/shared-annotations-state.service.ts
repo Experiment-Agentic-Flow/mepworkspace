@@ -52,8 +52,10 @@ export class SharedAnnotationStateService extends StateService {
   enableDetachedWindowSelect$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(true);
   currentAdderOrElevationValue$: Observable<number>;
+  isIndustrySelectionEnabled$: Observable<boolean>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
+  isDownloadDrawingOverlayInProgress$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -143,6 +145,8 @@ export class SharedAnnotationStateService extends StateService {
     this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
+    this.isIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
+    this.isDownloadDrawingOverlayInProgress$ = this.drawingsFacade.isDownloadDrawingOverlayInProgress$;
 
     //end of constructor
   }
@@ -208,5 +212,10 @@ export class SharedAnnotationStateService extends StateService {
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
+  }
+
+  
+  downloadDrawingOverlay(overlay: DrawingOverlay) {
+    this.drawingsFacade.downloadDrawingOverlay(overlay);
   }
 }

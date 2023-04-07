@@ -123,22 +123,19 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
           const oldScale = oldScales.find((x) => x.id === drawing?.scaleId);
           const orphanedScale = this.oldScales.find((x) => x.id === oldScale?.id);
           const scale = allScales.find((x) => x.id === drawing?.scaleId);
+
+          drawing = { ...drawing };
+
           if (!drawing.imagePath && !drawing.pngPath) {
-            // As part of HON-19335 the direct state change has been resolved
-            // This update should be moved into the reducer, but remains here as per last owner implementation
-            const updatedDrawing = { ...drawing };
-            updatedDrawing.createdDate = null;
-            drawing = updatedDrawing;
+            drawing.createdDate = null;
           }
+
           if (!drawing.scaleId || drawing.scaleId === NOT_SET_SCALE_ID) {
-            return {
-              ...drawing,
-              scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected'),
-            };
-          }
-          if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID && !orphanedScale && oldScale && !scale) {
+            drawing.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+          } else if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID && !orphanedScale && oldScale && !scale) {
             this.oldScales.push(oldScale);
           }
+
           return drawing;
         });
 
