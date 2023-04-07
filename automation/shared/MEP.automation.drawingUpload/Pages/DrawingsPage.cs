@@ -6,16 +6,20 @@ using System.Linq;
 using MEP.automation.core.Values;
 using System.IO;
 using System.Reflection;
-using System.Text.RegularExpressions;
 
 namespace MEP.automation.drawingUpload.Pages
 {
+  public enum FileExtension
+  {
+    Pdf,
+    Png
+  }
   public class DrawingsPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
     public DrawingsPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
-      _webDriverManager =  WebDriverManager;
+      _webDriverManager = WebDriverManager;
     }
 
     #region By Locators
@@ -26,9 +30,9 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDrawingNameTextField = By.CssSelector("[maxlength='250']");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byScaleDropdown = By.CssSelector("[aria-label=\"Select\"]");
-    public  By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    public By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
-    private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]"); 
+    private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
     private By _bySelectAllDrawingsCheckBox = By.CssSelector("[class=\"dx-checkbox-icon\"]");
     private By _bySetMultipleDrawingScaleButton = By.Id("setScaleOnDrawingsMenuButtonContainer");
     private By _bySetScaleButtonDisabled = By.CssSelector("[class=\"ticons-scale btn-disabled\"]");
@@ -48,7 +52,7 @@ namespace MEP.automation.drawingUpload.Pages
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
 
     #region Methods
-  
+
     public void ClickFlyoutScaleByIndex(int index) => ActionsHelper.Click(_byScalesFlyout, index: index);
     public void ClickNonActivatedScalesComboBox() => ActionsHelper.Click(_byNonActivatedScalesComboBox);
     public void ClickDownloadDrawingsButton() => ActionsHelper.Click(_byDownloadDrawingsButton);
@@ -69,17 +73,19 @@ namespace MEP.automation.drawingUpload.Pages
     public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(_byDrawingName, index: index);
     public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(_byUploadedDate, index: index);
     public void SendKeysDrawingRenameTextField(string updatedDrawingName)
+
     {
       //ActionsHelper.Clear(_byDrawingNameTextField);
       ActionsHelper.SendKeys(_byDrawingNameTextField, updatedDrawingName);
     }
-    public void UploadPdfDrawing(string drawing)
+
+  public void UploadDrawing(string drawingFileName, FileExtension fileExtension)
     {
       WaitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
 
       var currentPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
       var s = Path.DirectorySeparatorChar;
-      var drawingPath = $"{currentPath}{s}DrawingFiles{s}{drawing}.pdf";
+      var drawingPath = $"{currentPath}{s}DrawingFiles{s}{drawingFileName}.{fileExtension.ToString().ToLower()}";
 
       UploadDrawingInputField.SendKeys(drawingPath);
     }
