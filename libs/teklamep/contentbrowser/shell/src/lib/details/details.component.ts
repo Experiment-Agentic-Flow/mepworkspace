@@ -47,7 +47,7 @@ export class DetailsComponent implements OnInit {
   filterData = new FilterData();
   filterManager: FilterManager;
   filterProperties: FilterProperties;
-  noContentAvailable = 'noContentAvailable'
+  noContentAvailable = 'noContentAvailable';
   disabledFilters = false;
   currentIndex = 1;
   pageSize = 30;
@@ -146,15 +146,17 @@ export class DetailsComponent implements OnInit {
   }
 
   private setFilterProperties() {
+    this.contentBrowserFacade.filterProperties$.subscribe((filters) => {
+      this.filterProperties = filters;
+      this.resetEntityList();
+    });
     this.contentBrowserFacade.filterProperties$
       .pipe(
         distinctUntilChanged((firstProperties, secondProperties) =>
           this.dataService.areFilterPropertiesEqual(firstProperties, secondProperties)
         )
       )
-      .subscribe((filters) => {
-        this.filterProperties = filters;
-        this.resetEntityList();
+      .subscribe(() => {
         this.initializeFilters();
       });
   }

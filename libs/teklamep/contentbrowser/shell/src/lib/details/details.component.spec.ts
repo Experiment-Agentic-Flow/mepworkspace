@@ -240,7 +240,7 @@ describe('DetailsComponent', () => {
       },
     });
 
-    expect(component.resetEntityList).toHaveBeenCalledTimes(2);
+    expect(component.resetEntityList).toHaveBeenCalledTimes(3);
     expect(component.initializeFilters).toHaveBeenCalledTimes(2);
   });
 
