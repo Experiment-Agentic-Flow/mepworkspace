@@ -4,7 +4,7 @@
 import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import * as CBActions from './content-browser.actions';
 import { initialEntityState, initialTreeViewState, reducerEntity, reducerTreeView } from './content-browser.reducer';
-import { testHelperUtil } from './test-helper.util';
+import { testHelperUtil } from './test-constants.helper';
 describe('CBShell Reducer', () => {
   const empty = '';
 
