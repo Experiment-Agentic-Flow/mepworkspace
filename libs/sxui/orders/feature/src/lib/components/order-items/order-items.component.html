@@ -21,20 +21,21 @@
       </dx-tooltip>
     </div>
 
-    <div *ngIf="!(isSendToERPEnabled$ | async) && isOrderSync" class="sync-order-container" #erpStatusDisplay>
+    <div *ngIf="(!(isSendToERPEnabled$ | async) && isOrderSync) || erpStatusFailed" class="sync-order-container" #erpStatusElement>
       <mep-chip
+        class="erp-status-chip"
         text="{{ erpStatusDisplay }}"
         [backgroundColor]="'#FFFFFF'"
         [color]="erpStatusColor"
         [borderColor]="erpStatusColor"
         [showClearButton]="false"
       ></mep-chip>
-      <dx-tooltip [target]="erpStatusDisplay" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <dx-tooltip *ngIf="erpStatusFailed" [target]="erpStatusElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
         <p>
           {{ erpStatusTooltip }}
         </p>
       </dx-tooltip>
-      <p class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</p>
+      <p *ngIf="erpDateDisplay" class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</p>
     </div>
   </div>
 
