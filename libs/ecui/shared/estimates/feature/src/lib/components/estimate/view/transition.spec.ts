@@ -78,7 +78,7 @@ describe('transition', () => {
         const vil = new ViewInfoLoader(trans, service, settings);
         const el = new EstimateLoader(undefined);
         //let eis = new EstimateItemService(undefined, {takeoffURI: ""});
-        transition = new Transition(new ViewState(), el, undefined, undefined, undefined, trans, vil, undefined, undefined, undefined, undefined);
+        transition = new Transition(new ViewState(), el, undefined, undefined, undefined, trans, vil, undefined, undefined, undefined, undefined, undefined);
     });
 
     it('should be created', () => {
