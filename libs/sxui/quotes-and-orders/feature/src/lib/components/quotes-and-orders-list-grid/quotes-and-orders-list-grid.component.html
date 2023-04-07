@@ -16,6 +16,7 @@
       [showColumnLines]="true"
       [enabled]="false"
       [elementAttr]="{ id: 'quotesAndOrdersListGrid' }"
+      (onRowDblClick)="onRowDoubleClick()"
     >
       <dxo-sorting mode="multiple"></dxo-sorting>
       <dxo-scrolling mode="Standard"></dxo-scrolling>
