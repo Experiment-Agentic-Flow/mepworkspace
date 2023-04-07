@@ -1,7 +1,4 @@
-<div id="standardProperties"  *transloco="let t; read: 'hvacStandards.standards.properties'"
-  [mepSpinner]="isSpinnerVisible"
-  mepSpinnerSize="medium"
->
+<div id="standardProperties" *transloco="let t; read: 'hvacStandards.standards.properties'">
 
   <div id="propertiesViewContainer" *ngIf="isPropertiesViewVisible$ | async; else noPropertiesAvailable">
 

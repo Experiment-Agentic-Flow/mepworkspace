@@ -65,7 +65,7 @@ describe('HvacStandardsEffects', () => {
 
   describe('editMetal$ effect', () => {
     const metalId = 'metalId';
-    const request = { name: 'Metal Name 1'};
+    const request = { name: 'Metal Name 1' };
     const metal = { metalId: metalId, name: 'New Name' };
     it('should return editMetalSuccess with the edited metal on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editMetal({ payload: { metalId, request } }) });
@@ -108,8 +108,8 @@ describe('HvacStandardsEffects', () => {
 
   describe('editStandard$ effect', () => {
     const standardId = 'standardId';
-    const request = { name: 'Standard Name 1'};
-    const standard = { standardId: standardId, name: 'New Name' };
+    const request = { name: 'Standard Name 1', metalId: 'MetalId1', metalName: 'Metal 1' };
+    const standard = { standardId: standardId, name: 'New Name', metalId: 'New Metal Id', metalName: 'New Metal Name' };
     it('should return editStandardSuccess with the edited standard on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editStandard({ payload: { standardId, request } }) });
 
@@ -307,8 +307,8 @@ describe('HvacStandardsEffects', () => {
     it('should return loadStandardsSuccess action when it is called', () => {
       const shopId = 'shopId';
       const standards: Standard[] = [
-        { standardId: 'standardId1', name: 'Standard 1' },
-        { standardId: 'standardId2', name: 'Standard 2' },
+        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
+        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
       ];
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ shopId }) });
 
@@ -349,7 +349,7 @@ describe('HvacStandardsEffects', () => {
 
   describe('setSelectedMaterial$ effect', () => {
     const metalId = 'metalId';
-    const gauges : Gauge[] = [
+    const gauges: Gauge[] = [
       { 'gaugeId': 'gauge1Id', 'metalId': metalId, 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
       { 'gaugeId': 'gauge2Id', 'metalId': metalId, 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
     ];
@@ -368,7 +368,7 @@ describe('HvacStandardsEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
-    
+
     it('should do nothing when an undefined material is set', () => {
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: undefined }) });
 

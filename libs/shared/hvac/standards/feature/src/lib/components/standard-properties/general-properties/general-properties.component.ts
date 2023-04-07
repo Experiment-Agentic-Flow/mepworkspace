@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { delay, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { Metal } from '@hcworkspace/shared/hvac/standards/model';
+import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { Metal, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
   selector: 'hvac-standards-general-properties',
@@ -12,45 +12,44 @@ import { Metal } from '@hcworkspace/shared/hvac/standards/model';
 export class GeneralPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   isSpinnerVisible = false;
-  materials: Metal[] = null;
-  selectedMaterial: string = null;
+  metals: Metal[] = null;
+  standards: Standard[] = null;
+  selectedMetal: string = null;
   selectedStandardId: string = null;
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
-    this.hvacStandardsFacade.selectedStandardId$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.metals$))
-      .subscribe(([selectedStandardId, materials]) => {
+    this.hvacStandardsFacade.selectedStandardId$.pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedStandardId) => {
         this.selectedStandardId = selectedStandardId;
         if (selectedStandardId) {
-          // Show the spinner only if a standard is selected and the properties have to be loaded
           this.isSpinnerVisible = true;
         }
-        //TODO - make call to get selected Standard's assigned Material
-        // timeout added for mock purposes, remove when backend is implemented
-        setTimeout(() => {
-          if (selectedStandardId && materials) {
-            this.isSpinnerVisible = false;
-            // this.selectedMaterial = materials.find(m => m.metalId === 'GalvanizedSteel');
-            this.selectedMaterial = 'GalvanizedSteel';
+      });
 
-            if (materials?.length > 0 && this.materials !== materials) {
-              this.materials = materials;
-            }
+    this.hvacStandardsFacade.standards$
+      // skip is used to ensure data is up to date
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.metals$), skip(1))
+      .subscribe(([standards, metals]) => {
+        if (metals && standards) {
+          this.isSpinnerVisible = false;
+          this.selectedMetal = standards.find(s => s.standardId == this.selectedStandardId).metalId;
+
+          if (metals?.length > 0 && this.metals !== metals) {
+            this.metals = metals;
           }
-        }, 1500);
-    });
+        }
+      });
   }
 
-  onSelectClicked(event) {
-
-  }
-
-  onMaterialChanged(event) {
-
+  onMetalChanged(metalId) {
+    const standardName = this.standards.find(s => s.standardId == this.selectedStandardId).name;
+    const metalName = this.metals.find(m => m.metalId == metalId).name;
+    const updateStandardRequest: UpdateStandardRequest = { name: standardName, metalId: metalId, metalName: metalName };
+    this.hvacStandardsFacade.editStandard(this.selectedStandardId, updateStandardRequest);
   }
 
   ngOnDestroy(): void {

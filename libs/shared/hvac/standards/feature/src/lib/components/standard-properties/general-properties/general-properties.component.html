@@ -1,4 +1,6 @@
-<div id="generalProperties" *transloco="let t; read: 'hvacStandards.standards.properties.general'"
+<div
+  id="generalProperties"
+  *transloco="let t; read: 'hvacStandards.standards.properties.general'"
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="medium"
 >
@@ -7,16 +9,21 @@
       {{ t('standardMaterialLabel') }}
     </label>
 
-    <ng-select (change)="onMaterialChanged($event)" (click)="onSelectClicked($event)" [clearable]="false"
-      [searchable]="false" bindLabel="name" bindValue="metalId"
-      name="selectStandardMaterial" id="selectStandardMaterial"
-      [(ngModel)]="selectedMaterial">
-      <ng-option [value]="material.metalId" *ngFor="let material of materials">
-        <span id="{{material.metalId}}">
-          {{material.name}}
+    <ng-select
+      (change)="onMetalChanged($event)"
+      [clearable]="false"
+      [searchable]="false"
+      bindLabel="name"
+      bindValue="metalId"
+      name="selectStandardMaterial"
+      id="selectStandardMaterial"
+      [(ngModel)]="selectedMetal"
+    >
+      <ng-option [value]="metal.metalId" *ngFor="let metal of metals">
+        <span id="{{ metal.metalId }}">
+          {{ metal.name }}
         </span>
       </ng-option>
     </ng-select>
-    
   </form>
 </div>

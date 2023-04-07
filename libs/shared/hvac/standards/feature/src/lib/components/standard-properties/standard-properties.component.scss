@@ -12,9 +12,10 @@
     background: #f3f3f7;
     border: 1px solid $col_neutral_gray_3;
     border-top: none;
-  
+
     &.dx-toolbar {
       background: #f3f3f7;
+      border-right: none;
       & ::ng-deep .dx-toolbar-items-container {
         height: 36px;
       }
@@ -43,12 +44,12 @@
     transition: color ease-in-out 0.3s, border-color ease-in-out 0.3s;
     background-color: unset;
     border-radius: 0px;
-  
+
     &.active {
       background-color: unset;
       color: $col_blue;
       border-bottom-color: $col_blue;
-  
+
       ::ng-deep path {
         fill: $col_blue !important;
       }
@@ -59,5 +60,3 @@
     font-family: 'Open Sans';
   }
 }
-
-
