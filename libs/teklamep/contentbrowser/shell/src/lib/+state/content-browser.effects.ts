@@ -46,15 +46,15 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.updateSelectedFilters),
       withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$),
-      switchMap(([_, selectedFilters]) => {
+      map(([_, selectedFilters]) => {
         if (!selectedFilters.length) {
-          return EMPTY;
+          return undefined;
         }
         const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
         if (lastSelectedFilter.hasChildren && lastSelectedFilter.children && lastSelectedFilter.children.length !== 0) {
-          return of(contentBrowserActions.updateFilterLoading({ loadingState: false }));
+          return contentBrowserActions.updateFilterLoading({ loadingState: false });
         }
-        return of(contentBrowserActions.updateFilterLoading({ loadingState: true }));
+        return contentBrowserActions.updateFilterLoading({ loadingState: true });
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -175,23 +175,21 @@ export class ContentBrowserEffects {
   selectPropertiesFromEditEntity$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.changeEditEntity),
-      switchMap((action) =>
-        of(
-          contentBrowserActions.loadBreadcrumbsForDirectRouting({
-            discipline: this.contentDataService.getProperty(
-              action.editEntity,
-              ComponentPropertyPathConstants.TradeDisciplinesPath
-            ),
-            componentGroup: this.contentDataService.getProperty(
-              action.editEntity,
-              ComponentPropertyPathConstants.ComponentGroupPath
-            ),
-            productType: this.contentDataService.getProperty(
-              action.editEntity,
-              ComponentPropertyPathConstants.ProductTypePath
-            ),
-          })
-        )
+      map((action) =>
+        contentBrowserActions.loadBreadcrumbsForDirectRouting({
+          discipline: this.contentDataService.getProperty(
+            action.editEntity,
+            ComponentPropertyPathConstants.TradeDisciplinesPath
+          ),
+          componentGroup: this.contentDataService.getProperty(
+            action.editEntity,
+            ComponentPropertyPathConstants.ComponentGroupPath
+          ),
+          productType: this.contentDataService.getProperty(
+            action.editEntity,
+            ComponentPropertyPathConstants.ProductTypePath
+          ),
+        })
       ),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -200,18 +198,16 @@ export class ContentBrowserEffects {
   changePreselectedManufacturer$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.loadPreselectedManufacturerForDirectRouting),
-      switchMap((action) => {
-        return of(
-          contentBrowserActions.changeFilterPropertiesForDirectRouting({
-            filters: {
-              manufacturers: [action.manufacturer],
-              discipline: stringEmpty,
-              componentGroup: stringEmpty,
-              productType: stringEmpty,
-              additionalFilters: [],
-            },
-          })
-        );
+      map((action) => {
+        return contentBrowserActions.changeFilterPropertiesForDirectRouting({
+          filters: {
+            manufacturers: [action.manufacturer],
+            discipline: stringEmpty,
+            componentGroup: stringEmpty,
+            productType: stringEmpty,
+            additionalFilters: [],
+          },
+        });
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -247,16 +243,16 @@ export class ContentBrowserEffects {
           this.contentDataService.getDisciplinesByProductType(action.productType),
           this.contentDataService.getComponentGroupsByProductType(action.productType),
         ]).pipe(
-          map(([disciplinesRequest, componentGroupsRequest]) => {
+          map(([disciplinesResult, componentGroupsResult]) => {
             if (
-              disciplinesRequest &&
-              componentGroupsRequest &&
-              disciplinesRequest.length &&
-              componentGroupsRequest.length
+              disciplinesResult &&
+              componentGroupsResult &&
+              disciplinesResult.length &&
+              componentGroupsResult.length
             ) {
               return contentBrowserActions.loadBreadcrumbsForDirectRouting({
-                discipline: disciplinesRequest[0],
-                componentGroup: componentGroupsRequest[0],
+                discipline: disciplinesResult[0],
+                componentGroup: componentGroupsResult[0],
                 productType: action.productType,
               });
             }
