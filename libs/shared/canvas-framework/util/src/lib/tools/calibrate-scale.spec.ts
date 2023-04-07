@@ -13,6 +13,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import CalibrateScaleTool from './calibrate-scale';
+import { CanvasBackgroundManager } from '../core/canvas-background.manager';
 
 describe('CalibrateScaleTool', () => {
   let calibrateScaleTool: CalibrateScaleTool;
@@ -59,6 +60,8 @@ describe('CalibrateScaleTool', () => {
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeNotify');
     spyOn(CallbackInvoker, 'invokePresentCalibratedScaleCallBack');
+
+    spyOn(CanvasBackgroundManager, 'getDpi').and.returnValue(96);
 
     spyOn(Utilities, 'resetActiveTool');
 

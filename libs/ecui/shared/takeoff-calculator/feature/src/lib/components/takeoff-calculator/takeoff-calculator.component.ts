@@ -371,7 +371,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   private unsubscribe = new Subject();
   
   // not sure why we need this, but it probably should be translated
-  public missingUnitPlaceholderText = "Unit";
+  public missingUnitPlaceholderText = " ";
   selectedAnnotationGroup: AnnotationGroup;
   annotationGroups: AnnotationGroup[];
   allUnits: UnitWithCode[];

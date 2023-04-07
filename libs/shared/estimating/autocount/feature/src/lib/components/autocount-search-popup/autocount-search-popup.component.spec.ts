@@ -6,7 +6,13 @@ import {
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { PatternSearchArea, RepeatSearchOptions, RepeatSearchSource, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  PatternSearchArea,
+  RepeatSearchOptions,
+  RepeatSearchSource,
+  SearchResult,
+  SecondarySearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -290,6 +296,7 @@ describe('AutocountSearchPopupComponent', () => {
         url: 'test-url',
         name: 'My Fixture',
         points: undefined,
+        delta: 100,
       });
     });
 
@@ -326,46 +333,54 @@ describe('AutocountSearchPopupComponent', () => {
         url: 'test-url',
         name: 'My Fixture',
         points: workspacePoint,
+        delta: 100,
       });
     });
 
-    it('should create secondary pattern search', () => {
-      component.searchName = 'My Fixture';
-      component.selectedConfidence = 65;
+    [
+      { height: 15, width: 20, expectedDelta: 100 },
+      { height: 55, width: 20, expectedDelta: 110 },
+      { height: 15, width: 60, expectedDelta: 120 },
+    ].forEach((testDouble) =>
+      it('should create secondary pattern search and set delta correctly', () => {
+        component.searchName = 'My Fixture';
+        component.selectedConfidence = 65;
 
-      component.init(
-        'test-url',
-        {
-          patternHeight: 4,
-          patternWidth: 5,
-          patternX: 6,
-          patternY: 7,
-          secondarySearchArea: {
-            searchId: 'parent-search-id',
-            centerX: 8,
-            centerY: 9,
-            height: 2,
-            width: 3,
-            orientation: 0
+        component.init(
+          'test-url',
+          {
+            patternHeight: 4,
+            patternWidth: 5,
+            patternX: 6,
+            patternY: 7,
+            secondarySearchArea: {
+              searchId: 'parent-search-id',
+              centerX: 8,
+              centerY: 9,
+              height: testDouble.height,
+              width: testDouble.width,
+              orientation: 0,
+            },
           },
-        },
-        0
-      );
-      component.search();
+          0
+        );
+        component.search();
 
-      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
-        searchId: 'parent-search-id',
-        x: 6,
-        y: 7,
-        width: 5,
-        height: 4,
-        confidence: 0.65,
-        rotations: [0],
-        url: 'test-url',
-        name: 'My Fixture',
-        points: undefined,
-      });
-    });
+        expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
+          searchId: 'parent-search-id',
+          x: 6,
+          y: 7,
+          width: 5,
+          height: 4,
+          confidence: 0.65,
+          rotations: [0],
+          url: 'test-url',
+          name: 'My Fixture',
+          points: undefined,
+          delta: testDouble.expectedDelta,
+        });
+      })
+    );
 
     it('should reset image data url', () => {
       component.init('', {} as PatternSearchArea, 0);
@@ -431,8 +446,8 @@ describe('AutocountSearchPopupComponent', () => {
       };
       const repeatSearchSource: RepeatSearchSource = {
         searchId: '_searchId_',
-        name: '_newName_'
-      }
+        name: '_newName_',
+      };
 
       expect(autocountFacade.rerunSearch).toHaveBeenCalledWith(repeatSearchSource, '_url_', options);
     });

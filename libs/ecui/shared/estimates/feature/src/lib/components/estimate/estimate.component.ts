@@ -3033,6 +3033,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.titleBarService.updateTitleBarItemName(this.estimate.id, this.estimate.name);    
 
       this.mepEst.name = this.estimate.name;
+
+      // For 2D takeoff pages
+      this.sendMessage('updateEstimate', {estimate: this.mepEst});
+      
       this.sharedEstimateService.updateEstimateName(this.mepEst.id, this.mepEst.name);
       this.transition.updateEstimate();
     } else if (data.fieldName === this.fieldNameForAlternateIds) {
@@ -3055,6 +3059,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.viewState.viewTableRowsChanged(ViewTableRowsChangedReason.estimate);
       this.transition.updateEstimate();
     }
+
+    this.estimatesFacade.updateEstimate(this.mepEst);
+
     // For CM UI RAD only
     // TODO: Delete when Est CM is ready
     const tcu = new TrackableChangeUpdate(
