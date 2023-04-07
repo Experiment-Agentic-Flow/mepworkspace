@@ -3,12 +3,7 @@
  */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import {
-  ContentDataService,
-  FilterProperties,
-  SearchFilterCategory,
-  stringEmpty,
-} from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentDataService, SearchFilterCategory, stringEmpty } from '@hcworkspace/teklamep/contentbrowser/util';
 import { EffectsModule } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -23,6 +18,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import { StateUtil } from './state.util';
+import { testHelperUtil } from './test-helper.util';
 
 describe('Content Browser Effects', () => {
   let storeState: MockStore<{
@@ -30,136 +26,8 @@ describe('Content Browser Effects', () => {
     TreeView: TreeViewState;
     Entity: EntityState;
   }>;
-
-  const newValue = 'test_value';
-  const newArrayValue = ['t', 'e', 's', 't', '_', 'v', 'a', 'l', 'u', 'e'];
-  const newId = 'test_id';
-  const newWarning = {
-    name: 'warning',
-    type: 'warning',
-  };
-  const error = 'error';
-  const testDiscipline = 'discipline';
-  const testDisciplines = ['discipline_1', 'discipline_2', 'discipline_3'];
-  const testComponentGroup = 'componentGroup';
-  const testComponentGroups = ['componentGroup_1', 'componentGroup_2', 'componentGroup_3'];
-  const testManufacturer = 'manufacturer';
-  const testProductType = 'productType';
-
   let cbEffects: ContentBrowserEffects;
   let actions$: Observable<any>;
-
-  const testSearchFilterCategory: SearchFilterCategory = {
-    id: 'test_id',
-    filterKey: undefined,
-    filterHeading: undefined,
-    filterValue: undefined,
-    expanded: false,
-    hasChildren: false,
-    children: [],
-  };
-
-  const testSearchFilterCategoryBreadCrumbsDiscipline: SearchFilterCategory = {
-    ...testSearchFilterCategory,
-    id: 'discipline_id',
-    filterHeading: 'Discipline',
-    hasChildren: true,
-    children: [
-      {
-        ...testSearchFilterCategory,
-        id: 'test_id_children_1',
-        filterHeading: 'discipline',
-        hasChildren: true,
-        children: [
-          {
-            ...testSearchFilterCategory,
-            id: 'test_id_children_1.1',
-            filterHeading: 'discipline',
-            hasChildren: true,
-            children: [
-              {
-                ...testSearchFilterCategory,
-                id: 'test_id_children_1.1.1',
-                filterHeading: 'discipline',
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  };
-
-  const testSearchFilterCategoryBreadCrumbsSelectedFiltersDiscipline = {
-    ...testSearchFilterCategoryBreadCrumbsDiscipline,
-    children: [
-      {
-        ...testSearchFilterCategoryBreadCrumbsDiscipline.children[0],
-        filterHeading: 'Discipline',
-      },
-    ],
-  };
-
-  const testSearchFilterCategoryBreadCrumbsManufacturer: SearchFilterCategory = {
-    ...testSearchFilterCategory,
-    id: 'manufacturer_id',
-    filterHeading: 'Manufacturer',
-    hasChildren: true,
-    children: [
-      {
-        ...testSearchFilterCategory,
-        id: 'test_id_children_1',
-        filterHeading: 'manufacturer',
-        hasChildren: true,
-        children: [
-          {
-            ...testSearchFilterCategory,
-            id: 'test_id_children_1.1',
-            filterHeading: 'manufacturer',
-            hasChildren: true,
-            children: [
-              {
-                ...testSearchFilterCategory,
-                id: 'test_id_children_1.1.1',
-                filterHeading: 'manufacturer',
-                hasChildren: true,
-                children: [],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  };
-
-  const testSearchFilterCategoryBreadCrumbsSelectedFiltersManufacturer = {
-    ...testSearchFilterCategoryBreadCrumbsManufacturer,
-    children: [
-      {
-        ...testSearchFilterCategoryBreadCrumbsManufacturer.children[0],
-        filterHeading: 'Manufacturers',
-        children: [
-          {
-            ...testSearchFilterCategoryBreadCrumbsManufacturer.children[0].children[0],
-            filterHeading: 'manufacturers',
-            children: [
-              {
-                ...testSearchFilterCategoryBreadCrumbsManufacturer.children[0].children[0].children[0],
-                filterHeading: 'manufacturers',
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  };
-
-  const testFilterProperties: FilterProperties = {
-    manufacturers: [],
-    discipline: undefined,
-    componentGroup: undefined,
-    productType: undefined,
-    additionalFilters: [],
-  };
 
   const initialState = {
     error: {
@@ -168,14 +36,14 @@ describe('Content Browser Effects', () => {
     },
     TreeView: {
       isLoadingFilters: false,
-      filterCategories: [testSearchFilterCategory],
+      filterCategories: [testHelperUtil.testSearchFilterCategory],
       selectedFilterKeys: [],
     },
     Entity: {
       editEntity: undefined,
       selectedEntity: undefined,
       isViewCreated: false,
-      filters: testFilterProperties,
+      filters: testHelperUtil.testFilterProperties,
     },
   };
 
@@ -226,13 +94,13 @@ describe('Content Browser Effects', () => {
   it('loadForDirectRouting$', () => {
     actions$ = hot('-a-b-c', {
       a: CBActions.loadPreselectedComponentGroupForDirectRouting({
-        componentGroup: testComponentGroup,
+        componentGroup: testHelperUtil.testComponentGroup,
       }),
       b: CBActions.loadPreselectedManufacturerForDirectRouting({
-        manufacturer: testManufacturer,
+        manufacturer: testHelperUtil.testManufacturer,
       }),
       c: CBActions.loadPreselectedProductTypeForDirectRouting({
-        productType: testProductType,
+        productType: testHelperUtil.testProductType,
       }),
     });
 
@@ -254,7 +122,7 @@ describe('Content Browser Effects', () => {
   it('loadFilterCategoriesSuccess$', () => {
     actions$ = hot('-a', {
       a: CBActions.loadFilterCategoriesSuccess({
-        selectionElementChildren: [testSearchFilterCategory],
+        selectionElementChildren: [testHelperUtil.testSearchFilterCategory],
       }),
     });
 
@@ -269,10 +137,10 @@ describe('Content Browser Effects', () => {
 
   it('loadFilterCategories$', () => {
     const newTestSearchFilterCategory: SearchFilterCategory = {
-      ...testSearchFilterCategory,
+      ...testHelperUtil.testSearchFilterCategory,
       children: [
         {
-          ...testSearchFilterCategory,
+          ...testHelperUtil.testSearchFilterCategory,
           id: 'e',
           children: [],
         },
@@ -282,14 +150,14 @@ describe('Content Browser Effects', () => {
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
-        selectedFilterKeys: newArrayValue,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
         filterCategories: [newTestSearchFilterCategory],
       },
     });
 
     actions$ = hot('-a', {
       a: CBActions.updateSelectedFilters({
-        selection: newValue,
+        selection: testHelperUtil.newValue,
       }),
     });
 
@@ -305,7 +173,7 @@ describe('Content Browser Effects', () => {
   it('loadFilterCategories$ and return EMPTY', () => {
     actions$ = hot('-a', {
       a: CBActions.updateSelectedFilters({
-        selection: newValue,
+        selection: testHelperUtil.newValue,
       }),
     });
 
@@ -314,13 +182,13 @@ describe('Content Browser Effects', () => {
 
   it('loadFilterCategories$ when the child has also have a child', () => {
     const newTestSearchFilterCategory: SearchFilterCategory = {
-      ...testSearchFilterCategory,
+      ...testHelperUtil.testSearchFilterCategory,
       children: [
         {
-          ...testSearchFilterCategory,
+          ...testHelperUtil.testSearchFilterCategory,
           id: 'e',
           hasChildren: true,
-          children: [testSearchFilterCategory],
+          children: [testHelperUtil.testSearchFilterCategory],
         },
       ],
     };
@@ -328,14 +196,14 @@ describe('Content Browser Effects', () => {
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
-        selectedFilterKeys: newArrayValue,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
         filterCategories: [newTestSearchFilterCategory],
       },
     });
 
     actions$ = hot('-a', {
       a: CBActions.updateSelectedFilters({
-        selection: newValue,
+        selection: testHelperUtil.newValue,
       }),
     });
 
@@ -356,14 +224,14 @@ describe('Content Browser Effects', () => {
     });
 
     expect(cbEffects.loadFilterCategories$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
   it('createView$', () => {
     actions$ = hot('-a', {
       a: CBActions.createView({
-        filters: testFilterProperties,
+        filters: testHelperUtil.testFilterProperties,
       }),
     });
 
@@ -383,10 +251,10 @@ describe('Content Browser Effects', () => {
       }),
     });
 
-    spyOn((cbEffects as any).contentDataService, 'createView').and.throwError(error);
+    spyOn((cbEffects as any).contentDataService, 'createView').and.throwError(testHelperUtil.error);
 
     expect(cbEffects.createView$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
@@ -395,11 +263,15 @@ describe('Content Browser Effects', () => {
       a: CBActions.loadManufacturersAndDisciplines(),
     });
 
-    spyOn((cbEffects as any).contentDataService, 'getInitialData').and.returnValue(of([testSearchFilterCategory]));
+    spyOn((cbEffects as any).contentDataService, 'getInitialData').and.returnValue(
+      of([testHelperUtil.testSearchFilterCategory])
+    );
 
     expect(cbEffects.loadManufacturersAndCategories$).toBeObservable(
       hot('-a', {
-        a: CBActions.loadFilterCategoriesSuccess({ selectionElementChildren: [testSearchFilterCategory] }),
+        a: CBActions.loadFilterCategoriesSuccess({
+          selectionElementChildren: [testHelperUtil.testSearchFilterCategory],
+        }),
       })
     );
   });
@@ -409,16 +281,16 @@ describe('Content Browser Effects', () => {
       a: CBActions.loadManufacturersAndDisciplines(),
     });
 
-    spyOn((cbEffects as any).contentDataService, 'getInitialData').and.throwError(error);
+    spyOn((cbEffects as any).contentDataService, 'getInitialData').and.throwError(testHelperUtil.error);
 
     expect(cbEffects.loadManufacturersAndCategories$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
   it('loadDataByLevel$ with no selectedFilter.length', () => {
     actions$ = hot('-a', {
-      a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
+      a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
     });
 
     expect(cbEffects.loadDataByLevel$).toBeObservable(
@@ -430,31 +302,31 @@ describe('Content Browser Effects', () => {
 
   it('loadDataByLevel$ with headingList.length equal 2', () => {
     const newTestSearchFilterCategory: SearchFilterCategory = {
-      ...testSearchFilterCategory,
+      ...testHelperUtil.testSearchFilterCategory,
     };
 
     storeState.setState({
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
-        selectedFilterKeys: newArrayValue,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
         filterCategories: [newTestSearchFilterCategory],
       },
     });
 
     actions$ = hot('-a', {
-      a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
+      a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
     });
 
     spyOn((cbEffects as any).contentDataService, 'getManufacturerOrDisciplineFilteredList').and.returnValue(
-      of([testSearchFilterCategory])
+      of([testHelperUtil.testSearchFilterCategory])
     );
     spyOn(StateUtil, 'findHeadingById').and.returnValue(['a', 'b']);
 
     expect(cbEffects.loadDataByLevel$).toBeObservable(
       hot('-a', {
         a: CBActions.loadFilterCategoriesSuccess({
-          selectionElementChildren: [testSearchFilterCategory],
+          selectionElementChildren: [testHelperUtil.testSearchFilterCategory],
         }),
       })
     );
@@ -462,102 +334,93 @@ describe('Content Browser Effects', () => {
 
   it('loadDataByLevel$ with headingList.length equal 3', () => {
     const newTestSearchFilterCategory: SearchFilterCategory = {
-      ...testSearchFilterCategory,
+      ...testHelperUtil.testSearchFilterCategory,
     };
     storeState.setState({
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
-        selectedFilterKeys: newArrayValue,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
         filterCategories: [newTestSearchFilterCategory],
       },
     });
 
     actions$ = hot('-a', {
-      a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
+      a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
     });
 
     spyOn((cbEffects as any).contentDataService, 'getComponentGroupFilteredList').and.returnValue(
-      of([testSearchFilterCategory])
+      of([testHelperUtil.testSearchFilterCategory])
     );
     spyOn(StateUtil, 'findHeadingById').and.returnValue(['a', 'b', 'c']);
 
     expect(cbEffects.loadDataByLevel$).toBeObservable(
       hot('-a', {
         a: CBActions.loadFilterCategoriesSuccess({
-          selectionElementChildren: [testSearchFilterCategory],
+          selectionElementChildren: [testHelperUtil.testSearchFilterCategory],
         }),
       })
     );
   });
 
-  //TO DO
-  // take a one more time look to why it's failing
-
-  // fit('loadDataByLevel$ with headingList.length equal 2', () => {
-  //   const testSearchFilterCategory2: SearchFilterCategory = {
-  //     id: 'test_id',
-  //     filterKey: undefined,
-  //     filterHeading: undefined,
-  //     filterValue: undefined,
-  //     expanded: false,
-  //     hasChildren: false,
-  //     children: [
-  //       {
-  //         id: 'test_id_child',
-  //         filterKey: undefined,
-  //         filterHeading: undefined,
-  //         filterValue: undefined,
-  //         expanded: false,
-  //         hasChildren: false,
-  //         children: [],
-  //       },
-  //     ],
-  //   };
-
-  //   storeState.setState({
-  //     ...initialState,
-  //     TreeView: {
-  //       ...initialState.TreeView,
-  //       selectedFilterKeys: newArrayValue,
-  //       filterCategories: [testSearchFilterCategory2],
-  //     },
-  //   });
-
-  //   actions$ = hot('-a', {
-  //     a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
-  //   });
-
-  //   expect(cbEffects.loadDataByLevel$).toBeObservable(
-  //     hot('-a', {
-  //       a: CBActions.loadFilterCategoriesSuccess({
-  //         selectionElementChildren: [testSearchFilterCategory],
-  //       }),
-  //     })
-  //   );
-  // });
-
   it('loadDataByLevel$ - throw error', () => {
     actions$ = hot('-#', {
-      a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
+      a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
     });
 
-    expect(cbEffects.loadManufacturersAndCategories$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+    expect(cbEffects.loadDataByLevel$).toBeObservable(
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
+    );
+  });
+
+  it('loadDataByLevel$ with headingList.length bigger than 3', () => {
+    const newTestSearchFilterCategory: SearchFilterCategory = {
+      ...testHelperUtil.testSearchFilterCategory,
+      id: 'e',
+      children: [
+        {
+          ...testHelperUtil.testSearchFilterCategory,
+        },
+      ],
+    };
+    storeState.setState({
+      ...initialState,
+      TreeView: {
+        ...initialState.TreeView,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
+        filterCategories: [newTestSearchFilterCategory],
+      },
+    });
+
+    actions$ = hot('-a', {
+      a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
+    });
+
+    spyOn((cbEffects as any).contentDataService, 'getComponentGroupFilteredList').and.returnValue(
+      of([testHelperUtil.testSearchFilterCategory])
+    );
+    spyOn(StateUtil, 'findHeadingById').and.returnValue(['a', 'b', 'c', 'd']);
+
+    expect(cbEffects.loadDataByLevel$).toBeObservable(
+      hot('-a', {
+        a: CBActions.loadFilterCategoriesSuccess({
+          selectionElementChildren: [testHelperUtil.testSearchFilterCategory],
+        }),
+      })
     );
   });
 
   it('changeEditEntity$ when editEntity exists', () => {
     actions$ = hot('-a', {
-      a: CBActions.initializeEditMode({ trimbleId: newId }),
+      a: CBActions.initializeEditMode({ trimbleId: testHelperUtil.newId }),
     });
 
-    spyOn((cbEffects as any).contentDataService, 'getComponentById').and.returnValue(of(newValue));
+    spyOn((cbEffects as any).contentDataService, 'getComponentById').and.returnValue(of(testHelperUtil.newValue));
 
     expect(cbEffects.changeEditEntity$).toBeObservable(
       hot('-a', {
         a: CBActions.changeEditEntity({
-          editEntity: newValue,
+          editEntity: testHelperUtil.newValue,
         }),
       })
     );
@@ -565,7 +428,7 @@ describe('Content Browser Effects', () => {
 
   it('changeEditEntity$ when editEntity does not exists', () => {
     actions$ = hot('-a', {
-      a: CBActions.initializeEditMode({ trimbleId: newId }),
+      a: CBActions.initializeEditMode({ trimbleId: testHelperUtil.newId }),
     });
 
     const wrongEditComponent = {
@@ -587,37 +450,45 @@ describe('Content Browser Effects', () => {
 
   it('changeEditEntity$ - throw error', () => {
     actions$ = hot('-#', {
-      a: CBActions.initializeEditMode({ trimbleId: newId }),
+      a: CBActions.initializeEditMode({ trimbleId: testHelperUtil.newId }),
     });
 
     expect(cbEffects.changeEditEntity$).toBeObservable(
-      hot('-(a|)', { a: CBActions.changeEditEntityFail({ errorObject: error, errorType: error }) })
+      hot('-(a|)', {
+        a: CBActions.changeEditEntityFail({ errorObject: testHelperUtil.error, errorType: testHelperUtil.error }),
+      })
     );
   });
 
   it('changeEditEntityFail$ - display warning', () => {
     actions$ = hot('-a', {
-      a: CBActions.changeEditEntityFail({ errorObject: newWarning, errorType: newWarning.type }),
+      a: CBActions.changeEditEntityFail({
+        errorObject: testHelperUtil.newWarning,
+        errorType: testHelperUtil.newWarning.type,
+      }),
     });
 
     expect(cbEffects.changeEditEntityFail$).toBeObservable(
-      hot('-a', { a: fromSharedState.displayWarning({ newWarning: newWarning }) })
+      hot('-a', { a: fromSharedState.displayWarning({ newWarning: testHelperUtil.newWarning }) })
     );
   });
 
   it('changeEditEntityFail$ - display error', () => {
     actions$ = hot('-a', {
-      a: CBActions.changeEditEntityFail({ errorObject: error, errorType: error }),
+      a: CBActions.changeEditEntityFail({ errorObject: testHelperUtil.error, errorType: testHelperUtil.error }),
     });
 
     expect(cbEffects.changeEditEntityFail$).toBeObservable(
-      hot('-a', { a: fromSharedState.displayError({ newError: error }) })
+      hot('-a', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
   it('initializeSelectionPageAfterNullEditEntity$', () => {
     actions$ = hot('-a', {
-      a: CBActions.changeEditEntityFail({ errorObject: newWarning, errorType: newWarning.type }),
+      a: CBActions.changeEditEntityFail({
+        errorObject: testHelperUtil.newWarning,
+        errorType: testHelperUtil.newWarning.type,
+      }),
     });
 
     expect(cbEffects.initializeSelectionPageAfterNullEditEntity$).toBeObservable(
@@ -627,21 +498,21 @@ describe('Content Browser Effects', () => {
 
   it('selectPropertiesFromEditEntity$', () => {
     actions$ = hot('-a', {
-      a: CBActions.changeEditEntity({ editEntity: newValue }),
+      a: CBActions.changeEditEntity({ editEntity: testHelperUtil.newValue }),
     });
 
     spyOn((cbEffects as any).contentDataService, 'getProperty').and.returnValues(
-      testDiscipline,
-      testComponentGroup,
-      testProductType
+      testHelperUtil.testDiscipline,
+      testHelperUtil.testComponentGroup,
+      testHelperUtil.testProductType
     );
 
     expect(cbEffects.selectPropertiesFromEditEntity$).toBeObservable(
       hot('-a', {
         a: CBActions.loadBreadcrumbsForDirectRouting({
-          discipline: testDiscipline,
-          componentGroup: testComponentGroup,
-          productType: testProductType,
+          discipline: testHelperUtil.testDiscipline,
+          componentGroup: testHelperUtil.testComponentGroup,
+          productType: testHelperUtil.testProductType,
         }),
       })
     );
@@ -649,18 +520,18 @@ describe('Content Browser Effects', () => {
 
   it('selectPropertiesFromEditEntity$ - throw error', () => {
     actions$ = hot('-#', {
-      a: CBActions.changeEditEntity({ editEntity: newValue }),
+      a: CBActions.changeEditEntity({ editEntity: testHelperUtil.newValue }),
     });
 
     expect(cbEffects.selectPropertiesFromEditEntity$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
   it('changePreselectedManufacturer$', () => {
     actions$ = hot('-a', {
       a: CBActions.loadPreselectedManufacturerForDirectRouting({
-        manufacturer: testManufacturer,
+        manufacturer: testHelperUtil.testManufacturer,
       }),
     });
 
@@ -668,7 +539,7 @@ describe('Content Browser Effects', () => {
       hot('-a', {
         a: CBActions.changeFilterPropertiesForDirectRouting({
           filters: {
-            manufacturers: [testManufacturer],
+            manufacturers: [testHelperUtil.testManufacturer],
             discipline: stringEmpty,
             componentGroup: stringEmpty,
             productType: stringEmpty,
@@ -682,29 +553,31 @@ describe('Content Browser Effects', () => {
   it('changePreselectedManufacturer$ - throw error', () => {
     actions$ = hot('-#', {
       a: CBActions.loadPreselectedManufacturerForDirectRouting({
-        manufacturer: newValue,
+        manufacturer: testHelperUtil.newValue,
       }),
     });
 
     expect(cbEffects.changePreselectedManufacturer$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
   it('changePreselectedComponentGroup$', () => {
     actions$ = hot('-a', {
       a: CBActions.loadPreselectedComponentGroupForDirectRouting({
-        componentGroup: testComponentGroup,
+        componentGroup: testHelperUtil.testComponentGroup,
       }),
     });
 
-    spyOn((cbEffects as any).contentDataService, 'getDisciplinesByComponentGroup').and.returnValue(of(testDisciplines));
+    spyOn((cbEffects as any).contentDataService, 'getDisciplinesByComponentGroup').and.returnValue(
+      of(testHelperUtil.testDisciplines)
+    );
 
     expect(cbEffects.changePreselectedComponentGroup$).toBeObservable(
       hot('-a', {
         a: CBActions.loadBreadcrumbsForDirectRouting({
-          discipline: testDisciplines[0],
-          componentGroup: testComponentGroup,
+          discipline: testHelperUtil.testDisciplines[0],
+          componentGroup: testHelperUtil.testComponentGroup,
           productType: stringEmpty,
         }),
       })
@@ -714,7 +587,7 @@ describe('Content Browser Effects', () => {
   it('changePreselectedComponentGroup$', () => {
     actions$ = hot('-a', {
       a: CBActions.loadPreselectedComponentGroupForDirectRouting({
-        componentGroup: testComponentGroup,
+        componentGroup: testHelperUtil.testComponentGroup,
       }),
     });
 
@@ -730,33 +603,35 @@ describe('Content Browser Effects', () => {
   it('changePreselectedComponentGroup$ - throw error', () => {
     actions$ = hot('-#', {
       a: CBActions.loadPreselectedComponentGroupForDirectRouting({
-        componentGroup: testComponentGroup,
+        componentGroup: testHelperUtil.testComponentGroup,
       }),
     });
 
     expect(cbEffects.changePreselectedComponentGroup$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
   it('changePreselectedProductType$', () => {
     actions$ = hot('-a', {
       a: CBActions.loadPreselectedProductTypeForDirectRouting({
-        productType: testProductType,
+        productType: testHelperUtil.testProductType,
       }),
     });
 
-    spyOn((cbEffects as any).contentDataService, 'getDisciplinesByProductType').and.returnValue(of(testDisciplines));
+    spyOn((cbEffects as any).contentDataService, 'getDisciplinesByProductType').and.returnValue(
+      of(testHelperUtil.testDisciplines)
+    );
     spyOn((cbEffects as any).contentDataService, 'getComponentGroupsByProductType').and.returnValue(
-      of(testComponentGroups)
+      of(testHelperUtil.testComponentGroups)
     );
 
     expect(cbEffects.changePreselectedProductType$).toBeObservable(
       hot('-a', {
         a: CBActions.loadBreadcrumbsForDirectRouting({
-          discipline: testDisciplines[0],
-          componentGroup: testComponentGroups[0],
-          productType: testProductType,
+          discipline: testHelperUtil.testDisciplines[0],
+          componentGroup: testHelperUtil.testComponentGroups[0],
+          productType: testHelperUtil.testProductType,
         }),
       })
     );
@@ -765,21 +640,21 @@ describe('Content Browser Effects', () => {
   it('changePreselectedProductType$ - throw error', () => {
     actions$ = hot('-#', {
       a: CBActions.loadPreselectedProductTypeForDirectRouting({
-        productType: testProductType,
+        productType: testHelperUtil.testProductType,
       }),
     });
 
     expect(cbEffects.changePreselectedProductType$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
   it('loadBreadcrumbsForDirectRouting$', () => {
     actions$ = hot('-a', {
       a: CBActions.loadBreadcrumbsForDirectRouting({
-        discipline: testDiscipline,
-        componentGroup: testComponentGroup,
-        productType: testProductType,
+        discipline: testHelperUtil.testDiscipline,
+        componentGroup: testHelperUtil.testComponentGroup,
+        productType: testHelperUtil.testProductType,
       }),
     });
 
@@ -788,9 +663,9 @@ describe('Content Browser Effects', () => {
         a: CBActions.changeFilterPropertiesForDirectRouting({
           filters: {
             manufacturers: [],
-            discipline: testDiscipline,
-            componentGroup: testComponentGroup,
-            productType: testProductType,
+            discipline: testHelperUtil.testDiscipline,
+            componentGroup: testHelperUtil.testComponentGroup,
+            productType: testHelperUtil.testProductType,
             additionalFilters: [],
           },
         }),
@@ -803,8 +678,8 @@ describe('Content Browser Effects', () => {
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
-        selectedFilterKeys: newArrayValue,
-        filterCategories: [testSearchFilterCategoryBreadCrumbsDiscipline],
+        selectedFilterKeys: testHelperUtil.newArrayValue,
+        filterCategories: [testHelperUtil.testSearchFilterCategoryBreadCrumbsDiscipline],
       },
     });
 
@@ -812,9 +687,9 @@ describe('Content Browser Effects', () => {
       a: CBActions.changeFilterPropertiesForDirectRouting({
         filters: {
           manufacturers: [],
-          discipline: testDiscipline,
+          discipline: testHelperUtil.testDiscipline,
           componentGroup: 'discipline',
-          productType: testProductType,
+          productType: testHelperUtil.testProductType,
           additionalFilters: [],
         },
       }),
@@ -823,7 +698,7 @@ describe('Content Browser Effects', () => {
     expect(cbEffects.loadBreadcrumbsDataForDirectRouting$).toBeObservable(
       hot('-a', {
         a: CBActions.loadFilterCategoriesForDirectRoutingSuccess({
-          selectionElementChildren: [testSearchFilterCategoryBreadCrumbsDiscipline],
+          selectionElementChildren: [testHelperUtil.testSearchFilterCategoryBreadCrumbsDiscipline],
         }),
       })
     );
@@ -834,8 +709,8 @@ describe('Content Browser Effects', () => {
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
-        selectedFilterKeys: newArrayValue,
-        filterCategories: [testSearchFilterCategoryBreadCrumbsManufacturer],
+        selectedFilterKeys: testHelperUtil.newArrayValue,
+        filterCategories: [testHelperUtil.testSearchFilterCategoryBreadCrumbsManufacturer],
       },
     });
 
@@ -845,26 +720,26 @@ describe('Content Browser Effects', () => {
           manufacturers: ['manufacturer', 'manufecturer_2'],
           discipline: undefined,
           componentGroup: 'manufacturer',
-          productType: testProductType,
+          productType: testHelperUtil.testProductType,
           additionalFilters: [],
         },
       }),
     });
 
     spyOn((cbEffects as any).contentDataService, 'getInitialData').and.returnValue(
-      of([testSearchFilterCategoryBreadCrumbsManufacturer])
+      of([testHelperUtil.testSearchFilterCategoryBreadCrumbsManufacturer])
     );
     spyOn((cbEffects as any).contentDataService, 'getManufacturerOrDisciplineFilteredList').and.returnValue(
-      of([testSearchFilterCategoryBreadCrumbsManufacturer.children[0].children[0]])
+      of([testHelperUtil.testSearchFilterCategoryBreadCrumbsManufacturer.children[0].children[0]])
     );
     spyOn((cbEffects as any).contentDataService, 'getComponentGroupFilteredList').and.returnValue(
-      of([testSearchFilterCategoryBreadCrumbsManufacturer.children[0].children[0].children[0]])
+      of([testHelperUtil.testSearchFilterCategoryBreadCrumbsManufacturer.children[0].children[0].children[0]])
     );
 
     expect(cbEffects.loadBreadcrumbsDataForDirectRouting$).toBeObservable(
       hot('-a', {
         a: CBActions.loadFilterCategoriesForDirectRoutingSuccess({
-          selectionElementChildren: [testSearchFilterCategoryBreadCrumbsManufacturer],
+          selectionElementChildren: [testHelperUtil.testSearchFilterCategoryBreadCrumbsManufacturer],
         }),
       })
     );
@@ -884,7 +759,7 @@ describe('Content Browser Effects', () => {
     });
 
     expect(cbEffects.loadBreadcrumbsDataForDirectRouting$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
@@ -906,7 +781,7 @@ describe('Content Browser Effects', () => {
 
     actions$ = hot('-a', {
       a: CBActions.loadFilterCategoriesForDirectRoutingSuccess({
-        selectionElementChildren: [testSearchFilterCategoryBreadCrumbsSelectedFiltersDiscipline],
+        selectionElementChildren: [testHelperUtil.testSearchFilterCategoryBreadCrumbsSelectedFiltersDiscipline],
       }),
     });
 
@@ -933,7 +808,7 @@ describe('Content Browser Effects', () => {
 
     actions$ = hot('-a', {
       a: CBActions.loadFilterCategoriesForDirectRoutingSuccess({
-        selectionElementChildren: [testSearchFilterCategoryBreadCrumbsSelectedFiltersManufacturer],
+        selectionElementChildren: [testHelperUtil.testSearchFilterCategoryBreadCrumbsSelectedFiltersManufacturer],
       }),
     });
 
@@ -944,7 +819,7 @@ describe('Content Browser Effects', () => {
 
   it('changeSelectedLevel$ - return SelectedDiscipline', () => {
     const newTestSearchFilterCategory: SearchFilterCategory = {
-      ...testSearchFilterCategory,
+      ...testHelperUtil.testSearchFilterCategory,
     };
     const headings = ['Discipline', 'Discipline_2'];
 
@@ -952,13 +827,13 @@ describe('Content Browser Effects', () => {
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
-        selectedFilterKeys: newArrayValue,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
         filterCategories: [newTestSearchFilterCategory],
       },
     });
 
     actions$ = hot('-a', {
-      a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
+      a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
     });
 
     spyOn(StateUtil, 'findHeadingById').and.returnValue(headings);
@@ -972,23 +847,23 @@ describe('Content Browser Effects', () => {
     );
   });
 
-  it('changeSelectedLevel$ - return SelectedDiscipline', () => {
+  it('changeSelectedLevel$ - return SelectedManufacturer', () => {
     const newTestSearchFilterCategory: SearchFilterCategory = {
-      ...testSearchFilterCategory,
+      ...testHelperUtil.testSearchFilterCategory,
     };
-    const headings = ['Discipline', 'Discipline_2'];
+    const headings = ['Manufacturer', 'Manufacturer_2'];
 
     storeState.setState({
       ...initialState,
       TreeView: {
         ...initialState.TreeView,
-        selectedFilterKeys: newArrayValue,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
         filterCategories: [newTestSearchFilterCategory],
       },
     });
 
     actions$ = hot('-a', {
-      a: CBActions.updateSelectedFilters({ selection: testSearchFilterCategory }),
+      a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
     });
 
     spyOn(StateUtil, 'findHeadingById').and.returnValue(headings);
@@ -998,6 +873,122 @@ describe('Content Browser Effects', () => {
         a: CBActions.changeSelectedManufacturer({
           selected: [headings[1]],
         }),
+      })
+    );
+  });
+
+  it('changeSelectedLevel$ - return SelectedComponentGroup', () => {
+    const newTestSearchFilterCategory: SearchFilterCategory = {
+      ...testHelperUtil.testSearchFilterCategory,
+    };
+    const headings = ['ComponentGroup', 'ComponentGroup_2', 'ComponentGroup_3'];
+
+    storeState.setState({
+      ...initialState,
+      TreeView: {
+        ...initialState.TreeView,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
+        filterCategories: [newTestSearchFilterCategory],
+      },
+    });
+
+    actions$ = hot('-a', {
+      a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
+    });
+
+    spyOn(StateUtil, 'findHeadingById').and.returnValue(headings);
+
+    expect(cbEffects.changeSelectedLevel$).toBeObservable(
+      hot('-a', {
+        a: CBActions.changeSelectedComponentGroup({
+          selected: headings[2],
+        }),
+      })
+    );
+  });
+
+  it('changeSelectedLevel$ - return SelectedProductType', () => {
+    const newTestSearchFilterCategory: SearchFilterCategory = {
+      ...testHelperUtil.testSearchFilterCategory,
+    };
+    const headings = ['SelectedProductType', 'SelectedProductType_2', 'SelectedProductType_3', 'SelectedProductType_4'];
+
+    storeState.setState({
+      ...initialState,
+      TreeView: {
+        ...initialState.TreeView,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
+        filterCategories: [newTestSearchFilterCategory],
+      },
+    });
+
+    actions$ = hot('-a', {
+      a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
+    });
+
+    spyOn(StateUtil, 'findHeadingById').and.returnValue(headings);
+
+    expect(cbEffects.changeSelectedLevel$).toBeObservable(
+      hot('-a', {
+        a: CBActions.changeSelectedProductType({
+          selected: headings[3],
+        }),
+      })
+    );
+  });
+
+  it('changeSelectedLevel$ - return SelectedManufacturerOrDiscipline', () => {
+    const newTestSearchFilterCategory: SearchFilterCategory = {
+      ...testHelperUtil.testSearchFilterCategory,
+    };
+    const headings = [
+      'ManufacturerOrDiscipline',
+      'ManufacturerOrDiscipline_2',
+      'ManufacturerOrDiscipline_3',
+      'ManufacturerOrDiscipline_4',
+      'ManufacturerOrDiscipline_5',
+    ];
+
+    storeState.setState({
+      ...initialState,
+      TreeView: {
+        ...initialState.TreeView,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
+        filterCategories: [newTestSearchFilterCategory],
+      },
+    });
+
+    actions$ = hot('-a', {
+      a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
+    });
+
+    spyOn(StateUtil, 'findHeadingById').and.returnValue(headings);
+
+    expect(cbEffects.changeSelectedLevel$).toBeObservable(
+      hot('-a', {
+        a: CBActions.changeSelectedManufacturerOrDiscipline(),
+      })
+    );
+  });
+
+  it('changeSelectedLevel$ - throw error', () => {
+    actions$ = hot('-#', {
+      a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
+    });
+
+    expect(cbEffects.changeSelectedLevel$).toBeObservable(
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
+    );
+  });
+
+  it('navigateToDetails$', () => {
+    actions$ = hot('-a', {
+      a: CBActions.changeSelectedProductType({ selected: 'productType' }),
+    });
+
+    expect(cbEffects.navigateToDetails$).toBeObservable(
+      hot('-a', {
+        a: CBActions.resetDetailsFilters(),
       })
     );
   });
