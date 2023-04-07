@@ -93,11 +93,19 @@ export class FieldPath {
                 obj = obj[part];
             }
 
-            obj[part] = value;
+            if (value !== undefined) 
+                obj[part] = value;
+            else if (obj[part])
+                delete obj[part];
+
             return obj;
         }
 
-        dataItem[fieldName] = value;
+        if (value !== undefined)
+            dataItem[fieldName] = value;
+        else
+            delete dataItem[fieldName];
+
         return dataItem;
     }
 
@@ -199,6 +207,41 @@ export class FieldPath {
         }
 
         return newParts.join(".");
+    }
+
+
+    static combinePathArrays(pathArray1: string[], pathArray2: string[]): string[] {
+      let pathArray = [];
+      if (pathArray1 && Array.isArray(pathArray1))
+        pathArray = [...pathArray1];
+
+      if (pathArray2 && Array.isArray(pathArray2))
+        pathArray2.forEach(path => { 
+            if (pathArray.indexOf(path) < 0) 
+              pathArray.push(path);
+        });
+
+      return pathArray;
+    }    
+
+    // return 0 on empty string else the number of parts in the path
+    static countPathParts(path: string): number {
+      let count = path ? 1 : 0;
+      for (let ix = 0; ix < path.length; ++ix) {
+        const char = path.charAt(ix);
+        if (char === '.' || char === '[')
+          ++count;
+      }
+      return count;
+     
+    }
+    
+    static sortPropertyPaths(paths: string[]): string[] {
+      paths.sort((a, b) => {
+          return FieldPath.countPathParts(a) - FieldPath.countPathParts(b); 
+      });
+
+      return paths;
     }
 
     static getPropertyPathsFromObject(obj: object, maxDepth?: number, soFar?: string): string[] {

@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade, linkAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EcuiGraphicalTakeoffStateService } from './ecui-graphical-takeoff-state.service';
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { EstimateItemsFacade, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockService } from 'ng-mocks';
 
 describe('GraphicalTakeoffStateService', () => {
@@ -133,4 +133,27 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(result[0]).toEqual(estimate);
   });
+
+  it('coverage', () => {
+    const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
+    const a = { id: "1", area: 3, length: 2} as Annotation;
+    const ag = { id: "1", annotations: [a]} as AnnotationGroup;
+
+    service.unlinkTakeoffs([]);
+    service.linkAnnotationGroup("1", "2");    
+    service.setSelectedAnnotations("1", []);
+    let count = service.getAnnotationGroupCount(undefined);
+    let length = service.getAnnotationGroupLength(undefined);
+    let area = service.getAnnotationGroupArea(undefined);
+    expect(count).toBeUndefined();
+    expect(length).toBeUndefined();
+    expect(area).toBeUndefined();
+
+    count = service.getAnnotationGroupCount(ag);
+    length = service.getAnnotationGroupLength(ag);
+    area = service.getAnnotationGroupArea(ag);
+    expect(count).toBeUndefined();
+    expect(length).toBe(2);
+    expect(area).toBe(3);    
+  });  
 });

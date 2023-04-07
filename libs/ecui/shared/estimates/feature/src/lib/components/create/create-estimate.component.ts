@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPEstimateDto, CreateMEPEstimateDto, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { NameAndId } from "@hcworkspace/ecui/utils-common";
 import { Subject } from 'rxjs';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import {
@@ -26,7 +27,7 @@ export class EstimateValidator {
     return TextInputValidator.clearErrorCode(name);
   }
 
-  static validateNameBlur(name: TextInputLogic, estimates: MEPEstimateDto[]): boolean {
+  static validateNameBlur(name: TextInputLogic, estimates: NameAndId[]): boolean {
     if (!TextInputValidator.validateRequired(name)) {
       return false;
     }
@@ -109,11 +110,11 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   }
 
   untitled: string;
-  estimates: MEPEstimateDto[] = [];
+  estimates: NameAndId[] = [];
   private userName: string;
 
   ngOnInit() {
-    this.unitLogic.value = 'sqft';
+    this.unitLogic.value = this.unitRepository.getBaseAreaUnit();
     //check for loaded flag first and then fetch the estimates list
     //while checking the estimates list directly, if it is not loaded then it will return [], which leads to bug MEPTW-2723
     this.estimatesFacade.loaded$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((isLoaded) => {

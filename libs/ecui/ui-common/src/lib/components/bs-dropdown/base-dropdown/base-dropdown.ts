@@ -12,8 +12,10 @@ export class BsBaseItem {
   isSvgIcon: boolean = false;
   childList: BsBaseItem[];
   
-  constructor(text: string) {
+  constructor(text: string, key?: string) {
     this.text = text;
+    if (key != undefined)
+      this.key = key;
   }
 
   static sourceToItems(
