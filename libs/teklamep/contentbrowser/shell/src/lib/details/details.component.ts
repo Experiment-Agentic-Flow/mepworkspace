@@ -13,7 +13,7 @@ import { ContentbrowserPropertiesPipe, ContentDataService } from '@hcworkspace/t
 import { FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
-import { first } from 'rxjs/operators';
+import { distinctUntilChanged, first } from 'rxjs/operators';
 import { CbDropdownFilter, CbSliderFilter } from '../models/content-browser-filters';
 import { FilterManager } from './filter-manager';
 import { ICategoryMapper } from './categories/category-mapper-interface';
@@ -73,7 +73,6 @@ export class DetailsComponent implements OnInit {
     ContentDataService.components.haveloaded = false;
     this.setError();
     this.setFilterProperties();
-    this.initializeFilters();
     this.setViewCreationEmitter();
     if (UserConfig.TrimbleIdForEdit) {
       this.contentBrowserFacade.editEntity$.pipe(first((item) => item.componentId)).subscribe((editEntity) => {
@@ -103,6 +102,7 @@ export class DetailsComponent implements OnInit {
     if (!this.filterProperties) {
       return;
     }
+    this.filterData.dataSource = [];
     this.filterManager = new FilterManager(
       this.filterData,
       this.dataService,
@@ -136,16 +136,27 @@ export class DetailsComponent implements OnInit {
    * set view creation emitter
    */
   private setViewCreationEmitter() {
-    this.contentBrowserFacade.isViewCreated$.pipe(first((value) => value === true)).subscribe((result) => {
-      this.viewCreationEmitter.complete();
+    this.contentBrowserFacade.isViewCreated$.pipe(distinctUntilChanged()).subscribe((result) => {
+      if (result) {
+        this.viewCreationEmitter.complete();
+      } else {
+        this.viewCreationEmitter = new EventEmitter();
+      }
     });
   }
 
   private setFilterProperties() {
-    this.contentBrowserFacade.filterProperties$.subscribe((filters) => {
-      this.filterProperties = filters;
-      this.resetEntityList();
-    });
+    this.contentBrowserFacade.filterProperties$
+      .pipe(
+        distinctUntilChanged((firstProperties, secondProperties) =>
+          this.dataService.areFilterPropertiesEqual(firstProperties, secondProperties)
+        )
+      )
+      .subscribe((filters) => {
+        this.filterProperties = filters;
+        this.resetEntityList();
+        this.initializeFilters();
+      });
   }
 
   private createCategoryMapper(): ICategoryMapper {
