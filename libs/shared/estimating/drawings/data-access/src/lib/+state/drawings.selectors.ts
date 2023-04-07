@@ -144,6 +144,8 @@ const getDrawingsListFilterText = createSelector(getDrawingsState, (state) => st
 
 const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.drawingOverlayList);
 
+const getIsDownloadDrawingOverlayInProgress = createSelector(getDrawingsState, (state) => state.isDownloadDrawingOverlayInProgress);
+
 export const drawingsQuery = {
   getDrawingsLoaded,
   getScalesLoaded,
@@ -178,4 +180,5 @@ export const drawingsQuery = {
   getDrawingsListFilterText,
 
   getDrawingOverlayList,
+  getIsDownloadDrawingOverlayInProgress
 };
