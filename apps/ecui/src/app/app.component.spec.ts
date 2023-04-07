@@ -43,6 +43,7 @@ import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/sha
 import { ROUTE_PATHS } from './app.constants';
 import { LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { environment } from '../environments/environment';
 
 interface TestSchema {
   app: AppState;
@@ -914,4 +915,9 @@ describe('AppComponent', () => {
     expect(component.titleBarItem.id).toBe('');
     expect(component.titleBarItem.name).toBe(mockEstimate.name);
   });
+
+  it("coverage",()=>{
+    expect(environment.drawingCompareSettings).toBeDefined();
+    expect(environment.measurementReportURI).toBeDefined();
+  });  
 });
