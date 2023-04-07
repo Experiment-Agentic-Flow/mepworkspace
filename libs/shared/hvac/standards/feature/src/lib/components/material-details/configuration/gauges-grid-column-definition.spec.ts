@@ -11,7 +11,7 @@ describe('GaugesGridColumnDefinition', () => {
   });
 
   describe('configure gauges columns', () => {
-    describe('weight column', () => { 
+    describe('weight column', () => {
       const cases = [
         {
           isMetric: true,
@@ -37,7 +37,7 @@ describe('GaugesGridColumnDefinition', () => {
       });
     });
 
-    describe('flat sheet price column', () => { 
+    describe('flat sheet price column', () => {
       const cases = [
         {
           isMetric: true,
@@ -61,6 +61,41 @@ describe('GaugesGridColumnDefinition', () => {
           expect(definitions.flatSheetPrice.caption).toEqual(testData.expectedCaption);
         });
       });
+    });
+
+    describe('truncateValue', () => {
+      let definitions;
+      let event;
+
+      beforeEach(() => {
+        definitions = TestBed.inject(GaugesGridColumnDefinition);
+        event = {event: {target: {value: undefined}}};
+      });
+
+      it('should truncate the whole number portion if it exceeds 6 digits', () => {
+        event.event.target.value = '1234567';
+
+        definitions.truncateValue(event);
+
+        expect(event.event.target.value).toEqual('123456');
+      });
+
+      it('should not truncate the whole number portion if it does not exceed 6 digits', () => {
+        event.event.target.value = '123';
+
+        definitions.truncateValue(event);
+
+        expect(event.event.target.value).toEqual('123');
+      });
+
+      it('should truncate only the whole number portion if it exceeds 6 digits and there is a fractional part', () => {
+        event.event.target.value = '1234567.1234';
+
+        definitions.truncateValue(event);
+
+        expect(event.event.target.value).toEqual('123456.1234');
+      });
+
     });
   })
 });
