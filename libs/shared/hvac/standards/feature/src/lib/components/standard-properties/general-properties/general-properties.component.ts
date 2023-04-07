@@ -38,6 +38,9 @@ export class GeneralPropertiesComponent implements OnInit, OnDestroy {
           this.isSpinnerVisible = false;
           this.selectedMetal = standards.find(s => s.standardId == this.selectedStandardId).metalId;
 
+          if (standards?.length > 0 && this.standards !== standards) {
+            this.standards = standards;
+          }
           if (metals?.length > 0 && this.metals !== metals) {
             this.metals = metals;
           }

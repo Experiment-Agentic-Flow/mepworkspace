@@ -18,7 +18,7 @@ export class HvacShopDataService {
   }
 
   editMockStandard(standardId: string, request: UpdateStandardRequest): Standard {
-    return {standardId: standardId, name: request.name} as Standard;
+    return {standardId: standardId, name: request.name, metalId: request.metalId, metalName: request.metalName} as Standard;
   }
 
   getMockMetals(): Metal[] {
