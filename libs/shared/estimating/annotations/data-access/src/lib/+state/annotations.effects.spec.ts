@@ -38,6 +38,7 @@ import { MeasurementReportService } from '../services/measurement-report.service
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
+import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -86,7 +87,7 @@ describe('AnnotationEffects', () => {
     layerId: '',
     label: '',
     styleId: '',
-    linePattern: linePatternMap[LinePatternType.Solid],
+    linePattern: LinePatternProvider.getLinePatternFromLinePatternType(LinePatternType.Solid),
   };
 
   const mockStartRunCommand = <CanvasCommand>{
