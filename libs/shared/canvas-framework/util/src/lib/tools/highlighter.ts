@@ -10,6 +10,7 @@ import Constants from '../config/constants';
 import { CancelRunCallBackData } from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
 /** Highlighter Tool
@@ -25,8 +26,12 @@ import { AnnotationTool } from './tool.annotation';
 export default class HighlighterTool extends AnnotationTool {
   private objectsToSave: any[] = [];
 
-  constructor(private annotationObjectStyler: AnnotationObjectStyler, private dataSerializer: DataSerializer) {
-    super();
+  constructor(
+    private annotationObjectStyler: AnnotationObjectStyler,
+    private dataSerializer: DataSerializer,
+    utilities: Utilities
+  ) {
+    super(utilities);
   }
 
   isActive() {

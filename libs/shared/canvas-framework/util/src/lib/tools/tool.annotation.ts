@@ -9,6 +9,8 @@ export abstract class AnnotationTool {
 
   protected options = this.resetOptions();
 
+  constructor(protected utilities: Utilities) {}
+
   initialize(canvas: Canvas) {
     this.canvas = canvas;
   }
@@ -38,7 +40,7 @@ export abstract class AnnotationTool {
   protected resetToolState() {
     this.options = this.resetOptions();
 
-    Utilities.resetActiveTool();
+    this.utilities.resetActiveTool();
   }
 
   protected abstract getDefaultOptions();

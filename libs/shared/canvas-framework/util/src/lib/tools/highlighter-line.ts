@@ -6,6 +6,7 @@ import { CancelRunCallBackData } from '../core/callback-invoker';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
@@ -15,8 +16,13 @@ export default class HighlighterLineTool extends AnnotationTool {
   private readonly lines = [];
   private readonly objectsToSave = [];
 
-  constructor(private connection: Connection, private dataSerializer: DataSerializer) {
-    super();
+  constructor(
+    private connection: Connection,
+    private dataSerializer: DataSerializer,
+    private objectFactory: ObjectFactory,
+    utilities: Utilities
+  ) {
+    super(utilities);
   }
 
   onMouseUp(event) {
@@ -134,7 +140,7 @@ export default class HighlighterLineTool extends AnnotationTool {
   private buildCircle({ x, y }) {
     this.options.ordinal++;
 
-    const circle = ObjectFactory.buildCircle(this.options, x, y) as any;
+    const circle = this.objectFactory.buildCircle(this.options, x, y) as any;
 
     // almost invisible, but with just enough opacity to be selectable
     circle.counted = false;

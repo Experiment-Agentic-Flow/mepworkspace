@@ -30,6 +30,7 @@ import PointGroupTool from './point-group';
 describe('PointGroupTool', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let dataSerializer: DataSerializer;
+  let objectFactory: ObjectFactory;
   let utilities: Utilities;
   let pointGroupTool: PointGroupTool;
   let decoration: Decoration;
@@ -39,6 +40,9 @@ describe('PointGroupTool', () => {
   beforeEach(() => {
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -52,7 +56,13 @@ describe('PointGroupTool', () => {
       Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
     );
 
-    pointGroupTool = new PointGroupTool(annotationQuantityProcessor, dataSerializer, utilities, decoration);
+    pointGroupTool = new PointGroupTool(
+      annotationQuantityProcessor,
+      dataSerializer,
+      decoration,
+      objectFactory,
+      utilities
+    );
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     pointGroupTool.initialize(ActiveCanvas.canvas);
@@ -78,7 +88,7 @@ describe('PointGroupTool', () => {
     (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({});
 
     let i = 0;
-    spyOn(ObjectFactory, 'buildCircle').and.callFake((options, left, top) =>
+    (objectFactory.buildCircle as jasmine.Spy).and.callFake((options, left, top) =>
       Object.assign(
         {
           type: 'circle',
@@ -106,7 +116,6 @@ describe('PointGroupTool', () => {
 
     spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
 
-    spyOn(Utilities, 'resetActiveTool');
     Config.showPointText = true;
   });
 
@@ -120,7 +129,7 @@ describe('PointGroupTool', () => {
    * Returns options argument (0) of ObjectFactory.buildCircle's most recent call.
    */
   function getBuildCircleOptions() {
-    return (ObjectFactory.buildCircle as jasmine.Spy).calls.mostRecent().args[0];
+    return (objectFactory.buildCircle as jasmine.Spy).calls.mostRecent().args[0];
   }
 
   describe('isActive', () => {
@@ -166,7 +175,7 @@ describe('PointGroupTool', () => {
         pointGroupTool.onMouseUp({ e: event });
 
         expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
-        expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
+        expect(objectFactory.buildCircle).not.toHaveBeenCalled();
         expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
@@ -263,7 +272,7 @@ describe('PointGroupTool', () => {
 
         expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalled();
-        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, 2, 3);
+        expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, 2, 3);
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedPoint);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
         expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
@@ -636,7 +645,7 @@ describe('PointGroupTool', () => {
       pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
 
       expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
-      expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
+      expect(objectFactory.buildCircle).not.toHaveBeenCalled();
       expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
@@ -1125,7 +1134,7 @@ describe('PointGroupTool', () => {
           groupId: 'newTestGuid',
         });
 
-        expect(Utilities.resetActiveTool).toHaveBeenCalled();
+        expect(utilities.resetActiveTool).toHaveBeenCalled();
       });
     });
 

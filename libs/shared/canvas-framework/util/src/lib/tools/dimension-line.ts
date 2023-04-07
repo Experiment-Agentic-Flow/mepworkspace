@@ -1,15 +1,15 @@
 import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
-import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { CancelRunCallBackData } from '../core/callback-invoker';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
@@ -32,9 +32,11 @@ export default class DimensionLineTool extends AnnotationTool {
     private connection: Connection,
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
-    private workspaceUtil: WorkspaceUtil
+    private objectFactory: ObjectFactory,
+    private workspaceUtil: WorkspaceUtil,
+    utilities: Utilities
   ) {
-    super();
+    super(utilities);
   }
 
   onMouseUp(event) {
@@ -67,11 +69,11 @@ export default class DimensionLineTool extends AnnotationTool {
 
     this.options.lineEnding = 'doubleLine';
     this.options.ordinal = 0;
-    this.startVertex = ObjectFactory.buildAmorphousVertex(this.options, this.line.x2, this.line.y2);
+    this.startVertex = this.objectFactory.buildAmorphousVertex(this.options, this.line.x2, this.line.y2);
     this.canvas.add(this.startVertex);
 
     this.options.ordinal = 2;
-    this.endVertex = ObjectFactory.buildAmorphousVertex(this.options, this.line.x1, this.line.y1);
+    this.endVertex = this.objectFactory.buildAmorphousVertex(this.options, this.line.x1, this.line.y1);
     this.canvas.add(this.endVertex);
 
     const connectionStart: ObjectConnection[] = [{ attach: 'start', line: this.line, mirrorObj: this.endVertex }];

@@ -1,9 +1,7 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
-import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -29,8 +27,8 @@ export default class CircleTool extends AnnotationTool {
   private checkedDetailScale = false;
   private runStarted = false;
 
-  constructor(private utilities: Utilities, private workspaceUtil: WorkspaceUtil) {
-    super();
+  constructor(private objectFactory: ObjectFactory, private workspaceUtil: WorkspaceUtil, utilities: Utilities) {
+    super(utilities);
   }
 
   isActive(): boolean {
@@ -44,7 +42,7 @@ export default class CircleTool extends AnnotationTool {
       this.mouseStartCoord = this.canvas.getPointer(event.e);
       this.options.groupId = ObjectUtils.generateGuid();
 
-      this.circle = ObjectFactory.buildCircle(this.options, this.mouseStartCoord.x, this.mouseStartCoord.y);
+      this.circle = this.objectFactory.buildCircle(this.options, this.mouseStartCoord.x, this.mouseStartCoord.y);
 
       this.utilities.setObjectSpecialStyle(this.circle);
       this.circle.setCoords();
@@ -88,7 +86,6 @@ export default class CircleTool extends AnnotationTool {
         this.canvas.fire(Constants.EVENTS.newObjectAdded, this.circle);
         this.canvas.remove(ActiveCanvas.circleAreaText);
         this.canvas.remove(ActiveCanvas.circleLengthText);
-        Utilities.resetActiveTool();
         this.resetToolState();
       }
     }

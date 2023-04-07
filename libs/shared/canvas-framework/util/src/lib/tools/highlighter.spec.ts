@@ -15,11 +15,13 @@ import Constants, { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
 import HighlighterTool from './highlighter';
 
 describe('HighlighterTool', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
   let dataSerializer: DataSerializer;
+  let utilities: Utilities;
   let highlighterTool: HighlighterTool;
 
   beforeEach(() => {
@@ -30,7 +32,10 @@ describe('HighlighterTool', () => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
-    highlighterTool = new HighlighterTool(annotationObjectStyler, dataSerializer);
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
+    highlighterTool = new HighlighterTool(annotationObjectStyler, dataSerializer, utilities);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();

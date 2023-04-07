@@ -18,6 +18,8 @@ describe('HighlighterLineTool', () => {
   let connection: Connection;
   let canvas: Canvas;
   let dataSerializer: DataSerializer;
+  let objectFactory: ObjectFactory;
+  let utilities: Utilities;
 
   beforeEach(() => {
     connection = MockService(Connection);
@@ -25,6 +27,12 @@ describe('HighlighterLineTool', () => {
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     canvas = {
       add: jasmine.createSpy('canvas.add'),
@@ -43,7 +51,7 @@ describe('HighlighterLineTool', () => {
 
     spyOn(DisconnectUtils, 'isDisconnectActive').and.returnValue(false);
 
-    spyOn(ObjectFactory, 'buildCircle').and.callFake((options, left, top) =>
+    (objectFactory.buildCircle as jasmine.Spy).and.callFake((options, left, top) =>
       Object.assign(
         {
           type: 'circle',
@@ -74,12 +82,11 @@ describe('HighlighterLineTool', () => {
     spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => ({ x: 137, y: 1240 }));
 
     spyOn(ObjectUtils, 'generateGuid');
-    spyOn(Utilities, 'resetActiveTool');
 
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
 
-    subject = new HighlighterLineTool(connection, dataSerializer);
+    subject = new HighlighterLineTool(connection, dataSerializer, objectFactory, utilities);
     subject.initialize(canvas);
   });
 
@@ -194,7 +201,7 @@ describe('HighlighterLineTool', () => {
         subject.onMouseUp({ e });
 
         expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
-        expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
+        expect(objectFactory.buildCircle).not.toHaveBeenCalled();
         expect(ObjectFactory.buildLine).not.toHaveBeenCalled();
         expect(canvas.requestRenderAll).not.toHaveBeenCalled();
       });
@@ -345,7 +352,7 @@ describe('HighlighterLineTool', () => {
 
     it('should reset active tool', () => {
       subject.cancelRun({});
-      expect(Utilities.resetActiveTool).toHaveBeenCalled();
+      expect(utilities.resetActiveTool).toHaveBeenCalled();
     });
 
     it(`should return cancel run callback data`, () => {

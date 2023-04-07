@@ -43,10 +43,11 @@ export default class ConnectedLineTool extends AnnotationTool {
     private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private objectFactory: ObjectFactory,
+    private workspaceUtil: WorkspaceUtil,
+    utilities: Utilities
   ) {
-    super();
+    super(utilities);
   }
 
   isActive(methodName?: keyof AnnotationTool) {
@@ -128,7 +129,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     if (this.lines.length === 0) {
       const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
-      circle = ObjectFactory.buildCircle(this.options, this.lineInProgress.x1, this.lineInProgress.y1) as any;
+      circle = this.objectFactory.buildCircle(this.options, this.lineInProgress.x1, this.lineInProgress.y1) as any;
 
       this.connection.connect(circle, connection);
 
@@ -153,7 +154,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         { attach: 'end', line: this.lines[this.lines.length - 1] },
         { attach: 'start', line: this.lineInProgress },
       ];
-      circle = ObjectFactory.buildCircle(this.options, this.lineInProgress.x1, this.lineInProgress.y1);
+      circle = this.objectFactory.buildCircle(this.options, this.lineInProgress.x1, this.lineInProgress.y1);
       this.connection.connect(circle, connections);
     }
 
@@ -407,7 +408,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         });
       }
 
-      Utilities.setObjectsSelectionBehavior(this.objectsToSave);
+      this.utilities.setObjectsSelectionBehavior(this.objectsToSave);
 
       this.dataSerializer.saveObjects([...this.objectsToSave], {
         isNew: !ActiveTool.tool.isAddition,

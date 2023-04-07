@@ -1,7 +1,5 @@
-import { fakeAsync, flush } from '@angular/core/testing';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { fabric } from 'fabric';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -19,6 +17,7 @@ import LinkedViewTool from './linked-view';
 describe('LinkedViewTool', () => {
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
+  let utilities: Utilities;
   let linkedViewTool: LinkedViewTool;
   let toolPrototype;
 
@@ -29,9 +28,12 @@ describe('LinkedViewTool', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
-    linkedViewTool = new LinkedViewTool(dataSerializer);
+    linkedViewTool = new LinkedViewTool(dataSerializer, utilities);
     linkedViewTool.initialize(ActiveCanvas.canvas);
     toolPrototype = Object.getPrototypeOf(linkedViewTool);
     spyOn(toolPrototype, 'resetToolState');
@@ -42,7 +44,6 @@ describe('LinkedViewTool', () => {
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.linkedView;
     ActiveTool.tool.paused = false;
     spyOn(CallbackInvoker, 'invoke');
-    spyOn(Utilities, 'resetActiveTool').and.returnValue();
   });
 
   afterEach(() => {

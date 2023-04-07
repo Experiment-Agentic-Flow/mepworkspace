@@ -22,7 +22,7 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
   private rectangle: fabric.RectangleWorkspace;
   private runStarted = false;
 
-  constructor(private annotationObjectStyler: AnnotationObjectStyler, protected utilities: Utilities) {
+  constructor(private annotationObjectStyler: AnnotationObjectStyler, utilities: Utilities) {
     super(utilities);
   }
 

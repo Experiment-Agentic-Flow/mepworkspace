@@ -1,14 +1,14 @@
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
-import exp from 'constants';
 import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Constants, { MODES } from '../config/constants';
+import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -17,8 +17,13 @@ import PointGroupDrawingCompareTool from './point-group-drawing-compare';
 describe('PointGroupDrawingCompareTool', () => {
   let pointGroupDrawingCompareTool: PointGroupDrawingCompareTool;
 
+  let utilities: Utilities;
+
   beforeEach(() => {
-    pointGroupDrawingCompareTool = new PointGroupDrawingCompareTool();
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
+    pointGroupDrawingCompareTool = new PointGroupDrawingCompareTool(utilities);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     pointGroupDrawingCompareTool.initialize(ActiveCanvas.canvas);
@@ -32,7 +37,6 @@ describe('PointGroupDrawingCompareTool', () => {
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeCancelRunCallback');
     spyOn(ObjectUtils, 'destroy');
-    spyOn(Utilities, 'resetActiveTool');
   });
 
   afterEach(() => {
@@ -110,20 +114,20 @@ describe('PointGroupDrawingCompareTool', () => {
         const event = new MouseEvent('test', { button: 0 });
         ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
         ActiveTool.tool.drawingCompare = true;
-        ActiveRun.run = null;       
+        ActiveRun.run = null;
         const pointGroup = <any>[{ id: '3', name: '', top: 12, left: 15.56 }];
 
         const point = <any>{
-          id: "3",
-          name: "", 
-          scaleToWidth(){},
-          scaleToHeight(){},
+          id: '3',
+          name: '',
+          scaleToWidth() {},
+          scaleToHeight() {},
         };
 
-        spyOn(ObjectFactory,"buildPathGroup").and.returnValue(point);
-        const pointerCoords = {x: 45,y: 23};
+        spyOn(ObjectFactory, 'buildPathGroup').and.returnValue(point);
+        const pointerCoords = { x: 45, y: 23 };
         (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue(pointerCoords);
-        
+
         spyOn(fabric, 'loadSVGFromURL').and.callFake((url, callback) => {
           callback(pointGroup, {});
         });
@@ -136,7 +140,7 @@ describe('PointGroupDrawingCompareTool', () => {
 
         const expectedResult = <any>[
           jasmine.objectContaining({ id: '1', name: ManualAlignStep.step1 }),
-          jasmine.objectContaining({ id: '3', name: ManualAlignStep.step1 })
+          jasmine.objectContaining({ id: '3', name: ManualAlignStep.step1 }),
         ];
 
         pointGroupDrawingCompareTool.onMouseUp({ e: event });
@@ -148,25 +152,27 @@ describe('PointGroupDrawingCompareTool', () => {
         });
         expect(getObjectsSpy).toHaveBeenCalled();
         expect(fabric.loadSVGFromURL).toHaveBeenCalled();
-        expect(ActiveRun.run).toEqual(expectedResult)
-        expect(ObjectFactory.buildPathGroup).toHaveBeenCalledWith({
-          groupId: '',
-          groupType: AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare,
-          ordinal: 0,
-          counted: true,
-          decorationText: null,
-          takeoffId: null,
-          pointText: null,
-        },
-        pointGroup,
-        pointerCoords);
+        expect(ActiveRun.run).toEqual(expectedResult);
+        expect(ObjectFactory.buildPathGroup).toHaveBeenCalledWith(
+          {
+            groupId: '',
+            groupType: AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare,
+            ordinal: 0,
+            counted: true,
+            decorationText: null,
+            takeoffId: null,
+            pointText: null,
+          },
+          pointGroup,
+          pointerCoords
+        );
       });
     });
   });
 
   describe('endRun', () => {
     it('should call cancelRun', () => {
-      spyOn(pointGroupDrawingCompareTool,"cancelRun");
+      spyOn(pointGroupDrawingCompareTool, 'cancelRun');
 
       pointGroupDrawingCompareTool.endRun();
 
@@ -197,7 +203,7 @@ describe('PointGroupDrawingCompareTool', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(<any>{ id: '2', name: ManualAlignStep.step1 });
       expect(ObjectUtils.destroy).toHaveBeenCalled();
-      expect(ActiveRun.run).toEqual( [{ id: '1', name: ManualAlignStep.step1 }]);
+      expect(ActiveRun.run).toEqual([{ id: '1', name: ManualAlignStep.step1 }]);
     });
 
     it('should not remove the last added point if there are no points added in the current step', () => {
@@ -242,7 +248,7 @@ describe('PointGroupDrawingCompareTool', () => {
         const result = pointGroupDrawingCompareTool.cancelRun({ isExternal: external });
 
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
-        expect(Utilities.resetActiveTool).toHaveBeenCalledTimes(1);
+        expect(utilities.resetActiveTool).toHaveBeenCalledTimes(1);
         expect(result).toEqual({
           isExternal: external,
           groupId: '',

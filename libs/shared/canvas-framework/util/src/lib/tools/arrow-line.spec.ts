@@ -17,6 +17,8 @@ describe('ArrowLineTool', () => {
   let arrowLineTool: ArrowLineTool;
   let dataSerializer: DataSerializer;
   let connection: Connection;
+  let objectFactory: ObjectFactory;
+  let utilities: Utilities;
   let canvas: fabric.Canvas;
 
   beforeEach(() => {
@@ -25,6 +27,12 @@ describe('ArrowLineTool', () => {
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     spyOn(ObjectFactory, 'buildLine').and.callFake((options, points) =>
       Object.assign(
@@ -55,7 +63,7 @@ describe('ArrowLineTool', () => {
         { angle, width, top }
       )
     );
-    spyOn(ObjectFactory, 'buildCircle').and.callFake((options, left, top) =>
+    (objectFactory.buildCircle as jasmine.Spy).and.callFake((options, left, top) =>
       Object.assign(
         {
           set: jasmine.createSpy('obj.set').and.callFake(function (props) {
@@ -68,8 +76,6 @@ describe('ArrowLineTool', () => {
       )
     );
 
-    spyOn(Utilities, 'resetActiveTool');
-
     spyOn(Calculate, 'lineAngle');
 
     spyOn(CallbackInvoker, 'invoke');
@@ -81,7 +87,7 @@ describe('ArrowLineTool', () => {
       y: e.clientY,
     }));
 
-    arrowLineTool = new ArrowLineTool(connection, dataSerializer);
+    arrowLineTool = new ArrowLineTool(connection, dataSerializer, objectFactory, utilities);
     arrowLineTool.initialize(canvas);
 
     ActiveMode.mode.name = MODES.select;

@@ -24,12 +24,8 @@ export default class PolygonTool extends AnnotationTool {
   private readonly objectsToRemove: any[] = [];
   private checkedDetailScale = false;
 
-  constructor(
-    private dataSerializer: DataSerializer,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
-  ) {
-    super();
+  constructor(private dataSerializer: DataSerializer, private workspaceUtil: WorkspaceUtil, utilities: Utilities) {
+    super(utilities);
   }
 
   isActive(): boolean {

@@ -37,10 +37,11 @@ export default class PointGroupTool extends AnnotationTool {
   constructor(
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private dataSerializer: DataSerializer,
-    private utilities: Utilities,
-    private decoration: Decoration
+    private decoration: Decoration,
+    private objectFactory: ObjectFactory,
+    utilities: Utilities
   ) {
-    super();
+    super(utilities);
   }
 
   onMouseUp(event) {
@@ -94,7 +95,7 @@ export default class PointGroupTool extends AnnotationTool {
       this.options.width = 25;
       this.options.height = 25;
 
-      const point = ObjectFactory.buildCircle(this.options, pCoords.x, pCoords.y) as any;
+      const point = this.objectFactory.buildCircle(this.options, pCoords.x, pCoords.y) as any;
 
       if (ActiveTool.tool.continuedRun && this.objectsToSave.length === 0) {
         //update the first point with the continued run info if this is a continued run

@@ -83,16 +83,15 @@ describe('PatternSearchTool', () => {
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
 
-    patternSearchTool = new PatternSearchTool(patternUtils, toastService, translocoService, utilities, workspaceUtil);
+    patternSearchTool = new PatternSearchTool(patternUtils, workspaceUtil, utilities);
     patternSearchTool.initialize(canvas);
   });
 
   describe('cancelRun', () => {
     it('should call Utilities.resetActiveTool', () => {
-      spyOn(Utilities, 'resetActiveTool');
       patternSearchTool.cancelRun({ isExternal: false });
 
-      expect(Utilities.resetActiveTool).toHaveBeenCalled();
+      expect(utilities.resetActiveTool).toHaveBeenCalled();
     });
   });
 

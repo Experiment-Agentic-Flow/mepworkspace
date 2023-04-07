@@ -1,5 +1,5 @@
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CalibrationKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -8,21 +8,29 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
+import { CanvasBackgroundManager } from '../core/canvas-background.manager';
 import Connection, { ObjectConnection } from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import CalibrateScaleTool from './calibrate-scale';
-import { CanvasBackgroundManager } from '../core/canvas-background.manager';
 
 describe('CalibrateScaleTool', () => {
   let calibrateScaleTool: CalibrateScaleTool;
   let connection: Connection;
+  let objectFactory: ObjectFactory;
+  let utilities: Utilities;
   let canvas: fabric.Canvas;
 
   beforeEach(() => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     spyOn(ObjectFactory, 'buildLine').and.callFake((options, points) =>
       Object.assign(
@@ -41,7 +49,7 @@ describe('CalibrateScaleTool', () => {
         }
       )
     );
-    spyOn(ObjectFactory, 'buildCircle').and.callFake((options, left, top) =>
+    (objectFactory.buildCircle as jasmine.Spy).and.callFake((options, left, top) =>
       Object.assign(
         {
           set: jasmine.createSpy('obj.set').and.callFake(function (props) {
@@ -63,15 +71,13 @@ describe('CalibrateScaleTool', () => {
 
     spyOn(CanvasBackgroundManager, 'getDpi').and.returnValue(96);
 
-    spyOn(Utilities, 'resetActiveTool');
-
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({
       x: e.clientX,
       y: e.clientY,
     }));
 
-    calibrateScaleTool = new CalibrateScaleTool(connection);
+    calibrateScaleTool = new CalibrateScaleTool(connection, objectFactory, utilities);
     calibrateScaleTool.initialize(canvas);
 
     ActiveMode.mode.name = MODES.select;
