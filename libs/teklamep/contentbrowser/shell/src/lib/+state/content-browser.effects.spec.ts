@@ -18,7 +18,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import { StateUtil } from './state.util';
-import { testHelperUtil } from './test-helper.util';
+import { testHelperUtil } from './test-constants.helper';
 
 describe('Content Browser Effects', () => {
   let storeState: MockStore<{

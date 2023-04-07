@@ -5,7 +5,7 @@
 import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { EntityState, TreeViewState } from './content-browser.reducer';
 import { contentBrowserSelectors } from './content-browser.selectors';
-import { testHelperUtil } from './test-helper.util';
+import { testHelperUtil } from './test-constants.helper';
 
 describe('Content Browser Selectors', () => {
   const newArrayValue = ['test_id'];
