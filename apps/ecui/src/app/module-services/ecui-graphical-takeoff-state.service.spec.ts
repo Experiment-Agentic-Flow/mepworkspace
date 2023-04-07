@@ -141,7 +141,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     service.unlinkTakeoffs([]);
     service.linkAnnotationGroup("1", "2");    
-    service.setSelectedAnnotationGroupById("1");
+    service.setSelectedAnnotations("1", []);
     let count = service.getAnnotationGroupCount(undefined);
     let length = service.getAnnotationGroupLength(undefined);
     let area = service.getAnnotationGroupArea(undefined);
