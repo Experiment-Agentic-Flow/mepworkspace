@@ -27,6 +27,7 @@ namespace ctui_e2e.Helpers.Assemblies
 
     public void AddFolder(string folderName)
     {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assembliesPage.ClickAddButton();
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCreateFolder();
@@ -58,6 +59,7 @@ namespace ctui_e2e.Helpers.Assemblies
 
     public void CancelEditingFolder(string folderNameEdited)
     {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assembliesPage.ClickEditButton();
       _assembliesPage.ClearInput();
       _assembliesPage.InsertNameFolder(folderNameEdited);
@@ -73,6 +75,7 @@ namespace ctui_e2e.Helpers.Assemblies
 
     public void EditFolder(string folderNameEdited)
     {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assembliesPage.ClickEditButton();
       _assembliesPage.ClearInput();
       _assembliesPage.InsertNameFolder(folderNameEdited);
@@ -105,7 +108,7 @@ namespace ctui_e2e.Helpers.Assemblies
     public void OpenAssembly()
     {
       _assembliesPage.DoubleClickAssemblyDescription();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
