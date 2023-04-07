@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import {
-  CanvasCommand,
-  CanvasTool,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
   COMMAND,
+  CanvasCommand,
+  CanvasTool,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   ToolStyle,
@@ -29,9 +29,9 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
@@ -448,6 +448,8 @@ export class CanvasManager {
   }
 
   teardown() {
+    ActiveCanvas.disposeFilterBackend();
+
     this.activeCanvasService.toggleIsCanvasViewportSet(false);
     this.activeCanvasService.resetInitializedCanvasManager();
     this.loadedDrawingIdBehaviorSubject.next(null);
@@ -1949,6 +1951,7 @@ export class CanvasManager {
       ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
       : options.overlayMatrix;
 
+    ActiveCanvas.backgroundCanvas.overlayImage?.dispose();
     // if setOverlayImageAsync rejects, then setOverlayImage rejects, and is the
     // responsibility of the caller to catch the error
     await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, { crossOrigin: 'anonymous' });
@@ -1968,7 +1971,8 @@ export class CanvasManager {
   }
 
   async removeOverlayImage() {
-    if (ActiveCanvas.backgroundCanvas) {
+    if (ActiveCanvas.backgroundCanvas?.overlayImage) {
+      ActiveCanvas.backgroundCanvas.overlayImage.dispose();
       ActiveCanvas.backgroundCanvas.overlayImage = null;
     }
     this.activeOverlayColorSubject$.next(null);
