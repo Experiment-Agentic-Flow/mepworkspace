@@ -17,8 +17,8 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssembliesHelper _assembliesHelper;
     AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
-    public string assemblyName = "AssemblyNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-    public string assemblyNameEdited = "AssemblyNameBDDEdited" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    public string assemblyName = "AssemblyNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string assemblyNameEdited = "AssemblyNameBDDEdited" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
 
     public EditAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper)
     {
