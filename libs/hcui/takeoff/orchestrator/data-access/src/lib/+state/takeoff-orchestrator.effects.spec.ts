@@ -253,7 +253,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
-          a: TakeoffOrchestratorActions.unlinkAnnotationSuccess({
+          a: TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
             unlinkInformation: { success: unlinkResult }
           }),
           b: { type: 'fake-startSignalRHub', hub },
@@ -339,14 +339,14 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('unlinkAnnotation$', () => {
-    it('should trigger the saga orchestration workflow by performing a request using unlinkAnnotation() method', () => {
+    it('should trigger the saga orchestration workflow by performing a request using unlinkLineItemsAnnotation() method', () => {
       const item = { estimateLineItemId: 'estimateLineItemId1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.unlinkAnnotation({ unlinkItem: item }),
+        a: TakeoffOrchestratorActions.unlinkLineItemsAnnotation({ unlinkItem: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkAnnotation').and.returnValue(of(<any>{}));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemsAnnotation').and.returnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -354,16 +354,16 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch unlinkAnnotationFailed when there is an error thrown by takeoffOrchestratorService.unlinkAnnotation()', () => {
+    it('should dispatch unlinkAnnotationFailed when there is an error thrown by takeoffOrchestratorService.unlinkLineItemsAnnotation()', () => {
       const item = { estimateLineItemId: 'estimateLineItemId1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.unlinkAnnotation({ unlinkItem: item }),
+        a: TakeoffOrchestratorActions.unlinkLineItemsAnnotation({ unlinkItem: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const errorMessage = <any>{ message: 'Server error' };
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkAnnotation').and.returnValue(throwError(errorMessage));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemsAnnotation').and.returnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
