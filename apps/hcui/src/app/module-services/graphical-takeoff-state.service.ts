@@ -14,6 +14,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -38,7 +39,8 @@ export class GraphicalTakeoffStateService extends StateService {
   featureDevRefactorTakeoff$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
-  
+  isDeleteTakeoffSagaEnabled$: Observable<boolean>;
+
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
@@ -55,6 +57,7 @@ export class GraphicalTakeoffStateService extends StateService {
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private assembliesHelper: AssembliesHelper,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -68,13 +71,17 @@ export class GraphicalTakeoffStateService extends StateService {
       this.estimatesFacade.selectedEstimateIndustry$,
       featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
-      this.licenseFacade.isNALicenseFlag$
+      this.licenseFacade.isNALicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
       map(([license, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
         const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
         if (featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
-          return this.assembliesHelper.checkRegionWithIndustries(regionsIndustriesConfig, applicationSettings.region, [estimateIndustry]);
+          return this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+            regionsIndustriesConfig,
+            applicationSettings.region,
+            [estimateIndustry]
+          );
         }
         return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       })
@@ -90,10 +97,15 @@ export class GraphicalTakeoffStateService extends StateService {
 
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
+    this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
     return this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(assemblyLength, assemblyCount);
+  }
+
+  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
+    return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
   }
 
   ngOnDestroy() {

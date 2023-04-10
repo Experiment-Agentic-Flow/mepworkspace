@@ -35,6 +35,7 @@ import { WbsEstimateIntersectDto } from "libs/ecui/shared/work-breakdown-structu
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { EstimatingEntity } from "../../../data/TwineRec";
 import { WbsItemNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
+import { TakeoffCalculatorService } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed
@@ -78,6 +79,7 @@ export class Transition {
         private translation: TranslocoService,
         public viewInfoLoader: ViewInfoLoader,
         private estimateTotalsService: EstimateTotalsService,
+        public takeoffCalculatorService: TakeoffCalculatorService,        
         private wbsService: WbsService,
         private eiNotifier: EstimateItemNotifier,
         private wbsItemNotifier: WbsItemNotifier) {
@@ -86,7 +88,7 @@ export class Transition {
     
         this.undoRedoStack = new UndoRedoStack();
 
-        this.estimateViewRecManager = new EstimateViewRecManager(this.viewState, EstimateItem.typeId, translation, this.undoRedoStack);
+        this.estimateViewRecManager = new EstimateViewRecManager(this.viewState, EstimateItem.typeId, translation, this.takeoffCalculatorService, this.undoRedoStack);
         this.estimateViewRecManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
         this.estimateViewRecManager.orderOverride = EstimateItem.orderOverride;
         this.estimateViewRecManager.viewGroupRecTotalsComplete = EstimateItemGroupRow.totalsComplete;

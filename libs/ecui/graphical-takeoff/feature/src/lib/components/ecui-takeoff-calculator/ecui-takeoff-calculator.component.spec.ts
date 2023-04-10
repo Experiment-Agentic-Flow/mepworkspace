@@ -7,17 +7,18 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { GraphicalTakeoffUtils, TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorService, TakeoffQuantityResultKey, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { GraphicalTakeoffUtils, PassesChange, TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorService, TakeoffCalculatorMessageKey, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { StateService as SharedTakeoffCalulatorFeatureStateService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature'
 import { EcuiTakeoffCalculatorComponent } from './ecui-takeoff-calculator.component';
+import { Pass, PassType } from "libs/ecui/shared/estimates/feature/src/lib/data/pass";
 
 describe('EcuiTakeoffCalculatorComponent', () => {
   let component: EcuiTakeoffCalculatorComponent;
@@ -59,6 +60,12 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     getUnits: () => {
       return of([]);
     },
+    getBaseLengthUnit: () => { 
+      return "ft";
+    },
+    getBaseAreaUnit: () => { 
+      return "sqft";
+    },    
   };       
 
   const { GROUP_TYPE } = AnnotationsConstants;
@@ -69,13 +76,13 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     stateService.selectedAnnotationGroup$ = EMPTY,
     stateService.toggleAnnotationDetailsPanel = jasmine.createSpy('toggleAnnotationDetailsPanel'),
     stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup'),
-    stateService.clearSelectedAnnotationIds = jasmine.createSpy('clearSelectedAnnotationIds'),
     stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
+    stateService.setSelectedAnnotations = () => {};
 
     sharedTakeoffCalulatorFeatureStateService = MockService(SharedTakeoffCalulatorFeatureStateService);
-    sharedTakeoffCalulatorFeatureStateService.annotationLength$ = EMPTY;
-    sharedTakeoffCalulatorFeatureStateService.annotationCount$ = EMPTY;
+    //sharedTakeoffCalulatorFeatureStateService.annotationLength$ = EMPTY;
+    //sharedTakeoffCalulatorFeatureStateService.annotationCount$ = EMPTY;
     sharedTakeoffCalulatorFeatureStateService.annotationsSaved$ = EMPTY;
     sharedTakeoffCalulatorFeatureStateService.annotationGroups$ = EMPTY;
     
@@ -208,7 +215,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     let expected = new TakeoffCalculatorResult();
     component.onAdd(expected);
 
-    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffQuantityResultKey.Add, expected);
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.Add, expected);
   });
 
   it('should call store function on TC service when click on Subtract button ', () => {
@@ -217,9 +224,26 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     let expected = new TakeoffCalculatorResult();
     component.onSubtract(expected);
 
-    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffQuantityResultKey.Subtract, expected);
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.Subtract, expected);
   });
 
+  it('should call store function on TC service when click on onReplacePass button ', () => {
+    createComponent();
+    //let expected = { value: '{"resultValue":3,"subtract":true}' };
+    let expected = new TakeoffCalculatorResult();
+    component.onReplacePass(expected);
+
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.ReplacePass, expected);
+  });
+  
+  it('should call store function on TC service when click on RemovePass button ', () => {
+    createComponent();
+    //let expected = { value: '{"resultValue":3,"subtract":true}' };
+    let expected = new TakeoffCalculatorResult();
+    component.onRemovePass(expected);
+
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.RemovePass, expected);
+  });
 
   it("message service should get all messages",()=>{
     createComponent();
@@ -321,8 +345,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     const translocoService = TestBed.inject(TranslocoService);
     const formulaRepository = TestBed.inject(FormulaRepository);
     
-    sharedTakeoffCalulatorFeatureStateService.annotationLength$ = of(10);
-    sharedTakeoffCalulatorFeatureStateService.annotationCount$ = of({counted: 10, totalCount: 11});
+    //sharedTakeoffCalulatorFeatureStateService.annotationLength$ = of(10);
+    //sharedTakeoffCalulatorFeatureStateService.annotationCount$ = of({counted: 10, totalCount: 11});
     const mockAnnotationGroups = [
       {
         id: 'test-1-group-id',
@@ -346,7 +370,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     sharedTakeoffCalulatorFeatureStateService.annotationGroups$ = of(mockAnnotationGroups);
     sharedTakeoffCalulatorFeatureStateService.annotationsSaved$ = of(mockAnnotationsSaved);
     
-    component.takeoffCalculator = new TakeoffCalculatorComponent(translocoService, null, formulaRepository, null, null, sharedTakeoffCalulatorFeatureStateService, unitRepositoryStub);
+    component.takeoffCalculator = new TakeoffCalculatorComponent(translocoService, null, formulaRepository, null, null, null, sharedTakeoffCalulatorFeatureStateService, unitRepositoryStub);
     component.selectedAnnotationGroup =  {id : '1', annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup;
     
     const variable = new Variable();
@@ -383,7 +407,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
   it('should respond to changes to linked annotations', () => {
     const changeValue = {takeoffId: "some id", annotationsBefore: [], annotationsAfter: []};
-    createComponent();
+    createComponent();    
     fixture.detectChanges();
 
     //const spy = spyOn(component.stateService, "unlinkTakeoffs");    
@@ -391,20 +415,48 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     expect(component.stateService.unlinkTakeoffs).toHaveBeenCalledTimes(0);
     //expect(spy).toHaveBeenCalledTimes(0);
 
-    component.processTakeoffCalculatorServiceChange(TakeoffQuantityResultKey.AnnotationsChanged, [changeValue]);
+    component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.AnnotationsChanged, [changeValue]);
     expect(component.stateService.unlinkTakeoffs).toHaveBeenCalledTimes(0);
     //expect(spy).toHaveBeenCalledTimes(0);
 
     changeValue.annotationsBefore = ["123"];
-    component.processTakeoffCalculatorServiceChange(TakeoffQuantityResultKey.AnnotationsChanged, [changeValue]);
+    component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.AnnotationsChanged, [changeValue]);
     expect(component.stateService.unlinkTakeoffs).toHaveBeenCalledTimes(1);
     //expect(spy).toHaveBeenCalledTimes(1);
 
     //const spy2 = spyOn(component.stateService, "linkAnnotationGroup");    
     changeValue.annotationsBefore = ["123"];
     changeValue.annotationsAfter = ["123", "abc"];
-    component.processTakeoffCalculatorServiceChange(TakeoffQuantityResultKey.AnnotationsChanged, [changeValue]);
+    component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.AnnotationsChanged, [changeValue]);
     expect(component.stateService.linkAnnotationGroup).toHaveBeenCalledTimes(1);
     //expect(spy2).toHaveBeenCalledTimes(1);
+
+    component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.AnnotationsChanged, JSON.stringify([changeValue]));
+
+
+    component.onSelectAnnotationGroup("123");
+
   });    
+
+  it('should respond to changes to passes', () => {
+    const estimateItemId = "ei1";
+    const changeValue: PassesChange = new PassesChange(estimateItemId, {passNumber_1: new Pass(PassType.Add, 1)});
+    createComponent();    
+    fixture.detectChanges();
+    
+    component.setSelectedEstimateItem(new EstimateItem("1", estimateItemId));
+
+    changeValue.estimateItemId = component.selectedEstimateItem.id;
+
+    component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.PassesChanged, changeValue);
+    expect(component.passes).toBeTruthy();
+
+    component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.PassesChanged, JSON.stringify(changeValue));
+    expect(component.passes).toBeTruthy();
+
+    component.onReviewPass(undefined);
+    expect(component.itemCalculatorHeaderPrefix).toBeFalsy();
+    component.onReviewPass(new Pass());
+    expect(component.itemCalculatorHeaderPrefix).toBeTruthy();
+  });   
 });
