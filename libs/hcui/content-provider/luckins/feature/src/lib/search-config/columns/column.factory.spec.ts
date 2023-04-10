@@ -8,9 +8,9 @@ import {
 } from '@ngneat/transloco';
 import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { featureScopeName } from '../../transloco.scope';
 import { LuckinsComponentProvider } from '@hcworkspace/hcui/content-provider/luckins/model';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
@@ -37,7 +37,7 @@ describe('ColumnFactory', () => {
         .and.returnValue(of(''));
 
       const subject = TestBed.inject(ColumnFactory);
-      let columns: GridColumn[];
+      let columns: MEPColumnOptions[];
       subject.getColumns(LuckinsComponentProvider.Luckins).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(jasmine.arrayContaining(expectedColumns));
@@ -57,7 +57,7 @@ describe('ColumnFactory', () => {
         .and.returnValue(of(''));
 
       const subject = TestBed.inject(ColumnFactory);
-      let columns: GridColumn[];
+      let columns: MEPColumnOptions[];
       subject.getColumns(LuckinsComponentProvider.LuckinsIGH).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(jasmine.arrayContaining(expectedColumns));
@@ -79,7 +79,7 @@ describe('ColumnFactory', () => {
           .and.returnValue(of(testCase.dataField));
 
         const subject = TestBed.inject(ColumnFactory);
-        let columns: GridColumn[];
+        let columns: MEPColumnOptions[];
         subject.getColumns(LuckinsComponentProvider.Luckins).subscribe((result) => (columns = result));
 
         const actualHeading = columns.find((c) => c.dataField === testCase.dataField).caption;

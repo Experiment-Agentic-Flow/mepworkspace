@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@angular/core';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -46,7 +45,7 @@ export class ColumnFactory {
 
     const translatedColumns = columns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.dataField}`, {}, this.translationScope).pipe(
-        map((translatedCaption) => ({ ...column, caption: translatedCaption } as GridColumn)),
+        map((translatedCaption) => ({ ...column, caption: translatedCaption } as MEPColumnOptions)),
         take(1)
       );
     });
