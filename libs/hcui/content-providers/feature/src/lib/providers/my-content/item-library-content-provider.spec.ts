@@ -97,7 +97,7 @@ describe('Item Library Provider Config', () => {
           });
 
           const subject = TestBed.inject(ItemLibraryContentProvider);
-          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
+          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns;
 
           const columns = columnDefs.filter((col) => ['material', 'itemType', 'size'].includes(col.dataField));
           expect(columns.length).toEqual(0);
@@ -110,7 +110,7 @@ describe('Item Library Provider Config', () => {
           });
 
           const subject = TestBed.inject(ItemLibraryContentProvider);
-          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
+          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns;
 
           const columns = columnDefs.filter((col) => ['material', 'itemType'].includes(col.dataField));
           expect(columns.length).toEqual(0);
@@ -120,7 +120,7 @@ describe('Item Library Provider Config', () => {
           mockStateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
           const subject = TestBed.inject(ItemLibraryContentProvider);
-          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
+          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns;
 
           const columns = columnDefs.filter((col) => ['material'].includes(col.dataField));
           expect(columns.length).toEqual(0);
@@ -128,7 +128,7 @@ describe('Item Library Provider Config', () => {
 
         it('should return all the columns', () => {
           const subject = TestBed.inject(ItemLibraryContentProvider);
-          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
+          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns;
           expect(columnDefs.length).toEqual(10);
         });
       });

@@ -94,7 +94,7 @@ describe('HvacRoundContentProvider', () => {
         translationLoaded = true;
         const subject = TestBed.inject(DiscoveryHvacRoundProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'itemDescription',

@@ -83,7 +83,7 @@ describe('AssembliesContentProvider', () => {
       it('should display the Assembly Description column', () => {
         const subject = TestBed.inject(AssembliesContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'name',

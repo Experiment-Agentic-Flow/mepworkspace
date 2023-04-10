@@ -1,9 +1,10 @@
 import { Inject, Injectable } from '@angular/core';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { combineLatest, forkJoin, Observable } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
+import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -12,35 +13,35 @@ export class ColumnFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getColumns(): Observable<GridColumn[]> {
+  getColumns(): Observable<MEPColumnOptions[]> {
     const columns = [
-      {
+      createColumnOptions({
         dataField: 'catalogNumber',
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'itemDescription',
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'size',
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'itemType',
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'manufacturerName',
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'unitPrice',
-        cellTextAlign: 'right',
-        precision: 2,
-      },
-      {
+        alignment: 'right',
+        cellTemplate: 'precisionTwoCell',
+      }),
+      createColumnOptions({
         dataField: 'laborHours',
-        precision: 3,
-      },
-      {
+        cellTemplate: 'precisionThreeCell',
+      }),
+      createColumnOptions({
         dataField: 'priceQuantity',
-      },
+      }),
     ];
 
     const translatedColumns = columns.map((column) => {

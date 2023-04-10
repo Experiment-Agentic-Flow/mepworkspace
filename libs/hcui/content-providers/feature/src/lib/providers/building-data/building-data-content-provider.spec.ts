@@ -74,7 +74,7 @@ describe('BuildingDataContentProvider', () => {
       it('should display the Catalogue Number column', () => {
         const subject = TestBed.inject(BuildingDataContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'catalogueNumber',
@@ -89,7 +89,7 @@ describe('BuildingDataContentProvider', () => {
       it('should display the Item Description column', () => {
         const subject = TestBed.inject(BuildingDataContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'longDescription',
@@ -103,7 +103,7 @@ describe('BuildingDataContentProvider', () => {
       it('should display the Material column', () => {
         const subject = TestBed.inject(BuildingDataContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'materialName',
@@ -118,7 +118,7 @@ describe('BuildingDataContentProvider', () => {
       it('should display the Install Methold column', () => {
         const subject = TestBed.inject(BuildingDataContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'installType',
@@ -133,7 +133,7 @@ describe('BuildingDataContentProvider', () => {
       it('should display the Item Type column', () => {
         const subject = TestBed.inject(BuildingDataContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'product',
@@ -148,7 +148,7 @@ describe('BuildingDataContentProvider', () => {
       it('should display the Manufacturer column', () => {
         const subject = TestBed.inject(BuildingDataContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'manufacturerName',
