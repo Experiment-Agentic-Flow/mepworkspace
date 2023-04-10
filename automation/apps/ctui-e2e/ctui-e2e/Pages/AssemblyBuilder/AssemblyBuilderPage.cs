@@ -9,7 +9,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     {
     }
 
-    #region//By Locators
+    #region By Locators
 
     private By _bySaveAssemblyButton = By.Id("saveAssemblyButton");
     private By _byCloseAssemblyButton = By.Id("closeAssemblyButton");

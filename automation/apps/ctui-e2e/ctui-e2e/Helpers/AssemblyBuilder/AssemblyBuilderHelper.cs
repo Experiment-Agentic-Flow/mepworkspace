@@ -5,17 +5,17 @@ using MEP.automation.core.Pages;
 
 namespace ctui_e2e.Helpers.AssemblyBuilder
 {
-  public class AssemblyBuilderHelper
+  public class AssemblyBuilderHelper : BasePageModel
   {
     private WebDriverManager _webDriverManager;
     private AssemblyBuilderPage _assemblybuilderpage;
     private AssembliesPage _assembliespage;
     private Spinners _spinner;
 
-    public AssemblyBuilderHelper(WebDriverManager webDriverManager, Spinners spinner)
+    public AssemblyBuilderHelper(WebDriverManager webDriverManager, AssemblyBuilderPage assemblyBuilderPage, Spinners spinner) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _assemblybuilderpage = new AssemblyBuilderPage(webDriverManager);
+      _assemblybuilderpage = assemblyBuilderPage;
       _spinner = spinner;
     }
 
@@ -42,6 +42,8 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
     public void CloseAssembly()
     {
       _assemblybuilderpage.ClickCloseAssembly();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
     
   }
