@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
@@ -19,16 +18,17 @@ import {
   AssemblyLibrarySearchService,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
+import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssemblyLibraryContentProvider implements ContentProvider {
   providerKey = Catalog.AssemblyLibrary;
-  contentSearchConfig: ContentSearchProviderConfig; 
+  contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
     private assemblyLibrarySearchAdapter: AssemblyLibrarySearchAdapter,
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.translocoService.events$
       .pipe(
@@ -43,7 +43,7 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getSearchColumnDefinitions(),
+                gridOptions: createGridOptions({ columns: this.getSearchColumnDefinitions() }),
               },
             },
           },
@@ -53,7 +53,9 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
 
   getContentDetails(assemblyId: string) {
     return of(
-      this.assemblyLibrarySearchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
+      this.assemblyLibrarySearchAdapter.cachedLengthCountSearchResults.find(
+        (assembly) => assembly.assemblyId === assemblyId
+      )
     ).pipe(
       switchMap((assembly) => {
         //Only take cached version if it has components, as not the full details are contained in the search results
@@ -80,7 +82,7 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
           unitPrice: undefined,
           catalog: Catalog.AssemblyLibrary,
         };
-        
+
         const assemblyType =
           (item.assemblyType as string) === 'Count'
             ? AssemblyType.Count
@@ -90,7 +92,6 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
             ? AssemblyType.LengthAndCount
             : item.assemblyType;
         item.assemblyType = assemblyType;
-        
 
         switch (item.assemblyType) {
           case undefined:
@@ -145,16 +146,16 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
     return componentName && componentName !== 'NULL' ? componentName : 'No Size';
   }
 
-  private getSearchColumnDefinitions(): GridColumn[] {
+  private getSearchColumnDefinitions(): Array<MEPColumnOptions> {
     return [
-      {
+      createColumnOptions({
         dataField: 'name',
         caption: this.translocoService.translate(`${scopeName}.assemblyLibrary.assemblyDescription`),
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'path',
         caption: this.translocoService.translate(`${scopeName}.assemblyLibrary.folderPath`),
-      },
+      }),
     ];
   }
 

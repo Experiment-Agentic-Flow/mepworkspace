@@ -12,6 +12,7 @@ import {
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryHvacRoundProvider implements ContentProvider {
@@ -44,7 +45,7 @@ export class DiscoveryHvacRoundProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(translation),
+                gridOptions: createGridOptions({ columns: this.getGridColumns(translation) }),
               },
             },
           },
@@ -76,12 +77,12 @@ export class DiscoveryHvacRoundProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(translation: any): GridColumn[] {
+  private getGridColumns(translation: any): MEPColumnOptions[] {
     return [
-      {
+      createColumnOptions({
         dataField: 'itemDescription',
         caption: translation.description,
-      },
+      }),
     ];
   }
 }

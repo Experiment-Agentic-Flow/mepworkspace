@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { BuildingDataSearchAdapter } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { BUILDING_DATA_PROVIDER_KEY } from '@hcworkspace/hcui/content-provider/building-data/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -34,7 +35,7 @@ export class BuildingDataSearchConfigFactory {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: columns,
+                gridOptions: createGridOptions({ columns }),
               },
             },
           },

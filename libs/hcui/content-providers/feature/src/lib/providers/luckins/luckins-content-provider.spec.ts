@@ -66,7 +66,7 @@ describe('LuckinsContentProvider', () => {
       it('should display the Catalogue Number column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'catalogueNumber',
@@ -79,7 +79,7 @@ describe('LuckinsContentProvider', () => {
       it('should display the Description column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'description',
@@ -92,7 +92,7 @@ describe('LuckinsContentProvider', () => {
       it('should display the Size column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'size',
@@ -105,7 +105,7 @@ describe('LuckinsContentProvider', () => {
       it('should display the Material column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'finish',
@@ -118,7 +118,7 @@ describe('LuckinsContentProvider', () => {
       it('should display the Price column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'price',
@@ -132,7 +132,7 @@ describe('LuckinsContentProvider', () => {
       it('should display Manufacturer column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'manufacturer',

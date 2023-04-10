@@ -11,6 +11,7 @@ import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
+import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({ providedIn: 'root' })
 export class LuckinsSearchConfigFactory {
@@ -39,7 +40,7 @@ export class LuckinsSearchConfigFactory {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: columns,
+                gridOptions: createGridOptions({ columns }),
               },
             },
           },

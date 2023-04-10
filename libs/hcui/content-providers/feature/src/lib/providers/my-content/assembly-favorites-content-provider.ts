@@ -9,9 +9,8 @@ import { FavoritesContentProvider } from './favorites-content-provider';
 export class AssemblyFavoritesContentProvider extends FavoritesContentProvider {
   constructor(
     assemblyFavoritesSearchAdaper: AssemblyFavoritesSearchAdaper,
-    translocoService: TranslocoService,
-    stateService: StateService
+    translocoService: TranslocoService
   ) {
-    super(assemblyFavoritesSearchAdaper, translocoService, stateService);
+    super(assemblyFavoritesSearchAdaper, translocoService);
   }
 }

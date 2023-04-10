@@ -97,7 +97,7 @@ describe('HvacRectangularContentProvider', () => {
         translationLoaded = true;
         const subject = TestBed.inject(DiscoveryHvacRectangularProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'itemDescription',

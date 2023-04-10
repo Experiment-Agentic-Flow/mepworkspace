@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { AssemblySearchAdapterFactory } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -43,7 +44,7 @@ export class TopazAssembliesSearchConfigFactory {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: columns,
+                gridOptions: createGridOptions({ columns }),
               },
             },
           },

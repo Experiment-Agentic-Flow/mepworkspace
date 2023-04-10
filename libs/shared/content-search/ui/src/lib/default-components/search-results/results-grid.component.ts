@@ -1,9 +1,14 @@
-import { Component, EventEmitter, Input, OnInit, Output, Type, ViewChild } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { ContentHostDirective } from '../../directives/content-host.directive';
-import { GridColumn } from '../../models/grid-column';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
+import { BehaviorSubject } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
+import { EventInfo } from 'devextreme/events';
+import dxDataGrid from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -11,14 +16,13 @@ import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/res
   styleUrls: ['./results-grid.component.scss'],
 })
 export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit {
-  @ViewChild('resultsGrid') dataGrid: DxDataGridComponent;
+  @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
 
   @Input() config: ResultsComponentConfig;
   @Input() paginationMode: 'client' | 'server';
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
   @Input() showBeginYourSearchImage = true;
-  @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
 
   private _selectedItems: string[];
   get selectedItems(): string[] {
@@ -26,7 +30,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
   @Input() set selectedItems(items: string[]) {
     this._selectedItems = items;
-    this.selectRows(items);
+    this.selectRows();
   }
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
@@ -34,102 +38,134 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Output() componentBusy: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
 
-  get pageIndex() {
-    return this._pageIndex;
-  }
+  private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
+  private gridDataSource: DataSource;
+  private isPageLoading = false;
 
-  _pageIndex = 0;
-  searchResults: any[] = [];
-  gridTotalCount = 0;
-
-  private isResettingPageIndex = false;
-
-  constructor() {}
+  constructor(private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
-    this.loadCustomCellTemplates(this.config.columnDefinitions);
+    this.gridDataSource = new DataSource(
+      new CustomStore({
+        key: 'id',
+        onLoading: () => {
+          this.isPageLoading = true;
+        },
+        load: (options) => {
+          const currentPage = this.results$.value.pageNumber;
+          const pageToLoad = options.skip > 0 ? options.skip / options.take + 1 : 1;
+
+          // emit page change when the page to load differs from the currently loaded page and we have a loaded datasource i.e not initializing
+          if (currentPage !== pageToLoad && this.gridDataSource.isLoaded()) {
+            this.pageChanged.emit({ pageNumber: pageToLoad, pageSize: options.take });
+          }
+
+          const data = this.results$
+            .pipe(
+              filter(
+                (result) =>
+                  // always propagate data when dealing with full dataset i.e client side paging
+                  this.paginationMode === 'client' ||
+                  // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
+                  result.pageNumber === pageToLoad ||
+                  pageToLoad === 1
+              ),
+              take(1)
+            )
+            .toPromise()
+            .then((result) => {
+              return {
+                data: [...result.data],
+                totalCount: result.totalCount,
+              };
+            });
+
+          return data;
+        },
+        onLoaded: () => {
+          this.isPageLoading = false;
+        },
+      })
+    );
+
+    this.config.gridOptions.noDataText = this.translocoService.translateObject(
+      'contentSearch.defaultComponents.searchResults.noResultsText'
+    );
+    this.config.gridOptions.showColumnLines = false;
+    this.config.gridOptions.wordWrapEnabled = false;
+    this.config.gridOptions.headerFilter = {
+      allowSearch: true,
+      visible: this.enableColumnFilter
+    };
+    this.config.gridOptions.stateStoring = { enabled: false };
+    this.config.gridOptions.editing.allowUpdating = false;
+    this.config.gridOptions.dataSource = this.gridDataSource;
+    this.config.gridOptions.loadPanel = { enabled: false };
+    this.config.gridOptions.remoteOperations = this.paginationMode === 'server' ? { paging: true } : false;
+    this.config.gridOptions.paging.pageSize = this.pageSize;
+    this.config.gridOptions.paging.enabled = true;
+    this.config.gridOptions.pager = { visible: 'auto', showInfo: false, showNavigationButtons: false };
+    this.config.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.config.gridOptions.onContentReady = (e) => this.gridContentReady(e);
+    this.config.gridOptions.onRowDblClick = () => this.onRowDblClicked();
+    this.config.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
   }
 
   onRowDblClicked() {
     this.rowDblClicked.emit();
   }
 
-  setSearchResults(results: any[] = []) {
-    this.changePageIndex(0);
-
-    this.emitComponentBusy(true);
-    this.searchResults = [...results];
+  setSearchResults(results: any[]) {
+    this.setPagedSearchResults(results, 1, results.length);
   }
 
   setPagedSearchResults(results: any[], pageNumber: number, totalCount: number) {
-    this.changePageIndex(pageNumber - 1);
+    // After changing page we immediately get a call to this function with the current page data
+    // followed by a subsequent call with the data for the page that was requested
+    //
+    // When a search is performed we receive two invocations of this method. The first has a totalCount but no data
+    // the second has the data and the totalCount. The below is a workaround for that scenario.
+    //
+    // Both of the above issues should be fixed upstream.
+    if ((results.length === 0 && totalCount > 0) || (results.length > 0 && totalCount === 0) || !this.gridDataSource) {
+      return;
+    }
 
-    if (this.searchResults.length > 0 || totalCount > 0) {
+    if (results.length > 0) {
       this.emitComponentBusy(true);
     }
 
-    this.formPagedSearchResults(results, totalCount);
-  }
+    // Need to clear the current page index when receiving data for first page and we are not currently on the first page
+    // e.g. a new search was performed or search was cleared
+    if (pageNumber === 1 && this.gridDataSource.pageIndex() >= 1) {
+      this.gridDataSource.pageIndex(0);
+    }
 
-  //Specific to devextreme grid. When the datasource changes grid's pageIndex not changing automatically
-  private changePageIndex(pageIndex: number) {
-    if (this.pageIndex !== pageIndex) {
-      this._pageIndex = pageIndex;
-      this.isResettingPageIndex = true;
+    // Publish the latest page data, the datasource load function is awaiting it.
+    this.results$.next({ data: [...results], pageNumber, totalCount });
+
+    // When data is recieved due to actions from outside of the component i.e. not from having changed page,
+    // we need to notify the grid to load the data into the store.
+    if (!this.isPageLoading) {
+      this.gridDataSource.reload();
     }
   }
 
-  private formPagedSearchResults(searchResults: any[] = [], totalCount: number) {
-    let paddedResults = [];
-    if (totalCount > 0 && searchResults.length > 0) {
-      const emptyItem = { ...searchResults[0] };
-      Object.keys(emptyItem).forEach((propertyName) => (emptyItem[propertyName] = null));
-      paddedResults = Array.from(new Array(totalCount), () => ({
-        ...emptyItem,
-      }));
-      paddedResults.splice(this.pageIndex * this.pageSize, this.pageSize, ...searchResults.slice(0, this.pageSize));
-    }
-
-    this.searchResults = [...paddedResults];
-  }
-
-  gridOptionChanged(event) {
-    if (this.paginationMode === 'server') {
-      if (event.fullName === 'paging.pageIndex') {
-        if (!this.isResettingPageIndex) {
-          this._pageIndex = this.dataGrid.instance.pageIndex();
-          this.pageChanged.emit({ pageNumber: this.pageIndex + 1, pageSize: this.pageSize });
-        }
-
-        this.isResettingPageIndex = false;
-      }
-    } else {
-      if (
-        event.fullName === 'paging.pageIndex' ||
-        (event.name === 'columns' &&
-          (event.fullName.split('.')[1] === 'sortOrder' || event.fullName.split('.')[1] === 'filterValues'))
-      ) {
-        this.emitComponentBusy(true);
-      }
-    }
-  }
-
-  selectedRowChanged(e: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
+  selectedRowChanged(e: { selectedRowKeys: string[] }) {
     this._selectedItems = e.selectedRowKeys;
     this.selectedItemsChanged.emit(e.selectedRowKeys);
   }
 
-  datasourceReady(event) {
-    this.gridTotalCount = event.component.totalCount();
+  gridContentReady(_) {
     this.emitComponentBusy(false);
   }
 
-  private selectRows(keys: string[]) {
-    if (this.dataGrid) {
-      if (keys?.length > 0) {
-        this.dataGrid.instance.selectRows(keys, false);
+  private selectRows() {
+    if (this.resultsGrid) {
+      if (this.selectedItems?.length > 0) {
+        this.resultsGrid.dxGrid.instance.selectRows(this.selectedItems, false);
       } else {
-        this.dataGrid.instance.clearSelection();
+        this.resultsGrid.dxGrid.instance.clearSelection();
       }
     }
   }
@@ -138,24 +174,5 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     if (!this.showBeginYourSearchImage) {
       this.componentBusy.emit(isBusy);
     }
-  }
-
-  /**
-   * Dynamically load any custom templates defined in the specified column options and set
-   * the appropriate cellTemplate name to match that of the custom template.
-   **/
-  private loadCustomCellTemplates(columns: GridColumn[]) {
-    const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
-
-    columns.forEach((column) => {
-      if (column.customCellTemplate) {
-        customCellTemplates.push(column.customCellTemplate);
-      }
-    });
-
-    const templateViewContainerRef = this.templateHost.viewContainerRef;
-    customCellTemplates.forEach((template) => {
-      const component = templateViewContainerRef.createComponent(template.component);
-    });
   }
 }

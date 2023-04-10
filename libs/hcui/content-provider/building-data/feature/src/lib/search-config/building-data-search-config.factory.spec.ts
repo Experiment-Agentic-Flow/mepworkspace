@@ -78,7 +78,7 @@ describe('BuildingDataContentSearchConfig', () => {
       const subject = TestBed.inject(BuildingDataSearchConfigFactory);
       subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
-      expect(searchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(expectedColumns);
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });
   });
 

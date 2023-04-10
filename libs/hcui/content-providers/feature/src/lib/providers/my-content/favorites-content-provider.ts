@@ -2,10 +2,9 @@ import { Injectable } from '@angular/core';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { FavoritesSearchAdapter } from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { scopeName } from '../../transloco.scope';
 
@@ -14,44 +13,34 @@ export class FavoritesContentProvider implements ContentProvider {
   providerKey = 'favorites';
   contentSearchConfig: ContentSearchProviderConfig;
 
-  constructor(
-    searchAdapter: FavoritesSearchAdapter,
-    private translocoService: TranslocoService,
-    private stateService: StateService
-  ) {
-    const translationsLoaded$ = this.translocoService.events$.pipe(
-      filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
-      take(1)
-    );
-
-    combineLatest([
-      translationsLoaded$,
-      this.stateService.featureFlagData$,
-      this.stateService.selectedEstimate$,
-    ]).subscribe(([_, featureFlags, selectedEstimate]) => {
-      this.contentSearchConfig = {
-        providerName: this.translocoService.translate(`${scopeName}.favorites.providerName`),
-        providerKey: this.providerKey,
-        searchAdapter: searchAdapter,
-        components: {
-          resultsComponent: {
-            componentConfig: {
-              columnDefinitions: this.getGridColumns(
-                featureFlags.TruEst_UKLicense,
-                featureFlags.TruEst_SwissLicense,
-                selectedEstimate?.industry
-              ),
-              beginYourSearchTextTitle: this.translocoService.translate(
-                `${scopeName}.favorites.beginYourSearchTextTitle`
-              ),
-              beginYourSearchTextMessage: this.translocoService.translate(
-                `${scopeName}.favorites.beginYourSearchTextMessage`
-              ),
+  constructor(searchAdapter: FavoritesSearchAdapter, private translocoService: TranslocoService) {
+    this.translocoService.events$
+      .pipe(
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+        take(1)
+      )
+      .subscribe(() => {
+        this.contentSearchConfig = {
+          providerName: this.translocoService.translate(`${scopeName}.favorites.providerName`),
+          providerKey: this.providerKey,
+          searchAdapter: searchAdapter,
+          components: {
+            resultsComponent: {
+              componentConfig: {
+                gridOptions: createGridOptions({
+                  columns: this.getGridColumns(),
+                }),
+                beginYourSearchTextTitle: this.translocoService.translate(
+                  `${scopeName}.favorites.beginYourSearchTextTitle`
+                ),
+                beginYourSearchTextMessage: this.translocoService.translate(
+                  `${scopeName}.favorites.beginYourSearchTextMessage`
+                ),
+              },
             },
           },
-        },
-      };
-    });
+        };
+      });
   }
 
   getContentDetails(itemId: string) {
@@ -65,36 +54,38 @@ export class FavoritesContentProvider implements ContentProvider {
     return cellText;
   };
 
-  private getGridColumns(isUKLicence, isCHLicense, selectedEstimateIndustry) {
-    const allColumns = <any>[
-      {
+  private getGridColumns(): Array<MEPColumnOptions> {
+    const allColumns = [
+      createColumnOptions({
         dataField: 'catalogNumber',
         caption: this.translocoService.translate(`${scopeName}.favorites.catalogNumber`),
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'description',
         caption: this.translocoService.translate(`${scopeName}.favorites.description`),
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'size',
         caption: this.translocoService.translate(`${scopeName}.favorites.size`),
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'itemType',
         caption: this.translocoService.translate(`${scopeName}.favorites.itemType`),
         allowFiltering: true,
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'manufacturer',
         caption: this.translocoService.translate(`${scopeName}.favorites.manufacturer`),
         allowFiltering: true,
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'source',
         caption: this.translocoService.translate(`${scopeName}.favorites.source`),
         allowFiltering: true,
-        translateCellText: this.getTranslatedFavoriteSource,
-      },
+        calculateDisplayValue: (rowData) => {
+          return this.getTranslatedFavoriteSource(rowData.source);
+        },
+      }),
     ];
 
     return allColumns;

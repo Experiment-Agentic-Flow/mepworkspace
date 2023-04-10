@@ -3,7 +3,7 @@ import { LuckinsIghSearchAdapter, LuckinsSearchAdapter } from '@hcworkspace/hcui
 import {
   LuckinsComponentProvider,
   LUCKINS_IGH_PROVIDER_KEY,
-  LUCKINS_PROVIDER_KEY
+  LUCKINS_PROVIDER_KEY,
 } from '@hcworkspace/hcui/content-provider/luckins/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import {
@@ -11,7 +11,7 @@ import {
   TranslocoService,
   TranslocoTestingModule,
   TRANSLOCO_CONFIG,
-  TRANSLOCO_SCOPE
+  TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
@@ -24,7 +24,7 @@ describe('LucinsContentSearchConfigFactory', () => {
     const mockLuckinsAdapter = MockService(LuckinsSearchAdapter, { filterCategoriesSupported: true });
     const mockLuckinsIGHAdapter = MockService(LuckinsIghSearchAdapter, { keywordSearchSupported: false });
 
-    const mockColumnFactory = MockService(ColumnFactory, { getColumns: () => of([]) });
+    const mockColumnFactory = MockService(ColumnFactory, { getColumns: () => of([{} as any]) });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -110,7 +110,7 @@ describe('LucinsContentSearchConfigFactory', () => {
           const subject = TestBed.inject(LuckinsSearchConfigFactory);
           subject.getSearchConfig(testCase.provider).subscribe((result) => (searchConfig = result));
 
-          expect(searchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(expectedColumns);
+          expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
         });
       }
     );

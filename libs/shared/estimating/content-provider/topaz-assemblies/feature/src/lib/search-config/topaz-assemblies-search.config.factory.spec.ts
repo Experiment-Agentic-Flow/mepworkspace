@@ -82,7 +82,7 @@ describe('TopazAssembliesSearchConfigFactory', () => {
       const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
       subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
-      expect(searchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(expectedColumns);
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });
   });
 
