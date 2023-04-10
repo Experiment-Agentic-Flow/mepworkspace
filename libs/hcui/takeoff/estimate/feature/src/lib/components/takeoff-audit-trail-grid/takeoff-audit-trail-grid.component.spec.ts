@@ -83,7 +83,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isUnlinkedSuccessfully$() {
         return of(false);
       },
-      unlinkLineItemsAnnotation() {}
+      unlinkLineItemsAnnotation() {},
       startDeleteTakeoff() {},
       get isDeleteTakeoffSagaEnabled$() {
         return EMPTY;
