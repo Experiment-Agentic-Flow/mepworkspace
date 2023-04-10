@@ -27,7 +27,6 @@ describe('FmsComponent', () => {
         }).compileComponents();
     });
 
-
     it('should create', () => {
         const config = TestBed.inject(FmsEnvironmentsConfig);
         config.fmsConnectEnvironment = 'stage';
