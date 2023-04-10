@@ -74,89 +74,77 @@ describe('BuildingDataContentProvider', () => {
       it('should display the Catalogue Number column', () => {
         const subject = TestBed.inject(BuildingDataContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'catalogueNumber',
-              caption: 'contentProviders.buildingData.catalogNumber',
-              allowFiltering: true,
-              allowSorting: true,
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[0]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'catalogueNumber',
+            caption: 'contentProviders.buildingData.catalogNumber',
+            allowFiltering: true,
+            allowSorting: true,
+          })
         );
       });
 
       it('should display the Item Description column', () => {
         const subject = TestBed.inject(BuildingDataContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'longDescription',
-              caption: 'contentProviders.buildingData.itemDescription',
-              allowSorting: true,
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[1]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'longDescription',
+            caption: 'contentProviders.buildingData.itemDescription',
+            allowSorting: true,
+          })
         );
       });
 
       it('should display the Material column', () => {
         const subject = TestBed.inject(BuildingDataContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'materialName',
-              caption: 'contentProviders.buildingData.material',
-              allowFiltering: true,
-              allowSorting: true,
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[2]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'materialName',
+            caption: 'contentProviders.buildingData.material',
+            allowFiltering: true,
+            allowSorting: true,
+          })
         );
       });
 
-      it('should display the Install Methold column', () => {
+      it('should display the Install Method column', () => {
         const subject = TestBed.inject(BuildingDataContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'installType',
-              caption: 'contentProviders.buildingData.installMethod',
-              allowFiltering: true,
-              allowSorting: true,
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[3]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'installType',
+            caption: 'contentProviders.buildingData.installMethod',
+            allowFiltering: true,
+            allowSorting: true,
+          })
         );
       });
 
       it('should display the Item Type column', () => {
         const subject = TestBed.inject(BuildingDataContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'product',
-              caption: 'contentProviders.buildingData.itemType',
-              allowFiltering: true,
-              allowSorting: true,
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[4]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'product',
+            caption: 'contentProviders.buildingData.itemType',
+            allowFiltering: true,
+            allowSorting: true,
+          })
         );
       });
 
       it('should display the Manufacturer column', () => {
         const subject = TestBed.inject(BuildingDataContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'manufacturerName',
-              caption: 'contentProviders.buildingData.manufacturer',
-              allowFiltering: true,
-              allowSorting: true,
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[5]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'manufacturerName',
+            caption: 'contentProviders.buildingData.manufacturer',
+            allowFiltering: true,
+            allowSorting: true,
+          })
         );
       });
     });

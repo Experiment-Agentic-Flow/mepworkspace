@@ -6,14 +6,11 @@ import { of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
 import { AssemblyLibraryContentProvider } from './assembly-library-content-provider';
 
+import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
-  AssemblyDetail,
-  LengthCountAssemblyDetail,
-} from '@hcworkspace/shared/content/provider/model';
-import { 
   AssemblyLibrarySearchAdapter,
-  AssemblyLibrarySearchService
- } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+  AssemblyLibrarySearchService,
+} from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 
 describe('AssemblyLibraryContentProvider', () => {
   beforeEach(() => {
@@ -24,21 +21,19 @@ describe('AssemblyLibraryContentProvider', () => {
       },
     };
 
-    const assemblyLibrarySearchService =  MockService(AssemblyLibrarySearchService, {
-      getAssemblyDetails(assemblyId){
-        return of( {
+    const assemblyLibrarySearchService = MockService(AssemblyLibrarySearchService, {
+      getAssemblyDetails(assemblyId) {
+        return of({
           assemblyId: '42336',
           name: '100A 480V SERVICE',
-          components: [
-           
-          ],
+          components: [],
           assemblyType: AssemblyType.Count,
         });
-      }
-    })
+      },
+    });
 
     const assemblyLibrarySearchAdapter = MockService(AssemblyLibrarySearchAdapter, {
-      cachedLengthCountSearchResults: []
+      cachedLengthCountSearchResults: [],
     });
 
     TestBed.configureTestingModule({
@@ -69,7 +64,7 @@ describe('AssemblyLibraryContentProvider', () => {
     it('should configure the content provider name', () => {
       const subject = TestBed.inject(AssemblyLibraryContentProvider);
 
-      expect(subject.contentSearchConfig.providerName).toContain("assemblyLibrary.providerName");
+      expect(subject.contentSearchConfig.providerName).toContain('assemblyLibrary.providerName');
     });
 
     it('should configure the provider key to match that of the provider', () => {
@@ -86,27 +81,31 @@ describe('AssemblyLibraryContentProvider', () => {
     });
 
     describe('Results Component Configuration', () => {
-      it('should display the Assembly Description and Path column', () => {
+      it('should display the Assembly Description column', () => {
         const subject = TestBed.inject(AssemblyLibraryContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'name',
-              caption: 'contentProviders.assemblyLibrary.assemblyDescription',
-            },
-            {
-              dataField: 'path',
-              caption: 'contentProviders.assemblyLibrary.folderPath',
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[0]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'name',
+            caption: 'contentProviders.assemblyLibrary.assemblyDescription',
+          })
+        );
+      });
+
+      it('should display the folder path column', () => {
+        const subject = TestBed.inject(AssemblyLibraryContentProvider);
+
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[1]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'path',
+            caption: 'contentProviders.assemblyLibrary.folderPath',
+          })
         );
       });
     });
   });
 
   describe('getContentDetails', () => {
-
     it('should call getAssemblyDetails', () => {
       const searchService = TestBed.inject(AssemblyLibrarySearchService);
       const assemblyDetails: LengthCountAssemblyDetail = {
@@ -120,9 +119,7 @@ describe('AssemblyLibraryContentProvider', () => {
         ],
         assemblyType: AssemblyType.Count,
       };
-      searchService.getAssemblyDetails = jasmine
-        .createSpy('getAssemblyDetails')
-        .and.returnValue(of(assemblyDetails));
+      searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(of(assemblyDetails));
       const subject = TestBed.inject(AssemblyLibraryContentProvider);
 
       const emits = [];
@@ -134,15 +131,14 @@ describe('AssemblyLibraryContentProvider', () => {
     it('should call getAssemblyDetails if cached assembly has no components', () => {
       const searchService = TestBed.inject(AssemblyLibrarySearchService);
       const searchAdapter = TestBed.inject(AssemblyLibrarySearchAdapter);
-      
+
       const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
-        assemblyType:"count",
+        assemblyType: 'count',
         assemblyId: '42336',
         name: '100A 480V SERVICE',
-        components: [
-        ],
+        components: [],
       };
-          
+
       searchAdapter.cachedLengthCountSearchResults = [lenghtCountAssemblyDetails];
 
       const subject = TestBed.inject(AssemblyLibraryContentProvider);
@@ -153,15 +149,13 @@ describe('AssemblyLibraryContentProvider', () => {
           <any>{
             productName: 'Test1',
             componentId: '99',
-            calculationType:"count",
+            calculationType: 'count',
             frequency: '1',
           },
         ],
         assemblyType: AssemblyType.Count,
       };
-      searchService.getAssemblyDetails = jasmine
-        .createSpy('getAssemblyDetails')
-        .and.returnValue(of(assemblyDetails));
+      searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(of(assemblyDetails));
 
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -227,11 +221,10 @@ describe('AssemblyLibraryContentProvider', () => {
               },
             ],
           };
-          
-          spyOn(searchService,"getAssemblyDetails");
+
+          spyOn(searchService, 'getAssemblyDetails');
           searchAdapter.cachedLengthCountSearchResults = [lenghtCountAssemblyDetails];
           const subject = TestBed.inject(AssemblyLibraryContentProvider);
-
 
           const emits = [];
           subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -465,7 +458,9 @@ describe('AssemblyLibraryContentProvider', () => {
           ],
         };
 
-        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
+          .withArgs('42336')
+          .and.returnValue(of(assemblyDetails));
 
         const emits: ContentItem[] = [];
         subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -492,7 +487,9 @@ describe('AssemblyLibraryContentProvider', () => {
           ],
         };
 
-        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
+          .withArgs('42336')
+          .and.returnValue(of(assemblyDetails));
 
         const emits: ContentItem[] = [];
         subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -537,9 +534,7 @@ describe('AssemblyLibraryContentProvider', () => {
 
           const subject = TestBed.inject(AssemblyLibraryContentProvider);
           const emits: ContentItem[] = [];
-          subject
-            .getContentDetails('42336')
-            .subscribe((assemblyDetail) => emits.push(assemblyDetail));
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
           expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
         });
@@ -569,16 +564,14 @@ describe('AssemblyLibraryContentProvider', () => {
           const assemblyDetail: LengthCountAssemblyDetail = {
             assemblyId: '42336',
             name: '100A 480V SERVICE',
-            components: [<any>{...testCase.component}],
+            components: [<any>{ ...testCase.component }],
             assemblyType: testCase.assemblyType,
           };
           spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').and.returnValue(of(assemblyDetail));
 
           const subject = TestBed.inject(AssemblyLibraryContentProvider);
           const emits: ContentItem[] = [];
-          subject
-            .getContentDetails('42336')
-            .subscribe((assemblyDetail) => emits.push(assemblyDetail));
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
           expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
         });

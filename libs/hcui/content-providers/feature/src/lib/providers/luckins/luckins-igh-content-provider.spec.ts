@@ -64,66 +64,56 @@ describe('LuckinsIghContentProvider', () => {
       it('should display the Catalogue Number column', () => {
         const subject = TestBed.inject(LuckinsIghContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'catalogueNumber',
-              caption: 'contentProviders.luckinsIgh.catalogNumber',
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[0]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'catalogueNumber',
+            caption: 'contentProviders.luckinsIgh.catalogNumber',
+          })
         );
       });
 
       it('should display the Description column', () => {
         const subject = TestBed.inject(LuckinsIghContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'description',
-              caption: 'contentProviders.luckinsIgh.description',
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[1]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'description',
+            caption: 'contentProviders.luckinsIgh.description',
+          })
         );
       });
 
       it('should display the Material column', () => {
         const subject = TestBed.inject(LuckinsIghContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'finish',
-              caption: 'contentProviders.luckinsIgh.material',
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[2]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'finish',
+            caption: 'contentProviders.luckinsIgh.material',
+          })
         );
       });
 
       it('should display the Manufacturer column', () => {
         const subject = TestBed.inject(LuckinsIghContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'manufacturer',
-              caption: 'contentProviders.luckinsIgh.manufacturer',
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[3]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'manufacturer',
+            caption: 'contentProviders.luckinsIgh.manufacturer',
+          })
         );
       });
 
       it('should display the Price column', () => {
         const subject = TestBed.inject(LuckinsIghContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'price',
-              caption: 'contentProviders.luckinsIgh.price',
-              cellTextAlign: 'right',
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[4]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'price',
+            caption: 'contentProviders.luckinsIgh.price',
+            alignment: 'right',
+          })
         );
       });
 

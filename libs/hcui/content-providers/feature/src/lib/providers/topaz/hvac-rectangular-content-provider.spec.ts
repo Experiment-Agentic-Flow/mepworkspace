@@ -97,13 +97,11 @@ describe('HvacRectangularContentProvider', () => {
         translationLoaded = true;
         const subject = TestBed.inject(DiscoveryHvacRectangularProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'itemDescription',
-              caption: 'description',
-            },
-          ])
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[0]).toEqual(
+          jasmine.objectContaining({
+            dataField: 'itemDescription',
+            caption: 'description',
+          })
         );
       });
     });
@@ -126,8 +124,7 @@ describe('HvacRectangularContentProvider', () => {
         attributes: {
           measureType: 'measure-type-1',
         },
-        contributors: [
-        ],
+        contributors: [],
       } as any;
       searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of(itemDetails));
       const subject = TestBed.inject(DiscoveryHvacRectangularProvider);
