@@ -80,6 +80,7 @@ export class LicenseEffects {
             data.forEach((item) => {
               featureFlags[item] = true;
             });
+            featureFlags['TruEst_Dev_AddTakeoff_Saga'] = true;
             return LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: featureFlags });
           }),
           catchError((error) => of(LicenseActions.loadFeatureFlagsFailure(error)))

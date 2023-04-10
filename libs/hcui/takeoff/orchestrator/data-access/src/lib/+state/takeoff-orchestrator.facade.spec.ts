@@ -105,10 +105,10 @@ describe('Service: TakeoffOrchestrator', () => {
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = { estimateLineItemId: 'estimateLineItemId1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
 
-    subject.unlinkAnnotation(item);
+    subject.unlinkLineItemsAnnotation(item);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.unlinkAnnotation({ unlinkItem: item })
+      TakeoffOrchestratorActions.unlinkLineItemsAnnotation({ unlinkItem: item })
     );
   });
 

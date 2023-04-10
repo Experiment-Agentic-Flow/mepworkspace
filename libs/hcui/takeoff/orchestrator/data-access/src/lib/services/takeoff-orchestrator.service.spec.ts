@@ -64,7 +64,7 @@ describe('TakeoffOrchestratorService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
 
-      subject.unlinkAnnotation(item).subscribe();
+      subject.unlinkLineItemsAnnotation(item).subscribe();
 
       const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI + '/unlink');
       expect(requestResult.request.method).toEqual('POST');

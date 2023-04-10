@@ -57,6 +57,6 @@ export abstract class StateService {
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleAttachmentsSlider(isOpened: boolean);
   abstract saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);
-  abstract unlinkAnnotation(unlinkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string });
+  abstract unlinkLineItemsAnnotation(unlinkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string });
   abstract initializeGraphicalTakeoffStateForSaga();
 }

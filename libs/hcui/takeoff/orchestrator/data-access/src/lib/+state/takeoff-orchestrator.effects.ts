@@ -86,7 +86,7 @@ export class TakeoffOrchestratorEffects {
           .pipe(
             map((unlinkResultInformation) => {
               this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.successUnlink'));
-              return TakeoffOrchestratorActions.unlinkAnnotationSuccess({ unlinkInformation: { success: unlinkResultInformation } });
+              return TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({ unlinkInformation: { success: unlinkResultInformation } });
             }));
 
         return merge(onTakeoffCreated$, onTakeoffError$, onUnlinkAnnotationSuccess$, of(ngrxSignalr.startSignalRHub(hub)));
@@ -119,9 +119,9 @@ export class TakeoffOrchestratorEffects {
 
   unlinkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.unlinkAnnotation),
+      ofType(TakeoffOrchestratorActions.unlinkLineItemsAnnotation),
       switchMap((action) =>
-        this.takeoffOrchestratorService.unlinkAnnotation(action.unlinkItem).pipe(
+        this.takeoffOrchestratorService.unlinkLineItemsAnnotation(action.unlinkItem).pipe(
           switchMap(() => {
             return EMPTY;
           }),
