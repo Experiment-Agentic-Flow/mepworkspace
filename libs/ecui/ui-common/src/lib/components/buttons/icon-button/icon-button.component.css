@@ -32,3 +32,7 @@ https://sites.google.com/trimble.com/twine-styleguide/components/buttons
     height: 28px;
     position: absolute;
 }
+
+.invertFilter {
+  filter: invert(100%) 
+}
