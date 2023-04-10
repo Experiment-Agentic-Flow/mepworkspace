@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-inferrable-types */
 import { Component, Input, OnInit, OnChanges, SimpleChanges } from "@angular/core";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from "../../common/keyboard";
@@ -47,7 +48,8 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
   @Input() pressedColor: string; // optional different icon color for pressed state
   @Input() pressedTitle = "";    // optional different title for pressed state
   @Input() disabledColor: string;
-
+  @Input() invertSvg = false;
+  
   public readonly highlightSquareClass = "highlight-square";
   public readonly highlightCircleClass = "highlight-circle";
 

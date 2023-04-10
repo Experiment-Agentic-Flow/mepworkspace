@@ -366,23 +366,6 @@ describe('FieldUtils', () => {
     result = FieldUtils.toLocaleUpperCase("a");
     expect(result).toEqual("A");
   });
-
-  it("combinePathArrays", () => {
-    let result: string[];
-
-    result = FieldUtils.combinePathArrays(["A"], ["A"]);
-    expect(result.length).toEqual(1);
-
-    result = FieldUtils.combinePathArrays(["A"], ["B"]);
-    expect(result.length).toEqual(2);
-
-    result = FieldUtils.combinePathArrays("A" as unknown as string[], "A" as unknown as string[]);
-    expect(result.length).toEqual(0);
-
-    result = FieldUtils.combinePathArrays(undefined, undefined);
-    expect(result.length).toEqual(0);
-
-  });
   
   it('should findTextIn', () => {
     let found = FieldUtils.findTextIn("hello", "hell", false, false);

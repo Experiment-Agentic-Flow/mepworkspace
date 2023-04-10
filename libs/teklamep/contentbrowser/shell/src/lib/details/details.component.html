@@ -1,10 +1,12 @@
 <div id="app-details-container" class="details-container" *transloco="let t">
   <div id="details-filters" class="filters-elements">
-    <button id="details-filters-button" class="filters-button" (click)="toggleFilters()"><i class="fa fa-filter"></i> Filter</button>
-    <div id="details-filters-are"class="filters-area" [hidden]="hideFilters()">
+    <button id="details-filters-button" class="filters-button" (click)="toggleFilters()">
+      <i class="fa fa-filter"></i> Filter
+    </button>
+    <div id="details-filters-are" class="filters-area" [hidden]="hideFilters()">
       <mep-filters
         id="filters"
-        [filters]="filterData"
+        [filterData]="filterData"
         [disabledFilters]="disabledFilters"
         (selectionChanged)="updateFilters($event)"
         (resetFiltersAdditionalAction)="resetFiltersTrack()"
