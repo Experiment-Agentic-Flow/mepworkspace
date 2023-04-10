@@ -72,6 +72,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureLinkUnlinkAnnotation$: Observable<boolean>;
   featureTopazDiscoveryUK$: Observable<boolean>;
   isUnlinkedSuccessfully$: Observable<boolean>;
+  isDeleteTakeoffSagaEnabled$: Observable<boolean>;
+  isDeleteTakeoffSuccessfully$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -180,6 +182,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
     this.featureTopazDiscoveryUK$ = this.licenseFacade.featureTopazDiscoveryUK$;
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
+    this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
+    this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
@@ -204,6 +208,18 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   initializeGraphicalTakeoffStateForSaga() {
     this.graphicalTakeoffFacade.initializeStateForSagaTakeoff();
+  }
+
+  startDeleteTakeoff(deleteItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string }) {
+    this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
+  }
+
+  createTakeoffHubConnection(estimateId: string, userId: string) {
+    this.takeoffOrchestratorFacade.createTakeoffHubConnection(estimateId, userId);
+  }
+
+  disconnectTakeoffHub(estimateId: string, userId: string) {
+    this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
   }
 
   ngOnDestroy() {

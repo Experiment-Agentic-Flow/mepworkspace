@@ -2478,8 +2478,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         } as CanvasCallback;
         component.onNotifyUser(event);
 
-        expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('id-123');
-        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith(['1245', 'id_5678']);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('id-123', ['1245', 'id_5678']);
       });
 
       it('should set the selectedAnnotationGroup to the group objects first annotations groupId if targetObject is falsy and group has an annotation ', () => {
@@ -2500,8 +2499,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         } as CanvasCallback;
         component.onNotifyUser(event);
 
-        expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('group1');
-        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('group1', []);
       });
 
       it('should set the selectedAnnotationGroup to empty if the group has no objects and target object is falsy', () => {
@@ -2516,8 +2514,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onNotifyUser(event);
 
-        expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
-        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', []);
       });
 
       it('should set the selectedAnnotationGroup to empty if data is null', () => {
@@ -2528,8 +2525,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onNotifyUser(event);
 
-        expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
-        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', []);
       });
 
       it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
@@ -2538,12 +2534,12 @@ describe('MainGraphicalTakeoffComponent', () => {
           data: { targetObject: { group: { _objects: [{ id: '1' }] } } },
         } as CanvasCallback;
         component.onNotifyUser(event);
-        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith(['1'] as string[]);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', ['1']);
       });
     });
 
     describe('selectionClearedCallBack', () => {
-      it('should clear selectedAnnotationId on selectionClearedCallBack', () => {
+      it('should clear selected annotations', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.selectionClearedCallBack,
           data: { takeoffId: '123456' },
@@ -2551,7 +2547,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onNotifyUser(event);
 
-        expect(annotationsFacade.clearSelectedAnnotationGroup).toHaveBeenCalled();
+        expect(annotationsFacade.clearSelectedAnnotations).toHaveBeenCalled();
       });
     });
 
@@ -3488,26 +3484,30 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('deleteTakeoff()', () => {
-    it('should emit canvasAnnotationsDeleted with takeoff id to delete', () => {
-      component.takeoffIdToDelete = '123';
-      spyOn(component.canvasAnnotationsDeleted, 'emit');
+    it('should emit canvasAnnotationsDeleted with takeoff id to delete and annotationGroupIdToDelete', () => {
+      const expectedAnnotationGroupIdToDelete = 'annotationGroup_id1';
+      const expectedTakeoffIdToDelete = '123';
+      component.takeoffIdToDelete = expectedTakeoffIdToDelete;
+      component.annotationGroupIdToDelete = expectedAnnotationGroupIdToDelete;
+      const canvasAnnotationsDeletedSpy = spyOn(component.canvasAnnotationsDeleted, 'emit');
 
       component.deleteTakeoff();
-      fixture.detectChanges();
 
-      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
-        itemId: '123',
+      expect(canvasAnnotationsDeletedSpy).toHaveBeenCalledWith({
+        itemId: expectedTakeoffIdToDelete,
         itemDescription: null,
+        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete
       });
     });
 
-    it('should reset the takeoff id to delete and takeoff ids to delete', () => {
+    it('should reset the takeoff id to delete, takeoff ids to delete and annotationGroupIdToDelete', () => {
       component.takeoffIdToDelete = '123';
       component.takeoffIdsToDelete = ['123', '456'];
 
       component.deleteTakeoff();
       expect(component.takeoffIdToDelete).toBeFalsy();
       expect(component.takeoffIdsToDelete).toEqual([]);
+      expect(component.annotationGroupIdToDelete).toBeNull();
     });
 
     it('should emit canvasAnnotationsDeleted with itemId and takeoffIdsToDelete to delete', () => {
@@ -3522,6 +3522,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         itemId: '123',
         itemDescription: null,
         takeoffIdsToDelete: ['123', '456'],
+        annotationGroupIdToDelete: null
       });
     });
   });
@@ -4425,6 +4426,16 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(component.isAutoCountPanelOpen).toEqual(false);
+    });
+
+    it('should disable toolbar when review on drawing is in progress', () => {
+      component.isReviewOnDrawing = false;
+      activeCanvasService.reviewOnDrawingInProgress$ = of(true);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.isReviewOnDrawing).toEqual(true);
     });
   });
 

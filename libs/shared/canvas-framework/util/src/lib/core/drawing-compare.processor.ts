@@ -101,23 +101,20 @@ export class DrawingCompareProcessor {
   }
 
   removeAllAnnotations() {
-    const objects = ActiveCanvas.foregroundCanvas.getObjects();
-    for (let i = objects.length - 1; i >= 0; i--) {
-      const obj = objects[i];
+    ActiveCanvas.foregroundCanvas.getObjects().forEach((obj) => {
       if (obj?.name in ManualAlignStep) {
         ActiveCanvas.foregroundCanvas.remove(obj);
       }
-    }
+    });
   }
 
   removeAllImages() {
-    const objects = ActiveCanvas.backgroundCanvas.getObjects();
-    for (let i = objects.length - 1; i >= 0; i--) {
-      const obj = objects[i];
+    ActiveCanvas.backgroundCanvas.getObjects().forEach((obj) => {
       if (obj?.name in ImageName) {
         ActiveCanvas.backgroundCanvas.remove(obj);
+        (obj as fabric.Image).dispose?.();
       }
-    }
+    });
   }
 
   /* Used in manual align to show the revised image without any transformations */

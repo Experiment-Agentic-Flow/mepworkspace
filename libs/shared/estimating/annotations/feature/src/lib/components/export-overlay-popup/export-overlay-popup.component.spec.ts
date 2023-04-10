@@ -3,6 +3,10 @@ import { MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 
 import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
+import { of } from 'rxjs/internal/observable/of';
+import { hot } from 'jasmine-marbles';
+import { StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('ExportOverlayDialogComponent', () => {
   let component: ExportOverlayPopupComponent;
@@ -10,12 +14,15 @@ describe('ExportOverlayDialogComponent', () => {
 
   beforeEach(async () => {
     const stateServiceMock = MockService(StateService, {
-      downloadDrawingOverlay: () => {}
+      downloadDrawingOverlay: () => {},
+      isDownloadDrawingOverlayInProgress$: of(false)
     });
 
     await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [ExportOverlayPopupComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceMock },
       ],
     }).compileComponents();
@@ -27,6 +34,17 @@ describe('ExportOverlayDialogComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+  
+  describe('ngOnInit', () => {
+    it('should subscribe to isDownloadDrawingOverlayInProgress$ and set the exportInProgress property to its value', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isDownloadDrawingOverlayInProgress$ = of(true);
+
+      component.ngOnInit();
+      
+      expect(component.exportInProgress).toBe(true);
+    });
   });
 
   describe('onClickOverlay', () => {
@@ -50,5 +68,30 @@ describe('ExportOverlayDialogComponent', () => {
     component.cancel();
 
     expect(component.closeClicked.emit).toHaveBeenCalled();
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe from all observables', () => {
+      spyOn(component.unsubscribe$, 'next');
+      const stateService = TestBed.inject(StateService);
+      stateService.isDownloadDrawingOverlayInProgress$ = of(true);
+
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe$.next).toHaveBeenCalled();
+    });
+  });
+
+  describe('exportOverlay', () => {
+    it('should download the current selected overlay', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, "downloadDrawingOverlay");
+      component.selectedOverlays = new Set(["5678"]);
+      component.overlays = [<any>{id: "1234"}, {id: "5678"}]
+    
+      component.exportOverlay();
+
+      expect(stateService.downloadDrawingOverlay).toHaveBeenCalledWith(<any>{id: "5678"});
+    });
   });
 });
