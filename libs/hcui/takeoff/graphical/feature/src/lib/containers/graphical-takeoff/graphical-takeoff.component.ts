@@ -27,7 +27,6 @@ import {
   TakeoffCommittedEventArgs
 } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
@@ -74,20 +73,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
-  isDevAddTakeoffSagaEnabled: boolean = false;
   isAutoFittingsToggled: boolean;
   estimateLineItem: EstimateLineItem;
-  userId: string;
   featureDevBreadcrumbs: boolean;
   isNewTakeoffInProgress = false;
   unsubscribe$ = new Subject();
+  isDeleteTakeoffSagaEnabled = false;
 
   constructor(
     private stateService: StateService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private navigationFacade: NavigationFacade,
     private toastService: ToastService,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private localStorageService: LocalStorageService
   ) {
@@ -98,7 +95,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     combineLatest([this.stateService.featureDevRefactorTakeoff$, this.stateService.featureDevRefactorAssemblyTakeoff$]).pipe(
-      take(1), filter(([featureRefactorTakeoff, featureRefactorAssemblyTakeoff]) => 
+      take(1), filter(([featureRefactorTakeoff, featureRefactorAssemblyTakeoff]) =>
         !!featureRefactorTakeoff || !!featureRefactorAssemblyTakeoff)).subscribe(() => {
         // Takeoff / Annotations orchestration streams. Alternatively these could be handled via graphical orchestration effects rather than here within the container
         this.createRunOnTakeoffStarted();
@@ -180,7 +177,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.setupSaveAnnotations();
 
-    
+
 
     this.stateService.isAutoFittingsToggled$.pipe(takeUntil(this.unsubscribe$)).subscribe((isAutoFittingsToggled) => {
       this.isAutoFittingsToggled = isAutoFittingsToggled;
@@ -195,24 +192,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.estimateLineItem = cloneDeep(lineItem);
       });
 
-    combineLatest([
-      this.stateService.isDevAddTakeoffSagaEnabled$,
-      this.stateService.selectedEstimateId$,
-      this.stateService.userId$,
-    ])
-      .pipe(
-        take(1),
-        filter(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => isDevAddTakeoffSagaEnabled)
-      )
-      .subscribe(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => {
-        this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSagaEnabled;
-        this.userId = userId;
-        this.takeoffOrchestratorFacade.createTakeoffHubConnection(selectedEstimateId, userId);
-      });
-
     this.stateService.featureDevBreadcrumbs$
       .pipe(take(1))
       .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
+
+    this.stateService.isDeleteTakeoffSagaEnabled$
+      .pipe(take(1))
+      .subscribe((result) => (this.isDeleteTakeoffSagaEnabled = result));
   }
 
   private setupSaveAnnotations() {
@@ -424,11 +410,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
       case CANVAS_CALLBACK_NAME.cancelRunCallBack:
-        // Checking for if the user has: 
-        // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run 
-        // B. pressed Escape during an active run 
+        // Checking for if the user has:
+        // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
+        // B. pressed Escape during an active run
         // NOTE: pressing Escape when a run does not exist has the same callback args as re-initializing the run and therefore cannot be handled
-        const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;  
+        const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;
         const inProgressRunCancelledWithEscapeKey = (e.data.isExternal === undefined && !!e.data.groupId)
         if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
           if (this.isNewTakeoffInProgress) {
@@ -466,7 +452,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete: takeoffIdsToDelete }) {
+  onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
+    if (this.isDeleteTakeoffSagaEnabled) {
+      this.stateService.startDeleteTakeoff({
+        estimateLineItemId: itemId,
+        annotationGroupId: annotationGroupIdToDelete,
+        estimateId: this.selectedEstimateId,
+      });
+      return;
+    }
+
     if (this.isAutomaticFittings) {
       this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, itemId);
     } else {
@@ -677,10 +672,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.isDevAddTakeoffSagaEnabled) {
-      this.takeoffOrchestratorFacade.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
-    }
-
     this.unsubscribe$.next();
 
     /*

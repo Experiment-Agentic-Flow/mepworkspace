@@ -36,13 +36,14 @@
     [showBorders]="true"
     [hoverStateEnabled]="true"
     [wordWrapEnabled]="true"
+    [columnWidth]="180"
   >
     <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
     <dxo-scrolling mode="infinite"></dxo-scrolling>
     <dxo-search-panel [visible]="true" [width]="200"></dxo-search-panel>
 
     <dxi-column dataField="name" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate" [minWidth]="220"></dxi-column>
-    <dxi-column dataField="priceEffectiveDate" dataType="date" [width]="200" [allowSorting]="false"></dxi-column>
+    <dxi-column dataField="priceEffectiveDate" dataType="date" [allowSorting]="false"></dxi-column>
     <dxi-column dataField="mfrName" caption="{{t('mfrName')}}"></dxi-column>
     <dxi-column dataField="status" caption="{{t('status')}}"></dxi-column>
     <dxi-column dataField="priority" caption="{{t('priority')}}" cellTemplate="priorityCellTemplate" [width]="150"></dxi-column>
