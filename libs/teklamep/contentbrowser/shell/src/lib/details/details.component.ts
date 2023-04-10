@@ -1,14 +1,13 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-
 import { Component, EventEmitter, OnInit, PipeTransform } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { ScrollBarResult } from '@hcworkspace/teklamep/shared/entity-list';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { ContentbrowserPropertiesPipe, ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
@@ -215,6 +214,7 @@ export class DetailsComponent implements OnInit {
     await this.viewCreationEmitter.toPromise();
     await this.dataService
       .getPaginatedDataByFilters(this.filterProperties, this.currentIndex, this.pageSize)
+      .toPromise()
       .then((res) => (result = res))
       .catch((error) => this.contentBrowserFacade.displayError(error));
 
